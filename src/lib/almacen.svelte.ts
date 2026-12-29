@@ -13,6 +13,11 @@ interface Avance {
 	resuelta?: string;
 	repasada?: string;
 }
+/** Un bloque de código del laboratorio. */
+export interface Trozo {
+	id: number;
+	codigo: string;
+}
 export interface Guardado {
 	formato: number;
 	/** Tu versión del código de cada reto. */
@@ -20,12 +25,26 @@ export interface Guardado {
 	fichas: Record<string, Avance>;
 	/** La última ficha que se abrió. */
 	ultima: string | null;
+	/** Los bloques del laboratorio, en orden. */
+	cuaderno: Trozo[];
+	/** La etapa cuyo problema de cierre está a la vista en el laboratorio. */
+	problema: number | null;
 }
 
 const CLAVE = 'algoritmos';
 const FORMATO = 1;
 
-const vacio = (): Guardado => ({ formato: FORMATO, codigos: {}, fichas: {}, ultima: null });
+const vacio = (): Guardado => ({
+	formato: FORMATO,
+	codigos: {},
+	fichas: {},
+	ultima: null,
+	cuaderno: [
+		{ id: 1, codigo: 'mcd(48, 18)' },
+		{ id: 2, codigo: 'A = [[2, 1], [1, 3]]\nproducto(A, A)' }
+	],
+	problema: null
+});
 const hoy = () => new Date().toLocaleDateString('sv');
 
 /** Al principio cada código iba suelto, con la clave `codigo:euclides`. */
@@ -44,12 +63,17 @@ const CONVERTIR: Record<number, (datos: Guardado) => Guardado> = {};
 
 function ponerAlDia(datos: Guardado): Guardado {
 	while (datos.formato < FORMATO) datos = CONVERTIR[datos.formato]!(datos);
-	return datos;
+	return { ...vacio(), ...datos };
 }
 
 class Almacen {
 	#datos = $state<Guardado>(vacio());
-	#abierto = false;
+	#abierto = $state(false);
+
+	/** Antes de abrirlo no se sabe qué hay: lo que depende de ello espera. */
+	get abierto() {
+		return this.#abierto;
+	}
 
 	/**
 	 * Lee lo guardado. Se llama ya en el navegador, para que la primera imagen sea igual que la del
@@ -125,6 +149,49 @@ class Almacen {
 	}
 	repasar(ficha: string) {
 		this.#anotar(ficha, { repasada: hoy() });
+	}
+
+	get cuaderno(): Trozo[] {
+		return this.#datos.cuaderno;
+	}
+	get problema() {
+		return this.#datos.problema;
+	}
+
+	/** Pone un bloque nuevo en un lugar, o al final, y da su número. */
+	insertar(codigo = '', lugar = this.#datos.cuaderno.length) {
+		this.abrir();
+		const { cuaderno } = this.#datos;
+		const id = Math.max(0, ...cuaderno.map((bloque) => bloque.id)) + 1;
+		cuaderno.splice(lugar, 0, { id, codigo });
+		this.#guardar();
+		return id;
+	}
+
+	/** Lleva código al laboratorio y da el número de su bloque. Si ya estaba, no lo repite. */
+	llevar(codigo: string) {
+		this.abrir();
+		const { cuaderno } = this.#datos;
+		const igual = cuaderno.find((bloque) => bloque.codigo.trim() === codigo.trim());
+		if (igual) return igual.id;
+		const ultimo = cuaderno.at(-1);
+		if (!ultimo || ultimo.codigo.trim()) return this.insertar(codigo);
+		this.escribir(ultimo.id, codigo);
+		return ultimo.id;
+	}
+	escribir(id: number, codigo: string) {
+		const bloque = this.#datos.cuaderno.find((bloque) => bloque.id === id);
+		if (bloque) bloque.codigo = codigo;
+		this.#guardar();
+	}
+	quitar(id: number) {
+		this.#datos.cuaderno = this.#datos.cuaderno.filter((bloque) => bloque.id !== id);
+		this.#guardar();
+	}
+	abrirProblema(etapa: number | null) {
+		this.abrir();
+		this.#datos.problema = etapa;
+		this.#guardar();
 	}
 }
 

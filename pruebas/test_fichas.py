@@ -13,7 +13,7 @@ RAIZ = Path(__file__).parent.parent
 PASOS = ["A mano", "Predecir", "Ejecutar", "Entender", "Cambiar", "Llevar al límite"]
 MODULOS = sorted((RAIZ / "algoritmos").glob("etapa_*.py"))
 RUTAS = sorted(
-    (RAIZ / "fichas").glob("etapa-*/*.md"),
+    (RAIZ / "fichas").glob("etapa-*/[0-9]*.md"),
     key=lambda ruta: [int(n) for n in re.findall(r"\d+", f"{ruta.parent.name} {ruta.name}")],
 )
 

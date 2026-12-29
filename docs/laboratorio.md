@@ -37,16 +37,16 @@ Los errores se explican con las mismas palabras que en las fichas, y debajo va e
 
 | Desde | Se puede |
 |---|---|
-| Ejecutar, en una ficha | **Abrir en el laboratorio**: añade un bloque con esa misma llamada, `mcd(48, 18)` |
+| Ejecutar, en una ficha | **Abrir en el laboratorio**: añade un bloque con esa misma llamada, `mcd(48, 18)`. Si ya estaba, lleva a él |
 | Cambiar, ya resuelto | **Llevar mi versión**: añade un bloque con tu código |
-| El problema de cierre de una etapa | Se resuelve en el laboratorio. El enunciado queda a la vista y se comprueba la respuesta |
+| El problema de cierre de una etapa | Se resuelve en el laboratorio. El enunciado queda a la vista, y se comprueba lo que se guarde en la variable `respuesta` |
 | Un algoritmo, en «Lo que hay definido» | **Ver su ficha** |
 | Un bloque con una sola llamada a un algoritmo | **Ver paso a paso**: abre «Ejecutar» con esos números y su dibujo |
 
 Dos reglas para que no se estorben:
 
-- **Si un reto de «Cambiar» hace otra cosa, la función lleva otro nombre.** Hoy el de Euclides cuenta vueltas y se sigue llamando `mcd`; al llevarlo al laboratorio taparía al de verdad. Pasa a llamarse `vueltas_mcd`.
-- **Las fichas y el laboratorio usan dos Python separados.** Hoy hay uno, y se reinicia cuando un cálculo tarda más de 10 segundos. Compartido, una ficha lenta borraría todo lo definido en el laboratorio.
+- **Si un reto de «Cambiar» hace otra cosa, la función lleva otro nombre.** El de Euclides cuenta vueltas y se llama `vueltas_mcd`: con el nombre `mcd` taparía al de verdad.
+- **Las fichas y el laboratorio usan dos Python separados.** El de las fichas se reinicia cuando un cálculo tarda más de 10 segundos. Compartido, borraría todo lo definido en el laboratorio.
 
 ## Ver los datos
 

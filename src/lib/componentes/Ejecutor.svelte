@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import type { Algoritmo } from '#lib/fichas.ts';
+	import { llevarAlLaboratorio } from '#lib/llevar.ts';
 	import { mensajeDe, explicarEntrada } from '#lib/python/errores.ts';
 	import { python, type Recorrido as Datos } from '#lib/python/python.svelte.ts';
 	import Recorrido from './Recorrido.svelte';
@@ -72,6 +73,13 @@
 		</label>
 	{/each}
 	<button class="principal" disabled={ocupado}>Ejecutar</button>
+	<button
+		type="button"
+		class="discreto"
+		onclick={() => llevarAlLaboratorio(`${algoritmo.funcion}(${valores.join(', ')})`)}
+	>
+		Abrir en el laboratorio
+	</button>
 </form>
 
 {#if fallo}

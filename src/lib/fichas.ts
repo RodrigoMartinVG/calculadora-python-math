@@ -17,6 +17,21 @@ export interface FichaBreve {
 	funcion: string;
 }
 
+/** El problema con el que se cierra una etapa. Se resuelve en el laboratorio. */
+export interface Cierre {
+	etapa: number;
+	titulo: string;
+	/** Lo que tiene que valer la variable `respuesta`, escrito en Python. */
+	respuesta: string;
+	/** El código con el que se empieza, si hay datos que dar. */
+	inicio: string | null;
+	/** En HTML. */
+	enunciado: string;
+	pista: string;
+	despues: string;
+	solucion: string[];
+}
+
 export interface Algoritmo {
 	funcion: string;
 	/** El código en Python, tal como se ejecuta. */

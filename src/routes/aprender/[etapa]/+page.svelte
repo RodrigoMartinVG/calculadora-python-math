@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { almacen } from '#lib/almacen.svelte.ts';
+	import Cierre from '#lib/componentes/Cierre.svelte';
 	import FilaFicha from '#lib/componentes/FilaFicha.svelte';
 	import Pie from '#lib/componentes/Pie.svelte';
 	import Repaso from '#lib/componentes/Repaso.svelte';
@@ -36,6 +37,10 @@
 		</li>
 	{/each}
 </ol>
+
+{#if data.cierre}
+	<div class="lectura"><Cierre cierre={data.cierre} /></div>
+{/if}
 
 {#if data.repaso.length}
 	<div class="lectura">

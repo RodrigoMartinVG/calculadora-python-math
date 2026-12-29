@@ -69,7 +69,7 @@ def test_las_cuentas_son_ciertas():
 def test_las_fichas_anuncian_cosas_que_estan_en_el_recorrido():
     """«En el cifrado RSA (etapa 10)»: alguna de esas palabras tiene que estar en esa etapa."""
     etapas = re.split(r"^## etapa \d+\. ", RECORRIDO.lower(), flags=re.M)
-    for ruta in (RAIZ / "fichas").glob("etapa-*/*.md"):
+    for ruta in (RAIZ / "fichas").glob("etapa-*/[0-9]*.md"):
         for frase, etapa in re.findall(r"([^.()]+)\(etapa (\d+)\)", ruta.read_text()):
             palabras = re.findall(r"\w{5,}", frase.lower())[-6:]
             assert any(palabra in etapas[int(etapa)] for palabra in palabras), (ruta.stem, frase)
@@ -89,6 +89,6 @@ def test_la_hoja_de_ruta_cuenta_bien_las_fichas():
     nombres = re.findall(r"^\| (\d+) \| \*\*(.+?)\*\* \|", TEMARIO, re.M)
     assert [(n, nombre) for n, nombre, _, _ in dicho] == nombres
     for n, _, publicadas, total in dicho:
-        assert int(publicadas) == len(list((RAIZ / "fichas").glob(f"etapa-{n}/*.md")))
+        assert int(publicadas) == len(list((RAIZ / "fichas").glob(f"etapa-{n}/[0-9]*.md")))
         assert int(total) == sum(etapa == int(n) for etapa, _ in CAMINO)
     assert hoja.count("| En curso |") <= 1

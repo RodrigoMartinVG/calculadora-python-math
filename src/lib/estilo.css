@@ -167,6 +167,26 @@ input[type='range']::-moz-range-thumb {
 	background: var(--texto);
 }
 
+/* La red del problema de la etapa 3. */
+.red {
+	display: block;
+	width: 100%;
+	max-width: 340px;
+	margin: 1.5rem 0;
+	fill: none;
+	stroke: var(--gris);
+}
+.red circle {
+	fill: var(--fondo);
+}
+.red text {
+	font: 500 0.875rem var(--mono);
+	fill: var(--texto);
+	stroke: none;
+	text-anchor: middle;
+	dominant-baseline: central;
+}
+
 /* Solo para lectores de pantalla. */
 .oculto {
 	position: absolute;

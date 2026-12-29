@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import { almacen } from '#lib/almacen.svelte.ts';
 	import type { Algoritmo, Bloque } from '#lib/fichas.ts';
+	import { llevarAlLaboratorio } from '#lib/llevar.ts';
 	import { explicar, mensajeDe } from '#lib/python/errores.ts';
 	import { python, type Caso } from '#lib/python/python.svelte.ts';
 	import Bloques from './Bloques.svelte';
@@ -111,12 +112,18 @@
 </details>
 
 {#if resuelto}
+	<button type="button" class="llevar" onclick={() => llevarAlLaboratorio(codigo)}>
+		Llevar mi versión al laboratorio
+	</button>
 	<Bloques {id} {algoritmo} bloques={bloque.despues} />
 {/if}
 
 <style>
 	.editor {
 		margin: 1rem 0 0.8rem;
+	}
+	.llevar {
+		margin-top: 1.5rem;
 	}
 	details {
 		margin-top: 1rem;

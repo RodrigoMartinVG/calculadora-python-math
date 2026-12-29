@@ -6,11 +6,14 @@
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
 	import { almacen } from '#lib/almacen.svelte.ts';
-	import { python } from '#lib/python/python.svelte.ts';
+	import { cuaderno } from '#lib/python/cuaderno.svelte.ts';
+	import { python as deFichas } from '#lib/python/python.svelte.ts';
 
 	let { children } = $props();
 
 	const enAprender = $derived(/^\/(aprender|fichas)/.test(page.route.id ?? ''));
+	const enLaboratorio = $derived(page.route.id === '/laboratorio');
+	const python = $derived(enLaboratorio ? cuaderno.python : deFichas);
 	onMount(() => almacen.abrir());
 </script>
 
@@ -18,8 +21,9 @@
 	<nav aria-label="Principal">
 		<a class="inicio" href={resolve('/')}>Algoritmos</a>
 		<a href={resolve('/aprender')} class={{ aqui: enAprender }}>Aprender</a>
+		<a href={resolve('/laboratorio')} class={{ aqui: enLaboratorio }}>Laboratorio</a>
 	</nav>
-	<span role="status" class={python.estado}>
+	<span role="status">
 		{#if python.estado === 'cargando'}
 			Preparando Python…
 		{:else if python.estado === 'listo'}
@@ -66,9 +70,9 @@
 		color: var(--gris);
 		font-size: 0.9375rem;
 	}
-	/* En un teléfono, la versión de Python no cabe junto a los enlaces. */
+	/* En un teléfono no cabe junto a los enlaces. Lo que se ejecuta ya dice cómo va. */
 	@media (max-width: 34rem) {
-		.listo {
+		span {
 			position: absolute;
 			clip-path: inset(50%);
 		}

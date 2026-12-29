@@ -14,7 +14,7 @@ Cada una va en su pull request, encima de la anterior. No se publica nada hasta 
 - [x] Entrega 3. Las cinco fichas de la etapa 2, que ya reciben listas
 - [x] Entrega 4. Las cinco fichas de la etapa 3, con matrices, un plano y dibujos que cambian los datos al tocarlos
 - [x] Entrega 5. Portada, las 16 etapas, tu avance y el repaso
-- [ ] Entrega 6. Laboratorio
+- [x] Entrega 6. El laboratorio, y los problemas que cierran las etapas 1 a 3
 - [ ] Entrega 7. Etapa 4
 
 ## Te toca a ti
@@ -32,10 +32,8 @@ Cada una es un pull request que se publica terminado.
 | 3 | **Etapa 2** | Las cuatro fichas que faltan, apertura y listas como entrada. Lo que la criba explica de listas y `for` pasa a las dos primeras | Por revisar |
 | 4 | **Etapa 3** | Cinco fichas, matrices, piezas de tabla y plano, y la librería `algoritmos` | Por revisar |
 | 5 | **Portada y recorrido** | Dos entradas, las 16 etapas, el avance y el repaso | Por revisar |
-| 6 | **Laboratorio** | La primera parte, y los cierres de las etapas 1 a 3 | En curso |
-| 7 | **Etapa 4** | Cinco fichas, su cierre, medir tiempos y la copia de seguridad | Pendiente |
-
-Hasta la entrega 5, la entrada al laboratorio no se muestra.
+| 6 | **Laboratorio** | La primera parte, y los cierres de las etapas 1 a 3 | Por revisar |
+| 7 | **Etapa 4** | Cinco fichas, su cierre, medir tiempos y la copia de seguridad | En curso |
 
 ## Los cuatro bloques
 

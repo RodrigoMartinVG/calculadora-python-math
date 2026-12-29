@@ -86,6 +86,14 @@ Un dibujo también puede dejar cambiar los datos. Llama a `alCambiar` con las en
 
 Cómo deben ser está en `docs/estetica.md`.
 
+## El problema de cierre
+
+Cada etapa termina con uno, en `cierre.md`. Se resuelve en el laboratorio. En la cabecera va `respuesta:`, lo que tiene que valer la variable del mismo nombre, y después cuatro partes:
+
+- **Enunciado.** Si hay datos que dar, van en un bloque `inicio`, que se lleva al laboratorio.
+- **Pista** y **Solución**, que se abren al tocarlas. La solución va en un bloque `solucion`, y las pruebas la ejecutan.
+- **Después**, que aparece al acertar: qué se acaba de descubrir.
+
 ## Cómo escribirlas
 
 - Primero a mano, con números concretos. El código viene después.

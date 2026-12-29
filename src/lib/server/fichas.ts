@@ -1,9 +1,14 @@
 /** Lee las fichas (Markdown) y los algoritmos (Python) al construir la web. */
 import { marked, type Token, type TokensList } from 'marked';
-import { PASOS, type Algoritmo, type Bloque, type Repasable } from '#lib/fichas.ts';
+import { PASOS, type Algoritmo, type Bloque, type Cierre, type Repasable } from '#lib/fichas.ts';
 import { resaltar } from './resaltar.ts';
 
-const archivos = import.meta.glob<string>('/fichas/etapa-*/*.md', {
+const archivos = import.meta.glob<string>('/fichas/etapa-*/[0-9]*.md', {
+	query: '?raw',
+	import: 'default',
+	eager: true
+});
+const archivosCierre = import.meta.glob<string>('/fichas/etapa-*/cierre.md', {
 	query: '?raw',
 	import: 'default',
 	eager: true
@@ -237,6 +242,46 @@ export const breves = fichas.map(({ id, titulo, resumen, algoritmo }) => ({
 	resumen,
 	funcion: algoritmo.funcion
 }));
+
+/** Los algoritmos de la librería, cada uno con la ficha que lo explica. */
+export const funciones = fichas.flatMap(({ id, titulo, algoritmo }) =>
+	[...algoritmo.fuente.matchAll(/^def (\w+)/gm)].map(([, nombre = '']) => ({ nombre, id, titulo }))
+);
+
+function leerCierre(ruta: string, contenido: string): Cierre {
+	const [cabecera = '', ...resto] = contenido.split(/^## /m);
+	const secciones = new Map(
+		resto.map((texto) => {
+			const corte = texto.indexOf('\n');
+			return [texto.slice(0, corte), texto.slice(corte)];
+		})
+	);
+	const codigo = (lenguaje: string) =>
+		new RegExp(`\`\`\`${lenguaje}\\n([\\s\\S]*?)\\n\`\`\``).exec(contenido)?.[1] ?? null;
+	const seccion = (titulo: string) => {
+		const texto = secciones.get(titulo);
+		if (!texto) throw new Error(`${ruta}: falta «${titulo}»`);
+		const partes = marked.lexer(texto);
+		return partes
+			.filter((parte) => parte.type !== 'code')
+			.map((parte) => aHtml(parte, partes))
+			.join('');
+	};
+	return {
+		etapa: Number(/etapa-(\d+)/.exec(ruta)?.[1]),
+		titulo: (cabecera.split('\n')[0] ?? '').replace('# ', ''),
+		respuesta: campos(cabecera, ruta).pedir('respuesta'),
+		inicio: codigo('inicio'),
+		enunciado: seccion('Enunciado'),
+		pista: seccion('Pista'),
+		despues: seccion('Después'),
+		solucion: resaltar(codigo('solucion') ?? '')
+	};
+}
+
+export const cierres = Object.entries(archivosCierre).map(([ruta, contenido]) =>
+	leerCierre(ruta, contenido)
+);
 
 export const etapas = plan.map((etapa) => ({
 	...etapa,

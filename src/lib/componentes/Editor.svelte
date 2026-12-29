@@ -11,11 +11,22 @@
 		codigo: string;
 		etiqueta: string;
 		alCambiar: (codigo: string) => void;
+		/** Con Mayúsculas + Intro se ejecuta y se sigue; con Ctrl o Cmd + Intro, sin moverse. */
+		alEjecutar?: (seguir: boolean) => void;
 	}
-	let { codigo, etiqueta, alCambiar }: Props = $props();
+	let { codigo, etiqueta, alCambiar, alEjecutar }: Props = $props();
 
 	let caja: HTMLDivElement;
 	let vista: EditorView | undefined;
+
+	const ejecutar = (seguir: boolean) => () => {
+		alEjecutar?.(seguir);
+		return !!alEjecutar;
+	};
+
+	export function enfocar() {
+		vista?.focus();
+	}
 
 	onMount(() => {
 		vista = new EditorView({
@@ -29,8 +40,17 @@
 					indentUnit.of('    '),
 					python(),
 					syntaxHighlighting(classHighlighter),
-					keymap.of([...defaultKeymap, ...historyKeymap, indentWithTab]),
-					EditorView.contentAttributes.of({ 'aria-label': etiqueta }),
+					keymap.of([
+						{ key: 'Shift-Enter', run: ejecutar(true) },
+						{ key: 'Mod-Enter', run: ejecutar(false) },
+						...defaultKeymap,
+						...historyKeymap,
+						indentWithTab
+					]),
+					EditorView.contentAttributes.of(() => ({
+						'aria-label': etiqueta,
+						'aria-description': 'Para salir con el teclado, Escape y después Tab.'
+					})),
 					EditorView.updateListener.of((cambio) => {
 						if (cambio.docChanged) alCambiar(cambio.state.doc.toString());
 					})
@@ -38,6 +58,11 @@
 			})
 		});
 		return () => vista?.destroy();
+	});
+
+	// La etiqueta de un bloque del laboratorio cambia al añadir otro antes.
+	$effect(() => {
+		if (etiqueta) vista?.dispatch({});
 	});
 
 	// Cuando el código cambia desde fuera, como al volver al inicial.

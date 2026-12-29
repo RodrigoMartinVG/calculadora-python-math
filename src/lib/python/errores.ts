@@ -1,3 +1,4 @@
+import type { ErrorBloque } from './cuaderno.svelte.ts';
 import type { Forma, Resumen } from './python.svelte.ts';
 
 const AYUDAS: Record<string, string> = {
@@ -11,6 +12,13 @@ const AYUDAS: Record<string, string> = {
 	AttributeError: 'Ese dato no tiene lo que le pides. Mira si está bien escrito.',
 	MemoryError: 'No hay memoria para guardar tantos datos.',
 	ZeroDivisionError: 'En esa línea se divide entre 0.',
+	ValueError: 'Ese valor no sirve para lo que se le pide.',
+	KeyError: 'Se busca una clave que no está en el diccionario.',
+	RecursionError: 'Una función se llama a sí misma demasiadas veces.',
+	ModuleNotFoundError: 'No hay ninguna librería con ese nombre.',
+	AssertionError: 'Un `assert` esperaba algo que no se cumple.',
+	EOFError: 'Aquí no se puede preguntar con `input`. Escribe el valor en el código.',
+	OSError: 'Aquí no se puede preguntar con `input` ni usar archivos de tu equipo.',
 	TypeError: 'En esa línea se mezclan datos que no se pueden operar juntos, o faltan datos.'
 };
 
@@ -28,6 +36,22 @@ export function explicar(r: Resumen, funcion: string): string {
 	const partes = [linea ? `Línea ${linea}.` : '', AYUDAS[tipo] ?? ''];
 	const original = [tipo, mensaje].filter(Boolean).join(': ');
 	return [...partes, `Python dice: ${original}`].filter(Boolean).join(' ');
+}
+
+/** Lo mismo para un bloque del laboratorio, que puede fallar en una función de otro. */
+export function explicarBloque(
+	{ tipo, mensaje, linea, bloque, dentro }: ErrorBloque,
+	numero: number
+) {
+	const donde = [
+		linea ? `Línea ${linea}` : '',
+		bloque === numero ? '' : ` del bloque [${bloque}]`,
+		dentro ? `, dentro de ${dentro}` : ''
+	].join('');
+	return {
+		explicacion: [donde && `${donde}.`, AYUDAS[tipo] ?? ''].filter(Boolean).join(' '),
+		original: [tipo, mensaje].filter(Boolean).join(': ')
+	};
 }
 
 const FORMAS: Record<Forma, string> = {

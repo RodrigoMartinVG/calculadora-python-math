@@ -2,6 +2,7 @@
 	import { resolve } from '$app/paths';
 	import { almacen } from '#lib/almacen.svelte.ts';
 	import EsquemaVivo from '#lib/componentes/EsquemaVivo.svelte';
+	import Matriz from '#lib/componentes/Matriz.svelte';
 	import Seguir from '#lib/componentes/Seguir.svelte';
 
 	let { data } = $props();
@@ -35,6 +36,19 @@
 			</p>
 		</a>
 		<p class="seguir"><Seguir fichas={data.fichas} /></p>
+	</section>
+	<section>
+		<a class="puerta" href={resolve('/laboratorio')}>
+			<div class="muestra">
+				<div class="cuaderno" aria-hidden="true">
+					<span>[1]</span><code>A = [[2, 1], [1, 3]]</code>
+					<span>[2]</span><code>producto(A, A)</code>
+					<Matriz texto="[[5, 5], [5, 10]]" />
+				</div>
+			</div>
+			<h2>Laboratorio</h2>
+			<p>Python tal como viene, con los algoritmos ya cargados, para calcular y probar ideas.</p>
+		</a>
 	</section>
 </div>
 
@@ -72,6 +86,19 @@
 		border: 1px solid var(--linea);
 		border-radius: 8px;
 		transition: border-color 0.2s;
+	}
+	.cuaderno {
+		display: grid;
+		grid-template-columns: auto auto;
+		gap: 0.75rem 1rem;
+		font-family: var(--mono);
+	}
+	.cuaderno span {
+		color: var(--gris);
+	}
+	.cuaderno > :global(.rueda) {
+		grid-column: 2;
+		color: var(--acento);
 	}
 	.puerta:hover .muestra {
 		border-color: var(--gris);
