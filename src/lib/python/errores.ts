@@ -32,7 +32,8 @@ export function explicar(r: Resumen, funcion: string): string {
 
 const FORMAS: Record<Forma, string> = {
 	numero: 'no es un número. Escribe algo como 48 o 0.5, con punto.',
-	lista: 'no es una lista de números. Escribe algo como [3, 1, 2], con corchetes y comas.'
+	lista: 'no es una lista de números. Escribe algo como [3, 1, 2], con corchetes y comas.',
+	matriz: 'no es una matriz. Escribe una lista de filas, como [[1, 2], [3, 4]].'
 };
 
 /** Cuenta por qué no se pudo leer lo que se escribió como entrada. */

@@ -9,7 +9,8 @@
 <Codigo lineas={algoritmo.lineas} activa={tocada} alTocar={(n) => (tocada = n)} />
 <p class="nota" aria-live="polite">
 	{#if tocada}
-		<b>Línea {tocada}.</b> {@html algoritmo.explicaciones[tocada - 1]}
+		<b>Línea {tocada}.</b>
+		{@html algoritmo.explicaciones[tocada - 1] ?? 'Está en blanco: separa las dos funciones.'}
 	{:else}
 		Toca una línea para ver qué hace.
 	{/if}

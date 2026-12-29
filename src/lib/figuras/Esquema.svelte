@@ -152,11 +152,13 @@
 			</g>
 		{/each}
 	{:else}
-		{#each esquemas[funcion]?.trazos as { d, texto, x, y, desde, clase }, i (i)}
+		{#each esquemas[funcion]?.trazos as { d, texto, x, y, desde, hasta = Infinity, clase }, i (i)}
 			{#if texto}
-				<text class={['entra', clase, { ver: fase >= desde }]} {x} {y} dy="0.35em">{texto}</text>
+				<text class={['entra', clase, { ver: fase >= desde && fase < hasta }]} {x} {y} dy="0.35em">
+					{texto}
+				</text>
 			{:else}
-				<path class={['entra', 'pieza', clase, { ver: fase >= desde }]} {d} />
+				<path class={['entra', 'pieza', clase, { ver: fase >= desde && fase < hasta }]} {d} />
 			{/if}
 		{/each}
 	{/if}

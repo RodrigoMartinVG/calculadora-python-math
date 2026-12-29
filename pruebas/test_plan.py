@@ -1,9 +1,14 @@
 """El temario y el recorrido dicen lo mismo, y el orden de los temas tiene sentido."""
 
+import builtins
+import keyword
 import re
+import sys
 from pathlib import Path
 
 import pytest
+
+import algoritmos
 
 RAIZ = Path(__file__).parent.parent
 TEMARIO = (RAIZ / "temario.md").read_text()
@@ -59,6 +64,23 @@ def test_las_cuentas_son_ciertas():
     assert f"Los otros {total - camino}" in (RAIZ / "docs/plan.md").read_text().replace(
         "los", "Los"
     )
+
+
+def test_las_fichas_anuncian_cosas_que_estan_en_el_recorrido():
+    """«En el cifrado RSA (etapa 10)»: alguna de esas palabras tiene que estar en esa etapa."""
+    etapas = re.split(r"^## etapa \d+\. ", RECORRIDO.lower(), flags=re.M)
+    for ruta in (RAIZ / "fichas").glob("etapa-*/*.md"):
+        for frase, etapa in re.findall(r"([^.()]+)\(etapa (\d+)\)", ruta.read_text()):
+            palabras = re.findall(r"\w{5,}", frase.lower())[-6:]
+            assert any(palabra in etapas[int(etapa)] for palabra in palabras), (ruta.stem, frase)
+
+
+def test_la_libreria_tiene_los_algoritmos_y_no_tapa_nada_de_python():
+    nombres = algoritmos.__all__
+    assert nombres == sorted(set(nombres))
+    assert not set(nombres) & {*dir(builtins), *keyword.kwlist, *sys.stdlib_module_names}
+    for modulo in (RAIZ / "algoritmos").glob("etapa_*.py"):
+        assert set(re.findall(r"^def (\w+)", modulo.read_text(), re.M)) <= set(nombres)
 
 
 def test_la_hoja_de_ruta_cuenta_bien_las_fichas():

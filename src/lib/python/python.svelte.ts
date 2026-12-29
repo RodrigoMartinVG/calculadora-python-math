@@ -74,7 +74,7 @@ export interface Caso extends Resumen {
 }
 
 /** Las clases de datos que se pueden escribir como entrada. */
-export type Forma = 'numero' | 'lista';
+export type Forma = 'numero' | 'lista' | 'matriz';
 
 interface Ordenes {
 	medir: { argumentos: [fuente: string, orden: string]; salida: string };

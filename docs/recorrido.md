@@ -181,7 +181,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 
 - **Sabrás explicar por qué** el orden importa, y las medidas tienen que encajar.
 - **Python nuevo:** una función que usa otras.
-- **Dibujo:** tabla. *Pregunta:* ¿Qué fila y qué columna forman esta casilla?
+- **Dibujo:** tabla. *Pregunta:* ¿Qué fila y qué columna forman esta casilla? Se contesta señalándolas.
 - **Cambiar:** multiplicar una matriz por un vector.
 - **Al límite:** Medidas que no encajan: el error aparece lejos de la causa.
 
@@ -191,8 +191,8 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 
 - **Sabrás explicar por qué** hay que calcular todo el tablero nuevo antes de cambiar el viejo.
 - **Python nuevo:** `or`, `and`.
-- **Dibujo:** tabla. *Deja tocar:* Dibuja unas células, predice cuáles viven y avanza.
-- **Cambiar:** cambiar las reglas.
+- **Dibujo:** tabla. *Deja tocar:* Dibuja unas células, marca cuáles crees que viven y avanza.
+- **Cambiar:** cambiar las reglas, con el juego Semillas.
 - **Al límite:** Los bordes se conectan entre sí: una figura sale por un lado y entra por el otro.
 
 

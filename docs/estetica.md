@@ -41,6 +41,7 @@ El acento también marca el elemento activo al usar el teclado. Los enlaces van 
 - Se dibujan en píxeles según el ancho disponible, para que la letra mida lo mismo en un teléfono.
 - Reservan su alto desde el principio: nada salta al avanzar.
 - Cuando el dibujo pregunta, se contesta señalando en él, o con botones si las respuestas son pocas. Lo elegido lleva borde discontinuo, y el azul llega al acertar.
+- Si deja cambiar los datos, se vuelve a ejecutar en el momento y el dibujo no se reinicia.
 - Mientras hay una pregunta abierta, nada en el dibujo adelanta la respuesta.
 - Al comparar métodos, el de la ficha va en azul y los demás en gris, todos en la misma escala.
 - Si con unos números no se entendería, no se dibuja y se dice con cuáles sí.

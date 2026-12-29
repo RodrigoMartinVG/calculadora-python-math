@@ -3,6 +3,12 @@
 import { loadPyodide, version } from 'pyodide';
 import fuente from './motor.py?raw';
 
+const modulos = import.meta.glob<string>('/algoritmos/*.py', {
+	query: '?raw',
+	import: 'default',
+	eager: true
+});
+
 declare const self: DedicatedWorkerGlobalScope;
 
 type Atender = (orden: string, argumentos: string) => string;
@@ -11,6 +17,8 @@ const listo = (async () => {
 	const python = await loadPyodide({
 		indexURL: `https://cdn.jsdelivr.net/pyodide/v${version}/full/`
 	});
+	python.FS.mkdir('algoritmos');
+	for (const [ruta, codigo] of Object.entries(modulos)) python.FS.writeFile(ruta.slice(1), codigo);
 	python.runPython(fuente);
 	return python.globals.get('atender') as Atender;
 })();

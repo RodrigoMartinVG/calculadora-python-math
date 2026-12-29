@@ -16,8 +16,8 @@ export interface Algoritmo {
 	fuente: string;
 	/** El mismo código línea por línea, ya coloreado (HTML). */
 	lineas: string[];
-	/** Qué hace cada línea (HTML). */
-	explicaciones: string[];
+	/** Qué hace cada línea (HTML). Las que están en blanco no llevan. */
+	explicaciones: (string | undefined)[];
 	entradas: { nombre: string; valor: string }[];
 	guion: Guion;
 	/** Los métodos que se comparan, y qué se cuenta de cada uno. */

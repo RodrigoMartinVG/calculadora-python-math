@@ -12,7 +12,7 @@ Cada una va en su pull request, encima de la anterior. No se publica nada hasta 
 
 - [x] Entrega 2. Los cinco dibujos de la etapa 1 preguntan, dejan tocar o comparan, como dice el [recorrido](docs/recorrido.md)
 - [x] Entrega 3. Las cinco fichas de la etapa 2, que ya reciben listas
-- [ ] Entrega 4. Etapa 3
+- [x] Entrega 4. Las cinco fichas de la etapa 3, con matrices, un plano y dibujos que cambian los datos al tocarlos
 - [ ] Entrega 5. Portada y recorrido
 - [ ] Entrega 6. Laboratorio
 - [ ] Entrega 7. Etapa 4
@@ -30,8 +30,8 @@ Cada una es un pull request que se publica terminado.
 | 1 | **Criba de Eratóstenes** | La ficha completa. Con ella llegan las listas, los bucles anidados, la pieza de casillas, las frases dentro de la ficha y los dibujos que preguntan | Publicada |
 | 2 | **Etapa 1 definitiva** | Los cinco dibujos con la regla nueva, apertura y nombres corregidos | Por revisar |
 | 3 | **Etapa 2** | Las cuatro fichas que faltan, apertura y listas como entrada. Lo que la criba explica de listas y `for` pasa a las dos primeras | Por revisar |
-| 4 | **Etapa 3** | Cinco fichas, matrices, piezas de tabla y plano, y la librería `algoritmos` | En curso |
-| 5 | **Portada y recorrido** | Dos entradas, las 16 etapas, el avance y el repaso | Pendiente |
+| 4 | **Etapa 3** | Cinco fichas, matrices, piezas de tabla y plano, y la librería `algoritmos` | Por revisar |
+| 5 | **Portada y recorrido** | Dos entradas, las 16 etapas, el avance y el repaso | En curso |
 | 6 | **Laboratorio** | La primera parte, y los cierres de las etapas 1 a 3 | Pendiente |
 | 7 | **Etapa 4** | Cinco fichas, su cierre, medir tiempos y la copia de seguridad | Pendiente |
 
@@ -56,7 +56,7 @@ Las entregas de cada bloque se detallan al llegar, con lo aprendido en el anteri
 |---|---|
 | 1. Repetir y decidir | 5 de 5 |
 | 2. Listas | 5 de 5 |
-| 3. Tablas | 0 de 5 |
+| 3. Tablas | 5 de 5 |
 | 4. Buscar y ordenar | 0 de 5 |
 | 5. Acercarse | 0 de 7 |
 | 6. Recursión | 0 de 6 |

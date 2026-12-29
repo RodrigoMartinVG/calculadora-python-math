@@ -1,6 +1,7 @@
 """Ejecuta los algoritmos y anota lo que pasa en cada línea.
 
-Lo usan la web (dentro del navegador) y las pruebas de las fichas.
+Lo usan la web (dentro del navegador) y las pruebas de las fichas. Una función puede usar
+las demás de la librería `algoritmos`, que no se anotan.
 """
 
 import ast
@@ -10,6 +11,8 @@ import re
 import sys
 from collections import Counter
 from copy import deepcopy
+
+import algoritmos
 
 ARCHIVO = "<ficha>"
 LIMITE = 1_000_000  # líneas ejecutadas antes de detenerse
@@ -47,12 +50,14 @@ def escribir(valor):
     return repr(valor)
 
 
-def extraer(modulo, funcion):
-    """Devuelve el código de una sola función."""
-    for nodo in ast.parse(modulo).body:
-        if isinstance(nodo, ast.FunctionDef) and nodo.name == funcion:
-            return ast.get_source_segment(modulo, nodo)
-    raise KeyError(funcion)
+def extraer(modulo, *funciones):
+    """Devuelve el código de esas funciones, separadas por una línea en blanco."""
+    codigos = {
+        nodo.name: ast.get_source_segment(modulo, nodo)
+        for nodo in ast.parse(modulo).body
+        if isinstance(nodo, ast.FunctionDef)
+    }
+    return "\n\n".join(codigos[funcion] for funcion in funciones)
 
 
 def buscar_bucles(fuente, funcion):
@@ -155,10 +160,11 @@ class Ejecucion:
         self.valor = self.error = None
         self.detenido = False
 
-        ambiente = {}
+        ambiente = {nombre: getattr(algoritmos, nombre) for nombre in algoritmos.__all__}
         try:
             llamada = ast.parse(expresion, mode="eval").body
             self.funcion = llamada.func.id
+            ambiente.pop(self.funcion, None)  # se prueba la que se escribió, no la de la librería
             codigo = compile(fuente, ARCHIVO, "exec")
             bucles = buscar_bucles(fuente, self.funcion)
             if bucles:
@@ -330,6 +336,8 @@ def forma(valor):
         return "numero"
     if type(valor) is list and all(forma(x) == "numero" for x in valor):
         return "lista"
+    if type(valor) is list and all(forma(fila) == "lista" for fila in valor):
+        return "matriz"
     return None
 
 

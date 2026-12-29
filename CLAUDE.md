@@ -30,4 +30,4 @@ App personal para aprender programación con algoritmos matemáticos y usarlos c
 
 - SvelteKit 3 se configura en `vite.config.ts` y usa `#lib/archivo.ts`, no `$lib`. Ante la duda, su documentación actual: https://svelte.dev/docs/kit
 - GitHub Pages sirve la web desde una subruta: los enlaces internos pasan siempre por `resolve()`.
-- `src/lib/python/motor.py` se ejecuta en el navegador y en las pruebas: solo biblioteca estándar.
+- `src/lib/python/motor.py` se ejecuta en el navegador y en las pruebas: solo biblioteca estándar y la librería `algoritmos`. Cada función nueva se añade en `algoritmos/__init__.py`.

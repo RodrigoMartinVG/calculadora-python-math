@@ -17,11 +17,14 @@ SIMBOLOS = {
     ast.FloorDiv: "//",
     ast.Pow: "**",
     ast.Not: "not",
+    ast.And: "and",
+    ast.Or: "or",
 }
 PALABRAS = {
     ast.FunctionDef: "def",
     ast.Return: "return",
     ast.Assign: "=",
+    ast.AugAssign: "+=",
     ast.While: "while",
     ast.If: "if",
     ast.For: "for",
@@ -29,7 +32,16 @@ PALABRAS = {
 }
 # Lo que se entiende sin explicarlo: nombres, números, sumar, restar y multiplicar.
 SIN_EXPLICAR = (ast.Module, ast.arguments, ast.arg, ast.expr_context, ast.Name, ast.Expr)
-SIN_EXPLICAR += (ast.BinOp, ast.UnaryOp, ast.Compare, ast.Add, ast.Sub, ast.Mult, ast.USub)
+SIN_EXPLICAR += (
+    ast.BinOp,
+    ast.UnaryOp,
+    ast.BoolOp,
+    ast.Compare,
+    ast.Add,
+    ast.Sub,
+    ast.Mult,
+    ast.USub,
+)
 
 
 def usa(codigo):
@@ -51,7 +63,9 @@ def usa(codigo):
                     cosas.add("`for` con una lista")
             case ast.BinOp(left=ast.List(), op=ast.Mult()):
                 cosas.add("repetir una lista")
-            case ast.Subscript(slice=ast.Name() | ast.BinOp()):
+            case ast.Subscript(value=ast.Subscript()):
+                cosas.add("dos índices")
+            case ast.Subscript(slice=ast.Name() | ast.BinOp() | ast.Constant()):
                 cosas.add("una casilla")
             case ast.Constant(value=bool()):
                 cosas.add(str(nodo.value))
@@ -72,9 +86,17 @@ def usa(codigo):
     return cosas
 
 
+def funciones(codigo):
+    return set(re.findall(r"^def (\w+)", codigo, re.M))
+
+
 def explica(ficha):
-    terminos = re.findall(r"^(.+?): ", ficha.bloques["python-nuevo"], re.M)
-    cosas = {*terminos, *re.findall(r"`([^`]+)`", " ".join(terminos))}
+    terminos = re.findall(r"^(.+?): ", ficha.bloques.get("python-nuevo", ""), re.M)
+    escritas = re.findall(r"`([^`]+)`", " ".join(terminos))
+    cosas = {*terminos, *escritas, *(cosa.removesuffix("()") for cosa in escritas)}
+    cosas |= funciones(ficha.fuente)
+    if any(re.fullmatch(r"\w+(\[\w+\]){2}", cosa) for cosa in cosas):
+        cosas.add("dos índices")
     if any(re.fullmatch(r"\w+\[\w+\]", cosa) for cosa in cosas):
         cosas.add("una casilla")
     if any(re.fullmatch(r"\[\w+\] \* \w+", cosa) for cosa in cosas):
@@ -89,9 +111,8 @@ FICHAS = [Ficha(ruta) for ruta in RUTAS]
 def test_solo_usa_lo_ya_explicado(lugar):
     explicado = set().union(*(explica(ficha) for ficha in FICHAS[: lugar + 1]))
     ficha = FICHAS[lugar]
-    propias = set(re.findall(r"^def (\w+)", ficha.contenido, re.M)) | {ficha.datos["funcion"]}
     codigos = [ficha.fuente, ficha.bloques["solucion"], ficha.bloques.get("inicio", "")]
-    assert set().union(*map(usa, codigos)) - explicado - propias == set()
+    assert set().union(*map(usa, codigos)) - explicado - funciones(ficha.contenido) == set()
 
 
 def test_detecta_lo_que_falta_por_explicar():

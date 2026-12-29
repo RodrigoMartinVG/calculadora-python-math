@@ -65,10 +65,15 @@ function campos(bloque: string, donde: string) {
 	};
 }
 
-function extraerFuncion(modulo: string, funcion: string, donde: string) {
-	const codigo = modulo.split(/\n{3,}/).find((trozo) => trozo.startsWith(`def ${funcion}(`));
-	if (!codigo) throw new Error(`${donde}: no existe la función «${funcion}»`);
-	return codigo.trimEnd();
+function extraerFunciones(modulo: string, funciones: string[], donde: string) {
+	const trozos = modulo.split(/\n{3,}/);
+	return funciones
+		.map((funcion) => {
+			const codigo = trozos.find((trozo) => trozo.startsWith(`def ${funcion}(`));
+			if (!codigo) throw new Error(`${donde}: no existe la función «${funcion}»`);
+			return codigo.trimEnd();
+		})
+		.join('\n\n');
 }
 
 function leerPaso(texto: string, algoritmo: Algoritmo, donde: string): Bloque[] {
@@ -171,17 +176,21 @@ function leerFicha(ruta: string, contenido: string): Ficha {
 	const [cabecera = '', ...secciones] = contenido.split(/^## /m);
 	const datos = campos(cabecera, ruta);
 	const funcion = datos.pedir('funcion');
-	const fuente = extraerFuncion(modulos[`/algoritmos/etapa_${etapa}.py`] ?? '', funcion, ruta);
+	const funciones = [...(datos.opcional('con')?.split(', ') ?? []), funcion];
+	const fuente = extraerFunciones(modulos[`/algoritmos/etapa_${etapa}.py`] ?? '', funciones, ruta);
+	const lineas = resaltar(fuente);
 	const bloque = (nombre: string) =>
 		new RegExp(`\`\`\`${nombre}\\n([\\s\\S]*?)\\n\`\`\``).exec(contenido)?.[1] ?? null;
 
+	const explicadas = campos(bloque('lineas') ?? '', ruta);
 	const algoritmo: Algoritmo = {
 		funcion,
 		fuente,
-		lineas: resaltar(fuente),
-		explicaciones: campos(bloque('lineas') ?? '', ruta).pares.map(([, explicacion]) =>
-			enLinea(explicacion)
-		),
+		lineas,
+		explicaciones: lineas.map((_, i) => {
+			const explicacion = explicadas.opcional(`${i + 1}`);
+			return explicacion === null ? undefined : enLinea(explicacion);
+		}),
 		entradas: datos
 			.pedir('entradas')
 			.split(/, (?=\w+ = )/)

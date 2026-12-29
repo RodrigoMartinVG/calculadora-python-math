@@ -8,8 +8,13 @@ import Escalera from './Escalera.svelte';
 import Euclides from './Euclides.svelte';
 import Horner from './Horner.svelte';
 import Intervalos from './Intervalos.svelte';
-import { entero, lista } from './numeros.ts';
+import { entero, lista, matriz } from './numeros.ts';
+import Pascal from './Pascal.svelte';
+import Plano from './Plano.svelte';
+import Producto from './Producto.svelte';
 import Puntos from './Puntos.svelte';
+import Trasponer from './Trasponer.svelte';
+import Vida from './Vida.svelte';
 
 /** Un dibujo recibe lo que anotó Python y el paso que se está mirando. */
 export interface PropsFigura {
@@ -19,6 +24,8 @@ export interface PropsFigura {
 	dicha?: string | undefined;
 	/** Está cuando hay una pregunta abierta: se contesta señalando en el dibujo. */
 	alElegir?: ((respuesta: string) => void) | undefined;
+	/** Vuelve a ejecutar con otros datos, desde el principio o ya en el último paso. */
+	alCambiar?: ((entradas: string[], alFinal?: boolean) => void) | undefined;
 }
 interface Figura {
 	componente: Component<PropsFigura>;
@@ -33,6 +40,17 @@ const entradas = ({ pasos }: Recorrido) => Object.values(pasos[0]?.variables ?? 
 const positivas = (r: Recorrido) => entradas(r).every((n) => n !== null && n > 0);
 const entre = (r: Recorrido, desde: number, hasta: number) =>
 	entradas(r).every((n) => n !== null && n >= desde && n <= hasta);
+/** Las matrices de entrada, si todas sus filas miden lo mismo y sus valores caben. */
+const tablas = ({ pasos }: Recorrido) => {
+	const todas = Object.values(pasos[0]?.variables ?? {}).map(matriz);
+	const bien = todas.every(
+		(a) =>
+			a[0]?.length &&
+			a.flat().every((v) => v.length < 5) &&
+			a.every((f) => f.length === a[0]!.length)
+	);
+	return bien ? todas.map((a) => ({ a, alto: a.length, ancho: a[0]!.length })) : [];
+};
 const cortas = (r: Recorrido) => r.total_vueltas <= 12;
 
 /** El dibujo de cada algoritmo, por el nombre de su función. */
@@ -98,5 +116,45 @@ export const figuras: Record<string, Figura> = {
 			return cuantos > 0 && cuantos <= 6 && cortos;
 		},
 		aviso: 'El dibujo sale con entre 1 y 6 coeficientes, y resultados cortos.'
+	},
+	pascal: {
+		componente: Pascal,
+		cabe: (r) => entre(r, 1, 10),
+		aviso: 'El dibujo sale con entre 1 y 10 filas.'
+	},
+	producto_escalar: {
+		componente: Plano,
+		cabe: ({ pasos }) =>
+			Object.values(pasos[0]!.variables).every((texto) => {
+				const numeros = lista(texto).map(entero);
+				return numeros.length === 2 && numeros.every((n) => n !== null && Math.abs(n) <= 5);
+			}),
+		aviso: 'El plano sale con dos listas de dos enteros, entre −5 y 5.'
+	},
+	transpuesta: {
+		componente: Trasponer,
+		senala: true,
+		cabe: (r) => tablas(r).some(({ alto, ancho }) => alto <= 6 && ancho <= 6),
+		aviso: 'El dibujo sale con hasta 6 filas y 6 columnas, y números de hasta 4 cifras.'
+	},
+	producto: {
+		componente: Producto,
+		senala: true,
+		cabe: (r) => {
+			const [a, b] = tablas(r);
+			return (
+				!!a && !!b && a.ancho === b.alto && a.alto <= 6 && b.alto <= 6 && a.ancho + b.ancho <= 8
+			);
+		},
+		aviso: 'El dibujo sale con matrices chicas, si a tiene tantas columnas como filas tiene b.'
+	},
+	vida: {
+		componente: Vida,
+		cabe: (r) =>
+			tablas(r).some(
+				({ a, alto, ancho }) =>
+					alto <= 10 && ancho <= 10 && a.flat().every((valor) => valor === '0' || valor === '1')
+			),
+		aviso: 'El dibujo sale con tableros de hasta 10 por 10, hechos de ceros y unos.'
 	}
 };

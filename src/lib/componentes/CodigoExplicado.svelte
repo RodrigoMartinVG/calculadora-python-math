@@ -13,7 +13,7 @@
 			<div class="linea">
 				<span class="numero" aria-hidden="true">{i + 1}</span><code>{@html html}</code>
 			</div>
-			<p>{@html algoritmo.explicaciones[i]}</p>
+			<p>{@html algoritmo.explicaciones[i] ?? ''}</p>
 		</div>
 	{/each}
 </section>

@@ -1,13 +1,14 @@
 # Formato de una ficha
 
-Cada ficha es un archivo `etapa-N/M-nombre.md`. El algoritmo está en `algoritmos/etapa_N.py`, en una función sin líneas en blanco y separada de las demás por dos.
+Cada ficha es un archivo `etapa-N/M-nombre.md`. El algoritmo está en `algoritmos/etapa_N.py`, en una función sin líneas en blanco y separada de las demás por dos. Puede usar los de fichas anteriores.
 
 ## Cabecera
 
 ```
 # Título
 funcion: nombre de la función en Python
-entradas: a = 48, b = 18. También listas: lista = [3, 1, 2]
+con: otras funciones que se enseñan encima, como `vecinos` (opcional)
+entradas: a = 48, b = 18. También listas, [3, 1, 2], y matrices, [[1, 2], [3, 4]]
 invariante: expresión que no cambia de una vuelta a otra (opcional)
 observar: expresión que interesa ver en cada vuelta (opcional)
 columnas: variables que salen en la tabla de vueltas; sin esto, todas (opcional)
@@ -31,7 +32,7 @@ Siempre estos títulos y en este orden. Lo que no es un bloque especial es texto
 - **`frases`**: qué está por hacer cada línea, con los valores del momento. Se explica abajo.
 - **`pregunta`**: lo que el dibujo pregunta antes de seguir. Se explica abajo.
 - **`comparar`**: el trabajo de cada método. Se explica abajo.
-- **`lineas`**: una explicación por cada línea del código, numeradas.
+- **`lineas`**: una explicación por cada línea del código, numeradas. Las que están en blanco no llevan.
 - **`cambiar`**: `funcion`, `pista` y `casos`, separados por punto y coma: `f(1) = 2; f(2) = 4`.
 - **`limite`**: un caso por línea: `f(1) = 2 | comentario`. Con `LIMITE` como resultado se comprueba que el cálculo se detiene; con `MEMORIA`, que no cabe en la memoria del navegador, y con el nombre de un error, como `IndexError`, que falla con ese error.
 - **`datos`**: de dónde sale cada número que se cuenta en el texto. No se ve en la web: solo lo leen las pruebas. `veces(8, "criba(1000)") = 1411` comprueba la cuenta y que el texto diga «1.411». También vale `vueltas("es_primo(7)")`.
@@ -79,7 +80,9 @@ Cada ficha tiene dos en `src/lib/figuras/`, buscados por el nombre de su funció
 - **`figuras.ts`**: el dibujo de «Ejecutar», con qué números se puede hacer y el aviso para los demás.
 - **`esquemas.ts`**: la versión pequeña de la portada, hecha de trazos que aparecen por fases.
 
-Se hacen con las piezas compartidas, como `Casillas.svelte`. Si la ficha pregunta, salen botones con las respuestas. Si es mejor señalar en el dibujo, se pone `senala: true` en `figuras.ts` y el dibujo usa `alElegir`, que solo está mientras la pregunta sigue abierta.
+Se hacen con las piezas compartidas: `Casillas.svelte` para una lista y `Tabla.svelte` para una matriz. Si la ficha pregunta, salen botones con las respuestas. Si es mejor señalar en el dibujo, se pone `senala: true` en `figuras.ts` y el dibujo usa `alElegir`, que solo está mientras la pregunta sigue abierta.
+
+Un dibujo también puede dejar cambiar los datos. Llama a `alCambiar` con las entradas nuevas, y se ejecuta otra vez sin que el dibujo pierda el foco.
 
 Cómo deben ser está en `docs/estetica.md`.
 

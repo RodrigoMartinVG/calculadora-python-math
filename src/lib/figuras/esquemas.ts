@@ -6,8 +6,9 @@ export interface Trazo {
 	texto?: string;
 	x?: number;
 	y?: number;
-	/** La fase en la que aparece. */
+	/** La fase en la que aparece y, si se va, en la que deja de verse. */
 	desde: number;
+	hasta?: number;
 	clase?: 'tenue' | 'tinte' | 'pleno';
 }
 interface EsquemaDatos {
@@ -70,9 +71,94 @@ const evaluar = [
 	];
 });
 
+/** pascal(4): cada número, debajo de los dos que suma. */
+const pascal = [[1], [1, 1], [1, 2, 1], [1, 3, 3, 1]].flatMap((fila, n) =>
+	fila.flatMap((valor, k): Trazo[] => {
+		const [x, y] = [80 + (k - n / 2) * 34, 6 + n * 16];
+		return [
+			{ texto: `${valor}`, x, y, desde: n },
+			...(valor > 1
+				? [
+						{
+							d: `M${x - 13} ${y - 10}l7 5M${x + 13} ${y - 10}l-7 5`,
+							desde: n,
+							clase: 'tenue' as const
+						}
+					]
+				: [])
+		];
+	})
+);
+
+/** producto_escalar([4, 2], [1, 3]): la sombra de una flecha sobre la otra. */
+const vectores: Trazo[] = [
+	{ d: 'M40 54L120 14M109 13.5L120 14L113.5 23', desde: 0 },
+	{ d: 'M40 54L60 -6M50.5 2L60 -6L63 6', desde: 1 },
+	{ d: 'M60 -6L80 34', desde: 2, clase: 'tenue' },
+	{ d: 'M39 52.5L79 32.5L80.5 35.5L40.5 55.5z', desde: 3, clase: 'pleno' }
+];
+
+/** transpuesta de 2 por 3: la columna que se lee, y la fila que se escribe. */
+const transpuesta: Trazo[] = [
+	...[0, 1, 2].flatMap((c) =>
+		[0, 1].map((f): Trazo => ({ d: caja(c * 18, 10 + f * 18, 15, 15), desde: 0 }))
+	),
+	...[0, 1, 2].flatMap((c) =>
+		[0, 1].flatMap((f): Trazo[] => [
+			{ d: caja(c * 18, 10 + f * 18, 15, 15), desde: c + 1, hasta: c + 2, clase: 'tinte' },
+			{ d: caja(100 + f * 18, 1 + c * 18, 15, 15), desde: 0, clase: 'tenue' },
+			{ d: caja(100 + f * 18, 1 + c * 18, 15, 15), desde: c + 1, clase: 'tinte' }
+		])
+	)
+];
+
+/** producto de 2 por 2: cada casilla sale del cruce de una fila y una columna. */
+const producto: Trazo[] = [0, 1, 2, 3].flatMap((n): Trazo[] => {
+	const [f, c] = [Math.floor(n / 2), n % 2];
+	const [arriba, abajo, izquierda, derecha] = [0, 32, 40, 86];
+	const casilla = (x: number, y: number) => caja(x + c * 15, y + f * 15, 12, 12);
+	const cruce = { desde: n + 1, hasta: n + 2, clase: 'tinte' as const };
+	return [
+		{ d: casilla(derecha, arriba), desde: 0 },
+		{ d: casilla(izquierda, abajo), desde: 0 },
+		{ d: casilla(derecha, abajo), desde: 0, clase: 'tenue' },
+		{ d: caja(izquierda, abajo + f * 15, 27, 12), ...cruce },
+		{ d: caja(derecha + c * 15, arriba, 12, 27), ...cruce },
+		{ d: casilla(derecha, abajo), desde: n + 1, clase: 'pleno' }
+	];
+});
+
+/** vida: una figura que camina. En cada fase, las células vivas de una generación. */
+const vida: Trazo[] = [
+	...Array.from({ length: 50 }, (_, i): Trazo => ({
+		d: caja(20 + (i % 10) * 12, Math.floor(i / 10) * 12, 10, 10),
+		desde: 0,
+		clase: 'tenue'
+	})),
+	...[
+		['01', '12', '20', '21', '22'],
+		['10', '12', '21', '22', '31'],
+		['12', '20', '22', '31', '32'],
+		['11', '22', '23', '31', '32'],
+		['12', '23', '31', '32', '33']
+	].flatMap((vivas, fase, todas) =>
+		vivas.map((lugar): Trazo => ({
+			d: caja(20 + (Number(lugar[1]) + 3) * 12, Number(lugar[0]) * 12, 10, 10),
+			desde: fase,
+			...(fase < todas.length - 1 && { hasta: fase + 1 }),
+			clase: 'pleno'
+		}))
+	)
+];
+
 export const esquemas: Record<string, EsquemaDatos> = {
 	factorizar: { fases: 5, trazos: factorizar },
 	divisores: { fases: 3, trazos: divisores },
 	a_base: { fases: 6, trazos: aBase },
-	evaluar: { fases: 4, trazos: evaluar }
+	evaluar: { fases: 4, trazos: evaluar },
+	pascal: { fases: 3, trazos: pascal },
+	producto_escalar: { fases: 3, trazos: vectores },
+	transpuesta: { fases: 4, trazos: transpuesta },
+	producto: { fases: 5, trazos: producto },
+	vida: { fases: 4, trazos: vida }
 };

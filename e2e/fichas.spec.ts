@@ -15,7 +15,21 @@ const FICHAS = {
 		'en 29 vueltas, más 24 del bucle de dentro'
 	],
 	'cambio-de-base-numerica': ["a_base(26, 2) = '11010'", 'en 5 vueltas'],
-	'regla-de-horner': ['evaluar([2, -6, 2, -1], 3) = 5', 'en 4 vueltas']
+	'regla-de-horner': ['evaluar([2, -6, 2, -1], 3) = 5', 'en 4 vueltas'],
+	'triangulo-de-pascal': [
+		'pascal(5) = [[1], [1, 1], [1, 2, 1], [1, 3, 3, 1], [1, 4, 6, 4, 1]]',
+		'en 5 vueltas, más 6 del bucle de dentro'
+	],
+	vectores: ['producto_escalar([4, 2], [1, 3]) = 10', 'en 2 vueltas'],
+	'suma-transpuesta-y-traza': [
+		'transpuesta([[1, 2, 3], [4, 5, 6]]) = [[1, 4], [2, 5], [3, 6]]',
+		'en 3 vueltas, más 6 del bucle de dentro'
+	],
+	'producto-de-matrices': [
+		'producto([[2, 1], [1, 3]], [[3, 4], [5, 2]]) = [[11, 10], [18, 10]]',
+		'en 2 vueltas, más 4 del bucle de dentro'
+	],
+	'juego-de-la-vida': ['vida(tablero) = 5 filas de 5', 'en 5 vueltas, más 25 del bucle de dentro']
 };
 
 const bloque = (ficha: string, nombre: string) => {
@@ -290,6 +304,81 @@ test('el rectángulo de puntos se cambia a mano hasta avanzar', async ({ page })
 	await expect(page.locator('.repetida')).toHaveText(['4 × 3']);
 	await page.getByRole('button', { name: 'Siguiente' }).click();
 	await expect(alto).toHaveValue('1');
+});
+
+test('una matriz se contesta tocando la casilla de destino', async ({ page }) => {
+	await page.goto('fichas/suma-transpuesta-y-traza/ejecutar');
+	const frase = page.locator('.frase');
+	await page.getByRole('button', { name: 'Reproducir' }).click();
+	await expect(frase).toHaveText('El 4 está en la fila 1, columna 0. ¿A qué casilla va a parar?');
+	await page.getByRole('button', { name: 'Fila 1, columna 0: vacía' }).click();
+	await expect(page.locator('.replica')).toContainText('En la fila 1 de la nueva va la columna 1');
+	await page.getByRole('button', { name: 'Fila 0, columna 1: vacía' }).click();
+	await expect(frase).toContainText('Sí. Estaba en la fila 1, columna 0');
+});
+
+test('un producto se contesta señalando una fila y una columna', async ({ page }) => {
+	await page.goto('fichas/producto-de-matrices/ejecutar');
+	const frase = page.locator('.frase');
+	await page.getByRole('button', { name: 'Reproducir' }).click();
+	await expect(frase).toContainText('forman la casilla (0, 1)');
+	await page.getByRole('button', { name: '3, en la fila 1 de a' }).click();
+	await expect(page.locator('.dicha')).toHaveCount(2); // falta elegir la columna
+	await page.getByRole('button', { name: '2, en la columna 1 de b' }).click();
+	await expect(page.locator('.replica')).toContainText('sale otra casilla: la (1, 1)');
+	await page.getByRole('button', { name: '2, en la fila 0 de a' }).click();
+	await expect(frase).toHaveText('Sí. La fila 0, columna 1: 2 × 4 + 1 × 2 = 10.');
+});
+
+test('la flecha se mueve con el ratón y con el teclado @telefono', async ({ page }) => {
+	await page.goto('fichas/vectores/ejecutar');
+	const cuenta = page.locator('.resultado code');
+	const punta = page.getByRole('button', { name: 'Punta de v' });
+	await expect(cuenta).toHaveText('producto_escalar([4, 2], [1, 3]) = 10');
+	await punta.focus();
+	await page.keyboard.press('ArrowLeft');
+	await expect(cuenta).toHaveText('producto_escalar([4, 2], [0, 3]) = 6');
+	await page.keyboard.press('ArrowLeft');
+	await expect(cuenta).toHaveText('producto_escalar([4, 2], [-1, 3]) = 2');
+	await page.keyboard.press('ArrowDown');
+	await expect(cuenta).toHaveText('producto_escalar([4, 2], [-1, 2]) = 0');
+	await expect(page.getByText('Da 0: son perpendiculares')).toBeVisible();
+	await expect(punta).toBeFocused();
+	await expect(page.getByRole('textbox', { name: 'v' })).toHaveValue('[-1, 2]');
+
+	const plano = (await page.locator('.plano svg').boundingBox())!;
+	await punta.hover();
+	await page.mouse.down();
+	await page.mouse.move(plano.x + plano.width / 2, plano.y + (plano.height * 2.5) / 11, {
+		steps: 4
+	});
+	await page.mouse.up();
+	await expect(cuenta).toHaveText('producto_escalar([4, 2], [0, 3]) = 6');
+});
+
+test('en el juego de la vida se dibuja, se apuesta y se avanza @telefono', async ({ page }) => {
+	await page.goto('fichas/juego-de-la-vida/ejecutar');
+	const [tablero, nuevo] = [page.locator('.par .tabla').nth(0), page.locator('.par .tabla').nth(1)];
+	const frase = page.locator('.frase');
+	// Una fila de tres: se apagan dos células y se enciende otra.
+	for (const [f, c] of [
+		[0, 1],
+		[1, 2],
+		[2, 0],
+		[2, 3]
+	])
+		await tablero.getByRole('button', { name: `Fila ${f}, columna ${c}:` }).click();
+	await expect(tablero.locator('.viva')).toHaveCount(3);
+	await nuevo.getByRole('button', { name: 'Fila 1, columna 2:' }).click();
+	await nuevo.getByRole('button', { name: 'Fila 2, columna 1:' }).click();
+	await page.getByRole('slider', { name: 'Paso' }).press('End');
+	await expect(frase).toHaveText('Devuelve 5 filas de 5.');
+	await expect(
+		page.getByText('Acertaste 1 de las 3 que viven, y marcaste 1 de más.')
+	).toBeVisible();
+	await page.getByRole('button', { name: 'Siguiente generación' }).click();
+	await expect(tablero.getByRole('button', { name: 'Fila 1, columna 2: viva' })).toBeVisible();
+	await expect(nuevo.getByRole('button', { name: 'Fila 2, columna 1: viva' })).toBeVisible();
 });
 
 test('la pregunta se contesta solo con el teclado', async ({ page }) => {

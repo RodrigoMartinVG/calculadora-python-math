@@ -12,13 +12,29 @@ export function lista(texto: string | undefined) {
 	return dentro ? dentro.split(', ') : [];
 }
 
+/** Una lista de filas: '[[1, 2], [3, 4]]' pasa a [['1', '2'], ['3', '4']]. */
+export const matriz = (texto: string | undefined) =>
+	/^\[\[.*\]\]$/.test(texto ?? '')
+		? texto!
+				.slice(1, -1)
+				.split(/(?<=\]), /)
+				.map(lista)
+		: [];
+
 /** Un texto de Python, sin sus comillas. */
 export const sinComillas = (texto: string | null | undefined) =>
 	(texto ?? '').replace(/^(['"])(.*)\1$/, '$2');
 
-/** Las listas largas, solo el comienzo: no caben en una casilla. */
-export function resumir(texto: string) {
+/** Las listas y las matrices que no caben, abreviadas. */
+export function resumir(texto: string, tope = 44) {
+	if (texto.length <= tope) return texto;
+	const filas = matriz(texto);
+	if (filas.length) {
+		const cuantas = `${filas.length} ${filas.length === 1 ? 'fila' : 'filas'}`;
+		const ancho = filas[0]!.length;
+		return filas.every((fila) => fila.length === ancho) ? `${cuantas} de ${ancho}` : cuantas;
+	}
 	const elementos = lista(texto);
-	if (texto.length <= 44 || elementos.length < 5) return texto;
+	if (elementos.length < 5) return texto;
 	return `[${elementos.slice(0, 3).join(', ')}, …] (${elementos.length} elementos)`;
 }

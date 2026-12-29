@@ -2,15 +2,25 @@
 	import type { Algoritmo } from '#lib/fichas.ts';
 	import { figuras } from '#lib/figuras/figuras.ts';
 	import FlujoEuclides from '#lib/figuras/FlujoEuclides.svelte';
+	import { resumir } from '#lib/figuras/numeros.ts';
 	import { explicar } from '#lib/python/errores.ts';
 	import type { Recorrido } from '#lib/python/python.svelte.ts';
 	import Codigo from './Codigo.svelte';
 	import Comparador from './Comparador.svelte';
 	import Variables from './Variables.svelte';
 
-	let { algoritmo, recorrido }: { algoritmo: Algoritmo; recorrido: Recorrido } = $props();
+	interface Props {
+		algoritmo: Algoritmo;
+		recorrido: Recorrido;
+		/** Si se empieza mirando el último paso. */
+		alFinal: boolean;
+		/** Un dibujo puede cambiar los datos y volver a ejecutar. */
+		alCambiar: (entradas: string[], alFinal?: boolean) => void;
+	}
+	let { algoritmo, recorrido, alFinal, alCambiar }: Props = $props();
 
-	let actual = $state(0);
+	// Con otro recorrido se vuelve a empezar, pero el dibujo es el mismo y no pierde el foco.
+	let actual = $derived(alFinal ? recorrido.pasos.length - 1 : 0);
 	let andando = $state(false);
 	let rueda = $state<HTMLDivElement>();
 
@@ -36,6 +46,14 @@
 			: `${cuenta}, más ${dentro.toLocaleString('es')} del bucle de dentro`;
 	});
 
+	/** Con datos largos, los nombres de las entradas dicen más que sus valores. */
+	const cuenta = $derived.by(() => {
+		const { expresion, resultado } = recorrido;
+		if (expresion.length <= 60) return `${expresion} = ${resultado}`;
+		const nombres = algoritmo.entradas.map(({ nombre }) => nombre).join(', ');
+		return `${algoritmo.funcion}(${nombres}) = ${resumir(resultado ?? '')}`;
+	});
+
 	const figura = $derived(figuras[algoritmo.funcion]);
 	const cabe = $derived(recorrido.resultado !== null && !!figura?.cabe(recorrido));
 	/** El esquema de Euclides solo admite valores que quepan en sus cajas. */
@@ -45,7 +63,10 @@
 	);
 
 	/** Lo que se contestó en cada paso, y si hizo falta ver la respuesta. */
-	let dichas = $state<Record<number, { valor: string; vista: boolean }>>({});
+	let dichas = $derived.by(() => {
+		const vacias: Record<number, { valor: string; vista: boolean }> = $state({});
+		return recorrido && vacias;
+	});
 	const pregunta = $derived(cabe ? paso?.pregunta : null);
 	const dicha = $derived(dichas[actual]);
 	const abierta = $derived(!!pregunta && dicha?.valor !== pregunta.respuesta);
@@ -111,7 +132,7 @@
 
 {#snippet celda(valor: string | undefined, conBarra = !conDentro)}
 	<td>
-		{valor ?? ''}
+		{resumir(valor ?? '')}
 		{#if conBarra && valor !== undefined}<i style:--parte={parte(valor)}></i>{/if}
 	</td>
 {/snippet}
@@ -120,7 +141,7 @@
 	{#if recorrido.resultado === null}
 		{explicar(recorrido, algoritmo.funcion)}
 	{:else}
-		<code>{recorrido.expresion} = {recorrido.resultado}</code> en {vueltas}
+		<code>{cuenta}</code> en {vueltas}
 	{/if}
 </p>
 
@@ -135,6 +156,7 @@
 						{actual}
 						dicha={dicha?.valor}
 						alElegir={abierta ? contestar : undefined}
+						{alCambiar}
 					/>
 				</div>
 			{:else if figura}
@@ -150,7 +172,7 @@
 					{:else if pregunta && dicha}
 						{dicha.vista ? '' : 'Sí. '}{pregunta.contesta[dicha.valor]}
 					{:else if paso.devuelve !== undefined}
-						Devuelve {paso.devuelve}.
+						Devuelve {resumir(paso.devuelve, 60)}.
 					{:else}
 						{paso.frase ?? `Está por ejecutar la línea ${paso.linea}.`}
 					{/if}
@@ -274,7 +296,7 @@
 	}
 	.mesa {
 		display: grid;
-		grid-template-columns: fit-content(34rem) minmax(0, 1fr);
+		grid-template-columns: fit-content(min(42rem, 63%)) minmax(0, 1fr);
 		grid-template-rows: auto 1fr;
 		gap: 2rem 3.5rem;
 		align-items: start;
@@ -342,6 +364,9 @@
 	th code {
 		font-size: inherit;
 	}
+	td {
+		white-space: nowrap;
+	}
 	td i {
 		display: block;
 		width: calc(var(--parte) * clamp(2.5rem, 11vw, 9rem));
@@ -368,16 +393,15 @@
 		.escena {
 			grid-area: auto;
 		}
-		/* Dos líneas siempre, para que los mandos no salten. */
-		.frase {
-			min-height: 3.2em;
-		}
 		.conversa {
 			min-height: 13rem;
 		}
 	}
-	/* Si no cabe todo en una fila, la barra baja con su cuenta. */
+	/* La frase reserva dos líneas y, si no cabe todo en una fila, la barra baja con su cuenta. */
 	@container (max-width: 34rem) {
+		.frase {
+			min-height: 3.2em;
+		}
 		input {
 			flex-basis: 60%;
 			margin-left: 0;

@@ -142,4 +142,4 @@ a_base(100, 40) = IndexError | Falla, y al menos avisa. Sobran 20, y el texto de
 
 **En la práctica.** Python trae `bin` y `hex`: `hex(255)` es `'0xff'`. Lo que va delante indica la base.
 
-**Dónde vuelve.** En las reglas de Wolfram (etapa 14), donde los unos y ceros de un número deciden cómo crece un dibujo.
+**Dónde vuelve.** En el punto flotante (etapa 5), donde verás por qué 0,1 no se puede escribir exacto con unos y ceros.

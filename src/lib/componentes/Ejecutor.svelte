@@ -12,8 +12,16 @@
 	let ocupado = $state(false);
 	let recorrido = $state.raw<Datos | null>(null);
 	let fallo = $state('');
+	/** Cambia al ejecutar desde aquí. Si los datos los cambia el dibujo, sigue siendo el mismo. */
+	let tanda = $state(0);
+	let alFinal = $state(false);
 
-	async function correr() {
+	function cambiar(entradas: string[], final = false) {
+		valores = entradas;
+		correr(false, final);
+	}
+
+	async function correr(otraTanda = true, final = false) {
 		ocupado = true;
 		try {
 			const { fuente, funcion, entradas, guion } = algoritmo;
@@ -31,6 +39,8 @@
 				fallo = explicarEntrada(r.entrada_mala, r.forma);
 			} else {
 				recorrido = r;
+				alFinal = final;
+				if (otraTanda) tanda++;
 				fallo = '';
 			}
 		} catch (error) {
@@ -40,7 +50,7 @@
 		ocupado = false;
 	}
 
-	onMount(correr);
+	onMount(() => void correr());
 </script>
 
 <form
@@ -67,8 +77,8 @@
 {#if fallo}
 	<p class="aviso" role="alert">{fallo}</p>
 {:else if recorrido}
-	{#key recorrido}
-		<Recorrido {algoritmo} {recorrido} />
+	{#key tanda}
+		<Recorrido {algoritmo} {recorrido} {alFinal} alCambiar={cambiar} />
 	{/key}
 {:else}
 	<p class="nota">Ejecutando…</p>
@@ -83,6 +93,7 @@
 		display: flex;
 		align-items: center;
 		gap: 0.5rem;
+		max-width: 100%;
 	}
 	input {
 		max-width: 100%;

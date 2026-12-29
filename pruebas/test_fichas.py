@@ -28,7 +28,8 @@ class Ficha:
         self.datos = campos(self.contenido.split("\n## ")[0])
         self.bloques = dict(re.findall(r"```([\w-]+)\n(.*?)\n```", self.contenido, re.S))
         modulo = RAIZ / "algoritmos" / f"{ruta.parent.name.replace('-', '_')}.py"
-        self.fuente = motor.extraer(modulo.read_text(), self.datos["funcion"])
+        con = self.datos["con"].split(", ") if "con" in self.datos else []
+        self.fuente = motor.extraer(modulo.read_text(), *con, self.datos["funcion"])
         self.guion = {
             "invariante": self.datos.get("invariante"),
             "observar": self.datos.get("observar"),
@@ -62,7 +63,8 @@ def test_tiene_los_seis_pasos(ficha):
 
 def test_explica_todas_las_lineas(ficha):
     explicadas = [int(n) for n in re.findall(r"^(\d+): ", ficha.bloques["lineas"], re.M)]
-    assert explicadas == list(range(1, len(ficha.fuente.split("\n")) + 1))
+    escritas = [n for n, linea in enumerate(ficha.fuente.split("\n"), 1) if linea]
+    assert explicadas == escritas
 
 
 def test_la_prediccion_es_correcta(ficha):
