@@ -1,0 +1,9 @@
+package-lock.json
+/.svelte-kit
+/build
+/.venv
+/test-results
+/playwright-report
+/.claude
+# El contenido se cuida a mano
+*.md

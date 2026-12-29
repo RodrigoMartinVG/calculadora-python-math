@@ -1,0 +1,184 @@
+/** Lee las fichas (Markdown) y los algoritmos (Python) al construir la web. */
+import { marked, type Token, type TokensList } from 'marked';
+import { PASOS, type Algoritmo, type Bloque } from '#lib/fichas.ts';
+import { resaltar } from './resaltar.ts';
+
+const archivos = import.meta.glob<string>('/fichas/etapa-*/*.md', {
+	query: '?raw',
+	import: 'default',
+	eager: true
+});
+const modulos = import.meta.glob<string>('/algoritmos/etapa_*.py', {
+	query: '?raw',
+	import: 'default',
+	eager: true
+});
+
+export interface Ficha {
+	id: string;
+	etapa: number;
+	titulo: string;
+	resumen: string;
+	algoritmo: Algoritmo;
+	/** Los bloques de cada paso, en el orden de PASOS. */
+	pasos: Bloque[][];
+}
+
+const enLinea = (texto: string) => marked.parseInline(texto, { async: false });
+
+/** Convierte líneas «clave: valor» en un diccionario que protesta si falta algo. */
+function campos(bloque: string, donde: string) {
+	const pares = bloque
+		.split('\n')
+		.filter((linea) => linea.includes(': '))
+		.map((linea): [string, string] => {
+			const corte = linea.indexOf(': ');
+			return [linea.slice(0, corte), linea.slice(corte + 2)];
+		});
+	const mapa = new Map(pares);
+	return {
+		pares,
+		opcional: (clave: string) => mapa.get(clave) ?? null,
+		pedir(clave: string) {
+			const valor = mapa.get(clave);
+			if (valor === undefined) throw new Error(`${donde}: falta «${clave}»`);
+			return valor;
+		}
+	};
+}
+
+function extraerFuncion(modulo: string, funcion: string, donde: string) {
+	const codigo = modulo.split(/\n{3,}/).find((trozo) => trozo.startsWith(`def ${funcion}(`));
+	if (!codigo) throw new Error(`${donde}: no existe la función «${funcion}»`);
+	return codigo.trimEnd();
+}
+
+function leerPaso(texto: string, algoritmo: Algoritmo, donde: string): Bloque[] {
+	const partes = marked.lexer(texto);
+	const codigos = new Map(
+		partes.flatMap((p) => (p.type === 'code' ? [[p.lang as string, p.text as string]] : []))
+	);
+	const bloques: Bloque[] = [];
+	let destino = bloques;
+
+	for (const parte of partes) {
+		if (parte.type === 'space') continue;
+		if (parte.type !== 'code') {
+			destino.push({ tipo: 'texto', html: aHtml(parte, partes) });
+			continue;
+		}
+		const contenido = parte.text as string;
+		switch (parte.lang) {
+			case 'predecir': {
+				const c = campos(contenido, donde);
+				destino.push({
+					tipo: 'predecir',
+					pregunta: enLinea(c.pedir('pregunta')),
+					comprobar: c.pedir('comprobar'),
+					explicacion: enLinea(c.pedir('explicacion'))
+				});
+				break;
+			}
+			case 'lineas':
+				destino.push({ tipo: 'lineas' });
+				break;
+			case 'python-nuevo':
+				destino.push({
+					tipo: 'python-nuevo',
+					terminos: campos(contenido, donde).pares.map(([termino, significado]) => ({
+						termino: enLinea(termino),
+						significado: enLinea(significado)
+					}))
+				});
+				break;
+			case 'cambiar': {
+				const c = campos(contenido, donde);
+				const despues: Bloque[] = [];
+				destino.push({
+					tipo: 'cambiar',
+					inicio: codigos.get('inicio') ?? algoritmo.fuente,
+					casos: c.pedir('casos'),
+					pista: enLinea(c.pedir('pista')),
+					solucion: resaltar(codigos.get('solucion') ?? ''),
+					despues
+				});
+				destino = despues;
+				break;
+			}
+			case 'inicio':
+			case 'solucion':
+				break; // ya forman parte de «cambiar»
+			case 'limite':
+				destino.push({
+					tipo: 'limite',
+					casos: contenido.split('\n').map((linea) => {
+						const [caso = '', comentario = ''] = linea.split(' | ');
+						return {
+							expresion: caso.slice(0, caso.lastIndexOf(' = ')),
+							comentario: enLinea(comentario)
+						};
+					})
+				});
+				break;
+			default:
+				throw new Error(`${donde}: bloque desconocido «${parte.lang}»`);
+		}
+	}
+	return bloques;
+}
+
+function aHtml(parte: Token, todas: TokensList) {
+	const html = marked.parser(Object.assign([parte], { links: todas.links }));
+	return html
+		.replaceAll('<table>', '<div class="rueda"><table>')
+		.replaceAll('</table>', '</table></div>');
+}
+
+function leerFicha(ruta: string, contenido: string): Ficha {
+	const partesRuta = /etapa-(\d+)\/\d+-(.+)\.md$/.exec(ruta);
+	if (!partesRuta) throw new Error(`${ruta}: el nombre debe ser etapa-N/N-nombre.md`);
+	const [, etapa = '', id = ''] = partesRuta;
+
+	const [cabecera = '', ...secciones] = contenido.split(/^## /m);
+	const datos = campos(cabecera, ruta);
+	const funcion = datos.pedir('funcion');
+	const fuente = extraerFuncion(modulos[`/algoritmos/etapa_${etapa}.py`] ?? '', funcion, ruta);
+	const lineas = /```lineas\n([\s\S]*?)\n```/.exec(contenido)?.[1] ?? '';
+
+	const algoritmo: Algoritmo = {
+		funcion,
+		fuente,
+		lineas: resaltar(fuente),
+		explicaciones: campos(lineas, ruta).pares.map(([, explicacion]) => enLinea(explicacion)),
+		entradas: datos
+			.pedir('entradas')
+			.split(', ')
+			.map((entrada) => {
+				const [nombre = '', valor = ''] = entrada.split(' = ');
+				return { nombre, valor };
+			}),
+		invariante: datos.opcional('invariante'),
+		observar: datos.opcional('observar')
+	};
+
+	const pasos = PASOS.map((paso, i) => {
+		const [titulo, ...resto] = (secciones[i] ?? '').split('\n');
+		if (titulo !== paso.titulo) throw new Error(`${ruta}: falta el paso «${paso.titulo}»`);
+		const bloques = leerPaso(resto.join('\n'), algoritmo, ruta);
+		if (paso.id === 'ejecutar') bloques.push({ tipo: 'ejecutar' });
+		return bloques;
+	});
+
+	return {
+		id,
+		etapa: Number(etapa),
+		titulo: (cabecera.split('\n')[0] ?? '').replace('# ', ''),
+		resumen: enLinea(datos.pedir('resumen')),
+		algoritmo,
+		pasos
+	};
+}
+
+export const fichas: Ficha[] = Object.entries(archivos)
+	.sort(([a], [b]) => a.localeCompare(b, 'es', { numeric: true }))
+	.map(([ruta, contenido]) => leerFicha(ruta, contenido));

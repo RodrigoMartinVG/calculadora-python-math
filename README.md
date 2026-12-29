@@ -1,0 +1,42 @@
+# Algoritmos
+
+Una web para aprender programación con algoritmos matemáticos, y para usarlos. Python se enseña desde cero, a medida que hace falta, y todo el código se ejecuta de verdad dentro del navegador.
+
+**[Abrir la web](https://rodrigomartinvg.github.io/calculadora-python-math/)**
+
+Cada algoritmo tiene una ficha con seis pasos: hacerlo a mano, predecir, ejecutar, entender, cambiar y llevar al límite. El plan completo está en el [temario](temario.md).
+
+## Qué hay en cada carpeta
+
+| Carpeta | Contenido |
+|---|---|
+| `algoritmos/` | Los algoritmos en Python, uno por función |
+| `fichas/` | Las fichas en Markdown ([formato](fichas/README.md)) |
+| `src/` | La web, en SvelteKit y TypeScript |
+| `src/lib/python/` | El motor que ejecuta Python y anota cada paso |
+| `pruebas/` | Comprueba los algoritmos, las fichas y el motor |
+| `e2e/` | Usa la web en un navegador real |
+
+## Trabajar en ella
+
+Las versiones de Node y `uv` están en `mise.toml`. Con [mise](https://mise.jdx.dev) instalado:
+
+```bash
+mise install && npm install
+```
+
+```bash
+npm run dev
+```
+
+Antes de subir un cambio:
+
+```bash
+uv run ruff format . && uv run ruff check . && uv run pytest
+```
+
+```bash
+npm run format && npm run check && npm run e2e
+```
+
+Las decisiones técnicas y sus motivos están en [docs/decisiones.md](docs/decisiones.md).

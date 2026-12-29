@@ -1,0 +1,41 @@
+{
+	"name": "calculadora-python-math",
+	"version": "0.0.1",
+	"private": true,
+	"type": "module",
+	"imports": {
+		"#lib/*": "./src/lib/*"
+	},
+	"scripts": {
+		"dev": "vite dev --port 5173 --strictPort",
+		"build": "vite build",
+		"preview": "vite preview --port 4173 --strictPort",
+		"prepare": "svelte-kit sync || echo ''",
+		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+		"format": "prettier --write .",
+		"format:check": "prettier --check .",
+		"e2e": "playwright test"
+	},
+	"devDependencies": {
+		"@codemirror/commands": "^6.11.2",
+		"@codemirror/lang-python": "^6.2.1",
+		"@codemirror/language": "^6.13.1",
+		"@codemirror/state": "^6.7.6",
+		"@codemirror/view": "^6.44.5",
+		"@lezer/highlight": "^1.2.5",
+		"@lezer/python": "^1.1.22",
+		"@playwright/test": "^1.66.1",
+		"@sveltejs/adapter-static": "^4.0.2",
+		"@sveltejs/kit": "^3.7.0",
+		"@sveltejs/vite-plugin-svelte": "^7.4.0",
+		"@types/node": "^24.19.5",
+		"marked": "^18.4.5",
+		"prettier": "^3.10.3",
+		"prettier-plugin-svelte": "^4.2.0",
+		"pyodide": "^314.0.8",
+		"svelte": "^5.63.0",
+		"svelte-check": "^4.8.2",
+		"typescript": "^6.0.3",
+		"vite": "^8.4.6"
+	}
+}

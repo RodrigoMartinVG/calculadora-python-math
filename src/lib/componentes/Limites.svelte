@@ -1,0 +1,77 @@
+<script lang="ts">
+	import { explicar, mensajeDe } from '#lib/python/errores.ts';
+	import { python } from '#lib/python/python.svelte.ts';
+	import type { Algoritmo } from '#lib/fichas.ts';
+
+	interface Props {
+		algoritmo: Algoritmo;
+		casos: { expresion: string; comentario: string }[];
+	}
+	let { algoritmo, casos }: Props = $props();
+
+	type Estado = 'ejecutando' | { texto: string; esCodigo: boolean };
+	let estados = $state<Record<string, Estado>>({});
+
+	async function ejecutar(expresion: string) {
+		estados[expresion] = 'ejecutando';
+		try {
+			const r = await python.pedir('una', algoritmo.fuente, expresion);
+			estados[expresion] = {
+				texto: r.resultado ?? explicar(r, algoritmo.funcion),
+				esCodigo: r.resultado !== null
+			};
+		} catch (error) {
+			estados[expresion] = { texto: mensajeDe(error), esCodigo: false };
+		}
+	}
+</script>
+
+{#snippet salida(estado: Estado | undefined, comentario: string)}
+	{#if estado === 'ejecutando'}
+		<p>Ejecutando…</p>
+	{:else if estado}
+		<p class="resultado">
+			{#if estado.esCodigo}<code>{estado.texto}</code>{:else}{estado.texto}{/if}
+		</p>
+		<p>{@html comentario}</p>
+	{/if}
+{/snippet}
+
+<ul>
+	{#each casos as { expresion, comentario } (expresion)}
+		<li>
+			<div class="fila">
+				<code>{expresion}</code>
+				<button
+					type="button"
+					aria-label="Ejecutar {expresion}"
+					disabled={estados[expresion] === 'ejecutando'}
+					onclick={() => ejecutar(expresion)}
+				>
+					Ejecutar
+				</button>
+			</div>
+			<div aria-live="polite">{@render salida(estados[expresion], comentario)}</div>
+		</li>
+	{/each}
+</ul>
+
+<style>
+	ul {
+		list-style: none;
+		margin: 1rem 0;
+		padding: 0;
+	}
+	li {
+		padding: 0.9rem 0;
+		border-top: 1px solid var(--linea);
+	}
+	.fila code {
+		flex: 1;
+		min-width: 0;
+		overflow-wrap: anywhere;
+	}
+	p {
+		margin: 0.4rem 0 0;
+	}
+</style>

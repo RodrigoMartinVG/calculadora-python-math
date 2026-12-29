@@ -1,0 +1,13 @@
+name: Idea o problema
+description: Algo que falta, que sobra o que no funciona
+body:
+  - type: textarea
+    id: que
+    attributes:
+      label: ¿Qué te gustaría o qué pasó?
+    validations:
+      required: true
+  - type: textarea
+    id: para-que
+    attributes:
+      label: ¿Para qué te serviría?

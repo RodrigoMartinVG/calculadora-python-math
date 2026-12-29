@@ -1,0 +1,42 @@
+/** Los tipos y datos de las fichas que comparten el servidor y el navegador. */
+
+export const PASOS = [
+	{ id: 'a-mano', titulo: 'A mano' },
+	{ id: 'predecir', titulo: 'Predecir' },
+	{ id: 'ejecutar', titulo: 'Ejecutar' },
+	{ id: 'entender', titulo: 'Entender' },
+	{ id: 'cambiar', titulo: 'Cambiar' },
+	{ id: 'al-limite', titulo: 'Llevar al límite' }
+] as const;
+
+export interface Algoritmo {
+	funcion: string;
+	/** El código en Python, tal como se ejecuta. */
+	fuente: string;
+	/** El mismo código línea por línea, ya coloreado (HTML). */
+	lineas: string[];
+	/** Qué hace cada línea (HTML). */
+	explicaciones: string[];
+	entradas: { nombre: string; valor: string }[];
+	/** Expresión que no cambia de una vuelta a otra. */
+	invariante: string | null;
+	/** Expresión que interesa ver en cada vuelta. */
+	observar: string | null;
+}
+
+export type Bloque =
+	| { tipo: 'texto'; html: string }
+	| { tipo: 'predecir'; pregunta: string; comprobar: string; explicacion: string }
+	| { tipo: 'ejecutar' }
+	| { tipo: 'lineas' }
+	| { tipo: 'python-nuevo'; terminos: { termino: string; significado: string }[] }
+	| {
+			tipo: 'cambiar';
+			inicio: string;
+			casos: string;
+			pista: string;
+			solucion: string[];
+			/** Lo que se lee después de resolverlo. */
+			despues: Bloque[];
+	  }
+	| { tipo: 'limite'; casos: { expresion: string; comentario: string }[] };

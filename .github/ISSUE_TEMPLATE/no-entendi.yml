@@ -1,0 +1,21 @@
+name: No entendí algo
+description: Un punto de una ficha en el que te perdiste o tuviste que releer
+labels: [ficha]
+body:
+  - type: input
+    id: ficha
+    attributes:
+      label: Ficha
+    validations:
+      required: true
+  - type: input
+    id: paso
+    attributes:
+      label: Paso
+  - type: textarea
+    id: duda
+    attributes:
+      label: ¿Dónde te perdiste?
+      description: Con tus palabras. Vale copiar la frase que no se entiende.
+    validations:
+      required: true

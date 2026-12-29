@@ -1,0 +1,29 @@
+# Reglas del proyecto
+
+App personal para aprender programación con algoritmos matemáticos y usarlos como calculadora. El foco es la programación; la teoría entra solo para entender el algoritmo. Todo está en español, también los nombres en el código.
+
+## Principios
+
+- **Nada por encima de Python.** Se usa tal como viene en Pyodide: sin notación propia, recálculo automático ni avisos sobre variables.
+- **La solución más simple que ya exista.** Cada dependencia nueva necesita un motivo en `docs/decisiones.md`.
+- **Toda afirmación de una ficha se ejecuta** en `pruebas/test_fichas.py`. Si una ficha afirma algo que la prueba no mira, se amplía la prueba.
+- Las fichas siguen `fichas/README.md`, y el orden de los temas, `temario.md`. No se empieza una etapa sin haber recogido los comentarios de la anterior.
+
+## Flujo
+
+- `main` siempre se puede publicar: al unir un cambio, la web se actualiza sola.
+- Un issue por idea o problema; una rama y un pull request por cambio, con «Cómo probarlo» escrito para alguien que no va a leer el código.
+- El dueño del proyecto prueba y decide si se une. No unir sin que lo pida.
+- El repositorio es público: nada personal en archivos, issues ni commits.
+
+## Comandos
+
+- `npm run dev` abre la web; `npm run check` revisa tipos; `npm run format` da formato.
+- `uv run pytest` comprueba algoritmos, fichas y motor; `uv run ruff format .` y `uv run ruff check .`, el estilo.
+- `npm run e2e` construye la web y la usa en Chrome.
+
+## Detalles que no se ven a simple vista
+
+- SvelteKit 3 se configura en `vite.config.ts` y usa `#lib/archivo.ts`, no `$lib`. Ante la duda, su documentación actual: https://svelte.dev/docs/kit
+- GitHub Pages sirve la web desde una subruta: los enlaces internos pasan siempre por `resolve()`.
+- `src/lib/python/motor.py` se ejecuta en el navegador y en las pruebas: solo biblioteca estándar.
