@@ -6,20 +6,17 @@ Qué está hecho, qué se está haciendo y qué viene. Cambia a medida que se av
 
 ## Ahora
 
-**Entrega 1. Criba de Eratóstenes** · Lista para que la pruebes
+**Entrega 2. Etapa 1 definitiva** · A la espera de tus comentarios
 
-- [x] La web muestra listas y sigue bucles dentro de bucles
-- [x] Las frases de cada paso van en la ficha, y se comprueban
-- [x] La ficha, con sus seis pasos
-- [x] El dibujo de casillas, que pregunta antes de tachar
-- [x] Revisión automática: ninguna ficha usa Python sin explicar. Ya encontró un `<` que se usaba dos fichas antes de explicarse
-- [x] Revisión automática de accesibilidad. Encontró código que no se podía desplazar con el teclado
-- [x] Probada en Chrome, Safari y teléfono
+- [ ] Tus comentarios sobre las cinco fichas
+- [ ] Los cinco dibujos preguntan, dejan tocar o comparan, como dice el [recorrido](docs/recorrido.md)
+- [ ] La pregunta de apertura de la etapa
+- [ ] Los retos que hacen otra cosa llevan otro nombre
 
 ## Te toca a ti
 
-- **Probar la criba** y decir si se une. Lo nuevo es el dibujo que pregunta: es el modelo para las demás fichas.
-- **Usar una o dos fichas de la etapa 1** y contar qué no se entendió. Hace falta para la entrega 2. Sirve el enlace «No entendí esto» o decirlo en la conversación.
+- **Usar una o dos fichas de la etapa 1** y contar qué no se entendió. Sirve el enlace «No entendí esto» o decirlo en la conversación.
+- **Decir qué tal la criba.** Su dibujo es el modelo para los demás: si algo no convence, es el momento de cambiarlo.
 
 ## Entregas del primer bloque
 
@@ -27,7 +24,7 @@ Cada una es un pull request que se publica terminado.
 
 | | Entrega | Qué incluye | Estado |
 |---|---|---|---|
-| 1 | **Criba de Eratóstenes** | La ficha completa. Con ella llegan las listas, los bucles anidados, la pieza de casillas, las frases dentro de la ficha y los dibujos que preguntan | Por revisar |
+| 1 | **Criba de Eratóstenes** | La ficha completa. Con ella llegan las listas, los bucles anidados, la pieza de casillas, las frases dentro de la ficha y los dibujos que preguntan | Publicada |
 | 2 | **Etapa 1 definitiva** | Tus comentarios, los cinco dibujos con la regla nueva, apertura y nombres corregidos | Pendiente |
 | 3 | **Etapa 2** | Las cuatro fichas que faltan, apertura, comparador y listas como entrada. Lo que la criba explica de listas y `for` pasa a las dos primeras | Pendiente |
 | 4 | **Etapa 3** | Cinco fichas, matrices, piezas de tabla y plano, y la librería `algoritmos` | Pendiente |
@@ -90,3 +87,5 @@ Lo que se decidió distinto de lo previsto, y por qué.
 |---|---|---|
 | 29 dic 2026 | Web publicada, con las cinco primeras fichas | [Pull request 5](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/5) |
 | 29 dic 2026 | Estética del producto y dibujos paso a paso | [Pull request 6](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/6) |
+| 29 dic 2026 | Plan detallado, recorrido de las 91 fichas y esta hoja de ruta | [Pull request 7](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/7) |
+| 29 dic 2026 | Criba de Eratóstenes, con el primer dibujo que pregunta. Las revisiones nuevas encontraron un `<` usado antes de explicarse, vueltas mal contadas y código que no se podía desplazar con el teclado | [Pull request 8](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/8) |
