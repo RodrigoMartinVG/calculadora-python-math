@@ -8,7 +8,7 @@ El sitio para calcular y para probar ideas. Es Python tal como viene, con los al
 - **Lo que hay definido.** Una lista con cada nombre, su tipo y un resumen de su valor. Se actualiza al ejecutar. Al elegir un nombre se ve su contenido dibujado.
 - **Mandos.** Ejecutar, Detener, y Reiniciar y ejecutar todo.
 
-Junto a cada bloque aparece un número: el orden en que se ejecutó. Es la forma de saber de dónde sale un valor cuando se ejecutan salteados.
+Junto a cada bloque aparecen un número, el orden en que se ejecutó, y lo que tardó. El orden es la forma de saber de dónde sale un valor cuando se ejecutan salteados.
 
 ## Qué pasa en cada caso
 
@@ -68,7 +68,7 @@ Las matrices se pueden escribir en una cuadrícula. Lo que hace es escribir el c
 
 Los bloques, el código de los retos y el avance, en el navegador. Los valores no: se recalculan. Lo guardado lleva un número de formato, para que un cambio en la web no lo estropee.
 
-Se puede bajar un archivo con todo para tener una copia o pasarlo a otro dispositivo, y bajar el cuaderno como `.py`, que funciona en cualquier Python. Al abrir un archivo no se ejecuta nada hasta pulsar el botón.
+Se puede bajar un archivo con todo para tener una copia o pasarlo a otro dispositivo, y bajar el cuaderno como `.py`, que funciona en cualquier Python porque lleva dentro los algoritmos que usa. Al abrir un archivo no se ejecuta nada hasta pulsar el botón.
 
 ## Qué no va a tener
 

@@ -66,6 +66,30 @@ function ponerAlDia(datos: Guardado): Guardado {
 	return { ...vacio(), ...datos };
 }
 
+/** Lee un archivo de copia. Da null si no lo es, o si es de una versión más nueva de la web. */
+export function leerCopia(texto: string): Guardado | null {
+	try {
+		const datos = JSON.parse(texto);
+		const esObjeto = (valor: unknown) => typeof valor === 'object' && valor !== null;
+		const bien =
+			Number.isInteger(datos.formato) &&
+			datos.formato >= 1 &&
+			datos.formato <= FORMATO &&
+			esObjeto(datos.fichas) &&
+			Object.values(datos.fichas).every(esObjeto) &&
+			esObjeto(datos.codigos) &&
+			Object.values(datos.codigos).every((codigo) => typeof codigo === 'string') &&
+			Array.isArray(datos.cuaderno) &&
+			datos.cuaderno.every(
+				(bloque: Trozo) => Number.isInteger(bloque?.id) && typeof bloque.codigo === 'string'
+			) &&
+			new Set(datos.cuaderno.map(({ id }: Trozo) => id)).size === datos.cuaderno.length;
+		return bien ? ponerAlDia(datos) : null;
+	} catch {
+		return null;
+	}
+}
+
 class Almacen {
 	#datos = $state<Guardado>(vacio());
 	#abierto = $state(false);
@@ -105,6 +129,16 @@ class Almacen {
 		} catch {
 			// sin permiso para guardar
 		}
+	}
+
+	copia() {
+		this.abrir();
+		return JSON.stringify(this.#datos, null, '\t');
+	}
+	reemplazar(datos: Guardado) {
+		this.abrir();
+		this.#datos = datos;
+		this.#guardar();
 	}
 
 	codigo(ficha: string): string | null {

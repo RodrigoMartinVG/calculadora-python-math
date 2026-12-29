@@ -6,6 +6,9 @@ export function entero(texto: string | undefined) {
 	return Number.isSafeInteger(n) ? n : null;
 }
 
+/** Un número para leer, con puntos en los millares: 2.144. */
+export const cifras = (n: number) => n.toLocaleString('es', { useGrouping: 'always' });
+
 /** Una lista entera: '[2, 3]' pasa a ['2', '3']. */
 export function lista(texto: string | undefined) {
 	const dentro = /^\[(.*)\]$/.exec(texto ?? '')?.[1];

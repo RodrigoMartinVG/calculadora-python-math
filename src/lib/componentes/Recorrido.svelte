@@ -2,7 +2,7 @@
 	import type { Algoritmo } from '#lib/fichas.ts';
 	import { figuras } from '#lib/figuras/figuras.ts';
 	import FlujoEuclides from '#lib/figuras/FlujoEuclides.svelte';
-	import { resumir } from '#lib/figuras/numeros.ts';
+	import { cifras, resumir } from '#lib/figuras/numeros.ts';
 	import { explicar } from '#lib/python/errores.ts';
 	import type { Recorrido } from '#lib/python/python.svelte.ts';
 	import Codigo from './Codigo.svelte';
@@ -40,10 +40,8 @@
 	);
 	const vueltas = $derived.by(() => {
 		const { total_vueltas: fuera, total_dentro: dentro } = recorrido;
-		const cuenta = `${fuera.toLocaleString('es')} ${fuera === 1 ? 'vuelta' : 'vueltas'}`;
-		return dentro === null
-			? cuenta
-			: `${cuenta}, más ${dentro.toLocaleString('es')} del bucle de dentro`;
+		const cuenta = `${cifras(fuera)} ${fuera === 1 ? 'vuelta' : 'vueltas'}`;
+		return dentro === null ? cuenta : `${cuenta}, más ${cifras(dentro)} del bucle de dentro`;
 	});
 
 	/** Con datos largos, los nombres de las entradas dicen más que sus valores. */
@@ -170,7 +168,7 @@
 					{#if pregunta && abierta}
 						{pregunta.frase}
 					{:else if pregunta && dicha}
-						{dicha.vista ? '' : 'Sí. '}{pregunta.contesta[dicha.valor]}
+						{dicha.vista ? '' : 'Eso es. '}{pregunta.contesta[dicha.valor]}
 					{:else if paso.devuelve !== undefined}
 						Devuelve {resumir(paso.devuelve, 60)}.
 					{:else}

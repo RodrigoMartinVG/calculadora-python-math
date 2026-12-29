@@ -1,7 +1,9 @@
 <script lang="ts">
 	import { onMount, tick } from 'svelte';
 	import { almacen, type Trozo } from '#lib/almacen.svelte.ts';
+	import { bajar, comoPython } from '#lib/archivos.ts';
 	import BloqueCodigo from '#lib/componentes/BloqueCodigo.svelte';
+	import Copia from '#lib/componentes/Copia.svelte';
 	import CrearMatriz from '#lib/componentes/CrearMatriz.svelte';
 	import Definido from '#lib/componentes/Definido.svelte';
 	import Problema from '#lib/componentes/Problema.svelte';
@@ -95,6 +97,14 @@
 			</div>
 			<div class="fila pie">
 				<button type="button" onclick={() => insertar()}>Añadir un bloque</button>
+				<button
+					type="button"
+					class="discreto"
+					onclick={() =>
+						bajar('cuaderno.py', comoPython(almacen.cuaderno, data.funciones), 'text/x-python')}
+				>
+					Bajar como .py
+				</button>
 				{#if borrado}
 					<span role="status">Bloque borrado.</span>
 					<button
@@ -110,6 +120,8 @@
 	</div>
 	<aside><Definido funciones={data.funciones} /></aside>
 </div>
+
+<Copia />
 
 <style>
 	.lectura {
@@ -129,7 +141,7 @@
 		margin: 0 0 1.5rem;
 	}
 	.primera {
-		padding: 0 0 1.25rem 3.7rem;
+		padding: 0 0 1.25rem 4.2rem;
 		font-size: 0.9375rem;
 		color: var(--gris);
 	}
@@ -138,7 +150,7 @@
 		gap: 1.5rem;
 	}
 	.pie {
-		margin: 1.5rem 0 0 2.75rem;
+		margin: 1.5rem 0 0 3.25rem;
 	}
 	aside {
 		position: sticky;

@@ -6,7 +6,7 @@ Qué está hecho, qué se está haciendo y qué viene. Cambia a medida que se av
 
 ## Ahora
 
-**Entregas 2 a 7, seguidas, hasta terminar la etapa 4** · En curso
+**Entregas 2 a 7, hasta terminar la etapa 4** · Por revisar
 
 Cada una va en su pull request, encima de la anterior. No se publica nada hasta que lo veas todo junto.
 
@@ -15,11 +15,12 @@ Cada una va en su pull request, encima de la anterior. No se publica nada hasta 
 - [x] Entrega 4. Las cinco fichas de la etapa 3, con matrices, un plano y dibujos que cambian los datos al tocarlos
 - [x] Entrega 5. Portada, las 16 etapas, tu avance y el repaso
 - [x] Entrega 6. El laboratorio, y los problemas que cierran las etapas 1 a 3
-- [ ] Entrega 7. Etapa 4
+- [x] Entrega 7. Las cinco fichas de la etapa 4 y su cierre, lo que tarda cada bloque del laboratorio, la copia de seguridad y bajar el cuaderno como `.py`
 
 ## Te toca a ti
 
-- **Nada por ahora.** Cuando esté la etapa 4, recorrer el conjunto y decir qué cambiar.
+- **Recorrer el conjunto** y decir qué cambiar, antes de empezar la etapa 5: la portada, alguna ficha de cada etapa y el laboratorio.
+- **Decidir si se publica.** Son seis pull requests, uno encima de otro, y se unen en orden.
 
 ## Entregas del primer bloque
 
@@ -33,7 +34,7 @@ Cada una es un pull request que se publica terminado.
 | 4 | **Etapa 3** | Cinco fichas, matrices, piezas de tabla y plano, y la librería `algoritmos` | Por revisar |
 | 5 | **Portada y recorrido** | Dos entradas, las 16 etapas, el avance y el repaso | Por revisar |
 | 6 | **Laboratorio** | La primera parte, y los cierres de las etapas 1 a 3 | Por revisar |
-| 7 | **Etapa 4** | Cinco fichas, su cierre, medir tiempos y la copia de seguridad | En curso |
+| 7 | **Etapa 4** | Cinco fichas, su cierre, medir tiempos y la copia de seguridad | Por revisar |
 
 ## Los cuatro bloques
 
@@ -55,7 +56,7 @@ Las entregas de cada bloque se detallan al llegar, con lo aprendido en el anteri
 | 1. Repetir y decidir | 5 de 5 |
 | 2. Listas | 5 de 5 |
 | 3. Tablas | 5 de 5 |
-| 4. Buscar y ordenar | 0 de 5 |
+| 4. Buscar y ordenar | 5 de 5 |
 | 5. Acercarse | 0 de 7 |
 | 6. Recursión | 0 de 6 |
 | 7. Recordar | 0 de 5 |

@@ -29,6 +29,14 @@ const FICHAS = {
 		'producto([[2, 1], [1, 3]], [[3, 4], [5, 2]]) = [[11, 10], [18, 10]]',
 		'en 2 vueltas, más 4 del bucle de dentro'
 	],
+	'busqueda-lineal-y-maximo': ['buscar_maximo([6, 3, 5, 9, 7, 9]) = 3', 'en 5 vueltas'],
+	'busqueda-binaria': ['buscar_ordenada(lista, x) = 10', 'en 4 vueltas'],
+	'orden-por-insercion': [
+		'insercion([5, 2, 4, 6, 1, 3]) = [1, 2, 3, 4, 5, 6]',
+		'en 5 vueltas, más 9 del bucle de dentro'
+	],
+	'sumas-acumuladas': ['acumular([4, 2, 7, 1, 3]) = [0, 4, 6, 13, 14, 17]', 'en 5 vueltas'],
+	'subarreglo-maximo': ['mejor_tramo([2, -5, 4, -1, 3, -6, 5, -2]) = 6', 'en 8 vueltas'],
 	'juego-de-la-vida': ['vida(tablero) = 5 filas de 5', 'en 5 vueltas, más 25 del bucle de dentro']
 };
 
@@ -251,7 +259,7 @@ test('el dibujo pregunta, contesta a cada respuesta y espera @telefono', async (
 	await page.getByRole('button', { name: 'Ninguno' }).click();
 	await expect(page.locator('.replica')).toHaveText('Todavía queda alguno sin tachar.');
 	await casilla(4).click();
-	await expect(frase).toHaveText('Sí. El 4, que es 2 × 2. Desde ahí se tacha de 2 en 2.');
+	await expect(frase).toHaveText('Eso es. El 4, que es 2 × 2. Desde ahí se tacha de 2 en 2.');
 	await expect(casilla(6)).toBeDisabled(); // la pregunta ya está cerrada
 
 	await hastaLaPregunta();
@@ -262,12 +270,12 @@ test('el dibujo pregunta, contesta a cada respuesta y espera @telefono', async (
 	await hastaLaPregunta();
 	await expect(frase).toContainText('¿Cuál es el primer múltiplo de 5');
 	await page.getByRole('button', { name: 'Ninguno' }).click();
-	await expect(frase).toContainText('Sí. 5 × 5 ya se pasa de 12');
+	await expect(frase).toContainText('Eso es. 5 × 5 ya se pasa de 12');
 
 	// Al volver atrás, lo contestado sigue ahí.
 	await paso.press('Home');
 	for (let i = 0; i < 5; i++) await page.getByRole('button', { name: 'Siguiente' }).click();
-	await expect(frase).toHaveText('Sí. El 4, que es 2 × 2. Desde ahí se tacha de 2 en 2.');
+	await expect(frase).toHaveText('Eso es. El 4, que es 2 × 2. Desde ahí se tacha de 2 en 2.');
 });
 
 test('una pregunta con botones dibuja lo que se contesta @telefono', async ({ page }) => {
@@ -280,7 +288,7 @@ test('una pregunta con botones dibuja lo que se contesta @telefono', async ({ pa
 	await expect(page.locator('.intento')).toHaveCount(4);
 	await expect(page.locator('.ahora')).toHaveCount(0); // la respuesta no se ve antes de tiempo
 	await page.getByRole('button', { name: '2', exact: true }).click();
-	await expect(frase).toHaveText('Sí. 2 × 18 = 36. Hasta 48 sobran 12.');
+	await expect(frase).toHaveText('Eso es. 2 × 18 = 36. Hasta 48 sobran 12.');
 	await expect(page.locator('.intento')).toHaveCount(0);
 	await expect(page.locator('.ahora')).toHaveCount(2);
 });
@@ -317,7 +325,7 @@ test('una matriz se contesta tocando la casilla de destino', async ({ page }) =>
 	await page.getByRole('button', { name: 'Fila 1, columna 0: vacía' }).click();
 	await expect(page.locator('.replica')).toContainText('En la fila 1 de la nueva va la columna 1');
 	await page.getByRole('button', { name: 'Fila 0, columna 1: vacía' }).click();
-	await expect(frase).toContainText('Sí. Estaba en la fila 1, columna 0');
+	await expect(frase).toContainText('Eso es. Estaba en la fila 1, columna 0');
 });
 
 test('un producto se contesta señalando una fila y una columna', async ({ page }) => {
@@ -330,7 +338,7 @@ test('un producto se contesta señalando una fila y una columna', async ({ page 
 	await page.getByRole('button', { name: '2, en la columna 1 de b' }).click();
 	await expect(page.locator('.replica')).toContainText('sale otra casilla: la (1, 1)');
 	await page.getByRole('button', { name: '2, en la fila 0 de a' }).click();
-	await expect(frase).toHaveText('Sí. La fila 0, columna 1: 2 × 4 + 1 × 2 = 10.');
+	await expect(frase).toHaveText('Eso es. La fila 0, columna 1: 2 × 4 + 1 × 2 = 10.');
 });
 
 test('la flecha se mueve con el ratón y con el teclado @telefono', async ({ page }) => {
@@ -384,6 +392,62 @@ test('en el juego de la vida se dibuja, se apuesta y se avanza @telefono', async
 	await expect(nuevo.getByRole('button', { name: 'Fila 2, columna 1: viva' })).toBeVisible();
 });
 
+test('se señala hasta dónde retrocede un número @telefono', async ({ page }) => {
+	await page.goto('fichas/orden-por-insercion/ejecutar');
+	const frase = page.locator('.frase');
+	do await page.getByRole('button', { name: 'Siguiente' }).click();
+	while (!(await frase.textContent())?.includes('¿'));
+	await expect(frase).toHaveText('¿En qué posición va a quedar el 4?');
+	await expect(page.locator('.casilla:enabled')).toHaveCount(3); // el 6, el 1 y el 3 aún no
+	await page.getByRole('button', { name: '2, en la posición 0' }).click();
+	await expect(page.locator('.replica')).toContainText('se pasaría de largo');
+	await page.getByRole('button', { name: '4, en la posición 2' }).click();
+	await expect(page.locator('.replica')).toContainText('Tiene que retroceder más');
+	await page.getByRole('button', { name: '5, en la posición 1' }).click();
+	await expect(frase).toContainText('Eso es. Retrocede hasta tener a su izquierda el 2');
+	await expect(page.locator('.casilla:enabled')).toHaveCount(0);
+});
+
+test('un tramo se estira con el ratón y con el teclado @telefono', async ({ page }) => {
+	await page.goto('fichas/sumas-acumuladas/ejecutar');
+	await page.getByRole('slider', { name: 'Paso' }).press('End');
+	const comienzo = page.getByRole('slider', { name: 'Comienzo del tramo' });
+	const final = page.getByRole('slider', { name: 'Final del tramo' });
+	await expect(page.getByText('Mueve los bordes hasta que sume 11.')).toBeVisible();
+	await final.press('ArrowRight');
+	await expect(page.getByText('4 + 2 + 7 = 13. Con una resta: 13 − 0 = 13.')).toBeVisible();
+	const dibujo = (await page.locator('.fronteras svg').boundingBox())!;
+	await final.hover();
+	await page.mouse.down();
+	await page.mouse.move(dibujo.x + dibujo.width - 5, dibujo.y + 80, { steps: 4 });
+	await page.mouse.up();
+	await expect(final).toHaveAttribute('aria-valuenow', '5');
+	for (let i = 0; i < 2; i++) await comienzo.press('ArrowRight');
+	await expect(page.getByText('7 + 1 + 3 = 11. Con una resta: 17 − 6 = 11.')).toBeVisible();
+	await expect(page.getByText('Es el que buscabas.')).toBeVisible();
+	for (let i = 0; i < 9; i++) await comienzo.press('ArrowRight');
+	await expect(page.getByText('Un tramo vacío: 17 − 17 = 0.')).toBeVisible();
+});
+
+test('la lista crece y se compara el trabajo de cada método @telefono', async ({ page }) => {
+	await page.goto('fichas/subarreglo-maximo/ejecutar');
+	await page.getByRole('slider', { name: 'Paso' }).press('End');
+	const trabajo = page.locator('.escena li b');
+	await expect(trabajo).toHaveText(['120', '44', '8']);
+	const duplicar = page.getByRole('button', { name: 'Duplicar la lista' });
+	for (const veces of [
+		['816', '152', '16'],
+		['5.984', '560', '32'],
+		['45.760', '2.144', '64']
+	]) {
+		await duplicar.click();
+		await expect(trabajo).toHaveText(veces);
+	}
+	await expect(duplicar).toBeDisabled();
+	const ancho = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+	expect(ancho).toBeLessThanOrEqual(0);
+});
+
 test('la pregunta se contesta solo con el teclado', async ({ page }) => {
 	await page.goto('fichas/criba-de-eratostenes/ejecutar');
 	const paso = page.getByRole('slider', { name: 'Paso' });
@@ -399,7 +463,7 @@ test('la pregunta se contesta solo con el teclado', async ({ page }) => {
 	await page.keyboard.press('ArrowRight');
 	await expect(casilla(4)).toBeFocused();
 	await page.keyboard.press('Enter');
-	await expect(page.locator('.frase')).toContainText('Sí. El 4');
+	await expect(page.locator('.frase')).toContainText('Eso es. El 4');
 	await expect(page.getByRole('button', { name: 'Reproducir' })).toBeFocused();
 });
 
@@ -418,8 +482,9 @@ test('la portada y los demás pasos son accesibles', async ({ page }) => {
 	for (const ruta of [
 		'./',
 		'aprender',
-		'aprender/3',
-		...pasos.map((paso) => `fichas/criba-de-eratostenes/${paso}`)
+		'aprender/4',
+		...pasos.map((paso) => `fichas/criba-de-eratostenes/${paso}`),
+		'fichas/subarreglo-maximo/entender'
 	]) {
 		await page.goto(ruta);
 		if (ruta.endsWith('cambiar')) await expect(editor(page)).toBeVisible();

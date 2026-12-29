@@ -1,5 +1,6 @@
 import type { Component } from 'svelte';
 import type { Recorrido } from '#lib/python/python.svelte.ts';
+import Acumulados from './Acumulados.svelte';
 import Cifras from './Cifras.svelte';
 import Criba from './Criba.svelte';
 import Divisores from './Divisores.svelte';
@@ -7,12 +8,16 @@ import Doblar from './Doblar.svelte';
 import Escalera from './Escalera.svelte';
 import Euclides from './Euclides.svelte';
 import Horner from './Horner.svelte';
+import Insercion from './Insercion.svelte';
 import Intervalos from './Intervalos.svelte';
+import Maximo from './Maximo.svelte';
+import Mitades from './Mitades.svelte';
 import { entero, lista, matriz } from './numeros.ts';
 import Pascal from './Pascal.svelte';
 import Plano from './Plano.svelte';
 import Producto from './Producto.svelte';
 import Puntos from './Puntos.svelte';
+import Tramo from './Tramo.svelte';
 import Trasponer from './Trasponer.svelte';
 import Vida from './Vida.svelte';
 
@@ -52,6 +57,16 @@ const tablas = ({ pasos }: Recorrido) => {
 	return bien ? todas.map((a) => ({ a, alto: a.length, ancho: a[0]!.length })) : [];
 };
 const cortas = (r: Recorrido) => r.total_vueltas <= 12;
+
+/** Una lista de números que cabe en una fila. */
+const tira = ({ pasos }: Recorrido, tope: number, hasta = 16) => {
+	const numeros = lista(pasos[0]?.variables.lista).map(entero);
+	return (
+		numeros.length > 0 &&
+		numeros.length <= hasta &&
+		numeros.every((n) => n !== null && Math.abs(n) <= tope)
+	);
+};
 
 /** El dibujo de cada algoritmo, por el nombre de su función. */
 export const figuras: Record<string, Figura> = {
@@ -156,5 +171,31 @@ export const figuras: Record<string, Figura> = {
 					alto <= 10 && ancho <= 10 && a.flat().every((valor) => valor === '0' || valor === '1')
 			),
 		aviso: 'El dibujo sale con tableros de hasta 10 por 10, hechos de ceros y unos.'
+	},
+	buscar_maximo: {
+		componente: Maximo,
+		cabe: (r) => tira(r, 999, 10),
+		aviso: 'El dibujo sale con entre 1 y 10 enteros de hasta 3 cifras.'
+	},
+	buscar_ordenada: {
+		componente: Mitades,
+		cabe: (r) => tira(r, 99) && entero(r.pasos[0]?.variables.x) !== null,
+		aviso: 'El dibujo sale con entre 1 y 16 enteros de hasta 2 cifras.'
+	},
+	insercion: {
+		componente: Insercion,
+		senala: true,
+		cabe: (r) => tira(r, 999, 10),
+		aviso: 'El dibujo sale con entre 1 y 10 enteros de hasta 3 cifras.'
+	},
+	acumular: {
+		componente: Acumulados,
+		cabe: (r) => tira(r, 999, 8),
+		aviso: 'El dibujo sale con entre 1 y 8 enteros de hasta 3 cifras.'
+	},
+	mejor_tramo: {
+		componente: Tramo,
+		cabe: (r) => tira(r, 99, 64),
+		aviso: 'El dibujo sale con entre 1 y 64 enteros de hasta 2 cifras.'
 	}
 };

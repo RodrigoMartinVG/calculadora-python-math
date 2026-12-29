@@ -100,12 +100,18 @@ def test_las_preguntas_se_contestan_con_lo_que_pasa_despues(ficha):
     def valores(paso):
         return {k: ast.literal_eval(v) for k, v in paso["variables"].items()}
 
+    def luego(linea):
+        """Las variables la próxima vez que se llega a esa línea."""
+        return valores(next(p for p in pasos[pasos.index(despues) :] if p["linea"] == linea))
+
     for pregunta, despues in preguntas:
         assert all(pregunta["contesta"].values())
         assert pregunta["respuesta"] in pregunta["contesta"]
         if como := comprobar[pregunta["cual"]]:
             fin = valores(pasos[-1])
-            pasa = eval(como[1], {**valores(despues), "linea": despues["linea"], "fin": fin})
+            pasa = eval(
+                como[1], {**valores(despues), "linea": despues["linea"], "fin": fin, "luego": luego}
+            )
             assert pregunta["respuesta"] == str(pasa)
         elif pregunta["respuesta"] != "None":
             assert pregunta["respuesta"] in despues["variables"].values()
@@ -128,6 +134,13 @@ def test_la_solucion_pasa_y_el_inicio_no(ficha):
     assert all(caso["bien"] for caso in solucion)
     inicio = ficha.bloques.get("inicio", ficha.fuente)
     assert not all(caso["bien"] for caso in motor.pedir_casos(inicio, casos))
+
+
+def test_lo_que_se_lleva_al_laboratorio_funciona(ficha, capsys):
+    if "laboratorio" not in ficha.bloques:
+        pytest.skip("esta ficha no trae código para el laboratorio")
+    exec("from algoritmos import *\n" + ficha.bloques["laboratorio"], {})
+    assert capsys.readouterr().out
 
 
 def test_los_casos_limite_son_ciertos(ficha):

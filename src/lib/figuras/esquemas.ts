@@ -151,6 +151,102 @@ const vida: Trazo[] = [
 	)
 ];
 
+/** Una lista en barras que nacen de una base común. */
+const barra = (lugar: number, alto: number, paso = 20, base = 58) =>
+	caja(4 + lugar * paso, base - alto, paso - 5, alto);
+
+/** buscar_maximo: se recorre la lista y se recuerda la más alta. */
+const maximo = [30, 14, 24, 44, 34, 54, 20, 40].flatMap((alto, i, todas): Trazo[] => {
+	const esMejor = todas.slice(0, i).every((otro) => otro < alto);
+	const relevo = todas.findIndex((otro, k) => k > i && otro > alto);
+	const fase = [0, 0, 0, 1, 1, 2, 3, 3][i]!;
+	return [
+		{ d: barra(i, alto), desde: 0, clase: 'tenue' },
+		...(esMejor
+			? [
+					{
+						d: barra(i, alto),
+						desde: fase,
+						...(relevo > 0 && { hasta: [0, 0, 0, 1, 1, 2][relevo]! }),
+						clase: 'pleno' as const
+					}
+				]
+			: [])
+	];
+});
+
+/** buscar_ordenada: de 15 casillas a una, descartando la mitad. */
+const mitades = [
+	[0, 14],
+	[8, 14],
+	[8, 10],
+	[10, 10]
+].flatMap(([desde = 0, hasta = 0], fase, todas): Trazo[] =>
+	Array.from({ length: 15 }, (_, k) => ({
+		d: barra(k, 8 + k * 3.2, 10.4),
+		desde: fase,
+		...(fase < todas.length - 1 && { hasta: fase + 1 }),
+		clase:
+			k < desde || k > hasta
+				? ('tenue' as const)
+				: fase === 3
+					? ('pleno' as const)
+					: ('tinte' as const)
+	}))
+);
+
+/** insercion([5, 2, 4, 6, 1, 3]): la parte ordenada crece por la izquierda. */
+const insercion = [
+	[5, 2, 4, 6, 1, 3],
+	[2, 5, 4, 6, 1, 3],
+	[2, 4, 5, 6, 1, 3],
+	[1, 2, 4, 5, 6, 3],
+	[1, 2, 3, 4, 5, 6]
+].flatMap((lista, fase, todas): Trazo[] =>
+	lista.map((valor, k) => ({
+		d: barra(k, valor * 9, 26),
+		desde: fase,
+		...(fase < todas.length - 1 && { hasta: fase + 1 }),
+		clase: k <= [0, 1, 2, 4, 5][fase]! ? ('tinte' as const) : ('tenue' as const)
+	}))
+);
+
+/** acumular([4, 2, 7, 1, 3]): cada total se apoya en el anterior, y un tramo es una diferencia. */
+const acumular: Trazo[] = [
+	{ d: 'M0 58H160', desde: 0, clase: 'tenue' },
+	...[4, 2, 7, 1, 3].flatMap((x, i, todas): Trazo[] => {
+		const antes = todas.slice(0, i).reduce((a, b) => a + b, 0);
+		const [abajo, alto] = [58 - antes * 3.2, x * 3.2];
+		return [
+			{ d: caja(4 + i * 31, abajo, 27, 58 - abajo), desde: i + 1, clase: 'tenue' },
+			{ d: caja(4 + i * 31, abajo - alto, 27, alto), desde: i + 1 },
+			...(i > 0 && i < 4
+				? [{ d: caja(4 + i * 31, abajo - alto, 27, alto), desde: 6, clase: 'pleno' as const }]
+				: [])
+		];
+	})
+];
+
+/** mejor_tramo([2, -5, 4, -1, 3, -6, 5, -2]): el tramo de ahora, y el mejor al final. */
+const tramo: Trazo[] = [
+	{ d: 'M0 30H160', desde: 0, clase: 'tenue' },
+	...[2, -5, 4, -1, 3, -6, 5, -2].flatMap((x, i): Trazo[] => {
+		const alto = Math.abs(x) * 4.6;
+		const d = caja(4 + i * 20, x > 0 ? 30 - alto : 30, 15, alto);
+		const fase = [1, 1, 2, 2, 2, 3, 3, 3][i]!;
+		return [
+			{ d, desde: 0, clase: 'tenue' },
+			...([0, 6].includes(i) ? [{ d, desde: fase, hasta: fase + 1, clase: 'tinte' as const }] : []),
+			...(i >= 2 && i <= 4
+				? [
+						{ d, desde: 2, hasta: 4, clase: 'tinte' as const },
+						{ d, desde: 4, clase: 'pleno' as const }
+					]
+				: [])
+		];
+	})
+];
+
 export const esquemas: Record<string, EsquemaDatos> = {
 	factorizar: { fases: 5, trazos: factorizar },
 	divisores: { fases: 3, trazos: divisores },
@@ -160,5 +256,10 @@ export const esquemas: Record<string, EsquemaDatos> = {
 	producto_escalar: { fases: 3, trazos: vectores },
 	transpuesta: { fases: 4, trazos: transpuesta },
 	producto: { fases: 5, trazos: producto },
-	vida: { fases: 4, trazos: vida }
+	vida: { fases: 4, trazos: vida },
+	buscar_maximo: { fases: 3, trazos: maximo },
+	buscar_ordenada: { fases: 3, trazos: mitades },
+	insercion: { fases: 4, trazos: insercion },
+	acumular: { fases: 6, trazos: acumular },
+	mejor_tramo: { fases: 4, trazos: tramo }
 };

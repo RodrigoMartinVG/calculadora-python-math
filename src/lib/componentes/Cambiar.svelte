@@ -91,7 +91,9 @@
 							<td><code>{caso.expresion}</code></td>
 							<td>{caso.esperado}</td>
 							<td>
-								{caso.resultado === 'None' ? 'nada: falta el return' : (caso.resultado ?? '—')}
+								{caso.resultado === 'None' && caso.esperado !== 'None'
+									? 'nada: falta el return'
+									: (caso.resultado ?? '—')}
 							</td>
 							<td class={{ aviso: !caso.bien }}>{caso.bien ? 'bien' : 'no coincide'}</td>
 						</tr>

@@ -33,6 +33,7 @@ PALABRAS = {
 # Lo que se entiende sin explicarlo: nombres, números, sumar, restar y multiplicar.
 SIN_EXPLICAR = (ast.Module, ast.arguments, ast.arg, ast.expr_context, ast.Name, ast.Expr)
 SIN_EXPLICAR += (
+    ast.Tuple,
     ast.BinOp,
     ast.UnaryOp,
     ast.BoolOp,
@@ -63,11 +64,15 @@ def usa(codigo):
                     cosas.add("`for` con una lista")
             case ast.BinOp(left=ast.List(), op=ast.Mult()):
                 cosas.add("repetir una lista")
+            case ast.Assign(targets=[ast.Tuple()]):
+                cosas.add("a, b = b, a")
+            case ast.Subscript(slice=ast.UnaryOp()):
+                cosas.add("contar desde el final")
             case ast.Subscript(value=ast.Subscript()):
                 cosas.add("dos índices")
             case ast.Subscript(slice=ast.Name() | ast.BinOp() | ast.Constant()):
                 cosas.add("una casilla")
-            case ast.Constant(value=bool()):
+            case ast.Constant(value=bool() | None):
                 cosas.add(str(nodo.value))
             case ast.Constant(value=str()):
                 cosas.add('""')
@@ -99,6 +104,8 @@ def explica(ficha):
         cosas.add("dos índices")
     if any(re.fullmatch(r"\w+\[\w+\]", cosa) for cosa in cosas):
         cosas.add("una casilla")
+    if any(re.fullmatch(r"\w+\[-1\]", cosa) for cosa in cosas):
+        cosas.add("contar desde el final")
     if any(re.fullmatch(r"\[\w+\] \* \w+", cosa) for cosa in cosas):
         cosas.add("repetir una lista")
     return cosas

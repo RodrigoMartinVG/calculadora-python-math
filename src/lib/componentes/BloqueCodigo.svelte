@@ -35,6 +35,14 @@
 				: (resultado?.numero ?? ' ')
 	);
 
+	/** Lo que tardó, con las cifras que importan: 3 ms, 0,25 s o 12,4 s. */
+	const tiempo = $derived.by(() => {
+		const s = resultado?.segundos;
+		if (s === undefined) return '';
+		if (s < 0.1) return `${Math.max(1, Math.round(s * 1000))} ms`;
+		return `${s.toLocaleString('es', { maximumFractionDigits: s < 1 ? 2 : 1 })} s`;
+	});
+
 	function ejecutar(seguir = false) {
 		entera = false;
 		cuaderno.ejecutar($state.snapshot(bloque));
@@ -56,6 +64,10 @@
 <section id="bloque-{bloque.id}" aria-label="Bloque {lugar}">
 	<div class="orden" title="El orden en que se ejecutó">
 		<span class="oculto">Ejecutado en el lugar</span>[{orden}]
+		{#if tiempo}<span class="tiempo">
+				<span class="oculto">Tardó</span>
+				{tiempo}
+			</span>{/if}
 	</div>
 	<div class="cuerpo">
 		<div class="editor" style:min-height="{bloque.codigo.split('\n').length * 1.6 + 1.1}rem">
@@ -129,13 +141,17 @@
 <style>
 	section {
 		display: grid;
-		grid-template-columns: 2.75rem minmax(0, 1fr);
+		grid-template-columns: 3.25rem minmax(0, 1fr);
 	}
 	.orden {
 		padding-top: 0.75rem;
 		font: 0.8125rem/1.6 var(--mono);
 		color: var(--gris);
 		white-space: pre;
+	}
+	.tiempo {
+		display: block;
+		font-size: 0.6875rem;
 	}
 	.cuerpo {
 		display: grid;
@@ -184,6 +200,9 @@
 			grid-template-columns: minmax(0, 1fr);
 		}
 		.orden {
+			display: flex;
+			gap: 0.75rem;
+			align-items: baseline;
 			padding: 0 0 0.25rem;
 		}
 		.cuerpo {

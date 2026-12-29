@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 
 const guardado = (page: Page) =>
@@ -121,4 +122,42 @@ test('dos pestañas no se pisan', async ({ context, page }) => {
 	await expect
 		.poll(async () => (await guardado(page)).fichas)
 		.toEqual({ euclides: { paso: 'ejecutar' }, vectores: { paso: 'predecir' } });
+});
+
+test('una copia pasa todo a otro navegador', async ({ page, browser, baseURL }) => {
+	await empezar(page);
+	await page.goto('aprender');
+	const descarga = page.waitForEvent('download');
+	await page.getByRole('button', { name: 'Bajar una copia' }).click();
+	const archivo = await descarga;
+	expect(archivo.suggestedFilename()).toMatch(/^algoritmos-\d{4}-\d\d-\d\d\.json$/);
+	const copia = await readFile(await archivo.path(), 'utf8');
+	expect(JSON.parse(copia)).toMatchObject(EMPEZADO);
+
+	const contexto = await browser.newContext({ baseURL: baseURL! });
+	const otra = await contexto.newPage();
+	await otra.goto('aprender');
+	const abrir = (contenido: string) =>
+		otra.getByLabel('Abrir una copia').setInputFiles({
+			name: 'copia.json',
+			mimeType: 'application/json',
+			buffer: Buffer.from(contenido)
+		});
+	for (const mala of [
+		'hola',
+		'[]',
+		'{"formato": 99}',
+		copia.replace('"cuaderno": [', '"cuaderno": [3,')
+	]) {
+		await abrir(mala);
+		await expect(otra.getByText('Ese archivo no es una copia de esta web.')).toBeVisible();
+	}
+	await abrir(copia);
+	await expect(otra.getByText('La copia tiene 1 reto resuelto y 2 bloques')).toBeVisible();
+	await expect(otra.locator('.resuelta')).toHaveCount(0); // todavía no se ha tocado nada
+	await otra.getByRole('button', { name: 'Reemplazar' }).click();
+	await expect(otra.locator('.resuelta')).toHaveCount(1);
+	await otra.reload();
+	await expect(otra.locator('.resuelta')).toHaveCount(1);
+	await contexto.close();
 });

@@ -1,3 +1,5 @@
+import { execFileSync } from 'node:child_process';
+import { readFile } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
@@ -38,7 +40,7 @@ test('calcula con los algoritmos y enseña lo definido @telefono', async ({ page
 		.getByRole('button', { name: /^A list/ })
 		.click();
 	await expect(definido(page).getByRole('img', { name: /A lleva el cuadrado/ })).toBeVisible();
-	await definido(page).getByText('Los algoritmos: 16').click();
+	await definido(page).getByText('Los algoritmos: 21').click();
 	await expect(definido(page).getByRole('link', { name: /Ver la ficha de mcd/ })).toBeVisible();
 	const ancho = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 	expect(ancho).toBeLessThanOrEqual(0);
@@ -79,7 +81,7 @@ test('se detiene a mano y se recupera', async ({ page }) => {
 	await expect(bloque(page, 2)).toContainText('Detenido');
 	await expect(page.getByText('Python se detuvo')).toBeVisible();
 	await expect(bloque(page, 1).locator('.valor')).toHaveText('5'); // se ve, pero ya no existe
-	await expect(bloque(page, 1).locator('.orden')).not.toContainText('1');
+	await expect(bloque(page, 1).locator('.orden')).not.toContainText('[1]');
 	await ejecutar(page, 3);
 	await expect(bloque(page, 3)).toContainText('Usas un nombre que no existe');
 
@@ -87,6 +89,18 @@ test('se detiene a mano y se recupera', async ({ page }) => {
 	await page.getByRole('button', { name: 'Reiniciar y ejecutar todo' }).click();
 	await expect(bloque(page, 3).locator('.valor')).toHaveText('6');
 	await expect(page.getByText('Python se detuvo')).toHaveCount(0);
+});
+
+test('un bloque borrado mientras se ejecuta se puede detener', async ({ page }) => {
+	await abrir(page, 'while True:\n    pass', '1 + 1');
+	await ejecutar(page, 1);
+	await expect(bloque(page, 1)).toContainText('Ejecutando…');
+	await page.getByRole('button', { name: 'Borrar el bloque 1' }).click();
+	await expect(codigo(page, 1)).toHaveText('1 + 1');
+	await page.getByRole('button', { name: 'Detener' }).click();
+	await ejecutar(page, 1);
+	await expect(bloque(page, 1).locator('.valor')).toHaveText('2');
+	await expect(page.getByRole('button', { name: 'Detener' })).toBeDisabled();
 });
 
 test('ejecutar todo se para en el primer fallo', async ({ page }) => {
@@ -184,6 +198,32 @@ test('el problema de una etapa se resuelve en el laboratorio', async ({ page }) 
 	await expect(problema).toHaveCount(0);
 	await page.goto('aprender/3');
 	await expect(page.getByText('Resuelto', { exact: true })).toBeVisible();
+});
+
+test('mide lo que tarda cada método', async ({ page }) => {
+	await page.goto('fichas/subarreglo-maximo/entender');
+	await page.getByRole('button', { name: 'Abrir en el laboratorio' }).click();
+	await expect(codigo(page, 3)).toContainText('time.perf_counter()');
+	await ejecutar(page, 3);
+	await expect(bloque(page, 3)).toContainText(/Con los totales: \d+ en [\d.e-]+ s/);
+	await expect(bloque(page, 3).locator('.tiempo')).toHaveText(/^Tardó [\d,]+ m?s$/);
+});
+
+test('el cuaderno se baja como un archivo de Python que funciona solo', async ({ page }) => {
+	await abrir(page, 'A = [[2, 1], [1, 3]]', 'print(producto(A, A))');
+	const descarga = page.waitForEvent('download');
+	await page.getByRole('button', { name: 'Bajar como .py' }).click();
+	const archivo = await descarga;
+	expect(archivo.suggestedFilename()).toBe('cuaderno.py');
+	const codigo = await readFile(await archivo.path(), 'utf8');
+	// producto usa transpuesta y producto_escalar: van también, y nada más.
+	expect(codigo.match(/^def \w+/gm)).toEqual([
+		'def producto_escalar',
+		'def transpuesta',
+		'def producto'
+	]);
+	const salida = execFileSync('python3', [await archivo.path()], { encoding: 'utf8' });
+	expect(salida).toBe('[[5, 5], [5, 10]]\n');
 });
 
 test('las fichas y el laboratorio no se estorban', async ({ page }) => {

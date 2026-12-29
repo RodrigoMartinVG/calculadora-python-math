@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { cifras } from '#lib/figuras/numeros.ts';
+
 	interface Props {
 		/** Qué se cuenta: productos, pruebas, comparaciones… */
 		mide: string;
@@ -17,7 +19,7 @@
 	{#each filas as { nombre, valor }, i (nombre)}
 		<li class={{ propia: i === filas.length - 1 }}>
 			<span>{nombre}</span>
-			<span><b>{valor?.toLocaleString('es') ?? '—'}</b> {mide}</span>
+			<span><b>{valor === null ? '—' : cifras(valor)}</b> {mide}</span>
 			<i
 				class={{ sueltas }}
 				style:--valor={valor || 1}

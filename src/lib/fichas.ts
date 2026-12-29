@@ -72,4 +72,5 @@ export type Bloque =
 			/** Lo que se lee después de resolverlo. */
 			despues: Bloque[];
 	  }
+	| { tipo: 'laboratorio'; codigo: string; lineas: string[] }
 	| { tipo: 'limite'; casos: { expresion: string; comentario: string }[] };

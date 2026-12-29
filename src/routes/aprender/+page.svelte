@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import Avance from '#lib/componentes/Avance.svelte';
+	import Copia from '#lib/componentes/Copia.svelte';
 	import Seguir from '#lib/componentes/Seguir.svelte';
 
 	let { data } = $props();
@@ -40,6 +41,7 @@
 		</li>
 	{/each}
 </ol>
+<Copia />
 
 <style>
 	p {

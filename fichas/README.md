@@ -37,6 +37,8 @@ Siempre estos títulos y en este orden. Lo que no es un bloque especial es texto
 - **`limite`**: un caso por línea: `f(1) = 2 | comentario`. Con `LIMITE` como resultado se comprueba que el cálculo se detiene; con `MEMORIA`, que no cabe en la memoria del navegador, y con el nombre de un error, como `IndexError`, que falla con ese error.
 - **`datos`**: de dónde sale cada número que se cuenta en el texto. No se ve en la web: solo lo leen las pruebas. `veces(8, "criba(1000)") = 1411` comprueba la cuenta y que el texto diga «1.411». También vale `vueltas("es_primo(7)")`.
 
+- **`laboratorio`**: código que se enseña con un botón para abrirlo en el laboratorio. Las pruebas lo ejecutan.
+
 También se comprueban los ejemplos escritos como «`13 // 2` es `6`» y «`range(2, 4)` da 2 y 3».
 
 ## Frases, preguntas y comparaciones
@@ -61,7 +63,7 @@ fallo: El {dicha} falta, pero hay otro antes.
 
 Cada respuesta equivocada explica qué tiene de malo. Se comprueba que todas tengan la suya y que la buena sea lo que pasa en el paso siguiente: su valor tiene que aparecer en alguna variable. Si no aparece tal cual, `comprobar: {expresión}` dice cómo se obtiene con las variables de ese paso y su `linea`.
 
-Una ficha puede hacer varias preguntas distintas: van en el mismo bloque, separadas por una línea en blanco. En `comprobar` también está `fin`, con las variables del último paso.
+Una ficha puede hacer varias preguntas distintas: van en el mismo bloque, separadas por una línea en blanco. En `comprobar` también están `fin`, con las variables del último paso, y `luego(3)`, con las de la próxima vez que se llegue a la línea 3.
 
 En `comparar`, la primera línea dice qué se cuenta. Las demás son los métodos, y el de la ficha va al final:
 

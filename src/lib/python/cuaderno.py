@@ -9,6 +9,7 @@ import inspect
 import io
 import json
 import re
+import time
 import traceback
 from contextlib import redirect_stderr, redirect_stdout
 
@@ -35,6 +36,7 @@ def ejecutar(codigo, numero):
     """Ejecuta un bloque. Si su última línea es una expresión, también da su valor."""
     archivo = f"<bloque {numero}>"
     salida, valor, error = Salida(), None, None
+    antes = time.perf_counter()
     with redirect_stdout(salida), redirect_stderr(salida):
         try:
             arbol = ast.parse(codigo, archivo)
@@ -47,11 +49,13 @@ def ejecutar(codigo, numero):
             escrito = None if valor is None else escribir(valor)
         except BaseException as fallo:  # también exit(), que apagaría Python
             escrito, error = None, explicar(fallo, numero)
+    segundos = time.perf_counter() - antes
     return {
         "salida": salida.getvalue(),
         "valor": escrito,
         "forma": forma(valor),
         "error": error,
+        "segundos": segundos,
         **definido(),
     }
 

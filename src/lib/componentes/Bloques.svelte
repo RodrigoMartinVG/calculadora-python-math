@@ -1,6 +1,8 @@
 <script lang="ts">
 	import type { Algoritmo, Bloque } from '#lib/fichas.ts';
+	import { llevarAlLaboratorio } from '#lib/llevar.ts';
 	import Cambiar from './Cambiar.svelte';
+	import Codigo from './Codigo.svelte';
 	import CodigoExplicado from './CodigoExplicado.svelte';
 	import CodigoTocable from './CodigoTocable.svelte';
 	import Ejecutor from './Ejecutor.svelte';
@@ -32,6 +34,13 @@
 		<div class="lectura"><PythonNuevo terminos={bloque.terminos} /></div>
 	{:else if bloque.tipo === 'cambiar'}
 		<div class="lectura"><Cambiar {id} {algoritmo} {bloque} /></div>
+	{:else if bloque.tipo === 'laboratorio'}
+		<div class="lectura">
+			<Codigo lineas={bloque.lineas} />
+			<button type="button" onclick={() => llevarAlLaboratorio(bloque.codigo)}>
+				Abrir en el laboratorio
+			</button>
+		</div>
 	{:else if bloque.tipo === 'limite'}
 		<div class="lectura"><Limites {algoritmo} casos={bloque.casos} /></div>
 	{/if}

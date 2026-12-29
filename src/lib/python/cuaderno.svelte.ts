@@ -1,6 +1,7 @@
 /** El laboratorio: su propio Python, lo que da cada bloque y lo que queda definido. */
 import type { Trozo } from '#lib/almacen.svelte.ts';
 import { Conexion } from './conexion.svelte.ts';
+import { mensajeDe } from './errores.ts';
 import type { ErrorPython, Forma } from './python.svelte.ts';
 
 export interface ErrorBloque extends ErrorPython {
@@ -24,8 +25,10 @@ interface Salida extends Definido {
 	valor: string | null;
 	forma: Forma | null;
 	error: ErrorBloque | null;
+	/** Lo que tardó. */
+	segundos: number;
 }
-export interface Resultado extends Partial<Pick<Salida, 'salida' | 'valor' | 'forma' | 'error'>> {
+export interface Resultado extends Partial<Omit<Salida, keyof Definido>> {
 	estado: 'espera' | 'ejecutando' | 'hecho' | 'detenido';
 	/** El orden en que se ejecutó. */
 	numero?: number;
@@ -58,9 +61,11 @@ class Cuaderno {
 	/** Cambia al reiniciar: lo que estaba en la cola de antes ya no se ejecuta. */
 	#tanda = 0;
 
-	readonly ocupado = $derived(
-		Object.values(this.resultados).some(({ estado }) => ['espera', 'ejecutando'].includes(estado))
-	);
+	/** Cuántos bloques se están ejecutando o esperan su turno, aunque se borren mientras tanto. */
+	#porHacer = $state(0);
+	get ocupado() {
+		return this.#porHacer > 0;
+	}
 
 	async encender() {
 		if (this.python.estado !== 'apagado') return;
@@ -71,8 +76,9 @@ class Cuaderno {
 	ejecutar({ id, codigo }: Trozo): Promise<boolean> {
 		const tanda = this.#tanda;
 		this.resultados[id] = { estado: 'espera' };
+		this.#porHacer++;
 		const turno = this.#cola.then(async () => {
-			if (tanda !== this.#tanda) return false;
+			if (tanda !== this.#tanda || !(id in this.resultados)) return false;
 			const numero = ++this.#ultimo;
 			this.resultados[id] = { estado: 'ejecutando' };
 			try {
@@ -83,15 +89,19 @@ class Cuaderno {
 				);
 				this.definido = { nombres, algoritmos };
 				this.borrado = false;
-				this.resultados[id] = { estado: 'hecho', numero, ...resto };
+				this.#anotar(id, { estado: 'hecho', numero, ...resto });
 				return !resto.error;
 			} catch (error) {
-				if (tanda === this.#tanda) this.resultados[id] = { estado: 'hecho', fallo: String(error) };
+				if (tanda === this.#tanda) this.#anotar(id, { estado: 'hecho', fallo: mensajeDe(error) });
 				return false;
 			}
 		});
-		this.#cola = turno;
+		this.#cola = turno.finally(() => tanda === this.#tanda && this.#porHacer--);
 		return turno;
+	}
+	/** Si el bloque se borró mientras se ejecutaba, su resultado ya no se guarda. */
+	#anotar(id: number, resultado: Resultado) {
+		if (id in this.resultados) this.resultados[id] = resultado;
 	}
 
 	/** Lo que ya se había calculado queda a la vista, pero sin número. */
@@ -106,6 +116,7 @@ class Cuaderno {
 
 	#vaciar() {
 		this.#tanda++;
+		this.#porHacer = 0;
 		if (this.#ultimo === 0) return; // no se ejecutó nada: ya está como recién encendido
 		this.#ultimo = 0;
 		this.#cola = Promise.resolve();

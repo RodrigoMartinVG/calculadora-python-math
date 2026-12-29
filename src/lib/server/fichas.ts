@@ -140,6 +140,9 @@ function leerPaso(texto: string, algoritmo: Algoritmo, donde: string): Bloque[] 
 			case 'comparar': // van en el algoritmo
 			case 'datos': // solo los leen las pruebas
 				break;
+			case 'laboratorio':
+				destino.push({ tipo: 'laboratorio', codigo: contenido, lineas: resaltar(contenido) });
+				break;
 			case 'limite':
 				destino.push({
 					tipo: 'limite',
@@ -245,7 +248,9 @@ export const breves = fichas.map(({ id, titulo, resumen, algoritmo }) => ({
 
 /** Los algoritmos de la librería, cada uno con la ficha que lo explica. */
 export const funciones = fichas.flatMap(({ id, titulo, algoritmo }) =>
-	[...algoritmo.fuente.matchAll(/^def (\w+)/gm)].map(([, nombre = '']) => ({ nombre, id, titulo }))
+	algoritmo.fuente
+		.split('\n\n')
+		.map((codigo) => ({ nombre: /^def (\w+)/.exec(codigo)?.[1] ?? '', codigo, id, titulo }))
 );
 
 function leerCierre(ruta: string, contenido: string): Cierre {
