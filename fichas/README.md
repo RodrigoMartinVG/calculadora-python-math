@@ -10,6 +10,7 @@ funcion: nombre de la función en Python
 entradas: a = 48, b = 18
 invariante: expresión que no cambia de una vuelta a otra (opcional)
 observar: expresión que interesa ver en cada vuelta (opcional)
+columnas: variables que salen en la tabla de vueltas; sin esto, todas (opcional)
 resumen: una frase para la portada
 ```
 
@@ -21,23 +22,51 @@ Siempre estos títulos y en este orden. Lo que no es un bloque especial es texto
 |---|---|
 | `## A mano` | |
 | `## Predecir` | `predecir` |
-| `## Ejecutar` | el ejecutor se añade solo |
+| `## Ejecutar` | `frases`, `pregunta` (opcional). El ejecutor se añade solo |
 | `## Entender` | `lineas`, `python-nuevo` |
 | `## Cambiar` | `cambiar`, `inicio` (opcional), `solucion` |
 | `## Llevar al límite` | `limite` |
 
 - **`predecir`**: `pregunta`, `respuesta`, `comprobar` y `explicacion`. `comprobar` puede ser `vueltas f(1)`, `veces 5 f(1)` (cuántas veces se ejecuta la línea 5) o `ultimo d f(1)` (último valor de `d`).
+- **`frases`**: qué está por hacer cada línea, con los valores del momento. Se explica abajo.
+- **`pregunta`**: lo que el dibujo pregunta antes de seguir. Se explica abajo.
 - **`lineas`**: una explicación por cada línea del código, numeradas.
 - **`cambiar`**: `funcion`, `pista` y `casos`, separados por punto y coma: `f(1) = 2; f(2) = 4`.
-- **`limite`**: un caso por línea: `f(1) = 2 | comentario`. Con `LIMITE` como resultado se comprueba que el cálculo se detiene.
+- **`limite`**: un caso por línea: `f(1) = 2 | comentario`. Con `LIMITE` como resultado se comprueba que el cálculo se detiene, y con `MEMORIA`, que no cabe en la memoria del navegador.
+- **`datos`**: de dónde sale cada número que se cuenta en el texto. No se ve en la web: solo lo leen las pruebas. `veces(8, "criba(1000)") = 1411` comprueba la cuenta y que el texto diga «1.411». También vale `vueltas("es_primo(7)")`.
+
+También se comprueban los ejemplos escritos como «`13 // 2` es `6`» y «`range(2, 4)` da 2 y 3».
+
+## Frases y preguntas
+
+Una frase por línea, con expresiones de Python entre llaves. Si hay varias para la misma línea, se dice la primera cuya condición se cumple:
+
+```
+5 si tachado[p]: El {p} está tachado: no es primo.
+5: El {p} está sin tachar. Es primo.
+```
+
+La pregunta se escribe igual. Sale cuando se llega a esa línea y se cumple su condición. `dicha` es lo que se contestó, y `None` es el botón «Ninguno»:
+
+```
+7 si p * p <= n: ¿Cuál es el primer múltiplo de {p} que falta tachar?
+opciones: {range(2, n + 1)}
+respuesta: {p * p}
+acierto: El {dicha}, que es {p} × {p}.
+fallo si dicha % p: El {dicha} no es múltiplo de {p}.
+fallo: El {dicha} falta, pero hay otro antes.
+```
+
+Cada respuesta equivocada explica qué tiene de malo. Se comprueba que todas tengan la suya y que la buena sea lo que pasa en el paso siguiente.
 
 ## El dibujo
 
-Cada ficha tiene tres piezas en `src/lib/figuras/`, buscadas por el nombre de su función:
+Cada ficha tiene dos en `src/lib/figuras/`, buscados por el nombre de su función:
 
 - **`figuras.ts`**: el dibujo de «Ejecutar», con qué números se puede hacer y el aviso para los demás.
-- **`frases.ts`**: qué está por hacer cada línea, con los valores del momento. Va por número de línea: si cambia el código, cambia la frase.
 - **`Esquema.svelte`**: la versión pequeña de la portada.
+
+Se hacen con las piezas compartidas, como `Casillas.svelte`. Si la ficha pregunta, el dibujo recibe `alElegir` mientras la pregunta está abierta, y se contesta señalando en él.
 
 Cómo deben ser está en `docs/estetica.md`.
 
@@ -45,6 +74,6 @@ Cómo deben ser está en `docs/estetica.md`.
 
 - Primero a mano, con números concretos. El código viene después.
 - Cada palabra técnica se explica la primera vez que aparece en el recorrido.
-- Pocas cosas nuevas de Python por ficha, y siempre en `python-nuevo`.
+- Pocas cosas nuevas de Python por ficha, y siempre en `python-nuevo`. Una prueba avisa si se usa algo sin explicar.
 - Los casos límite incluyen alguno en el que el algoritmo falla, y se explica por qué.
 - Se tutea y se escribe en frases cortas.

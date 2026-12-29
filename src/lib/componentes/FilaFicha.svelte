@@ -49,7 +49,7 @@
 		{#if ultima !== undefined}<Esquema {funcion} fase={fase ?? ultima} />{/if}
 	</div>
 	<div>
-		<h2>{titulo}</h2>
+		<h3>{titulo}</h3>
 		<p>{@html resumen}</p>
 	</div>
 </a>
@@ -63,12 +63,12 @@
 		padding: 1.75rem 0;
 		text-decoration: none;
 	}
-	h2 {
+	h3 {
 		font-size: 1.125rem;
 		letter-spacing: -0.01em;
 		margin: 0;
 	}
-	a:hover h2 {
+	a:hover h3 {
 		text-decoration: underline;
 		text-decoration-thickness: 1px;
 	}

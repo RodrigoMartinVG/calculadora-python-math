@@ -1,6 +1,8 @@
 """Todo lo que afirma una ficha se ejecuta para comprobar que es cierto."""
 
 import re
+from functools import cache
+from itertools import pairwise
 from pathlib import Path
 
 import motor
@@ -8,7 +10,11 @@ import pytest
 
 RAIZ = Path(__file__).parent.parent
 PASOS = ["A mano", "Predecir", "Ejecutar", "Entender", "Cambiar", "Llevar al límite"]
-RUTAS = sorted((RAIZ / "fichas").glob("etapa-*/*.md"))
+MODULOS = sorted((RAIZ / "algoritmos").glob("etapa_*.py"))
+RUTAS = sorted(
+    (RAIZ / "fichas").glob("etapa-*/*.md"),
+    key=lambda ruta: [int(n) for n in re.findall(r"\d+", f"{ruta.parent.name} {ruta.name}")],
+)
 
 
 def campos(bloque):
@@ -22,6 +28,20 @@ class Ficha:
         self.bloques = dict(re.findall(r"```([\w-]+)\n(.*?)\n```", self.contenido, re.S))
         modulo = RAIZ / "algoritmos" / f"{ruta.parent.name.replace('-', '_')}.py"
         self.fuente = motor.extraer(modulo.read_text(), self.datos["funcion"])
+        self.guion = {
+            "invariante": self.datos.get("invariante"),
+            "observar": self.datos.get("observar"),
+            "frases": self.bloques["frases"],
+            "pregunta": self.bloques.get("pregunta"),
+        }
+        entradas = [entrada.split(" = ")[1] for entrada in self.datos["entradas"].split(", ")]
+        self.ejemplo = f"{self.datos['funcion']}({', '.join(entradas)})"
+
+    def limites(self):
+        """Los casos límite: expresión, resultado esperado y comentario."""
+        for linea in self.bloques["limite"].split("\n"):
+            caso, comentario = linea.split(" | ")
+            yield *caso.rsplit(" = ", 1), comentario
 
 
 @pytest.fixture(params=RUTAS, ids=lambda ruta: ruta.stem)
@@ -49,14 +69,32 @@ def test_la_prediccion_es_correcta(ficha):
 
 
 def test_el_ejemplo_funciona_y_el_invariante_no_cambia(ficha):
-    entradas = [entrada.split(" = ")[1] for entrada in ficha.datos["entradas"].split(", ")]
-    invariante = ficha.datos.get("invariante")
-    r = motor.pedir_pasos(
-        ficha.fuente, ficha.datos["funcion"], entradas, invariante, ficha.datos.get("observar")
-    )
-    assert r["resultado"] is not None
-    if invariante:
-        assert len({vuelta["extra"] for vuelta in r["vueltas"]}) == 1
+    e = motor.Ejecucion(ficha.fuente, ficha.ejemplo, **ficha.guion)
+    assert e.error is None and not e.detenido
+    if e.invariante:
+        assert len({vuelta["extra"] for vuelta in e.vueltas}) == 1
+    if "columnas" in ficha.datos:
+        assert set(ficha.datos["columnas"].split(", ")) <= {*e.columnas, *e.nuevas}
+
+
+def test_cada_paso_tiene_su_frase(ficha):
+    limites = [e for e, esperado, _ in ficha.limites() if esperado != "MEMORIA"]
+    for expresion in [ficha.ejemplo, *limites]:
+        for paso in motor.Ejecucion(ficha.fuente, expresion, **ficha.guion).pasos:
+            assert "devuelve" in paso or paso["frase"], (expresion, paso["linea"])
+
+
+def test_las_preguntas_se_contestan_con_lo_que_pasa_despues(ficha):
+    if not ficha.guion["pregunta"]:
+        pytest.skip("esta ficha no pregunta")
+    pasos = motor.Ejecucion(ficha.fuente, ficha.ejemplo, **ficha.guion).pasos
+    preguntas = [(p["pregunta"], despues) for p, despues in pairwise(pasos) if p["pregunta"]]
+    assert preguntas
+    for pregunta, despues in preguntas:
+        assert all(pregunta["contesta"].values())
+        assert pregunta["respuesta"] in pregunta["contesta"]
+        if pregunta["respuesta"] != "None":
+            assert pregunta["respuesta"] in despues["variables"].values()
 
 
 def test_la_solucion_pasa_y_el_inicio_no(ficha):
@@ -69,9 +107,9 @@ def test_la_solucion_pasa_y_el_inicio_no(ficha):
 
 
 def test_los_casos_limite_son_ciertos(ficha):
-    for linea in ficha.bloques["limite"].split("\n"):
-        caso, comentario = linea.split(" | ")
-        expresion, esperado = caso.rsplit(" = ", 1)
+    for expresion, esperado, comentario in ficha.limites():
+        if esperado == "MEMORIA":
+            continue  # depende de la memoria que da el navegador: se comprueba en e2e
         e = motor.Ejecucion(ficha.fuente, expresion)
         if esperado == "LIMITE":
             assert e.detenido, expresion
@@ -81,3 +119,28 @@ def test_los_casos_limite_son_ciertos(ficha):
         if dicho:
             vueltas = 2 if dicho[1] == "Dos" else int(dicho[1].replace(".", ""))
             assert e.total_vueltas == vueltas, expresion
+
+
+def test_los_numeros_del_texto_son_ciertos(ficha):
+    """El bloque `datos` dice cómo se calcula cada número que se cuenta en el texto."""
+    fuente = "\n\n\n".join(modulo.read_text() for modulo in MODULOS)
+    solo = cache(lambda expresion: motor.extraer(fuente, expresion))
+    ambiente = {
+        "vueltas": lambda e: motor.Ejecucion(solo(e.split("(")[0]), e).total_vueltas,
+        "veces": lambda linea, e: motor.Ejecucion(ficha.fuente, e).veces[linea],
+    }
+    exec(fuente, ambiente)
+    texto = re.sub(r"```datos\n.*?\n```", "", ficha.contenido, flags=re.S)
+    for bloque in re.findall(r"```datos\n(.*?)\n```", ficha.contenido, re.S):
+        for linea in bloque.split("\n"):
+            expresion, valor = linea.rsplit(" = ", 1)
+            assert eval(expresion, ambiente) == int(valor), expresion
+            assert re.search(rf"(?<![\d.]){int(valor):_}(?!\d)".replace("_", r"\."), texto), valor
+
+
+def test_los_ejemplos_de_python_son_ciertos(ficha):
+    """Lo que se escribe como «`13 // 2` es `6`» o «`range(2, 4)` da 2 y 3»."""
+    for expresion, valor in re.findall(r"`([^`]+)` es `([^`]+)`", ficha.contenido):
+        assert eval(expresion) == eval(valor), expresion
+    for expresion, valores in re.findall(r"`(range\([^`]+)` da ([\d, y]+)", ficha.contenido):
+        assert list(eval(expresion)) == [int(n) for n in re.findall(r"\d+", valores)], expresion

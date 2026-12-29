@@ -5,7 +5,8 @@
 		multiplicar: 5,
 		potencia: 5,
 		es_primo: 5,
-		raiz: 5
+		raiz: 5,
+		criba: 4
 	};
 </script>
 
@@ -57,6 +58,14 @@
 		[5, 7],
 		[5, 6]
 	] as const;
+
+	// criba(30): cada fase tacha los múltiplos de un primo, y al final quedan los que son.
+	const numeros = Array.from({ length: 30 }, (_, i) => ({
+		x: (i % 10) * 16 + 1.5,
+		y: Math.floor(i / 10) * 21 + 1.5,
+		tacha: [2, 3, 5].findIndex((p) => i + 1 > p && (i + 1) % p === 0) + 1,
+		primo: i > 0
+	}));
 </script>
 
 <svg viewBox="-1 -1 {W + 2} {H + 2}" aria-hidden="true">
@@ -108,6 +117,24 @@
 				r="1"
 			/>
 		{/each}
+	{:else if funcion === 'criba'}
+		{#each numeros as { x, y, tacha, primo }, i (i)}
+			<g transform="translate({x} {y})">
+				<rect
+					class={['trazo', { usado: primo && !tacha && fase >= 4, nada: !primo }]}
+					width="13"
+					height="13"
+					rx="2"
+				/>
+				{#if tacha}
+					<path
+						class={['raya', { ver: fase >= tacha }]}
+						style:transition-delay="{i * 12}ms"
+						d="M3 10 10 3"
+					/>
+				{/if}
+			</g>
+		{/each}
 	{:else}
 		{#each tramos as [bajo, alto], i (i)}
 			<g class={['entra', { ver: fase >= i }]} transform="translate(0 {4 + i * 10.4})">
@@ -141,8 +168,17 @@
 			opacity 0.4s,
 			transform 0.45s var(--curva);
 	}
+	.nada {
+		stroke: var(--linea);
+	}
+	.raya {
+		stroke: var(--gris);
+		stroke-width: 1.1;
+		transition: opacity 0.2s;
+	}
 	.entra,
 	.crece,
+	.raya,
 	.suma {
 		opacity: 0;
 	}

@@ -21,7 +21,25 @@ export interface Resumen {
 export interface Paso {
 	linea: number;
 	variables: Record<string, string>;
+	/** Qué está por hacer la línea, si la ficha lo cuenta. */
+	frase?: string | null;
+	pregunta?: Pregunta | null;
 	devuelve?: string;
+}
+export interface Pregunta {
+	frase: string;
+	respuesta: string;
+	/** Lo que se contesta a cada respuesta posible. */
+	contesta: Record<string, string>;
+}
+/** Lo que una ficha añade a la ejecución de su algoritmo. Lo lee motor.py. */
+export interface Guion {
+	/** Expresión que no cambia de una vuelta a otra. */
+	invariante: string | null;
+	/** Expresión que interesa ver en cada vuelta. */
+	observar: string | null;
+	frases: string;
+	pregunta: string | null;
 }
 export interface Vuelta {
 	/** null en la fila final, al salir del bucle. */
@@ -31,6 +49,8 @@ export interface Vuelta {
 	cierre: number | null;
 	valores: Record<string, string>;
 	nuevas: Record<string, string>;
+	/** Vueltas que dieron los bucles de dentro. */
+	dentro: number | null;
 	extra?: string;
 }
 export interface Recorrido extends Resumen {
@@ -41,6 +61,8 @@ export interface Recorrido extends Resumen {
 	nuevas: string[];
 	total_pasos: number;
 	total_vueltas: number;
+	/** null si no hay un bucle dentro de otro. */
+	total_dentro: number | null;
 }
 export interface Caso extends Resumen {
 	expresion: string;
@@ -53,13 +75,7 @@ interface Ordenes {
 	una: { argumentos: [fuente: string, expresion: string]; salida: Resumen };
 	casos: { argumentos: [fuente: string, casos: string]; salida: Caso[] };
 	pasos: {
-		argumentos: [
-			fuente: string,
-			funcion: string,
-			entradas: string[],
-			invariante: string | null,
-			observar: string | null
-		];
+		argumentos: [fuente: string, funcion: string, entradas: string[], guion: Guion];
 		salida: Recorrido | { entrada_mala: string };
 	};
 }

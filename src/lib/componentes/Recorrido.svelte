@@ -2,7 +2,6 @@
 	import type { Algoritmo } from '#lib/fichas.ts';
 	import { figuras } from '#lib/figuras/figuras.ts';
 	import FlujoEuclides from '#lib/figuras/FlujoEuclides.svelte';
-	import { contar } from '#lib/figuras/frases.ts';
 	import { explicar } from '#lib/python/errores.ts';
 	import type { Recorrido } from '#lib/python/python.svelte.ts';
 	import Codigo from './Codigo.svelte';
@@ -14,14 +13,27 @@
 	let andando = $state(false);
 	let rueda = $state<HTMLDivElement>();
 
-	const extra = $derived(algoritmo.invariante ?? algoritmo.observar);
+	const extra = $derived(algoritmo.guion.invariante ?? algoritmo.guion.observar);
+	const enTabla = (nombre: string) => algoritmo.columnas?.includes(nombre) ?? true;
+	const columnas = $derived(recorrido.columnas.filter(enTabla));
+	const nuevas = $derived(recorrido.nuevas.filter(enTabla));
 	const ultimo = $derived(recorrido.pasos.length - 1);
 	const paso = $derived(recorrido.pasos[actual]);
 	const previas = $derived(recorrido.pasos[actual - 1]?.variables);
-	const visibles = $derived(recorrido.vueltas.filter((vuelta) => vuelta.paso <= actual));
-	const vueltas = $derived(
-		`${recorrido.total_vueltas.toLocaleString('es')} ${recorrido.total_vueltas === 1 ? 'vuelta' : 'vueltas'}`
+	/** La fila del final solo cuenta algo si le queda algún valor que enseñar. */
+	const visibles = $derived(
+		recorrido.vueltas.filter(
+			({ paso, numero, valores }) =>
+				paso <= actual && (numero !== null || columnas.some((columna) => columna in valores))
+		)
 	);
+	const vueltas = $derived.by(() => {
+		const { total_vueltas: fuera, total_dentro: dentro } = recorrido;
+		const cuenta = `${fuera.toLocaleString('es')} ${fuera === 1 ? 'vuelta' : 'vueltas'}`;
+		return dentro === null
+			? cuenta
+			: `${cuenta}, más ${dentro.toLocaleString('es')} del bucle de dentro`;
+	});
 
 	const figura = $derived(figuras[algoritmo.funcion]);
 	const cabe = $derived(recorrido.resultado !== null && !!figura?.cabe(recorrido));
@@ -31,20 +43,31 @@
 			recorrido.pasos.every(({ variables }) => Object.values(variables).every((v) => v.length < 6))
 	);
 
-	/** El valor más grande de la tabla: todas las barras usan la misma escala. */
-	const maximo = $derived(
-		Math.max(
-			1,
-			...recorrido.vueltas
-				.flatMap(({ valores, nuevas }) => [...Object.values(valores), ...Object.values(nuevas)])
-				.map(Number)
-				.filter(Number.isFinite)
+	/** Lo que se contestó en cada paso, y si hizo falta ver la respuesta. */
+	let dichas = $state<Record<number, { valor: string; vista: boolean }>>({});
+	const pregunta = $derived(cabe ? paso?.pregunta : null);
+	const dicha = $derived(dichas[actual]);
+	const abierta = $derived(!!pregunta && dicha?.valor !== pregunta.respuesta);
+	let reproductor = $state<HTMLButtonElement>();
+
+	function contestar(valor: string, vista = false) {
+		dichas[actual] = { valor, vista };
+		// Al acertar, el dibujo deja de admitir respuestas: el teclado sigue en el botón de avanzar.
+		if (!abierta) reproductor?.focus({ preventScroll: true });
+	}
+
+	/**
+	 * Las barras de la tabla, todas en la misma escala.
+	 * Con un bucle dentro de otro miden sus vueltas: ahí está el trabajo.
+	 */
+	const conDentro = $derived(recorrido.total_dentro !== null);
+	const medidas = $derived(
+		recorrido.vueltas.flatMap(({ valores, nuevas, dentro }) =>
+			conDentro ? Number(dentro) : [...Object.values(valores), ...Object.values(nuevas)].map(Number)
 		)
 	);
-	const parte = (valor: string) => {
-		const n = Number(valor) / maximo;
-		return n > 0 ? n : 0;
-	};
+	const maximo = $derived(Math.max(1, ...medidas.filter(Number.isFinite)));
+	const parte = (valor: string) => Math.max(0, Number(valor) / maximo || 0);
 
 	// Los recorridos largos se reproducen más deprisa.
 	$effect(() => {
@@ -52,7 +75,7 @@
 		const reloj = setInterval(
 			() => {
 				if (actual < ultimo) actual++;
-				else andando = false;
+				if (actual === ultimo || abierta) andando = false;
 			},
 			Math.max(80, Math.min(1400, 45_000 / recorrido.pasos.length))
 		);
@@ -74,10 +97,10 @@
 	});
 </script>
 
-{#snippet celda(valor: string | undefined)}
+{#snippet celda(valor: string | undefined, conBarra = !conDentro)}
 	<td>
 		{valor ?? ''}
-		{#if valor !== undefined}<i style:--parte={parte(valor)}></i>{/if}
+		{#if conBarra && valor !== undefined}<i style:--parte={parte(valor)}></i>{/if}
 	</td>
 {/snippet}
 
@@ -94,11 +117,45 @@
 		<Codigo lineas={algoritmo.lineas} activa={paso.linea} />
 		<div class="escena">
 			{#if figura && cabe}
-				<figura.componente {recorrido} {actual} />
+				<div class="dibujo">
+					<figura.componente
+						{recorrido}
+						{actual}
+						dicha={dicha?.valor}
+						alElegir={abierta ? contestar : undefined}
+					/>
+				</div>
 			{:else if figura}
 				<p class="nota">{figura.aviso}</p>
 			{/if}
-			<p class="frase" aria-live="polite">{contar(algoritmo.funcion, paso)}</p>
+			<div class={{ conversa: cabe && algoritmo.guion.pregunta }}>
+				<p class="frase" aria-live="polite">
+					{#if pregunta && abierta}
+						{pregunta.frase}
+					{:else if pregunta && dicha}
+						{dicha.vista ? '' : 'Sí. '}{pregunta.contesta[dicha.valor]}
+					{:else if paso.devuelve !== undefined}
+						Devuelve {paso.devuelve}.
+					{:else}
+						{paso.frase ?? `Está por ejecutar la línea ${paso.linea}.`}
+					{/if}
+				</p>
+				{#if pregunta && abierta}
+					<div class="fila">
+						{#if 'None' in pregunta.contesta}
+							<button type="button" onclick={() => contestar('None')}>Ninguno</button>
+						{/if}
+						<button
+							type="button"
+							class="discreto"
+							onclick={() => contestar(pregunta.respuesta, true)}
+						>
+							No lo sé
+						</button>
+						<p class="replica" aria-live="polite">{dicha ? pregunta.contesta[dicha.valor] : ''}</p>
+					</div>
+				{/if}
+			</div>
 			<div class="mandos">
 				<button
 					type="button"
@@ -109,7 +166,7 @@
 				>
 					<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 3v10l-6-5z" /></svg>
 				</button>
-				<button type="button" class="principal" onclick={reproducir}>
+				<button type="button" class="principal" bind:this={reproductor} onclick={reproducir}>
 					<svg viewBox="0 0 16 16" aria-hidden="true">
 						<path d={andando ? 'M4 3h3v10H4zM9 3h3v10H9z' : 'M4.5 2.5v11l9-5.5z'} />
 					</svg>
@@ -139,7 +196,7 @@
 				<p class="nota">Aquí se ven solo los primeros {recorrido.pasos.length} pasos.</p>
 			{/if}
 		</div>
-		<div>
+		<div class="variables">
 			{#if conFlujo}
 				<FlujoEuclides {recorrido} {actual} />
 			{:else}
@@ -155,20 +212,21 @@
 			<thead>
 				<tr>
 					<th>Vuelta</th>
-					{#each [...recorrido.columnas, ...recorrido.nuevas] as columna (columna)}
+					{#each [...columnas, ...nuevas] as columna (columna)}
 						<th><code>{columna}</code></th>
 					{/each}
 					{#if extra}<th><code>{extra}</code></th>{/if}
+					{#if conDentro}<th>Vueltas de dentro</th>{/if}
 				</tr>
 			</thead>
 			<tbody>
 				{#each visibles as vuelta, i (vuelta.paso)}
 					<tr class={{ activa: i === visibles.length - 1 }}>
 						<td>{vuelta.numero ?? 'fin'}</td>
-						{#each recorrido.columnas as columna (columna)}
+						{#each columnas as columna (columna)}
 							{@render celda(vuelta.valores[columna])}
 						{/each}
-						{#each recorrido.nuevas as columna (columna)}
+						{#each nuevas as columna (columna)}
 							{@render celda(
 								vuelta.cierre !== null && vuelta.cierre <= actual
 									? vuelta.nuevas[columna]
@@ -176,6 +234,12 @@
 							)}
 						{/each}
 						{#if extra}<td>{vuelta.extra ?? ''}</td>{/if}
+						{#if conDentro}
+							{@render celda(
+								vuelta.cierre !== null && vuelta.cierre <= actual ? `${vuelta.dentro}` : undefined,
+								true
+							)}
+						{/if}
 					</tr>
 				{/each}
 			</tbody>
@@ -189,25 +253,41 @@
 	}
 	.mesa {
 		display: grid;
-		grid-template-columns: 23rem minmax(0, 1fr);
+		grid-template-columns: fit-content(34rem) minmax(0, 1fr);
 		grid-template-rows: auto 1fr;
 		gap: 2rem 3.5rem;
 		align-items: start;
 	}
 	.mesa > :global(.codigo) {
 		margin: 0;
+		min-width: 23rem;
+	}
+	/* El ancho de la columna lo decide el código, no los valores, que cambian a cada paso. */
+	.variables {
+		contain: inline-size;
 	}
 	.escena {
 		grid-column: 2;
 		grid-row: 1 / 3;
+		container-type: inline-size;
 	}
 	.frase {
 		margin: 1.5rem 0 1.25rem;
 		font-size: 1.125rem;
 		min-height: 1.6em;
 	}
+	/* Sitio para la pregunta y sus botones, para que los mandos no salten. */
+	.conversa {
+		min-height: 9.5rem;
+		padding-bottom: 1rem;
+	}
+	.replica {
+		flex: 1 1 14rem;
+		margin: 0;
+	}
 	.mandos {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		gap: 0.5rem;
 	}
@@ -224,7 +304,7 @@
 		white-space: nowrap;
 	}
 	input {
-		flex: 1 1 6rem;
+		flex: 1 1 11rem;
 		min-width: 4rem;
 		height: 2.75rem;
 		margin: 0 1rem;
@@ -278,6 +358,9 @@
 		.mesa {
 			grid-template-columns: minmax(0, 1fr);
 		}
+		.mesa > :global(.codigo) {
+			min-width: 0;
+		}
 		.escena {
 			grid-area: auto;
 		}
@@ -285,11 +368,12 @@
 		.frase {
 			min-height: 3.2em;
 		}
-	}
-	@media (max-width: 34rem) {
-		.mandos {
-			flex-wrap: wrap;
+		.conversa {
+			min-height: 13rem;
 		}
+	}
+	/* Si no cabe todo en una fila, la barra baja con su cuenta. */
+	@container (max-width: 34rem) {
 		input {
 			flex-basis: 60%;
 			margin-left: 0;

@@ -38,6 +38,21 @@ explicacion: 7 × 7 es 49, y la condición dice «menor o igual», así que el 7
 
 Prueba primero con 91 y después con 97. Mira en qué línea termina cada uno.
 
+```frases
+2 si n < 2: {n} es menor que 2.
+2: {n} no es menor que 2: hay que probar.
+3: Los números menores que 2 no son primos.
+4: El primer divisor que se prueba es el 2.
+5 si d * d <= n: {d} × {d} = {d * d}, que no se pasa de {n}. Se prueba con {d}.
+5: {d} × {d} = {d * d}, que se pasa de {n}. No hace falta probar más.
+6 si n % d == 0: Al repartir {n} en grupos de {d}, no sobra nada.
+6 si n % d == 1: Al repartir {n} en grupos de {d}, sobra 1.
+6: Al repartir {n} en grupos de {d}, sobran {n % d}.
+7: {d} divide a {n}: no es primo.
+8: {d} no sirve. Se pasa al siguiente.
+9: Ningún número lo ha dividido: {n} es primo.
+```
+
 ## Entender
 
 **Por qué alcanza con llegar a la raíz.** Si `n` es el producto de dos números, no pueden ser los dos mayores que su raíz cuadrada, porque el producto se pasaría de `n`. Así que, si hay algún divisor, al menos uno aparece antes. Escribir `d * d <= n` es una forma de decir «hasta la raíz» sin calcularla.
@@ -62,7 +77,7 @@ Prueba primero con 91 y después con 97. Mira en qué línea termina cada uno.
 
 ```python-nuevo
 `True` y `False`: Son «verdadero» y «falso». Una función puede responder con ellos a una pregunta de sí o no.
-`<=` y `<`: Significan «menor o igual» y «menor». Confundirlos es un error muy común.
+`<=`: Significa «menor o igual». Confundirlo con `<` es un error muy común.
 `return` en medio: En cuanto se llega a un `return`, la función termina. Lo que hay debajo ya no se ejecuta.
 ```
 

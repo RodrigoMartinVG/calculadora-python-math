@@ -36,6 +36,19 @@ explicacion: Cada vuelta parte el exponente por la mitad: 1000, 500, 250, 125, 6
 
 La última columna es `total * base ** exp`, lo que ya calculaste por lo que falta. En Python, `**` significa «elevado a». Debería valer lo mismo en todas las vueltas.
 
+```frases
+2: Se prepara total, donde se irá multiplicando.
+3 si exp > 0: exp vale {exp}. Es mayor que 0, así que se da una vuelta.
+3: exp vale {exp}: el bucle termina.
+4 si exp % 2 == 1: {exp} es impar, así que la base se usa.
+4 si exp % 2 == 0: {exp} es par: esta vez la base no se usa.
+4: El resto de {exp} entre 2 no es 1: la base no se usa.
+5: Se multiplica total, que vale {total}, por {base}.
+6: exp pasa a su mitad: de {exp} a {exp // 2}.
+7: La base se eleva al cuadrado: {base} × {base}.
+8: El resultado está en total: {total}.
+```
+
 ## Entender
 
 **Por qué funciona.** Si el exponente es par, elevar la base al cuadrado y partir el exponente por la mitad no cambia nada: 9⁶ es lo mismo que 81³. Si es impar, sobra una base, y se guarda antes en `total`.

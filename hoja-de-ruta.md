@@ -6,18 +6,19 @@ Qué está hecho, qué se está haciendo y qué viene. Cambia a medida que se av
 
 ## Ahora
 
-**Entrega 1. Criba de Eratóstenes** · En curso
+**Entrega 1. Criba de Eratóstenes** · Lista para que la pruebes
 
-- [ ] La web admite listas y sigue bucles dentro de bucles
-- [ ] Las frases de cada paso van en la ficha, y se comprueban
-- [ ] La ficha, con sus seis pasos
-- [ ] El dibujo de casillas, que pregunta antes de tachar
-- [ ] Revisión automática: ninguna ficha usa Python sin explicar
-- [ ] Revisión automática de accesibilidad
-- [ ] Probada en Chrome, Safari y teléfono
+- [x] La web muestra listas y sigue bucles dentro de bucles
+- [x] Las frases de cada paso van en la ficha, y se comprueban
+- [x] La ficha, con sus seis pasos
+- [x] El dibujo de casillas, que pregunta antes de tachar
+- [x] Revisión automática: ninguna ficha usa Python sin explicar. Ya encontró un `<` que se usaba dos fichas antes de explicarse
+- [x] Revisión automática de accesibilidad. Encontró código que no se podía desplazar con el teclado
+- [x] Probada en Chrome, Safari y teléfono
 
 ## Te toca a ti
 
+- **Probar la criba** y decir si se une. Lo nuevo es el dibujo que pregunta: es el modelo para las demás fichas.
 - **Usar una o dos fichas de la etapa 1** y contar qué no se entendió. Hace falta para la entrega 2. Sirve el enlace «No entendí esto» o decirlo en la conversación.
 
 ## Entregas del primer bloque
@@ -26,9 +27,9 @@ Cada una es un pull request que se publica terminado.
 
 | | Entrega | Qué incluye | Estado |
 |---|---|---|---|
-| 1 | **Criba de Eratóstenes** | La ficha completa. Con ella llegan las listas, los bucles anidados, la pieza de casillas, las frases dentro de la ficha y los dibujos que preguntan | En curso |
+| 1 | **Criba de Eratóstenes** | La ficha completa. Con ella llegan las listas, los bucles anidados, la pieza de casillas, las frases dentro de la ficha y los dibujos que preguntan | Por revisar |
 | 2 | **Etapa 1 definitiva** | Tus comentarios, los cinco dibujos con la regla nueva, apertura y nombres corregidos | Pendiente |
-| 3 | **Etapa 2** | Las cuatro fichas que faltan, apertura y comparador | Pendiente |
+| 3 | **Etapa 2** | Las cuatro fichas que faltan, apertura, comparador y listas como entrada. Lo que la criba explica de listas y `for` pasa a las dos primeras | Pendiente |
 | 4 | **Etapa 3** | Cinco fichas, matrices, piezas de tabla y plano, y la librería `algoritmos` | Pendiente |
 | 5 | **Portada y recorrido** | Dos entradas, las 16 etapas, el avance y el repaso | Pendiente |
 | 6 | **Laboratorio** | La primera parte, y los cierres de las etapas 1 a 3 | Pendiente |
@@ -54,7 +55,7 @@ Las entregas de cada bloque se detallan al llegar, con lo aprendido en el anteri
 | Etapa | Fichas |
 |---|---|
 | 1. Repetir y decidir | 5 de 5, por rehacer en la entrega 2 |
-| 2. Listas | 0 de 5 |
+| 2. Listas | 1 de 5 |
 | 3. Tablas | 0 de 5 |
 | 4. Buscar y ordenar | 0 de 5 |
 | 5. Acercarse | 0 de 7 |
@@ -76,6 +77,8 @@ Lo que se decidió distinto de lo previsto, y por qué.
 
 | Fecha | Cambio | Motivo |
 |---|---|---|
+| 29 dic 2026 | Escribir listas como entrada pasa de la entrega 1 a la 3 | La criba solo recibe un número. La primera ficha que recibe una lista es la regla de Horner |
+| 29 dic 2026 | La criba explica también las listas y `for` | Se publica antes que las dos fichas que los presentan |
 | 29 dic 2026 | El laboratorio pasa a después de la etapa 3 | Primero el contenido, y así llega cuando ya hay matrices que calcular |
 | 29 dic 2026 | Se suman 22 clásicos y dos etapas al temario | Son la base común que aprovechan los algoritmos matemáticos |
 | 29 dic 2026 | Los dibujos tienen que pedir algo | Mirarlos no alcanza para aprender |

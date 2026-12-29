@@ -16,15 +16,8 @@
 	async function correr() {
 		ocupado = true;
 		try {
-			const { fuente, funcion, invariante, observar } = algoritmo;
-			const r = await python.pedir(
-				'pasos',
-				fuente,
-				funcion,
-				$state.snapshot(valores),
-				invariante,
-				observar
-			);
+			const { fuente, funcion, guion } = algoritmo;
+			const r = await python.pedir('pasos', fuente, funcion, $state.snapshot(valores), guion);
 			if ('entrada_mala' in r) {
 				recorrido = null;
 				fallo = `«${r.entrada_mala}» no es un número. Escribe algo como 48 o 0.5, con punto.`;

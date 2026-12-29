@@ -38,7 +38,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 `multiplicar(a, b)`
 
 - **Sabrás explicar por qué** basta con sumar las filas impares.
-- **Python nuevo:** `if`, `==`, `//`, `>`.
+- **Python nuevo:** `if`, `==`, `//`, `>`, `<`.
 - **Dibujo:** barras. *Pregunta:* ¿Esta fila se suma o se salta?
 - **Cambiar:** admitir negativos.
 - **Al límite:** Con 2,5 pierde la mitad que descarta `//`.
@@ -58,7 +58,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 `es_primo(n)`
 
 - **Sabrás explicar por qué** no hace falta probar más allá de la raíz.
-- **Python nuevo:** `True`, `False`, `<=`, `<`.
+- **Python nuevo:** `True`, `False`, `<=`.
 - **Dibujo:** puntos. *Deja tocar:* Cambia el alto del rectángulo: al pasar la raíz, las parejas de divisores se repiten del revés.
 - **Cambiar:** devolver el divisor más chico.
 - **Al límite:** Un primo de 19 cifras no termina en un tiempo razonable.

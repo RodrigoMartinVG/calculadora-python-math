@@ -14,6 +14,19 @@ const modulos = import.meta.glob<string>('/algoritmos/etapa_*.py', {
 	eager: true
 });
 
+const recorrido = Object.values(
+	import.meta.glob<string>('/docs/recorrido.md', { query: '?raw', import: 'default', eager: true })
+).join();
+
+/** Las etapas del recorrido, con cuántas fichas tendrá cada una. */
+export const etapas = recorrido
+	.split(/^## Etapa /m)
+	.slice(1)
+	.map((texto) => {
+		const [, numero = '', titulo = ''] = /^(\d+)\. (.+)/.exec(texto) ?? [];
+		return { numero: Number(numero), titulo, total: texto.split(/^### /m).length - 1 };
+	});
+
 export interface Ficha {
 	id: string;
 	etapa: number;
@@ -106,8 +119,11 @@ function leerPaso(texto: string, algoritmo: Algoritmo, donde: string): Bloque[] 
 				break;
 			}
 			case 'inicio':
-			case 'solucion':
-				break; // ya forman parte de «cambiar»
+			case 'solucion': // ya forman parte de «cambiar»
+			case 'frases':
+			case 'pregunta': // van en el algoritmo
+			case 'datos': // solo los leen las pruebas
+				break;
 			case 'limite':
 				destino.push({
 					tipo: 'limite',
@@ -143,13 +159,16 @@ function leerFicha(ruta: string, contenido: string): Ficha {
 	const datos = campos(cabecera, ruta);
 	const funcion = datos.pedir('funcion');
 	const fuente = extraerFuncion(modulos[`/algoritmos/etapa_${etapa}.py`] ?? '', funcion, ruta);
-	const lineas = /```lineas\n([\s\S]*?)\n```/.exec(contenido)?.[1] ?? '';
+	const bloque = (nombre: string) =>
+		new RegExp(`\`\`\`${nombre}\\n([\\s\\S]*?)\\n\`\`\``).exec(contenido)?.[1] ?? null;
 
 	const algoritmo: Algoritmo = {
 		funcion,
 		fuente,
 		lineas: resaltar(fuente),
-		explicaciones: campos(lineas, ruta).pares.map(([, explicacion]) => enLinea(explicacion)),
+		explicaciones: campos(bloque('lineas') ?? '', ruta).pares.map(([, explicacion]) =>
+			enLinea(explicacion)
+		),
 		entradas: datos
 			.pedir('entradas')
 			.split(', ')
@@ -157,8 +176,13 @@ function leerFicha(ruta: string, contenido: string): Ficha {
 				const [nombre = '', valor = ''] = entrada.split(' = ');
 				return { nombre, valor };
 			}),
-		invariante: datos.opcional('invariante'),
-		observar: datos.opcional('observar')
+		guion: {
+			invariante: datos.opcional('invariante'),
+			observar: datos.opcional('observar'),
+			frases: bloque('frases') ?? '',
+			pregunta: bloque('pregunta')
+		},
+		columnas: datos.opcional('columnas')?.split(', ') ?? null
 	};
 
 	const pasos = PASOS.map((paso, i) => {
