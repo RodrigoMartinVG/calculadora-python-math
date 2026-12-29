@@ -2,3 +2,4 @@
 
 ## Cómo probarlo
 
+- [ ] La hoja de ruta está al día

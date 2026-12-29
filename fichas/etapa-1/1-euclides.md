@@ -97,4 +97,4 @@ mcd(0.3, 0.1) = 2.7755575615628914e-17 | Falla. Debería ser 0,1. Los decimales 
 
 **En la práctica.** Python ya lo trae: `math.gcd(48, 18)`. Usa una variante de esta misma idea.
 
-**Dónde vuelve.** En las fracciones exactas (etapa 7) y en el cifrado RSA (etapa 9).
+**Dónde vuelve.** En las fracciones exactas (etapa 8) y en el cifrado RSA (etapa 10).

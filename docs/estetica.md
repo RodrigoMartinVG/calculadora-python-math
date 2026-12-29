@@ -5,7 +5,7 @@ Profesional y minimalista. El interés visual lo ponen los gráficos, los esquem
 ## Reglas
 
 1. **Un solo color.** El azul señala lo que está pasando ahora, o el resultado. Todo lo demás es blanco, negro y grises. El rojo se reserva para los errores.
-2. **Un dibujo explica o no está.** Si al quitarlo no se pierde nada, se quita.
+2. **Un dibujo enseña algo concreto o no está.** Antes de hacerlo se escribe qué se sabrá explicar después de usarlo, y pide algo a quien lo usa. Cómo, en `docs/plan.md`.
 3. **El dibujo sale de la ejecución.** En «Ejecutar» se mueve con los valores que anota Python en cada paso. Solo los esquemas pequeños de la portada son fijos, con el ejemplo de cada ficha.
 4. **Código, dibujo y variables, a la vista a la vez.** Se entiende al ver los tres cambiar juntos.
 5. **Separar con espacio y líneas finas.** Sin tarjetas, sombras, degradados ni iconos de adorno.

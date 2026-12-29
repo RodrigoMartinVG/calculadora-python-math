@@ -1,0 +1,72 @@
+"""El temario y el recorrido dicen lo mismo, y el orden de los temas tiene sentido."""
+
+import re
+from pathlib import Path
+
+import pytest
+
+RAIZ = Path(__file__).parent.parent
+TEMARIO = (RAIZ / "temario.md").read_text()
+RECORRIDO = (RAIZ / "docs/recorrido.md").read_text()
+
+AREAS = {
+    nombre: (bool(punto), [] if apoyo == "—" else apoyo.split(" · "))
+    for punto, nombre, apoyo in re.findall(
+        r"^\| (?:Base|Medio|Avanzado) \| (● )?(.+?) \| .+ \| (.+?) \|$", TEMARIO, re.M
+    )
+}
+CAMINO = [
+    (int(etapa), algoritmo)
+    for etapa, lista in re.findall(r"^\| (\d+) \| \*\*.+?\*\* \| (.+?) \|", TEMARIO, re.M)
+    for algoritmo in lista.split(" · ")
+]
+LUGAR = {algoritmo: lugar for lugar, (_, algoritmo) in enumerate(CAMINO)}
+FICHAS = re.split(r"^### ", RECORRIDO, flags=re.M)[1:]
+
+
+def test_el_recorrido_tiene_las_fichas_del_temario_y_en_su_orden():
+    titulos = [re.match(r"(\d+)\.\d+ (.+)", ficha).groups() for ficha in FICHAS]
+    assert [(int(etapa), titulo) for etapa, titulo in titulos] == CAMINO
+
+
+def test_los_puntos_marcan_el_recorrido():
+    assert {nombre for nombre, (punto, _) in AREAS.items() if punto} == set(LUGAR)
+
+
+@pytest.mark.parametrize("nombre", AREAS)
+def test_solo_se_apoya_en_algo_anterior(nombre):
+    for apoyo in AREAS[nombre][1]:
+        assert apoyo in AREAS
+        if nombre in LUGAR:
+            assert LUGAR.get(apoyo, len(LUGAR)) < LUGAR[nombre], apoyo
+
+
+@pytest.mark.parametrize("ficha", FICHAS, ids=lambda ficha: ficha.split("\n")[0])
+def test_cada_ficha_esta_completa(ficha):
+    for campo in ("Sabrás explicar por qué", "Python nuevo:", "Dibujo:", "Cambiar:", "Al límite:"):
+        assert ficha.count(f"- **{campo}** ") == 1, campo
+    assert re.search(r"\*(Pregunta|Deja tocar|Compara|Enseña el fallo):\*", ficha)
+
+
+def test_las_cuentas_son_ciertas():
+    total, camino, etapas = len(AREAS), len(CAMINO), CAMINO[-1][0]
+    assert f"**{total} algoritmos en 16 áreas**" in TEMARIO
+    assert (
+        f"{camino} forman un recorrido" in TEMARIO
+        and f"**Recorrido principal:** {etapas}" in TEMARIO
+    )
+    assert f"Las {camino} fichas del recorrido" in RECORRIDO
+    assert f"Los otros {total - camino}" in (RAIZ / "docs/plan.md").read_text().replace(
+        "los", "Los"
+    )
+
+
+def test_la_hoja_de_ruta_cuenta_bien_las_fichas():
+    hoja = (RAIZ / "hoja-de-ruta.md").read_text()
+    dicho = re.findall(r"^\| (\d+)\. (.+?) \| (\d+) de (\d+)", hoja, re.M)
+    nombres = re.findall(r"^\| (\d+) \| \*\*(.+?)\*\* \|", TEMARIO, re.M)
+    assert [(n, nombre) for n, nombre, _, _ in dicho] == nombres
+    for n, _, publicadas, total in dicho:
+        assert int(publicadas) == len(list((RAIZ / "fichas").glob(f"etapa-{n}/*.md")))
+        assert int(total) == sum(etapa == int(n) for etapa, _ in CAMINO)
+    assert hoja.count("| En curso |") <= 1

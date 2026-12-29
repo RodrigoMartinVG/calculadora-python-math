@@ -110,4 +110,4 @@ Los dos fallos tienen algo en común: **no dan error, dan un número equivocado*
 
 **En la práctica.** Para esto usarás `2 ** 1000`.
 
-**Dónde vuelve.** Con matrices (etapa 8) y con restos (etapa 9), donde permite trabajar con exponentes de cientos de cifras.
+**Dónde vuelve.** Con matrices (etapa 9) y con restos (etapa 10), donde permite trabajar con exponentes de cientos de cifras.
