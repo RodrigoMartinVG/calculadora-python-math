@@ -115,4 +115,4 @@ El último caso no es un error del código: es un límite **del método**. Un n�
 
 **En la práctica.** Para números grandes se usa Miller-Rabin, que responde en un instante.
 
-**Dónde vuelve.** En la criba de Eratóstenes (etapa 2) y en Miller-Rabin (etapa 9).
+**Dónde vuelve.** En la criba de Eratóstenes (etapa 2) y en Miller-Rabin (etapa 10).

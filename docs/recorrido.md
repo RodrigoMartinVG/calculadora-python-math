@@ -1,0 +1,1099 @@
+# El recorrido, ficha por ficha
+
+Las 91 fichas del recorrido principal, en orden. Es el guion del que sale cada una; el porqué de este orden y la forma de trabajar están en [plan.md](plan.md), y el laboratorio, en [laboratorio.md](laboratorio.md).
+
+De cada ficha se dice:
+
+- **Sabrás explicar por qué…** La idea que tiene que quedar. Si el dibujo no ayuda a explicarla, no sirve.
+- **Python nuevo.** Lo que se usa por primera vez. Ninguna ficha usa nada que no se haya explicado antes.
+- **Dibujo.** La pieza que usa y qué pide: *pregunta*, deja *tocar*, *compara* o enseña un *fallo*.
+- **Cambiar.** El reto de esa ficha.
+- **Al límite.** El caso que la rompe o la sorprende.
+
+Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, casillas, comparador, tabla, plano, gráfica, llamadas, nodos, reloj, histograma y mapa.
+
+
+## Etapa 1. Repetir y decidir
+
+**Pregunta de apertura.** ¿Cómo se resuelve con pocas cuentas algo que parece pedir muchas?
+
+**Problema de cierre.** Contar cuántos primos hay hasta 1.000, usando `es_primo` dentro de un bucle. Son 168.
+
+**El laboratorio gana.** `mcd`, `multiplicar`, `potencia`, `es_primo` y `raiz`, con números de cualquier tamaño.
+
+**La web tiene que aprender.** Ya funciona. Cambian los dibujos, que pasan a preguntar.
+
+### 1.1 Algoritmo de Euclides
+
+`mcd(a, b)`
+
+- **Sabrás explicar por qué** cambiar los dos números por el menor y el resto no altera sus divisores comunes.
+- **Python nuevo:** `def`, `=`, `while`, `!=`, `%`, `return`.
+- **Dibujo:** cuadrados. *Pregunta:* ¿Cuántos cuadrados caben, y cuánto sobra?
+- **Cambiar:** contar las vueltas, con otro nombre: `vueltas_mcd`.
+- **Al límite:** Un número negativo devuelve el signo cambiado; los decimales arrastran un error minúsculo.
+
+### 1.2 Multiplicación campesina
+
+`multiplicar(a, b)`
+
+- **Sabrás explicar por qué** basta con sumar las filas impares.
+- **Python nuevo:** `if`, `==`, `//`, `>`.
+- **Dibujo:** barras. *Pregunta:* ¿Esta fila se suma o se salta?
+- **Cambiar:** admitir negativos.
+- **Al límite:** Con 2,5 pierde la mitad que descarta `//`.
+
+### 1.3 Potencia rápida
+
+`potencia(base, exp)`
+
+- **Sabrás explicar por qué** elevar a 13 no pide 12 multiplicaciones.
+- **Python nuevo:** `**`.
+- **Dibujo:** barras. *Compara:* multiplicar una y otra vez, o ir elevando al cuadrado.
+- **Cambiar:** convertir la multiplicación en potencia con tres cambios.
+- **Al límite:** Un exponente negativo devuelve 1 sin avisar.
+
+### 1.4 Primalidad por tanteo
+
+`es_primo(n)`
+
+- **Sabrás explicar por qué** no hace falta probar más allá de la raíz.
+- **Python nuevo:** `True`, `False`, `<=`, `<`.
+- **Dibujo:** puntos. *Deja tocar:* Cambia el alto del rectángulo: al pasar la raíz, las parejas de divisores se repiten del revés.
+- **Cambiar:** devolver el divisor más chico.
+- **Al límite:** Un primo de 19 cifras no termina en un tiempo razonable.
+
+### 1.5 Raíz cuadrada entera
+
+`raiz(n)`
+
+- **Sabrás explicar por qué** cada pregunta descarta la mitad de lo que queda.
+- **Python nuevo:** `else`, paréntesis.
+- **Dibujo:** recta. *Pregunta:* ¿Con qué mitad te quedas?
+- **Cambiar:** raíz cúbica.
+- **Al límite:** Los negativos devuelven 0 sin avisar.
+
+
+## Etapa 2. Listas
+
+**Pregunta de apertura.** ¿Cómo se guardan muchos resultados, y cómo se aprovechan para no repetir trabajo?
+
+**Problema de cierre.** Encontrar los números perfectos hasta 10.000 sin que tarde. Son 6, 28, 496 y 8.128.
+
+**El laboratorio gana.** Factorizar, listar primos, cambiar de base y evaluar polinomios. Las listas se escriben y se guardan con nombre.
+
+**La web tiene que aprender.** Listas como entrada, bucles dentro de bucles, y las frases de cada paso escritas en la ficha.
+
+### 2.1 Factorización por tanteo
+
+`factorizar(n)`
+
+- **Sabrás explicar por qué** los factores que aparecen siempre son primos, aunque nadie lo compruebe.
+- **Python nuevo:** listas `[]`, `append`.
+- **Dibujo:** casillas. *Pregunta:* ¿Qué factor sale ahora, y qué queda por descomponer?
+- **Cambiar:** contar cuántas veces aparece un factor.
+- **Al límite:** Con 1 la lista queda vacía; con dos primos grandes no termina.
+
+### 2.2 Divisores y números perfectos
+
+`divisores(n)`
+
+- **Sabrás explicar por qué** los divisores van de a pares.
+- **Python nuevo:** `for`, `range`.
+- **Dibujo:** comparador. *Compara:* probar hasta n, o solo hasta la raíz.
+- **Cambiar:** decir si un número es perfecto.
+- **Al límite:** Con n = 0 no encuentra ninguno, aunque todos lo dividen.
+
+### 2.3 Criba de Eratóstenes
+
+`criba(n)`
+
+- **Sabrás explicar por qué** al tachar los múltiplos de 5 se empieza en el 25.
+- **Python nuevo:** índices `lista[i]`, repetir una lista con `*`, `range` con salto, bucles anidados, `not`.
+- **Dibujo:** casillas. *Pregunta:* Señala el primer múltiplo de 5 que falta tachar.
+- **Cambiar:** contar primos sin guardarlos.
+- **Al límite:** Hasta mil millones la lista no cabe en la memoria.
+
+### 2.4 Cambio de base numérica
+
+`a_base(n, base)`
+
+- **Sabrás explicar por qué** las cifras salen al revés.
+- **Python nuevo:** textos `""`, unir textos con `+`.
+- **Dibujo:** casillas. *Pregunta:* ¿Qué cifra sale ahora, y a qué lado se coloca?
+- **Cambiar:** pasar de binario a decimal.
+- **Al límite:** El 0 devuelve un texto vacío.
+
+### 2.5 Regla de Horner
+
+`evaluar(coeficientes, x)`
+
+- **Sabrás explicar por qué** leer un número cifra a cifra y evaluar un polinomio son la misma cuenta.
+- **Python nuevo:** recorrer una lista con `for`.
+- **Dibujo:** comparador. *Compara:* las multiplicaciones con Horner y sin él.
+- **Cambiar:** leer un texto en cualquier base.
+- **Al límite:** La lista vacía da 0; olvidar un coeficiente 0 cambia el polinomio.
+
+
+## Etapa 3. Tablas
+
+**Pregunta de apertura.** ¿Qué se puede hacer cuando los datos tienen filas y columnas?
+
+**Problema de cierre.** Contar los caminos de 4 pasos entre dos puntos de una red, multiplicando su matriz por sí misma.
+
+**El laboratorio gana.** Sumar, trasponer y multiplicar matrices. Se escriben en una cuadrícula que rellena el código por ti.
+
+**La web tiene que aprender.** Matrices como entrada, fichas que usan varias funciones y funciones de etapas anteriores.
+
+### 3.1 Triángulo de Pascal
+
+`pascal(filas)`
+
+- **Sabrás explicar por qué** cada número es la suma de los dos que tiene encima.
+- **Python nuevo:** listas de listas, dos índices `a[i][j]`.
+- **Dibujo:** tabla. *Pregunta:* ¿Qué número va en esta casilla?
+- **Cambiar:** dar solo una fila, sin guardar las demás.
+- **Al límite:** Con 0 filas devuelve una lista vacía.
+
+### 3.2 Vectores
+
+`producto_escalar(u, v)`
+
+- **Sabrás explicar por qué** da 0 cuando las flechas son perpendiculares.
+- **Python nuevo:** `len`, `+=`.
+- **Dibujo:** plano. *Deja tocar:* Gira una flecha hasta que el producto valga 0.
+- **Cambiar:** la distancia al cuadrado entre dos puntos.
+- **Al límite:** Si las listas tienen distinto largo, falla o ignora datos según cuál va primero.
+
+### 3.3 Suma, transpuesta y traza
+
+`transpuesta(a)`
+
+- **Sabrás explicar por qué** la casilla (i, j) va a parar a la (j, i).
+- **Python nuevo:** nada, solo lo ya visto.
+- **Dibujo:** tabla. *Pregunta:* ¿A qué casilla va a parar esta?
+- **Cambiar:** sumar dos matrices.
+- **Al límite:** Una matriz con filas de distinto largo.
+
+### 3.4 Producto de matrices
+
+`producto(a, b)`
+
+- **Sabrás explicar por qué** el orden importa, y las medidas tienen que encajar.
+- **Python nuevo:** una función que usa otras.
+- **Dibujo:** tabla. *Pregunta:* ¿Qué fila y qué columna forman esta casilla?
+- **Cambiar:** multiplicar una matriz por un vector.
+- **Al límite:** Medidas que no encajan: el error aparece lejos de la causa.
+
+### 3.5 Juego de la vida
+
+`vida(tablero)`
+
+- **Sabrás explicar por qué** hay que calcular todo el tablero nuevo antes de cambiar el viejo.
+- **Python nuevo:** `or`, `and`.
+- **Dibujo:** tabla. *Deja tocar:* Dibuja unas células, predice cuáles viven y avanza.
+- **Cambiar:** cambiar las reglas.
+- **Al límite:** Los bordes se conectan entre sí: una figura sale por un lado y entra por el otro.
+
+
+## Etapa 4. Buscar y ordenar
+
+**Pregunta de apertura.** ¿Cuánto cambia el tiempo cuando los datos crecen?
+
+**Problema de cierre.** Encontrar en una lista de 2.000 números dos que sumen 1.000 sin comparar todos con todos.
+
+**El laboratorio gana.** Buscar, ordenar y medir cuánto tarda cada método con tus propios datos.
+
+**La web tiene que aprender.** Contar operaciones de varios algoritmos a la vez y compararlos a medida que crecen los datos.
+
+### 4.1 Búsqueda lineal y máximo
+
+`buscar_maximo(lista)`
+
+- **Sabrás explicar por qué** en cada vuelta ya está resuelto todo lo que quedó atrás.
+- **Python nuevo:** `None`.
+- **Dibujo:** casillas. *Pregunta:* ¿Cambia el mejor hasta ahora?
+- **Cambiar:** buscar la posición de un valor.
+- **Al límite:** La lista vacía no tiene máximo: devuelve `None`.
+
+### 4.2 Búsqueda binaria
+
+`buscar_ordenada(lista, x)`
+
+- **Sabrás explicar por qué** con un millón de datos bastan 20 preguntas.
+- **Python nuevo:** `elif`.
+- **Dibujo:** casillas. *Compara:* buscar uno a uno, o descartando la mitad.
+- **Cambiar:** encontrar dónde habría que insertar un valor.
+- **Al límite:** Si la lista no está ordenada, puede no encontrar lo que sí está.
+
+### 4.3 Orden por inserción
+
+`insercion(lista)`
+
+- **Sabrás explicar por qué** la parte izquierda está siempre ordenada.
+- **Python nuevo:** intercambiar `a, b = b, a`, copiar con `list()`.
+- **Dibujo:** casillas. *Pregunta:* ¿Hasta dónde retrocede este número?
+- **Cambiar:** ordenar de mayor a menor.
+- **Al límite:** Una lista al revés obliga a hacer todas las comparaciones.
+
+### 4.4 Sumas acumuladas
+
+`acumular(lista)`
+
+- **Sabrás explicar por qué** la suma de cualquier tramo es una resta.
+- **Python nuevo:** último elemento `lista[-1]`.
+- **Dibujo:** casillas. *Deja tocar:* Estira un tramo y mira qué dos acumulados se restan.
+- **Cambiar:** sumar un tramo sin recorrerlo.
+- **Al límite:** Si cambia un dato, hay que rehacer todo lo que viene después.
+
+### 4.5 Subarreglo máximo
+
+`mejor_tramo(lista)`
+
+- **Sabrás explicar por qué** cuando lo acumulado es negativo conviene empezar de cero.
+- **Python nuevo:** `max`, `import`, medir con `time`.
+- **Dibujo:** comparador. *Compara:* tres métodos para la misma pregunta mientras la lista crece.
+- **Cambiar:** devolver también dónde empieza y termina.
+- **Al límite:** Si todos son negativos responde 0, el tramo vacío.
+
+
+## Etapa 5. Acercarse
+
+**Pregunta de apertura.** ¿Cómo se calcula algo que no tiene una fórmula exacta?
+
+**Problema de cierre.** Hallar el interés de un préstamo sabiendo solo la cuota: no hay fórmula, pero sí bisección.
+
+**El laboratorio gana.** Resolver ecuaciones, derivar, integrar y dibujar funciones con `matplotlib`.
+
+**La web tiene que aprender.** Funciones como entrada, decimales con error a la vista y gráficas.
+
+### 5.1 Raíz por el método de Herón
+
+`raiz_heron(x)`
+
+- **Sabrás explicar por qué** el promedio de un número demasiado grande y otro demasiado chico se acerca a la raíz.
+- **Python nuevo:** decimales, `/`, `abs`.
+- **Dibujo:** cuadrados. *Deja tocar:* Elige el primer intento y mira cómo el rectángulo se vuelve cuadrado.
+- **Cambiar:** contar cuántas vueltas ahorra empezar cerca.
+- **Al límite:** Un negativo no termina nunca.
+
+### 5.2 Punto flotante por dentro
+
+`cifras_binarias(num, den, cuantas)`
+
+- **Sabrás explicar por qué** 0,1 + 0,2 no da 0,3.
+- **Python nuevo:** `str`, repetir sin contador con `_`.
+- **Dibujo:** casillas. *Enseña el fallo:* 1/10 en binario se repite sin fin, y hay que cortarlo en algún sitio.
+- **Cambiar:** decir si una fracción se escribe con cifras finitas.
+- **Al límite:** Comparar decimales con `==` engaña: hay que dejar un margen.
+
+### 5.3 Bisección
+
+`biseccion(f, a, b)`
+
+- **Sabrás explicar por qué** si la función cambia de signo, hay un cero en medio.
+- **Python nuevo:** funciones como datos, `lambda`.
+- **Dibujo:** gráfica. *Pregunta:* ¿Qué mitad conserva el cambio de signo?
+- **Cambiar:** parar por número de vueltas.
+- **Al límite:** Sin cambio de signo devuelve un extremo que no es solución; con 1/x encuentra un falso cero.
+
+### 5.4 Derivada numérica
+
+`derivada(f, x, h)`
+
+- **Sabrás explicar por qué** acercar demasiado los puntos empeora el resultado.
+- **Python nuevo:** valores por defecto `h=1e-6`.
+- **Dibujo:** gráfica. *Deja tocar:* Acerca los dos puntos y mira el error bajar y volver a subir.
+- **Cambiar:** derivada con un solo lado, y comparar el error.
+- **Al límite:** En un pico, como el de `abs`, responde 0 aunque no hay derivada.
+
+### 5.5 Método de Newton
+
+`newton(f, x)`
+
+- **Sabrás explicar por qué** cerca de la solución, las cifras correctas se duplican en cada vuelta.
+- **Python nuevo:** nada, solo lo ya visto.
+- **Dibujo:** gráfica. *Enseña el fallo:* Elige un punto de partida desde el que no llega.
+- **Cambiar:** devolver todo el camino.
+- **Al límite:** Sin solución real salta sin parar: se detiene a las 50 vueltas.
+
+### 5.6 Punto medio y trapecio
+
+`trapecio(f, a, b, n)`
+
+- **Sabrás explicar por qué** con el doble de trozos, el error se divide entre cuatro.
+- **Python nuevo:** dibujar con `matplotlib`.
+- **Dibujo:** gráfica. *Deja tocar:* Añade trozos y mira el área que falta.
+- **Cambiar:** regla del punto medio.
+- **Al límite:** Con muy pocos trozos puede saltarse un pico entero.
+
+### 5.7 Regla de Simpson
+
+`simpson(f, a, b, n)`
+
+- **Sabrás explicar por qué** con los mismos puntos acierta mucho más.
+- **Python nuevo:** nada, solo lo ya visto.
+- **Dibujo:** gráfica. *Compara:* trapecio y Simpson con los mismos puntos.
+- **Cambiar:** avisar si n es impar.
+- **Al límite:** Con un número impar de trozos da un resultado malo sin avisar.
+
+
+## Etapa 6. Recursión
+
+**Pregunta de apertura.** ¿Cómo se resuelve un problema usando el mismo problema, pero más chico?
+
+**Problema de cierre.** Encontrar los 8 cuadrados mágicos de 3 × 3 probando ordenaciones.
+
+**El laboratorio gana.** Enumerar permutaciones y subconjuntos, y calcular determinantes.
+
+**La web tiene que aprender.** Seguir las llamadas de una función a sí misma, y las listas que devuelve cada una.
+
+### 6.1 Factorial y conteo
+
+`factorial(n)`
+
+- **Sabrás explicar por qué** una función puede usarse a sí misma si hay un caso que la detiene.
+- **Python nuevo:** recursión.
+- **Dibujo:** llamadas. *Enseña el fallo:* Quita el caso que detiene y mira lo que pasa.
+- **Cambiar:** elegir k cosas entre n.
+- **Al límite:** Con -1 Python se queda sin espacio para más llamadas.
+
+### 6.2 Torres de Hanoi
+
+`hanoi(n, desde, hasta, libre)`
+
+- **Sabrás explicar por qué** mover n discos es mover dos veces n − 1.
+- **Python nuevo:** unir listas con `+`.
+- **Dibujo:** llamadas. *Pregunta:* ¿Qué disco se mueve ahora?
+- **Cambiar:** contar movimientos sin listarlos.
+- **Al límite:** Con 64 discos la lista no cabría en ningún ordenador.
+
+### 6.3 Generar permutaciones
+
+`permutaciones(lista)`
+
+- **Sabrás explicar por qué** hay n! ordenaciones.
+- **Python nuevo:** partes de una lista `lista[1:]`.
+- **Dibujo:** llamadas. *Pregunta:* ¿Qué ramas faltan en este nivel?
+- **Cambiar:** solo las que empiezan por un elemento dado.
+- **Al límite:** Con 10 elementos ya son 3.628.800.
+
+### 6.4 Generar subconjuntos
+
+`subconjuntos(lista)`
+
+- **Sabrás explicar por qué** cada elemento duplica el total.
+- **Python nuevo:** comprensiones `[… for …]`.
+- **Dibujo:** llamadas. *Deja tocar:* Añade un elemento y mira duplicarse las hojas.
+- **Cambiar:** solo los de tamaño k.
+- **Al límite:** Con 20 elementos hay más de un millón.
+
+### 6.5 Determinante por filas
+
+`determinante(a)`
+
+- **Sabrás explicar por qué** nadie lo calcula así con matrices grandes.
+- **Python nuevo:** nada, solo lo ya visto.
+- **Dibujo:** llamadas. *Deja tocar:* Agranda la matriz y mira crecer el árbol.
+- **Cambiar:** desarrollar por la primera columna.
+- **Al límite:** Una matriz de 12 × 12 ya es demasiado.
+
+### 6.6 Mergesort
+
+`mergesort(lista)`
+
+- **Sabrás explicar por qué** partir y unir cuesta menos que comparar todos con todos.
+- **Python nuevo:** nada, solo lo ya visto.
+- **Dibujo:** llamadas. *Compara:* inserción y mergesort con los mismos datos.
+- **Cambiar:** contar comparaciones.
+- **Al límite:** Con listas muy cortas gana la inserción.
+
+
+## Etapa 7. Recordar
+
+**Pregunta de apertura.** ¿Cuánto se ahorra guardando lo que ya se calculó?
+
+**Problema de cierre.** Un corrector que propone la palabra más parecida de una lista.
+
+**El laboratorio gana.** Contar particiones, optimizar y comparar textos. Los diccionarios se ven en «Lo que hay definido».
+
+**La web tiene que aprender.** Diccionarios y tablas que se rellenan, y llamadas que ya no se repiten.
+
+### 7.1 Fibonacci
+
+`fibonacci(n, vistos)`
+
+- **Sabrás explicar por qué** la versión directa repite los mismos cálculos miles de veces.
+- **Python nuevo:** diccionarios `{}`, `in`.
+- **Dibujo:** llamadas. *Compara:* el árbol sin memoria y con memoria.
+- **Cambiar:** la versión con un bucle y dos variables.
+- **Al límite:** Con números grandes, la recursión se queda sin espacio aunque recuerde.
+
+### 7.2 Particiones de un entero
+
+`particiones(n, mayor, vistos)`
+
+- **Sabrás explicar por qué** cada forma usa la parte más grande, o no la usa.
+- **Python nuevo:** tuplas `(n, mayor)` como clave.
+- **Dibujo:** llamadas. *Pregunta:* ¿Esta llamada ya se calculó?
+- **Cambiar:** solo con partes distintas.
+- **Al límite:** Un negativo cuenta como 0 formas, y eso hace que todo encaje.
+
+### 7.3 Cambio de monedas
+
+`monedas(total, valores)`
+
+- **Sabrás explicar por qué** tomar siempre la moneda mayor puede salir mal.
+- **Python nuevo:** `min`, infinito `math.inf`.
+- **Dibujo:** casillas. *Enseña el fallo:* 6 con monedas de 1, 3 y 4: la mayor primero usa tres, y bastan dos.
+- **Cambiar:** decir qué monedas se usan.
+- **Al límite:** Si no se puede formar, responde infinito.
+
+### 7.4 Subsecuencia común
+
+`subsecuencia(a, b)`
+
+- **Sabrás explicar por qué** cada casilla solo necesita a sus tres vecinas.
+- **Python nuevo:** `-=`.
+- **Dibujo:** tabla. *Pregunta:* ¿De qué vecina sale esta casilla?
+- **Cambiar:** solo el largo, sin recorrer hacia atrás.
+- **Al límite:** Puede haber varias respuestas igual de largas: devuelve una.
+
+### 7.5 Distancia de edición
+
+`distancia(a, b)`
+
+- **Sabrás explicar por qué** quitar, poner y cambiar son las tres vecinas de la tabla.
+- **Python nuevo:** `from … import`, `@cache`.
+- **Dibujo:** tabla. *Deja tocar:* Escribe dos palabras y sigue el camino de cambios.
+- **Cambiar:** que cambiar una letra cueste 2.
+- **Al límite:** Dos textos largos agotan las llamadas.
+
+
+## Etapa 8. Construir objetos
+
+**Pregunta de apertura.** ¿Cómo se enseña a Python una clase de número o de objeto que no conoce?
+
+**Problema de cierre.** Sumar 1 + 1/2 + 1/3 + … + 1/20 de forma exacta, y ver cuánto se equivocan los decimales.
+
+**El laboratorio gana.** Operar con fracciones y polinomios escribiendo `+` y `*`, y con conjuntos.
+
+**La web tiene que aprender.** Código con clases, y mostrar un objeto por dentro.
+
+### 8.1 Fracciones exactas
+
+`Fraccion(num, den)`
+
+- **Sabrás explicar por qué** 1/3 + 1/6 da exactamente 1/2.
+- **Python nuevo:** `class`, `self`, `__init__`, `__add__`, `__mul__`, `__eq__`, `__repr__`, textos con datos `f""`, `raise`.
+- **Dibujo:** barras. *Deja tocar:* Parte dos barras hasta que sus piezas midan lo mismo.
+- **Cambiar:** restar y dividir.
+- **Al límite:** El denominador 0 se rechaza; uno negativo se arregla solo, gracias al signo que devuelve `mcd`.
+
+### 8.2 Suma y producto de polinomios
+
+`Polinomio(coeficientes)`
+
+- **Sabrás explicar por qué** multiplicar polinomios es multiplicar números sin llevar.
+- **Python nuevo:** `__call__`, `enumerate`.
+- **Dibujo:** tabla. *Pregunta:* ¿A qué potencia va este producto?
+- **Cambiar:** sumar polinomios de distinto grado.
+- **Al límite:** Los ceros de delante hacen parecer mayor el grado.
+
+### 8.3 División de polinomios
+
+`dividir(p, q)`
+
+- **Sabrás explicar por qué** es la división larga del papel.
+- **Python nuevo:** devolver dos cosas, `try` y `except`.
+- **Dibujo:** tabla. *Pregunta:* ¿Por cuánto hay que multiplicar ahora?
+- **Cambiar:** solo el resto, y compararlo con Horner.
+- **Al límite:** Con decimales el resto no llega a 0: con fracciones sí.
+
+### 8.4 Operaciones con conjuntos
+
+`interseccion(a, b)`
+
+- **Sabrás explicar por qué** un conjunto responde si algo está sin mirarlo todo.
+- **Python nuevo:** `set`, unir con `|`.
+- **Dibujo:** comparador. *Compara:* buscar en una lista y en un conjunto.
+- **Cambiar:** diferencia de dos conjuntos.
+- **Al límite:** Una lista no puede ser elemento de un conjunto.
+
+### 8.5 Relaciones
+
+`clases(elementos, relacion)`
+
+- **Sabrás explicar por qué** una equivalencia reparte todo en grupos que no se pisan.
+- **Python nuevo:** `all`, `any`.
+- **Dibujo:** nodos. *Deja tocar:* Quita una flecha y mira qué propiedad se rompe.
+- **Cambiar:** decir si una relación es de orden.
+- **Al límite:** Si la relación no es transitiva, los grupos se pisan y el resultado engaña.
+
+
+## Etapa 9. Transformar
+
+**Pregunta de apertura.** ¿Cómo se resuelven muchas ecuaciones a la vez sin equivocarse?
+
+**Problema de cierre.** Hallar el polinomio que pasa por tres puntos, resolviendo un sistema.
+
+**El laboratorio gana.** Sistemas, inversas, determinantes grandes y potencias de matrices, con fracciones exactas.
+
+**La web tiene que aprender.** Matrices con fracciones, y ver una matriz como movimiento del plano.
+
+### 9.1 Determinante por eliminación
+
+`determinante_rapido(a)`
+
+- **Sabrás explicar por qué** restar una fila a otra no cambia el área.
+- **Python nuevo:** `zip`, `assert`, las fracciones de Python con `fractions`.
+- **Dibujo:** plano. *Deja tocar:* Desliza un lado del paralelogramo: el área no cambia.
+- **Cambiar:** contar operaciones y compararlas con el método por filas.
+- **Al límite:** Una columna de ceros da 0 enseguida.
+
+### 9.2 Forma escalonada y rango
+
+`escalonar(a)`
+
+- **Sabrás explicar por qué** el rango cuenta las filas que aportan algo.
+- **Python nuevo:** nada, solo lo ya visto.
+- **Dibujo:** tabla. *Pregunta:* ¿Qué fila sirve ahora de pivote?
+- **Cambiar:** decir si unos vectores son independientes.
+- **Al límite:** Una matriz de ceros tiene rango 0.
+
+### 9.3 Sistemas lineales
+
+`resolver(a, b)`
+
+- **Sabrás explicar por qué** solo puede haber una solución, ninguna o infinitas.
+- **Python nuevo:** nada, solo lo ya visto.
+- **Dibujo:** plano. *Deja tocar:* Mueve una recta hasta que el sistema se quede sin solución.
+- **Cambiar:** comprobar la solución multiplicando.
+- **Al límite:** Los sistemas sin solución y con infinitas dan errores distintos.
+
+### 9.4 Inversa por Gauss-Jordan
+
+`inversa(a)`
+
+- **Sabrás explicar por qué** los mismos pasos que llevan A a la identidad convierten la identidad en la inversa.
+- **Python nuevo:** nada, solo lo ya visto.
+- **Dibujo:** plano. *Enseña el fallo:* Aplasta el plano en una recta: ya no hay vuelta atrás.
+- **Cambiar:** resolver un sistema con la inversa.
+- **Al límite:** Determinante 0: no hay inversa y se avisa.
+
+### 9.5 Potencia de matrices
+
+`potencia_matriz(a, n)`
+
+- **Sabrás explicar por qué** es la potencia rápida de la etapa 1 con otro producto.
+- **Python nuevo:** nada, solo lo ya visto.
+- **Dibujo:** comparador. *Compara:* fibonacci sumando, y con una matriz.
+- **Cambiar:** caminos de n pasos en una red.
+- **Al límite:** Con exponente 0 devuelve la identidad.
+
+
+## Etapa 10. Restos y secretos
+
+**Pregunta de apertura.** ¿Cómo se manda un secreto por un canal que todos escuchan?
+
+**Problema de cierre.** Romper un RSA con números chicos usando `factorizar`, y ver por qué con grandes no se puede.
+
+**El laboratorio gana.** Calcular con restos, cifrar y descifrar mensajes, y comprobar primos enormes.
+
+**La web tiene que aprender.** Enteros enormes sin perder cifras en los dibujos, y textos como entrada.
+
+### 10.1 Cifrado César y Vigenère
+
+`cesar(texto, clave)`
+
+- **Sabrás explicar por qué** los restos hacen que la Z vuelva a la A.
+- **Python nuevo:** recorrer un texto, `ord`, `chr`.
+- **Dibujo:** reloj. *Deja tocar:* Gira la rueda y descifra el mensaje.
+- **Cambiar:** Vigenère: una clave distinta para cada letra.
+- **Al límite:** La Ñ y las tildes quedan sin cifrar.
+
+### 10.2 Euclides extendido
+
+`euclides_extendido(a, b)`
+
+- **Sabrás explicar por qué** el mcd siempre se puede formar sumando y restando a y b.
+- **Python nuevo:** nada, solo lo ya visto.
+- **Dibujo:** tabla. *Pregunta:* ¿Qué va en la fila siguiente?
+- **Cambiar:** comprobar cada fila con la cuenta ax + by.
+- **Al límite:** Hay infinitas parejas válidas: devuelve una.
+
+### 10.3 Inverso modular
+
+`inverso(a, m)`
+
+- **Sabrás explicar por qué** a veces se puede dividir entre 3 y no entre 2.
+- **Python nuevo:** nada, solo lo ya visto.
+- **Dibujo:** reloj. *Deja tocar:* Da saltos de tamaño a hasta caer en el 1.
+- **Cambiar:** resolver ax = b con restos.
+- **Al límite:** Si a y m comparten un divisor, los saltos nunca pasan por el 1.
+
+### 10.4 Potencia modular
+
+`potencia_modular(base, exp, m)`
+
+- **Sabrás explicar por qué** se puede quedar con el resto en cada paso.
+- **Python nuevo:** `pow` con tres datos.
+- **Dibujo:** comparador. *Compara:* el tamaño de los números con y sin reducir.
+- **Cambiar:** las dos últimas cifras de una potencia enorme.
+- **Al límite:** Con módulo 1 debería dar 0, y con exponente 0 da 1.
+
+### 10.5 Teorema chino del resto
+
+`desde_restos(restos, modulos)`
+
+- **Sabrás explicar por qué** dos relojes distintos identifican un solo número.
+- **Python nuevo:** nada, solo lo ya visto.
+- **Dibujo:** reloj. *Pregunta:* ¿Cuándo marcan a la vez el 2 y el 3?
+- **Cambiar:** cada cuánto coinciden dos ciclos.
+- **Al límite:** Si los módulos comparten un divisor, falla.
+
+### 10.6 Generador pseudoaleatorio
+
+`azar(semilla, cuantos)`
+
+- **Sabrás explicar por qué** la misma semilla da siempre los mismos números.
+- **Python nuevo:** nada, solo lo ya visto.
+- **Dibujo:** reloj. *Deja tocar:* Cambia el multiplicador y mira ciclos que se acaban enseguida.
+- **Cambiar:** tirar un dado.
+- **Al límite:** La última cifra va par, impar, par: no todo parece azar.
+
+### 10.7 Miller-Rabin
+
+`es_primo_probable(n)`
+
+- **Sabrás explicar por qué** basta un testigo para saber que un número no es primo.
+- **Python nuevo:** `break`, `continue`.
+- **Dibujo:** comparador. *Compara:* probar divisores, o buscar testigos.
+- **Cambiar:** decir qué testigo delató al número.
+- **Al límite:** 561 engaña a pruebas más simples, pero no a esta.
+
+### 10.8 RSA
+
+`cifrar(mensaje, publica)`
+
+- **Sabrás explicar por qué** conocer la clave pública no alcanza para descifrar.
+- **Python nuevo:** bytes, `encode` y `decode`.
+- **Dibujo:** reloj. *Pregunta:* Intenta descifrar con solo la clave pública.
+- **Cambiar:** firmar un mensaje.
+- **Al límite:** Un mensaje más largo que n se pierde.
+
+
+## Etapa 11. Estructuras por dentro
+
+**Pregunta de apertura.** ¿Por qué guardar los mismos datos de otra forma cambia tanto la velocidad?
+
+**Problema de cierre.** Las diez palabras más repetidas de un texto, sin ordenarlas todas.
+
+**El laboratorio gana.** Construir y usar estructuras propias, y las de Python: `deque`, `dict` y `heapq`.
+
+**La web tiene que aprender.** Objetos que apuntan a otros objetos, y varias órdenes seguidas sobre uno mismo.
+
+### 11.1 Pila
+
+`Pila()`
+
+- **Sabrás explicar por qué** para cerrar paréntesis hay que recordar el último que se abrió.
+- **Python nuevo:** `pop`, `__len__`.
+- **Dibujo:** casillas. *Pregunta:* ¿Qué sale ahora?
+- **Cambiar:** comprobar si los paréntesis están equilibrados.
+- **Al límite:** Quitar de una pila vacía es un error.
+
+### 11.2 Cola
+
+`Cola(capacidad)`
+
+- **Sabrás explicar por qué** quitar del principio de una lista normal obliga a mover todo.
+- **Python nuevo:** `deque`.
+- **Dibujo:** casillas. *Compara:* una lista normal y una cola circular.
+- **Cambiar:** que crezca al llenarse.
+- **Al límite:** Quitar cuando está vacía devuelve un dato viejo sin avisar.
+
+### 11.3 Lista enlazada
+
+`ListaEnlazada()`
+
+- **Sabrás explicar por qué** insertar no mueve nada, pero buscar obliga a recorrer.
+- **Python nuevo:** objetos que apuntan a otros, `is`, `is not`.
+- **Dibujo:** nodos. *Enseña el fallo:* Cambia las flechas en el orden equivocado y pierdes el resto.
+- **Cambiar:** quitar un elemento.
+- **Al límite:** Apuntar al propio nodo crea un bucle sin fin.
+
+### 11.4 Tabla hash
+
+`Tabla(casillas)`
+
+- **Sabrás explicar por qué** encontrar un dato no depende de cuántos haya.
+- **Python nuevo:** `hash`.
+- **Dibujo:** casillas. *Deja tocar:* Llena la tabla y mira cuándo empiezan los choques.
+- **Cambiar:** agrandarla cuando se llena.
+- **Al límite:** Con una sola casilla vuelve a ser una lista.
+
+### 11.5 Árbol binario de búsqueda
+
+`ArbolBusqueda(valor)`
+
+- **Sabrás explicar por qué** el orden de llegada decide si es rápido.
+- **Python nuevo:** recursión con objetos, `max` de una lista que puede estar vacía.
+- **Dibujo:** nodos. *Enseña el fallo:* Inserta datos ya ordenados: el árbol se vuelve una lista.
+- **Cambiar:** recorrerlo en orden.
+- **Al límite:** 500 datos al azar caben en unos 16 pisos; ordenados, ocupan 500.
+
+### 11.6 Montículo
+
+`Monticulo()`
+
+- **Sabrás explicar por qué** tener a mano el menor no exige ordenarlo todo.
+- **Python nuevo:** `heapq`.
+- **Dibujo:** nodos. *Pregunta:* ¿Con quién se intercambia?
+- **Cambiar:** los k menores de una lista.
+- **Al límite:** Buscar un dato que no es el menor obliga a mirarlos todos.
+
+
+## Etapa 12. Explorar
+
+**Pregunta de apertura.** ¿Cómo se busca una salida cuando hay demasiados caminos?
+
+**Problema de cierre.** Encontrar el camino más corto para salir de un laberinto.
+
+**El laboratorio gana.** Crear redes, recorrerlas y hallar caminos cortos.
+
+**La web tiene que aprender.** Grafos como entrada, y generadores que entregan de a uno.
+
+### 12.1 Ocho reinas
+
+`reinas(n)`
+
+- **Sabrás explicar por qué** retroceder pronto ahorra casi todo el trabajo.
+- **Python nuevo:** nada, solo lo ya visto.
+- **Dibujo:** tabla. *Pregunta:* ¿Dónde cabe la siguiente reina?
+- **Cambiar:** contar todas las soluciones.
+- **Al límite:** Con 2 y con 3 reinas no hay ninguna.
+
+### 12.2 Representar un grafo
+
+`grafo(aristas)`
+
+- **Sabrás explicar por qué** la misma red se puede guardar de tres formas, y cada una es buena para algo.
+- **Python nuevo:** diccionario de listas, `setdefault`.
+- **Dibujo:** nodos. *Deja tocar:* Dibuja una red y mira cambiar sus tres versiones.
+- **Cambiar:** pasar a matriz.
+- **Al límite:** Un punto sin conexiones no aparece.
+
+### 12.3 Recorrido en anchura
+
+`distancias(red, inicio)`
+
+- **Sabrás explicar por qué** la cola garantiza el camino con menos pasos.
+- **Python nuevo:** nada, solo lo ya visto.
+- **Dibujo:** nodos. *Pregunta:* ¿A quién se visita ahora?
+- **Cambiar:** devolver el camino, no solo la distancia.
+- **Al límite:** Lo que no se puede alcanzar no sale en el resultado.
+
+### 12.4 Recorrido en profundidad
+
+`recorrer(red, inicio)`
+
+- **Sabrás explicar por qué** cambiar la cola por una pila cambia todo el recorrido.
+- **Python nuevo:** `yield`.
+- **Dibujo:** nodos. *Compara:* cola y pila en la misma red.
+- **Cambiar:** detectar un ciclo.
+- **Al límite:** No garantiza el camino más corto.
+
+### 12.5 Componentes conexas
+
+`componentes(red)`
+
+- **Sabrás explicar por qué** basta un recorrido por cada grupo.
+- **Python nuevo:** nada, solo lo ya visto.
+- **Dibujo:** nodos. *Deja tocar:* Quita una conexión y mira si la red se parte.
+- **Cambiar:** el grupo más grande.
+- **Al límite:** En una red de un solo sentido no sirve tal cual.
+
+### 12.6 Dijkstra
+
+`dijkstra(red, inicio)`
+
+- **Sabrás explicar por qué** al sacar el más cercano, su distancia ya es definitiva.
+- **Python nuevo:** recorrer un diccionario con `items`.
+- **Dibujo:** nodos. *Enseña el fallo:* Un camino con peso negativo lo engaña.
+- **Cambiar:** devolver el camino.
+- **Al límite:** Los pesos negativos dan distancias equivocadas sin avisar.
+
+
+## Etapa 13. Símbolos y árboles
+
+**Pregunta de apertura.** ¿Cómo trabaja un programa con fórmulas en lugar de números?
+
+**Problema de cierre.** Una calculadora que deriva la fórmula que escribas.
+
+**El laboratorio gana.** Derivar y simplificar fórmulas propias, y las de `sympy`.
+
+**La web tiene que aprender.** Fórmulas como entrada, y árboles que cambian de forma.
+
+### 13.1 Evaluar expresiones
+
+`calcular(texto)`
+
+- **Sabrás explicar por qué** la multiplicación espera su turno en una pila.
+- **Python nuevo:** `split`, `float`, `get`, un diccionario de funciones.
+- **Dibujo:** casillas. *Pregunta:* ¿Se opera ya, o se espera?
+- **Cambiar:** añadir potencias.
+- **Al límite:** Un paréntesis sin cerrar termina en error.
+
+### 13.2 Árboles de expresiones
+
+`Suma(a, b)`, `Producto(a, b)`, `Numero(valor)`, `Variable(nombre)`
+
+- **Sabrás explicar por qué** en un árbol no hacen falta paréntesis.
+- **Python nuevo:** herencia.
+- **Dibujo:** nodos. *Deja tocar:* Cambia el orden de las operaciones y mira cómo cambia el árbol.
+- **Cambiar:** calcular el valor para una x dada.
+- **Al límite:** Al escribirlo, hay que volver a poner los paréntesis.
+
+### 13.3 Derivación simbólica
+
+`derivar(e, x)`
+
+- **Sabrás explicar por qué** cada regla de derivar es una línea de código.
+- **Python nuevo:** `isinstance`.
+- **Dibujo:** nodos. *Pregunta:* ¿Qué regla toca en este nodo?
+- **Cambiar:** añadir la regla de la potencia.
+- **Al límite:** El resultado es correcto, pero larguísimo.
+
+### 13.4 Simplificación de expresiones
+
+`simplificar(e)`
+
+- **Sabrás explicar por qué** no hay una única forma «más simple».
+- **Python nuevo:** una condición en una línea `a if … else b`, `sympy`.
+- **Dibujo:** nodos. *Compara:* tu resultado y el de SymPy.
+- **Cambiar:** juntar términos iguales.
+- **Al límite:** x + x se queda igual: no sabe que es 2x.
+
+
+## Etapa 14. Azar
+
+**Pregunta de apertura.** ¿Cómo se responde con dados a una pregunta que no se sabe calcular?
+
+**Problema de cierre.** La probabilidad de que en un grupo de 23 personas dos cumplan años el mismo día: algo más de la mitad.
+
+**El laboratorio gana.** Simular, resumir datos y dibujar histogramas.
+
+**La web tiene que aprender.** Repetir un algoritmo miles de veces y mostrar el conjunto. `numpy` se carga solo cuando hace falta.
+
+### 14.1 Barajar bien
+
+`barajar(lista)`
+
+- **Sabrás explicar por qué** el método que parece natural favorece unos órdenes.
+- **Python nuevo:** `random`.
+- **Dibujo:** histograma. *Compara:* barajar bien y mal treinta mil veces.
+- **Cambiar:** sacar k cartas sin barajar todo.
+- **Al límite:** Con la misma semilla, la baraja sale siempre igual.
+
+### 14.2 Quicksort y quickselect
+
+`quickselect(lista, k)`
+
+- **Sabrás explicar por qué** elegir el pivote al azar evita el peor caso.
+- **Python nuevo:** nada, solo lo ya visto.
+- **Dibujo:** casillas. *Enseña el fallo:* Usa siempre el primero como pivote en una lista ordenada.
+- **Cambiar:** quicksort en la misma lista, sin copias.
+- **Al límite:** Con todos los datos iguales, un reparto descuidado se vuelve lentísimo.
+
+### 14.3 Monte Carlo
+
+`estimar_pi(puntos)`
+
+- **Sabrás explicar por qué** una cifra más cuesta cien veces más puntos.
+- **Python nuevo:** nada, solo lo ya visto.
+- **Dibujo:** plano. *Deja tocar:* Lanza más puntos y mira el error.
+- **Cambiar:** el área bajo una curva.
+- **Al límite:** Nunca da dos veces lo mismo.
+
+### 14.4 Media, varianza y mediana
+
+`resumir(datos)`
+
+- **Sabrás explicar por qué** un solo dato extremo mueve la media, pero no la mediana.
+- **Python nuevo:** nada, solo lo ya visto.
+- **Dibujo:** recta. *Deja tocar:* Arrastra un dato y mira qué se mueve.
+- **Cambiar:** el rango entre cuartiles.
+- **Al límite:** Con una lista vacía, falla.
+
+### 14.5 Paseos aleatorios
+
+`paseo(pasos)`
+
+- **Sabrás explicar por qué** tras 400 pasos se está a unos 20 del comienzo.
+- **Python nuevo:** `Counter`.
+- **Dibujo:** histograma. *Pregunta:* ¿A qué distancia estarán la mayoría?
+- **Cambiar:** un paseo en dos dimensiones.
+- **Al límite:** El promedio de la posición es 0, y eso engaña.
+
+### 14.6 Cadenas de Markov
+
+`evolucionar(p, estado, pasos)`
+
+- **Sabrás explicar por qué** con el tiempo, el comienzo se olvida.
+- **Python nuevo:** `numpy`, producto con `@`.
+- **Dibujo:** nodos. *Deja tocar:* Cambia el estado inicial y mira dónde acaba.
+- **Cambiar:** simular un solo recorrido.
+- **Al límite:** Si la cadena va y viene entre dos estados, nunca se asienta.
+
+
+## Etapa 15. Movimiento
+
+**Pregunta de apertura.** ¿Cómo se predice el futuro de algo conociendo solo cómo cambia?
+
+**Problema de cierre.** Depredadores y presas: buscar un comienzo en el que ninguna especie se dispare.
+
+**El laboratorio gana.** Simular sistemas que cambian y dibujar su recorrido.
+
+**La web tiene que aprender.** Animar una simulación larga sin frenar la página, y mapas de puntos.
+
+### 15.1 Método de Euler
+
+`euler(f, y, t0, t1, pasos)`
+
+- **Sabrás explicar por qué** con el doble de pasos, el error baja a la mitad.
+- **Python nuevo:** nada, solo lo ya visto.
+- **Dibujo:** gráfica. *Deja tocar:* Cambia el tamaño del paso y compara con la curva exacta.
+- **Cambiar:** parar cuando algo toca el suelo.
+- **Al límite:** Con pasos grandes, algo que debería apagarse explota.
+
+### 15.2 Runge-Kutta 4
+
+`runge_kutta(f, y, t0, t1, pasos)`
+
+- **Sabrás explicar por qué** mirar la pendiente cuatro veces compensa.
+- **Python nuevo:** nada, solo lo ya visto.
+- **Dibujo:** gráfica. *Compara:* euler y Runge-Kutta con el mismo trabajo.
+- **Cambiar:** la versión que la mira dos veces.
+- **Al límite:** En problemas muy bruscos también necesita pasos chicos.
+
+### 15.3 Sistemas de ecuaciones diferenciales
+
+`pendulo(t, estado)`
+
+- **Sabrás explicar por qué** la misma función sirve para una variable o para muchas.
+- **Python nuevo:** arreglos de `numpy` que se operan enteros.
+- **Dibujo:** gráfica. *Deja tocar:* Suelta el péndulo desde donde quieras.
+- **Cambiar:** añadir rozamiento.
+- **Al límite:** Con Euler, el péndulo gana energía de la nada.
+
+### 15.4 Mapa logístico
+
+`logistico(r, x, pasos)`
+
+- **Sabrás explicar por qué** una fórmula sin azar puede ser imprevisible.
+- **Python nuevo:** nada, solo lo ya visto.
+- **Dibujo:** gráfica. *Compara:* dos comienzos que difieren en la séptima cifra.
+- **Cambiar:** medir cuándo se separan.
+- **Al límite:** Con r mayor que 4 se escapa al infinito.
+
+### 15.5 Diagrama de bifurcación
+
+`bifurcacion(r_min, r_max, columnas)`
+
+- **Sabrás explicar por qué** el caos llega duplicando: 1, 2, 4, 8….
+- **Python nuevo:** `linspace`, calcular muchos casos a la vez.
+- **Dibujo:** mapa. *Deja tocar:* Elige un r y mira su recorrido.
+- **Cambiar:** ampliar una zona.
+- **Al límite:** Con pocas vueltas de calentamiento salen líneas falsas.
+
+### 15.6 Mandelbrot y Julia
+
+`mandelbrot(ancho, alto, vueltas)`
+
+- **Sabrás explicar por qué** basta con pasar de 2 para saber que se escapa.
+- **Python nuevo:** números complejos `1j`, `meshgrid`, elegir con una condición.
+- **Dibujo:** mapa. *Deja tocar:* Elige un punto y sigue su recorrido.
+- **Cambiar:** dibujar un conjunto de Julia.
+- **Al límite:** Con pocas vueltas, el borde sale redondeado.
+
+
+## Etapa 16. Grandes datos
+
+**Pregunta de apertura.** ¿Cómo se saca una respuesta fiable de datos con ruido y redondeo?
+
+**Problema de cierre.** Descubrir qué notas suenan a la vez en un acorde.
+
+**El laboratorio gana.** Ajustar datos, hallar autovalores y analizar frecuencias, y comparar con las librerías.
+
+**La web tiene que aprender.** Matrices grandes sin dibujarlas enteras, y sonido.
+
+### 16.1 Pivoteo parcial
+
+`resolver_estable(a, b)`
+
+- **Sabrás explicar por qué** dividir entre un número casi 0 arruina todo lo demás.
+- **Python nuevo:** partes de una matriz `a[i:, i]`, `argmax`.
+- **Dibujo:** tabla. *Enseña el fallo:* El mismo sistema sin cambiar filas da un resultado absurdo.
+- **Cambiar:** medir el error de la solución.
+- **Al límite:** Si la matriz es casi singular, ni así se salva.
+
+### 16.2 Gram-Schmidt
+
+`ortogonalizar(vectores)`
+
+- **Sabrás explicar por qué** restar la sombra deja solo lo perpendicular.
+- **Python nuevo:** nada, solo lo ya visto.
+- **Dibujo:** plano. *Deja tocar:* Mueve un vector y mira su sombra.
+- **Cambiar:** decir si unos vectores son independientes.
+- **Al límite:** Un vector que ya se podía formar con los otros se queda en nada, y se descarta.
+
+### 16.3 Mínimos cuadrados
+
+`minimos_cuadrados(a, b)`
+
+- **Sabrás explicar por qué** la mejor respuesta posible es una sombra.
+- **Python nuevo:** transponer con `.T`.
+- **Dibujo:** plano. *Pregunta:* ¿Qué punto de la recta queda más cerca?
+- **Cambiar:** dar más peso a unos datos.
+- **Al límite:** Con columnas casi iguales, la solución se dispara.
+
+### 16.4 Regresión lineal
+
+`ajustar_recta(x, y)`
+
+- **Sabrás explicar por qué** se minimizan cuadrados, y por eso pesan tanto los datos extremos.
+- **Python nuevo:** nada, solo lo ya visto.
+- **Dibujo:** gráfica. *Deja tocar:* Mueve la recta a mano e intenta ganarle al método.
+- **Cambiar:** ajustar una parábola.
+- **Al límite:** Un dato mal copiado tuerce toda la recta.
+
+### 16.5 Potencia iterada
+
+`autovalor_dominante(a, vueltas)`
+
+- **Sabrás explicar por qué** repetir una transformación empuja casi todo en la misma dirección.
+- **Python nuevo:** nada, solo lo ya visto.
+- **Dibujo:** plano. *Pregunta:* ¿Hacia dónde acabarán apuntando las flechas?
+- **Cambiar:** contar cuántas vueltas hacen falta.
+- **Al límite:** Si dos autovalores empatan, no se decide.
+
+### 16.6 Transformada discreta de Fourier
+
+`dft(senal)`
+
+- **Sabrás explicar por qué** comparar con cada onda dice cuánto hay de ella.
+- **Python nuevo:** `cmath`, la suma `sum`.
+- **Dibujo:** gráfica. *Deja tocar:* Mezcla ondas y mira aparecer sus frecuencias.
+- **Cambiar:** recuperar la señal original.
+- **Al límite:** Dos frecuencias muy distintas pueden parecer la misma.
+
+### 16.7 Transformada rápida (FFT)
+
+`fft(senal)`
+
+- **Sabrás explicar por qué** separar pares e impares evita casi todo el trabajo.
+- **Python nuevo:** saltos en una lista `lista[::2]`.
+- **Dibujo:** llamadas. *Compara:* la transformada directa y la rápida.
+- **Cambiar:** multiplicar polinomios con ella.
+- **Al límite:** Con un largo que no es potencia de 2, falla.

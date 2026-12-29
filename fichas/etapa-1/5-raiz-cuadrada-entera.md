@@ -112,6 +112,6 @@ raiz(-4) = 0 | Falla. Los negativos no tienen raíz real, pero el programa respo
 
 **En la práctica.** Python trae `math.isqrt`, que también es exacta.
 
-**Dónde vuelve.** En la bisección (etapa 4), que resuelve ecuaciones con esta misma trampa, y en la búsqueda binaria (etapa 5).
+**Dónde vuelve.** En la bisección (etapa 5), que resuelve ecuaciones con esta misma trampa, y en la búsqueda binaria (etapa 4).
 
 Con esta ficha cierras la etapa 1. Con solo `while`, `if` y unas pocas cuentas ya tienes cinco algoritmos que funcionan con números de cualquier tamaño.

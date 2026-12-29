@@ -1,13 +1,13 @@
 # Temario: matemática desde el lado algorítmico
 
-> Borrador para discutir. Nada de esto es definitivo.
+> Los 91 del recorrido están detallados en [docs/recorrido.md](docs/recorrido.md). Si algo cambia, cambia aquí primero.
 
-Son **258 algoritmos en 15 áreas**. No están para hacerlos todos: 81 forman un recorrido principal que enseña Python desde cero y el resto son ramas para abrir cuando apetezca.
+Son **280 algoritmos en 16 áreas**. No están para hacerlos todos: 91 forman un recorrido principal que enseña Python desde cero y el resto son ramas para abrir cuando apetezca.
 
 ## Cómo leerlo
 
-- **Recorrido principal:** 14 etapas ordenadas por idea de programación. Cada una trae algo nuevo de Python y nuevas funciones para la calculadora.
-- **Ramas:** las 15 áreas completas. El punto ● marca lo que ya está en el recorrido principal.
+- **Recorrido principal:** 16 etapas ordenadas por idea de programación. Cada una trae algo nuevo de Python y nuevas funciones para la calculadora.
+- **Ramas:** las 16 áreas completas. El punto ● marca lo que ya está en el recorrido principal.
 - **Niveles:** *base* se puede abrir pronto, *medio* se apoya en otros, y *avanzado* puede necesitar varias fichas.
 - **Se apoya en:** lo que conviene haber visto antes. Es una recomendación, no un candado.
 
@@ -15,20 +15,22 @@ Son **258 algoritmos en 15 áreas**. No están para hacerlos todos: 81 forman un
 
 | | Etapa | Algoritmos | Python nuevo | La calculadora ya puede |
 |---|---|---|---|---|
-| 1 | **Repetir y decidir** | Algoritmo de Euclides · Multiplicación campesina · Potencia rápida · Primalidad por tanteo · Raíz cuadrada entera | Variables, funciones, `while`, `if`, restos, verdadero y falso | Máximo común divisor, primos y potencias |
-| 2 | **Listas** | Factorización por tanteo · Divisores y números perfectos · Criba de Eratóstenes · Cambio de base numérica · Regla de Horner | Listas, `for`, `range`, índices, textos | Factorizar, listar primos y evaluar polinomios |
-| 3 | **Tablas** | Triángulo de Pascal · Suma, transpuesta y traza · Producto de matrices · Vectores · Juego de la vida | Listas de listas, bucles anidados, funciones que se llaman entre sí | Operar con matrices y vectores |
-| 4 | **Acercarse** | Raíz por el método de Herón · Punto flotante por dentro · Bisección · Derivada numérica · Método de Newton · Punto medio y trapecio · Regla de Simpson | Decimales, `else`, funciones como datos, `lambda`, primeros gráficos | Resolver ecuaciones, derivar e integrar |
-| 5 | **Recursión** | Factorial y conteo · Torres de Hanoi · Generar permutaciones · Generar subconjuntos · Determinante por filas · Búsqueda binaria · Mergesort | Recursión, partes de una lista, comprensiones | Ordenar, enumerar y calcular determinantes |
-| 6 | **Recordar** | Fibonacci · Particiones de un entero · Cambio de monedas · Subsecuencia común · Distancia de edición | Diccionarios, tuplas, caché, medir tiempos | Contar y optimizar |
-| 7 | **Construir objetos** | Fracciones exactas · Suma y producto de polinomios · División de polinomios · Operaciones con conjuntos · Relaciones | Clases, operadores propios, excepciones, conjuntos | Trabajar con fracciones, polinomios y conjuntos |
-| 8 | **Transformar** | Determinante por eliminación · Sistemas lineales · Forma escalonada y rango · Inversa por Gauss-Jordan · Potencia de matrices | Módulos, importar, reutilizar, pruebas automáticas | Determinantes grandes, sistemas, inversas y potencias |
-| 9 | **Restos y secretos** | Cifrado César y Vigenère · Euclides extendido · Inverso modular · Potencia modular · Teorema chino del resto · Generador pseudoaleatorio · Miller-Rabin · RSA | `break` y `continue`, bytes y caracteres, enteros enormes | Aritmética modular y cifrado |
-| 10 | **Explorar** | Ocho reinas · Representar un grafo · Recorrido en anchura · Recorrido en profundidad · Componentes conexas · Montículo · Dijkstra | Colas, montículos, generadores (`yield`) | Caminos, redes y puzles |
-| 11 | **Símbolos y árboles** | Evaluar expresiones · Árboles de expresiones · Derivación simbólica · Simplificación de expresiones | Árboles, herencia, primeros pasos con SymPy | Derivar fórmulas |
-| 12 | **Azar** | Barajar bien · Monte Carlo · Media, varianza y mediana · Paseos aleatorios · Cadenas de Markov | `random`, contadores, histogramas, primeros pasos con NumPy | Simular y estimar |
-| 13 | **Movimiento** | Método de Euler · Runge-Kutta 4 · Sistemas de ecuaciones diferenciales · Mapa logístico · Diagrama de bifurcación · Mandelbrot y Julia | Arreglos y vectorización con NumPy, complejos, animaciones | Simular sistemas que cambian |
-| 14 | **Grandes datos** | Pivoteo parcial · Gram-Schmidt · Mínimos cuadrados · Regresión lineal · Potencia iterada · Transformada discreta de Fourier · Transformada rápida (FFT) | Álgebra lineal con NumPy y SciPy, comparar con las librerías | Ajustar datos, autovalores y frecuencias |
+| 1 | **Repetir y decidir** | Algoritmo de Euclides · Multiplicación campesina · Potencia rápida · Primalidad por tanteo · Raíz cuadrada entera | Variables, funciones, `while`, `if`, `else`, restos, verdadero y falso | Máximo común divisor, primos y potencias |
+| 2 | **Listas** | Factorización por tanteo · Divisores y números perfectos · Criba de Eratóstenes · Cambio de base numérica · Regla de Horner | Listas, `for`, `range`, índices, bucles anidados, textos | Factorizar, listar primos y evaluar polinomios |
+| 3 | **Tablas** | Triángulo de Pascal · Vectores · Suma, transpuesta y traza · Producto de matrices · Juego de la vida | Listas de listas, `len`, `and` y `or`, funciones que usan otras | Operar con matrices y vectores |
+| 4 | **Buscar y ordenar** | Búsqueda lineal y máximo · Búsqueda binaria · Orden por inserción · Sumas acumuladas · Subarreglo máximo | `None`, `elif`, intercambiar valores, `import`, medir tiempos | Buscar, ordenar y comparar cuánto tarda cada método |
+| 5 | **Acercarse** | Raíz por el método de Herón · Punto flotante por dentro · Bisección · Derivada numérica · Método de Newton · Punto medio y trapecio · Regla de Simpson | Decimales, funciones como datos, `lambda`, primeros gráficos | Resolver ecuaciones, derivar e integrar |
+| 6 | **Recursión** | Factorial y conteo · Torres de Hanoi · Generar permutaciones · Generar subconjuntos · Determinante por filas · Mergesort | Recursión, partes de una lista, comprensiones | Ordenar, enumerar y calcular determinantes |
+| 7 | **Recordar** | Fibonacci · Particiones de un entero · Cambio de monedas · Subsecuencia común · Distancia de edición | Diccionarios, tuplas, `from … import`, caché | Contar y optimizar |
+| 8 | **Construir objetos** | Fracciones exactas · Suma y producto de polinomios · División de polinomios · Operaciones con conjuntos · Relaciones | Clases, operadores propios, errores, conjuntos | Trabajar con fracciones, polinomios y conjuntos |
+| 9 | **Transformar** | Determinante por eliminación · Forma escalonada y rango · Sistemas lineales · Inversa por Gauss-Jordan · Potencia de matrices | `zip`, `assert`, pruebas automáticas, la librería estándar | Determinantes grandes, sistemas, inversas y potencias |
+| 10 | **Restos y secretos** | Cifrado César y Vigenère · Euclides extendido · Inverso modular · Potencia modular · Teorema chino del resto · Generador pseudoaleatorio · Miller-Rabin · RSA | `break` y `continue`, bytes y caracteres, enteros enormes | Aritmética modular y cifrado |
+| 11 | **Estructuras por dentro** | Pila · Cola · Lista enlazada · Tabla hash · Árbol binario de búsqueda · Montículo | Objetos que apuntan a otros, colas de `collections` y `heapq` | Guardar y encontrar datos de la forma más conveniente |
+| 12 | **Explorar** | Ocho reinas · Representar un grafo · Recorrido en anchura · Recorrido en profundidad · Componentes conexas · Dijkstra | Diccionarios de listas, generadores (`yield`) | Caminos, redes y puzles |
+| 13 | **Símbolos y árboles** | Evaluar expresiones · Árboles de expresiones · Derivación simbólica · Simplificación de expresiones | Árboles, herencia, primeros pasos con SymPy | Derivar fórmulas |
+| 14 | **Azar** | Barajar bien · Quicksort y quickselect · Monte Carlo · Media, varianza y mediana · Paseos aleatorios · Cadenas de Markov | `random`, contadores, histogramas, primeros pasos con NumPy | Simular y estimar |
+| 15 | **Movimiento** | Método de Euler · Runge-Kutta 4 · Sistemas de ecuaciones diferenciales · Mapa logístico · Diagrama de bifurcación · Mandelbrot y Julia | Arreglos y vectorización con NumPy, complejos, animaciones | Simular sistemas que cambian |
+| 16 | **Grandes datos** | Pivoteo parcial · Gram-Schmidt · Mínimos cuadrados · Regresión lineal · Potencia iterada · Transformada discreta de Fourier · Transformada rápida (FFT) | Álgebra lineal con NumPy y SciPy, comparar con las librerías | Ajustar datos, autovalores y frecuencias |
 
 ## Preguntas que se repiten en cada algoritmo
 
@@ -86,7 +88,7 @@ Divisibilidad, primos y aritmética de restos.
 | Medio | Ternas pitagóricas | Generar todas las primitivas | Algoritmo de Euclides |
 | Medio | Factorización de Fermat | Factores próximos a √n | Raíz cuadrada entera |
 | Avanzado | Criba segmentada | Primos en un intervalo lejano | Criba de Eratóstenes |
-| Avanzado | Rho de Pollard | Factorizar números grandes | Algoritmo de Euclides · Miller-Rabin |
+| Avanzado | Rho de Pollard | Factorizar números grandes | Algoritmo de Euclides · Miller-Rabin · Tortuga y liebre |
 | Avanzado | Método p − 1 de Pollard | Factores con estructura especial | Potencia modular · Algoritmo de Euclides |
 | Avanzado | Lucas-Lehmer | Primos de Mersenne | Potencia modular |
 | Avanzado | Raíces primitivas | Generadores módulo p | Función φ de Euler · Potencia modular |
@@ -124,13 +126,13 @@ Matrices con fracciones y sin redondeos.
 | Nivel | Algoritmo | Qué resuelve | Se apoya en |
 |---|---|---|---|
 | Base | ● Suma, transpuesta y traza | Las operaciones básicas | — |
-| Base | ● Producto de matrices | Multiplicar y componer transformaciones | Suma, transpuesta y traza |
+| Base | ● Producto de matrices | Multiplicar y componer transformaciones | Vectores · Suma, transpuesta y traza |
 | Base | ● Determinante por filas | El determinante según su definición | — |
 | Base | ● Determinante por eliminación | El mismo resultado, mucho más rápido | Determinante por filas · Fracciones exactas |
-| Base | ● Sistemas lineales | Una solución, ninguna o infinitas | Determinante por eliminación |
+| Base | ● Sistemas lineales | Una solución, ninguna o infinitas | Forma escalonada y rango |
 | Base | ● Forma escalonada y rango | Cuántas filas son independientes | Determinante por eliminación |
 | Base | ● Potencia de matrices | Aⁿ con pocos productos | Producto de matrices · Potencia rápida |
-| Medio | ● Inversa por Gauss-Jordan | Deshacer una transformación | Sistemas lineales |
+| Medio | ● Inversa por Gauss-Jordan | Deshacer una transformación | Forma escalonada y rango |
 | Medio | Núcleo e imagen | Todas las soluciones de Ax = 0 | Forma escalonada y rango |
 | Medio | Descomposición LU | Resolver muchos sistemas con la misma matriz | Sistemas lineales |
 | Medio | Regla de Cramer | Comparar una fórmula bonita con un método rápido | Determinante por filas · Sistemas lineales |
@@ -150,7 +152,7 @@ Matrices grandes con decimales: rapidez y estabilidad.
 
 | Nivel | Algoritmo | Qué resuelve | Se apoya en |
 |---|---|---|---|
-| Medio | ● Pivoteo parcial | Evitar que el redondeo arruine la solución | Sistemas lineales · Punto flotante por dentro |
+| Medio | ● Pivoteo parcial | Evitar que el redondeo arruine la solución | Sistemas lineales · Punto flotante por dentro · Búsqueda lineal y máximo |
 | Medio | Número de condición | Saber cuánto fiarse de un resultado | Pivoteo parcial · Inversa por Gauss-Jordan |
 | Medio | Cholesky | La mitad de trabajo en matrices simétricas | Descomposición LU |
 | Medio | ● Gram-Schmidt | Fabricar una base ortogonal | Vectores |
@@ -197,7 +199,7 @@ Encontrar dónde algo vale cero, o dónde es mejor.
 
 | Nivel | Algoritmo | Qué resuelve | Se apoya en |
 |---|---|---|---|
-| Base | ● Bisección | Una raíz, lenta pero segura | — |
+| Base | ● Bisección | Una raíz, lenta pero segura | Búsqueda binaria |
 | Base | Punto fijo | Resolver x = g(x) repitiendo | — |
 | Base | ● Método de Newton | Una raíz, rápida pero caprichosa | Derivada numérica |
 | Base | Método de la secante | Newton sin derivada | Método de Newton |
@@ -218,7 +220,7 @@ Derivar, integrar y aproximar funciones.
 | Nivel | Algoritmo | Qué resuelve | Se apoya en |
 |---|---|---|---|
 | Base | ● Derivada numérica | La pendiente y su error | — |
-| Base | ● Punto medio y trapecio | Áreas con piezas simples | — |
+| Base | ● Punto medio y trapecio | Áreas con piezas simples | Sumas acumuladas |
 | Base | ● Regla de Simpson | Áreas con parábolas | Punto medio y trapecio |
 | Base | Series de Taylor | Calcular eˣ, sen x o ln x desde cero | Factorial y conteo |
 | Medio | ● Derivación simbólica | Derivar fórmulas, no números | Árboles de expresiones |
@@ -294,13 +296,20 @@ Las técnicas generales que usa todo lo demás.
 
 | Nivel | Algoritmo | Qué resuelve | Se apoya en |
 |---|---|---|---|
-| Base | ● Búsqueda binaria | Encontrar descartando la mitad | — |
-| Base | Orden por inserción | Ordenar como con cartas en la mano | — |
-| Base | ● Mergesort | Ordenar partiendo y mezclando | — |
+| Base | ● Búsqueda lineal y máximo | Recorrer una lista recordando lo mejor hasta el momento | — |
+| Base | ● Búsqueda binaria | Encontrar descartando la mitad | Raíz cuadrada entera |
+| Base | ● Orden por inserción | Ordenar como con cartas en la mano | — |
+| Base | Selección y burbuja | Otras dos formas de ordenar, y por qué casi no se usan | Búsqueda lineal y máximo |
+| Base | ● Sumas acumuladas | Sumar cualquier tramo de una lista con una resta | — |
+| Base | Dos punteros y ventana deslizante | Recorrer una lista desde dos sitios a la vez | — |
+| Base | ● Subarreglo máximo | La misma pregunta resuelta de tres maneras, cada vez más rápido | Sumas acumuladas |
+| Base | ● Mergesort | Ordenar partiendo y mezclando | Orden por inserción |
 | Base | ● Cambio de monedas | Cuando lo evidente no es lo óptimo | — |
-| Medio | Quicksort y quickselect | Ordenar alrededor de un pivote | — |
-| Medio | ● Montículo | Tener siempre a mano el menor | — |
-| Medio | Tabla hash | Cómo funciona un diccionario por dentro | — |
+| Medio | ● Quicksort y quickselect | Ordenar alrededor de un pivote | Generador pseudoaleatorio |
+| Medio | Heapsort | Ordenar con un montículo | Montículo |
+| Medio | Orden por conteo y por cifras | Ordenar sin comparar | Cambio de base numérica |
+| Medio | Tortuga y liebre | Descubrir que una sucesión se repite, casi sin memoria | — |
+| Medio | Subsecuencia creciente | La más larga, con búsqueda binaria | Búsqueda binaria |
 | Medio | ● Ocho reinas | Probar, descartar y retroceder | — |
 | Medio | Sudoku | Retroceder con buenas pistas | Ocho reinas |
 | Medio | Problema de la mochila | Elegir con un límite | Cambio de monedas |
@@ -311,25 +320,47 @@ Las técnicas generales que usa todo lo demás.
 | Medio | Minimax | Jugar perfecto al tres en raya | — |
 | Avanzado | Knuth-Morris-Pratt | Buscar en un texto sin retroceder | — |
 | Avanzado | Rabin-Karp | Buscar texto con aritmética modular | Potencia modular |
-| Avanzado | Árbol de Fenwick | Sumas parciales que se actualizan | Cambio de base numérica |
 | Avanzado | Cobertura exacta | El algoritmo X de Knuth | Sudoku |
 
-### 12. Grafos y redes
+### 12. Estructuras de datos
+
+Cómo se guardan los datos para que un algoritmo sea rápido.
+
+| Nivel | Algoritmo | Qué resuelve | Se apoya en |
+|---|---|---|---|
+| Base | ● Pila | Lo último que entra es lo primero que sale | — |
+| Base | ● Cola | Atender por orden de llegada | — |
+| Base | ● Lista enlazada | Piezas sueltas que apuntan a la siguiente | — |
+| Base | Lista que crece | Qué hace Python por dentro con cada `append` | — |
+| Base | Recorridos de un árbol | Tres órdenes para visitarlo entero | Pila |
+| Medio | ● Tabla hash | Cómo funciona un diccionario por dentro | Operaciones con conjuntos |
+| Medio | ● Árbol binario de búsqueda | Datos que se mantienen ordenados al añadir y quitar | Búsqueda binaria · Lista enlazada |
+| Medio | ● Montículo | Tener siempre a mano el menor | — |
+| Medio | Unión y búsqueda | Grupos que se van fusionando | — |
+| Medio | Memoria de lo reciente (LRU) | Recordar resultados sin llenar la memoria | Tabla hash · Lista enlazada |
+| Medio | Árbol de prefijos | Buscar palabras letra a letra | Recorridos de un árbol |
+| Avanzado | Árbol equilibrado (AVL) | Que el árbol no se convierta en una lista | Árbol binario de búsqueda |
+| Avanzado | Árbol de Fenwick | Sumas parciales que se actualizan | Cambio de base numérica · Sumas acumuladas |
+| Avanzado | Árbol de segmentos | El mínimo o la suma de cualquier tramo | Recorridos de un árbol · Sumas acumuladas |
+| Avanzado | Filtro de Bloom | Saber casi seguro si algo está, con poquísima memoria | Tabla hash |
+| Avanzado | Lista por saltos | Un orden rápido que se apoya en el azar | Lista enlazada · Generador pseudoaleatorio |
+| Avanzado | Árbol k-d | El punto más cercano sin mirarlos todos | Árbol binario de búsqueda · Vectores |
+
+### 13. Grafos y redes
 
 Relaciones entre cosas.
 
 | Nivel | Algoritmo | Qué resuelve | Se apoya en |
 |---|---|---|---|
 | Base | ● Representar un grafo | Listas, matrices y diccionarios | — |
-| Base | ● Recorrido en anchura | El camino con menos pasos | Representar un grafo |
-| Base | ● Recorrido en profundidad | Explorar hasta el fondo | Representar un grafo |
+| Base | ● Recorrido en anchura | El camino con menos pasos | Representar un grafo · Cola |
+| Base | ● Recorrido en profundidad | Explorar hasta el fondo | Representar un grafo · Pila |
 | Base | ● Componentes conexas | Qué está unido con qué | Recorrido en profundidad |
 | Medio | Orden topológico | En qué orden hacer tareas que dependen entre sí | Recorrido en profundidad |
 | Medio | Grafos bipartitos | Separar en dos bandos | Recorrido en anchura |
 | Medio | ● Dijkstra | El camino más corto | Recorrido en anchura · Montículo |
 | Medio | Bellman-Ford | Caminos con pesos negativos | Representar un grafo |
 | Medio | Floyd-Warshall | Todas las distancias a la vez | Representar un grafo |
-| Medio | Unión y búsqueda | Grupos que se van fusionando | — |
 | Medio | Kruskal y Prim | Conectar todo al menor costo | Unión y búsqueda · Montículo |
 | Medio | Caminos eulerianos | Dibujar sin levantar el lápiz | Recorrido en profundidad |
 | Medio | Coloreo de grafos | Mapas y horarios | Representar un grafo · Ocho reinas |
@@ -343,7 +374,7 @@ Relaciones entre cosas.
 | Avanzado | A* | Dijkstra con intuición | Dijkstra |
 | Avanzado | PageRank | Qué página importa más | Potencia iterada · Representar un grafo |
 
-### 13. Probabilidad, estadística y azar
+### 14. Probabilidad, estadística y azar
 
 Simular, estimar y aprender de datos.
 
@@ -352,9 +383,9 @@ Simular, estimar y aprender de datos.
 | Base | ● Generador pseudoaleatorio | Cómo fabrica azar una computadora | — |
 | Base | ● Barajar bien | Fisher-Yates y el error habitual | Generador pseudoaleatorio |
 | Base | ● Monte Carlo | Estimar π tirando puntos | Generador pseudoaleatorio |
-| Base | ● Media, varianza y mediana | Resumir datos sin perder precisión | — |
+| Base | ● Media, varianza y mediana | Resumir datos sin perder precisión | Quicksort y quickselect |
 | Base | ● Paseos aleatorios | Cuánto se aleja quien camina al azar | Generador pseudoaleatorio |
-| Medio | Muestreo por inversa | Generar cualquier distribución | Generador pseudoaleatorio |
+| Medio | Muestreo por inversa | Generar cualquier distribución | Generador pseudoaleatorio · Sumas acumuladas · Búsqueda binaria |
 | Medio | Box-Muller | Generar la campana de Gauss | Generador pseudoaleatorio |
 | Medio | Integración por Monte Carlo | Integrar en muchas dimensiones | Monte Carlo |
 | Medio | ● Cadenas de Markov | Sistemas que saltan entre estados | Potencia de matrices |
@@ -369,7 +400,7 @@ Simular, estimar y aprender de datos.
 | Avanzado | Regresión logística | Clasificar en dos grupos | Descenso por gradiente · Regresión lineal |
 | Avanzado | Red neuronal mínima | Aprender con derivadas y matrices | Descenso por gradiente · Producto de matrices · Derivación automática |
 
-### 14. Geometría
+### 15. Geometría
 
 Formas, posiciones y movimientos.
 
@@ -387,7 +418,7 @@ Formas, posiciones y movimientos.
 | Avanzado | Triangulación de polígonos | Cortar cualquier forma en triángulos | Punto en polígono |
 | Avanzado | Delaunay y Voronoi | Repartir el plano entre puntos | Cruce de segmentos · Determinante por eliminación |
 
-### 15. Lógica, conjuntos y lenguajes
+### 16. Lógica, conjuntos y lenguajes
 
 Razonar y calcular con símbolos.
 
@@ -396,8 +427,8 @@ Razonar y calcular con símbolos.
 | Base | ● Operaciones con conjuntos | Unión, intersección, producto y partes | — |
 | Base | Tablas de verdad | Comprobar si una fórmula siempre es cierta | — |
 | Base | ● Relaciones | Reflexiva, simétrica, transitiva; clases | Operaciones con conjuntos |
-| Medio | ● Evaluar expresiones | Leer «3 + 4 × 2» como una calculadora | — |
-| Medio | ● Árboles de expresiones | Una fórmula como estructura | Evaluar expresiones |
+| Medio | ● Evaluar expresiones | Leer «3 + 4 × 2» como una calculadora | Pila |
+| Medio | ● Árboles de expresiones | Una fórmula como estructura | Evaluar expresiones · Árbol binario de búsqueda |
 | Medio | Clausura transitiva | Completar una relación (Warshall) | Relaciones |
 | Medio | Autómatas finitos | Reconocer patrones en texto | — |
 | Medio | Formas normales | Reescribir cualquier fórmula lógica | Tablas de verdad · Árboles de expresiones |
@@ -408,12 +439,13 @@ Razonar y calcular con símbolos.
 ## Qué queda fuera por ahora
 
 - **Cajas cerradas:** la calculadora puede ofrecerlas con una librería, pero sin abrirlas. Sobre todo, la integración y los límites simbólicos en general, y la simplificación completa de fórmulas.
-- **Temas que están en tus libros y no incluí:** GMRES (Sauer); métodos multipaso (Sauer); elementos finitos (Sauer); ecuaciones diferenciales estocásticas (Sauer); fórmulas para contar primos (Mora); index calculus (Kraft y Washington); primalidad AKS (Kraft y Washington); suma de cuadrados (Kraft y Washington); palíndromos (Manacher) (Dürr y Vie); subsecuencia creciente (Dürr y Vie); árbol de segmentos (Dürr y Vie); 2-SAT (Dürr y Vie).
+- **Temas que están en tus libros y no incluí:** GMRES (Sauer); métodos multipaso (Sauer); elementos finitos (Sauer); ecuaciones diferenciales estocásticas (Sauer); fórmulas para contar primos (Mora); index calculus (Kraft y Washington); primalidad AKS (Kraft y Washington); suma de cuadrados (Kraft y Washington); palíndromos (Manacher) (Dürr y Vie); 2-SAT (Dürr y Vie).
+- **Clásicos que no ayudan al resto:** los clásicos entran si los usa algún algoritmo matemático o si enseñan una idea que se repite.
 - **Programación sin relación con la matemática:** webs, bases de datos, interfaces.
 
 ## De dónde sale
 
-Contrasté el temario con los temas principales de los índices de seis libros de tu biblioteca: 115 de 127 están cubiertos. No los leí enteros.
+Contrasté el temario con los temas principales de los índices de seis libros de tu biblioteca: 117 de 127 están cubiertos. No los leí enteros.
 
 - *Computational Mathematics* (Mitsotakis) y *Numerical Analysis* (Sauer): métodos numéricos.
 - *Introducción a la teoría de números, ejemplos y algoritmos* (Mora) y *An Introduction to Number Theory with Cryptography* (Kraft y Washington): números y cifrado.
