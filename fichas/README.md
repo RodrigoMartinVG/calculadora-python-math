@@ -31,6 +31,16 @@ Siempre estos títulos y en este orden. Lo que no es un bloque especial es texto
 - **`cambiar`**: `funcion`, `pista` y `casos`, separados por punto y coma: `f(1) = 2; f(2) = 4`.
 - **`limite`**: un caso por línea: `f(1) = 2 | comentario`. Con `LIMITE` como resultado se comprueba que el cálculo se detiene.
 
+## El dibujo
+
+Cada ficha tiene tres piezas en `src/lib/figuras/`, buscadas por el nombre de su función:
+
+- **`figuras.ts`**: el dibujo de «Ejecutar», con qué números se puede hacer y el aviso para los demás.
+- **`frases.ts`**: qué está por hacer cada línea, con los valores del momento. Va por número de línea: si cambia el código, cambia la frase.
+- **`Esquema.svelte`**: la versión pequeña de la portada.
+
+Cómo deben ser está en `docs/estetica.md`.
+
 ## Cómo escribirlas
 
 - Primero a mano, con números concretos. El código viene después.

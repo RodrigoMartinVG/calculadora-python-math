@@ -29,34 +29,36 @@
 
 <style>
 	.codigo {
-		background: var(--panel);
-		border-radius: 8px;
-		padding: 0.6rem 0;
-		margin: 1rem 0 0.5rem;
+		margin: 1.25rem 0 0.5rem;
 		overflow-x: auto;
 	}
 	.linea {
 		display: flex;
+		justify-content: flex-start;
+		gap: 0;
 		width: max-content;
 		min-width: 100%;
-		padding: 0.1rem 1rem 0.1rem 0;
-		line-height: 1.6;
+		min-height: 0;
+		padding: 0 0.75rem 0 0;
+		line-height: 2.1;
+		border-radius: 5px;
+		transition: background 0.25s;
 	}
 	button.linea {
 		border: 0;
-		border-radius: 0;
-		background: none;
-		text-align: left;
-		font-size: inherit;
+		font-weight: 400;
 	}
 	button.linea:hover {
-		background: var(--linea);
+		background: var(--sutil);
 	}
 	button.linea:focus-visible {
 		outline-offset: -2px;
 	}
 	.linea.activa,
 	button.linea.activa {
-		background: var(--marca);
+		background: var(--tinte);
+	}
+	.activa .numero {
+		color: var(--acento);
 	}
 </style>

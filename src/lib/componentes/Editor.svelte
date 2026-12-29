@@ -53,28 +53,27 @@
 
 <style>
 	div :global(.cm-editor) {
-		background: var(--panel);
-		border: 1px solid var(--linea);
-		border-radius: 8px;
-		font-size: 0.98rem;
+		border: 1px solid var(--tenue);
+		border-radius: 6px;
+		font-size: 0.9375rem;
 	}
 	div :global(.cm-editor.cm-focused) {
-		outline: 2px solid var(--tinta);
+		outline: 2px solid var(--acento);
 	}
 	div :global(.cm-scroller) {
 		font-family: var(--mono);
-		line-height: 1.6;
-		padding: 0.4rem 0;
+		line-height: 1.7;
+		padding: 0.5rem 0;
 	}
 	div :global(.cm-gutters) {
 		background: none;
 		border: 0;
-		color: var(--suave);
+		color: var(--gris);
 	}
 	div :global(.cm-content) {
 		caret-color: var(--texto);
 	}
 	div :global(.cm-matchingBracket) {
-		background: var(--marca);
+		background: var(--tinte);
 	}
 </style>

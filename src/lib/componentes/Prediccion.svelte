@@ -48,7 +48,7 @@
 			size="6"
 		/>
 		<button class="principal" disabled={ocupado}>Comprobar</button>
-		<button type="button" class="suave" disabled={ocupado} onclick={() => revelar('')}>
+		<button type="button" class="discreto" disabled={ocupado} onclick={() => revelar('')}>
 			No lo sé
 		</button>
 	</form>
@@ -66,14 +66,14 @@
 
 <style>
 	section {
-		margin-top: 1.5rem;
-		padding: 1.1rem 1.25rem;
-		border: 1px solid var(--linea);
-		border-radius: 8px;
+		margin-top: 2.5rem;
+		padding-top: 1.75rem;
+		border-top: 1px solid var(--linea);
 	}
 	label {
 		display: block;
-		margin-bottom: 0.8rem;
-		font-weight: 600;
+		margin-bottom: 1rem;
+		font-size: 1.125rem;
+		font-weight: 500;
 	}
 </style>

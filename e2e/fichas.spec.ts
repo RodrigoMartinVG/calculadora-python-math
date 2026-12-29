@@ -53,6 +53,22 @@ test('el navegador usa el mismo Python que las pruebas', async ({ page }) => {
 });
 
 for (const [ficha, [resultado, vueltas]] of Object.entries(FICHAS)) {
+	test(`${ficha}: cada paso tiene su dibujo y su frase`, async ({ page }) => {
+		await page.goto(`fichas/${ficha}/ejecutar`);
+		const paso = page.getByRole('slider', { name: 'Paso' });
+		const dibujo = page.locator('.escena').getByRole('img');
+		const frase = page.locator('.frase');
+		await expect(dibujo).toBeVisible();
+		const ultimo = Number(await paso.getAttribute('max'));
+		for (let i = 1; i <= ultimo; i++) {
+			await paso.press('ArrowRight');
+			await expect(page.getByText(`${i + 1} de ${ultimo + 1}`)).toBeVisible();
+			await expect(frase).not.toContainText(/línea|undefined|null|NaN/);
+			expect(await dibujo.innerHTML()).not.toMatch(/undefined|NaN|Infinity/);
+		}
+		await expect(frase).toHaveText(`Devuelve ${resultado?.split(' = ')[1]}.`);
+	});
+
 	test(`${ficha}: ejecuta, y su solución funciona`, async ({ page }) => {
 		await page.goto(`fichas/${ficha}/ejecutar`);
 		await expect(page.locator('.resultado')).toHaveText(`${resultado} ${vueltas}`);
@@ -88,15 +104,34 @@ test('se avanza paso a paso con números propios @telefono', async ({ page }) =>
 	const filas = page.locator('tbody tr');
 	await expect(filas).toHaveCount(0);
 	await page.getByRole('button', { name: 'Siguiente' }).click();
-	await expect(page.getByText('Está por ejecutar la línea 3.')).toBeVisible();
+	await expect(page.getByText('8 cabe 2 veces en 20.')).toBeVisible();
 	await expect(filas).toHaveText([/^\s*1\s*20\s*8\s*$/]);
-	await page.getByRole('button', { name: 'Ir al final' }).click();
+	await page.getByRole('slider', { name: 'Paso' }).press('End');
 	await expect(page.getByText('Devuelve 4.')).toBeVisible();
 	await expect(filas).toHaveCount(3);
 
 	await page.getByRole('textbox', { name: 'a', exact: true }).fill('0,5');
 	await page.getByRole('button', { name: 'Ejecutar' }).click();
 	await expect(page.getByRole('alert')).toContainText('«0,5» no es un número');
+});
+
+test('se reproduce solo hasta el final, y avisa si no puede dibujar', async ({ page }) => {
+	await page.goto('fichas/euclides/ejecutar');
+	const probar = async (a: string, b: string) => {
+		await page.getByRole('textbox', { name: 'a', exact: true }).fill(a);
+		await page.getByRole('textbox', { name: 'b', exact: true }).fill(b);
+		await page.getByRole('button', { name: 'Ejecutar' }).click();
+	};
+	await probar('7', '7');
+	await expect(page.locator('.resultado')).toHaveText('mcd(7, 7) = 7 en 1 vuelta');
+	await page.getByRole('button', { name: 'Reproducir' }).click();
+	await expect(page.getByText('7 de 7')).toBeVisible();
+	await expect(page.locator('.frase')).toHaveText('Devuelve 7.');
+	await expect(page.getByRole('button', { name: 'Reproducir' })).toBeVisible();
+
+	await probar('2.5', '1');
+	await expect(page.getByText('El dibujo sale con enteros positivos')).toBeVisible();
+	await expect(page.locator('.frase')).toBeVisible();
 });
 
 test('explica los errores y se recupera de un bucle infinito', async ({ page }) => {

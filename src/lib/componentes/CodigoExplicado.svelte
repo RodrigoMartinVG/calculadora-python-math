@@ -19,9 +19,9 @@
 <style>
 	.par {
 		display: grid;
-		grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-		gap: 0 1.25rem;
-		padding: 0.5rem 0;
+		grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
+		gap: 0 2.5rem;
+		padding: 0.75rem 0;
 		border-top: 1px solid var(--linea);
 	}
 	.linea {
@@ -29,19 +29,19 @@
 		overflow-x: auto;
 	}
 	.linea .numero {
-		width: 1.8rem;
-		padding-right: 0.7rem;
+		width: 2rem;
+		padding: 0;
 	}
 	p {
 		margin: 0;
-		font-size: 1rem;
+		max-width: 34rem;
 	}
 	@media (max-width: 40rem) {
 		.par {
 			grid-template-columns: minmax(0, 1fr);
 		}
 		p {
-			padding-left: 1.8rem;
+			padding-left: 2rem;
 		}
 	}
 </style>

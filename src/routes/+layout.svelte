@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import '@fontsource-variable/geist';
+	import '@fontsource-variable/geist-mono';
 	import '#lib/estilo.css';
 	import { python } from '#lib/python/python.svelte.ts';
 
@@ -22,25 +24,29 @@
 <main>{@render children()}</main>
 
 <style>
+	header,
+	main {
+		max-width: 70rem;
+		margin: 0 auto;
+		padding: 0 clamp(1.25rem, 4vw, 2.5rem);
+	}
 	header {
 		display: flex;
+		align-items: center;
 		justify-content: space-between;
 		gap: 1rem;
-		padding: 0.75rem 1.25rem;
-		border-bottom: 1px solid var(--linea);
+		height: 4.5rem;
 	}
 	a {
-		font-weight: 650;
-		color: inherit;
+		font-weight: 600;
 		text-decoration: none;
 	}
 	span {
-		color: var(--suave);
+		color: var(--gris);
 		font-size: 0.9375rem;
 	}
 	main {
-		max-width: 46rem;
-		margin: 0 auto;
-		padding: 2rem 1.25rem 4rem;
+		padding-top: 1.5rem;
+		padding-bottom: 5rem;
 	}
 </style>

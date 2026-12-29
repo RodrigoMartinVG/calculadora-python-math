@@ -53,14 +53,14 @@
 </script>
 
 <!-- El editor pesa bastante: se descarga solo aquí. -->
-<div class="editor" style:min-height="{bloque.inicio.split('\n').length * 1.6 + 1.5}rem">
+<div class="editor" style:min-height="{bloque.inicio.split('\n').length * 1.7 + 1.5}rem">
 	{#await import('./Editor.svelte') then { default: Editor }}
 		<Editor {codigo} etiqueta="Tu código" alCambiar={cambiar} />
 	{/await}
 </div>
 <div class="fila">
 	<button type="button" class="principal" disabled={ocupado} onclick={comprobar}>Comprobar</button>
-	<button type="button" class="suave" onclick={volver}>Volver al código inicial</button>
+	<button type="button" class="discreto" onclick={volver}>Volver al código inicial</button>
 </div>
 
 <div class="salida" aria-live="polite">
@@ -91,7 +91,7 @@
 							<td>
 								{caso.resultado === 'None' ? 'nada: falta el return' : (caso.resultado ?? '—')}
 							</td>
-							<td class={caso.bien ? 'bien' : 'mal'}>{caso.bien ? 'bien' : 'no coincide'}</td>
+							<td class={{ aviso: !caso.bien }}>{caso.bien ? 'bien' : 'no coincide'}</td>
 						</tr>
 					{/each}
 				</tbody>
@@ -117,17 +117,11 @@
 	.editor {
 		margin: 1rem 0 0.8rem;
 	}
-	.bien {
-		color: var(--bien);
-	}
-	.mal {
-		color: var(--mal);
-	}
 	details {
-		margin-top: 0.8rem;
+		margin-top: 1rem;
 	}
 	summary {
 		cursor: pointer;
-		color: var(--tinta);
+		color: var(--gris);
 	}
 </style>
