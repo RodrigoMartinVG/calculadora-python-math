@@ -1,5 +1,6 @@
 import type { Component } from 'svelte';
 import type { Recorrido } from '#lib/python/python.svelte.ts';
+import Criba from './Criba.svelte';
 import Doblar from './Doblar.svelte';
 import Euclides from './Euclides.svelte';
 import Intervalos from './Intervalos.svelte';
@@ -10,6 +11,10 @@ import Puntos from './Puntos.svelte';
 export interface PropsFigura {
 	recorrido: Recorrido;
 	actual: number;
+	/** Lo último que se contestó en este paso. */
+	dicha?: string | undefined;
+	/** Está cuando hay una pregunta abierta: se contesta señalando en el dibujo. */
+	alElegir?: ((respuesta: string) => void) | undefined;
 }
 interface Figura {
 	componente: Component<PropsFigura>;
@@ -55,5 +60,10 @@ export const figuras: Record<string, Figura> = {
 		componente: Intervalos,
 		cabe: (r) => entradas(r).every((n) => n !== null && n >= 0) && cortas(r),
 		aviso: 'El dibujo sale con enteros positivos y no muy grandes.'
+	},
+	criba: {
+		componente: Criba,
+		cabe: (r) => entradas(r).every((n) => n !== null && n >= 2 && n <= 100),
+		aviso: 'El dibujo sale con enteros del 2 al 100.'
 	}
 };

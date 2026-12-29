@@ -141,6 +141,14 @@ input:not([type='range']) {
 	border-radius: 6px;
 }
 
+/* Solo para lectores de pantalla. */
+.oculto {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+}
 .fila {
 	display: flex;
 	flex-wrap: wrap;

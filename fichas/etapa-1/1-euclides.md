@@ -34,6 +34,18 @@ explicacion: La primera vuelta divide 18 entre 48: cabe 0 veces y sobran 18. Eso
 
 Avanza paso a paso y mira cómo cambian las variables. Luego prueba con tus propios números. La tabla de vueltas es la misma que hiciste en papel.
 
+```frases
+2 si b == 0: b vale 0: el bucle termina.
+2: b vale {b}. No es 0, así que se da una vuelta.
+3 si a % 1 or b % 1 or a < 0 or b < 0: Se calcula el resto de {a} entre {b}.
+3 si a < b: {b} no cabe en {a}: sobra todo.
+3 si a // b == 1: {b} cabe una vez en {a}. Se calcula lo que sobra.
+3: {b} cabe {a // b} veces en {a}. Se calcula lo que sobra.
+4: El resto es {resto}. Ahora a toma el valor de b.
+5: a ya vale {a}. Ahora b toma el valor de resto.
+6: El resultado está en a: {a}.
+```
+
 ## Entender
 
 **Por qué funciona.** Si un número divide a 48 y a 18, también divide a lo que queda al quitarle 18 a 48 todas las veces posibles, que es 12. Y al revés: lo que divide a 18 y a 12 también divide a 48. Los dos pares tienen los mismos divisores comunes. Cada vuelta cambia los números por otros más chicos **sin cambiar la respuesta**.

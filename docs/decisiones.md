@@ -10,6 +10,7 @@
 | **CodeMirror, solo en «Cambiar»** | Colorea y sangra Python. Se descarga aparte porque pesa más que el resto de la web. |
 | **Letra Geist, servida por la propia web** | Distingue bien `0` de `O` y `1` de `l`, y tiene la misma versión para texto y para código. Es libre y así no se pide nada a Google. |
 | **Dibujos en SVG con Svelte, sin librería** | Cada algoritmo necesita el suyo, y se mueve con los pasos que anota Python. Una librería de gráficos no los trae hechos. |
+| **axe para la accesibilidad** | Encuentra solo los fallos de contraste, nombres y teclado que se escapan a la vista. Se usa en las pruebas y no se publica con la web. |
 | **El avance vive en el navegador** | Sin cuentas ni base de datos. Pasarlo a otro dispositivo será exportar e importar un archivo. |
 | **Repositorio público** | Con el plan gratuito, publicar la web y proteger `main` solo es posible así. |
 

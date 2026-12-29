@@ -37,6 +37,19 @@ explicacion: Son 20 otra vez. Los dos algoritmos parten algo por la mitad en cad
 
 La última columna comprueba que la respuesta sigue atrapada entre `bajo` y `alto`. Tiene que decir `True` en todas las vueltas.
 
+```frases
+2: El extremo de abajo empieza en 0.
+3: El extremo de arriba empieza en {n + 1}, que seguro que se pasa.
+4 si alto - bajo > 1: Entre {bajo} y {alto} todavía hay números por descartar.
+4: Entre {bajo} y {alto} ya no queda ninguno: el bucle termina.
+5: Se busca el punto medio entre {bajo} y {alto}.
+6 si medio * medio <= n: {medio} × {medio} = {medio * medio}, que no se pasa de {n}.
+6: {medio} × {medio} = {medio * medio}, que se pasa de {n}.
+7: La respuesta es {medio} o algo mayor. Sube el extremo de abajo.
+9: La respuesta es menor que {medio}. Baja el extremo de arriba.
+10: El resultado está en bajo: {bajo}.
+```
+
 ## Entender
 
 **Por qué funciona.** Siempre se cumplen dos cosas: el cuadrado de `bajo` no se pasa de `n`, y el de `alto` sí. La respuesta está atrapada entre los dos. Cada vuelta mueve uno de los extremos al medio, eligiendo el que mantiene la trampa cerrada.

@@ -37,6 +37,19 @@ explicacion: Las mitades son 8, 4, 2 y 1. Las tres primeras son pares, así que 
 
 Fíjate en la última columna de la tabla de vueltas, `total + a * b`. Los números cambian todo el tiempo, pero esa cuenta no.
 
+```frases
+2: Se prepara total, donde se irá sumando.
+3 si a > 0: a vale {a}. Es mayor que 0, así que se da una vuelta.
+3: a vale {a}: el bucle termina.
+4 si a % 2 == 1: {a} es impar, así que b se suma.
+4 si a % 2 == 0: {a} es par: esta vez no se suma nada.
+4: El resto de {a} entre 2 no es 1: no se suma nada.
+5: A total, que vale {total}, se le suma {b}.
+6: a pasa a su mitad: de {a} a {a // 2}.
+7: b pasa a su doble: de {b} a {2 * b}.
+8: El resultado está en total: {total}.
+```
+
 ## Entender
 
 **Por qué funciona.** Si `a` es par, partirlo por la mitad y doblar `b` no cambia el producto: 6 × 48 es lo mismo que 3 × 96. Si `a` es impar, al partirlo se pierde un `b`. Por eso se guarda antes en `total`. Lo que ya guardaste más lo que falta multiplicar da siempre 312.
@@ -62,7 +75,7 @@ A una cantidad que no cambia de una vuelta a otra se la llama **invariante**. En
 `if`: Ejecuta un bloque solo si se cumple la condición. A diferencia de `while`, no repite.
 `==`: Pregunta si dos cosas son iguales. No lo confundas con `=`, que guarda un valor.
 `//`: Divide y descarta lo que sobra: `13 // 2` es `6`.
-`>`: Significa «mayor que».
+`>` y `<`: Significan «mayor que» y «menor que».
 `total = total + b`: Se calcula primero la derecha, con el valor viejo, y el resultado se guarda con el mismo nombre. Así se acumula.
 ```
 

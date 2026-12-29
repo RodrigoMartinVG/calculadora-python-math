@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { resumir } from '#lib/figuras/numeros.ts';
+
 	interface Props {
 		variables: Record<string, string>;
 		previas: Record<string, string> | undefined;
@@ -8,9 +10,14 @@
 
 <dl>
 	{#each Object.entries(variables) as [nombre, valor] (nombre)}
-		<div class={{ cambio: previas !== undefined && previas[nombre] !== valor }}>
+		<div
+			class={{
+				cambio: previas !== undefined && previas[nombre] !== valor,
+				lista: valor.startsWith('[')
+			}}
+		>
 			<dt>{nombre}</dt>
-			<dd>{valor}</dd>
+			<dd>{resumir(valor)}</dd>
 		</div>
 	{/each}
 </dl>
@@ -45,6 +52,15 @@
 		font-weight: 500;
 		line-height: 1.35;
 		overflow-wrap: anywhere;
+	}
+	.lista {
+		flex-basis: 100%;
+		text-align: left;
+	}
+	.lista dd {
+		font-size: 0.9375rem;
+		font-weight: 400;
+		line-height: 1.6;
 	}
 	.cambio {
 		background: var(--tinte);

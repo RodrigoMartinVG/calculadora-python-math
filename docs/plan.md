@@ -30,7 +30,7 @@ Los números de entrega son los de la hoja de ruta.
 
 | Hoy | En la versión real | Entrega |
 |---|---|---|
-| Las entradas son solo números | Listas, matrices, textos, funciones y redes | 1, y sigue por etapas |
+| Las entradas son solo números | Listas, matrices, textos, funciones y redes | 3, y sigue por etapas |
 | Se sigue un solo bucle de una sola función | Bucles anidados, varias funciones, recursión y objetos | 1, y sigue por etapas |
 | Las frases de cada paso están en el código de la web, por número de línea | Van en la ficha, y se comprueban al ejecutarla | 1 |
 | Un dibujo distinto para cada ficha | 14 piezas compartidas | 1, y sigue por etapas |
@@ -72,9 +72,9 @@ Los números de entrega son los de la hoja de ruta.
 | El recorrido y el temario dicen lo mismo, y ningún tema se apoya en uno posterior | Ya funciona |
 | Las afirmaciones de las fichas, las predicciones, las soluciones y los casos límite | Ya funciona |
 | Cada paso de cada ficha tiene dibujo y frase | Ya funciona |
-| Ninguna ficha usa Python sin explicar | Entrega 1 |
+| Ninguna ficha usa Python sin explicar | Ya funciona |
 | Los nombres de los algoritmos no se repiten ni tapan nada de Python | Entrega 4 |
-| Accesibilidad de cada pantalla | Entrega 1 |
+| Accesibilidad de cada pantalla | Ya funciona |
 
 ## Cómo se hace una etapa
 

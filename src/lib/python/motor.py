@@ -6,12 +6,14 @@ Lo usan la web (dentro del navegador) y las pruebas de las fichas.
 import ast
 import json
 import platform
+import re
 import sys
 
 ARCHIVO = "<ficha>"
 LIMITE = 1_000_000  # líneas ejecutadas antes de detenerse
 MAX_PASOS = 2000  # pasos que se guardan para mostrarlos
 MAX_VUELTAS = 200  # vueltas que se guardan para la tabla
+MAX_ELEMENTOS = 120  # listas más largas se muestran abreviadas
 
 
 class Detenido(Exception):
@@ -19,7 +21,14 @@ class Detenido(Exception):
 
 
 def texto(valor):
-    """Escribe un valor; los números muy largos, abreviados."""
+    """Escribe un valor; los números y las listas muy largos, abreviados."""
+    try:
+        return escribir(valor)
+    except ValueError, RecursionError:
+        return "un valor demasiado largo para mostrarlo"
+
+
+def escribir(valor):
     if isinstance(valor, int) and not isinstance(valor, bool):
         if valor.bit_length() > 14000:
             return f"un número de unas {int(valor.bit_length() * 0.30103) + 1} cifras"
@@ -28,10 +37,12 @@ def texto(valor):
         if largo > 45:
             return f"{cifras[:12]}…{cifras[-12:]} ({largo} cifras)"
         return cifras
-    try:
-        return repr(valor)
-    except ValueError:
-        return "un valor demasiado largo para mostrarlo"
+    if type(valor) is list:
+        if len(valor) <= MAX_ELEMENTOS:
+            return f"[{', '.join(map(escribir, valor))}]"
+        puntas = ", ".join(map(escribir, valor[:5])), ", ".join(map(escribir, valor[-3:]))
+        return f"[{', …, '.join(puntas)}] ({len(valor)} elementos)"
+    return repr(valor)
 
 
 def extraer(modulo, funcion):
@@ -42,14 +53,20 @@ def extraer(modulo, funcion):
     raise KeyError(funcion)
 
 
-def buscar_bucle(fuente, funcion):
-    """Línea de la condición y primera línea de dentro del primer bucle."""
+def buscar_bucles(fuente, funcion):
+    """Los bucles, empezando por el de fuera: su línea, la primera de dentro y lo que recorre."""
     for nodo in ast.parse(fuente).body:
         if isinstance(nodo, ast.FunctionDef) and nodo.name == funcion:
-            for hijo in ast.walk(nodo):
-                if isinstance(hijo, (ast.While, ast.For)):
-                    return hijo.lineno, hijo.body[0].lineno
-    return None, None
+            return [
+                (hijo.lineno, hijo.body[0].lineno, nombres(getattr(hijo, "target", None)))
+                for hijo in ast.walk(nodo)
+                if isinstance(hijo, (ast.While, ast.For))
+            ]
+    return []
+
+
+def nombres(destino):
+    return [x.id for x in ast.walk(destino) if isinstance(x, ast.Name)] if destino else []
 
 
 def explicar_error(error):
@@ -63,18 +80,59 @@ def explicar_error(error):
     return {"tipo": type(error).__name__, "mensaje": mensaje, "linea": linea}
 
 
+class Frase:
+    """Un texto con {expresiones} de Python y, si la lleva, la condición para decirlo."""
+
+    def __init__(self, condicion, escrito):
+        self.condicion = compile(condicion or "True", "<frase>", "eval")
+        trozos = re.split(r"\{(.+?)\}", escrito)
+        self.fijos = trozos[::2]
+        self.expresiones = [compile(x, "<frase>", "eval") for x in trozos[1::2]]
+
+    def decir(self, variables):
+        valores = (eval(x, dict(variables)) for x in self.expresiones)
+        dichos = [v if isinstance(v, str) else texto(v) for v in valores]
+        return "".join(a + b for a, b in zip(self.fijos, [*dichos, ""], strict=True))
+
+
+def elegir(frases, variables):
+    """La primera frase cuya condición se cumple, con los valores del momento."""
+    try:
+        for frase in frases:
+            if eval(frase.condicion, dict(variables)):
+                return frase.decir(variables)
+    except Exception:
+        pass  # con datos raros una frase puede no tener sentido: se queda sin decir
+    return None
+
+
+def leer_guion(bloque):
+    """'5 si a > 0: a vale {a}.' pasa a {'5': [Frase], ...}. También vale con palabras."""
+    guion = {}
+    for linea in (bloque or "").split("\n"):
+        if linea:
+            clave, condicion, escrito = re.fullmatch(r"(\w+)(?: si (.+?))?: (.+)", linea).groups()
+            guion.setdefault(clave, []).append(Frase(condicion, escrito))
+    return guion
+
+
 class Ejecucion:
     """Ejecuta una expresión, como mcd(48, 18), y anota cada paso."""
 
-    def __init__(self, fuente, expresion, invariante=None, observar=None):
+    def __init__(
+        self, fuente, expresion, invariante=None, observar=None, frases=None, pregunta=None
+    ):
         self.invariante, self.observar = invariante, observar
+        self.frases, self.pregunta = leer_guion(frases), leer_guion(pregunta)
         self.lineas = 0
         self.veces = {}
         self.pasos, self.vueltas = [], []
-        self.total_pasos = self.total_vueltas = 0
+        self.total_pasos = self.total_vueltas = self.total_dentro = 0
         self.columnas = self.nuevas = None
+        self.condicion = self.primera = None
+        self.recorre, self.dentro = [], []
+        self.anterior = 0
         self.abierta = None
-        self.en_condicion = False
         self.finales = {}
         self.marco = None
         self.valor = self.error = None
@@ -85,7 +143,10 @@ class Ejecucion:
             llamada = ast.parse(expresion, mode="eval").body
             self.funcion = llamada.func.id
             codigo = compile(fuente, ARCHIVO, "exec")
-            self.condicion, self.primera = buscar_bucle(fuente, self.funcion)
+            bucles = buscar_bucles(fuente, self.funcion)
+            if bucles:
+                self.condicion, self.primera, self.recorre = bucles[0]
+                self.dentro = [(condicion, primera) for condicion, primera, _ in bucles[1:]]
             sys.settrace(self.seguir)
             try:
                 exec(codigo, ambiente)
@@ -124,19 +185,48 @@ class Ejecucion:
             paso = {"linea": linea, "variables": {k: texto(v) for k, v in variables.items()}}
             if evento == "return":
                 paso["devuelve"] = texto(dato)
+            else:
+                paso["frase"] = elegir(self.frases.get(str(linea), []), variables)
+                paso["pregunta"] = self.preguntar(linea, variables)
             self.pasos.append(paso)
+
+    def preguntar(self, linea, variables):
+        """La pregunta de este paso, con lo que se contesta a cada respuesta posible."""
+        frase = elegir(self.pregunta.get(str(linea), []), variables)
+        if frase is None:
+            return None
+
+        def calcular(clave):
+            return eval(self.pregunta[clave][0].expresiones[0], dict(variables))
+
+        opciones, buena = calcular("opciones"), calcular("respuesta")
+        if len(opciones) > MAX_ELEMENTOS:
+            return None
+        return {
+            "frase": frase,
+            "respuesta": str(buena),
+            "contesta": {
+                str(dicha): elegir(
+                    self.pregunta["acierto" if dicha == buena else "fallo"],
+                    {**variables, "dicha": dicha},
+                )
+                for dicha in opciones
+            },
+        }
 
     def anotar_vuelta(self, linea, variables):
         if linea == self.condicion:
             if self.columnas is None:
-                self.columnas = list(variables)
+                self.columnas = self.recorre + [k for k in variables if k not in self.recorre]
             self.cerrar_vuelta(variables)
-        elif linea == self.primera:
+        elif self.anterior == self.condicion and linea == self.primera:
             self.total_vueltas += 1
             self.abierta = self.fila(variables, self.total_vueltas)
-        elif self.en_condicion:
+        elif self.anterior == self.condicion:
             self.fila(variables, None)
-        self.en_condicion = linea == self.condicion
+        # Una vuelta es pasar de la condición a la primera línea, que puede ser otro bucle.
+        self.total_dentro += (self.anterior, linea) in self.dentro
+        self.anterior = linea
 
     def fila(self, variables, numero):
         """Una fila de la tabla: los valores al empezar la vuelta, o al salir del bucle."""
@@ -147,7 +237,10 @@ class Ejecucion:
             "paso": self.total_pasos,
             "cierre": None,
             "nuevas": {},
-            "valores": {k: texto(variables[k]) for k in self.columnas},
+            "dentro": self.total_dentro if numero else None,
+            "valores": {
+                k: texto(variables[k]) for k in self.columnas if numero or k not in self.recorre
+            },
         }
         if self.invariante:
             fila["extra"] = self.calcular(self.invariante, variables)
@@ -161,13 +254,14 @@ class Ejecucion:
         if self.abierta:
             nuevas = {k: texto(v) for k, v in variables.items() if k not in self.columnas}
             self.abierta["nuevas"], self.abierta["cierre"] = nuevas, self.total_pasos
+            self.abierta["dentro"] = self.total_dentro - self.abierta["dentro"]
             self.nuevas = self.nuevas or list(nuevas)
         self.abierta = None
 
     @staticmethod
     def calcular(expresion, variables):
         try:
-            return texto(eval(expresion, {}, dict(variables)))
+            return texto(eval(expresion, dict(variables)))
         except Exception:
             return "—"
 
@@ -207,13 +301,14 @@ def leer_numero(escrito):
     return repr(valor)
 
 
-def pedir_pasos(fuente, funcion, entradas, invariante=None, observar=None):
+def pedir_pasos(fuente, funcion, entradas, guion):
+    """El guion lleva lo que la ficha añade: invariante, observar, frases y pregunta."""
     try:
         numeros = [leer_numero(e) for e in entradas]
     except ValueError as error:
         return {"entrada_mala": str(error)}
     expresion = f"{funcion}({', '.join(numeros)})"
-    e = Ejecucion(fuente, expresion, invariante, observar)
+    e = Ejecucion(fuente, expresion, **guion)
     return {
         **e.resumen(),
         "expresion": expresion,
@@ -223,6 +318,7 @@ def pedir_pasos(fuente, funcion, entradas, invariante=None, observar=None):
         "nuevas": e.nuevas or [],
         "total_pasos": e.total_pasos,
         "total_vueltas": e.total_vueltas,
+        "total_dentro": e.total_dentro if e.dentro else None,
     }
 
 

@@ -7,25 +7,39 @@
 
 <svelte:head><title>Algoritmos</title></svelte:head>
 
-<p class="etapa">Etapa 1</p>
-<h1>Repetir y decidir</h1>
-<ol>
-	{#each data.fichas as { id, titulo, resumen, funcion } (id)}
-		<li>
-			<FilaFicha
-				{funcion}
-				{titulo}
-				{resumen}
-				href={resolve('/fichas/[ficha]/[paso]', { ficha: id, paso: 'a-mano' })}
-			/>
-		</li>
-	{/each}
-</ol>
+<h1 class="oculto">Algoritmos</h1>
+{#each data.etapas as { numero, titulo, total, fichas } (numero)}
+	<section aria-labelledby="etapa-{numero}">
+		<p class="etapa">
+			Etapa {numero}{fichas.length < total ? ` · ${fichas.length} de ${total} fichas` : ''}
+		</p>
+		<h2 id="etapa-{numero}">{titulo}</h2>
+		<ol>
+			{#each fichas as { id, titulo, resumen, funcion } (id)}
+				<li>
+					<FilaFicha
+						{funcion}
+						{titulo}
+						{resumen}
+						href={resolve('/fichas/[ficha]/[paso]', { ficha: id, paso: 'a-mano' })}
+					/>
+				</li>
+			{/each}
+		</ol>
+	</section>
+{/each}
 
 <style>
+	section + section {
+		margin-top: 5rem;
+	}
 	.etapa {
 		margin: 0 0 0.25rem;
 		color: var(--gris);
+	}
+	h2 {
+		margin: 0;
+		font-size: 2.125rem;
 	}
 	ol {
 		list-style: none;

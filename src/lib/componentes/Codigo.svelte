@@ -6,9 +6,22 @@
 		alTocar?: (linea: number) => void;
 	}
 	let { lineas, activa = null, alTocar }: Props = $props();
+
+	// Si no cabe a lo ancho, también hay que poder desplazarlo con el teclado.
+	let caja = $state<HTMLDivElement>();
+	let ancho = $state(0);
+	const desborda = $derived(ancho > 0 && !!caja && caja.scrollWidth > ancho);
 </script>
 
-<div class="codigo">
+<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+<div
+	class="codigo"
+	role="group"
+	aria-label="Código"
+	tabindex={desborda && !alTocar ? 0 : undefined}
+	bind:this={caja}
+	bind:clientWidth={ancho}
+>
 	{#each lineas as html, i (i)}
 		{#if alTocar}
 			<button

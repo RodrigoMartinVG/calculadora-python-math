@@ -1,4 +1,5 @@
 /** Los tipos y datos de las fichas que comparten el servidor y el navegador. */
+import type { Guion } from '#lib/python/python.svelte.ts';
 
 export const PASOS = [
 	{ id: 'a-mano', titulo: 'A mano' },
@@ -18,10 +19,9 @@ export interface Algoritmo {
 	/** Qué hace cada línea (HTML). */
 	explicaciones: string[];
 	entradas: { nombre: string; valor: string }[];
-	/** Expresión que no cambia de una vuelta a otra. */
-	invariante: string | null;
-	/** Expresión que interesa ver en cada vuelta. */
-	observar: string | null;
+	guion: Guion;
+	/** Las variables que salen en la tabla. Si no se dice, todas. */
+	columnas: string[] | null;
 }
 
 export type Bloque =

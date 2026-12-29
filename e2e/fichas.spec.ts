@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs';
+import { globSync, readFileSync } from 'node:fs';
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
 const FICHAS = {
@@ -6,17 +7,35 @@ const FICHAS = {
 	'multiplicacion-campesina': ['multiplicar(13, 24) = 312', 'en 4 vueltas'],
 	'potencia-rapida': ['potencia(3, 13) = 1594323', 'en 4 vueltas'],
 	'primalidad-por-tanteo': ['es_primo(91) = False', 'en 6 vueltas'],
-	'raiz-cuadrada-entera': ['raiz(30) = 5', 'en 5 vueltas']
+	'raiz-cuadrada-entera': ['raiz(30) = 5', 'en 5 vueltas'],
+	'criba-de-eratostenes': [
+		'criba(30) = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29]',
+		'en 29 vueltas, más 24 del bucle de dentro'
+	]
 };
 
-const solucion = (ficha: string) => {
-	const orden = Object.keys(FICHAS).indexOf(ficha) + 1;
-	const md = readFileSync(`fichas/etapa-1/${orden}-${ficha}.md`, 'utf8');
-	return /```solucion\n([\s\S]*?)\n```/.exec(md)?.[1] ?? '';
+const bloque = (ficha: string, nombre: string) => {
+	const [ruta = ''] = globSync(`fichas/etapa-*/*-${ficha}.md`);
+	const md = readFileSync(ruta, 'utf8');
+	return new RegExp(`\`\`\`${nombre}\\n([\\s\\S]*?)\\n\`\`\``).exec(md)?.[1] ?? '';
 };
+const solucion = (ficha: string) => bloque(ficha, 'solucion');
 
 const editor = (page: Page) => page.getByRole('textbox', { name: 'Tu código' });
 const comprobar = (page: Page) => page.getByRole('button', { name: 'Comprobar' }).click();
+
+/** Las casillas de la lista `tachado`, por su número. */
+const casillas = (page: Page) => (n: number) =>
+	page.locator('.rejilla').first().getByText(`${n}`, { exact: true });
+
+/** Contraste, nombres y teclado, con los colores claros y con los oscuros. */
+async function revisar(page: Page) {
+	for (const colorScheme of ['light', 'dark'] as const) {
+		await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+		const { violations } = await new AxeBuilder({ page }).analyze();
+		expect(violations.map(({ id, nodes }) => [colorScheme, id, nodes[0]?.html])).toEqual([]);
+	}
+}
 
 let errores: string[];
 test.beforeEach(({ page }) => {
@@ -31,7 +50,7 @@ test('desde la portada se llega a todos los pasos y Python sigue encendido @tele
 	let motores = 0;
 	page.on('worker', () => motores++);
 	await page.goto('./');
-	await expect(page.locator('main li')).toHaveCount(5);
+	await expect(page.locator('main li')).toHaveCount(Object.keys(FICHAS).length);
 	await page.getByRole('link', { name: 'Algoritmo de Euclides' }).click();
 	const pasos = ['Predecir', 'Ejecutar', 'Entender', 'Cambiar', 'Llevar al límite'];
 	for (const paso of pasos) {
@@ -56,7 +75,7 @@ for (const [ficha, [resultado, vueltas]] of Object.entries(FICHAS)) {
 	test(`${ficha}: cada paso tiene su dibujo y su frase`, async ({ page }) => {
 		await page.goto(`fichas/${ficha}/ejecutar`);
 		const paso = page.getByRole('slider', { name: 'Paso' });
-		const dibujo = page.locator('.escena').getByRole('img');
+		const dibujo = page.locator('.dibujo');
 		const frase = page.locator('.frase');
 		await expect(dibujo).toBeVisible();
 		const ultimo = Number(await paso.getAttribute('max'));
@@ -65,6 +84,7 @@ for (const [ficha, [resultado, vueltas]] of Object.entries(FICHAS)) {
 			await expect(page.getByText(`${i + 1} de ${ultimo + 1}`)).toBeVisible();
 			await expect(frase).not.toContainText(/línea|undefined|null|NaN/);
 			expect(await dibujo.innerHTML()).not.toMatch(/undefined|NaN|Infinity/);
+			if (i === 5) await revisar(page); // en la criba, con la pregunta abierta
 		}
 		await expect(frase).toHaveText(`Devuelve ${resultado?.split(' = ')[1]}.`);
 	});
@@ -174,12 +194,97 @@ test('lo que viene después de «Cambiar» aparece al resolverlo', async ({ page
 	await expect(cierre).toBeVisible();
 });
 
-test('los casos límite se ejecutan, también el que hay que detener', async ({ page }) => {
-	await page.goto('fichas/primalidad-por-tanteo/al-limite');
-	await page.getByRole('button', { name: 'Ejecutar es_primo(1)' }).click();
-	await expect(page.locator('li', { hasText: 'es_primo(1)' })).toContainText('False');
-	await page.getByRole('button', { name: 'es_primo(2305843009213693951)' }).click();
-	await expect(page.getByText('Se detuvo después de 1.000.000 líneas')).toBeVisible();
+for (const ficha of Object.keys(FICHAS)) {
+	test(`${ficha}: los casos límite hacen lo que dice la ficha`, async ({ page }) => {
+		await page.goto(`fichas/${ficha}/al-limite`);
+		for (const linea of bloque(ficha, 'limite').split('\n')) {
+			const [caso = ''] = linea.split(' | ');
+			const [expresion = '', esperado = ''] = caso.split(/ = (?=[^=]*$)/);
+			await page.getByRole('button', { name: `Ejecutar ${expresion}`, exact: true }).click();
+			const salida = page.locator('li', { hasText: expresion }).locator('.resultado');
+			if (esperado === 'LIMITE') await expect(salida).toContainText('Se detuvo después de');
+			else if (esperado === 'MEMORIA') await expect(salida).toContainText('No hay memoria');
+			else await expect(salida.locator('code')).not.toBeEmpty();
+		}
+	});
+}
+
+test('el dibujo pregunta, contesta a cada respuesta y espera @telefono', async ({ page }) => {
+	await page.goto('fichas/criba-de-eratostenes/ejecutar');
+	const casilla = casillas(page);
+	const frase = page.locator('.frase');
+	const paso = page.getByRole('slider', { name: 'Paso' });
+	const hastaLaPregunta = async () => {
+		do await page.getByRole('button', { name: 'Siguiente' }).click();
+		while (!(await frase.textContent())?.includes('¿'));
+	};
+	await page.getByRole('textbox', { name: 'n', exact: true }).fill('12');
+	await page.getByRole('button', { name: 'Ejecutar' }).click();
+	await expect(page.locator('.resultado')).toContainText('criba(12)');
+
+	await page.getByRole('button', { name: 'Reproducir' }).click();
+	await expect(frase).toContainText('¿Cuál es el primer múltiplo de 2');
+	await expect(page.getByRole('button', { name: 'Reproducir' })).toBeVisible();
+	await casilla(3).click();
+	await expect(page.locator('.replica')).toHaveText('El 3 no es múltiplo de 2.');
+	await page.getByRole('button', { name: 'Ninguno' }).click();
+	await expect(page.locator('.replica')).toHaveText('Todavía queda alguno sin tachar.');
+	await casilla(4).click();
+	await expect(frase).toHaveText('Sí. El 4, que es 2 × 2. Desde ahí se tacha de 2 en 2.');
+	await expect(casilla(6)).toBeDisabled(); // la pregunta ya está cerrada
+
+	await hastaLaPregunta();
+	await expect(frase).toContainText('¿Cuál es el primer múltiplo de 3');
+	await page.getByRole('button', { name: 'No lo sé' }).click();
+	await expect(frase).toContainText('El 9, que es 3 × 3.');
+
+	await hastaLaPregunta();
+	await expect(frase).toContainText('¿Cuál es el primer múltiplo de 5');
+	await page.getByRole('button', { name: 'Ninguno' }).click();
+	await expect(frase).toContainText('Sí. 5 × 5 ya se pasa de 12');
+
+	// Al volver atrás, lo contestado sigue ahí.
+	await paso.press('Home');
+	for (let i = 0; i < 5; i++) await page.getByRole('button', { name: 'Siguiente' }).click();
+	await expect(frase).toHaveText('Sí. El 4, que es 2 × 2. Desde ahí se tacha de 2 en 2.');
+});
+
+test('la pregunta se contesta solo con el teclado', async ({ page }) => {
+	await page.goto('fichas/criba-de-eratostenes/ejecutar');
+	const paso = page.getByRole('slider', { name: 'Paso' });
+	await paso.focus();
+	for (let i = 0; i < 5; i++) await page.keyboard.press('ArrowRight');
+	await expect(page.locator('.frase')).toContainText('¿Cuál es el primer múltiplo de 2');
+	const casilla = casillas(page);
+	await casilla(2).focus();
+	await page.keyboard.press('ArrowDown');
+	await expect(casilla(12)).toBeFocused();
+	await page.keyboard.press('ArrowUp');
+	await page.keyboard.press('ArrowRight');
+	await page.keyboard.press('ArrowRight');
+	await expect(casilla(4)).toBeFocused();
+	await page.keyboard.press('Enter');
+	await expect(page.locator('.frase')).toContainText('Sí. El 4');
+	await expect(page.getByRole('button', { name: 'Reproducir' })).toBeFocused();
+});
+
+test('sin dibujo no hay pregunta, pero sí frase', async ({ page }) => {
+	await page.goto('fichas/criba-de-eratostenes/ejecutar');
+	await page.getByRole('textbox', { name: 'n', exact: true }).fill('5000');
+	await page.getByRole('button', { name: 'Ejecutar' }).click();
+	await expect(page.getByText('El dibujo sale con enteros del 2 al 100.')).toBeVisible();
+	await expect(page.locator('.resultado')).toContainText('(669 elementos)');
+	for (let i = 0; i < 5; i++) await page.getByRole('button', { name: 'Siguiente' }).click();
+	await expect(page.locator('.frase')).toHaveText('Toca tachar los múltiplos de 2, desde el 4.');
+});
+
+test('la portada y los demás pasos son accesibles', async ({ page }) => {
+	const pasos = ['a-mano', 'predecir', 'entender', 'cambiar', 'al-limite'];
+	for (const ruta of ['./', ...pasos.map((paso) => `fichas/criba-de-eratostenes/${paso}`)]) {
+		await page.goto(ruta);
+		if (ruta.endsWith('cambiar')) await expect(editor(page)).toBeVisible();
+		await revisar(page);
+	}
 });
 
 test('una dirección que no existe lo dice', async ({ page }) => {

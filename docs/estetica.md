@@ -40,6 +40,7 @@ El acento también marca el elemento activo al usar el teclado. Los enlaces van 
 - Las medidas se escriben como en un plano: `a = 48` junto a su lado.
 - Se dibujan en píxeles según el ancho disponible, para que la letra mida lo mismo en un teléfono.
 - Reservan su alto desde el principio: nada salta al avanzar.
+- Cuando el dibujo pregunta, se contesta señalando en él. Lo elegido lleva borde discontinuo, y el azul llega al acertar.
 - Si con unos números no se entendería, no se dibuja y se dice con cuáles sí.
 
 ## Movimiento
