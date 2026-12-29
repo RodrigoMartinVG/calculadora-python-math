@@ -44,6 +44,7 @@ El acento también marca el elemento activo al usar el teclado. Los enlaces van 
 - Si deja cambiar los datos, se vuelve a ejecutar en el momento y el dibujo no se reinicia.
 - Mientras hay una pregunta abierta, nada en el dibujo adelanta la respuesta.
 - Al comparar métodos, el de la ficha va en azul y los demás en gris, todos en la misma escala.
+- Un texto no llama «oscuro» ni «claro» a nada de un dibujo: con el otro tema es al revés. El azul sí se puede nombrar.
 - Si con unos números no se entendería, no se dibuja y se dice con cuáles sí.
 
 ## Movimiento

@@ -43,6 +43,7 @@
 					keymap.of([
 						{ key: 'Shift-Enter', run: ejecutar(true) },
 						{ key: 'Mod-Enter', run: ejecutar(false) },
+						{ key: 'Ctrl-Enter', run: ejecutar(false) }, // en un Mac, Mod es solo Cmd
 						...defaultKeymap,
 						...historyKeymap,
 						indentWithTab
@@ -91,8 +92,9 @@
 		padding: 0.5rem 0;
 	}
 	div :global(.cm-gutters) {
-		background: none;
+		background: var(--fondo); /* tapa el código al desplazarlo */
 		border: 0;
+		border-radius: 6px;
 		color: var(--gris);
 	}
 	div :global(.cm-content) {

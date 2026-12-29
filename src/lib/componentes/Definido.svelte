@@ -43,7 +43,7 @@
 	{/if}
 
 	<details>
-		<summary>Los algoritmos: {intactos.length}</summary>
+		<summary>Los algoritmos{intactos.length ? `: ${intactos.length}` : ''}</summary>
 		<ul>
 			{#each intactos as { nombre, id, titulo } (nombre)}
 				<li class="algoritmo">

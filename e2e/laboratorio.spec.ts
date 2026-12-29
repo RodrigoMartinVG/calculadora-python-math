@@ -119,6 +119,8 @@ test('los bloques se añaden, se borran y se guardan', async ({ page }) => {
 	await page.keyboard.press('ControlOrMeta+Enter');
 	await expect(bloque(page, 2).locator('.valor')).toHaveText('2');
 	await expect(codigo(page, 2)).toBeFocused();
+	await page.keyboard.press('Control+Enter');
+	await expect(bloque(page, 2).locator('.orden')).toContainText('[3]');
 
 	await page.getByRole('button', { name: 'Añadir un bloque debajo del 1' }).click();
 	await expect(codigo(page, 2)).toBeFocused();

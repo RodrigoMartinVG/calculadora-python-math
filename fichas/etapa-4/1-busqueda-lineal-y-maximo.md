@@ -35,7 +35,7 @@ explicacion: Cada número supera a los anteriores, así que cambia en todas las 
 
 ## Ejecutar
 
-La barra oscura es el mejor hasta ahora. El dibujo se detiene cuando un número supera al que tiene justo antes, y te pregunta si eso alcanza.
+La barra que más resalta es el mejor hasta ahora. El dibujo se detiene cuando un número supera al que tiene justo antes, y te pregunta si eso alcanza.
 
 ```frases
 2 si len(lista) == 0: La lista está vacía: no hay ningún máximo.

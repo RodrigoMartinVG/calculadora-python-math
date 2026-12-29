@@ -3,7 +3,7 @@
 	import { entero, lista } from './numeros.ts';
 	import Tira from './Tira.svelte';
 
-	/** buscar_maximo: la barra oscura es el mejor de los que ya se vieron. */
+	/** buscar_maximo: la barra que resalta es el mejor de los que ya se vieron. */
 	let { recorrido, actual }: PropsFigura = $props();
 
 	const paso = $derived(recorrido.pasos[actual]!);
