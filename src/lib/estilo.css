@@ -181,6 +181,16 @@ input[type='range']::-moz-range-thumb {
 	align-items: center;
 	gap: 0.5rem;
 }
+.etapa {
+	margin: 0 0 0.35rem;
+	color: var(--gris);
+}
+.etapa a {
+	text-decoration: none;
+}
+.etapa a:hover {
+	color: var(--texto);
+}
 .nota {
 	color: var(--gris);
 	margin: 0.5rem 0 0;

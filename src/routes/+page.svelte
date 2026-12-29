@@ -1,58 +1,90 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import FilaFicha from '#lib/componentes/FilaFicha.svelte';
+	import { almacen } from '#lib/almacen.svelte.ts';
+	import EsquemaVivo from '#lib/componentes/EsquemaVivo.svelte';
+	import Seguir from '#lib/componentes/Seguir.svelte';
 
 	let { data } = $props();
+
+	const ficha = $derived(almacen.siguiente(data.fichas) ?? data.fichas[0]);
 </script>
 
-<svelte:head><title>Algoritmos</title></svelte:head>
+<svelte:head>
+	<title>Algoritmos</title>
+	<meta
+		name="description"
+		content="Aprende a programar con los algoritmos de las matemáticas, y úsalos para calcular."
+	/>
+</svelte:head>
 
-<h1 class="oculto">Algoritmos</h1>
-{#each data.etapas as { numero, titulo, pregunta, total, fichas } (numero)}
-	<section aria-labelledby="etapa-{numero}">
-		<p class="etapa">
-			Etapa {numero}{fichas.length < total ? ` · ${fichas.length} de ${total} fichas` : ''}
-		</p>
-		<h2 id="etapa-{numero}">{titulo}</h2>
-		<p class="pregunta">{pregunta}</p>
-		<ol>
-			{#each fichas as { id, titulo, resumen, funcion } (id)}
-				<li>
-					<FilaFicha
-						{funcion}
-						{titulo}
-						{resumen}
-						href={resolve('/fichas/[ficha]/[paso]', { ficha: id, paso: 'a-mano' })}
-					/>
-				</li>
-			{/each}
-		</ol>
+<h1>Algoritmos</h1>
+<p class="lema">
+	Aprende a programar con los algoritmos de las matemáticas, y úsalos para calcular.
+</p>
+
+<div class="puertas">
+	<section>
+		<a class="puerta" href={resolve('/aprender')}>
+			<div class="muestra">
+				{#if ficha}{#key ficha.id}<EsquemaVivo funcion={ficha.funcion} />{/key}{/if}
+			</div>
+			<h2>Aprender</h2>
+			<p>
+				Cada algoritmo se hace a mano, se predice, se ve funcionar paso a paso, se cambia y se lleva
+				al límite.
+			</p>
+		</a>
+		<p class="seguir"><Seguir fichas={data.fichas} /></p>
 	</section>
-{/each}
+</div>
 
 <style>
-	section + section {
-		margin-top: 5rem;
+	h1 {
+		margin-top: clamp(1rem, 6vh, 4rem);
+		font-size: clamp(2.5rem, 7vw, 4rem);
+		letter-spacing: -0.035em;
 	}
-	.etapa {
-		margin: 0 0 0.25rem;
-		color: var(--gris);
+	.lema {
+		max-width: 34rem;
+		margin: 1rem 0 0;
+		font-size: 1.25rem;
+		line-height: 1.5;
+		text-wrap: balance;
+	}
+	.puertas {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+		gap: 3rem 4rem;
+		margin-top: clamp(2.5rem, 8vh, 5rem);
+	}
+	.puerta {
+		display: block;
+		text-decoration: none;
+	}
+	.muestra {
+		display: grid;
+		align-items: center;
+		justify-items: center;
+		grid-template-columns: minmax(0, 24rem);
+		justify-content: center;
+		height: 15rem;
+		padding: 0 1.5rem;
+		border: 1px solid var(--linea);
+		border-radius: 8px;
+		transition: border-color 0.2s;
+	}
+	.puerta:hover .muestra {
+		border-color: var(--gris);
 	}
 	h2 {
+		margin: 1.5rem 0 0.35rem;
+		font-size: 1.5rem;
+	}
+	.puerta p {
 		margin: 0;
-		font-size: 2.125rem;
+		color: var(--gris);
 	}
-	.pregunta {
-		margin: 0.75rem 0 0;
-		font-size: 1.125rem;
-	}
-	ol {
-		list-style: none;
-		margin: 2.5rem 0 0;
-		padding: 0;
-		border-bottom: 1px solid var(--linea);
-	}
-	li {
-		border-top: 1px solid var(--linea);
+	.seguir {
+		margin: 1rem 0 0;
 	}
 </style>

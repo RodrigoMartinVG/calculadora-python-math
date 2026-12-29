@@ -1,7 +1,9 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
+	import { almacen } from '#lib/almacen.svelte.ts';
 	import Bloques from '#lib/componentes/Bloques.svelte';
+	import Pie from '#lib/componentes/Pie.svelte';
 	import { PASOS } from '#lib/fichas.ts';
 	import { python } from '#lib/python/python.svelte.ts';
 	import { enlaceNoEntendi } from '#lib/repositorio.ts';
@@ -14,11 +16,21 @@
 	const enlace = (ficha: string, paso: string) =>
 		resolve('/fichas/[ficha]/[paso]', { ficha, paso });
 
+	const etapa = $derived({ etapa: `${data.etapa}` });
+
 	onMount(() => python.encender());
+	$effect(() => {
+		const [ficha, abierto] = [data.id, paso.id];
+		untrack(() => almacen.visitar(ficha, abierto));
+	});
 </script>
 
 <svelte:head><title>{data.titulo} · {paso.titulo}</title></svelte:head>
 
+<p class="etapa">
+	<a href={resolve('/aprender')}>Aprender</a> ·
+	<a href={resolve('/aprender/[etapa]', etapa)}>Etapa {data.etapa}</a>
+</p>
 <h1>{data.titulo}</h1>
 <nav aria-label="Pasos de la ficha">
 	<ol>
@@ -36,11 +48,11 @@
 	<Bloques id={data.id} algoritmo={data.algoritmo} bloques={data.bloques} />
 {/key}
 
-<footer>
+<Pie>
 	{#if anterior}
 		<a href={enlace(data.id, anterior.id)}>← {anterior.titulo}</a>
 	{:else}
-		<a href={resolve('/')}>← Todas las fichas</a>
+		<a href={resolve('/aprender/[etapa]', etapa)}>← Etapa {data.etapa}</a>
 	{/if}
 	<a class="duda" href={enlaceNoEntendi(data.titulo, paso.titulo)} target="_blank" rel="noopener">
 		No entendí esto
@@ -50,9 +62,9 @@
 	{:else if data.siguiente}
 		<a class="sigue" href={enlace(data.siguiente, 'a-mano')}>Siguiente ficha →</a>
 	{:else}
-		<a class="sigue" href={resolve('/')}>Volver al inicio →</a>
+		<a class="sigue" href={resolve('/aprender/[etapa]', etapa)}>Volver a la etapa {data.etapa} →</a>
 	{/if}
-</footer>
+</Pie>
 
 <style>
 	nav {
@@ -81,25 +93,5 @@
 	nav a[aria-current] {
 		color: var(--texto);
 		border-color: var(--texto);
-	}
-	footer {
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: space-between;
-		gap: 0.5rem 1.5rem;
-		margin-top: 4rem;
-		padding-top: 1.25rem;
-		border-top: 1px solid var(--linea);
-	}
-	footer a {
-		color: var(--gris);
-		text-decoration: none;
-	}
-	footer a:hover,
-	footer .sigue {
-		color: var(--texto);
-	}
-	.sigue {
-		font-weight: 500;
 	}
 </style>

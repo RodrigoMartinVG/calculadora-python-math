@@ -1,6 +1,6 @@
 /** Lee las fichas (Markdown) y los algoritmos (Python) al construir la web. */
 import { marked, type Token, type TokensList } from 'marked';
-import { PASOS, type Algoritmo, type Bloque } from '#lib/fichas.ts';
+import { PASOS, type Algoritmo, type Bloque, type Repasable } from '#lib/fichas.ts';
 import { resaltar } from './resaltar.ts';
 
 const archivos = import.meta.glob<string>('/fichas/etapa-*/*.md', {
@@ -18,8 +18,8 @@ const recorrido = Object.values(
 	import.meta.glob<string>('/docs/recorrido.md', { query: '?raw', import: 'default', eager: true })
 ).join();
 
-/** Las etapas del recorrido, con cuántas fichas tendrá cada una. */
-export const etapas = recorrido
+/** Las etapas del recorrido, con los temas de todas sus fichas, escritas o no. */
+const plan = recorrido
 	.split(/^## Etapa /m)
 	.slice(1)
 	.map((texto) => {
@@ -28,7 +28,7 @@ export const etapas = recorrido
 			numero: Number(numero),
 			titulo,
 			pregunta: /^\*\*Pregunta de apertura\.\*\* (.+)$/m.exec(texto)?.[1] ?? '',
-			total: texto.split(/^### /m).length - 1
+			temas: [...texto.matchAll(/^### [\d.]+ (.+)$/gm)].map(([, tema = '']) => tema)
 		};
 	});
 
@@ -230,3 +230,22 @@ function leerFicha(ruta: string, contenido: string): Ficha {
 export const fichas: Ficha[] = Object.entries(archivos)
 	.sort(([a], [b]) => a.localeCompare(b, 'es', { numeric: true }))
 	.map(([ruta, contenido]) => leerFicha(ruta, contenido));
+
+export const breves = fichas.map(({ id, titulo, resumen, algoritmo }) => ({
+	id,
+	titulo,
+	resumen,
+	funcion: algoritmo.funcion
+}));
+
+export const etapas = plan.map((etapa) => ({
+	...etapa,
+	fichas: breves.filter((_, i) => fichas[i]?.etapa === etapa.numero)
+}));
+
+/** Las preguntas de «Predecir» de las etapas anteriores a una. */
+export const repasables = (etapa: number): Repasable[] =>
+	fichas.flatMap(({ id, titulo, etapa: suya, algoritmo: { fuente, lineas }, pasos }) => {
+		const predecir = pasos.flat().find((bloque) => bloque.tipo === 'predecir');
+		return predecir && suya < etapa ? [{ id, titulo, predecir, fuente, lineas }] : [];
+	});

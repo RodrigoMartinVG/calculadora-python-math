@@ -6,8 +6,10 @@
 	interface Props {
 		bloque: Extract<Bloque, { tipo: 'predecir' }>;
 		fuente: string;
+		alContestar?: () => void;
 	}
-	let { bloque, fuente }: Props = $props();
+	let { bloque, fuente, alContestar }: Props = $props();
+	const id = $props.id();
 
 	let respuesta = $state('');
 	let ocupado = $state(false);
@@ -20,6 +22,7 @@
 		veredicto = fallo = '';
 		try {
 			const real = await python.pedir('medir', fuente, bloque.comprobar);
+			alContestar?.();
 			if (!dicho) veredicto = `Es ${real}.`;
 			else veredicto = dicho === real ? `Sí, es ${real}.` : `Es ${real}. Tú dijiste ${dicho}.`;
 		} catch (error) {
@@ -37,10 +40,10 @@
 </script>
 
 <section>
-	<label for="respuesta">{@html bloque.pregunta}</label>
+	<label for={id}>{@html bloque.pregunta}</label>
 	<form class="fila" onsubmit={comprobar}>
 		<input
-			id="respuesta"
+			{id}
 			bind:this={campo}
 			bind:value={respuesta}
 			inputmode="numeric"

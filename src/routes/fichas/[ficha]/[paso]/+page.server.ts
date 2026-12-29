@@ -11,12 +11,14 @@ export const load: PageServerLoad = ({ params }) => {
 	const numero = PASOS.findIndex((paso) => paso.id === params.paso);
 	const ficha = fichas[posicion];
 	if (!ficha || numero < 0) error(404, 'Esta página no existe');
+	const siguiente = fichas[posicion + 1];
 	return {
 		id: ficha.id,
+		etapa: ficha.etapa,
 		titulo: ficha.titulo,
 		algoritmo: ficha.algoritmo,
 		numero,
 		bloques: ficha.pasos[numero] ?? [],
-		siguiente: fichas[posicion + 1]?.id ?? null
+		siguiente: siguiente?.etapa === ficha.etapa ? siguiente.id : null
 	};
 };

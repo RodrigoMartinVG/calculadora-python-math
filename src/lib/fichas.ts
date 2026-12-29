@@ -10,6 +10,13 @@ export const PASOS = [
 	{ id: 'al-limite', titulo: 'Llevar al límite' }
 ] as const;
 
+/** Lo que hace falta para nombrar una ficha y enlazarla. */
+export interface FichaBreve {
+	id: string;
+	titulo: string;
+	funcion: string;
+}
+
 export interface Algoritmo {
 	funcion: string;
 	/** El código en Python, tal como se ejecuta. */
@@ -24,6 +31,15 @@ export interface Algoritmo {
 	comparar: { mide: string; nombres: string[] } | null;
 	/** Las variables que salen en la tabla. Si no se dice, todas. */
 	columnas: string[] | null;
+}
+
+/** Una pregunta de «Predecir», para volver a ella tiempo después. */
+export interface Repasable {
+	id: string;
+	titulo: string;
+	predecir: Extract<Bloque, { tipo: 'predecir' }>;
+	fuente: string;
+	lineas: string[];
 }
 
 export type Bloque =

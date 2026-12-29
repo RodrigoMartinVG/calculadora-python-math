@@ -67,7 +67,10 @@ test('desde la portada se llega a todos los pasos y Python sigue encendido @tele
 	let motores = 0;
 	page.on('worker', () => motores++);
 	await page.goto('./');
-	await expect(page.locator('main li')).toHaveCount(Object.keys(FICHAS).length);
+	await page.getByRole('main').getByRole('link', { name: 'Aprender' }).click();
+	await expect(page.locator('main li')).toHaveCount(16);
+	await page.getByRole('link', { name: 'Repetir y decidir' }).click();
+	await expect(page.locator('main li')).toHaveCount(5);
 	await page.getByRole('link', { name: 'Algoritmo de Euclides' }).click();
 	const pasos = ['Predecir', 'Ejecutar', 'Entender', 'Cambiar', 'Llevar al límite'];
 	for (const paso of pasos) {
@@ -412,7 +415,12 @@ test('sin dibujo no hay pregunta, pero sí frase', async ({ page }) => {
 
 test('la portada y los demás pasos son accesibles', async ({ page }) => {
 	const pasos = ['a-mano', 'predecir', 'entender', 'cambiar', 'al-limite'];
-	for (const ruta of ['./', ...pasos.map((paso) => `fichas/criba-de-eratostenes/${paso}`)]) {
+	for (const ruta of [
+		'./',
+		'aprender',
+		'aprender/3',
+		...pasos.map((paso) => `fichas/criba-de-eratostenes/${paso}`)
+	]) {
 		await page.goto(ruta);
 		if (ruta.endsWith('cambiar')) await expect(editor(page)).toBeVisible();
 		await revisar(page);

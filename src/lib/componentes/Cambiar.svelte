@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { guardarCodigo, leerCodigo } from '#lib/almacen.ts';
+	import { almacen } from '#lib/almacen.svelte.ts';
 	import type { Algoritmo, Bloque } from '#lib/fichas.ts';
 	import { explicar, mensajeDe } from '#lib/python/errores.ts';
 	import { python, type Caso } from '#lib/python/python.svelte.ts';
@@ -19,17 +19,18 @@
 	let ocupado = $state(false);
 	let casos = $state.raw<Caso[]>([]);
 	let fallo = $state('');
-	let resuelto = $state(false);
 
+	const resuelto = $derived(!!almacen.avance(id).resuelta);
 	const cortado = $derived(casos.find((caso) => caso.resultado === null));
 
 	onMount(() => {
-		codigo = leerCodigo(id) ?? codigo;
+		almacen.abrir();
+		codigo = almacen.codigo(id) ?? codigo;
 	});
 
 	function cambiar(nuevo: string) {
 		codigo = nuevo;
-		guardarCodigo(id, nuevo === bloque.inicio ? null : nuevo);
+		almacen.guardarCodigo(id, nuevo === bloque.inicio ? null : nuevo);
 	}
 
 	function volver() {
@@ -43,7 +44,7 @@
 		fallo = '';
 		try {
 			casos = await python.pedir('casos', codigo, bloque.casos);
-			if (casos.every((caso) => caso.bien)) resuelto = true;
+			if (casos.every((caso) => caso.bien)) almacen.resolver(id);
 		} catch (error) {
 			casos = [];
 			fallo = mensajeDe(error);
