@@ -18,6 +18,8 @@ export interface PropsFigura {
 }
 interface Figura {
 	componente: Component<PropsFigura>;
+	/** Si la pregunta se contesta señalando en él. Si no, salen botones. */
+	senala?: boolean;
 	/** Con qué números se puede dibujar. */
 	cabe: (recorrido: Recorrido) => boolean;
 	aviso: string;
@@ -63,6 +65,7 @@ export const figuras: Record<string, Figura> = {
 	},
 	criba: {
 		componente: Criba,
+		senala: true,
 		cabe: (r) => entradas(r).every((n) => n !== null && n >= 2 && n <= 100),
 		aviso: 'El dibujo sale con enteros del 2 al 100.'
 	}

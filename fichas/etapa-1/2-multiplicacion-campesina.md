@@ -35,7 +35,9 @@ explicacion: Las mitades son 8, 4, 2 y 1. Las tres primeras son pares, así que 
 
 ## Ejecutar
 
-Fíjate en la última columna de la tabla de vueltas, `total + a * b`. Los números cambian todo el tiempo, pero esa cuenta no.
+Cada barra es el doble de la anterior. En cada vuelta decides si esa barra se suma o se salta, y las que se suman bajan a formar el total.
+
+Fíjate también en la última columna de la tabla de vueltas, `total + a * b`. Los números cambian todo el tiempo, pero esa cuenta no.
 
 ```frases
 2: Se prepara total, donde se irá sumando.
@@ -48,6 +50,17 @@ Fíjate en la última columna de la tabla de vueltas, `total + a * b`. Los núme
 6: a pasa a su mitad: de {a} a {a // 2}.
 7: b pasa a su doble: de {b} a {2 * b}.
 8: El resultado está en total: {total}.
+```
+
+```pregunta
+4 si veces[4] <= 5: a vale {a}. ¿Qué pasa con esta fila, la del {b}?
+opciones: {["Se suma", "Se salta"]}
+respuesta: {"Se suma" if a % 2 == 1 else "Se salta"}
+comprobar: {"Se suma" if linea == 5 else "Se salta"}
+acierto si a % 2 == 1: {a} es impar. Al partirlo por la mitad se perdería un {b}, y por eso se guarda antes.
+acierto: {a} es par. {a} × {b} es lo mismo que {a // 2} × {2 * b}: no se pierde nada.
+fallo si a % 2 == 1: {a} es impar: su mitad no es exacta, y ese {b} que sobra hay que guardarlo.
+fallo: {a} es par: se parte justo por la mitad y no sobra ningún {b}.
 ```
 
 ## Entender

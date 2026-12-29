@@ -22,7 +22,7 @@ Siempre estos títulos y en este orden. Lo que no es un bloque especial es texto
 |---|---|
 | `## A mano` | |
 | `## Predecir` | `predecir` |
-| `## Ejecutar` | `frases`, `pregunta` (opcional). El ejecutor se añade solo |
+| `## Ejecutar` | `frases`, y si hacen falta `pregunta` y `comparar`. El ejecutor se añade solo |
 | `## Entender` | `lineas`, `python-nuevo` |
 | `## Cambiar` | `cambiar`, `inicio` (opcional), `solucion` |
 | `## Llevar al límite` | `limite` |
@@ -30,6 +30,7 @@ Siempre estos títulos y en este orden. Lo que no es un bloque especial es texto
 - **`predecir`**: `pregunta`, `respuesta`, `comprobar` y `explicacion`. `comprobar` puede ser `vueltas f(1)`, `veces 5 f(1)` (cuántas veces se ejecuta la línea 5) o `ultimo d f(1)` (último valor de `d`).
 - **`frases`**: qué está por hacer cada línea, con los valores del momento. Se explica abajo.
 - **`pregunta`**: lo que el dibujo pregunta antes de seguir. Se explica abajo.
+- **`comparar`**: el trabajo de cada método. Se explica abajo.
 - **`lineas`**: una explicación por cada línea del código, numeradas.
 - **`cambiar`**: `funcion`, `pista` y `casos`, separados por punto y coma: `f(1) = 2; f(2) = 4`.
 - **`limite`**: un caso por línea: `f(1) = 2 | comentario`. Con `LIMITE` como resultado se comprueba que el cálculo se detiene, y con `MEMORIA`, que no cabe en la memoria del navegador.
@@ -37,7 +38,7 @@ Siempre estos títulos y en este orden. Lo que no es un bloque especial es texto
 
 También se comprueban los ejemplos escritos como «`13 // 2` es `6`» y «`range(2, 4)` da 2 y 3».
 
-## Frases y preguntas
+## Frases, preguntas y comparaciones
 
 Una frase por línea, con expresiones de Python entre llaves. Si hay varias para la misma línea, se dice la primera cuya condición se cumple:
 
@@ -57,7 +58,17 @@ fallo si dicha % p: El {dicha} no es múltiplo de {p}.
 fallo: El {dicha} falta, pero hay otro antes.
 ```
 
-Cada respuesta equivocada explica qué tiene de malo. Se comprueba que todas tengan la suya y que la buena sea lo que pasa en el paso siguiente.
+Cada respuesta equivocada explica qué tiene de malo. Se comprueba que todas tengan la suya y que la buena sea lo que pasa en el paso siguiente: su valor tiene que aparecer en alguna variable. Si no aparece tal cual, `comprobar: {expresión}` dice cómo se obtiene con las variables de ese paso y su `linea`.
+
+En `comparar`, la primera línea dice qué se cuenta. Las demás son los métodos, y el de la ficha va al final:
+
+```
+mide: productos
+De uno en uno: {inicio["exp"] - 1}
+Elevando al cuadrado: {veces[5] + veces[7]}
+```
+
+En los tres bloques, además de las variables, están `inicio`, con lo que recibió la función, y `veces`, con cuántas veces se llegó a cada línea.
 
 ## El dibujo
 
@@ -66,7 +77,7 @@ Cada ficha tiene dos en `src/lib/figuras/`, buscados por el nombre de su funció
 - **`figuras.ts`**: el dibujo de «Ejecutar», con qué números se puede hacer y el aviso para los demás.
 - **`Esquema.svelte`**: la versión pequeña de la portada.
 
-Se hacen con las piezas compartidas, como `Casillas.svelte`. Si la ficha pregunta, el dibujo recibe `alElegir` mientras la pregunta está abierta, y se contesta señalando en él.
+Se hacen con las piezas compartidas, como `Casillas.svelte`. Si la ficha pregunta, salen botones con las respuestas. Si es mejor señalar en el dibujo, se pone `senala: true` en `figuras.ts` y el dibujo usa `alElegir`, que solo está mientras la pregunta sigue abierta.
 
 Cómo deben ser está en `docs/estetica.md`.
 

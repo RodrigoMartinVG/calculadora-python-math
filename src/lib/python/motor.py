@@ -8,6 +8,8 @@ import json
 import platform
 import re
 import sys
+from collections import Counter
+from copy import deepcopy
 
 ARCHIVO = "<ficha>"
 LIMITE = 1_000_000  # líneas ejecutadas antes de detenerse
@@ -120,12 +122,22 @@ class Ejecucion:
     """Ejecuta una expresión, como mcd(48, 18), y anota cada paso."""
 
     def __init__(
-        self, fuente, expresion, invariante=None, observar=None, frases=None, pregunta=None
+        self,
+        fuente,
+        expresion,
+        invariante=None,
+        observar=None,
+        frases=None,
+        pregunta=None,
+        comparar=None,
     ):
         self.invariante, self.observar = invariante, observar
         self.frases, self.pregunta = leer_guion(frases), leer_guion(pregunta)
+        metodos = re.findall(r": \{(.+)\}$", comparar or "", re.M)
+        self.comparar = [compile(x, "<comparar>", "eval") for x in metodos]
         self.lineas = 0
-        self.veces = {}
+        self.veces = Counter()
+        self.inicio = None
         self.pasos, self.vueltas = [], []
         self.total_pasos = self.total_vueltas = self.total_dentro = 0
         self.columnas = self.nuevas = None
@@ -174,8 +186,10 @@ class Ejecucion:
         return self.seguir
 
     def anotar(self, linea, variables, evento, dato):
+        if self.inicio is None:
+            self.inicio = deepcopy(dict(variables))
         if evento == "line":
-            self.veces[linea] = self.veces.get(linea, 0) + 1
+            self.veces[linea] += 1
             self.anotar_vuelta(linea, variables)
         else:
             self.cerrar_vuelta(variables)
@@ -183,11 +197,14 @@ class Ejecucion:
         self.total_pasos += 1
         if len(self.pasos) < MAX_PASOS:
             paso = {"linea": linea, "variables": {k: texto(v) for k, v in variables.items()}}
+            # La ficha puede mirar también con qué se empezó y cuántas veces pasó cada línea.
+            variables = {**variables, "inicio": self.inicio, "veces": self.veces}
             if evento == "return":
                 paso["devuelve"] = texto(dato)
             else:
                 paso["frase"] = elegir(self.frases.get(str(linea), []), variables)
                 paso["pregunta"] = self.preguntar(linea, variables)
+            paso["comparar"] = [self.contar(x, variables) for x in self.comparar]
             self.pasos.append(paso)
 
     def preguntar(self, linea, variables):
@@ -213,6 +230,14 @@ class Ejecucion:
                 for dicha in opciones
             },
         }
+
+    @staticmethod
+    def contar(expresion, variables):
+        """El trabajo que hace un método. Con datos raros puede no tener sentido."""
+        try:
+            return int(eval(expresion, dict(variables)))
+        except Exception:
+            return None
 
     def anotar_vuelta(self, linea, variables):
         if linea == self.condicion:
@@ -287,7 +312,7 @@ def medir(fuente, orden):
     dato, expresion = resto.split(" ", 1)
     ejecucion = Ejecucion(fuente, expresion)
     if que == "veces":
-        return ejecucion.veces.get(int(dato), 0)
+        return ejecucion.veces[int(dato)]
     return ejecucion.finales[dato]
 
 
@@ -302,7 +327,7 @@ def leer_numero(escrito):
 
 
 def pedir_pasos(fuente, funcion, entradas, guion):
-    """El guion lleva lo que la ficha añade: invariante, observar, frases y pregunta."""
+    """El guion lleva lo que la ficha añade: invariante, observar, frases, pregunta y comparar."""
     try:
         numeros = [leer_numero(e) for e in entradas]
     except ValueError as error:

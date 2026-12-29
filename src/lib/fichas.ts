@@ -20,6 +20,8 @@ export interface Algoritmo {
 	explicaciones: string[];
 	entradas: { nombre: string; valor: string }[];
 	guion: Guion;
+	/** Los métodos que se comparan, y qué se cuenta de cada uno. */
+	comparar: { mide: string; nombres: string[] } | null;
 	/** Las variables que salen en la tabla. Si no se dice, todas. */
 	columnas: string[] | null;
 }

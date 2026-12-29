@@ -1,5 +1,6 @@
 """Todo lo que afirma una ficha se ejecuta para comprobar que es cierto."""
 
+import ast
 import re
 from functools import cache
 from itertools import pairwise
@@ -33,6 +34,7 @@ class Ficha:
             "observar": self.datos.get("observar"),
             "frases": self.bloques["frases"],
             "pregunta": self.bloques.get("pregunta"),
+            "comparar": self.bloques.get("comparar"),
         }
         entradas = [entrada.split(" = ")[1] for entrada in self.datos["entradas"].split(", ")]
         self.ejemplo = f"{self.datos['funcion']}({', '.join(entradas)})"
@@ -87,14 +89,29 @@ def test_cada_paso_tiene_su_frase(ficha):
 def test_las_preguntas_se_contestan_con_lo_que_pasa_despues(ficha):
     if not ficha.guion["pregunta"]:
         pytest.skip("esta ficha no pregunta")
+    comprobar = re.search(r"^comprobar: \{(.+)\}$", ficha.guion["pregunta"], re.M)
     pasos = motor.Ejecucion(ficha.fuente, ficha.ejemplo, **ficha.guion).pasos
     preguntas = [(p["pregunta"], despues) for p, despues in pairwise(pasos) if p["pregunta"]]
     assert preguntas
     for pregunta, despues in preguntas:
         assert all(pregunta["contesta"].values())
         assert pregunta["respuesta"] in pregunta["contesta"]
-        if pregunta["respuesta"] != "None":
+        if comprobar:
+            valores = {k: ast.literal_eval(v) for k, v in despues["variables"].items()}
+            pasa = eval(comprobar[1], {**valores, "linea": despues["linea"]})
+            assert pregunta["respuesta"] == str(pasa)
+        elif pregunta["respuesta"] != "None":
             assert pregunta["respuesta"] in despues["variables"].values()
+
+
+def test_lo_que_se_compara_crece_hasta_el_final(ficha):
+    if not ficha.guion["comparar"]:
+        pytest.skip("esta ficha no compara")
+    pasos = motor.Ejecucion(ficha.fuente, ficha.ejemplo, **ficha.guion).pasos
+    for metodo in zip(*(paso["comparar"] for paso in pasos), strict=True):
+        assert None not in metodo and list(metodo) == sorted(metodo)
+    otros, propio = pasos[-1]["comparar"][:-1], pasos[-1]["comparar"][-1]
+    assert otros and all(propio < otro for otro in otros)
 
 
 def test_la_solucion_pasa_y_el_inicio_no(ficha):

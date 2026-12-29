@@ -24,6 +24,8 @@ export interface Paso {
 	/** Qué está por hacer la línea, si la ficha lo cuenta. */
 	frase?: string | null;
 	pregunta?: Pregunta | null;
+	/** El trabajo que lleva hecho cada método que se compara. */
+	comparar: (number | null)[];
 	devuelve?: string;
 }
 export interface Pregunta {
@@ -40,6 +42,7 @@ export interface Guion {
 	observar: string | null;
 	frases: string;
 	pregunta: string | null;
+	comparar: string | null;
 }
 export interface Vuelta {
 	/** null en la fila final, al salir del bucle. */

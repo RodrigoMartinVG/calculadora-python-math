@@ -19,7 +19,6 @@ const bloque = (ficha: string, nombre: string) => {
 	const md = readFileSync(ruta, 'utf8');
 	return new RegExp(`\`\`\`${nombre}\\n([\\s\\S]*?)\\n\`\`\``).exec(md)?.[1] ?? '';
 };
-const solucion = (ficha: string) => bloque(ficha, 'solucion');
 
 const editor = (page: Page) => page.getByRole('textbox', { name: 'Tu código' });
 const comprobar = (page: Page) => page.getByRole('button', { name: 'Comprobar' }).click();
@@ -72,8 +71,12 @@ test('el navegador usa el mismo Python que las pruebas', async ({ page }) => {
 });
 
 for (const [ficha, [resultado, vueltas]] of Object.entries(FICHAS)) {
-	test(`${ficha}: cada paso tiene su dibujo y su frase`, async ({ page }) => {
+	// Todo seguido y sin recargar, como quien la usa: Python se carga una sola vez.
+	test(`${ficha}: se ve cada paso, la solución funciona y los límites son ciertos`, async ({
+		page
+	}) => {
 		await page.goto(`fichas/${ficha}/ejecutar`);
+		await expect(page.locator('.resultado')).toHaveText(`${resultado} ${vueltas}`);
 		const paso = page.getByRole('slider', { name: 'Paso' });
 		const dibujo = page.locator('.dibujo');
 		const frase = page.locator('.frase');
@@ -83,23 +86,29 @@ for (const [ficha, [resultado, vueltas]] of Object.entries(FICHAS)) {
 			await paso.press('ArrowRight');
 			await expect(page.getByText(`${i + 1} de ${ultimo + 1}`)).toBeVisible();
 			await expect(frase).not.toContainText(/línea|undefined|null|NaN/);
-			expect(await dibujo.innerHTML()).not.toMatch(/undefined|NaN|Infinity/);
-			if (i === 5) await revisar(page); // en la criba, con la pregunta abierta
+			expect(await page.locator('.escena').innerHTML()).not.toMatch(/undefined|NaN|Infinity/);
+			if (i === Math.min(5, ultimo)) await revisar(page);
 		}
 		await expect(frase).toHaveText(`Devuelve ${resultado?.split(' = ')[1]}.`);
-	});
 
-	test(`${ficha}: ejecuta, y su solución funciona`, async ({ page }) => {
-		await page.goto(`fichas/${ficha}/ejecutar`);
-		await expect(page.locator('.resultado')).toHaveText(`${resultado} ${vueltas}`);
-
-		await page.getByRole('link', { name: 'Cambiar' }).click();
+		await page.getByRole('link', { name: 'Cambiar', exact: true }).click();
 		await expect(editor(page)).toBeVisible();
 		await comprobar(page);
 		await expect(page.locator('.veredicto')).toHaveText('Todavía no.');
-		await editor(page).fill(solucion(ficha));
+		await editor(page).fill(bloque(ficha, 'solucion'));
 		await comprobar(page);
 		await expect(page.locator('.veredicto')).toHaveText('Funciona en todos los casos.');
+
+		await page.getByRole('link', { name: 'Llevar al límite', exact: true }).click();
+		for (const linea of bloque(ficha, 'limite').split('\n')) {
+			const [caso = ''] = linea.split(' | ');
+			const [expresion = '', esperado = ''] = caso.split(/ = (?=[^=]*$)/);
+			await page.getByRole('button', { name: `Ejecutar ${expresion}`, exact: true }).click();
+			const salida = page.locator('li', { hasText: expresion }).locator('.resultado');
+			if (esperado === 'LIMITE') await expect(salida).toContainText('Se detuvo después de');
+			else if (esperado === 'MEMORIA') await expect(salida).toContainText('No hay memoria');
+			else await expect(salida.locator('code')).not.toBeEmpty();
+		}
 	});
 }
 
@@ -124,7 +133,7 @@ test('se avanza paso a paso con números propios @telefono', async ({ page }) =>
 	const filas = page.locator('tbody tr');
 	await expect(filas).toHaveCount(0);
 	await page.getByRole('button', { name: 'Siguiente' }).click();
-	await expect(page.getByText('8 cabe 2 veces en 20.')).toBeVisible();
+	await expect(page.locator('.frase')).toContainText('¿Cuántos cuadrados de lado 8');
 	await expect(filas).toHaveText([/^\s*1\s*20\s*8\s*$/]);
 	await page.getByRole('slider', { name: 'Paso' }).press('End');
 	await expect(page.getByText('Devuelve 4.')).toBeVisible();
@@ -145,6 +154,8 @@ test('se reproduce solo hasta el final, y avisa si no puede dibujar', async ({ p
 	await probar('7', '7');
 	await expect(page.locator('.resultado')).toHaveText('mcd(7, 7) = 7 en 1 vuelta');
 	await page.getByRole('button', { name: 'Reproducir' }).click();
+	await expect(page.locator('.frase')).toContainText('¿Cuántos cuadrados'); // se detiene a preguntar
+	await page.getByRole('button', { name: 'Reproducir' }).click();
 	await expect(page.getByText('7 de 7')).toBeVisible();
 	await expect(page.locator('.frase')).toHaveText('Devuelve 7.');
 	await expect(page.getByRole('button', { name: 'Reproducir' })).toBeVisible();
@@ -161,21 +172,24 @@ test('explica los errores y se recupera de un bucle infinito', async ({ page }) 
 		await comprobar(page);
 		await expect(page.locator('.salida')).toContainText(mensaje);
 	};
-	await probar('def mcd(a, b)\n    return a', 'Línea 1. Python no entiende');
-	await probar('def mdc(a, b):\n    return a', 'No encuentro la función mcd');
-	await probar('def mcd(a, b):\n    a = b', 'falta el return');
-	await probar('def mcd(a, b):\n    while b != 0:\n        a = a', 'un bucle que nunca termina');
+	await probar('def vueltas_mcd(a, b)\n    return a', 'Línea 1. Python no entiende');
+	await probar('def vueltas(a, b):\n    return a', 'No encuentro la función vueltas_mcd');
+	await probar('def vueltas_mcd(a, b):\n    a = b', 'falta el return');
+	await probar(
+		'def vueltas_mcd(a, b):\n    while b != 0:\n        a = a',
+		'un bucle que nunca termina'
+	);
 	// Este crece sin parar: hay que apagar Python y volver a encenderlo.
 	await probar(
-		'def mcd(a, b):\n    a = 3\n    while b != 0:\n        a = a * a',
+		'def vueltas_mcd(a, b):\n    a = 3\n    while b != 0:\n        a = a * a',
 		'Tardaba demasiado'
 	);
-	await probar(solucion('euclides'), 'Funciona en todos los casos.');
+	await probar(bloque('euclides', 'solucion'), 'Funciona en todos los casos.');
 });
 
 test('el código propio se guarda y se puede volver al inicial', async ({ page }) => {
 	await page.goto('fichas/euclides/cambiar');
-	await editor(page).fill('def mcd(a, b):\n    return 7');
+	await editor(page).fill('def vueltas_mcd(a, b):\n    return 7');
 	await page.reload();
 	await expect(editor(page)).toContainText('return 7');
 	await page.getByRole('button', { name: 'Volver al código inicial' }).click();
@@ -189,25 +203,10 @@ test('lo que viene después de «Cambiar» aparece al resolverlo', async ({ page
 	const cierre = page.getByText('Acabas de escribir la pieza principal');
 	await expect(editor(page)).toBeVisible();
 	await expect(cierre).toHaveCount(0);
-	await editor(page).fill(solucion('primalidad-por-tanteo'));
+	await editor(page).fill(bloque('primalidad-por-tanteo', 'solucion'));
 	await comprobar(page);
 	await expect(cierre).toBeVisible();
 });
-
-for (const ficha of Object.keys(FICHAS)) {
-	test(`${ficha}: los casos límite hacen lo que dice la ficha`, async ({ page }) => {
-		await page.goto(`fichas/${ficha}/al-limite`);
-		for (const linea of bloque(ficha, 'limite').split('\n')) {
-			const [caso = ''] = linea.split(' | ');
-			const [expresion = '', esperado = ''] = caso.split(/ = (?=[^=]*$)/);
-			await page.getByRole('button', { name: `Ejecutar ${expresion}`, exact: true }).click();
-			const salida = page.locator('li', { hasText: expresion }).locator('.resultado');
-			if (esperado === 'LIMITE') await expect(salida).toContainText('Se detuvo después de');
-			else if (esperado === 'MEMORIA') await expect(salida).toContainText('No hay memoria');
-			else await expect(salida.locator('code')).not.toBeEmpty();
-		}
-	});
-}
 
 test('el dibujo pregunta, contesta a cada respuesta y espera @telefono', async ({ page }) => {
 	await page.goto('fichas/criba-de-eratostenes/ejecutar');
@@ -247,6 +246,45 @@ test('el dibujo pregunta, contesta a cada respuesta y espera @telefono', async (
 	await paso.press('Home');
 	for (let i = 0; i < 5; i++) await page.getByRole('button', { name: 'Siguiente' }).click();
 	await expect(frase).toHaveText('Sí. El 4, que es 2 × 2. Desde ahí se tacha de 2 en 2.');
+});
+
+test('una pregunta con botones dibuja lo que se contesta @telefono', async ({ page }) => {
+	await page.goto('fichas/euclides/ejecutar');
+	await page.getByRole('button', { name: 'Siguiente' }).click();
+	const frase = page.locator('.frase');
+	await expect(frase).toHaveText('¿Cuántos cuadrados de lado 18 caben a lo largo de 48?');
+	await page.getByRole('button', { name: '4', exact: true }).click();
+	await expect(page.locator('.replica')).toHaveText('4 × 18 = 72, que se pasa de 48.');
+	await expect(page.locator('.intento')).toHaveCount(4);
+	await expect(page.locator('.ahora')).toHaveCount(0); // la respuesta no se ve antes de tiempo
+	await page.getByRole('button', { name: '2', exact: true }).click();
+	await expect(frase).toHaveText('Sí. 2 × 18 = 36. Hasta 48 sobran 12.');
+	await expect(page.locator('.intento')).toHaveCount(0);
+	await expect(page.locator('.ahora')).toHaveCount(2);
+});
+
+test('se compara el trabajo de dos métodos', async ({ page }) => {
+	await page.goto('fichas/potencia-rapida/ejecutar');
+	const metodos = page.locator('.escena li');
+	await expect(metodos).toHaveText([/De uno en uno 12 productos/, /al cuadrado 0 productos/]);
+	await page.getByRole('slider', { name: 'Paso' }).press('End');
+	await expect(metodos).toHaveText([/De uno en uno 12 productos/, /al cuadrado 7 productos/]);
+	await page.getByRole('textbox', { name: 'exp' }).fill('1000');
+	await page.getByRole('button', { name: 'Ejecutar' }).click();
+	await expect(metodos.first()).toHaveText(/De uno en uno 999 productos/);
+});
+
+test('el rectángulo de puntos se cambia a mano hasta avanzar', async ({ page }) => {
+	await page.goto('fichas/primalidad-por-tanteo/ejecutar');
+	await page.getByRole('textbox', { name: 'n', exact: true }).fill('12');
+	await page.getByRole('button', { name: 'Ejecutar' }).click();
+	const alto = page.getByRole('slider', { name: 'Cambia el alto' });
+	await alto.fill('4');
+	const parejas = page.locator('.pareja');
+	await expect(parejas).toHaveText(['1 × 12', '2 × 6', '3 × 4', '4 × 3']);
+	await expect(page.locator('.repetida')).toHaveText(['4 × 3']);
+	await page.getByRole('button', { name: 'Siguiente' }).click();
+	await expect(alto).toHaveValue('1');
 });
 
 test('la pregunta se contesta solo con el teclado', async ({ page }) => {

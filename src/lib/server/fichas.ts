@@ -24,7 +24,12 @@ export const etapas = recorrido
 	.slice(1)
 	.map((texto) => {
 		const [, numero = '', titulo = ''] = /^(\d+)\. (.+)/.exec(texto) ?? [];
-		return { numero: Number(numero), titulo, total: texto.split(/^### /m).length - 1 };
+		return {
+			numero: Number(numero),
+			titulo,
+			pregunta: /^\*\*Pregunta de apertura\.\*\* (.+)$/m.exec(texto)?.[1] ?? '',
+			total: texto.split(/^### /m).length - 1
+		};
 	});
 
 export interface Ficha {
@@ -121,7 +126,8 @@ function leerPaso(texto: string, algoritmo: Algoritmo, donde: string): Bloque[] 
 			case 'inicio':
 			case 'solucion': // ya forman parte de «cambiar»
 			case 'frases':
-			case 'pregunta': // van en el algoritmo
+			case 'pregunta':
+			case 'comparar': // van en el algoritmo
 			case 'datos': // solo los leen las pruebas
 				break;
 			case 'limite':
@@ -148,6 +154,13 @@ function aHtml(parte: Token, todas: TokensList) {
 	return html
 		.replaceAll('<table>', '<div class="rueda"><table>')
 		.replaceAll('</table>', '</table></div>');
+}
+
+/** La primera línea dice qué se cuenta, y las demás, el nombre de cada método. */
+function leerComparar(bloque: string | null, donde: string) {
+	if (bloque === null) return null;
+	const { pares, pedir } = campos(bloque, donde);
+	return { mide: pedir('mide'), nombres: pares.slice(1).map(([nombre]) => nombre) };
 }
 
 function leerFicha(ruta: string, contenido: string): Ficha {
@@ -180,8 +193,10 @@ function leerFicha(ruta: string, contenido: string): Ficha {
 			invariante: datos.opcional('invariante'),
 			observar: datos.opcional('observar'),
 			frases: bloque('frases') ?? '',
-			pregunta: bloque('pregunta')
+			pregunta: bloque('pregunta'),
+			comparar: bloque('comparar')
 		},
+		comparar: leerComparar(bloque('comparar'), ruta),
 		columnas: datos.opcional('columnas')?.split(', ') ?? null
 	};
 

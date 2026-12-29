@@ -11,7 +11,7 @@ App personal para aprender programación con algoritmos matemáticos y usarlos c
 - Se trabaja en la versión real, sin demos ni maquetas. Cuándo algo está terminado, en `docs/plan.md`.
 - `hoja-de-ruta.md` está siempre al día: se actualiza al empezar una entrega, con cada parte terminada y cuando cambia el plan, con el motivo.
 - Cada ficha sale de `docs/recorrido.md`, y el laboratorio, de `docs/laboratorio.md`. Si algo cambia, cambia ahí primero.
-- Las fichas siguen `fichas/README.md`, y el orden de los temas, `temario.md`. No se empieza una etapa sin haber recogido los comentarios de la anterior.
+- Las fichas siguen `fichas/README.md`, y el orden de los temas, `temario.md`. Los comentarios se recogen al terminar cada bloque de cuatro etapas.
 
 ## Flujo
 

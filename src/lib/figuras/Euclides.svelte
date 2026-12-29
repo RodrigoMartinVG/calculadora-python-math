@@ -3,7 +3,7 @@
 	import { Tween, prefersReducedMotion } from 'svelte/motion';
 	import type { PropsFigura } from './figuras.ts';
 
-	let { recorrido, actual }: PropsFigura = $props();
+	let { recorrido, actual, dicha, alElegir }: PropsFigura = $props();
 
 	// Un rectángulo de a × b. En cada vuelta se quitan los cuadrados de lado b que caben;
 	// lo que queda es el resto, y es el rectángulo de la vuelta siguiente.
@@ -44,8 +44,10 @@
 		const { linea, variables } = recorrido.pasos[actual]!;
 		const { a, b, resto } = variables;
 		const empezadas = vueltas.filter((vuelta) => vuelta.paso <= actual).length;
-		const dentro = linea >= 3 && linea <= 5;
-		const vuelta = dentro ? empezadas - 1 : empezadas;
+		const empezada = linea >= 3 && linea <= 5;
+		const vuelta = empezada ? empezadas - 1 : empezadas;
+		// Con la pregunta abierta, los cuadrados todavía no se enseñan.
+		const dentro = empezada && !alElegir;
 		if (b === '0') {
 			return {
 				vuelta,
@@ -75,6 +77,18 @@
 			ancho: { desde: ancho.desde, texto: ancho.textos.join(', ') },
 			alto
 		};
+	});
+
+	/** Los cuadrados que se contestaron, aunque no quepan: así se ve por qué. */
+	const intento = $derived.by(() => {
+		if (!alElegir || dicha === undefined) return [];
+		const { x, y, echada } = reparto.zonas[escena.vuelta]!;
+		const lado = Number(vueltas[escena.vuelta]!.valores.b);
+		return Array.from({ length: Number(dicha) }, (_, i) => ({
+			x: echada ? x + i * lado : x,
+			y: echada ? y : y + i * lado,
+			lado
+		}));
 	});
 
 	// Todo se dibuja en píxeles para que la letra mida lo mismo en cualquier pantalla.
@@ -143,6 +157,9 @@
 				{d}
 			/>
 		{/each}
+		{#each intento as { x, y, lado }, i (i)}
+			<rect class="intento" x={x * s} y={y * s} width={lado * s} height={lado * s} />
+		{/each}
 		<g class={['sobra', { visible: escena.sobra }]}>
 			{#if escena.sobra}
 				<rect
@@ -189,6 +206,15 @@
 </div>
 
 <style>
+	/* Lo que se contesta puede salirse del rectángulo. */
+	div {
+		overflow-x: clip;
+	}
+	.intento {
+		fill: none;
+		stroke: var(--texto);
+		stroke-dasharray: 4 3;
+	}
 	svg {
 		display: block;
 		width: 100%;

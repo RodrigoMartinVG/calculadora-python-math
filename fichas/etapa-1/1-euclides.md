@@ -32,7 +32,9 @@ explicacion: La primera vuelta divide 18 entre 48: cabe 0 veces y sobran 18. Eso
 
 ## Ejecutar
 
-Avanza paso a paso y mira cómo cambian las variables. Luego prueba con tus propios números. La tabla de vueltas es la misma que hiciste en papel.
+El dibujo es un rectángulo de 48 por 18. En cada vuelta se le quitan los cuadrados más grandes que caben, y lo que sobra es el resto. Antes de quitarlos te pregunta cuántos son.
+
+Luego prueba con tus propios números. La tabla de vueltas es la misma que hiciste en papel.
 
 ```frases
 2 si b == 0: b vale 0: el bucle termina.
@@ -44,6 +46,19 @@ Avanza paso a paso y mira cómo cambian las variables. Luego prueba con tus prop
 4: El resto es {resto}. Ahora a toma el valor de b.
 5: a ya vale {a}. Ahora b toma el valor de resto.
 6: El resultado está en a: {a}.
+```
+
+```pregunta
+3 si veces[3] <= 3 and 0 <= a // b < 6: ¿Cuántos cuadrados de lado {b} caben a lo largo de {a}?
+opciones: {range(6)}
+respuesta: {a // b}
+comprobar: {(a - resto) // b}
+acierto si dicha == 0: {b} es más largo que {a}: no cabe ninguno y sobra todo.
+acierto si a % b == 0: {dicha} × {b} = {a}, justo. No sobra nada.
+acierto: {dicha} × {b} = {dicha * b}. Hasta {a} sobran {a % b}.
+fallo si dicha * b > a: {dicha} × {b} = {dicha * b}, que se pasa de {a}.
+fallo si dicha == 0: Al menos uno cabe: {b} es más corto que {a}.
+fallo: {dicha} × {b} = {dicha * b}. Hasta {a} todavía cabe otro.
 ```
 
 ## Entender
@@ -77,16 +92,25 @@ Los espacios al comienzo: Indican qué líneas están dentro de otra. Las tres q
 
 ## Cambiar
 
-Haz que la función **cuente sus vueltas**. En lugar del máximo común divisor, debe devolver cuántas veces se repitió el bucle.
+Haz que la función **cuente sus vueltas**. En lugar del máximo común divisor, debe devolver cuántas veces se repitió el bucle. Como ya no hace lo mismo, lleva otro nombre: `vueltas_mcd`.
 
 ```cambiar
-funcion: mcd
+funcion: vueltas_mcd
 pista: Necesitas una variable nueva que valga 0 antes del `while` y a la que le sumes 1 en cada vuelta. Después, cambia lo que se devuelve.
-casos: mcd(48, 18) = 3; mcd(18, 48) = 4; mcd(89, 55) = 9; mcd(5, 0) = 0
+casos: vueltas_mcd(48, 18) = 3; vueltas_mcd(18, 48) = 4; vueltas_mcd(89, 55) = 9; vueltas_mcd(5, 0) = 0
+```
+
+```inicio
+def vueltas_mcd(a, b):
+    while b != 0:
+        resto = a % b
+        a = b
+        b = resto
+    return a
 ```
 
 ```solucion
-def mcd(a, b):
+def vueltas_mcd(a, b):
     vueltas = 0
     while b != 0:
         resto = a % b

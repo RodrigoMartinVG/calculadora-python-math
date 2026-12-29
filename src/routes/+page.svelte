@@ -8,12 +8,13 @@
 <svelte:head><title>Algoritmos</title></svelte:head>
 
 <h1 class="oculto">Algoritmos</h1>
-{#each data.etapas as { numero, titulo, total, fichas } (numero)}
+{#each data.etapas as { numero, titulo, pregunta, total, fichas } (numero)}
 	<section aria-labelledby="etapa-{numero}">
 		<p class="etapa">
 			Etapa {numero}{fichas.length < total ? ` · ${fichas.length} de ${total} fichas` : ''}
 		</p>
 		<h2 id="etapa-{numero}">{titulo}</h2>
+		<p class="pregunta">{pregunta}</p>
 		<ol>
 			{#each fichas as { id, titulo, resumen, funcion } (id)}
 				<li>
@@ -40,6 +41,10 @@
 	h2 {
 		margin: 0;
 		font-size: 2.125rem;
+	}
+	.pregunta {
+		margin: 0.75rem 0 0;
+		font-size: 1.125rem;
 	}
 	ol {
 		list-style: none;

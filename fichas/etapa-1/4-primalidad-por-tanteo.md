@@ -36,7 +36,9 @@ explicacion: 7 × 7 es 49, y la condición dice «menor o igual», así que el 7
 
 ## Ejecutar
 
-Prueba primero con 91 y después con 97. Mira en qué línea termina cada uno.
+Reproduce primero con 91 y después con 97. Mira en qué línea termina cada uno.
+
+Luego usa **Cambia el alto**. Con 36, busca todas las parejas de divisores: al pasar de 6, que es la raíz, vuelven a salir las mismas del revés.
 
 ```frases
 2 si n < 2: {n} es menor que 2.

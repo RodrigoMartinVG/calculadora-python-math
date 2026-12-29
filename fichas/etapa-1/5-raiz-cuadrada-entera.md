@@ -35,7 +35,9 @@ explicacion: Son 20 otra vez. Los dos algoritmos parten algo por la mitad en cad
 
 ## Ejecutar
 
-La última columna comprueba que la respuesta sigue atrapada entre `bajo` y `alto`. Tiene que decir `True` en todas las vueltas.
+En cada vuelta se prueba el número del medio, y tú decides con qué mitad quedarte.
+
+La última columna de la tabla comprueba que la respuesta sigue atrapada entre `bajo` y `alto`. Tiene que decir `True` en todas las vueltas.
 
 ```frases
 2: El extremo de abajo empieza en 0.
@@ -48,6 +50,17 @@ La última columna comprueba que la respuesta sigue atrapada entre `bajo` y `alt
 7: La respuesta es {medio} o algo mayor. Sube el extremo de abajo.
 9: La respuesta es menor que {medio}. Baja el extremo de arriba.
 10: El resultado está en bajo: {bajo}.
+```
+
+```pregunta
+6 si veces[6] <= 5: {medio} × {medio} = {medio * medio}, y se busca {n}. ¿Con qué mitad te quedas?
+opciones: {["La de la izquierda", "La de la derecha"]}
+respuesta: {"La de la derecha" if medio * medio <= n else "La de la izquierda"}
+comprobar: {"La de la derecha" if linea == 7 else "La de la izquierda"}
+acierto si medio * medio <= n: {medio * medio} no se pasa de {n}: la respuesta es {medio} o más. Todo lo anterior se descarta.
+acierto: {medio * medio} se pasa de {n}: la respuesta es menor que {medio}. Todo lo que sigue se descarta.
+fallo si medio * medio <= n: {medio * medio} no se pasa de {n}. A la izquierda los cuadrados son todavía más chicos.
+fallo: {medio * medio} ya se pasa de {n}. A la derecha los cuadrados son todavía más grandes.
 ```
 
 ## Entender

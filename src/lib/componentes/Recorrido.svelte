@@ -5,6 +5,7 @@
 	import { explicar } from '#lib/python/errores.ts';
 	import type { Recorrido } from '#lib/python/python.svelte.ts';
 	import Codigo from './Codigo.svelte';
+	import Comparador from './Comparador.svelte';
 	import Variables from './Variables.svelte';
 
 	let { algoritmo, recorrido }: { algoritmo: Algoritmo; recorrido: Recorrido } = $props();
@@ -48,6 +49,10 @@
 	const pregunta = $derived(cabe ? paso?.pregunta : null);
 	const dicha = $derived(dichas[actual]);
 	const abierta = $derived(!!pregunta && dicha?.valor !== pregunta.respuesta);
+	/** Las respuestas que no se pueden señalar en el dibujo van en botones. */
+	const botones = $derived(
+		Object.keys(pregunta?.contesta ?? {}).filter((valor) => !figura?.senala || valor === 'None')
+	);
 	let reproductor = $state<HTMLButtonElement>();
 
 	function contestar(valor: string, vista = false) {
@@ -55,6 +60,13 @@
 		// Al acertar, el dibujo deja de admitir respuestas: el teclado sigue en el botón de avanzar.
 		if (!abierta) reproductor?.focus({ preventScroll: true });
 	}
+
+	const metodos = $derived(
+		algoritmo.comparar?.nombres.map((nombre, i) => ({ nombre, valor: paso?.comparar[i] ?? null }))
+	);
+	const masTrabajo = $derived(
+		recorrido.pasos.reduce((mas, { comparar }) => Math.max(mas, ...comparar.map(Number)), 0)
+	);
 
 	/**
 	 * Las barras de la tabla, todas en la misma escala.
@@ -128,6 +140,9 @@
 			{:else if figura}
 				<p class="nota">{figura.aviso}</p>
 			{/if}
+			{#if algoritmo.comparar && metodos}
+				<Comparador mide={algoritmo.comparar.mide} filas={metodos} maximo={masTrabajo} />
+			{/if}
 			<div class={{ conversa: cabe && algoritmo.guion.pregunta }}>
 				<p class="frase" aria-live="polite">
 					{#if pregunta && abierta}
@@ -142,9 +157,15 @@
 				</p>
 				{#if pregunta && abierta}
 					<div class="fila">
-						{#if 'None' in pregunta.contesta}
-							<button type="button" onclick={() => contestar('None')}>Ninguno</button>
-						{/if}
+						{#each botones as valor (valor)}
+							<button
+								type="button"
+								class={{ elegido: dicha?.valor === valor }}
+								onclick={() => contestar(valor)}
+							>
+								{valor === 'None' ? 'Ninguno' : valor}
+							</button>
+						{/each}
 						<button
 							type="button"
 							class="discreto"
@@ -281,6 +302,10 @@
 		min-height: 9.5rem;
 		padding-bottom: 1rem;
 	}
+	.elegido {
+		border-style: dashed;
+		border-color: var(--texto);
+	}
 	.replica {
 		flex: 1 1 14rem;
 		margin: 0;
@@ -305,28 +330,7 @@
 	}
 	input {
 		flex: 1 1 11rem;
-		min-width: 4rem;
-		height: 2.75rem;
 		margin: 0 1rem;
-		appearance: none;
-		cursor: pointer;
-		background:
-			linear-gradient(var(--texto), var(--texto)) 0 50% / var(--lleno) 2px no-repeat,
-			linear-gradient(var(--linea), var(--linea)) 0 50% / 100% 2px no-repeat;
-	}
-	input::-webkit-slider-thumb {
-		appearance: none;
-		width: 14px;
-		height: 14px;
-		border-radius: 50%;
-		background: var(--texto);
-	}
-	input::-moz-range-thumb {
-		width: 14px;
-		height: 14px;
-		border: 0;
-		border-radius: 50%;
-		background: var(--texto);
 	}
 	.rueda {
 		max-height: 26rem;
@@ -377,6 +381,9 @@
 		input {
 			flex-basis: 60%;
 			margin-left: 0;
+		}
+		.replica {
+			flex-basis: 100%;
 		}
 	}
 </style>

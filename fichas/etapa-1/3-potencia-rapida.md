@@ -34,7 +34,9 @@ explicacion: Cada vuelta parte el exponente por la mitad: 1000, 500, 250, 125, 6
 
 ## Ejecutar
 
-La última columna es `total * base ** exp`, lo que ya calculaste por lo que falta. En Python, `**` significa «elevado a». Debería valer lo mismo en todas las vueltas.
+Debajo del dibujo se cuentan los productos de los dos caminos. Antes de cambiar `exp`, haz tu apuesta: ¿cuántos hará cada uno con 100? ¿Y con 1000?
+
+La última columna de la tabla es `total * base ** exp`, lo que ya calculaste por lo que falta. En Python, `**` significa «elevado a». Debería valer lo mismo en todas las vueltas.
 
 ```frases
 2: Se prepara total, donde se irá multiplicando.
@@ -49,6 +51,12 @@ La última columna es `total * base ** exp`, lo que ya calculaste por lo que fal
 8: El resultado está en total: {total}.
 ```
 
+```comparar
+mide: productos
+De uno en uno: {inicio["exp"] - 1}
+Elevando al cuadrado: {veces[5] + veces[7]}
+```
+
 ## Entender
 
 **Por qué funciona.** Si el exponente es par, elevar la base al cuadrado y partir el exponente por la mitad no cambia nada: 9⁶ es lo mismo que 81³. Si es impar, sobra una base, y se guarda antes en `total`.
@@ -57,7 +65,14 @@ La última columna es `total * base ** exp`, lo que ya calculaste por lo que fal
 
 **Por qué termina.** El exponente se parte por la mitad hasta llegar a 0.
 
-**Cuánto cuesta.** Pocas vueltas, pero con números cada vez más largos: 2¹⁰⁰⁰ tiene 302 cifras. En las últimas vueltas, cada multiplicación da mucho más trabajo que en las primeras.
+**Cuánto cuesta.** Un producto por vuelta, más otro cuando el exponente es impar. Para 3¹³ son 7 en lugar de 12. Para 2¹⁰⁰⁰ son 16 en lugar de 999.
+
+```datos
+veces(5, "potencia(3, 13)") + veces(7, "potencia(3, 13)") = 7
+veces(5, "potencia(2, 1000)") + veces(7, "potencia(2, 1000)") = 16
+```
+
+**Qué no se ve en esa cuenta.** Pocas vueltas, pero con números cada vez más largos: 2¹⁰⁰⁰ tiene 302 cifras. En las últimas vueltas, cada multiplicación da mucho más trabajo que en las primeras.
 
 **Lo más importante de esta ficha.** Un algoritmo es una *forma*. Con la misma forma y otra operación resolviste otro problema.
 

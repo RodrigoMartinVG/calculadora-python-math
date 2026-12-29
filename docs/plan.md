@@ -83,7 +83,7 @@ Los números de entrega son los de la hoja de ruta.
 3. **Uso.** Se recorre como quien aprende, marcando lo que no se entiende.
 4. **Corrección.** Se arregla, y lo aprendido se aplica a las etapas siguientes.
 
-Nunca hay más de una etapa esperando comentarios.
+Los comentarios del dueño del proyecto se recogen al terminar cada bloque de cuatro etapas: con el conjunto delante valen más que ficha a ficha.
 
 ## Dibujos que enseñan
 

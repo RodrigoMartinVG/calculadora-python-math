@@ -141,6 +141,32 @@ input:not([type='range']) {
 	border-radius: 6px;
 }
 
+/* --lleno es la parte que ya pasó. */
+input[type='range'] {
+	min-width: 4rem;
+	height: 2.75rem;
+	margin: 0;
+	appearance: none;
+	cursor: pointer;
+	background:
+		linear-gradient(var(--texto), var(--texto)) 0 50% / var(--lleno) 2px no-repeat,
+		linear-gradient(var(--linea), var(--linea)) 0 50% / 100% 2px no-repeat;
+}
+input[type='range']::-webkit-slider-thumb {
+	appearance: none;
+	width: 14px;
+	height: 14px;
+	border-radius: 50%;
+	background: var(--texto);
+}
+input[type='range']::-moz-range-thumb {
+	width: 14px;
+	height: 14px;
+	border: 0;
+	border-radius: 50%;
+	background: var(--texto);
+}
+
 /* Solo para lectores de pantalla. */
 .oculto {
 	position: absolute;
