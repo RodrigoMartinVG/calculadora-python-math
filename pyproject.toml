@@ -1,0 +1,24 @@
+[project]
+name = "calculadora-python-math"
+version = "0.0.1"
+description = "Algoritmos y fichas para aprender Python con matemática"
+requires-python = ">=3.14"
+dependencies = []
+
+[dependency-groups]
+dev = ["pytest", "ruff"]
+
+[tool.uv]
+package = false
+required-version = ">=0.14,<0.15"
+
+[tool.pytest.ini_options]
+testpaths = ["pruebas"]
+pythonpath = [".", "src/lib/python"]
+
+[tool.ruff]
+line-length = 100
+extend-exclude = ["*.md"] # el contenido se cuida a mano
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
