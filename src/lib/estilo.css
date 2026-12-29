@@ -1,16 +1,21 @@
+/* La guía de estilo está en docs/estetica.md */
 :root {
 	color-scheme: light dark;
-	--fondo: light-dark(#fbfcfd, #14181d);
-	--panel: light-dark(#eff3f6, #1d232a);
-	--linea: light-dark(#d5dde4, #333c46);
-	--texto: light-dark(#1b232b, #e4e9ee);
-	--suave: light-dark(#53616e, #a3b0bc);
-	--tinta: light-dark(#1f5a99, #8abdf2);
-	--sobre-tinta: light-dark(#ffffff, #10202f);
-	--marca: light-dark(#ffe98a, #5a4a0c);
-	--bien: light-dark(#1d6b3c, #7fd09c);
-	--mal: light-dark(#a3341f, #f2a08f);
-	--mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+	--fondo: light-dark(#ffffff, #101215);
+	--sutil: light-dark(#f5f6f8, #181b1f);
+	--linea: light-dark(#e4e7eb, #272b31);
+	--tenue: light-dark(#b3bac3, #4d555f);
+	--gris: light-dark(#5d6570, #9ba4af);
+	--texto: light-dark(#14171c, #eceef1);
+	/* El único color: lo que está pasando ahora, o el resultado. */
+	--acento: light-dark(#1b5fd9, #82b1ff);
+	--sobre-acento: light-dark(#ffffff, #101215);
+	--tinte: light-dark(#eaf1fd, #1a2536);
+	/* Solo para errores. */
+	--mal: light-dark(#b3261e, #ff9d94);
+	--letra: 'Geist Variable', system-ui, sans-serif;
+	--mono: 'Geist Mono Variable', ui-monospace, Menlo, Consolas, monospace;
+	--curva: cubic-bezier(0.3, 0, 0.2, 1);
 }
 * {
 	box-sizing: border-box;
@@ -19,125 +24,150 @@ body {
 	margin: 0;
 	background: var(--fondo);
 	color: var(--texto);
-	font:
-		1.0625rem/1.6 system-ui,
-		sans-serif;
+	font: 1rem/1.6 var(--letra);
 }
-h1 {
-	font-size: 1.9rem;
+h1,
+h2,
+h3 {
+	font-weight: 500;
 	line-height: 1.2;
-	margin: 0 0 1rem;
+	letter-spacing: -0.02em;
 	text-wrap: balance;
 }
+h1 {
+	font-size: 2.125rem;
+	margin: 0;
+}
 h2 {
-	font-size: 1.0625rem;
-	margin: 2rem 0 0.5rem;
+	font-size: 1.25rem;
+	margin: 3rem 0 0.75rem;
+}
+b,
+strong {
+	font-weight: 600;
 }
 a {
-	color: var(--tinta);
-	text-underline-offset: 0.18em;
+	color: inherit;
+	text-decoration-color: var(--tenue);
+	text-underline-offset: 0.2em;
+}
+a:hover {
+	text-decoration-color: currentColor;
 }
 :focus-visible {
-	outline: 2px solid var(--tinta);
+	outline: 2px solid var(--acento);
 	outline-offset: 2px;
 }
 code {
 	font-family: var(--mono);
-	font-size: 0.92em;
+	font-size: 0.9375em;
 }
 
-/* Código coloreado, igual en las fichas y en el editor */
+/* Lo que se lee va en una columna estrecha; los dibujos y las tablas usan todo el ancho. */
+.lectura {
+	max-width: 42rem;
+}
+
+/* Código, igual en las fichas y en el editor: sin colores, solo peso. */
 .tok-keyword,
 .tok-bool,
 .tok-operatorKeyword {
-	color: var(--tinta);
 	font-weight: 600;
 }
 .tok-comment {
-	color: var(--suave);
+	color: var(--gris);
 }
 .linea code {
 	white-space: pre;
 }
 .numero {
 	flex: none;
-	width: 2.6rem;
-	padding-right: 0.9rem;
-	text-align: right;
-	color: var(--suave);
-	font: 0.85em/1.9 var(--mono);
+	width: 2.75rem;
+	padding: 0 1.25rem 0 0.75rem;
+	color: var(--gris);
+	font-family: var(--mono);
+	font-size: 0.9375rem;
 	user-select: none;
 }
 
 button {
-	font: inherit;
-	font-size: 1rem;
-	padding: 0.4rem 0.9rem;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5rem;
+	min-height: 2.75rem;
+	padding: 0 1rem;
+	font: 500 0.9375rem var(--letra);
+	color: var(--texto);
+	background: none;
 	border: 1px solid var(--linea);
 	border-radius: 6px;
-	background: var(--fondo);
-	color: var(--texto);
 	cursor: pointer;
 }
 button:hover:not(:disabled) {
-	border-color: var(--tinta);
+	border-color: var(--tenue);
 }
 button:disabled {
-	opacity: 0.5;
+	opacity: 0.4;
 	cursor: default;
 }
 button.principal {
-	background: var(--tinta);
-	border-color: var(--tinta);
-	color: var(--sobre-tinta);
-	font-weight: 600;
+	background: var(--texto);
+	border-color: var(--texto);
+	color: var(--fondo);
 }
-button.suave {
+button.discreto {
 	border-color: transparent;
-	background: none;
-	color: var(--tinta);
+	color: var(--gris);
+	font-weight: 400;
+}
+button.discreto:hover:not(:disabled) {
+	border-color: transparent;
+	color: var(--texto);
+}
+button svg {
+	width: 16px;
+	height: 16px;
+	fill: currentColor;
 }
 input:not([type='range']) {
-	font: 1rem var(--mono);
-	padding: 0.4rem 0.6rem;
-	border: 1px solid var(--linea);
-	border-radius: 6px;
-	background: var(--fondo);
-	color: var(--texto);
 	min-width: 0;
-}
-input[type='range'] {
-	accent-color: var(--tinta);
-	flex: 1 1 8rem;
-	min-width: 6rem;
+	min-height: 2.75rem;
+	padding: 0 0.75rem;
+	font: 1rem var(--mono);
+	color: var(--texto);
+	background: var(--fondo);
+	border: 1px solid var(--tenue);
+	border-radius: 6px;
 }
 
 .fila {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 0.6rem;
+	gap: 0.5rem;
 }
 .nota {
-	color: var(--suave);
-	margin: 0.3rem 0 0;
+	color: var(--gris);
+	margin: 0.5rem 0 0;
 }
 .aviso {
 	color: var(--mal);
 }
 .resultado {
-	font-size: 1.1rem;
+	font-size: 1.125rem;
 	overflow-wrap: anywhere;
 }
 .veredicto {
-	font-weight: 600;
+	font-size: 1.125rem;
+	font-weight: 500;
 }
 .salida p {
-	margin: 1rem 0 0.3rem;
+	margin: 1.25rem 0 0.4rem;
 }
 .rueda {
 	overflow: auto;
-	margin: 1rem 0;
+	margin: 1.25rem 0;
 }
 table {
 	border-collapse: collapse;
@@ -145,17 +175,25 @@ table {
 }
 th,
 td {
-	padding: 0.35rem 0.9rem 0.35rem 0;
+	padding: 0.6rem 1.75rem 0.6rem 0;
 	text-align: left;
 	vertical-align: top;
 	border-bottom: 1px solid var(--linea);
 }
-th + th,
-td + td {
-	padding-left: 0.5rem;
-}
 th {
-	font-size: 0.9375rem;
-	color: var(--suave);
-	font-weight: 600;
+	color: var(--gris);
+	font-weight: 400;
+}
+th,
+td code {
+	white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	::before,
+	::after {
+		transition: none !important;
+		animation: none !important;
+	}
 }

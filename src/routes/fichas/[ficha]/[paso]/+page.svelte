@@ -55,44 +55,51 @@
 </footer>
 
 <style>
+	nav {
+		margin: 1.25rem 0 2.5rem;
+	}
 	ol {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0 1.25rem;
-		margin: 0 0 1.75rem;
+		gap: 0 1.75rem;
+		margin: 0;
 		padding: 0;
 		list-style: none;
 		border-bottom: 1px solid var(--linea);
 	}
 	nav a {
 		display: block;
-		padding: 0.5rem 0;
+		padding: 0.6rem 0;
 		margin-bottom: -1px;
-		color: var(--suave);
+		color: var(--gris);
 		text-decoration: none;
-		border-bottom: 3px solid transparent;
+		border-bottom: 1px solid transparent;
 	}
 	nav a:hover {
 		color: var(--texto);
 	}
 	nav a[aria-current] {
 		color: var(--texto);
-		font-weight: 600;
-		border-color: var(--tinta);
+		border-color: var(--texto);
 	}
 	footer {
 		display: flex;
 		flex-wrap: wrap;
 		justify-content: space-between;
-		gap: 0.5rem 1rem;
-		margin-top: 3rem;
-		padding-top: 1rem;
+		gap: 0.5rem 1.5rem;
+		margin-top: 4rem;
+		padding-top: 1.25rem;
 		border-top: 1px solid var(--linea);
 	}
-	.sigue {
-		font-weight: 600;
+	footer a {
+		color: var(--gris);
+		text-decoration: none;
 	}
-	.duda {
-		color: var(--suave);
+	footer a:hover,
+	footer .sigue {
+		color: var(--texto);
+	}
+	.sigue {
+		font-weight: 500;
 	}
 </style>

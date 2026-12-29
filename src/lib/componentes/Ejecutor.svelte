@@ -69,12 +69,16 @@
 {/if}
 
 <style>
+	form {
+		margin-top: 1.25rem;
+		gap: 0.75rem 1rem;
+	}
 	label {
 		display: flex;
 		align-items: center;
-		gap: 0.4rem;
+		gap: 0.5rem;
 	}
 	input {
-		width: 9rem;
+		width: 8rem;
 	}
 </style>

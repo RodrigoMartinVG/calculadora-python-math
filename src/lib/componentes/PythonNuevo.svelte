@@ -14,10 +14,11 @@
 
 <style>
 	dt {
-		font-weight: 600;
-		margin-top: 0.8rem;
+		font-weight: 500;
+		margin-top: 1rem;
 	}
 	dd {
-		margin: 0;
+		margin: 0.1rem 0 0;
+		color: var(--gris);
 	}
 </style>

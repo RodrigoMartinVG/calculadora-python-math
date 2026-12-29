@@ -18,19 +18,21 @@
 
 {#each bloques as bloque, i (i)}
 	{#if bloque.tipo === 'texto'}
-		{@html bloque.html}
+		<div class="lectura">{@html bloque.html}</div>
 	{:else if bloque.tipo === 'predecir'}
-		<CodigoTocable {algoritmo} />
-		<Prediccion {bloque} fuente={algoritmo.fuente} />
+		<div class="lectura">
+			<CodigoTocable {algoritmo} />
+			<Prediccion {bloque} fuente={algoritmo.fuente} />
+		</div>
 	{:else if bloque.tipo === 'ejecutar'}
 		<Ejecutor {algoritmo} />
 	{:else if bloque.tipo === 'lineas'}
 		<CodigoExplicado {algoritmo} />
 	{:else if bloque.tipo === 'python-nuevo'}
-		<PythonNuevo terminos={bloque.terminos} />
+		<div class="lectura"><PythonNuevo terminos={bloque.terminos} /></div>
 	{:else if bloque.tipo === 'cambiar'}
-		<Cambiar {id} {algoritmo} {bloque} />
+		<div class="lectura"><Cambiar {id} {algoritmo} {bloque} /></div>
 	{:else if bloque.tipo === 'limite'}
-		<Limites {algoritmo} casos={bloque.casos} />
+		<div class="lectura"><Limites {algoritmo} casos={bloque.casos} /></div>
 	{/if}
 {/each}

@@ -7,6 +7,7 @@ App personal para aprender programación con algoritmos matemáticos y usarlos c
 - **Nada por encima de Python.** Se usa tal como viene en Pyodide: sin notación propia, recálculo automático ni avisos sobre variables.
 - **La solución más simple que ya exista.** Cada dependencia nueva necesita un motivo en `docs/decisiones.md`.
 - **Toda afirmación de una ficha se ejecuta** en `pruebas/test_fichas.py`. Si una ficha afirma algo que la prueba no mira, se amplía la prueba.
+- Las pantallas y los dibujos siguen `docs/estetica.md`.
 - Las fichas siguen `fichas/README.md`, y el orden de los temas, `temario.md`. No se empieza una etapa sin haber recogido los comentarios de la anterior.
 
 ## Flujo
