@@ -90,9 +90,9 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 
 - **Sabrás explicar por qué** los factores que aparecen siempre son primos, aunque nadie lo compruebe.
 - **Python nuevo:** listas `[]`, `append`.
-- **Dibujo:** casillas. *Pregunta:* ¿Qué factor sale ahora, y qué queda por descomponer?
+- **Dibujo:** la tabla que se hace en papel. *Pregunta:* ¿Qué queda por descomponer? ¿Puede salir un 4?
 - **Cambiar:** contar cuántas veces aparece un factor.
-- **Al límite:** Con 1 la lista queda vacía; con dos primos grandes no termina.
+- **Al límite:** Con un negativo no encuentra nada; con dos primos grandes no termina.
 
 ### 2.2 Divisores y números perfectos
 
@@ -100,7 +100,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 
 - **Sabrás explicar por qué** los divisores van de a pares.
 - **Python nuevo:** `for`, `range`.
-- **Dibujo:** comparador. *Compara:* probar hasta n, o solo hasta la raíz.
+- **Dibujo:** arcos sobre una recta. *Pregunta:* ¿Qué otro divisor sale gratis? *Compara:* probar hasta n, o solo hasta la raíz.
 - **Cambiar:** decir si un número es perfecto.
 - **Al límite:** Con n = 0 no encuentra ninguno, aunque todos lo dividen.
 
@@ -119,7 +119,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 `a_base(n, base)`
 
 - **Sabrás explicar por qué** las cifras salen al revés.
-- **Python nuevo:** textos `""`, unir textos con `+`.
+- **Python nuevo:** textos `""`, unir textos con `+`, pedir una letra.
 - **Dibujo:** casillas. *Pregunta:* ¿Qué cifra sale ahora, y a qué lado se coloca?
 - **Cambiar:** pasar de binario a decimal.
 - **Al límite:** El 0 devuelve un texto vacío.
@@ -129,8 +129,8 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 `evaluar(coeficientes, x)`
 
 - **Sabrás explicar por qué** leer un número cifra a cifra y evaluar un polinomio son la misma cuenta.
-- **Python nuevo:** recorrer una lista con `for`.
-- **Dibujo:** comparador. *Compara:* las multiplicaciones con Horner y sin él.
+- **Python nuevo:** recorrer una lista con `for`, `.index()`.
+- **Dibujo:** tabla y comparador. *Compara:* las multiplicaciones con Horner y sin él.
 - **Cambiar:** leer un texto en cualquier base.
 - **Al límite:** La lista vacía da 0; olvidar un coeficiente 0 cambia el polinomio.
 

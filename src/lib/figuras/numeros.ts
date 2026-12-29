@@ -12,6 +12,10 @@ export function lista(texto: string | undefined) {
 	return dentro ? dentro.split(', ') : [];
 }
 
+/** Un texto de Python, sin sus comillas. */
+export const sinComillas = (texto: string | null | undefined) =>
+	(texto ?? '').replace(/^(['"])(.*)\1$/, '$2');
+
 /** Las listas largas, solo el comienzo: no caben en una casilla. */
 export function resumir(texto: string) {
 	const elementos = lista(texto);

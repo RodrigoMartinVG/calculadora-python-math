@@ -36,7 +36,7 @@ class Ficha:
             "pregunta": self.bloques.get("pregunta"),
             "comparar": self.bloques.get("comparar"),
         }
-        entradas = [entrada.split(" = ")[1] for entrada in self.datos["entradas"].split(", ")]
+        entradas = re.findall(r"\w+ = (.+?)(?=, \w+ = |$)", self.datos["entradas"])
         self.ejemplo = f"{self.datos['funcion']}({', '.join(entradas)})"
 
     def limites(self):
@@ -89,16 +89,21 @@ def test_cada_paso_tiene_su_frase(ficha):
 def test_las_preguntas_se_contestan_con_lo_que_pasa_despues(ficha):
     if not ficha.guion["pregunta"]:
         pytest.skip("esta ficha no pregunta")
-    comprobar = re.search(r"^comprobar: \{(.+)\}$", ficha.guion["pregunta"], re.M)
+    bloques = ficha.guion["pregunta"].split("\n\n")
+    comprobar = [re.search(r"^comprobar: \{(.+)\}$", bloque, re.M) for bloque in bloques]
     pasos = motor.Ejecucion(ficha.fuente, ficha.ejemplo, **ficha.guion).pasos
     preguntas = [(p["pregunta"], despues) for p, despues in pairwise(pasos) if p["pregunta"]]
-    assert preguntas
+    assert {pregunta["cual"] for pregunta, _ in preguntas} == set(range(len(bloques)))
+
+    def valores(paso):
+        return {k: ast.literal_eval(v) for k, v in paso["variables"].items()}
+
     for pregunta, despues in preguntas:
         assert all(pregunta["contesta"].values())
         assert pregunta["respuesta"] in pregunta["contesta"]
-        if comprobar:
-            valores = {k: ast.literal_eval(v) for k, v in despues["variables"].items()}
-            pasa = eval(comprobar[1], {**valores, "linea": despues["linea"]})
+        if como := comprobar[pregunta["cual"]]:
+            fin = valores(pasos[-1])
+            pasa = eval(como[1], {**valores(despues), "linea": despues["linea"], "fin": fin})
             assert pregunta["respuesta"] == str(pasa)
         elif pregunta["respuesta"] != "None":
             assert pregunta["respuesta"] in despues["variables"].values()
@@ -130,6 +135,9 @@ def test_los_casos_limite_son_ciertos(ficha):
         e = motor.Ejecucion(ficha.fuente, expresion)
         if esperado == "LIMITE":
             assert e.detenido, expresion
+            continue
+        if esperado.endswith("Error"):
+            assert e.error["tipo"] == esperado, expresion
             continue
         assert repr(e.valor) == repr(eval(esperado)), expresion
         dicho = re.search(r"([\d.]+|Dos) vueltas", comentario)

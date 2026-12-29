@@ -73,7 +73,7 @@ fallo: El {dicha} falta, pero hay otro antes.
 
 **Por qué se empieza en `p * p`.** Los múltiplos anteriores de 5 son 10, 15 y 20: 5 × 2, 5 × 3 y 5 × 4. Todos tienen un divisor más chico que 5, así que ya los tachó el 2 o el 3. El primero que solo puede tachar el 5 es 5 × 5.
 
-**Por qué termina.** Un `for` recorre una cantidad fija de números. A diferencia de `while`, no puede quedarse dando vueltas para siempre.
+**Por qué termina.** Los dos bucles son `for`, y un `for` siempre se acaba.
 
 **Cuánto cuesta.** Para encontrar los primos hasta 1.000 se tacha 1.411 veces. Preguntando a cada número con la ficha de primalidad harían falta 5.288 vueltas, y la diferencia crece: hasta 10.000 son 16.981 contra 117.527.
 
@@ -100,11 +100,8 @@ sum(vueltas(f"es_primo({k})") for k in range(2, 10001)) = 117527
 ```
 
 ```python-nuevo
-`[]`: Es una lista: muchos valores en orden, guardados con un solo nombre. Sin nada dentro, está vacía.
-`.append()`: Añade un valor al final de una lista.
 `tachado[p]`: Es la casilla `p` de la lista. Se puede leer y también cambiar. Se cuentan desde 0.
 `[False] * 4`: Repite una lista: `[False] * 3` es `[False, False, False]`.
-`for` y `range`: Repiten un bloque con cada número de un tramo. `range(2, 6)` da 2, 3, 4 y 5: el final no entra.
 `range` con salto: El tercer número dice de cuánto en cuánto se avanza. `range(25, 40, 5)` da 25, 30 y 35.
 `not`: Da la vuelta a una condición: `not True` es `False`.
 Un bucle dentro de otro: El de dentro empieza y termina entero en cada vuelta del de fuera.

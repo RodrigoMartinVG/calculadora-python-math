@@ -1,10 +1,14 @@
 import type { Component } from 'svelte';
 import type { Recorrido } from '#lib/python/python.svelte.ts';
+import Cifras from './Cifras.svelte';
 import Criba from './Criba.svelte';
+import Divisores from './Divisores.svelte';
 import Doblar from './Doblar.svelte';
+import Escalera from './Escalera.svelte';
 import Euclides from './Euclides.svelte';
+import Horner from './Horner.svelte';
 import Intervalos from './Intervalos.svelte';
-import { entero } from './numeros.ts';
+import { entero, lista } from './numeros.ts';
 import Puntos from './Puntos.svelte';
 
 /** Un dibujo recibe lo que anotó Python y el paso que se está mirando. */
@@ -27,6 +31,8 @@ interface Figura {
 
 const entradas = ({ pasos }: Recorrido) => Object.values(pasos[0]?.variables ?? {}).map(entero);
 const positivas = (r: Recorrido) => entradas(r).every((n) => n !== null && n > 0);
+const entre = (r: Recorrido, desde: number, hasta: number) =>
+	entradas(r).every((n) => n !== null && n >= desde && n <= hasta);
 const cortas = (r: Recorrido) => r.total_vueltas <= 12;
 
 /** El dibujo de cada algoritmo, por el nombre de su función. */
@@ -55,18 +61,42 @@ export const figuras: Record<string, Figura> = {
 	},
 	es_primo: {
 		componente: Puntos,
-		cabe: (r) => entradas(r).every((n) => n !== null && n >= 2 && n <= 200),
+		cabe: (r) => entre(r, 2, 200),
 		aviso: 'El dibujo sale con enteros del 2 al 200.'
 	},
 	raiz: {
 		componente: Intervalos,
-		cabe: (r) => entradas(r).every((n) => n !== null && n >= 0) && cortas(r),
+		cabe: (r) => entre(r, 0, Infinity) && cortas(r),
 		aviso: 'El dibujo sale con enteros positivos y no muy grandes.'
 	},
 	criba: {
 		componente: Criba,
 		senala: true,
-		cabe: (r) => entradas(r).every((n) => n !== null && n >= 2 && n <= 100),
+		cabe: (r) => entre(r, 2, 100),
 		aviso: 'El dibujo sale con enteros del 2 al 100.'
+	},
+	factorizar: {
+		componente: Escalera,
+		cabe: (r) => positivas(r) && r.total_pasos === r.pasos.length,
+		aviso: 'El dibujo sale con enteros positivos y sin factores muy grandes.'
+	},
+	divisores: {
+		componente: Divisores,
+		cabe: (r) => entre(r, 1, 100),
+		aviso: 'El dibujo sale con enteros del 1 al 100.'
+	},
+	a_base: {
+		componente: Cifras,
+		cabe: (r) => positivas(r) && r.total_vueltas <= 10,
+		aviso: 'El dibujo sale con enteros positivos de hasta 10 cifras en esa base.'
+	},
+	evaluar: {
+		componente: Horner,
+		cabe: ({ pasos }) => {
+			const cuantos = lista(pasos[0]?.variables.coeficientes).length;
+			const cortos = pasos.every(({ variables }) => (variables.total ?? '').length <= 7);
+			return cuantos > 0 && cuantos <= 6 && cortos;
+		},
+		aviso: 'El dibujo sale con entre 1 y 6 coeficientes, y resultados cortos.'
 	}
 };

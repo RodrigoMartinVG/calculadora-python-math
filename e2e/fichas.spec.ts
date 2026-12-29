@@ -8,10 +8,14 @@ const FICHAS = {
 	'potencia-rapida': ['potencia(3, 13) = 1594323', 'en 4 vueltas'],
 	'primalidad-por-tanteo': ['es_primo(91) = False', 'en 6 vueltas'],
 	'raiz-cuadrada-entera': ['raiz(30) = 5', 'en 5 vueltas'],
+	'factorizacion-por-tanteo': ['factorizar(140) = [2, 2, 5, 7]', 'en 6 vueltas'],
+	'divisores-y-numeros-perfectos': ['divisores(28) = [1, 2, 4, 7, 14, 28]', 'en 28 vueltas'],
 	'criba-de-eratostenes': [
 		'criba(30) = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29]',
 		'en 29 vueltas, más 24 del bucle de dentro'
-	]
+	],
+	'cambio-de-base-numerica': ["a_base(26, 2) = '11010'", 'en 5 vueltas'],
+	'regla-de-horner': ['evaluar([2, -6, 2, -1], 3) = 5', 'en 4 vueltas']
 };
 
 const bloque = (ficha: string, nombre: string) => {
@@ -106,6 +110,7 @@ for (const [ficha, [resultado, vueltas]] of Object.entries(FICHAS)) {
 			await page.getByRole('button', { name: `Ejecutar ${expresion}`, exact: true }).click();
 			const salida = page.locator('li', { hasText: expresion }).locator('.resultado');
 			if (esperado === 'LIMITE') await expect(salida).toContainText('Se detuvo después de');
+			else if (esperado.endsWith('Error')) await expect(salida).toContainText(esperado);
 			else if (esperado === 'MEMORIA') await expect(salida).toContainText('No hay memoria');
 			else await expect(salida.locator('code')).not.toBeEmpty();
 		}

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import type { Algoritmo } from '#lib/fichas.ts';
-	import { mensajeDe } from '#lib/python/errores.ts';
+	import { mensajeDe, explicarEntrada } from '#lib/python/errores.ts';
 	import { python, type Recorrido as Datos } from '#lib/python/python.svelte.ts';
 	import Recorrido from './Recorrido.svelte';
 
@@ -16,11 +16,19 @@
 	async function correr() {
 		ocupado = true;
 		try {
-			const { fuente, funcion, guion } = algoritmo;
-			const r = await python.pedir('pasos', fuente, funcion, $state.snapshot(valores), guion);
+			const { fuente, funcion, entradas, guion } = algoritmo;
+			const ejemplos = entradas.map((entrada) => entrada.valor);
+			const r = await python.pedir(
+				'pasos',
+				fuente,
+				funcion,
+				$state.snapshot(valores),
+				ejemplos,
+				guion
+			);
 			if ('entrada_mala' in r) {
 				recorrido = null;
-				fallo = `«${r.entrada_mala}» no es un número. Escribe algo como 48 o 0.5, con punto.`;
+				fallo = explicarEntrada(r.entrada_mala, r.forma);
 			} else {
 				recorrido = r;
 				fallo = '';
@@ -42,10 +50,15 @@
 		correr();
 	}}
 >
-	{#each algoritmo.entradas as { nombre }, i (nombre)}
+	{#each algoritmo.entradas as { nombre, valor }, i (nombre)}
 		<label>
 			<code>{nombre}</code>
-			<input bind:value={valores[i]} autocomplete="off" spellcheck="false" />
+			<input
+				bind:value={valores[i]}
+				style:width="{Math.max(8, valor.length * 0.75)}rem"
+				autocomplete="off"
+				spellcheck="false"
+			/>
 		</label>
 	{/each}
 	<button class="principal" disabled={ocupado}>Ejecutar</button>
@@ -72,6 +85,6 @@
 		gap: 0.5rem;
 	}
 	input {
-		width: 8rem;
+		max-width: 100%;
 	}
 </style>

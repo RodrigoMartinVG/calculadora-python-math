@@ -82,12 +82,16 @@ def explicar_error(error):
     return {"tipo": type(error).__name__, "mensaje": mensaje, "linea": linea}
 
 
+# Una expresión entre llaves, que puede llevar dentro otras llaves, como las de un conjunto.
+LLAVES = r"\{((?:[^{}]|\{[^{}]*\})+)\}"
+
+
 class Frase:
     """Un texto con {expresiones} de Python y, si la lleva, la condición para decirlo."""
 
     def __init__(self, condicion, escrito):
         self.condicion = compile(condicion or "True", "<frase>", "eval")
-        trozos = re.split(r"\{(.+?)\}", escrito)
+        trozos = re.split(LLAVES, escrito)
         self.fijos = trozos[::2]
         self.expresiones = [compile(x, "<frase>", "eval") for x in trozos[1::2]]
 
@@ -132,7 +136,8 @@ class Ejecucion:
         comparar=None,
     ):
         self.invariante, self.observar = invariante, observar
-        self.frases, self.pregunta = leer_guion(frases), leer_guion(pregunta)
+        self.frases = leer_guion(frases)
+        self.preguntas = [leer_guion(bloque) for bloque in (pregunta or "").split("\n\n")]
         metodos = re.findall(r": \{(.+)\}$", comparar or "", re.M)
         self.comparar = [compile(x, "<comparar>", "eval") for x in metodos]
         self.lineas = 0
@@ -209,22 +214,25 @@ class Ejecucion:
 
     def preguntar(self, linea, variables):
         """La pregunta de este paso, con lo que se contesta a cada respuesta posible."""
-        frase = elegir(self.pregunta.get(str(linea), []), variables)
-        if frase is None:
+        frases = [elegir(p.get(str(linea), []), variables) for p in self.preguntas]
+        cual = next((i for i, frase in enumerate(frases) if frase), None)
+        if cual is None:
             return None
+        pregunta = self.preguntas[cual]
 
         def calcular(clave):
-            return eval(self.pregunta[clave][0].expresiones[0], dict(variables))
+            return eval(pregunta[clave][0].expresiones[0], dict(variables))
 
         opciones, buena = calcular("opciones"), calcular("respuesta")
         if len(opciones) > MAX_ELEMENTOS:
             return None
         return {
-            "frase": frase,
+            "cual": cual,
+            "frase": frases[cual],
             "respuesta": str(buena),
             "contesta": {
                 str(dicha): elegir(
-                    self.pregunta["acierto" if dicha == buena else "fallo"],
+                    pregunta["acierto" if dicha == buena else "fallo"],
                     {**variables, "dicha": dicha},
                 )
                 for dicha in opciones
@@ -316,23 +324,35 @@ def medir(fuente, orden):
     return ejecucion.finales[dato]
 
 
-def leer_numero(escrito):
+def forma(valor):
+    """Qué clase de dato es, de los que se pueden escribir como entrada."""
+    if type(valor) in (int, float):
+        return "numero"
+    if type(valor) is list and all(forma(x) == "numero" for x in valor):
+        return "lista"
+    return None
+
+
+def leer_entrada(escrita, ejemplo):
+    """Lee lo que se escribió, que tiene que ser de la misma clase que el ejemplo."""
     try:
-        valor = ast.literal_eval(escrito.strip())
+        valor = ast.literal_eval(escrita.strip())
     except ValueError, SyntaxError:
         valor = None
-    if type(valor) not in (int, float):
-        raise ValueError(escrito)
+    if forma(valor) != forma(ast.literal_eval(ejemplo)):
+        raise ValueError(escrita)
     return repr(valor)
 
 
-def pedir_pasos(fuente, funcion, entradas, guion):
+def pedir_pasos(fuente, funcion, entradas, ejemplos, guion):
     """El guion lleva lo que la ficha añade: invariante, observar, frases, pregunta y comparar."""
-    try:
-        numeros = [leer_numero(e) for e in entradas]
-    except ValueError as error:
-        return {"entrada_mala": str(error)}
-    expresion = f"{funcion}({', '.join(numeros)})"
+    datos = []
+    for escrita, ejemplo in zip(entradas, ejemplos, strict=True):
+        try:
+            datos.append(leer_entrada(escrita, ejemplo))
+        except ValueError:
+            return {"entrada_mala": escrita, "forma": forma(ast.literal_eval(ejemplo))}
+    expresion = f"{funcion}({', '.join(datos)})"
     e = Ejecucion(fuente, expresion, **guion)
     return {
         **e.resumen(),

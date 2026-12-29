@@ -47,12 +47,16 @@ def usa(codigo):
             case ast.For() | ast.While():
                 if any(isinstance(x, (ast.For, ast.While)) for x in ast.walk(nodo) if x != nodo):
                     cosas.add("Un bucle dentro de otro")
+                if isinstance(nodo, ast.For) and not isinstance(nodo.iter, ast.Call):
+                    cosas.add("`for` con una lista")
             case ast.BinOp(left=ast.List(), op=ast.Mult()):
                 cosas.add("repetir una lista")
             case ast.Subscript(slice=ast.Name() | ast.BinOp()):
                 cosas.add("una casilla")
             case ast.Constant(value=bool()):
                 cosas.add(str(nodo.value))
+            case ast.Constant(value=str()):
+                cosas.add('""')
             case ast.Constant(value=int()):
                 pass
             case ast.Call(func=ast.Name(id="range"), args=[_, _, _]):

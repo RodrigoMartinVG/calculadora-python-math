@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { prefersReducedMotion } from 'svelte/motion';
-	import Esquema, { FASES } from '#lib/figuras/Esquema.svelte';
+	import Esquema, { fasesDe } from '#lib/figuras/Esquema.svelte';
 
 	interface Props {
 		funcion: string;
@@ -12,7 +12,7 @@
 	let { funcion, titulo, resumen, href }: Props = $props();
 
 	// El esquema se anima una vez al aparecer y otra cada vez que se señala.
-	const ultima = $derived(FASES[funcion]);
+	const ultima = $derived(fasesDe(funcion));
 	let fase = $state<number | null>(null);
 	let reloj: ReturnType<typeof setInterval> | undefined;
 	let fila: HTMLElement;

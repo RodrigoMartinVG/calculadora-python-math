@@ -7,7 +7,7 @@ Cada ficha es un archivo `etapa-N/M-nombre.md`. El algoritmo está en `algoritmo
 ```
 # Título
 funcion: nombre de la función en Python
-entradas: a = 48, b = 18
+entradas: a = 48, b = 18. También listas: lista = [3, 1, 2]
 invariante: expresión que no cambia de una vuelta a otra (opcional)
 observar: expresión que interesa ver en cada vuelta (opcional)
 columnas: variables que salen en la tabla de vueltas; sin esto, todas (opcional)
@@ -33,7 +33,7 @@ Siempre estos títulos y en este orden. Lo que no es un bloque especial es texto
 - **`comparar`**: el trabajo de cada método. Se explica abajo.
 - **`lineas`**: una explicación por cada línea del código, numeradas.
 - **`cambiar`**: `funcion`, `pista` y `casos`, separados por punto y coma: `f(1) = 2; f(2) = 4`.
-- **`limite`**: un caso por línea: `f(1) = 2 | comentario`. Con `LIMITE` como resultado se comprueba que el cálculo se detiene, y con `MEMORIA`, que no cabe en la memoria del navegador.
+- **`limite`**: un caso por línea: `f(1) = 2 | comentario`. Con `LIMITE` como resultado se comprueba que el cálculo se detiene; con `MEMORIA`, que no cabe en la memoria del navegador, y con el nombre de un error, como `IndexError`, que falla con ese error.
 - **`datos`**: de dónde sale cada número que se cuenta en el texto. No se ve en la web: solo lo leen las pruebas. `veces(8, "criba(1000)") = 1411` comprueba la cuenta y que el texto diga «1.411». También vale `vueltas("es_primo(7)")`.
 
 También se comprueban los ejemplos escritos como «`13 // 2` es `6`» y «`range(2, 4)` da 2 y 3».
@@ -60,6 +60,8 @@ fallo: El {dicha} falta, pero hay otro antes.
 
 Cada respuesta equivocada explica qué tiene de malo. Se comprueba que todas tengan la suya y que la buena sea lo que pasa en el paso siguiente: su valor tiene que aparecer en alguna variable. Si no aparece tal cual, `comprobar: {expresión}` dice cómo se obtiene con las variables de ese paso y su `linea`.
 
+Una ficha puede hacer varias preguntas distintas: van en el mismo bloque, separadas por una línea en blanco. En `comprobar` también está `fin`, con las variables del último paso.
+
 En `comparar`, la primera línea dice qué se cuenta. Las demás son los métodos, y el de la ficha va al final:
 
 ```
@@ -75,7 +77,7 @@ En los tres bloques, además de las variables, están `inicio`, con lo que recib
 Cada ficha tiene dos en `src/lib/figuras/`, buscados por el nombre de su función:
 
 - **`figuras.ts`**: el dibujo de «Ejecutar», con qué números se puede hacer y el aviso para los demás.
-- **`Esquema.svelte`**: la versión pequeña de la portada.
+- **`esquemas.ts`**: la versión pequeña de la portada, hecha de trazos que aparecen por fases.
 
 Se hacen con las piezas compartidas, como `Casillas.svelte`. Si la ficha pregunta, salen botones con las respuestas. Si es mejor señalar en el dibujo, se pone `senala: true` en `figuras.ts` y el dibujo usa `alElegir`, que solo está mientras la pregunta sigue abierta.
 

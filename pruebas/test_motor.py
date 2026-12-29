@@ -16,8 +16,12 @@ def pedir(orden, *argumentos):
     return json.loads(motor.atender(orden, json.dumps(argumentos)))
 
 
+def pasos(fuente, funcion, entradas, ejemplos=None, **guion):
+    return pedir("pasos", fuente, funcion, entradas, ejemplos or entradas, guion)
+
+
 def test_anota_pasos_y_vueltas():
-    r = pedir("pasos", MCD, "mcd", ["48", "18"], {"observar": "a % b"})
+    r = pasos(MCD, "mcd", ["48", "18"], observar="a % b")
     assert (r["resultado"], r["total_vueltas"], r["total_pasos"]) == ("6", 3, 15)
     assert (r["columnas"], r["nuevas"]) == (["a", "b"], ["resto"])
     assert [v["nuevas"].get("resto") for v in r["vueltas"]] == ["12", "6", "0", None]
@@ -25,9 +29,14 @@ def test_anota_pasos_y_vueltas():
     assert r["pasos"][-1]["devuelve"] == "6"
 
 
-def test_rechaza_lo_que_no_es_un_numero():
+def test_rechaza_lo_que_no_es_como_el_ejemplo():
     for malo in ["0,1", "", "hola", "True", "[1]", "__import__('os')"]:
-        assert pedir("pasos", MCD, "mcd", [malo, "2"], {}) == {"entrada_mala": malo}
+        r = pedir("pasos", MCD, "mcd", [malo, "2"], ["48", "18"], {})
+        assert r == {"entrada_mala": malo, "forma": "numero"}
+    for malo in ["3", "[1, 'a']", "[1, 2", "1, 2", "[[1]]"]:
+        r = pedir("pasos", "def f(a):\n    return a", "f", [malo], ["[1, 2]"], {})
+        assert r == {"entrada_mala": malo, "forma": "lista"}
+    assert pasos("def f(a):\n    return a", "f", ["[ ]"], ["[1, 2]"])["resultado"] == "[]"
 
 
 def test_se_detiene_en_un_bucle_infinito():
@@ -71,19 +80,19 @@ TABLA = """def f(n):
 
 
 def test_cuenta_por_separado_el_bucle_de_dentro():
-    r = pedir("pasos", TABLA, "f", ["4"], {})
+    r = pasos(TABLA, "f", ["4"])
     assert (r["total_vueltas"], r["total_dentro"]) == (4, 6)
     assert [v["dentro"] for v in r["vueltas"]] == [0, 1, 2, 3, None]
     # Lo que recorre un for se ve desde que empieza la vuelta, y no al salir.
     assert [v["valores"].get("i") for v in r["vueltas"]] == ["0", "1", "2", "3", None]
-    assert pedir("pasos", MCD, "mcd", ["48", "18"], {})["total_dentro"] is None
+    assert pasos(MCD, "mcd", ["48", "18"])["total_dentro"] is None
 
 
 def test_las_frases_se_dicen_con_los_valores_del_momento():
     frases = "2 si b == 0: Se acabó.\n2: b vale {b}.\n3: {a // b} veces.\n4 si a / 0: Nunca."
-    pasos = pedir("pasos", MCD, "mcd", ["48", "18"], {"frases": frases})["pasos"]
-    assert [p.get("frase") for p in pasos[:4]] == ["b vale 18.", "2 veces.", None, None]
-    assert pasos[-2]["frase"] is None and "Se acabó." in [p.get("frase") for p in pasos]
+    dichas = [p.get("frase") for p in pasos(MCD, "mcd", ["48", "18"], frases=frases)["pasos"]]
+    assert dichas[:4] == ["b vale 18.", "2 veces.", None, None]
+    assert dichas[-2] is None and "Se acabó." in dichas
 
 
 def test_las_preguntas_llevan_lo_que_se_contesta_a_cada_respuesta():
@@ -93,8 +102,8 @@ respuesta: {a % b}
 acierto: Sobran {dicha}.
 fallo si dicha is None: Algo sobra.
 fallo: No sobran {dicha}."""
-    pasos = pedir("pasos", MCD, "mcd", ["48", "18"], {"pregunta": pregunta})["pasos"]
-    preguntas = [p["pregunta"] for p in pasos if p.get("pregunta")]
+    r = pasos(MCD, "mcd", ["48", "18"], pregunta=pregunta)
+    preguntas = [p["pregunta"] for p in r["pasos"] if p.get("pregunta")]
     assert [p["frase"] for p in preguntas] == [
         "¿Cuánto sobra al repartir 48 en grupos de 18?",
         "¿Cuánto sobra al repartir 18 en grupos de 12?",
@@ -107,8 +116,22 @@ fallo: No sobran {dicha}."""
     }
 
 
+def test_una_ficha_puede_hacer_varias_preguntas():
+    una = "opciones: {[a, b]}\nrespuesta: {a}\nacierto: Sí.\nfallo: No."
+    pregunta = f"3 si a < 40: ¿Cuál es a?\n{una}\n\n3: ¿Cuál es el primero?\n{una}"
+    r = pasos(MCD, "mcd", ["48", "18"], pregunta=pregunta)
+    assert [p["pregunta"]["cual"] for p in r["pasos"] if p.get("pregunta")] == [1, 0, 0]
+
+
+def test_cuenta_el_trabajo_de_cada_metodo():
+    comparar = 'mide: restos\nDe uno en uno: {inicio["b"]}\nEuclides: {veces[3]}\nMal: {a / 0}'
+    r = pasos(MCD, "mcd", ["48", "18"], comparar=comparar)
+    assert r["pasos"][0]["comparar"] == [18, 0, None]
+    assert r["pasos"][-1]["comparar"] == [18, 3, None]
+
+
 def test_guarda_un_numero_limitado_de_pasos():
     contar = "def f(n):\n    while n > 0:\n        n = n - 1\n    return n"
-    r = pedir("pasos", contar, "f", ["5000"], {})
+    r = pasos(contar, "f", ["5000"])
     assert (len(r["pasos"]), len(r["vueltas"])) == (motor.MAX_PASOS, motor.MAX_VUELTAS)
     assert (r["resultado"], r["total_vueltas"]) == ("0", 5000)

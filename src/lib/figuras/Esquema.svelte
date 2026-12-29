@@ -1,6 +1,8 @@
 <script lang="ts" module>
-	/** Cuántas fases tiene el esquema de cada algoritmo, por el nombre de su función. */
-	export const FASES: Record<string, number> = {
+	import { esquemas } from './esquemas.ts';
+
+	/** Los que se mueven tienen su dibujo aquí; los demás están en esquemas.ts. */
+	const CON_MOVIMIENTO: Record<string, number> = {
 		mcd: 4,
 		multiplicar: 5,
 		potencia: 5,
@@ -8,6 +10,9 @@
 		raiz: 5,
 		criba: 4
 	};
+
+	/** Cuántas fases tiene el esquema de un algoritmo, por el nombre de su función. */
+	export const fasesDe = (funcion: string) => CON_MOVIMIENTO[funcion] ?? esquemas[funcion]?.fases;
 </script>
 
 <script lang="ts">
@@ -135,7 +140,7 @@
 				{/if}
 			</g>
 		{/each}
-	{:else}
+	{:else if funcion === 'raiz'}
 		{#each tramos as [bajo, alto], i (i)}
 			<g class={['entra', { ver: fase >= i }]} transform="translate(0 {4 + i * 10.4})">
 				<path class="fondo" d="M0 0H{W}" />
@@ -145,6 +150,14 @@
 					<path class="tramo" d="M{bajo * z} 0H{alto * z}M{bajo * z} -3v6M{alto * z} -3v6" />
 				{/if}
 			</g>
+		{/each}
+	{:else}
+		{#each esquemas[funcion]?.trazos as { d, texto, x, y, desde, clase }, i (i)}
+			{#if texto}
+				<text class={['entra', clase, { ver: fase >= desde }]} {x} {y} dy="0.35em">{texto}</text>
+			{:else}
+				<path class={['entra', 'pieza', clase, { ver: fase >= desde }]} {d} />
+			{/if}
 		{/each}
 	{/if}
 </svg>
@@ -228,5 +241,31 @@
 	}
 	circle.hallado {
 		fill: var(--acento);
+	}
+	.pieza {
+		fill: none;
+		stroke: var(--gris);
+		stroke-width: 1.1;
+	}
+	.pieza.tenue {
+		stroke: var(--tenue);
+	}
+	.pieza.tinte {
+		fill: var(--tinte);
+		stroke: var(--acento);
+	}
+	.pieza.pleno {
+		fill: var(--acento);
+		stroke: none;
+	}
+	text {
+		font: 500 12px var(--mono);
+		text-anchor: middle;
+		fill: var(--texto);
+	}
+	text.tenue {
+		font-size: 10px;
+		font-weight: 400;
+		fill: var(--gris);
 	}
 </style>

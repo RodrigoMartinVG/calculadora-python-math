@@ -73,13 +73,22 @@ export interface Caso extends Resumen {
 	bien: boolean;
 }
 
+/** Las clases de datos que se pueden escribir como entrada. */
+export type Forma = 'numero' | 'lista';
+
 interface Ordenes {
 	medir: { argumentos: [fuente: string, orden: string]; salida: string };
 	una: { argumentos: [fuente: string, expresion: string]; salida: Resumen };
 	casos: { argumentos: [fuente: string, casos: string]; salida: Caso[] };
 	pasos: {
-		argumentos: [fuente: string, funcion: string, entradas: string[], guion: Guion];
-		salida: Recorrido | { entrada_mala: string };
+		argumentos: [
+			fuente: string,
+			funcion: string,
+			entradas: string[],
+			ejemplos: string[],
+			guion: Guion
+		];
+		salida: Recorrido | { entrada_mala: string; forma: Forma };
 	};
 }
 

@@ -184,7 +184,7 @@ function leerFicha(ruta: string, contenido: string): Ficha {
 		),
 		entradas: datos
 			.pedir('entradas')
-			.split(', ')
+			.split(/, (?=\w+ = )/)
 			.map((entrada) => {
 				const [nombre = '', valor = ''] = entrada.split(' = ');
 				return { nombre, valor };
