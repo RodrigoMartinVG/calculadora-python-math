@@ -169,9 +169,14 @@ test('se avanza paso a paso con números propios @telefono', async ({ page }) =>
 	await expect(page.getByText('Devuelve 4.')).toBeVisible();
 	await expect(filas).toHaveCount(3);
 
-	await page.getByRole('textbox', { name: 'a', exact: true }).fill('0,5');
+	const a = page.getByRole('textbox', { name: 'a', exact: true });
+	await a.fill('0,5');
 	await page.getByRole('button', { name: 'Ejecutar' }).click();
 	await expect(page.getByRole('alert')).toContainText('«0,5» no es un número');
+	await a.fill('1.500');
+	await a.press('Enter');
+	await expect(page.getByText('escribe 1500')).toBeVisible();
+	await expect(page.locator('.resultado')).toContainText('mcd(1.5');
 });
 
 test('se reproduce solo hasta el final, y avisa si no puede dibujar', async ({ page }) => {
@@ -202,7 +207,8 @@ test('explica los errores y se recupera de un bucle infinito', async ({ page }) 
 		await comprobar(page);
 		await expect(page.locator('.salida')).toContainText(mensaje);
 	};
-	await probar('def vueltas_mcd(a, b)\n    return a', 'Línea 1. Python no entiende');
+	await probar('def vueltas_mcd(a, b)\n    return a', 'Línea 1. Faltan los dos puntos');
+	await probar('def vueltas_mcd(a, b):\n    if a = b:\n        return a', 'se escribe ==');
 	await probar('def vueltas(a, b):\n    return a', 'No encuentro la función vueltas_mcd');
 	await probar('def vueltas_mcd(a, b):\n    a = b', 'falta el return');
 	await probar(
@@ -296,12 +302,12 @@ test('una pregunta con botones dibuja lo que se contesta @telefono', async ({ pa
 test('se compara el trabajo de dos métodos', async ({ page }) => {
 	await page.goto('fichas/potencia-rapida/ejecutar');
 	const metodos = page.locator('.escena li');
-	await expect(metodos).toHaveText([/De uno en uno 12 productos/, /al cuadrado 0 productos/]);
+	await expect(metodos).toHaveText([/De uno en uno 12\s*$/, /al cuadrado 0\s*$/]);
 	await page.getByRole('slider', { name: 'Paso' }).press('End');
-	await expect(metodos).toHaveText([/De uno en uno 12 productos/, /al cuadrado 7 productos/]);
+	await expect(metodos).toHaveText([/De uno en uno 12\s*$/, /al cuadrado 7\s*$/]);
 	await page.getByRole('textbox', { name: 'exp' }).fill('1000');
 	await page.getByRole('button', { name: 'Ejecutar' }).click();
-	await expect(metodos.first()).toHaveText(/De uno en uno 999 productos/);
+	await expect(metodos.first()).toHaveText(/De uno en uno 999\s*$/);
 });
 
 test('el rectángulo de puntos se cambia a mano hasta avanzar', async ({ page }) => {
@@ -437,8 +443,8 @@ test('la lista crece y se compara el trabajo de cada método @telefono', async (
 	const duplicar = page.getByRole('button', { name: 'Duplicar la lista' });
 	for (const veces of [
 		['816', '152', '16'],
-		['5.984', '560', '32'],
-		['45.760', '2.144', '64']
+		['5984', '560', '32'],
+		['45 760', '2144', '64']
 	]) {
 		await duplicar.click();
 		await expect(trabajo).toHaveText(veces);

@@ -15,11 +15,12 @@
 	const sueltas = $derived(maximo <= 60);
 </script>
 
+<p>{mide[0]?.toUpperCase()}{mide.slice(1)}</p>
 <ul>
 	{#each filas as { nombre, valor }, i (nombre)}
 		<li class={{ propia: i === filas.length - 1 }}>
 			<span>{nombre}</span>
-			<span><b>{valor === null ? '—' : cifras(valor)}</b> {mide}</span>
+			<b>{valor === null ? '—' : cifras(valor)}</b>
 			<i
 				class={{ sueltas }}
 				style:--valor={valor || 1}
@@ -30,10 +31,15 @@
 </ul>
 
 <style>
+	p {
+		margin: 1.5rem 0 0.5rem;
+		font-size: 0.875rem;
+		font-weight: 500;
+	}
 	ul {
 		display: grid;
 		gap: 0.75rem;
-		margin: 1.5rem 0 0;
+		margin: 0;
 		padding: 0;
 		list-style: none;
 		font-size: 0.9375rem;

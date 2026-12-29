@@ -15,7 +15,7 @@ Para calcular 3¹³ podrías multiplicar 3 × 3 × 3… Son 12 productos. Hay un
 | 3 | 81 | sí, se usa |
 | 1 | 6561 | sí, se usa |
 
-Multiplica las bases que están junto a un exponente **impar**: 3 × 81 × 6561 = **1.594.323**.
+Multiplica las bases que están junto a un exponente **impar**: 3 × 81 × 6561 = **1 594 323**.
 
 ¿Te suena? Es la tabla de la multiplicación campesina. Donde antes doblabas, ahora elevas al cuadrado. Donde antes sumabas, ahora multiplicas.
 

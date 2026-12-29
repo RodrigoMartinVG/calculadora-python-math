@@ -72,7 +72,7 @@ Solo hasta la raíz: {sum(k * k <= n for k in range(1, veces[4] + 1))}
 
 **Por qué termina.** Un `for` recorre una cantidad fija de números. A diferencia de `while`, no puede quedarse dando vueltas para siempre.
 
-**Cuánto cuesta.** Una prueba por cada número hasta `n`. Con 1.000.000 es un millón de pruebas. Hasta la raíz serían 1.000.
+**Cuánto cuesta.** Una prueba por cada número hasta `n`. Con 1 000 000 es un millón de pruebas. Hasta la raíz serían 1000.
 
 ```lineas
 1: Define la función `divisores`, que recibe un número.
@@ -123,7 +123,7 @@ Euclides ya estudiaba los números perfectos. Se conocen poco más de cincuenta,
 divisores(1) = [1] | Correcto. El 1 solo se divide a sí mismo.
 divisores(36) = [1, 2, 3, 4, 6, 9, 12, 18, 36] | Correcto. Son impares porque el 6 es pareja de sí mismo. Pasa con todos los cuadrados, y solo con ellos.
 divisores(0) = [] | Falla. Cualquier número divide a 0, así que tendrían que ser infinitos. El bucle no empieza y la lista queda vacía.
-divisores(10000000) = LIMITE | Son diez millones de pruebas. Parando en la raíz serían 3.162.
+divisores(10000000) = LIMITE | Son diez millones de pruebas. Parando en la raíz serían 3162.
 ```
 
 ```datos
@@ -132,4 +132,4 @@ sum(k * k <= 10000000 for k in range(1, 5000)) = 3162
 
 **En la práctica.** Python no trae una función para esto. En `sympy` se llama `divisors`.
 
-**Dónde vuelve.** En el problema con el que se cierra esta etapa: encontrar los números perfectos hasta 10.000 sin que tarde.
+**Dónde vuelve.** En el problema con el que se cierra esta etapa: encontrar los números perfectos hasta 10 000 sin que tarde.

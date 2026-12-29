@@ -14,11 +14,13 @@ Cada casilla de un tablero está viva (1) o muerta (0), y tiene ocho vecinas alr
 
 Prueba en papel con tres células en fila:
 
-| | | |
-|---|---|---|
-| 0 | 0 | 0 |
-| 1 | 1 | 1 |
-| 0 | 0 | 0 |
+| | | | | |
+|---|---|---|---|---|
+| 0 | 0 | 0 | 0 | 0 |
+| 0 | 0 | 0 | 0 | 0 |
+| 0 | 1 | 1 | 1 | 0 |
+| 0 | 0 | 0 | 0 | 0 |
+| 0 | 0 | 0 | 0 | 0 |
 
 Las dos puntas tienen una sola vecina. ¿Y las casillas de arriba y de abajo del centro? Dibuja cómo queda el tablero.
 
@@ -74,7 +76,7 @@ También puedes tocar `tablero` y dibujar otras.
 
 **Por qué termina.** Cada paso recorre el tablero una vez. El juego, en cambio, puede seguir para siempre: tú decides cuántos pasos dar.
 
-**Cuánto cuesta.** Nueve lecturas por casilla. Un tablero de 100 por 100 pide 90.000 en cada paso.
+**Cuánto cuesta.** Nueve lecturas por casilla. Un tablero de 100 por 100 pide 90 000 en cada paso.
 
 ```datos
 100 * 100 * 9 = 90000
@@ -113,7 +115,7 @@ Con otra regla sale otro juego. En **Semillas**, una casilla vive solo si estaba
 ```cambiar
 funcion: semillas
 pista: Solo cambia la condición del `if`. Tienen que cumplirse dos cosas a la vez: que `n` sea 2 y que la casilla esté muerta.
-casos: semillas([[0, 0, 0, 0, 0, 0], [0, 0, 1, 1, 0, 0], [0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0]]) = [[0, 0, 1, 1, 0, 0], [0, 0, 0, 0, 0, 0], [0, 0, 1, 1, 0, 0], [0, 0, 0, 0, 0, 0]]; semillas([[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]) = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]
+casos: semillas([[0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 1, 1, 1, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0]]) = [[0, 0, 0, 0, 0], [0, 1, 0, 1, 0], [0, 0, 0, 0, 0], [0, 1, 0, 1, 0], [0, 0, 0, 0, 0]]; semillas([[0, 0, 0, 0, 0, 0], [0, 0, 1, 1, 0, 0], [0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0]]) = [[0, 0, 1, 1, 0, 0], [0, 0, 0, 0, 0, 0], [0, 0, 1, 1, 0, 0], [0, 0, 0, 0, 0, 0]]; semillas([[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]) = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]
 ```
 
 ```inicio
@@ -161,4 +163,4 @@ vida([]) = [] | Correcto. Un tablero sin filas sigue sin filas.
 
 **Dónde vuelve.** Calcular un estado a partir del anterior, una y otra vez, es la base de toda la etapa 15.
 
-Con esta ficha cierras la etapa 3. Una tabla se recorre con dos bucles, y los algoritmos grandes se arman con otros más chicos.
+Es la última ficha de la etapa 3. Una tabla se recorre con dos bucles, y los algoritmos grandes se arman con otros más chicos.

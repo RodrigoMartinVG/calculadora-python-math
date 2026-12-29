@@ -1,9 +1,16 @@
 <script lang="ts">
 	/** Una cuadrícula para escribir una matriz. Lo que da es código: A = [[2, 1], [1, 3]]. */
-	let { alCrear, alCerrar }: { alCrear: (codigo: string) => void; alCerrar: () => void } = $props();
+	interface Props {
+		/** Los nombres que ya se usan en el cuaderno, para no proponer uno que los pise. */
+		usados: string[];
+		alCrear: (codigo: string) => void;
+		alCerrar: () => void;
+	}
+	let { usados, alCrear, alCerrar }: Props = $props();
 
 	const TOPE = 8;
-	let nombre = $state('A');
+	// svelte-ignore state_referenced_locally
+	let nombre = $state([...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].find((n) => !usados.includes(n)) ?? 'A');
 	let filas = $state(2);
 	let columnas = $state(2);
 	let valores = $state(Array.from({ length: TOPE }, () => Array<string>(TOPE).fill('')));
@@ -17,6 +24,16 @@
 	const codigo = $derived(
 		`${nombre} = [${usadas.map((fila) => `[${fila.map((v) => v || '0').join(', ')}]`).join(', ')}]`
 	);
+
+	/** Intro pasa a la casilla siguiente, y en la última añade la matriz. */
+	function pasar(evento: KeyboardEvent & { currentTarget: HTMLElement }) {
+		if (evento.key !== 'Enter') return;
+		const casillas = [...evento.currentTarget.querySelectorAll('input')];
+		const siguiente = casillas[casillas.indexOf(evento.target as HTMLInputElement) + 1];
+		if (!siguiente) return;
+		evento.preventDefault();
+		siguiente.focus();
+	}
 </script>
 
 <form
@@ -33,7 +50,8 @@
 		<label>Columnas <input type="number" min="1" max={TOPE} bind:value={columnas} /></label>
 	</div>
 	<div class="rueda">
-		<table>
+		<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+		<table onkeydown={pasar}>
 			<tbody>
 				{#each usadas as fila, i (i)}
 					<tr>
@@ -65,7 +83,7 @@
 		<p><code>{codigo}</code></p>
 	{/if}
 	<div class="fila">
-		<button class="principal" disabled={!!mal || !nombreBien}>Escribir el código</button>
+		<button class="principal" disabled={!!mal || !nombreBien}>Añadir al cuaderno</button>
 		<button type="button" class="discreto" onclick={alCerrar}>Cerrar</button>
 	</div>
 </form>

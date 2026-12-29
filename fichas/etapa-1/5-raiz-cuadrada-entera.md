@@ -98,7 +98,7 @@ Conviértelo en una **raíz cúbica** entera: el número más grande que, multip
 ```cambiar
 funcion: raiz_cubica
 pista: La búsqueda es exactamente la misma. Solo cambia la pregunta que se hace en la línea 6.
-casos: raiz_cubica(30) = 3; raiz_cubica(27) = 3; raiz_cubica(26) = 2; raiz_cubica(1000) = 10; raiz_cubica(0) = 0
+casos: raiz_cubica(30) = 3; raiz_cubica(27) = 3; raiz_cubica(26) = 2; raiz_cubica(1000) = 10; raiz_cubica(1) = 1; raiz_cubica(0) = 0
 ```
 
 ```inicio
@@ -140,4 +140,4 @@ raiz(-4) = 0 | Falla. Los negativos no tienen raíz real, pero el programa respo
 
 **Dónde vuelve.** En la bisección (etapa 5), que resuelve ecuaciones con esta misma trampa, y en la búsqueda binaria (etapa 4).
 
-Con esta ficha cierras la etapa 1. Con solo `while`, `if` y unas pocas cuentas ya tienes cinco algoritmos que funcionan con números de cualquier tamaño.
+Es la última ficha de la etapa 1. Con solo `while`, `if` y unas pocas cuentas ya tienes cinco algoritmos que funcionan con números de cualquier tamaño.

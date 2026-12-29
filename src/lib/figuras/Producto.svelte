@@ -79,7 +79,7 @@
 		/>
 	</div>
 	<Tabla nombre="a" filas={deA} alElegir={alElegir && ((fila) => elegir({ fila: Number(fila) }))} />
-	<Tabla nombre="resultado" filas={resultado} />
+	<Tabla nombre={nueva.length ? 'resultado y nueva' : 'resultado'} filas={resultado} />
 </div>
 
 <style>

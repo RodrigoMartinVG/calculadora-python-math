@@ -35,7 +35,7 @@ Siempre estos títulos y en este orden. Lo que no es un bloque especial es texto
 - **`lineas`**: una explicación por cada línea del código, numeradas. Las que están en blanco no llevan.
 - **`cambiar`**: `funcion`, `pista` y `casos`, separados por punto y coma: `f(1) = 2; f(2) = 4`.
 - **`limite`**: un caso por línea: `f(1) = 2 | comentario`. Con `LIMITE` como resultado se comprueba que el cálculo se detiene; con `MEMORIA`, que no cabe en la memoria del navegador, y con el nombre de un error, como `IndexError`, que falla con ese error.
-- **`datos`**: de dónde sale cada número que se cuenta en el texto. No se ve en la web: solo lo leen las pruebas. `veces(8, "criba(1000)") = 1411` comprueba la cuenta y que el texto diga «1.411». También vale `vueltas("es_primo(7)")`.
+- **`datos`**: de dónde sale cada número que se cuenta en el texto. No se ve en la web: solo lo leen las pruebas. `veces(8, "criba(1000)") = 1411` comprueba la cuenta y que el texto diga «1411». También vale `vueltas("es_primo(7)")`.
 
 - **`laboratorio`**: código que se enseña con un botón para abrirlo en el laboratorio. Las pruebas lo ejecutan.
 
@@ -103,3 +103,4 @@ Cada etapa termina con uno, en `cierre.md`. Se resuelve en el laboratorio. En la
 - Pocas cosas nuevas de Python por ficha, y siempre en `python-nuevo`. Una prueba avisa si se usa algo sin explicar.
 - Los casos límite incluyen alguno en el que el algoritmo falla, y se explica por qué.
 - Se tutea y se escribe en frases cortas.
+- Los números, sin punto en los millares: 1000 y, desde cinco cifras, con un espacio que no se parte (U+00A0), 10 000. Para Python, 1.000 es uno.

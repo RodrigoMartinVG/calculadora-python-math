@@ -77,7 +77,7 @@ fallo: Con la {dicha} sale otra casilla: la ({dicha[5]}, {dicha[-1]}).
 
 **Por qué termina.** Los bucles son `for`, y las dos funciones que usa también terminan.
 
-**Cuánto cuesta.** Un producto escalar por casilla. Con dos matrices de 100 por 100 son 10.000 casillas, y cada una pide 100 multiplicaciones: un millón en total.
+**Cuánto cuesta.** Un producto escalar por casilla. Con dos matrices de 100 por 100 son 10 000 casillas, y cada una pide 100 multiplicaciones: un millón en total.
 
 ```datos
 100 * 100 = 10000

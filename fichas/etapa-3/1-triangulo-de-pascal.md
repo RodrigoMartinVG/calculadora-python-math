@@ -67,7 +67,7 @@ fallo: Mira las dos casillas marcadas en la fila de arriba. ¿Cuánto suman?
 
 **Por qué termina.** Los dos bucles son `for`, y cada fila tiene una cantidad fija de casillas.
 
-**Cuánto cuesta.** Una suma por cada número de en medio. Con 100 filas son 4.851. Al doblar las filas, el trabajo se multiplica por cuatro.
+**Cuánto cuesta.** Una suma por cada número de en medio. Con 100 filas son 4851. Al doblar las filas, el trabajo se multiplica por cuatro.
 
 ```datos
 veces(6, "pascal(100)") = 4851

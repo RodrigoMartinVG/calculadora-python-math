@@ -61,7 +61,13 @@ test('un valor no cambia hasta que se vuelve a ejecutar su bloque', async ({ pag
 });
 
 test('explica los errores y dónde están', async ({ page }) => {
-	await abrir(page, 'def dividir(n):\n    return 1 / n', 'print("antes")\ndividir(0)', 'input()');
+	await abrir(
+		page,
+		'def dividir(n):\n    return 1 / n',
+		'print("antes")\ndividir(0)',
+		'input()',
+		'falta'
+	);
 	await ejecutar(page, 1);
 	await ejecutar(page, 2);
 	const salida = bloque(page, 2).locator('.salida');
@@ -70,6 +76,8 @@ test('explica los errores y dónde están', async ({ page }) => {
 	await expect(salida).toContainText('ZeroDivisionError: division by zero');
 	await ejecutar(page, 3);
 	await expect(bloque(page, 3).locator('.salida')).toContainText('no se puede preguntar con');
+	await ejecutar(page, 4);
+	await expect(bloque(page, 4).locator('.salida')).toContainText('ejecuta antes el bloque');
 });
 
 test('se detiene a mano y se recupera', async ({ page }) => {
@@ -143,10 +151,15 @@ test('una matriz se escribe en una cuadrícula', async ({ page }) => {
 	await page.getByRole('textbox', { name: 'Fila 1, columna 2' }).fill('hola');
 	await expect(page.getByText('«hola» no es un número')).toBeVisible();
 	await page.getByRole('textbox', { name: 'Fila 1, columna 2' }).fill('-3');
-	await page.getByRole('button', { name: 'Escribir el código' }).click();
+	await page.getByRole('textbox', { name: 'Fila 0, columna 2' }).press('Enter');
+	await expect(page.getByRole('textbox', { name: 'Fila 1, columna 0' })).toBeFocused();
+	await page.getByRole('button', { name: 'Añadir al cuaderno' }).click();
+	// Se escribe el código, se ejecuta y queda un bloque para usarla.
 	await expect(codigo(page, 1)).toHaveText('A = [[1/2, 0, 0], [0, 0, -3]]');
-	await ejecutar(page, 1);
+	await expect(codigo(page, 2)).toBeFocused();
 	await expect(definido(page).getByRole('button', { name: /^A list/ })).toBeVisible();
+	await page.getByRole('button', { name: 'Escribir una matriz' }).click();
+	await expect(page.getByRole('textbox', { name: 'Nombre' })).toHaveValue('B');
 });
 
 test('las fichas llevan su código al laboratorio', async ({ page }) => {
@@ -251,6 +264,22 @@ test('avisa al descargar una librería y corta lo muy largo', async ({ page }) =
 	await expect(bloque(page, 2).locator('.valor')).not.toContainText('2999');
 	await bloque(page, 2).getByRole('button', { name: 'Ver la salida entera' }).click();
 	await expect(bloque(page, 2).locator('.valor')).toContainText('2999');
+});
+
+test('enseña las gráficas de matplotlib debajo de su bloque', async ({ page }) => {
+	test.slow(); // descarga 13 MB
+	await abrir(page, 'import matplotlib.pyplot as plt\nplt.plot([1, 4, 9])\nplt.show()', '1 + 1');
+	await ejecutar(page, 1);
+	const grafica = bloque(page, 1).getByRole('img', { name: 'Gráfica 1 del bloque 1' });
+	await expect(grafica).toBeVisible({ timeout: 60_000 });
+	expect(await grafica.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(400);
+	await expect(bloque(page, 1)).not.toContainText('Warning');
+	await page.setViewportSize({ width: 390, height: 844 });
+	const ancho = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+	expect(ancho).toBeLessThanOrEqual(0);
+	await ejecutar(page, 2);
+	await expect(bloque(page, 2).locator('.valor')).toHaveText('2');
+	await expect(bloque(page, 2).getByRole('img')).toHaveCount(0);
 });
 
 test('el laboratorio es accesible', async ({ page }) => {

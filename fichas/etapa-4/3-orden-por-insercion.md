@@ -68,7 +68,7 @@ fallo: Tiene que retroceder más: a su izquierda quedaría el {lista[dicha - 1]}
 
 **Por qué termina.** El bucle de dentro se detiene al llegar al principio, y el de fuera pasa una vez por número.
 
-**Cuánto cuesta.** Depende de cómo esté la lista. Si ya está ordenada, nadie retrocede. Si está al revés, 100 números piden 4.950 intercambios, y 1.000 piden 499.500: con diez veces más números, cien veces más trabajo.
+**Cuánto cuesta.** Depende de cómo esté la lista. Si ya está ordenada, nadie retrocede. Si está al revés, 100 números piden 4950 intercambios, y 1000 piden 499 500: con diez veces más números, cien veces más trabajo.
 
 ```datos
 veces(6, "insercion(list(range(100, 0, -1)))") = 4950
@@ -130,7 +130,7 @@ Lo que significa «ordenado» está en una sola comparación. Si la cambias, ord
 ```limite
 insercion([]) = [] | Correcto. No hay nada que mover.
 insercion([3, 3, 1]) = [1, 3, 3] | Correcto. Dos números iguales no se intercambian entre sí: conservan su orden.
-insercion(list(range(1000, 0, -1))) = LIMITE | Mil números al revés son 499.500 intercambios, y esta página se detiene antes porque anota cada línea. En el laboratorio tarda menos de un segundo, pero con diez mil ya es para esperar.
+insercion(list(range(1000, 0, -1))) = LIMITE | Mil números al revés son 499 500 intercambios, y esta página se detiene antes porque anota cada línea. En el laboratorio tarda menos de un segundo, pero con diez mil ya es para esperar.
 insercion(["uva", "Zorro", "árbol"]) = ["Zorro", "uva", "árbol"] | Falla si querías orden alfabético. Python compara las letras por su número: primero todas las mayúsculas, después las minúsculas, y al final las que llevan tilde.
 insercion([2, "a"]) = TypeError | Falla. Un número y un texto no se pueden comparar.
 ```

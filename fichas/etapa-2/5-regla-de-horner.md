@@ -61,11 +61,12 @@ Con Horner: {veces[4]}
 
 **Por qué termina.** El `for` pasa una sola vez por cada valor de la lista.
 
-**Cuánto cuesta.** Una multiplicación por coeficiente. Por separado, x³ pide dos, y una más por su coeficiente. Con 4 coeficientes son 6 contra 4. Con 20 son 190 contra 20.
+**Cuánto cuesta.** Una multiplicación por coeficiente. Por separado, x³ pide dos, y una más por su coeficiente. Con 4 coeficientes son 6 contra 4. Con 20 son 190 contra 20. Guardando cada potencia para calcular la siguiente bajarían a 37, que sigue siendo casi el doble.
 
 ```datos
 sum(range(4)) = 6
 sum(range(20)) = 190
+18 + 19 = 37
 veces(4, "evaluar([1] * 20, 2)") = 20
 ```
 
@@ -123,4 +124,4 @@ evaluar([1, 0, -2], 1.4142135623730951) = 4.440892098500626e-16 | Falla por muy 
 
 **Dónde vuelve.** Al construir tus propios polinomios (etapa 8).
 
-Con esta ficha cierras la etapa 2. Una lista guarda resultados, y lo guardado ahorra trabajo: la criba no repite preguntas, y Horner no repite potencias.
+Es la última ficha de la etapa 2. Una lista guarda resultados, y lo guardado ahorra trabajo: la criba no repite preguntas, y Horner no repite potencias.

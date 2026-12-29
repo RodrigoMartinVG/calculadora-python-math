@@ -52,9 +52,9 @@ Dos reglas para que no se estorben:
 
 Al elegir un nombre se dibuja con las mismas piezas de las fichas: una lista de números, en barras; una matriz, en tabla, y si es de 2 × 2 también como movimiento del plano; una red, en nodos. Solo se mira: no cambia el valor ni añade nada al lenguaje.
 
-Para gráficas propias se usa `matplotlib`, que se enseña en la etapa 5.
+Para gráficas propias se usa `matplotlib`, que se enseña en la etapa 5. Salen debajo del bloque que las dibuja.
 
-Las matrices se pueden escribir en una cuadrícula. Lo que hace es escribir el código por ti: `A = [[2, 1], [1, 3]]`.
+Las matrices se pueden escribir en una cuadrícula. Lo que hace es escribir el código por ti, `A = [[2, 1], [1, 3]]`, y ejecutarlo.
 
 ## Límites reales
 

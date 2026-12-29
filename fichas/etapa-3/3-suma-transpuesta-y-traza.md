@@ -74,7 +74,7 @@ fallo: En la fila {dicha[0]} de la nueva va la columna {dicha[0]} de a, y el {a[
 
 **Por qué termina.** Los dos bucles son `for`.
 
-**Cuánto cuesta.** Una copia por casilla. Una matriz de 1.000 por 1.000 tiene un millón.
+**Cuánto cuesta.** Una copia por casilla. Una matriz de 1000 por 1000 tiene un millón.
 
 ```lineas
 1: Define la función `transpuesta`, que recibe una matriz.

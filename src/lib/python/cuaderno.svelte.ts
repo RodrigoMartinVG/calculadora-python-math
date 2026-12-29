@@ -24,6 +24,8 @@ interface Salida extends Definido {
 	salida: string;
 	valor: string | null;
 	forma: Forma | null;
+	/** Las que dibujó con matplotlib: imágenes PNG en base 64. */
+	graficas: string[];
 	error: ErrorBloque | null;
 	/** Lo que tardó. */
 	segundos: number;

@@ -75,7 +75,7 @@ fallo: El {dicha} falta, pero hay otro antes.
 
 **Por qué termina.** Los dos bucles son `for`, y un `for` siempre se acaba.
 
-**Cuánto cuesta.** Para encontrar los primos hasta 1.000 se tacha 1.411 veces. Preguntando a cada número con la ficha de primalidad harían falta 5.288 vueltas, y la diferencia crece: hasta 10.000 son 16.981 contra 117.527.
+**Cuánto cuesta.** Para encontrar los primos hasta 1000 se tacha 1411 veces. Preguntando a cada número con la ficha de primalidad harían falta 5288 vueltas, y la diferencia crece: hasta 10 000 son 16 981 contra 117 527.
 
 **Qué se paga a cambio.** Memoria. Hay que guardar una casilla por cada número, aunque al final solo interesen unos pocos. Gastar memoria para ahorrar trabajo es una idea que vas a ver muchas veces.
 
@@ -101,7 +101,7 @@ sum(vueltas(f"es_primo({k})") for k in range(2, 10001)) = 117527
 
 ```python-nuevo
 `tachado[p]`: Es la casilla `p` de la lista. Se puede leer y también cambiar. Se cuentan desde 0.
-`[False] * 4`: Repite una lista: `[False] * 3` es `[False, False, False]`.
+`[False] * 3`: Repite una lista: `[False] * 3` es `[False, False, False]`.
 `range` con salto: El tercer número dice de cuánto en cuánto se avanza. `range(25, 40, 5)` da 25, 30 y 35.
 `not`: Da la vuelta a una condición: `not True` es `False`.
 Un bucle dentro de otro: El de dentro empieza y termina entero en cada vuelta del de fuera.
@@ -141,14 +141,14 @@ def cuantos_primos(n):
     return cuantos
 ```
 
-Has quitado una lista. La otra, `tachado`, no se puede quitar: es la que recuerda el trabajo hecho.
+Para contar no hace falta guardar los primos: la lista `primos` sobra. La otra, `tachado`, no se puede quitar: es la que recuerda el trabajo hecho.
 
 ## Llevar al límite
 
 ```limite
 criba(2) = [2] | Correcto. El 2 es primo, y 2 × 2 ya se pasa, así que no se tacha nada.
 criba(1) = [] | Correcto. No hay ningún número entre 2 y 1, y el bucle no empieza.
-criba(1000000) = LIMITE | Habría que tachar 2.122.048 veces, y esta página se detiene antes porque anota cada línea. Python solo, sin anotar nada, termina en menos de un segundo.
+criba(1000000) = LIMITE | Habría que tachar 2 122 048 veces, y esta página se detiene antes porque anota cada línea. Python solo, sin anotar nada, termina en menos de un segundo.
 criba(1000000000) = MEMORIA | Falla. Pide mil millones de casillas y no caben en la memoria. El método es rápido, pero necesita tener todos los números delante a la vez.
 ```
 

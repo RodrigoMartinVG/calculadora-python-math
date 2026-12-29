@@ -18,6 +18,14 @@ RUTAS = sorted(
 )
 
 
+MILES = "\u00a0"  # el espacio que separa los millares
+
+
+def en_texto(n):
+    """Un número como se escribe para leerlo: 2144 y 45 760."""
+    return f"{n:,}".replace(",", MILES) if n > 9999 else str(n)
+
+
 def campos(bloque):
     return dict(re.findall(r"^([\w-]+): (.+)$", bloque, re.M))
 
@@ -155,9 +163,9 @@ def test_los_casos_limite_son_ciertos(ficha):
             assert e.error["tipo"] == esperado, expresion
             continue
         assert repr(e.valor) == repr(eval(esperado)), expresion
-        dicho = re.search(r"([\d.]+|Dos) vueltas", comentario)
+        dicho = re.search(rf"([\d{MILES}]+|Dos) vueltas", comentario)
         if dicho:
-            vueltas = 2 if dicho[1] == "Dos" else int(dicho[1].replace(".", ""))
+            vueltas = 2 if dicho[1] == "Dos" else int(dicho[1].replace(MILES, ""))
             assert e.total_vueltas == vueltas, expresion
 
 
@@ -175,7 +183,15 @@ def test_los_numeros_del_texto_son_ciertos(ficha):
         for linea in bloque.split("\n"):
             expresion, valor = linea.rsplit(" = ", 1)
             assert eval(expresion, ambiente) == int(valor), expresion
-            assert re.search(rf"(?<![\d.]){int(valor):_}(?!\d)".replace("_", r"\."), texto), valor
+            assert re.search(rf"(?<![\d.]){en_texto(int(valor))}(?!\d)", texto), valor
+
+
+def test_ningun_numero_lleva_punto_en_los_millares():
+    """Para Python 1.000 es uno: quien lo copiara obtendría un resultado falso."""
+    for ruta in (RAIZ / "fichas").glob("etapa-*/*.md"):
+        texto = ruta.read_text()
+        assert not re.findall(r"(?<![\d.])[1-9]\d{0,2}(?:\.\d{3})+(?![\d.])", texto), ruta.name
+        assert not re.findall(rf"(?<![\d{MILES}])\d{MILES}\d{{3}}(?![\d{MILES}])", texto), ruta.name
 
 
 def test_los_ejemplos_de_python_son_ciertos(ficha):

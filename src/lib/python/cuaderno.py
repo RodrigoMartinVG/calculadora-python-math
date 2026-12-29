@@ -5,12 +5,16 @@ línea y los nombres que quedan definidos.
 """
 
 import ast
+import base64
 import inspect
 import io
 import json
+import os
 import re
+import sys
 import time
 import traceback
+import warnings
 from contextlib import redirect_stderr, redirect_stdout
 
 from motor import forma, texto
@@ -19,6 +23,10 @@ import algoritmos
 
 INICIO = "from algoritmos import *"
 MAX_SALIDA = 100_000  # caracteres que se guardan de lo que imprime un bloque
+
+# matplotlib dibuja sin abrir una ventana, y cada gráfica se enseña debajo de su bloque.
+os.environ["MPLBACKEND"] = "agg"
+warnings.filterwarnings("ignore", message="FigureCanvasAgg is non-interactive")
 
 ambiente = {"__name__": "__main__"}
 exec(INICIO, ambiente)
@@ -49,22 +57,36 @@ def ejecutar(codigo, numero):
             escrito = None if valor is None else escribir(valor)
         except BaseException as fallo:  # también exit(), que apagaría Python
             escrito, error = None, explicar(fallo, numero)
+        dibujos = graficas()
     segundos = time.perf_counter() - antes
     return {
         "salida": salida.getvalue(),
         "valor": escrito,
         "forma": forma(valor),
+        "graficas": dibujos,
         "error": error,
         "segundos": segundos,
         **definido(),
     }
 
 
+def graficas():
+    """Las gráficas de matplotlib que dejó abiertas el bloque, como imágenes en base 64."""
+    plt = sys.modules.get("matplotlib.pyplot")
+    imagenes = []
+    for n in plt.get_fignums() if plt else []:
+        imagen = io.BytesIO()
+        plt.figure(n).savefig(imagen, format="png", dpi=160, bbox_inches="tight")
+        imagenes.append(base64.b64encode(imagen.getvalue()).decode())
+        plt.close(n)
+    return imagenes
+
+
 def escribir(valor):
     try:
         return repr(valor)[:MAX_SALIDA]
     except ValueError:
-        return texto(valor)  # Python no escribe números de más de 4.300 cifras
+        return texto(valor)  # Python no escribe números de más de 4300 cifras
 
 
 def explicar(error, numero):

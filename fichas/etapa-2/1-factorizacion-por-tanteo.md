@@ -77,7 +77,7 @@ fallo: Lo que se divide entre 4 también se divide entre 2, y de {n} ya se sacar
 
 **Por qué termina.** En cada vuelta, o `n` se achica o `d` crece. En algún momento `d * d` se pasa de `n`.
 
-**Cuánto cuesta.** Depende de los factores, no del tamaño. Con 1.000.000 bastan 14 vueltas, porque está hecho de doses y cincos. Con 1.000.003, que es primo, hacen falta 999.
+**Cuánto cuesta.** Depende de los factores, no del tamaño. Con 1 000 000 bastan 14 vueltas, porque está hecho de doses y cincos. Con 1 000 003, que es primo, hacen falta 999.
 
 ```datos
 vueltas("factorizar(1000000)") = 14
@@ -140,7 +140,7 @@ Una sola palabra cambia todo: `if` mira una vez y `while` insiste.
 factorizar(97) = [97] | Correcto. Es primo, y su único factor es él mismo.
 factorizar(1) = [] | Correcto. El 1 no tiene factores primos, y la lista queda vacía.
 factorizar(-12) = [] | Falla. El bucle no empieza y parece que −12 no tuviera factores. Se arregla quitando antes el signo.
-factorizar(1000036000099) = LIMITE | Es 1.000.003 × 1.000.033, dos primos. Hay que probar un millón de números hasta llegar al primero.
+factorizar(1000036000099) = LIMITE | Es 1 000 003 × 1 000 033, dos primos. Hay que probar un millón de números hasta llegar al primero.
 ```
 
 ```datos

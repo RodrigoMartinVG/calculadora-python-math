@@ -101,6 +101,6 @@ acumular([5, 2, 7, 1, 3]) = [0, 5, 7, 14, 15, 18] | Aquí está su punto débil.
 acumular([0.1, 0.2, 0.3]) = [0, 0.1, 0.30000000000000004, 0.6000000000000001] | Falla por muy poco. Con decimales, el error de cada suma se arrastra a las siguientes.
 ```
 
-**En la práctica.** Python lo trae como `accumulate`, en la librería `itertools`, y `numpy` lo llama `cumsum`.
+**En la práctica.** Python lo trae como `accumulate`, en la librería `itertools`. No pone el 0 del principio: hay que pedírselo con `accumulate(lista, initial=0)`. La librería `numpy` lo llama `cumsum`, y tampoco lo pone.
 
 **Dónde vuelve.** En la ficha siguiente, y al calcular áreas con la regla del trapecio (etapa 5).

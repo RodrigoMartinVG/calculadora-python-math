@@ -99,7 +99,7 @@ Prueba `multiplicar(-3, 5)` y verás que da 0: como `a` no es mayor que 0, el bu
 ```cambiar
 funcion: multiplicar
 pista: −3 × 5 es lo mismo que 3 × (−5). Antes del `while`, pregunta `if a < 0:` y, dentro, cambia el signo de los dos números. El signo se cambia así: `a = -a`.
-casos: multiplicar(-3, 5) = -15; multiplicar(-3, -5) = 15; multiplicar(3, -5) = -15; multiplicar(13, 24) = 312; multiplicar(0, 9) = 0
+casos: multiplicar(-3, 5) = -15; multiplicar(-3, -5) = 15; multiplicar(3, -5) = -15; multiplicar(13, 24) = 312; multiplicar(-1, 7) = -7; multiplicar(0, 9) = 0
 ```
 
 ```solucion

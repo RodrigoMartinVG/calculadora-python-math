@@ -17,7 +17,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 
 **Pregunta de apertura.** ¿Cómo se resuelve con pocas cuentas algo que parece pedir muchas?
 
-**Problema de cierre.** Contar cuántos primos hay hasta 1.000, usando `es_primo` dentro de un bucle. Son 168.
+**Problema de cierre.** Contar cuántos primos hay hasta 1000, usando `es_primo` dentro de un bucle. Son 168.
 
 **El laboratorio gana.** `mcd`, `multiplicar`, `potencia`, `es_primo` y `raiz`, con números de cualquier tamaño.
 
@@ -78,7 +78,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 
 **Pregunta de apertura.** ¿Cómo se guardan muchos resultados, y cómo se aprovechan para no repetir trabajo?
 
-**Problema de cierre.** Encontrar los números perfectos hasta 10.000 sin que tarde. Son 6, 28, 496 y 8.128.
+**Problema de cierre.** Encontrar los números perfectos hasta 10 000 sin que tarde. Son 6, 28, 496 y 8128.
 
 **El laboratorio gana.** Factorizar, listar primos, cambiar de base y evaluar polinomios. Las listas se escriben y se guardan con nombre.
 
@@ -200,7 +200,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 
 **Pregunta de apertura.** ¿Cuánto cambia el tiempo cuando los datos crecen?
 
-**Problema de cierre.** Encontrar en una lista de 2.000 números dos que sumen 1.000 sin comparar todos con todos.
+**Problema de cierre.** Encontrar en una lista de 2000 números dos que sumen 1000 sin comparar todos con todos.
 
 **El laboratorio gana.** Buscar, ordenar y medir cuánto tarda cada método con tus propios datos.
 
@@ -376,7 +376,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Python nuevo:** partes de una lista `lista[1:]`.
 - **Dibujo:** llamadas. *Pregunta:* ¿Qué ramas faltan en este nivel?
 - **Cambiar:** solo las que empiezan por un elemento dado.
-- **Al límite:** Con 10 elementos ya son 3.628.800.
+- **Al límite:** Con 10 elementos ya son 3 628 800.
 
 ### 6.4 Generar subconjuntos
 

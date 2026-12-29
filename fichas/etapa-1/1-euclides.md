@@ -7,7 +7,7 @@ resumen: Encuentra el número más grande que divide exactamente a otros dos.
 
 Quieres simplificar la fracción 18/48 de una sola vez. Necesitas el número más grande que divide a los dos: su **máximo común divisor**.
 
-Podrías probar todos los números, de 18 hacia abajo. Euclides describió un atajo hace más de dos mil años: **divide, quédate con el resto y repite**.
+Podrías probar todos los números, de 18 hacia abajo. Hay un atajo que Euclides ya describió hace más de dos mil años. Él restaba una y otra vez; con divisiones se llega antes: **divide, quédate con el resto y repite**.
 
 | Divides | Resto |
 |---|---|

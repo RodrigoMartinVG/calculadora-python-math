@@ -25,10 +25,10 @@ Es lo mismo que hacías en la raíz cuadrada entera. Ahora se busca dentro de un
 `desde` y `hasta` son las posiciones entre las que todavía puede estar el valor.
 
 ```predecir
-pregunta: Con 15 números hacen falta 4 vueltas como mucho. ¿Y con 1.000?
+pregunta: Con 15 números hacen falta 4 vueltas como mucho. ¿Y con 1000?
 respuesta: 10
 comprobar: vueltas buscar_ordenada(range(1000), 999)
-explicacion: Cada vuelta deja menos de la mitad: 1.000, 500, 250, 125, 62, 31, 15, 7, 3, 1. Son 10 vueltas. Con el doble de números solo haría falta una más.
+explicacion: Cada vuelta deja la mitad o menos: 1000, 500, 250, 125, 62, 31, 15, 7, 3, 1. Son 10 vueltas. Con el doble de números solo haría falta una más.
 ```
 
 ## Ejecutar
@@ -100,7 +100,7 @@ Cuando el valor no está, haz que diga **en qué posición habría que ponerlo**
 ```cambiar
 funcion: donde_va
 pista: Se cambia una sola línea. Cuando el bucle termina sin encontrarlo, a la izquierda de `desde` son todos menores, y de `desde` en adelante son todos mayores.
-casos: donde_va([10, 20, 30], 25) = 2; donde_va([10, 20, 30], 5) = 0; donde_va([10, 20, 30], 35) = 3; donde_va([10, 20, 30], 20) = 1; donde_va([], 5) = 0
+casos: donde_va([10, 20, 30], 25) = 2; donde_va([10, 20, 30], 5) = 0; donde_va([10, 20, 30], 35) = 3; donde_va([10, 20, 30], 20) = 1; donde_va([1, 3, 5, 7, 9, 11, 13], 10) = 5; donde_va([], 5) = 0
 ```
 
 ```inicio

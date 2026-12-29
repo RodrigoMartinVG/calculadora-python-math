@@ -25,7 +25,7 @@ Hazlo en papel con 53. ¿Hasta qué número tienes que probar?
 
 ## Predecir
 
-Esta función puede terminar en dos sitios distintos. Búscalos antes de responder.
+Esta función puede terminar en tres sitios distintos, uno por cada `return`. Busca en cuál termina con 49 antes de responder.
 
 ```predecir
 pregunta: Al calcular `es_primo(49)`, ¿cuál es el último número `d` que llega a probar?
@@ -61,7 +61,7 @@ Luego usa **Cambia el alto**. Con 36, busca todas las parejas de divisores: al p
 
 **Por qué termina.** O encuentra un divisor, o `d` sigue creciendo hasta que su cuadrado se pasa de `n`.
 
-**Cuánto cuesta.** Depende de la suerte. Un número par se resuelve en una vuelta. Un primo es el peor caso, porque obliga a probarlo todo: con 1.000.003 son 999 vueltas.
+**Cuánto cuesta.** Depende de la suerte. Un número par se resuelve en una vuelta. Un primo es el peor caso, porque obliga a probarlo todo: con 1 000 003 son 999 vueltas.
 
 **Qué se podría mejorar.** Si el 2 no lo divide, tampoco lo dividen el 4 ni el 6. Se hacen pruebas de más.
 
@@ -90,7 +90,7 @@ Haz que devuelva **el divisor más chico** mayor que 1, en vez de decir solo si 
 ```cambiar
 funcion: menor_divisor
 pista: Solo tienes que cambiar lo que devuelven dos de los tres `return`. Piensa qué variable tiene el dato en cada momento.
-casos: menor_divisor(91) = 7; menor_divisor(97) = 97; menor_divisor(49) = 7; menor_divisor(2) = 2; menor_divisor(1000001) = 101
+casos: menor_divisor(91) = 7; menor_divisor(12) = 2; menor_divisor(97) = 97; menor_divisor(49) = 7; menor_divisor(2) = 2; menor_divisor(1000001) = 101
 ```
 
 ```inicio
@@ -124,8 +124,8 @@ Acabas de escribir la pieza principal para descomponer un número en factores, q
 ```limite
 es_primo(1) = False | Correcto, gracias a las líneas 2 y 3. Sin ellas diría que es primo.
 es_primo(2) = True | Correcto. El bucle no empieza, porque 2 × 2 ya se pasa de 2.
-es_primo(2147483647) = True | Es primo, y hacen falta 46.339 vueltas para saberlo.
-es_primo(2305843009213693951) = LIMITE | También es primo, pero harían falta unos 1.500 millones de vueltas. La página se detiene antes.
+es_primo(2147483647) = True | Es primo, y hacen falta 46 339 vueltas para saberlo.
+es_primo(2305843009213693951) = LIMITE | También es primo, pero harían falta unos 1500 millones de vueltas. La página se detiene antes.
 ```
 
 El último caso no es un error del código: es un límite **del método**. Un número con el doble de cifras no cuesta el doble, sino muchísimo más.

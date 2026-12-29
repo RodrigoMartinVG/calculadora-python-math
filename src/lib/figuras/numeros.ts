@@ -6,8 +6,12 @@ export function entero(texto: string | undefined) {
 	return Number.isSafeInteger(n) ? n : null;
 }
 
-/** Un número para leer, con puntos en los millares: 2.144. */
-export const cifras = (n: number) => n.toLocaleString('es', { useGrouping: 'always' });
+/**
+ * Un número para leer: 2144 y 45 760. El espacio, y no un punto, porque para Python
+ * 45.760 es un decimal.
+ */
+export const cifras = (n: number) =>
+	n.toLocaleString('es', { useGrouping: 'min2' }).replaceAll('.', '\u00a0');
 
 /** Una lista entera: '[2, 3]' pasa a ['2', '3']. */
 export function lista(texto: string | undefined) {

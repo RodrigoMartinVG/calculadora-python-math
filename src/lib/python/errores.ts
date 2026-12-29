@@ -1,11 +1,10 @@
+import { cifras } from '#lib/figuras/numeros.ts';
 import type { ErrorBloque } from './cuaderno.svelte.ts';
 import type { Forma, Resumen } from './python.svelte.ts';
 
 const AYUDAS: Record<string, string> = {
 	IndentationError: 'Revisa los espacios al comienzo de esa línea: indican qué está dentro de qué.',
 	TabError: 'En esa línea se mezclan tabuladores y espacios. Usa solo espacios.',
-	SyntaxError:
-		'Python no entiende cómo está escrita esa línea. Suele faltar un paréntesis o los dos puntos del final.',
 	NameError: 'Usas un nombre que no existe. Mira si está bien escrito.',
 	UnboundLocalError: 'Usas una variable antes de darle un primer valor.',
 	IndexError: 'En esa línea se pide una casilla que la lista no tiene.',
@@ -16,24 +15,46 @@ const AYUDAS: Record<string, string> = {
 	KeyError: 'Se busca una clave que no está en el diccionario.',
 	RecursionError: 'Una función se llama a sí misma demasiadas veces.',
 	ModuleNotFoundError: 'No hay ninguna librería con ese nombre.',
-	AssertionError: 'Un `assert` esperaba algo que no se cumple.',
-	EOFError: 'Aquí no se puede preguntar con `input`. Escribe el valor en el código.',
-	OSError: 'Aquí no se puede preguntar con `input` ni usar archivos de tu equipo.',
+	AssertionError: 'Un assert esperaba algo que no se cumple.',
+	EOFError: 'Aquí no se puede preguntar con input. Escribe el valor en el código.',
+	OSError: 'Aquí no se puede preguntar con input ni usar archivos de tu equipo.',
 	TypeError: 'En esa línea se mezclan datos que no se pueden operar juntos, o faltan datos.'
 };
+
+/** Python dice con cuidado qué le extraña de cómo está escrita una línea. */
+const ESCRITURA: [RegExp, string][] = [
+	[
+		/'=='/,
+		'Para preguntar si dos cosas son iguales se escribe ==, con dos signos. Uno solo guarda un valor.'
+	],
+	[/expected ':'/, 'Faltan los dos puntos del final.'],
+	[/was never closed/, 'Se abre un paréntesis o un corchete que no se cierra.'],
+	[/unmatched|does not match/, 'Se cierra un paréntesis o un corchete que no es el que se abrió.'],
+	[/unterminated/, 'Faltan las comillas del final de un texto.'],
+	[/non-printable/, 'Hay un espacio especial, copiado de un texto. Bórralo y escríbelo otra vez.'],
+	[
+		/outside function/,
+		'Esa línea tiene que ir dentro de una función. Revisa los espacios del comienzo.'
+	]
+];
+
+function ayuda(tipo: string, mensaje: string) {
+	if (tipo !== 'SyntaxError') return AYUDAS[tipo] ?? '';
+	const conocida = ESCRITURA.find(([parte]) => parte.test(mensaje))?.[1];
+	return conocida ?? 'Python no entiende cómo está escrita esa línea.';
+}
 
 /** Cuenta en español por qué un cálculo no dio resultado. */
 export function explicar(r: Resumen, funcion: string): string {
 	if (r.detenido) {
-		const lineas = r.limite.toLocaleString('es');
-		return `Se detuvo después de ${lineas} líneas ejecutadas. O el cálculo es enorme, o hay un bucle que nunca termina.`;
+		return `Se detuvo después de ${cifras(r.limite)} líneas ejecutadas. O el cálculo es enorme, o hay un bucle que nunca termina.`;
 	}
 	if (!r.error) return '';
 	const { tipo, mensaje, linea } = r.error;
 	if (tipo === 'NameError' && linea === null) {
 		return `No encuentro la función ${funcion}. Tiene que seguir llamándose así.`;
 	}
-	const partes = [linea ? `Línea ${linea}.` : '', AYUDAS[tipo] ?? ''];
+	const partes = [linea ? `Línea ${linea}.` : '', ayuda(tipo, mensaje)];
 	const original = [tipo, mensaje].filter(Boolean).join(': ');
 	return [...partes, `Python dice: ${original}`].filter(Boolean).join(' ');
 }
@@ -48,8 +69,13 @@ export function explicarBloque(
 		bloque === numero ? '' : ` del bloque [${bloque}]`,
 		dentro ? `, dentro de ${dentro}` : ''
 	].join('');
+	// En el cuaderno, un nombre también puede faltar porque su bloque está sin ejecutar.
+	const porEjecutar =
+		tipo === 'NameError' && !dentro ? 'O ejecuta antes el bloque que lo define.' : '';
 	return {
-		explicacion: [donde && `${donde}.`, AYUDAS[tipo] ?? ''].filter(Boolean).join(' '),
+		explicacion: [donde && `${donde}.`, ayuda(tipo, mensaje), porEjecutar]
+			.filter(Boolean)
+			.join(' '),
 		original: [tipo, mensaje].filter(Boolean).join(': ')
 	};
 }
@@ -62,6 +88,14 @@ const FORMAS: Record<Forma, string> = {
 
 /** Cuenta por qué no se pudo leer lo que se escribió como entrada. */
 export const explicarEntrada = (escrita: string, forma: Forma) => `«${escrita}» ${FORMAS[forma]}`;
+
+/** «1.500» es mil quinientos en un texto, y uno y medio en Python. Se calcula igual, pero se avisa. */
+export function avisarDeMiles(escritas: string[]) {
+	const dudosa = escritas.find((escrita) => /^\s*-?[1-9]\d{0,2}(\.\d{3})+\s*$/.test(escrita));
+	if (!dudosa) return '';
+	const [numero, entero] = [dudosa.trim(), dudosa.trim().replaceAll('.', '')];
+	return `En Python el punto separa los decimales. Si con ${numero} querías decir ${cifras(Number(entero))}, escribe ${entero}.`;
+}
 
 export const mensajeDe = (error: unknown) =>
 	error instanceof Error ? error.message : String(error);

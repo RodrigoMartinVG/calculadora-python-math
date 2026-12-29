@@ -42,7 +42,9 @@
 	function crear(codigo: string) {
 		creando = false;
 		borrado = null;
-		enfocar(almacen.llevar(codigo));
+		cuaderno.ejecutar({ id: almacen.llevar(codigo), codigo });
+		if (almacen.cuaderno.at(-1)?.codigo.trim()) insertar();
+		else enfocar(almacen.cuaderno.at(-1)!.id);
 	}
 </script>
 
@@ -79,7 +81,11 @@
 				recupera.
 			</p>
 		{/if}
-		{#if creando}<CrearMatriz alCrear={crear} alCerrar={() => (creando = false)} />{/if}
+		{#if creando}<CrearMatriz
+				usados={almacen.cuaderno.flatMap(({ codigo }) => codigo.match(/^\w+(?=\s*=)/gm) ?? [])}
+				alCrear={crear}
+				alCerrar={() => (creando = false)}
+			/>{/if}
 
 		<div class="primera"><code>from algoritmos import *</code></div>
 		{#if almacen.abierto}

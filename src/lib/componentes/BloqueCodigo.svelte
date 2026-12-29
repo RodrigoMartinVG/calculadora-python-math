@@ -121,6 +121,9 @@
 				<p class="aviso">{resultado.fallo}</p>
 			{:else if resultado}
 				{#if resultado.salida}<pre>{cortar(resultado.salida)}</pre>{/if}
+				{#each resultado.graficas as grafica, i (i)}
+					<img src="data:image/png;base64,{grafica}" alt="Gráfica {i + 1} del bloque {lugar}" />
+				{/each}
 				{#if error}
 					<p class="aviso">{error.explicacion}</p>
 					<pre class="original">{error.original}</pre>
@@ -139,6 +142,12 @@
 </section>
 
 <style>
+	img {
+		display: block;
+		max-width: 100%;
+		margin: 0.75rem 0;
+		border-radius: 5px;
+	}
 	section {
 		display: grid;
 		grid-template-columns: 3.25rem minmax(0, 1fr);

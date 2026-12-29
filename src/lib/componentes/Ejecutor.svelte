@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte';
 	import type { Algoritmo } from '#lib/fichas.ts';
 	import { llevarAlLaboratorio } from '#lib/llevar.ts';
-	import { mensajeDe, explicarEntrada } from '#lib/python/errores.ts';
+	import { avisarDeMiles, explicarEntrada, mensajeDe } from '#lib/python/errores.ts';
 	import { python, type Recorrido as Datos } from '#lib/python/python.svelte.ts';
 	import Recorrido from './Recorrido.svelte';
 
@@ -13,6 +13,7 @@
 	let ocupado = $state(false);
 	let recorrido = $state.raw<Datos | null>(null);
 	let fallo = $state('');
+	let miles = $state('');
 	/** Cambia al ejecutar desde aquí. Si los datos los cambia el dibujo, sigue siendo el mismo. */
 	let tanda = $state(0);
 	let alFinal = $state(false);
@@ -24,6 +25,7 @@
 
 	async function correr(otraTanda = true, final = false) {
 		ocupado = true;
+		miles = avisarDeMiles(valores);
 		try {
 			const { fuente, funcion, entradas, guion } = algoritmo;
 			const ejemplos = entradas.map((entrada) => entrada.valor);
@@ -82,6 +84,7 @@
 	</button>
 </form>
 
+{#if miles}<p class="nota" role="status">{miles}</p>{/if}
 {#if fallo}
 	<p class="aviso" role="alert">{fallo}</p>
 {:else if recorrido}

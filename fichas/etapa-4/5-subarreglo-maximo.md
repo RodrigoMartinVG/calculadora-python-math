@@ -65,8 +65,8 @@ Una sola pasada: {veces[5]}
 | Números | Cada tramo desde cero | Con los totales | Una sola pasada |
 |---|---|---|---|
 | 10 | 220 | 65 | 10 |
-| 100 | 171.700 | 5.150 | 100 |
-| 1.000 | 167.167.000 | 501.500 | 1.000 |
+| 100 | 171 700 | 5150 | 100 |
+| 1000 | 167 167 000 | 501 500 | 1000 |
 
 Con diez veces más números, el primero trabaja unas mil veces más; el segundo, unas cien, y el tercero, diez. Eso importa más que lo rápido que sea el ordenador.
 
@@ -124,7 +124,7 @@ Saber cuánto suma no alcanza: haz que diga **qué tramo es**. Tiene que devolve
 ```cambiar
 funcion: cual_tramo
 pista: Hace falta recordar dónde empezó el tramo de ahora. Cuando `actual` queda negativo se vuelve a 0, y el siguiente empieza en `i + 1`. Cuando se supera el mejor, se apuntan los dos bordes.
-casos: cual_tramo([2, -5, 4, -1, 3, -6, 5, -2]) = [2, 5]; cual_tramo([1, 2, 3]) = [0, 3]; cual_tramo([-1, 4]) = [1, 2]; cual_tramo([-3, -1]) = [0, 0]
+casos: cual_tramo([2, -5, 4, -1, 3, -6, 5, -2]) = [2, 5]; cual_tramo([1, 2, 3]) = [0, 3]; cual_tramo([-1, 1]) = [1, 2]; cual_tramo([1]) = [0, 1]; cual_tramo([-3, -1]) = [0, 0]
 ```
 
 ```inicio
@@ -172,8 +172,8 @@ mejor_tramo([1, 2, 3]) = 6 | Correcto. Si no hay negativos, lo mejor es la lista
 mejor_tramo([-3, -1, -2]) = 0 | Depende de lo que quieras. Responde 0, que es no elegir ningún día. Si hay que elegir al menos uno, la respuesta sería −1, y el código tendría que cambiar.
 ```
 
-**En la práctica.** Se conoce como algoritmo de Kadane. Sirve para encontrar el tramo que más destaca en cualquier serie de números: ventas, temperaturas o el brillo de una fila de píxeles.
+**En la práctica.** Se conoce como algoritmo de Kadane. Encuentra el tramo que más destaca en una serie de números. Si son todos positivos, como unas ventas, primero se le resta la media a cada uno. Sin eso, el mejor tramo sería siempre la lista entera.
 
 **Dónde vuelve.** Guardar la mejor respuesta que termina en cada lugar es una forma de programación dinámica, la idea de toda la etapa 7.
 
-Con esta ficha cierras la etapa 4. La misma pregunta puede costar mil veces más o mil veces menos según cómo la pienses.
+Es la última ficha de la etapa 4. La misma pregunta puede costar mil veces más o mil veces menos según cómo la pienses.
