@@ -385,6 +385,7 @@ test('el rectángulo de puntos se cambia a mano hasta avanzar', async ({ page })
 	await page.goto('fichas/primalidad-por-tanteo/ejecutar');
 	await page.getByRole('textbox', { name: 'n', exact: true }).fill('12');
 	await page.getByRole('button', { name: 'Ejecutar' }).click();
+	await expect(page.getByText('es_primo(12) = False')).toBeVisible(); // al llegar, el mando vuelve a 1
 	const alto = page.getByRole('slider', { name: 'Cambia el alto' });
 	await alto.fill('4');
 	const parejas = page.locator('.pareja');
