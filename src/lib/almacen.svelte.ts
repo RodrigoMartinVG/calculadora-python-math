@@ -12,6 +12,8 @@ interface Avance {
 	/** Los días en que se resolvió el reto y en que se repasó por última vez. */
 	resuelta?: string;
 	repasada?: string;
+	/** Los problemas resueltos, por el nombre de su función. */
+	problemas?: string[];
 }
 /** Un bloque de código del laboratorio. */
 export interface Trozo {
@@ -179,7 +181,7 @@ class Almacen {
 		const lugar = fichas.findIndex(({ id }) => id === this.ultima);
 		if (lugar < 0) return fichas[0];
 		const { paso, resuelta } = this.avance(fichas[lugar]!.id);
-		return fichas[resuelta && paso === 'al-limite' ? lugar + 1 : lugar];
+		return fichas[resuelta && (paso === 'al-limite' || paso === 'resolver') ? lugar + 1 : lugar];
 	}
 
 	get ultima() {
@@ -201,6 +203,10 @@ class Almacen {
 	}
 	resolver(ficha: string) {
 		this.#anotar(ficha, { resuelta: hoy() });
+	}
+	resolverProblema(ficha: string, funcion: string) {
+		const { problemas = [] } = this.avance(ficha);
+		if (!problemas.includes(funcion)) this.#anotar(ficha, { problemas: [...problemas, funcion] });
 	}
 	repasar(ficha: string) {
 		this.#anotar(ficha, { repasada: hoy() });

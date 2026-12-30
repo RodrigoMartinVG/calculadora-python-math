@@ -131,7 +131,7 @@ button svg {
 	fill: currentColor;
 }
 /* Una etiqueta que hace de botón: la de elegir un archivo del equipo. */
-label.boton {
+.boton {
 	display: inline-flex;
 	align-items: center;
 	min-height: 2.75rem;
@@ -142,10 +142,10 @@ label.boton {
 	border-radius: 6px;
 	cursor: pointer;
 }
-label.boton:hover {
+.boton:hover {
 	border-color: var(--tenue);
 }
-label.boton:focus-within {
+.boton:focus-within {
 	outline: 2px solid var(--acento);
 	outline-offset: 2px;
 }

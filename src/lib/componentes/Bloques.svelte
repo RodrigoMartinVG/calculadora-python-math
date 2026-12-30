@@ -9,6 +9,7 @@
 	import Ejecutor from './Ejecutor.svelte';
 	import Limites from './Limites.svelte';
 	import Prediccion from './Prediccion.svelte';
+	import Problemas from './Problemas.svelte';
 	import PythonNuevo from './PythonNuevo.svelte';
 	import Suelo from '#lib/figuras/Suelo.svelte';
 
@@ -38,6 +39,8 @@
 		<Ejecutor {algoritmo} />
 	{:else if bloque.tipo === 'lineas'}
 		<CodigoExplicado {algoritmo} />
+	{:else if bloque.tipo === 'otra'}
+		<div class="lectura"><Codigo lineas={bloque.lineas} /></div>
 	{:else if bloque.tipo === 'python-nuevo'}
 		<div class="lectura"><PythonNuevo terminos={bloque.terminos} /></div>
 	{:else if bloque.tipo === 'cambiar'}
@@ -51,5 +54,7 @@
 		</div>
 	{:else if bloque.tipo === 'limite'}
 		<div class="lectura"><Limites {algoritmo} casos={bloque.casos} /></div>
+	{:else if bloque.tipo === 'problemas'}
+		<div class="lectura"><Problemas {id} problemas={bloque.problemas} /></div>
 	{/if}
 {/each}

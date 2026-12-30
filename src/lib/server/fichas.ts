@@ -1,6 +1,15 @@
 /** Lee las fichas (Markdown) y los algoritmos (Python) al construir la web. */
 import { marked, type Token, type TokensList } from 'marked';
-import { PASOS, type Algoritmo, type Bloque, type Cierre, type Repasable } from '#lib/fichas.ts';
+import {
+	PASOS,
+	type Algoritmo,
+	type Arreglo,
+	type Bloque,
+	type Cierre,
+	type Mezclados,
+	type Problema,
+	type Repasable
+} from '#lib/fichas.ts';
 import { resaltar } from './resaltar.ts';
 
 const archivos = import.meta.glob<string>('/fichas/etapa-*/[0-9]*.md', {
@@ -9,6 +18,11 @@ const archivos = import.meta.glob<string>('/fichas/etapa-*/[0-9]*.md', {
 	eager: true
 });
 const archivosCierre = import.meta.glob<string>('/fichas/etapa-*/cierre.md', {
+	query: '?raw',
+	import: 'default',
+	eager: true
+});
+const archivosMezclados = import.meta.glob<string>('/fichas/etapa-*/mezclados.md', {
 	query: '?raw',
 	import: 'default',
 	eager: true
@@ -62,7 +76,7 @@ export interface Ficha {
 	/** Por qué conviene seguir con la siguiente. */
 	siguiente: string | null;
 	algoritmo: Algoritmo;
-	/** Los bloques de cada paso, en el orden de PASOS. */
+	/** Los bloques de cada paso, en el orden de PASOS. Sin problemas, falta el último. */
 	pasos: Bloque[][];
 }
 
@@ -98,6 +112,43 @@ function extraerFunciones(modulo: string, funciones: string[], donde: string) {
 		.join('\n\n');
 }
 
+const leerTerminos = (contenido: string, donde: string) =>
+	campos(contenido, donde).pares.map(([termino, significado]) => ({
+		termino: enLinea(termino),
+		significado: enLinea(significado)
+	}));
+
+/** Cada problema empieza con su título, y lo que va detrás de la solución se lee al resolverlo. */
+function leerProblema(texto: string, donde: string): Problema {
+	const corte = texto.indexOf('\n');
+	const partes = marked.lexer(texto.slice(corte));
+	const titulo = texto.slice(0, corte);
+	const codigo = (lenguaje: string) => {
+		const parte = partes.find((p) => p.type === 'code' && p.lang === lenguaje);
+		if (!parte) throw new Error(`${donde}: a «${titulo}» le falta «${lenguaje}»`);
+		return (parte as { text: string }).text;
+	};
+	const lugar = partes.findIndex((p) => p.type === 'code');
+	const html = (trozo: Token[]) =>
+		trozo
+			.filter((p) => p.type !== 'code' && p.type !== 'space')
+			.map((p) => aHtml(p, partes))
+			.join('');
+	const c = campos(codigo('problema'), donde);
+	const inicio = codigo('empieza');
+	return {
+		funcion: /^def (\w+)/m.exec(inicio)?.[1] ?? '',
+		titulo,
+		clase: c.opcional('clase'),
+		enunciado: html(partes.slice(0, lugar)),
+		inicio,
+		casos: c.pedir('casos'),
+		pistas: c.pares.filter(([clave]) => clave === 'pista').map(([, pista]) => enLinea(pista)),
+		solucion: resaltar(codigo('resuelto')),
+		despues: html(partes.slice(lugar))
+	};
+}
+
 function leerPaso(texto: string, algoritmo: Algoritmo, donde: string): Bloque[] {
 	const partes = marked.lexer(texto);
 	const codigos = new Map(
@@ -105,11 +156,14 @@ function leerPaso(texto: string, algoritmo: Algoritmo, donde: string): Bloque[] 
 	);
 	const bloques: Bloque[] = [];
 	let destino = bloques;
+	/** El último arreglo: el código que lo sigue es suyo. */
+	let arreglo: Arreglo | null = null;
 
 	for (const parte of partes) {
 		if (parte.type === 'space') continue;
 		if (parte.type !== 'code') {
 			destino.push({ tipo: 'texto', html: aHtml(parte, partes) });
+			arreglo = null;
 			continue;
 		}
 		const contenido = parte.text as string;
@@ -137,13 +191,11 @@ function leerPaso(texto: string, algoritmo: Algoritmo, donde: string): Bloque[] 
 				destino.push({ tipo: 'lineas' });
 				break;
 			case 'python-nuevo':
-				destino.push({
-					tipo: 'python-nuevo',
-					terminos: campos(contenido, donde).pares.map(([termino, significado]) => ({
-						termino: enLinea(termino),
-						significado: enLinea(significado)
-					}))
-				});
+				if (arreglo) arreglo.terminos = leerTerminos(contenido, donde);
+				else destino.push({ tipo: 'python-nuevo', terminos: leerTerminos(contenido, donde) });
+				break;
+			case 'otra':
+				destino.push({ tipo: 'otra', lineas: resaltar(contenido) });
 				break;
 			case 'cambiar': {
 				const c = campos(contenido, donde);
@@ -177,11 +229,45 @@ function leerPaso(texto: string, algoritmo: Algoritmo, donde: string): Bloque[] 
 						const [caso = '', comentario = ''] = linea.split(' | ');
 						return {
 							expresion: caso.slice(0, caso.lastIndexOf(' = ')),
-							comentario: enLinea(comentario)
+							comentario: enLinea(comentario),
+							arreglo: null
 						};
 					})
 				});
 				break;
+			case 'arreglo': {
+				const c = campos(contenido, donde);
+				arreglo = {
+					pista: enLinea(c.pedir('pista')),
+					idea: enLinea(c.pedir('idea')),
+					pruebas: c
+						.pedir('prueba')
+						.split('; ')
+						.map((caso) => caso.slice(0, caso.lastIndexOf(' = '))),
+					fuente: algoritmo.fuente,
+					lineas: [],
+					nuevas: [],
+					cuesta: c.opcional('cuesta') && enLinea(c.pedir('cuesta')),
+					terminos: []
+				};
+				const caso = bloques
+					.flatMap((bloque) => (bloque.tipo === 'limite' ? bloque.casos : []))
+					.find(({ expresion }) => expresion === c.pedir('caso'));
+				if (!caso) throw new Error(`${donde}: no hay ningún caso límite «${c.pedir('caso')}»`);
+				caso.arreglo = arreglo;
+				break;
+			}
+			case 'arreglado': {
+				if (!arreglo) throw new Error(`${donde}: «arreglado» va después de «arreglo»`);
+				const antes = algoritmo.fuente.split('\n');
+				const ahora = contenido.split('\n');
+				arreglo.fuente = contenido;
+				arreglo.lineas = resaltar(contenido);
+				// Si es otra función, no tiene sentido decir qué líneas cambian.
+				if (antes[0] === ahora[0])
+					arreglo.nuevas = ahora.flatMap((linea, i) => (antes.includes(linea) ? [] : [i + 1]));
+				break;
+			}
 			default:
 				throw new Error(`${donde}: bloque desconocido «${parte.lang}»`);
 		}
@@ -248,12 +334,17 @@ function leerFicha(ruta: string, contenido: string): Ficha {
 		columnas: datos.opcional('columnas')?.split(', ') ?? null
 	};
 
-	const pasos = PASOS.map((paso, i) => {
-		const [titulo, ...resto] = (secciones[i] ?? '').split('\n');
+	const pasos = PASOS.flatMap((paso, i) => {
+		const seccion = secciones[i];
+		if (!seccion && paso.id === 'resolver') return [];
+		const [titulo, ...resto] = (seccion ?? '').split('\n');
 		if (titulo !== paso.titulo) throw new Error(`${ruta}: falta el paso «${paso.titulo}»`);
-		const bloques = leerPaso(resto.join('\n'), algoritmo, ruta);
+		const [texto = '', ...problemas] = resto.join('\n').split(/^### /m);
+		const bloques = leerPaso(texto, algoritmo, ruta);
 		if (paso.id === 'ejecutar') bloques.push({ tipo: 'ejecutar' });
-		return bloques;
+		if (problemas.length)
+			bloques.push({ tipo: 'problemas', problemas: problemas.map((p) => leerProblema(p, ruta)) });
+		return [bloques];
 	});
 
 	return {
@@ -272,12 +363,15 @@ export const fichas: Ficha[] = Object.entries(archivos)
 	.sort(([a], [b]) => a.localeCompare(b, 'es', { numeric: true }))
 	.map(([ruta, contenido]) => leerFicha(ruta, contenido));
 
-export const breves = fichas.map(({ id, titulo, resumen, aprendes, algoritmo }) => ({
+export const breves = fichas.map(({ id, titulo, resumen, aprendes, algoritmo, pasos }) => ({
 	id,
 	titulo,
 	resumen,
 	aprendes,
-	funcion: algoritmo.funcion
+	funcion: algoritmo.funcion,
+	problemas: pasos
+		.flat()
+		.reduce((n, bloque) => n + (bloque.tipo === 'problemas' ? bloque.problemas.length : 0), 0)
 }));
 
 /** Los algoritmos de la librería, cada uno con la ficha que lo explica. */
@@ -321,6 +415,19 @@ function leerCierre(ruta: string, contenido: string): Cierre {
 export const cierres = Object.entries(archivosCierre).map(([ruta, contenido]) =>
 	leerCierre(ruta, contenido)
 );
+
+export const mezclados: Mezclados[] = Object.entries(archivosMezclados).map(([ruta, contenido]) => {
+	const [cabecera = '', ...problemas] = contenido.split(/^### /m);
+	const etapa = Number(/etapa-(\d+)/.exec(ruta)?.[1]);
+	const corte = cabecera.indexOf('\n');
+	return {
+		id: `mezclados-${etapa}`,
+		etapa,
+		titulo: cabecera.slice(2, corte),
+		presentacion: marked.parse(cabecera.slice(corte), { async: false }),
+		problemas: problemas.map((problema) => leerProblema(problema, ruta))
+	};
+});
 
 export const bloques = plan.map((bloque) => ({
 	...bloque,

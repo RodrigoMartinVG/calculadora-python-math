@@ -17,18 +17,19 @@ aprendes: lo que se aprende a programar; completa «Aprendes…», en la página
 siguiente: por qué conviene seguir con la ficha que viene después
 ```
 
-## Los seis pasos
+## Los siete pasos
 
-Siempre estos títulos y en este orden. Lo que no es un bloque especial es texto normal.
+Siempre estos títulos y en este orden. Lo que no es un bloque especial es texto normal. El último falta en las etapas que todavía no se han rehecho.
 
 | Paso | Bloques especiales |
 |---|---|
 | `## A mano` | `dibujo` |
 | `## Predecir` | `partes`, `predecir` |
 | `## Ejecutar` | `frases`, y si hacen falta `pregunta` y `comparar`. El ejecutor se añade solo |
-| `## Entender` | `lineas`, `python-nuevo` |
+| `## Entender` | `lineas`, `python-nuevo`, `otra` (opcional) |
 | `## Cambiar` | `cambiar`, `inicio` (opcional), `solucion` |
-| `## Llevar al límite` | `limite` |
+| `## Llevar al límite` | `limite`, y por cada caso que falla `arreglo` y `arreglado` |
+| `## Resolver` | Cuatro problemas. Se explican abajo |
 
 - **`dibujo`**: el nombre de un dibujo de `src/lib/figuras/` que acompaña lo que se hace en papel, como `suelo`. La lista está en `Bloques.svelte`.
 - **`partes`**: el nombre de cada trozo del código, con sus líneas: `4-5: Seguir con la tira`. Dice para qué sirve, con las palabras de «A mano», y no qué hace cada línea.
@@ -39,6 +40,9 @@ Siempre estos títulos y en este orden. Lo que no es un bloque especial es texto
 - **`lineas`**: una explicación por cada línea del código, numeradas. Las que están en blanco no llevan.
 - **`cambiar`**: `funcion`, `pista` y `casos`, separados por punto y coma: `f(1) = 2; f(2) = 4`.
 - **`limite`**: un caso por línea: `f(1) = 2 | comentario`. Con `LIMITE` como resultado se comprueba que el cálculo se detiene; con `MEMORIA`, que no cabe en la memoria del navegador, y con el nombre de un error, como `IndexError`, que falla con ese error.
+- **`arreglo`**: cómo se resuelve un caso límite que falla. Lleva `caso`, escrito igual que en `limite`; `pista`, para pensarlo antes; `idea`; `prueba`, con el mismo formato que `casos`, que puede esperar un error como `ValueError`; y `cuesta`, si se pierde algo a cambio.
+- **`arreglado`**: el código con el arreglo puesto, justo detrás. En la web se marcan las líneas nuevas. Si no hay que cambiar el programa, sino los datos, no se pone. Un `python-nuevo` detrás de un arreglo se enseña dentro de él.
+- **`otra`**: el mismo algoritmo como lo suelen escribir otras personas, más corto. Se explica en el texto y no se pide usarlo. Una prueba comprueba que hace lo mismo.
 - **`datos`**: de dónde sale cada número que se cuenta en el texto. No se ve en la web: solo lo leen las pruebas. `veces(8, "criba(1000)") = 1411` comprueba la cuenta y que el texto diga «1411». También vale `vueltas("es_primo(7)")`.
 
 - **`laboratorio`**: código que se enseña con un botón para abrirlo en el laboratorio. Las pruebas lo ejecutan.
@@ -81,6 +85,39 @@ Elevando al cuadrado: {veces[5] + veces[7]}
 
 En los tres bloques, además de las variables, están `inicio`, con lo que recibió la función, y `veces`, con cuántas veces se llegó a cada línea.
 
+## Los problemas
+
+En «Resolver» hay cuatro, de menos a más. Cada uno empieza con `### Título` y el enunciado, y sigue con tres bloques:
+
+````
+```problema
+clase: Usarlo
+casos: trozo(84, 60) = 12; trozo(100, 75) = 25
+pista: la primera ayuda a ver el problema de otra forma
+pista: la segunda casi dice el código
+```
+```empieza
+el código con el que se empieza, que no puede pasar los casos
+```
+```resuelto
+una solución
+```
+````
+
+Lo que va detrás es la explicación, que se lee al resolverlo o al mirar la solución: qué se acaba de descubrir.
+
+- **`Usarlo`**: el mismo algoritmo, escondido en otra situación. Lo difícil es reconocerlo.
+- **`Darle la vuelta`**: se usa su recorrido para averiguar otra cosa.
+- **`Combinarlo`**: con otra ficha, o como parte de algo más grande.
+
+Al escribirlos:
+
+- Se empieza por una situación concreta, y se dice qué recibe la función y qué devuelve.
+- Solo piden Python ya explicado. Pueden usar los algoritmos de las fichas anteriores y las funciones propias.
+- Los casos tienen que notar una solución a medias: una prueba la estropea de todas las formas sencillas.
+
+Cada etapa tiene además `mezclados.md`, con seis problemas en el mismo formato pero sin `clase`. No dicen de qué ficha salen hasta que se resuelven, y ahí la explicación empieza por «Venía de…».
+
 ## El dibujo
 
 Cada ficha tiene dos en `src/lib/figuras/`, buscados por el nombre de su función:
@@ -114,13 +151,13 @@ La ficha de Euclides es el modelo. El contexto ayuda si es la propia idea del al
 6. **Se termina volviendo al comienzo.** La última frase del dibujo contesta la primera pregunta.
 7. **Por cada texto que entra, sale otro.** Se quita antes lo que no enseña nada, como un «Por qué termina» que es evidente.
 
-El último paso cierra con «Ya sabes…», quién lo usa hoy y, desde la cabecera, por qué seguir con la siguiente.
+«Llevar al límite» cierra con «Ya sabes…», quién lo usa hoy y, desde la cabecera, por qué seguir con la siguiente.
 
 ## Cómo escribirlas
 
 - Primero a mano, con números concretos. El código viene después.
 - Cada palabra técnica se explica la primera vez que aparece en el recorrido.
 - Pocas cosas nuevas de Python por ficha, y siempre en `python-nuevo`. Una prueba avisa si se usa algo sin explicar.
-- Los casos límite incluyen alguno en el que el algoritmo falla, y se explica por qué.
+- Los casos límite incluyen alguno en el que el algoritmo falla. Se explica por qué, y cómo se resuelve. Si no hay respuesta buena que dar, resolverlo es negarse a contestar.
 - Se tutea y se escribe en frases cortas.
 - Los números, sin punto en los millares: 1000 y, desde cinco cifras, con un espacio que no se parte (U+00A0), 10 000. Para Python, 1.000 es uno.

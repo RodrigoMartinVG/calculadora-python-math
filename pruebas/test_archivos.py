@@ -41,7 +41,7 @@ def test_un_archivo_usa_otro(ejecutar):
 
 
 def test_un_archivo_puede_llamarse_como_uno_de_dentro(ejecutar):
-    for nombre in ("motor", "cuaderno", "pasar"):
+    for nombre in ("motor", "cuaderno", "pasar", "carpeta"):
         r = ejecutar(f"import {nombre}\n{nombre}.x", {f"{nombre}.py": "x = 5\n"})
         assert r["valor"] == "5"
 
@@ -147,3 +147,13 @@ def test_el_cuaderno_se_baja_con_sus_archivos(pedir, tmp_path):
     zipfile.ZipFile(io.BytesIO(base64.b64decode(zip))).extractall(tmp_path)
     orden = [sys.executable, "cuaderno.py"]
     assert subprocess.run(orden, cwd=tmp_path, capture_output=True).stdout.split() == [b"9", b"6"]
+
+
+def test_lo_que_se_escribe_en_una_ficha_puede_usar_archivos_propios(pedir):
+    archivos = {"mis_funciones.py": "def doble(a):\n    return 2 * a\n"}
+    codigo = "from mis_funciones import doble\n\ndef cuatro_veces(a):\n    return doble(doble(a))"
+    casos = "cuatro_veces(3) = 12; cuatro_veces(0) = 0"
+    assert all(caso["bien"] for caso in motor.pedir_casos(codigo, casos, archivos))
+    archivos["mis_funciones.py"] = "def doble(a):\n    return 3 * a\n"
+    assert not motor.pedir_casos(codigo, casos, archivos)[0]["bien"]
+    assert motor.pedir_casos(codigo, casos, {})[0]["error"]["tipo"] == "ModuleNotFoundError"

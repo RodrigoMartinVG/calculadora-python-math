@@ -1,4 +1,5 @@
 /** El Python de las fichas. Sigue encendido al pasar de una página a otra. */
+import type { Archivos } from '#lib/almacen.svelte.ts';
 import { Conexion } from './conexion.svelte.ts';
 
 export interface ErrorPython {
@@ -77,7 +78,10 @@ export type Forma = 'numero' | 'lista' | 'matriz';
 type Ordenes = {
 	medir: { argumentos: [fuente: string, orden: string]; salida: string };
 	una: { argumentos: [fuente: string, expresion: string]; salida: Resumen };
-	casos: { argumentos: [fuente: string, casos: string]; salida: Caso[] };
+	casos: {
+		argumentos: [fuente: string, casos: string, archivos: Archivos];
+		salida: Caso[];
+	};
 	guardar: { argumentos: [contenido: string, codigo: string]; salida: Guardada };
 	pasos: {
 		argumentos: [

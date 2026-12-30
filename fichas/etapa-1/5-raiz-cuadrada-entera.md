@@ -7,9 +7,15 @@ aprendes: a buscar un número descartando la mitad cada vez.
 
 ## A mano
 
-La raíz de 30 no es exacta: 5 × 5 = 25 se queda corto y 6 × 6 = 36 se pasa. La **raíz entera** es 5, el último que no se pasa.
+Tienes 30 baldosas y quieres hacer con ellas el cuadrado más grande posible. ¿Cuánto mide de lado?
 
-Para encontrarla, juega a adivinar un número cuando te dicen «más» o «menos»: prueba siempre **por el medio** y descarta la mitad que no sirve.
+5 × 5 son 25: cabe y sobran 5. 6 × 6 son 36: no alcanza. La respuesta es 5, la **raíz cuadrada entera** de 30.
+
+Puedes probar 1, 2, 3… hasta pasarte. Con 30 son 6 intentos. Con un número de 41 cifras serían unos cien trillones.
+
+**Hay un atajo, y es un juego.** Alguien piensa un número y solo te dice «más» o «menos». Lo mejor es probar siempre **por el medio**: contesten lo que contesten, descartas la mitad.
+
+La respuesta está entre 0 y 31, seguro. Se prueba el del medio, 15, y se mira si su cuadrado se pasa:
 
 | Bajo | Alto | Medio | Medio × medio | ¿Se pasa de 30? |
 |---|---|---|---|---|
@@ -21,16 +27,33 @@ Para encontrarla, juega a adivinar un número cuando te dicen «más» o «menos
 
 Entre 5 y 6 ya no queda ningún entero: la respuesta es **5**.
 
-Hazlo en papel con 20, empezando en 0 y 21. Debería darte 4.
+**Ahora tú**, en papel, con 20 baldosas, empezando en 0 y 21. Debería darte 4.
+
+```datos
+raiz(30) + 1 = 6
+raiz(20) = 4
+```
 
 ## Predecir
 
 La idea nueva es `else`: qué hacer cuando la condición de `if` no se cumple.
 
+```partes
+2-3: Dónde puede estar
+4: ¿Queda algo en medio?
+5: Probar por el medio
+6-7: Cabe: sube el bajo
+8-9: Se pasa: baja el alto
+10: Dar la respuesta
+```
+
 ```predecir
 pregunta: En la multiplicación campesina viste cuántas veces se puede partir un millón por la mitad. ¿Cuántas vueltas dará `raiz(1000000)`?
 respuesta: 20
 comprobar: vueltas raiz(1000000)
+si 1000: 1000 es la raíz, lo que devuelve. ¿Cuántos intentos hacen falta para encontrarla?
+si 10: Con 10 se descarta hasta quedarse con uno de cada mil. Pero se empieza con un millón de números posibles.
+pista: Se empieza con un millón de números posibles, y cada vuelta deja la mitad. Ya hiciste esa cuenta.
 explicacion: Son 20 otra vez. Los dos algoritmos parten algo por la mitad en cada vuelta: allí un número, aquí el tramo donde puede estar la respuesta.
 ```
 
@@ -51,6 +74,8 @@ La última columna de la tabla comprueba que la respuesta sigue atrapada entre `
 7: La respuesta es {medio} o algo mayor. Sube el extremo de abajo.
 9: La respuesta es menor que {medio}. Baja el extremo de arriba.
 10: El resultado está en bajo: {bajo}.
+fin si n > 0 and bajo * bajo == n: Devuelve {bajo}. Con {n} baldosas sale un cuadrado justo, de {bajo} de lado.
+fin si 0 < n < 10 ** 9: Devuelve {bajo}. El cuadrado más grande mide {bajo} de lado, y sobran {n - bajo * bajo} baldosas.
 ```
 
 ```pregunta
@@ -74,6 +99,10 @@ fallo: {medio * medio} ya se pasa de {n}. A la derecha los cuadrados son todaví
 
 **Cuánto cuesta.** Para un 1 seguido de 40 ceros son 133 vueltas. Probando 1, 2, 3… harían falta cien trillones.
 
+```datos
+vueltas("raiz(10 ** 40)") = 133
+```
+
 ```lineas
 1: Define la función `raiz`, que recibe un número.
 2: El extremo de abajo. El cuadrado de 0 nunca se pasa de `n`.
@@ -94,7 +123,7 @@ Los paréntesis: Indican qué se calcula primero. Sin ellos, `bajo + alto // 2` 
 
 ## Cambiar
 
-Conviértelo en una **raíz cúbica** entera: el número más grande que, multiplicado tres veces por sí mismo, no se pasa de `n`.
+Ahora tienes dados en lugar de baldosas, y quieres el **cubo** más grande posible. Conviértelo en una raíz cúbica entera: el número más grande que, multiplicado tres veces por sí mismo, no se pasa de `n`.
 
 ```cambiar
 funcion: raiz_cubica
@@ -128,17 +157,152 @@ def raiz_cubica(n):
     return bajo
 ```
 
+Has cambiado una sola línea. Todo lo demás sirve para buscar cualquier número del que solo sepas decir «me paso» o «no me paso».
+
 ## Llevar al límite
+
+En uno de estos casos, esta función acierta y la calculadora de Python falla. En otro, es ella la que falla.
 
 ```limite
 raiz(0) = 0 | Correcto, sin entrar en el bucle.
 raiz(10000000000000000000000000000000000000000) = 100000000000000000000 | La raíz de un número de 41 cifras en 133 vueltas.
 raiz(99999999999999999999999999999999) = 9999999999999999 | Exacto. La raíz decimal de Python, `math.sqrt`, da 10000000000000000 y se pasa por uno, porque los decimales solo guardan unas 16 cifras.
-raiz(-4) = 0 | Falla. Los negativos no tienen raíz real, pero el programa responde 0 sin avisar.
+raiz(-4) = 0 | Falla. Ningún cuadrado mide menos que nada: los negativos no tienen raíz, pero el programa responde 0 sin avisar.
 ```
 
-**En la práctica.** Python trae `math.isqrt`, que también es exacta.
+```arreglo
+caso: raiz(-4)
+pista: No hay ninguna respuesta buena que dar. ¿Qué hiciste en la potencia cuando pasaba eso?
+idea: Se niega a contestar. La comprobación va al comienzo, antes de gastar ninguna vuelta.
+prueba: raiz(-4) = ValueError
+```
 
-**Dónde vuelve.** En la bisección (etapa 5), que resuelve ecuaciones con esta misma trampa, y en la búsqueda binaria (etapa 4).
+```arreglado
+def raiz(n):
+    if n < 0:
+        raise ValueError("un número negativo no tiene raíz")
+    bajo = 0
+    alto = n + 1
+    while alto - bajo > 1:
+        medio = (bajo + alto) // 2
+        if medio * medio <= n:
+            bajo = medio
+        else:
+            alto = medio
+    return bajo
+```
 
-Es la última ficha de la etapa 1. Con solo `while`, `if` y unas pocas cuentas ya tienes cinco algoritmos que funcionan con números de cualquier tamaño.
+**Ya sabes** elegir entre dos caminos con `else`, y descartar la mitad en cada intento. Con solo `while`, `if` y unas pocas cuentas ya tienes cinco algoritmos que funcionan con números de cualquier tamaño.
+
+**Hoy** Python trae hecha la raíz entera exacta: `math.isqrt(30)`. Y la misma trampa que se cierra vuelve dos veces: para encontrar un dato entre millones (etapa 4) y para resolver ecuaciones (etapa 5).
+
+## Resolver
+
+Cuatro problemas, de menos a más. No hacen falta para seguir.
+
+### ¿Sale un cuadrado justo?
+
+Con 49 baldosas sale un cuadrado de 7 por 7 sin que sobre ninguna. Con 50, no. Escribe `es_cuadrado`, que contesta `True` o `False`.
+
+```problema
+clase: Usarlo
+casos: es_cuadrado(49) = True; es_cuadrado(50) = False; es_cuadrado(48) = False; es_cuadrado(0) = True; es_cuadrado(2) = False; es_cuadrado(10 ** 40) = True
+pista: `raiz(50)` da 7. ¿Cómo se nota que con 50 sobraba una baldosa?
+pista: 7 × 7 no son 50. Guarda la raíz con un nombre y compara su cuadrado con `n`, usando `==`.
+```
+
+```empieza
+def es_cuadrado(n):
+    lado = raiz(n)
+    return False
+```
+
+```resuelto
+def es_cuadrado(n):
+    lado = raiz(n)
+    return lado * lado == n
+```
+
+`==` ya contesta `True` o `False`, así que se puede devolver tal cual, sin ningún `if`. Y con un número de 41 cifras sigue siendo exacto: con decimales no lo sería.
+
+### Dos decimales, sin decimales
+
+La raíz de 2 es 1,41… Tu función solo da enteros: `raiz(2)` es 1. Consigue los dos primeros decimales sin usar ningún decimal. Escribe `raiz_en_centesimas`, que con 2 da 141.
+
+```problema
+clase: Usarlo
+casos: raiz_en_centesimas(2) = 141; raiz_en_centesimas(10) = 316; raiz_en_centesimas(4) = 200; raiz_en_centesimas(1000000) = 100000
+pista: Es el truco de medir en una unidad más pequeña. Quieres un resultado 100 veces mayor. ¿Cuánto tiene que crecer `n`?
+pista: Un cuadrado de lado 100 veces mayor tiene 100 × 100 veces más baldosas.
+```
+
+```empieza
+def raiz_en_centesimas(n):
+    return raiz(n) * 100
+```
+
+```resuelto
+def raiz_en_centesimas(n):
+    return raiz(n * 10000)
+```
+
+Multiplicar después no sirve: los decimales ya se han perdido. Hay que hacerlo antes. Con un 1 seguido de 100 ceros salen 50 decimales exactos, muchos más de los que da `math.sqrt`.
+
+### Adivinar un número
+
+Alguien piensa un número entre 1 y 1000. Tú propones uno, y te dice si el suyo es mayor o no lo es. ¿Cuántas preguntas bastan siempre? Escribe `preguntas`, que recibe hasta qué número se puede pensar.
+
+```problema
+clase: Darle la vuelta
+casos: preguntas(1000) = 10; preguntas(2) = 1; preguntas(1) = 0; preguntas(1000000) = 20; preguntas(1024) = 10; preguntas(1025) = 11
+pista: Piensa al revés. Con una pregunta distingues 2 números; con dos, 4. ¿Cuántos con tres?
+pista: Cada pregunta dobla los que se pueden distinguir. ¿Cuántas veces hay que doblar, empezando en 1, para llegar a `n`? Es el papel que se doblaba en la ficha de la potencia.
+```
+
+```empieza
+def preguntas(n):
+    cuantas = 0
+    posibles = 1
+    return cuantas
+```
+
+```resuelto
+def preguntas(n):
+    cuantas = 0
+    posibles = 1
+    while posibles < n:
+        posibles = posibles * 2
+        cuantas = cuantas + 1
+    return cuantas
+```
+
+Con 10 preguntas se distinguen 1024 números, así que 1000 caben y 1025 no. Una pregunta más, y sirve para el doble. Es la razón de que buscar por la mitad sea tan rápido.
+
+### Una esquina recta
+
+Para comprobar que una esquina es recta, un albañil mide 3 metros en una pared y 4 en la otra: la diagonal tiene que medir 5 justos, porque 3 × 3 + 4 × 4 son 5 × 5. ¿Con qué otras medidas sale un número entero? Escribe `diagonal`, que da la diagonal si es entera, y 0 si no.
+
+```problema
+clase: Combinarlo
+casos: diagonal(3, 4) = 5; diagonal(1, 1) = 0; diagonal(20, 21) = 29; diagonal(5, 12) = 13; diagonal(2, 3) = 0
+pista: Suma los dos cuadrados. Falta saber si ese número es un cuadrado justo, y eso ya lo has resuelto.
+pista: Con `if` devuelves la raíz si su cuadrado da justo la suma. Con `else`, 0.
+```
+
+```empieza
+def diagonal(a, b):
+    suma = a * a + b * b
+    return raiz(suma)
+```
+
+```resuelto
+def diagonal(a, b):
+    suma = a * a + b * b
+    lado = raiz(suma)
+    if lado * lado == suma:
+        return lado
+    else:
+        return 0
+```
+
+Es el teorema de Pitágoras. Si guardaste `es_cuadrado` en tus funciones, también vale usarla aquí. En la etapa 2 buscarás todas las parejas de medidas que cumplen esto.

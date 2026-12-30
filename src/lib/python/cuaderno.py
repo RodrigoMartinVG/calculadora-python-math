@@ -7,7 +7,6 @@ línea, los nombres que quedan definidos y los archivos que cambian.
 import ast
 import base64
 import builtins
-import importlib
 import inspect
 import io
 import json
@@ -15,7 +14,6 @@ import keyword
 import os
 import re
 import sys
-import tempfile
 import time
 import traceback
 import warnings
@@ -23,6 +21,7 @@ import zipfile
 from contextlib import redirect_stderr, redirect_stdout
 from importlib import metadata
 
+import carpeta
 import pasar
 from motor import forma, texto
 
@@ -30,7 +29,6 @@ import algoritmos
 
 INICIO = "from algoritmos import *"
 MAX_SALIDA = 100_000  # caracteres que se guardan de lo que imprime un bloque
-MAX_ARCHIVO = 1_000_000  # más grandes no caben en lo que guarda el navegador
 
 # matplotlib dibuja sin abrir una ventana, y cada gráfica se enseña debajo de su bloque.
 os.environ["MPLBACKEND"] = "agg"
@@ -39,58 +37,7 @@ warnings.filterwarnings("ignore", message="FigureCanvasAgg is non-interactive")
 ambiente = {"__name__": "__main__"}
 exec(INICIO, ambiente)
 
-# Los archivos de quien escribe van en su propia carpeta, la primera donde Python busca.
-CARPETA = os.path.realpath(tempfile.mkdtemp())
-sys.path.insert(0, CARPETA)
-# Sin guardar nada ya preparado: un cambio rápido del mismo tamaño no se notaría.
-sys.dont_write_bytecode = True
-os.chdir(CARPETA)
-puestos = {}  # lo que la web sabe que hay en la carpeta
-
-
-def poner(archivos):
-    """Deja en la carpeta los archivos tal como están en sus pestañas."""
-    cambian = {n for n in archivos.keys() | puestos.keys() if archivos.get(n) != puestos.get(n)}
-    for nombre in cambian:
-        ruta = os.path.join(CARPETA, nombre)
-        if nombre in archivos:
-            with open(ruta, "w", encoding="utf-8", newline="") as archivo:
-                archivo.write(archivos[nombre])
-        elif os.path.exists(ruta):
-            os.remove(ruta)
-    puestos.clear()
-    puestos.update(archivos)
-    if any(nombre.endswith(".py") for nombre in cambian):
-        olvidar_importados()
-
-
-def olvidar_importados():
-    """El próximo `import` de un archivo propio lo lee otra vez."""
-    for nombre, modulo in list(sys.modules.items()):
-        ruta = getattr(modulo, "__dict__", {}).get("__file__") or ""
-        if f"{nombre}.py" in puestos or os.path.dirname(ruta) == CARPETA:
-            del sys.modules[nombre]
-    importlib.invalidate_caches()
-
-
-def tomar():
-    """Los archivos de texto que un programa creó, cambió o borró. Los borrados, como None."""
-    cambios = {nombre: None for nombre in puestos}
-    for entrada in os.scandir(CARPETA):
-        if not entrada.is_file() or entrada.stat().st_size > MAX_ARCHIVO:
-            cambios.pop(entrada.name, None)
-            continue
-        try:
-            with open(entrada.path, encoding="utf-8", newline="") as archivo:
-                contenido = archivo.read()
-        except UnicodeDecodeError:  # una imagen, por ejemplo
-            contenido = puestos.get(entrada.name)
-        cambios[entrada.name] = contenido
-    cambios = {n: c for n, c in cambios.items() if c != puestos.get(n)}
-    puestos.update(cambios)
-    for nombre in [n for n, contenido in cambios.items() if contenido is None]:
-        del puestos[nombre]
-    return cambios
+carpeta.abrir()
 
 
 class Salida(io.StringIO):
@@ -103,14 +50,14 @@ class Salida(io.StringIO):
 
 def ejecutar(codigo, numero, archivos):
     """Ejecuta un bloque. Si su última línea es una expresión, también da su valor."""
-    poner(archivos)
+    carpeta.poner(archivos)
     return correr(codigo, f"<bloque {numero}>", ambiente, numero)
 
 
 def ejecutar_archivo(nombre, archivos):
     """Ejecuta un archivo entero, como `python nombre.py`: no ve lo que hay en el cuaderno."""
-    poner(archivos)
-    ruta = os.path.join(CARPETA, nombre)
+    carpeta.poner(archivos)
+    ruta = os.path.join(carpeta.CARPETA, nombre)
     return correr(archivos[nombre], ruta, {"__name__": "__main__", "__file__": ruta}, None)
 
 
@@ -138,7 +85,7 @@ def correr(codigo, origen, nombres, numero):
         "graficas": dibujos,
         "error": error,
         "segundos": segundos,
-        "archivos": tomar(),
+        "archivos": carpeta.tomar(),
         **definido(),
     }
 
@@ -171,7 +118,7 @@ def explicar(error, numero):
     for ruta, linea, nombre in tramos:
         if bloque := re.fullmatch(r"<bloque (\d+)>", ruta):
             lugar = {"linea": linea, "bloque": int(bloque[1]), "archivo": None, "dentro": None}
-        elif os.path.dirname(ruta) == CARPETA:
+        elif os.path.dirname(ruta) == carpeta.CARPETA:
             archivo = os.path.basename(ruta)
             lugar = {"linea": linea, "bloque": None, "archivo": archivo, "dentro": None}
         elif "algoritmos" in ruta:

@@ -5,6 +5,7 @@ import json
 import os
 import sys
 
+import carpeta
 import motor
 import pasar
 import pytest
@@ -17,11 +18,12 @@ os.chdir(AQUI)
 @pytest.fixture
 def pedir():
     rutas = list(sys.path)
+    importlib.reload(carpeta)
     importlib.reload(cuaderno)
     yield lambda orden, *argumentos: json.loads(cuaderno.atender(orden, json.dumps(argumentos)))
-    cuaderno.poner({})  # olvida los archivos que se importaron
+    carpeta.poner({})  # olvida los archivos que se importaron
     # Un archivo propio puede llamarse como uno de estos, y entonces los tapa.
-    sys.modules |= {"cuaderno": cuaderno, "motor": motor, "pasar": pasar}
+    sys.modules |= {"carpeta": carpeta, "cuaderno": cuaderno, "motor": motor, "pasar": pasar}
     os.chdir(AQUI)
     sys.path[:] = rutas
 

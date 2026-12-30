@@ -10,7 +10,7 @@ import signal
 from copy import deepcopy
 
 import pytest
-from test_fichas import RUTAS, Ficha, campos
+from test_fichas import PROBLEMAS, RUTAS, Ficha, campos
 
 import algoritmos
 
@@ -46,6 +46,28 @@ IGUALES = {
     },
     # Con un empate, los dos tramos suman lo mismo.
     "subarreglo-maximo": {"actual < 0 → actual <= 0", "actual < 0 → actual < 1"},
+}
+
+# Lo mismo para los problemas, por el nombre de su función.
+IGUALES_PROBLEMAS = {
+    # Un resto nunca es negativo.
+    "mcd_torpe": {"a % baldosa + b % baldosa != 0 → a % baldosa + b % baldosa > 0"},
+    "coinciden": {"minutos % b != 0 → minutos % b > 0"},
+    "lado_corto": {"n % lado != 0 → n % lado > 0"},
+    "filas_guardadas": {"a % 2 == 1 → a % 2 >= 1"},
+    "productos": {"exp % 2 == 1 → exp % 2 >= 1"},
+    "ultima_cifra": {"exp % 2 == 1 → exp % 2 >= 1"},
+    # False es lo mismo que 0, y no hay nada menor.
+    "siguiente_primo": {"es_primo(n) == False → es_primo(n) <= False"},
+    "saltos_completos": {"mcd(casillas, salto) == 1 → mcd(casillas, salto) <= 1"},
+    # Ni el 1 ni el 0 son primos: probarlos no cambia nada.
+    "goldbach": {"p <= n → p < n", "p = 2 → p = 1"},
+    "primo_numero": {"n = 1 → n = 0"},
+    # El cuadrado de la raíz entera nunca se pasa.
+    "es_cuadrado": {"lado * lado == n → lado * lado >= n"},
+    "diagonal": {"lado * lado == suma → lado * lado >= suma"},
+    # Empezar con un hueco un poco más grande solo cuesta alguna vuelta más.
+    "filas_de_latas": {"bajo = 0 → bajo = -1", "alto = latas + 1 → alto = latas + 2"},
 }
 
 PARECIDAS = {
@@ -98,6 +120,7 @@ def nombrar(antes, despues, k):
 
 def se_acepta(codigo, casos):
     ambiente = dict(vars(algoritmos))
+    signal.signal(signal.SIGALRM, demasiado)
     signal.setitimer(signal.ITIMER_REAL, 0.25)
     try:
         exec(codigo, ambiente)
@@ -112,10 +135,24 @@ def demasiado(*_):
     raise TimeoutError
 
 
+def separar(casos):
+    return [caso.rsplit(" = ", 1) for caso in casos.split("; ")]
+
+
+def a_medias(solucion, escritos):
+    casos = separar(escritos)
+    return {que for que, codigo in variantes(solucion) if se_acepta(codigo, casos)}
+
+
 @pytest.mark.parametrize("ruta", RUTAS, ids=lambda ruta: ruta.stem)
 def test_el_reto_no_acepta_soluciones_a_medias(ruta):
-    signal.signal(signal.SIGALRM, demasiado)
     bloques = Ficha(ruta).bloques
-    casos = [caso.rsplit(" = ", 1) for caso in campos(bloques["cambiar"])["casos"].split("; ")]
-    aceptadas = {que for que, codigo in variantes(bloques["solucion"]) if se_acepta(codigo, casos)}
+    aceptadas = a_medias(bloques["solucion"], campos(bloques["cambiar"])["casos"])
     assert aceptadas == IGUALES.get(re.sub(r"^\d+-", "", ruta.stem), set())
+
+
+@pytest.mark.parametrize("problema", PROBLEMAS, ids=lambda problema: problema.funcion)
+def test_un_problema_no_viene_resuelto_ni_acepta_soluciones_a_medias(problema):
+    assert not se_acepta(problema.inicio, separar(problema.casos))
+    aceptadas = a_medias(problema.solucion, problema.casos)
+    assert aceptadas == IGUALES_PROBLEMAS.get(problema.funcion, set())

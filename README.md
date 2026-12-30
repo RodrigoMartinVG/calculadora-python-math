@@ -4,7 +4,7 @@ Una web para aprender programación con algoritmos matemáticos, y para usarlos.
 
 **[Abrir la web](https://rodrigomartinvg.github.io/calculadora-python-math/)**
 
-Cada algoritmo tiene una ficha con seis pasos: hacerlo a mano, predecir, ejecutar, entender, cambiar y llevar al límite. Los temas están en el [temario](temario.md), cómo se construye, en el [plan de trabajo](docs/plan.md), y por dónde va, en la [hoja de ruta](hoja-de-ruta.md).
+Cada algoritmo tiene una ficha: hacerlo a mano, predecir, ejecutar, entender, cambiar, llevar al límite y resolver problemas con él. Los temas están en el [temario](temario.md), cómo se construye, en el [plan de trabajo](docs/plan.md), y por dónde va, en la [hoja de ruta](hoja-de-ruta.md).
 
 ## Qué hay en cada carpeta
 

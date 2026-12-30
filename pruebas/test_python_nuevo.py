@@ -4,7 +4,7 @@ import ast
 import re
 
 import pytest
-from test_fichas import RUTAS, Ficha
+from test_fichas import MEZCLADOS, RUTAS, Ficha, leer_problemas, separar_bloques
 
 SIMBOLOS = {
     ast.Eq: "==",
@@ -16,6 +16,7 @@ SIMBOLOS = {
     ast.Mod: "%",
     ast.FloorDiv: "//",
     ast.Pow: "**",
+    ast.Div: "/",
     ast.Not: "not",
     ast.And: "and",
     ast.Or: "or",
@@ -29,6 +30,7 @@ PALABRAS = {
     ast.If: "if",
     ast.For: "for",
     ast.List: "[]",
+    ast.Raise: "raise",
 }
 # Lo que se entiende sin explicarlo: nombres, números, sumar, restar y multiplicar.
 SIN_EXPLICAR = (ast.Module, ast.arguments, ast.arg, ast.expr_context, ast.Name, ast.Expr)
@@ -48,7 +50,9 @@ SIN_EXPLICAR += (
 def usa(codigo):
     """Las cosas de Python que aparecen, con el nombre que llevan en «python-nuevo»."""
     cosas = set()
-    for nodo in ast.walk(ast.parse(codigo)):
+    arbol = ast.parse(codigo)
+    avisos = [x for r in ast.walk(arbol) if isinstance(r, ast.Raise) for x in ast.walk(r)]
+    for nodo in ast.walk(arbol):
         tipo = type(nodo)
         if tipo in SIMBOLOS | PALABRAS:
             cosas.add((SIMBOLOS | PALABRAS)[tipo])
@@ -74,6 +78,8 @@ def usa(codigo):
                 cosas.add("una casilla")
             case ast.Constant(value=bool() | None):
                 cosas.add(str(nodo.value))
+            case ast.Constant(value=str()) if nodo in avisos:
+                pass  # el mensaje de un error se explica con `raise`
             case ast.Constant(value=str()):
                 cosas.add('""')
             case ast.Constant(value=int()):
@@ -96,7 +102,9 @@ def funciones(codigo):
 
 
 def explica(ficha):
-    terminos = re.findall(r"^(.+?): ", ficha.bloques.get("python-nuevo", ""), re.M)
+    bloques = separar_bloques(ficha.contenido)
+    nuevo = "\n".join(contenido for lenguaje, contenido in bloques if lenguaje == "python-nuevo")
+    terminos = re.findall(r"^(.+?): ", nuevo, re.M)
     escritas = re.findall(r"`([^`]+)`", " ".join(terminos))
     cosas = {*terminos, *escritas, *(cosa.removesuffix("()") for cosa in escritas)}
     cosas |= funciones(ficha.fuente)
@@ -108,6 +116,9 @@ def explica(ficha):
         cosas.add("contar desde el final")
     if any(re.fullmatch(r"\[\w+\] \* \w+", cosa) for cosa in cosas):
         cosas.add("repetir una lista")
+    for cosa in [*cosas]:
+        if error := re.match(r"raise (\w+)", cosa):
+            cosas |= {"raise", error[1]}
     return cosas
 
 
@@ -119,7 +130,18 @@ def test_solo_usa_lo_ya_explicado(lugar):
     explicado = set().union(*(explica(ficha) for ficha in FICHAS[: lugar + 1]))
     ficha = FICHAS[lugar]
     codigos = [ficha.fuente, ficha.bloques["solucion"], ficha.bloques.get("inicio", "")]
+    codigos += [codigo for _, codigo in ficha.arreglos()]
+    codigos += [codigo for p in ficha.problemas for codigo in (p.inicio, p.solucion)]
     assert set().union(*map(usa, codigos)) - explicado - funciones(ficha.contenido) == set()
+
+
+@pytest.mark.parametrize("etapa", MEZCLADOS)
+def test_los_mezclados_solo_usan_lo_de_su_etapa(etapa):
+    vistas = [ficha for ficha, ruta in zip(FICHAS, RUTAS, strict=True) if ruta.parent.name <= etapa]
+    explicado = set().union(*map(explica, vistas))
+    problemas = leer_problemas(MEZCLADOS[etapa])
+    codigos = [codigo for p in problemas for codigo in (p.inicio, p.solucion)]
+    assert set().union(*map(usa, codigos)) - explicado == set()
 
 
 def test_detecta_lo_que_falta_por_explicar():

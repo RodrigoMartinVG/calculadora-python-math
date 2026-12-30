@@ -4,12 +4,15 @@ entradas: n = 91
 observar: n % d
 resumen: Decide si un número es primo buscando algún divisor.
 aprendes: a contestar sí o no, y a parar en cuanto se sabe la respuesta.
+siguiente: Aquí se prueban los números de uno en uno. En la siguiente, cada intento descarta la mitad.
 
 ## A mano
 
-¿Es primo 91? Un número es primo si es mayor que 1 y solo lo dividen el 1 y él mismo. Así que hay que buscar otro divisor:
+Tienes 91 sillas y quieres ponerlas en filas iguales, sin que sobre ninguna. Todas en una sola fila no vale, ni una detrás de otra. ¿Se puede?
 
-| Pruebas con | Resto de 91 |
+Prueba con 2 filas, con 3, con 4…
+
+| Filas | Sillas que sobran |
 |---|---|
 | 2 | 1 |
 | 3 | 1 |
@@ -18,20 +21,40 @@ aprendes: a contestar sí o no, y a parar en cuanto se sabe la respuesta.
 | 6 | 1 |
 | 7 | 0 |
 
-El 7 lo divide: 91 = 7 × 13, así que **no es primo**.
+Se puede: 7 filas de 13. Cuando no se puede de ninguna manera, el número es **primo**. Solo lo dividen el 1 y él mismo.
 
-Con 97 ninguno funciona, y puedes parar en el 9. **No hace falta probar el 10**, porque 10 × 10 ya se pasa de 97. Enseguida verás por qué eso alcanza.
+Con 97 sillas no hay suerte: ni 2 filas, ni 3, ni 4… Para estar seguro, parece que hay que llegar hasta 96, que son 95 intentos.
 
-Hazlo en papel con 53. ¿Hasta qué número tienes que probar?
+**Hay un atajo: puedes parar en el 9.** 10 filas de 10 ya son 100, más de las que tienes. Así que, con 10 filas o más, cada una tendría menos de 10 sillas. Y eso, mirado de lado, es un reparto que ya probaste. Bastan 8 intentos.
+
+**Ahora tú**, en papel, con 53 sillas. ¿Hasta cuántas filas tienes que probar?
+
+```datos
+len(range(2, 97)) = 95
+vueltas("es_primo(97)") = 8
+```
 
 ## Predecir
 
 Esta función puede terminar en tres sitios distintos, uno por cada `return`. Busca en cuál termina con 49 antes de responder.
 
+```partes
+2-3: Demasiado chico
+4: Empezar por 2 filas
+5: ¿Merece la pena seguir?
+6-7: Si no sobra nada, no es primo
+8: Probar con una fila más
+9: Ninguna sirvió: es primo
+```
+
 ```predecir
 pregunta: Al calcular `es_primo(49)`, ¿cuál es el último número `d` que llega a probar?
 respuesta: 7
 comprobar: ultimo d es_primo(49)
+si 6: 6 × 6 son 36, que no se pasa de 49. Prueba con el siguiente en la línea 5.
+si 8: 8 × 8 son 64, que ya se pasa. Pero ¿se llega hasta ahí?
+si 48: No hace falta llegar tan lejos. La línea 5 dice hasta dónde se prueba.
+pista: La línea 5 dice «mientras `d` por `d` no se pase de `n`». Prueba esa condición con 6, con 7 y con 8.
 explicacion: 7 × 7 es 49, y la condición dice «menor o igual», así que el 7 sí se prueba. Si dijera solo «menor», el programa aseguraría que 49 es primo.
 ```
 
@@ -39,32 +62,36 @@ explicacion: 7 × 7 es 49, y la condición dice «menor o igual», así que el 7
 
 Reproduce primero con 91 y después con 97. Mira en qué línea termina cada uno.
 
-Luego usa **Cambia el alto**. Con 36, busca todas las parejas de divisores: al pasar de 6, que es la raíz, vuelven a salir las mismas del revés.
+Luego usa **Cambia el alto**. Con 36, busca todas las parejas: al pasar de 6 filas, que es la raíz, vuelven a salir las mismas de lado.
 
 ```frases
 2 si n < 2: {n} es menor que 2.
 2: {n} no es menor que 2: hay que probar.
 3: Los números menores que 2 no son primos.
-4: El primer divisor que se prueba es el 2.
-5 si d * d <= n: {d} × {d} = {d * d}, que no se pasa de {n}. Se prueba con {d}.
+4: Se empieza probando con 2 filas.
+5 si d * d <= n: {d} × {d} = {d * d}, que no se pasa de {n}. Se prueba con {d} filas.
 5: {d} × {d} = {d * d}, que se pasa de {n}. No hace falta probar más.
-6 si n % d == 0: Al repartir {n} en grupos de {d}, no sobra nada.
-6 si n % d == 1: Al repartir {n} en grupos de {d}, sobra 1.
-6: Al repartir {n} en grupos de {d}, sobran {n % d}.
+6 si n % d == 0: Con {d} filas no sobra nada: {d} × {n // d} = {n}.
+6 si n % d == 1: Con {d} filas sobra 1.
+6: Con {d} filas sobran {n % d}.
 7: {d} divide a {n}: no es primo.
 8: {d} no sirve. Se pasa al siguiente.
 9: Ningún número lo ha dividido: {n} es primo.
+fin si n >= 2 and n % d == 0 and d < n: Devuelve False. Las {n} sillas se pueden poner en {d} filas de {n // d}.
+fin si n > 3: Devuelve True. Las {n} sillas no se pueden poner en filas iguales. Fueron {d - 2} intentos, en lugar de {n - 2}.
 ```
 
 ## Entender
 
 **Por qué alcanza con llegar a la raíz.** Si `n` es el producto de dos números, no pueden ser los dos mayores que su raíz cuadrada, porque el producto se pasaría de `n`. Así que, si hay algún divisor, al menos uno aparece antes. Escribir `d * d <= n` es una forma de decir «hasta la raíz» sin calcularla.
 
-**Por qué termina.** O encuentra un divisor, o `d` sigue creciendo hasta que su cuadrado se pasa de `n`.
-
 **Cuánto cuesta.** Depende de la suerte. Un número par se resuelve en una vuelta. Un primo es el peor caso, porque obliga a probarlo todo: con 1 000 003 son 999 vueltas.
 
-**Qué se podría mejorar.** Si el 2 no lo divide, tampoco lo dividen el 4 ni el 6. Se hacen pruebas de más.
+**Qué se podría mejorar.** Si con 2 filas sobra una silla, también sobrará alguna con 4 y con 6. Se hacen pruebas de más.
+
+```datos
+vueltas("es_primo(1000003)") = 999
+```
 
 ```lineas
 1: Define la función `es_primo`, que recibe un solo número.
@@ -122,15 +149,160 @@ Acabas de escribir la pieza principal para descomponer un número en factores, q
 
 ## Llevar al límite
 
+Los cuatro resultados son correctos. Pero uno no llega nunca.
+
 ```limite
 es_primo(1) = False | Correcto, gracias a las líneas 2 y 3. Sin ellas diría que es primo.
 es_primo(2) = True | Correcto. El bucle no empieza, porque 2 × 2 ya se pasa de 2.
 es_primo(2147483647) = True | Es primo, y hacen falta 46 339 vueltas para saberlo.
-es_primo(2305843009213693951) = LIMITE | También es primo, pero harían falta unos 1500 millones de vueltas. La página se detiene antes.
+es_primo(2305843009213693951) = LIMITE | También es primo, pero harían falta unos 1500 millones de vueltas. La página se detiene antes. No es un error del código: es un límite **del método**.
 ```
 
-El último caso no es un error del código: es un límite **del método**. Un número con el doble de cifras no cuesta el doble, sino muchísimo más.
+```arreglo
+caso: es_primo(2305843009213693951)
+pista: Ninguna línea está mal. Por mucho que se retoque, hay demasiados divisores que probar. ¿Y si se pudiera saber sin buscar ninguno?
+idea: Es otro método. Si `n` es primo, 2 elevado a `n - 1` deja siempre resto 1 al dividirlo entre `n`. `pow(2, n - 1, n)` calcula ese resto con la potencia rápida de la ficha anterior.
+prueba: parece_primo(2305843009213693951) = True; parece_primo(91) = False; parece_primo(341) = True
+cuesta: Alguna vez se equivoca. 341 es 11 × 31, y dice que sí: por eso se llama «parece». En la etapa 10 está el método que usan los programas de verdad, Miller-Rabin, que tapa ese agujero.
+```
 
-**En la práctica.** Para números grandes se usa Miller-Rabin, que responde en un instante.
+```arreglado
+def parece_primo(n):
+    if n < 4:
+        return n > 1
+    return pow(2, n - 1, n) == 1
+```
 
-**Dónde vuelve.** En la criba de Eratóstenes (etapa 2) y en Miller-Rabin (etapa 10).
+```python-nuevo
+`pow()`: Eleva un número y da el resto, sin calcular la potencia entera: `pow(2, 10, 7)` es `2`, porque 2¹⁰ es 1024 y al dividirlo entre 7 sobran 2.
+```
+
+**Ya sabes** responder sí o no con `True` y `False`, y terminar en cuanto se conoce la respuesta. Y una pregunta que conviene hacerse siempre: ¿hasta dónde hace falta mirar?
+
+**Hoy**, las claves que protegen una compra se hacen con dos primos de cientos de cifras. Encontrarlos es fácil. Averiguar cuáles son a partir de su producto, que es lo que haría este programa, no se sabe hacer en un tiempo razonable.
+
+## Resolver
+
+Cuatro problemas, de menos a más. No hacen falta para seguir.
+
+### El primo que viene después
+
+Para fabricar una clave se elige un número al azar y se busca un primo cerca. Escribe `siguiente_primo`, que da el primer primo mayor que `n`. Tienes `es_primo` a mano.
+
+```problema
+clase: Usarlo
+casos: siguiente_primo(100) = 101; siguiente_primo(7) = 11; siguiente_primo(1) = 2; siguiente_primo(1000) = 1009; siguiente_primo(13) = 17
+pista: Empieza en el número siguiente y avanza de uno en uno. ¿Hasta cuándo?
+pista: Mientras no sea primo, que en Python es `while es_primo(n) == False`.
+```
+
+```empieza
+def siguiente_primo(n):
+    n = n + 1
+    return n
+```
+
+```resuelto
+def siguiente_primo(n):
+    n = n + 1
+    while es_primo(n) == False:
+        n = n + 1
+    return n
+```
+
+El primer paso va antes del bucle: si no, con 7 contestaría 7, que ya es primo. ¿Seguro que el bucle termina? Sí: Euclides demostró que los primos no se acaban nunca.
+
+### Primos gemelos
+
+11 y 13 son primos y solo se llevan 2: son **primos gemelos**. Nadie sabe si hay infinitas parejas así. Escribe `son_gemelos`, que dice si `p` y `p + 2` son primos los dos.
+
+```problema
+clase: Usarlo
+casos: son_gemelos(11) = True; son_gemelos(7) = False; son_gemelos(9) = False; son_gemelos(17) = True; son_gemelos(3) = True; son_gemelos(2) = False
+pista: Hay dos condiciones. Si la primera no se cumple, ya se puede contestar que no.
+pista: Dentro de un `if es_primo(p):` solo queda por saber si `p + 2` es primo, y eso ya es un sí o un no.
+```
+
+```empieza
+def son_gemelos(p):
+    return es_primo(p)
+```
+
+```resuelto
+def son_gemelos(p):
+    if es_primo(p):
+        return es_primo(p + 2)
+    return False
+```
+
+Se puede devolver directamente lo que contesta otra función: ya es `True` o `False`. Con 9 no llega a mirar el 11, que sí es primo. Más adelante verás `and`, que junta dos condiciones en una línea.
+
+### La sospecha de Goldbach
+
+En 1742, Goldbach sospechó que cualquier número par mayor que 2 es la suma de dos primos: 28 es 5 + 23. Nadie ha encontrado una excepción, y nadie ha demostrado que no la haya. Escribe `goldbach`, que da el más chico de esos dos primos, o 0 si no hay ninguno.
+
+```problema
+clase: Darle la vuelta
+casos: goldbach(28) = 5; goldbach(100) = 3; goldbach(4) = 2; goldbach(98) = 19; goldbach(11) = 0
+pista: Si uno es `p`, el otro es `n - p`. Solo hay que buscar uno.
+pista: Prueba `p` desde 2. Un `if` dentro de otro pregunta si son primos los dos. Si no aparece ninguno, al salir del bucle se devuelve 0.
+```
+
+```empieza
+def goldbach(n):
+    p = 2
+    while p <= n:
+        if es_primo(p):
+            return p
+        p = p + 1
+    return 0
+```
+
+```resuelto
+def goldbach(n):
+    p = 2
+    while p <= n:
+        if es_primo(p):
+            if es_primo(n - p):
+                return p
+        p = p + 1
+    return 0
+```
+
+Parecía que había que buscar parejas, y al fijar un número el otro queda decidido. Con ordenadores se ha comprobado hasta 4 trillones. Tu programa puede buscar la excepción, pero no demostrar que no existe.
+
+### Saltar en una rueda
+
+Una rueda tiene 10 casillas, del 0 al 9. Empiezas en la 0 y das siempre el mismo salto. De 3 en 3 acabas pisando todas: 3, 6, 9, 2, 5, 8, 1, 4, 7 y 0. De 4 en 4 no: 4, 8, 2, 6, 0 y vuelta a empezar.
+
+¿Con cuántos saltos distintos, del 1 al 10, se pisan todas? Escribe `saltos_completos`, que recibe cuántas casillas tiene la rueda.
+
+```problema
+clase: Combinarlo
+casos: saltos_completos(10) = 4; saltos_completos(7) = 6; saltos_completos(36) = 12; saltos_completos(1) = 1; saltos_completos(12) = 4
+pista: De 4 en 4 solo se pisan los pares, porque 4 y 10 comparten el 2. ¿Qué tienen de especial 3 y 10?
+pista: No comparten ningún divisor aparte del 1: `mcd(10, 3)` es 1. Recorre los saltos y cuenta los que cumplen eso.
+```
+
+```empieza
+def saltos_completos(casillas):
+    cuantos = 0
+    salto = 1
+    while salto <= casillas:
+        cuantos = cuantos + 1
+        salto = salto + 1
+    return cuantos
+```
+
+```resuelto
+def saltos_completos(casillas):
+    cuantos = 0
+    salto = 1
+    while salto <= casillas:
+        if mcd(casillas, salto) == 1:
+            cuantos = cuantos + 1
+        salto = salto + 1
+    return cuantos
+```
+
+Con 7 casillas sirven los 6 primeros saltos: 7 es primo y no comparte nada con ninguno. Este número tiene nombre, la **función de Euler**, y es una pieza del cifrado de la etapa 10.

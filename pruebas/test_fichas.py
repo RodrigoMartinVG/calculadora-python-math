@@ -3,14 +3,14 @@
 import ast
 import re
 from functools import cache
-from itertools import pairwise
+from itertools import pairwise, product
 from pathlib import Path
 
 import motor
 import pytest
 
 RAIZ = Path(__file__).parent.parent
-PASOS = ["A mano", "Predecir", "Ejecutar", "Entender", "Cambiar", "Llevar al límite"]
+PASOS = ["A mano", "Predecir", "Ejecutar", "Entender", "Cambiar", "Llevar al límite", "Resolver"]
 MODULOS = sorted((RAIZ / "algoritmos").glob("etapa_*.py"))
 RUTAS = sorted(
     (RAIZ / "fichas").glob("etapa-*/[0-9]*.md"),
@@ -30,11 +30,37 @@ def campos(bloque):
     return dict(re.findall(r"^([\w-]+): (.+)$", bloque, re.M))
 
 
+def separar_bloques(texto):
+    return re.findall(r"```([\w-]+)\n(.*?)\n```", texto, re.S)
+
+
+class Problema:
+    def __init__(self, texto):
+        self.texto = texto
+        self.titulo = texto.split("\n")[0]
+        bloques = dict(separar_bloques(texto))
+        self.inicio, self.solucion = bloques["empieza"], bloques["resuelto"]
+        self.funcion = re.match(r"def (\w+)", self.inicio)[1]
+        self.datos = campos(bloques["problema"])
+        self.casos = self.datos["casos"]
+        self.pistas = re.findall(r"^pista: ", bloques["problema"], re.M)
+
+
+def leer_problemas(texto):
+    return [Problema(trozo) for trozo in re.split(r"^### ", texto, flags=re.M)[1:]]
+
+
+MEZCLADOS = {
+    ruta.parent.name: ruta.read_text() for ruta in (RAIZ / "fichas").glob("etapa-*/mezclados.md")
+}
+
+
 class Ficha:
     def __init__(self, ruta):
         self.contenido = ruta.read_text()
         self.datos = campos(self.contenido.split("\n## ")[0])
-        self.bloques = dict(re.findall(r"```([\w-]+)\n(.*?)\n```", self.contenido, re.S))
+        self.bloques = dict(separar_bloques(self.contenido))
+        self.problemas = leer_problemas(self.contenido)
         modulo = RAIZ / "algoritmos" / f"{ruta.parent.name.replace('-', '_')}.py"
         con = self.datos["con"].split(", ") if "con" in self.datos else []
         self.fuente = motor.extraer(modulo.read_text(), *con, self.datos["funcion"])
@@ -54,6 +80,16 @@ class Ficha:
             caso, comentario = linea.split(" | ")
             yield *caso.rsplit(" = ", 1), comentario
 
+    def arreglos(self):
+        """Los casos límite que se resuelven: los datos del arreglo y el código que lo aplica."""
+        arreglos = []
+        for lenguaje, contenido in separar_bloques(self.contenido):
+            if lenguaje == "arreglo":
+                arreglos.append((campos(contenido), self.fuente))
+            elif lenguaje == "arreglado":
+                arreglos[-1] = (arreglos[-1][0], contenido)
+        return arreglos
+
 
 @pytest.fixture(params=RUTAS, ids=lambda ruta: ruta.stem)
 def ficha(request):
@@ -65,8 +101,10 @@ def test_hay_fichas_y_sus_nombres_no_se_repiten():
     assert nombres and len(nombres) == len(set(nombres))
 
 
-def test_tiene_los_seis_pasos(ficha):
-    assert re.findall(r"^## (.+)$", ficha.contenido, re.M) == PASOS
+def test_tiene_todos_los_pasos(ficha):
+    """Las etapas que no se han rehecho todavía no traen problemas."""
+    pasos = re.findall(r"^## (.+)$", ficha.contenido, re.M)
+    assert pasos == (PASOS if ficha.problemas else PASOS[:-1])
 
 
 def test_explica_todas_las_lineas(ficha):
@@ -190,6 +228,73 @@ def test_los_casos_limite_son_ciertos(ficha):
         if dicho:
             vueltas = 2 if dicho[1] == "Dos" else int(dicho[1].replace(MILES, ""))
             assert e.total_vueltas == vueltas, expresion
+
+
+def test_los_limites_se_resuelven(ficha):
+    if not ficha.problemas:
+        pytest.skip("esta etapa no se ha rehecho todavía")
+    fallan = [
+        expresion
+        for expresion, esperado, comentario in ficha.limites()
+        if comentario.startswith("Falla") or esperado in ("LIMITE", "MEMORIA")
+    ]
+    assert [datos["caso"] for datos, _ in ficha.arreglos()] == fallan
+    for datos, fuente in ficha.arreglos():
+        assert datos["pista"] and datos["idea"]
+        for expresion, esperado in motor.separar_casos(datos["prueba"]):
+            e = motor.Ejecucion(fuente, expresion)
+            if esperado.endswith("Error"):
+                assert e.error["tipo"] == esperado, expresion
+            else:
+                assert repr(e.valor) == repr(eval(esperado)), expresion
+
+
+def test_la_otra_forma_hace_lo_mismo(ficha):
+    if "otra" not in ficha.bloques:
+        pytest.skip("esta ficha no enseña otra forma de escribirlo")
+    funcion = ficha.datos["funcion"]
+    una, otra = {}, {}
+    exec(ficha.fuente, una)
+    exec(ficha.bloques["otra"], otra)
+    for datos in product(range(12), repeat=ficha.datos["entradas"].count(" = ")):
+        assert una[funcion](*datos) == otra[funcion](*datos), datos
+
+
+def test_cada_ficha_trae_cuatro_problemas_de_menos_a_mas(ficha):
+    if not ficha.problemas:
+        pytest.skip("esta etapa no se ha rehecho todavía")
+    orden = ["Usarlo", "Darle la vuelta", "Combinarlo"]
+    clases = [orden.index(problema.datos["clase"]) for problema in ficha.problemas]
+    assert len(clases) == 4 and clases == sorted(clases) and {*clases} == {0, 1, 2}
+
+
+PROBLEMAS = [
+    problema
+    for texto in [*(ruta.read_text() for ruta in RUTAS), *MEZCLADOS.values()]
+    for problema in leer_problemas(texto)
+]
+
+
+@pytest.mark.parametrize("problema", PROBLEMAS, ids=lambda problema: problema.funcion)
+def test_cada_problema_tiene_solucion(problema):
+    assert len(problema.pistas) == 2
+    solucion = motor.pedir_casos(problema.solucion, problema.casos)
+    assert len(solucion) == len(motor.separar_casos(problema.casos)) >= 4
+    assert all(caso["bien"] for caso in solucion)
+
+
+def test_los_problemas_no_se_repiten():
+    nombres = [problema.funcion for problema in PROBLEMAS]
+    assert len(nombres) == len(set(nombres))
+
+
+def test_los_numeros_de_los_mezclados_son_ciertos():
+    for texto in MEZCLADOS.values():
+        for bloque in re.findall(r"```datos\n(.*?)\n```", texto, re.S):
+            for linea in bloque.split("\n"):
+                expresion, valor = linea.rsplit(" = ", 1)
+                assert eval(expresion) == int(valor), expresion
+                assert re.search(rf"(?<![\d.]){en_texto(int(valor))}(?!\d)", texto), valor
 
 
 def test_los_numeros_del_texto_son_ciertos(ficha):

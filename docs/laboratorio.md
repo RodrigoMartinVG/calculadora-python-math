@@ -69,6 +69,8 @@ Un panel con las que se pueden usar: para qué sirven, cuánto pesan y un ejempl
 |---|---|
 | Ejecutar, en una ficha | **Abrir en el laboratorio**: añade un bloque con esa misma llamada, `mcd(48, 18)`. Si ya estaba, lleva a él |
 | Cambiar, ya resuelto | **Guardar en mis_funciones.py**: tu función pasa a tu librería. O **Llevar mi versión**: añade un bloque con tu código |
+| Llevar al límite, en un caso que falla | **Intentarlo en el laboratorio**: añade un bloque con el algoritmo y la llamada que falla |
+| Resolver, y los problemas mezclados | Lo mismo que en «Cambiar». Además, tu código puede importar tus archivos: `from mis_funciones import mcm` |
 | El problema de cierre de una etapa | Se resuelve en el laboratorio. El enunciado queda a la vista, y se comprueba lo que se guarde en la variable `respuesta` |
 | Un algoritmo, en la ayuda | **Ver su ficha** |
 | Un bloque con una sola llamada a un algoritmo | **Ver paso a paso**: abre «Ejecutar» con esos números y su dibujo |

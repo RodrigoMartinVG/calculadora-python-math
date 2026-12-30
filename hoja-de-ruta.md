@@ -6,17 +6,21 @@ Qué está hecho, qué se está haciendo y qué viene. Cambia a medida que se av
 
 ## Ahora
 
-**Un laboratorio completo y fichas con problemas** · En marcha
+**Un laboratorio completo y fichas con problemas** · Te toca probar
 
 Probaste la muestra y la respuesta fue «sí y no»: Euclides se cuenta mejor, y todavía falta mucho. Al laboratorio, librerías, ayudas y poder escribir scripts y usarlos desde los bloques. A las fichas, problemas para resolver, y saber cómo se arreglan los límites de la última pestaña.
 
 Lo une una idea: que lo que escribas en una ficha se quede en **tu propia librería**, y la uses en el laboratorio con un `import` normal. Cómo funciona está en [docs/laboratorio.md](docs/laboratorio.md).
 
-- [ ] Entrega 10. Laboratorio: archivos, librerías y ayuda. Va primero porque los problemas necesitan dónde guardar
+- [x] [Entrega 10](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/17). Laboratorio: archivos, librerías y ayuda. Va primero porque los problemas necesitan dónde guardar
   - [x] Archivos propios, para importar o ejecutar enteros
   - [x] Librerías: las que hay, para qué sirven y traer otras
   - [x] Ayuda en español, recetas y autocompletado
-- [ ] Entrega 11. La etapa 1 completa: contexto, límites que se resuelven y cuatro problemas por ficha. La pruebas tú antes de seguir
+- [x] Entrega 11. La etapa 1 completa. La pruebas tú antes de seguir
+  - [x] Las cinco fichas con el guion nuevo: situación, forma torpe, atajo y uso de hoy
+  - [x] Cada caso límite que falla se resuelve: primero una pista, y después el código con lo nuevo marcado
+  - [x] «Resolver», un paso más con cuatro problemas por ficha, y seis mezclados en la página de la etapa
+  - [x] Un problema resuelto se guarda en tus funciones, y los siguientes pueden usarlas
 - [ ] Entrega 12. Laboratorio: varios cuadernos, notas, preguntas para empezar y paso a paso de tus funciones
 - [ ] Entregas 13 a 15. Las etapas 2, 3 y 4 completas, una por entrega
 - [ ] Entrega 16. Que se pueda usar a solas: avance, repaso, un escalón antes de cada problema de cierre, y el teléfono
@@ -41,7 +45,7 @@ Cada una va en su pull request, encima de la anterior.
 
 ## Te toca a ti
 
-- **Probar el laboratorio y la etapa 1** cuando estén las entregas 10 y 11. Lo que más hace falta saber es si los problemas tienen la dificultad justa.
+- **Probar el laboratorio y la etapa 1.** Lo que más hace falta saber es si los problemas tienen la dificultad justa, porque las etapas 2 a 4 se harán igual.
 - **Decidir cuándo se publica.** Las entregas van una encima de otra y se unen en orden.
 
 ## Entregas del primer bloque
@@ -59,8 +63,8 @@ Cada una es un pull request que se publica terminado.
 | 7 | **Etapa 4** | Cinco fichas, su cierre, medir tiempos y la copia de seguridad | Por revisar |
 | 8 | **Correcciones** | Los errores encontrados al recorrer la web, y una prueba que estropea cada solución para que ningún reto acepte una a medias | Por revisar |
 | 9 | **Muestra** | Portada, etapa 1 y Euclides con contexto | Por revisar |
-| 10 | **Laboratorio: archivos, librerías y ayuda** | Scripts propios, librerías de fuera, ayuda en español, recetas y autocompletado | En marcha |
-| 11 | **Etapa 1 completa** | Contexto, límites resueltos y 20 problemas, más los mezclados | |
+| 10 | **Laboratorio: archivos, librerías y ayuda** | Scripts propios, librerías de fuera, ayuda en español, recetas y autocompletado | Por revisar |
+| 11 | **Etapa 1 completa** | Contexto, límites resueltos y 20 problemas, más seis mezclados | Por revisar |
 | 12 | **Laboratorio: cuadernos** | Varios, con notas, preguntas para empezar y paso a paso de funciones propias | |
 | 13 a 15 | **Etapas 2, 3 y 4 completas** | Lo mismo que la 11, una etapa por entrega | |
 | 16 | **Usarla a solas** | Avance, repaso, escalón antes del cierre, teléfono | |

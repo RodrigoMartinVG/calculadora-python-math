@@ -27,6 +27,8 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 
 **Respuesta.** Encontrando una razón para no avanzar de uno en uno. Euclides cambia el suelo por la tira que sobra, que tiene la misma respuesta. La multiplicación campesina, la potencia rápida y la raíz parten un número por la mitad en cada vuelta, y por eso con un millón les bastan 20 vueltas. La primalidad se detiene en la raíz, porque más allá los divisores se repiten.
 
+**Problemas mezclados.** Tres faros (`faros`), cuántas cifras tiene un número (`cuantas_cifras`), el primo número cien (`primo_numero`), un mural casi cuadrado (`lado_corto`), qué día será (`dias_de_mas`) y una torre de latas (`filas_de_latas`).
+
 **Problema de cierre.** Contar cuántos primos hay hasta 1000, usando `es_primo` dentro de un bucle. Son 168.
 
 **El laboratorio gana.** `mcd`, `multiplicar`, `potencia`, `es_primo` y `raiz`, con números de cualquier tamaño.
@@ -38,10 +40,12 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 `mcd(a, b)`
 
 - **Sabrás explicar por qué** cambiar los dos números por el menor y el resto no altera sus divisores comunes.
-- **Python nuevo:** `def`, `=`, `while`, `!=`, `%`, `return`.
+- **Python nuevo:** `def`, `=`, `while`, `!=`, `%`, `return`. En los arreglos, `abs()` y `/`.
 - **Dibujo:** cuadrados. *Pregunta:* ¿Cuántos cuadrados caben, y cuánto sobra?
 - **Cambiar:** contar las vueltas, con otro nombre: `vueltas_mcd`.
 - **Al límite:** Un número negativo devuelve el signo cambiado; los decimales arrastran un error minúsculo.
+- **Se resuelve:** quitar el signo al entregar el resultado, y medir en una unidad más pequeña para no tener decimales.
+- **Resolver:** cortar dos cuerdas (`trozo`), cortar tres (`trozo_de_tres`), la forma torpe (`mcd_torpe`) y dos autobuses que coinciden (`coinciden`).
 
 ### 1.2 Multiplicación campesina
 
@@ -52,26 +56,32 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Dibujo:** barras. *Pregunta:* ¿Esta fila se suma o se salta?
 - **Cambiar:** admitir negativos.
 - **Al límite:** Con 2,5 pierde la mitad que descarta `//`.
+- **Se resuelve:** cambiar el signo de los dos antes de empezar, y quitar la coma para ponerla al final.
+- **Resolver:** los autobuses sin bucle (`mcm`), cuántas filas se guardan (`filas_guardadas`), qué número va primero (`vueltas`) y un cuadrado sumando impares (`cuadrado`).
 
 ### 1.3 Potencia rápida
 
 `potencia(base, exp)`
 
 - **Sabrás explicar por qué** elevar a 13 no pide 12 multiplicaciones.
-- **Python nuevo:** `**`.
+- **Python nuevo:** `**`. En los arreglos, `raise`.
 - **Dibujo:** barras. *Compara:* multiplicar una y otra vez, o ir elevando al cuadrado.
 - **Cambiar:** convertir la multiplicación en potencia con tres cambios.
 - **Al límite:** Un exponente negativo devuelve 1 sin avisar.
+- **Se resuelve:** dar la vuelta a la base, y negarse a contestar con `raise ValueError`.
+- **Resolver:** un papel hasta la Luna (`dobleces`), los granos del ajedrez (`granos`), cuántos productos hace (`productos`) y la última cifra de una potencia enorme (`ultima_cifra`).
 
 ### 1.4 Primalidad por tanteo
 
 `es_primo(n)`
 
 - **Sabrás explicar por qué** no hace falta probar más allá de la raíz.
-- **Python nuevo:** `True`, `False`, `<=`.
+- **Python nuevo:** `True`, `False`, `<=`. En los arreglos, `pow()`.
 - **Dibujo:** puntos. *Deja tocar:* Cambia el alto del rectángulo: al pasar la raíz, las parejas de divisores se repiten del revés.
 - **Cambiar:** devolver el divisor más chico.
 - **Al límite:** Un primo de 19 cifras no termina en un tiempo razonable.
+- **Se resuelve:** otro método, que a veces se equivoca: `parece_primo`.
+- **Resolver:** el primo que viene después (`siguiente_primo`), primos gemelos (`son_gemelos`), la sospecha de Goldbach (`goldbach`) y saltar en una rueda (`saltos_completos`).
 
 ### 1.5 Raíz cuadrada entera
 
@@ -82,6 +92,8 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Dibujo:** recta. *Pregunta:* ¿Con qué mitad te quedas?
 - **Cambiar:** raíz cúbica.
 - **Al límite:** Los negativos devuelven 0 sin avisar.
+- **Se resuelve:** negarse a contestar con un negativo.
+- **Resolver:** si sale un cuadrado justo (`es_cuadrado`), dos decimales sin decimales (`raiz_en_centesimas`), adivinar un número (`preguntas`) y una esquina recta (`diagonal`).
 
 
 ## Etapa 2. Listas

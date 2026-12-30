@@ -10,9 +10,10 @@
 
 	let { data } = $props();
 
+	const pasos = $derived(PASOS.slice(0, data.cuantos));
 	const paso = $derived(PASOS[data.numero] ?? PASOS[0]);
-	const anterior = $derived(PASOS[data.numero - 1]);
-	const siguiente = $derived(PASOS[data.numero + 1]);
+	const anterior = $derived(pasos[data.numero - 1]);
+	const siguiente = $derived(pasos[data.numero + 1]);
 	const enlace = (ficha: string, paso: string) =>
 		resolve('/fichas/[ficha]/[paso]', { ficha, paso });
 
@@ -34,7 +35,7 @@
 <h1>{data.titulo}</h1>
 <nav aria-label="Pasos de la ficha">
 	<ol>
-		{#each PASOS as { id, titulo }, i (id)}
+		{#each pasos as { id, titulo }, i (id)}
 			<li>
 				<a href={enlace(data.id, id)} aria-current={i === data.numero ? 'step' : undefined}>
 					{titulo}

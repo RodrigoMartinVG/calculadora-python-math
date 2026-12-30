@@ -127,6 +127,17 @@ mcd(481, 336) = 1
 Los espacios al comienzo: Indican qué líneas están dentro de otra. Las tres que se repiten están más adentro que `while`.
 ```
 
+**Así lo verás en otros sitios.** Quien programa a diario suele escribirlo más corto:
+
+```otra
+def mcd(a, b):
+    while b:
+        a, b = b, a % b
+    return a
+```
+
+Hace lo mismo. `while b` repite mientras `b` no sea 0. Y la línea de abajo cambia los dos a la vez: primero calcula toda la derecha, y por eso no necesita guardar el resto. No hace falta que lo escribas así: basta con reconocerlo.
+
 ## Cambiar
 
 ¿Cuánto trabajo ahorra el atajo? Para saberlo, haz que la función **cuente sus vueltas** y devuelva cuántas fueron, en lugar del máximo común divisor. Como ya no hace lo mismo, lleva otro nombre: `vueltas_mcd`.
@@ -174,8 +185,39 @@ De estos cuatro casos, dos salen bien y dos no. Antes de ejecutarlos, piensa cu�
 ```limite
 mcd(987654321987654321, 123456789123456789) = 9000000009 | Son números de 18 cifras, como los del comienzo. De uno en uno harían falta más de cien mil billones de intentos, y aquí bastan dos vueltas. Es un caso con suerte: lo normal son unas 35.
 mcd(5, 0) = 5 | Ni siquiera entra en el bucle, y la respuesta es correcta: 5 divide a 5 y también a 0, porque 0 entre 5 da 0 y no sobra nada.
-mcd(48, -18) = -6 | Falla. Debería ser 6, pero en Python el resto toma el signo del número por el que divides. Se arregla devolviendo `abs(a)`, que quita el signo.
+mcd(48, -18) = -6 | Falla. Debería ser 6, pero en Python el resto toma el signo del número por el que divides.
 mcd(0.3, 0.1) = 2.7755575615628914e-17 | Falla. Debería ser 0,1. Los decimales se guardan con un error minúsculo, y aquí ese error se confunde con un resto de verdad. Este programa solo es fiable con números enteros.
+```
+
+```arreglo
+caso: mcd(48, -18)
+pista: El número es el bueno, y solo sobra el signo. ¿En qué línea se puede quitar, sin tocar el bucle?
+idea: Se quita al final, al entregar la respuesta. `abs` da el mismo número sin el signo, y así da igual cuál de los dos era negativo.
+prueba: mcd(48, -18) = 6; mcd(-48, 18) = 6; mcd(-48, -18) = 6
+```
+
+```arreglado
+def mcd(a, b):
+    while b != 0:
+        resto = a % b
+        a = b
+        b = resto
+    return abs(a)
+```
+
+```python-nuevo
+`abs()`: Da un número sin su signo: `abs(-6)` es `6`.
+```
+
+```arreglo
+caso: mcd(0.3, 0.1)
+pista: Imagina que son metros. ¿En qué unidad medirías para no tener decimales?
+idea: No hay que tocar el programa, sino la unidad. 0,3 y 0,1 son 3 décimas y 1 décima. Con enteros no hay ningún error, y al final el resultado se divide entre 10 para volver a los metros.
+prueba: mcd(3, 1) / 10 = 0.1
+```
+
+```python-nuevo
+`/`: Divide y da los decimales: `1 / 10` es `0.1`.
 ```
 
 **Ya sabes** repetir con `while`, quedarte con lo que sobra con `%` y guardar un valor antes de reemplazarlo. Y una idea que vuelve muchas veces: cambiar un problema por otro más chico que tiene la misma respuesta.
@@ -185,3 +227,111 @@ Euclides lo describió hace más de dos mil años, restando una y otra vez en lu
 ```datos
 round(sum(vueltas(f"mcd({7**k % 10**18}, {3**k % 10**18})") for k in range(50, 550)) / 500) = 35
 ```
+
+## Resolver
+
+Cuatro problemas para usar lo que acabas de aprender, de menos a más. No hacen falta para seguir: puedes dejarlos y volver otro día.
+
+### Cortar dos cuerdas
+
+Tienes una cuerda de 84 cm y otra de 60. Quieres cortarlas en trozos iguales, sin que sobre nada y lo más largos posible. ¿Cuánto mide cada trozo?
+
+Escribe `trozo`, que recibe lo que miden las dos cuerdas. Una función puede usar otra: aquí tienes `mcd`, y se llama igual que en la ficha, `mcd(48, 18)`.
+
+```problema
+clase: Usarlo
+casos: trozo(84, 60) = 12; trozo(60, 84) = 12; trozo(100, 75) = 25; trozo(7, 5) = 1
+pista: Compáralo con el suelo. ¿Qué tienen en común una baldosa que lo cubre sin cortes y un trozo que reparte la cuerda sin que sobre?
+pista: El trozo tiene que dividir a las dos medidas, y ser el más grande que lo haga. Basta con cambiar lo que devuelve la función.
+```
+
+```empieza
+def trozo(una, otra):
+    return una
+```
+
+```resuelto
+def trozo(una, otra):
+    return mcd(una, otra)
+```
+
+Un trozo que no deja sobras es un divisor común, y el más largo es el máximo. No había ningún suelo, y era el mismo problema. Casi siempre es así: lo difícil no es escribir el algoritmo, sino reconocerlo.
+
+### Una tercera cuerda
+
+Aparece otra cuerda. Ahora miden 48, 18 y 27 cm, y todos los trozos tienen que ser iguales. Escribe `trozo_de_tres`.
+
+```problema
+clase: Usarlo
+casos: trozo_de_tres(48, 18, 27) = 3; trozo_de_tres(100, 75, 50) = 25; trozo_de_tres(12, 18, 35) = 1; trozo_de_tres(20, 30, 40) = 10
+pista: `mcd` solo admite dos números. Resuelve primero dos cuerdas: con 48 y 18, el trozo es de 6. ¿Qué queda por resolver?
+pista: Quedan un trozo de 6 y una cuerda de 27, que otra vez son dos números. El resultado de un `mcd` puede ir dentro de otro.
+```
+
+```empieza
+def trozo_de_tres(una, otra, tercera):
+    return mcd(una, otra)
+```
+
+```resuelto
+def trozo_de_tres(una, otra, tercera):
+    return mcd(mcd(una, otra), tercera)
+```
+
+Se calcula primero lo de dentro, `mcd(48, 18)`, que da 6, y después `mcd(6, 27)`, que da 3. Un trozo que sirve para las tres sirve para las dos primeras, así que tiene que dividir a su trozo más largo. Con cuatro cuerdas se haría igual.
+
+### La forma torpe
+
+Al comienzo de la ficha se probaban baldosas de una en una, bajando desde 18. Escríbelo. `mcd_torpe` empieza con la baldosa `b` y baja de uno en uno hasta que una divida a los dos números.
+
+```problema
+clase: Darle la vuelta
+casos: mcd_torpe(48, 18) = 6; mcd_torpe(20, 8) = 4; mcd_torpe(7, 5) = 1; mcd_torpe(18, 48) = 6; mcd_torpe(15, 10) = 5
+pista: Hay que seguir bajando mientras sobre algo. Lo que sobra a lo largo es `a % baldosa`, y a lo alto, `b % baldosa`.
+pista: Un resto nunca es negativo. Por eso, los dos son 0 solo cuando su suma es 0.
+```
+
+```empieza
+def mcd_torpe(a, b):
+    baldosa = b
+    while a % baldosa != 0:
+        baldosa = baldosa - 1
+    return baldosa
+```
+
+```resuelto
+def mcd_torpe(a, b):
+    baldosa = b
+    while a % baldosa + b % baldosa != 0:
+        baldosa = baldosa - 1
+    return baldosa
+```
+
+La baldosa de 1 siempre sirve, así que el bucle termina. Un método torpe y seguro es muy útil: sirve para comprobar el rápido. Llévalo al laboratorio y prueba los dos con números de siete cifras.
+
+### Dos autobuses
+
+Un autobús pasa cada 12 minutos y otro, cada 18. Acaban de salir los dos a la vez. ¿Dentro de cuántos minutos vuelven a coincidir? Escribe `coinciden`.
+
+```problema
+clase: Combinarlo
+casos: coinciden(12, 18) = 36; coinciden(4, 6) = 12; coinciden(5, 7) = 35; coinciden(10, 10) = 10; coinciden(18, 12) = 36
+pista: El primero pasa a los 12, a los 24, a los 36… ¿Cómo sabes, en cada uno de esos minutos, si también pasa el segundo?
+pista: Pasa si los minutos se dividen justo entre 18. Empieza en `a` y, mientras no pase el segundo, suma otra vez `a`.
+```
+
+```empieza
+def coinciden(a, b):
+    minutos = a
+    return minutos
+```
+
+```resuelto
+def coinciden(a, b):
+    minutos = a
+    while minutos % b != 0:
+        minutos = minutos + a
+    return minutos
+```
+
+A los 12 y a los 24 sobran minutos; a los 36, no. Es el **mínimo común múltiplo**: el número más chico que se puede dividir entre los dos. Aquí se busca paso a paso. En la ficha siguiente hay una forma de saberlo sin ningún bucle.

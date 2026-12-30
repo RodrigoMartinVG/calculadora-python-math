@@ -1,5 +1,6 @@
 /** Las recetas, las librerías y el Python que explican las fichas, para la ayuda del laboratorio. */
 import { marked } from 'marked';
+import { PASOS } from '#lib/fichas.ts';
 import { fichas } from './fichas.ts';
 import { resaltar } from './resaltar.ts';
 
@@ -49,16 +50,22 @@ export type Receta = ReturnType<typeof leer>[number];
 export const recetas = leer('/ayuda/recetas.md');
 export const librerias = leer('/ayuda/librerias.md');
 
-/** Lo que las fichas van explicando de Python, en el orden en que aparece. */
+/** Lo que las fichas van explicando de Python, en el orden en que aparece, y en qué paso. */
 export const terminos = fichas.flatMap(({ id, titulo, pasos }) =>
-	pasos
-		.flat()
-		.flatMap((bloque) =>
-			bloque.tipo === 'python-nuevo'
-				? bloque.terminos
-						.filter((termino) => !termino.termino.startsWith('Nada'))
-						.map((termino) => ({ ...termino, ficha: id, tituloFicha: titulo }))
-				: []
-		)
+	pasos.flatMap((bloques, i) =>
+		bloques
+			.flatMap((bloque) => {
+				if (bloque.tipo === 'python-nuevo') return bloque.terminos;
+				if (bloque.tipo !== 'limite') return [];
+				return bloque.casos.flatMap(({ arreglo }) => arreglo?.terminos ?? []);
+			})
+			.filter(({ termino }) => !termino.startsWith('Nada'))
+			.map((termino) => ({
+				...termino,
+				ficha: id,
+				tituloFicha: titulo,
+				paso: PASOS[i]?.id ?? 'entender'
+			}))
+	)
 );
 export type Termino = (typeof terminos)[number];

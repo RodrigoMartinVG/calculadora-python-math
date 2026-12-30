@@ -18,8 +18,8 @@ Lo hecho hasta ahora fue una demo. A partir de aquí se trabaja en la versión r
 **Aprender.**
 
 - **El recorrido:** las 16 etapas a la vista, en cuatro bloques que dicen qué se podrá hacer, con lo hecho y lo que sigue. Nada está bloqueado.
-- **Cada etapa:** una pregunta de apertura y su presentación, sus fichas, un problema de cierre, la respuesta a la pregunta y un repaso. El repaso son tres preguntas de «Predecir» de etapas anteriores, para volver después de unas semanas.
-- **Cada ficha:** a mano, predecir, ejecutar, entender, cambiar y llevar al límite.
+- **Cada etapa:** una pregunta de apertura y su presentación, sus fichas, seis problemas mezclados, un problema de cierre, la respuesta a la pregunta y un repaso. El repaso son tres preguntas de «Predecir» de etapas anteriores, para volver después de unas semanas.
+- **Cada ficha:** a mano, predecir, ejecutar, entender, cambiar, llevar al límite y resolver. Los problemas del final son opcionales: no cuentan para dar la ficha por terminada, y se anotan aparte.
 - **Las ramas:** los otros 189 algoritmos, con el mismo formato. Se abren al terminar un bloque, según apetezca. No tienen fecha.
 
 **Laboratorio.** Está en su propio documento. Su idea central es tu propia librería: lo que se escribe en una ficha o en un bloque se guarda en un archivo tuyo y se usa con un `import`.
@@ -47,7 +47,8 @@ Los números de entrega son los de la hoja de ruta.
 - [ ] Todo lo que afirma se ejecuta en una prueba.
 - [ ] No usa Python que no se haya explicado antes.
 - [ ] El dibujo pide algo, y cada paso tiene su frase.
-- [ ] Hay al menos un caso límite que falla, y explica por qué.
+- [ ] Hay al menos un caso límite que falla. Explica por qué y cómo se resuelve.
+- [ ] Trae cuatro problemas: usar la idea, darle la vuelta y combinarla con otras.
 - [ ] Se usa entera con el teclado, en un teléfono, en claro, en oscuro y sin animaciones.
 - [ ] El algoritmo funciona en el laboratorio.
 

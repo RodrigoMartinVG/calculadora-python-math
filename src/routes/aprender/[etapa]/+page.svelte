@@ -10,9 +10,16 @@
 	let { data } = $props();
 
 	const etapa = $derived(data.etapa);
-	function estado(id: string) {
-		const { paso, resuelta } = almacen.avance(id);
-		if (resuelta) return 'Reto resuelto';
+	const mezclados = $derived(data.mezclados);
+	const mezcladosHechos = $derived(
+		mezclados ? (almacen.avance(mezclados.id).problemas?.length ?? 0) : 0
+	);
+	function estado(id: string, problemas: number) {
+		const { paso, resuelta, problemas: hechos = [] } = almacen.avance(id);
+		if (resuelta)
+			return hechos.length
+				? `Reto resuelto · ${hechos.length} de ${problemas} problemas`
+				: 'Reto resuelto';
 		const titulo = PASOS.find((otro) => otro.id === paso)?.titulo;
 		return titulo ? `Vas por ${titulo}` : '';
 	}
@@ -26,19 +33,34 @@
 {#if etapa.presentacion}<p class="lectura">{@html etapa.presentacion}</p>{/if}
 
 <ol>
-	{#each etapa.fichas as { id, titulo, resumen, aprendes, funcion } (id)}
+	{#each etapa.fichas as { id, titulo, resumen, aprendes, funcion, problemas } (id)}
 		<li>
 			<FilaFicha
 				{funcion}
 				{titulo}
 				{resumen}
 				{aprendes}
-				estado={estado(id)}
+				estado={estado(id, problemas)}
 				href={resolve('/fichas/[ficha]/[paso]', { ficha: id, paso: 'a-mano' })}
 			/>
 		</li>
 	{/each}
 </ol>
+
+{#if mezclados}
+	<section class="lectura" aria-labelledby="mezclados">
+		<h2 id="mezclados">{mezclados.titulo}</h2>
+		{@html mezclados.presentacion}
+		<div class="fila">
+			<a class="boton" href={resolve('/aprender/[etapa]/mezclados', { etapa: `${etapa.numero}` })}>
+				Ver los problemas
+			</a>
+			{#if mezcladosHechos}
+				<span>{mezcladosHechos} de {mezclados.problemas.length} resueltos</span>
+			{/if}
+		</div>
+	</section>
+{/if}
 
 {#if data.cierre}
 	<div class="lectura"><Cierre cierre={data.cierre} /></div>
@@ -78,6 +100,10 @@
 	.pregunta {
 		margin: 0.75rem 0 0;
 		font-size: 1.25rem;
+	}
+	section span {
+		margin-left: 0.5rem;
+		color: var(--gris);
 	}
 	details {
 		margin-top: 3rem;

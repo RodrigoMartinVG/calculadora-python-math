@@ -100,12 +100,12 @@
 
 	{#if explicado.length}
 		<h2>Python, explicado en las fichas</h2>
-		{#each explicado as { termino, significado, ficha, tituloFicha } (ficha + termino)}
+		{#each explicado as { termino, significado, ficha, paso, tituloFicha } (ficha + termino)}
 			<details>
 				<summary>{@html termino}</summary>
 				<p>{@html significado}</p>
 				<p class="nota">
-					Sale en <a href={resolve('/fichas/[ficha]/[paso]', { ficha, paso: 'entender' })}>
+					Sale en <a href={resolve('/fichas/[ficha]/[paso]', { ficha, paso })}>
 						{tituloFicha}
 					</a>.
 				</p>

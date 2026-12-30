@@ -5,11 +5,13 @@
 		/** HTML de cada línea, ya coloreado. */
 		lineas: string[];
 		activa?: number | null;
+		/** Las líneas que son nuevas. */
+		marcadas?: number[];
 		alTocar?: (linea: number) => void;
 		/** El nombre de cada trozo, que se escribe al lado. */
 		partes?: Parte[];
 	}
-	let { lineas, activa = null, alTocar, partes = [] }: Props = $props();
+	let { lineas, activa = null, marcadas = [], alTocar, partes = [] }: Props = $props();
 
 	/** Lo que ocupa la línea más larga, para que los nombres de las partes queden alineados. */
 	const largo = $derived(
@@ -49,7 +51,7 @@
 				{@render linea(html, i + 1)}
 			</button>
 		{:else}
-			<div class={['linea', { activa: activa === i + 1 }]}>
+			<div class={['linea', { activa: activa === i + 1 || marcadas.includes(i + 1) }]}>
 				{@render linea(html, i + 1)}
 			</div>
 		{/if}

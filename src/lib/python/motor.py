@@ -12,6 +12,7 @@ import sys
 from collections import Counter
 from copy import deepcopy
 
+import carpeta
 import pasar
 
 import algoritmos
@@ -164,8 +165,9 @@ class Ejecucion:
 
         ambiente = {nombre: getattr(algoritmos, nombre) for nombre in algoritmos.__all__}
         try:
-            llamada = ast.parse(expresion, mode="eval").body
-            self.funcion = llamada.func.id
+            # La primera llamada: en `mcd(3, 1) / 10`, la de `mcd`.
+            arbol = ast.walk(ast.parse(expresion, mode="eval"))
+            self.funcion = next(nodo for nodo in arbol if isinstance(nodo, ast.Call)).func.id
             ambiente.pop(self.funcion, None)  # se prueba la que se escribió, no la de la librería
             codigo = compile(fuente, ARCHIVO, "exec")
             bucles = buscar_bucles(fuente, self.funcion)
@@ -378,7 +380,11 @@ def pedir_pasos(fuente, funcion, entradas, ejemplos, guion):
     }
 
 
-def pedir_casos(fuente, casos):
+def pedir_casos(fuente, casos, archivos=None):
+    """Prueba lo que se escribió, que puede importar los archivos de quien lo escribe."""
+    if archivos or carpeta.puestos:
+        carpeta.abrir()
+        carpeta.poner(archivos or {})
     salida = []
     for expresion, esperado in separar_casos(casos):
         e = Ejecucion(fuente, expresion)

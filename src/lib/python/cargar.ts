@@ -1,6 +1,7 @@
 /// <reference lib="webworker" />
 /** Enciende Python en un hilo aparte, para no congelar la página, y atiende lo que se le pide. */
 import { loadPyodide, version, type PyodideAPI } from 'pyodide';
+import carpeta from './carpeta.py?raw';
 import cuaderno from './cuaderno.py?raw';
 import motor from './motor.py?raw';
 import pasar from './pasar.py?raw';
@@ -22,6 +23,7 @@ async function encender(modulo: string) {
 	python.FS.mkdir('algoritmos');
 	for (const [ruta, codigo] of Object.entries(algoritmos))
 		python.FS.writeFile(ruta.slice(1), codigo);
+	python.FS.writeFile('carpeta.py', carpeta);
 	python.FS.writeFile('pasar.py', pasar);
 	python.FS.writeFile('motor.py', motor);
 	python.FS.writeFile('cuaderno.py', cuaderno);

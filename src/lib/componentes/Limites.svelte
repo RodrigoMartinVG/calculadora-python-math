@@ -1,11 +1,12 @@
 <script lang="ts">
 	import { explicar, mensajeDe } from '#lib/python/errores.ts';
 	import { python } from '#lib/python/python.svelte.ts';
-	import type { Algoritmo } from '#lib/fichas.ts';
+	import type { Algoritmo, Bloque } from '#lib/fichas.ts';
+	import Arreglo from './Arreglo.svelte';
 
 	interface Props {
 		algoritmo: Algoritmo;
-		casos: { expresion: string; comentario: string }[];
+		casos: Extract<Bloque, { tipo: 'limite' }>['casos'];
 	}
 	let { algoritmo, casos }: Props = $props();
 
@@ -38,7 +39,7 @@
 {/snippet}
 
 <ul>
-	{#each casos as { expresion, comentario } (expresion)}
+	{#each casos as { expresion, comentario, arreglo } (expresion)}
 		<li>
 			<div class="fila">
 				<code>{expresion}</code>
@@ -52,6 +53,9 @@
 				</button>
 			</div>
 			<div aria-live="polite">{@render salida(estados[expresion], comentario)}</div>
+			{#if arreglo && estados[expresion]}
+				<Arreglo {arreglo} {expresion} fuente={algoritmo.fuente} />
+			{/if}
 		</li>
 	{/each}
 </ul>

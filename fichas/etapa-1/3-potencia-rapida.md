@@ -4,32 +4,57 @@ entradas: base = 3, exp = 13
 invariante: total * base ** exp
 resumen: Eleva un número a una potencia con muy pocas multiplicaciones.
 aprendes: a aprovechar un programa que ya tienes, cambiando las sumas por multiplicaciones.
+siguiente: Hasta aquí las respuestas eran números. Ahora será un sí o un no, y se podrá parar antes de terminar.
 
 ## A mano
 
-Para calcular 3¹³ podrías multiplicar 3 × 3 × 3… Son 12 productos. Hay un camino más corto: **ir elevando al cuadrado**.
+Cada persona que recibe un mensaje se lo reenvía a otras 3. En la primera ronda lo reciben 3; en la segunda, 9. ¿Cuántas lo reciben en la ronda 13?
 
-| Exponente | Base | ¿El exponente es impar? |
+Son 3 × 3 × 3…, con 13 treses: 3¹³. De uno en uno hacen falta 12 productos. Aquí no importa, pero para cifrar un mensaje se usan exponentes de cientos de cifras, y así no se acabaría nunca.
+
+**Hay un atajo: elevar al cuadrado.** 3 × 3 son 9. 9 × 9 son 81, que ya es 3⁴. Y 81 × 81 son 6561, que es 3⁸. Con 3 productos has avanzado 8 lugares. Como 13 es 8 + 4 + 1, basta con juntar esos tres resultados.
+
+¿Y cómo se sabe cuáles hay que juntar? Partiendo el exponente por la mitad:
+
+| Exponente | Base | ¿Queda una suelta? |
 |---|---|---|
 | 13 | 3 | sí, se usa |
 | 6 | 9 | no |
 | 3 | 81 | sí, se usa |
 | 1 | 6561 | sí, se usa |
 
-Multiplica las bases que están junto a un exponente **impar**: 3 × 81 × 6561 = **1 594 323**.
+3 × 81 × 6561 = **1 594 323**. ¿Te suena la tabla? Es la de la multiplicación campesina. Donde antes doblabas, ahora elevas al cuadrado. Donde antes sumabas, ahora multiplicas.
 
-¿Te suena? Es la tabla de la multiplicación campesina. Donde antes doblabas, ahora elevas al cuadrado. Donde antes sumabas, ahora multiplicas.
+**Ahora tú**, en papel, con 2¹⁰. Debería darte 1024.
 
-Hazlo en papel con 2¹⁰. Debería darte 1024.
+```datos
+potencia(3, 4) = 81
+potencia(3, 8) = 6561
+potencia(3, 13) = 1594323
+potencia(2, 10) = 1024
+```
 
 ## Predecir
 
 Compara este código con el de la ficha anterior. Tiene la misma forma, línea por línea.
 
+```partes
+2: Nada multiplicado todavía
+3: ¿Queda exponente?
+4-5: Si es impar, se usa
+6: La mitad
+7: El cuadrado
+8: Dar la respuesta
+```
+
 ```predecir
 pregunta: `potencia(2, 10)` da 4 vueltas. ¿Cuántas dará `potencia(2, 1000)`?
 respuesta: 10
 comprobar: vueltas potencia(2, 1000)
+si 400: Eso sería si el trabajo creciera igual que el exponente. Pero cada vuelta quita la mitad de lo que queda, sea mucho o poco.
+si 9: Casi. Cuando el exponente vale 1 todavía se da una vuelta más.
+si 11: Casi. Cuando el exponente llega a 0 ya no se da ninguna vuelta.
+pista: Ve partiendo 1000 por la mitad, sin decimales: 1000, 500, 250… ¿Cuántos números escribes antes de llegar a 0?
 explicacion: Cada vuelta parte el exponente por la mitad: 1000, 500, 250, 125, 62, 31, 15, 7, 3 y 1. Son 10 vueltas, frente a los 999 productos del camino largo.
 ```
 
@@ -50,6 +75,7 @@ La última columna de la tabla es `total * base ** exp`, lo que ya calculaste po
 6: exp pasa a su mitad: de {exp} a {exp // 2}.
 7: La base se eleva al cuadrado: {base} × {base}.
 8: El resultado está en total: {total}.
+fin si type(inicio["exp"]) is int and veces[5] + veces[7] < inicio["exp"] - 1 < 100: Devuelve {total}. Fueron {veces[5] + veces[7]} productos, en lugar de {inicio["exp"] - 1}.
 ```
 
 ```comparar
@@ -63,8 +89,6 @@ Elevando al cuadrado: {veces[5] + veces[7]}
 **Por qué funciona.** Si el exponente es par, elevar la base al cuadrado y partir el exponente por la mitad no cambia nada: 9⁶ es lo mismo que 81³. Si es impar, sobra una base, y se guarda antes en `total`.
 
 **Por qué `total` empieza en 1.** Al sumar se empieza en 0, porque sumar 0 no cambia nada. Al multiplicar se empieza en 1, porque multiplicar por 1 no cambia nada.
-
-**Por qué termina.** El exponente se parte por la mitad hasta llegar a 0.
 
 **Cuánto cuesta.** Un producto por vuelta, más otro cuando el exponente es impar. Para 3¹³ son 7 en lugar de 12. Para 2¹⁰⁰⁰ son 16 en lugar de 999.
 
@@ -127,6 +151,8 @@ def potencia(base, exp):
 
 ## Llevar al límite
 
+Tres de estos cinco casos salen bien. Los otros dos fallan de la misma manera, y es la peor de todas.
+
 ```limite
 potencia(2, 1000) = 2 ** 1000 | Un número de 302 cifras en 10 vueltas. Python no tiene un tamaño máximo para los enteros.
 potencia(10, 0) = 1 | Con exponente 0 no se multiplica nada y queda el 1 inicial. Es la respuesta correcta.
@@ -135,8 +161,191 @@ potencia(2, -1) = 1 | Falla. Debería ser 0,5. El bucle no empieza y devuelve el
 potencia(4, 0.5) = 1 | Falla. Debería ser 2, la raíz cuadrada de 4. El exponente tiene que ser entero, y el programa no avisa.
 ```
 
-Los dos fallos tienen algo en común: **no dan error, dan un número equivocado**. Son los más peligrosos, porque nadie se entera.
+```arreglo
+caso: potencia(2, -1)
+pista: 2⁻¹ es ½, y 2⁻³ es ½ × ½ × ½. ¿Con qué base y qué exponente se calcula eso, sin negativos?
+idea: Un exponente negativo es lo mismo que dar la vuelta a la base y cambiar el signo del exponente.
+prueba: potencia(2, -1) = 0.5
+cuesta: El resultado pasa a tener decimales, con su error minúsculo.
+```
 
-**En la práctica.** Para esto usarás `2 ** 1000`.
+```arreglado
+def potencia(base, exp):
+    if exp < 0:
+        base = 1 / base
+        exp = -exp
+    total = 1
+    while exp > 0:
+        if exp % 2 == 1:
+            total = total * base
+        exp = exp // 2
+        base = base * base
+    return total
+```
 
-**Dónde vuelve.** Con matrices (etapa 9) y con restos (etapa 10), donde permite trabajar con exponentes de cientos de cifras.
+```arreglo
+caso: potencia(4, 0.5)
+pista: Este algoritmo no sabe calcular raíces. Si no puede contestar bien, ¿qué es mejor, un número falso o ninguno?
+idea: Se niega a contestar y dice por qué. Un entero dividido entre 1 deja resto 0, y un decimal no: así se reconoce.
+prueba: potencia(4, 0.5) = ValueError
+```
+
+```arreglado
+def potencia(base, exp):
+    if exp % 1 != 0:
+        raise ValueError("el exponente tiene que ser entero")
+    total = 1
+    while exp > 0:
+        if exp % 2 == 1:
+            total = total * base
+        exp = exp // 2
+        base = base * base
+    return total
+```
+
+```python-nuevo
+`raise ValueError("…")`: Detiene la función y da un error con el mensaje que va entre comillas. `ValueError` quiere decir «ese dato no vale». Quien usó la función sabe enseguida qué pasó.
+```
+
+Los dos fallos tenían algo en común: **no daban error, daban un número equivocado**. Son los más peligrosos, porque nadie se entera. Un error a tiempo es una ayuda.
+
+**Ya sabes** reutilizar la forma de un algoritmo con otra operación, y negarte a contestar cuando un dato no sirve.
+
+Al-Kashi explicó este método en 1427, para calcular a mano. **Hoy** es lo que hace Python cuando escribes `2 ** 1000`. Con restos (etapa 10) es la pieza que cifra y descifra los mensajes de RSA, con exponentes de cientos de cifras.
+
+## Resolver
+
+Cuatro problemas, de menos a más. No hacen falta para seguir.
+
+### Un papel hasta la Luna
+
+Un papel mide 0,1 mm de grueso. Si lo doblas, mide el doble. Si pudieras doblarlo todas las veces que quisieras, ¿cuántas harían falta para llegar a la Luna, que está a 384 400 km?
+
+Para no usar decimales, mide en décimas de milímetro: el papel mide 1 y la Luna está a 3844000000000. Escribe `dobleces`, que recibe la altura y dice cuántas veces hay que doblar para alcanzarla.
+
+```problema
+clase: Usarlo
+casos: dobleces(8) = 3; dobleces(9) = 4; dobleces(1) = 0; dobleces(3844000000000) = 42
+pista: Hacen falta dos variables: el grosor, que empieza en 1, y las veces, que empiezan en 0.
+pista: Mientras el grosor sea menor que la altura, dóblalo y suma 1 a las veces.
+```
+
+```empieza
+def dobleces(altura):
+    grosor = 1
+    veces = 0
+    return veces
+```
+
+```resuelto
+def dobleces(altura):
+    grosor = 1
+    veces = 0
+    while grosor < altura:
+        grosor = grosor * 2
+        veces = veces + 1
+    return veces
+```
+
+42. Doblar es elevar 2 a una potencia, y las potencias crecen muchísimo más deprisa de lo que se imagina. La otra cara de lo mismo: partiendo por la mitad, desde la Luna se vuelve al papel en 42 pasos. Por eso estos algoritmos dan tan pocas vueltas.
+
+### Los granos del ajedrez
+
+Cuenta la leyenda que el inventor del ajedrez pidió un grano de trigo por la primera casilla, 2 por la segunda, 4 por la tercera, y así, siempre el doble, hasta la última. ¿Cuántos granos son en total? Escribe `granos`, que recibe cuántas casillas hay.
+
+```problema
+clase: Usarlo
+casos: granos(1) = 1; granos(3) = 7; granos(8) = 255; granos(0) = 0; granos(64) = 18446744073709551615
+pista: Lleva dos cuentas a la vez: los granos de la casilla que toca y los que hay en total.
+pista: En cada vuelta suma los de esta casilla, dóblalos para la siguiente y resta una casilla.
+```
+
+```empieza
+def granos(casillas):
+    total = 0
+    en_esta = 1
+    return total
+```
+
+```resuelto
+def granos(casillas):
+    total = 0
+    en_esta = 1
+    while casillas > 0:
+        total = total + en_esta
+        en_esta = en_esta * 2
+        casillas = casillas - 1
+    return total
+```
+
+1, 3, 7, 15… Cada total es uno menos que la casilla siguiente. Así que hay un camino sin bucle: `potencia(2, casillas) - 1`. Encontrar un patrón en los resultados pequeños ahorra a veces todo el programa.
+
+### ¿Cuántos productos hace?
+
+En «Ejecutar» se contaban los productos: con exponente 13 son 7. Escribe `productos`, que recibe el exponente y lo dice sin calcular la potencia.
+
+```problema
+clase: Darle la vuelta
+casos: productos(13) = 7; productos(1000) = 16; productos(1) = 2; productos(8) = 5; productos(0) = 0
+pista: En cada vuelta siempre hay un producto, el de elevar al cuadrado. ¿Cuándo hay otro?
+pista: Cuando el exponente es impar. La base no hace falta para nada: basta con las líneas del exponente y un contador.
+```
+
+```empieza
+def productos(exp):
+    total = 0
+    while exp > 0:
+        total = total + 1
+        exp = exp // 2
+    return total
+```
+
+```resuelto
+def productos(exp):
+    total = 0
+    while exp > 0:
+        if exp % 2 == 1:
+            total = total + 1
+        total = total + 1
+        exp = exp // 2
+    return total
+```
+
+Son pocos, pero no siempre los mínimos. Con exponente 15 hace 8, y a mano se puede con 5: 2 para calcular el cubo, y 3 más para elevar ese resultado a la quinta. Nadie conoce una forma rápida de encontrar siempre el mejor camino.
+
+```datos
+veces(5, "potencia(3, 15)") + veces(7, "potencia(3, 15)") = 8
+```
+
+### La última cifra
+
+7²⁰²⁴ tiene 1711 cifras. ¿En cuál termina? Escribe `ultima_cifra`, que tiene que funcionar también con exponentes de cien cifras.
+
+```problema
+clase: Combinarlo
+casos: ultima_cifra(7, 2024) = 1; ultima_cifra(3, 13) = 3; ultima_cifra(5, 0) = 1; ultima_cifra(12, 2) = 4; ultima_cifra(2, 10 ** 100) = 6
+pista: La última cifra de un número es su resto al dividir entre 10. Con el último caso, calcular primero la potencia entera es imposible: no cabría en ningún ordenador.
+pista: La última cifra de 17 × 23 es la misma que la de 7 × 3. Así que, después de cada producto, puedes quedarte solo con la última.
+```
+
+```empieza
+def ultima_cifra(base, exp):
+    return potencia(base, exp) % 10
+```
+
+```resuelto
+def ultima_cifra(base, exp):
+    total = 1
+    while exp > 0:
+        if exp % 2 == 1:
+            total = total * base % 10
+        base = base * base % 10
+        exp = exp // 2
+    return total
+```
+
+Los números no pasan nunca de 81, por muy grande que sea el exponente. Con otro número en lugar del 10, esta es la cuenta que se hace al cifrar un mensaje. Python la trae hecha: `pow(7, 2024, 10)`.
+
+```datos
+len(str(7 ** 2024)) = 1711
+```

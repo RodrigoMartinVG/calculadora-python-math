@@ -4,41 +4,66 @@ entradas: a = 13, b = 24
 invariante: total + a * b
 resumen: Multiplica sin saber las tablas: solo hay que doblar, partir por la mitad y sumar.
 aprendes: a decidir dentro de un bucle: qué vueltas cuentan y cuáles no.
+siguiente: Es este mismo código, con multiplicaciones donde hay sumas. Sin saberlo, ya has escrito otro algoritmo.
 
 ## A mano
 
-Vas a calcular 13 × 24 sin usar las tablas. Haz dos columnas:
+Vas a calcular 13 × 24, pero sin tablas de multiplicar. Solo sabes doblar, partir por la mitad y sumar. ¿Cómo lo haces?
 
-- En la primera, empieza en 13 y ve partiendo por la mitad. Si sobra algo, olvídalo.
-- En la segunda, empieza en 24 y ve doblando.
+Puedes sumar 24 trece veces. Con 13 se aguanta. Con un millón, no.
 
-| Mitades | Dobles | ¿La mitad es impar? |
+**Hay un atajo: cambiar la cuenta por otra que dé lo mismo.** 6 × 48 es igual que 3 × 96. La mitad de filas, el doble de largas. Así, el primer número se hace pequeño enseguida.
+
+Pero 13 no tiene mitad exacta: son 6 parejas de 24 y queda un 24 suelto. Ese se guarda aparte y se sigue con las parejas. Hazlo en dos columnas:
+
+| Mitades | Dobles | ¿Queda uno suelto? |
 |---|---|---|
-| 13 | 24 | sí, se suma |
+| 13 | 24 | sí, se guarda 24 |
 | 6 | 48 | no |
-| 3 | 96 | sí, se suma |
-| 1 | 192 | sí, se suma |
+| 3 | 96 | sí, se guarda 96 |
+| 1 | 192 | sí, se guarda 192 |
 
-Ahora suma solo los dobles que están junto a un número **impar**: 24 + 96 + 192 = **312**. Es exactamente 13 × 24.
+Al final solo queda sumar lo guardado: 24 + 96 + 192 = **312**. Es exactamente 13 × 24.
 
-Hazlo en papel con 10 × 7. Debería darte 70.
+**Ahora tú**, en papel, con 10 × 7. Tiene que darte 70, y solo se guardan 2 filas.
+
+```datos
+multiplicar(13, 24) = 312
+multiplicar(10, 7) = 70
+bin(10).count("1") = 2
+```
 
 ## Predecir
 
-La idea nueva es `if`: hacer algo solo si se cumple una condición.
+Queda uno suelto cuando el número es **impar**. La idea nueva es `if`: hacer algo solo si se cumple una condición.
+
+```partes
+2: Nada guardado todavía
+3: ¿Queda algo?
+4-5: Si es impar, se guarda
+6: La mitad
+7: El doble
+8: Dar la respuesta
+```
 
 ```predecir
 pregunta: Al calcular `multiplicar(8, 5)`, ¿cuántas veces se ejecuta la línea `total = total + b`?
 respuesta: 1
 comprobar: veces 5 multiplicar(8, 5)
+si 4: Esas son las vueltas. Pero la línea 5 está dentro del `if`: solo se ejecuta en las que `a` es impar.
+si 3: Esas son las vueltas en las que no se suma: 8, 4 y 2 son pares. ¿Queda alguna más?
+si 0: Si no se sumara nunca, el resultado sería 0. Sigue partiendo por la mitad hasta el final.
+pista: Escribe las mitades de 8, una debajo de otra, hasta llegar a 1. ¿Cuáles son impares?
 explicacion: Las mitades son 8, 4, 2 y 1. Las tres primeras son pares, así que solo se dobla. Al llegar a 1 se suma una única vez, y para entonces `b` ya vale 40.
 ```
 
 ## Ejecutar
 
-Cada barra es el doble de la anterior. En cada vuelta decides si esa barra se suma o se salta, y las que se suman bajan a formar el total.
+Cada barra es una fila de tu tabla. En cada vuelta decides si se suma o se salta, y las que se suman bajan a formar el total.
 
-Fíjate también en la última columna de la tabla de vueltas, `total + a * b`. Los números cambian todo el tiempo, pero esa cuenta no.
+La última columna de la tabla de vueltas es `total + a * b`: lo que ya guardaste, más lo que falta. Los números cambian todo el tiempo, pero esa cuenta no.
+
+Después prueba al revés, con `a = 24` y `b = 13`. ¿Cambia el resultado? ¿Y las barras que se suman?
 
 ```frases
 2: Se prepara total, donde se irá sumando.
@@ -51,6 +76,7 @@ Fíjate también en la última columna de la tabla de vueltas, `total + a * b`. 
 6: a pasa a su mitad: de {a} a {a // 2}.
 7: b pasa a su doble: de {b} a {2 * b}.
 8: El resultado está en total: {total}.
+fin si type(inicio["a"]) is int and inicio["a"] > veces[4]: Devuelve {total}. Fueron {veces[4]} vueltas, en lugar de sumar {inicio["a"]} veces el {inicio["b"]}.
 ```
 
 ```pregunta
@@ -66,13 +92,15 @@ fallo: {a} es par: se parte justo por la mitad y no sobra ningún {b}.
 
 ## Entender
 
-**Por qué funciona.** Si `a` es par, partirlo por la mitad y doblar `b` no cambia el producto: 6 × 48 es lo mismo que 3 × 96. Si `a` es impar, al partirlo se pierde un `b`. Por eso se guarda antes en `total`. Lo que ya guardaste más lo que falta multiplicar da siempre 312.
+**Por qué funciona.** Si `a` es par, partirlo por la mitad y doblar `b` no cambia el producto. Si es impar, al partirlo se pierde un `b`, y por eso se guarda antes en `total`. Lo que ya guardaste más lo que falta multiplicar da siempre 312.
 
-A una cantidad que no cambia de una vuelta a otra se la llama **invariante**. Encontrarla es la mejor forma de convencerse de que un algoritmo es correcto.
+A una cantidad que no cambia de una vuelta a otra se la llama **invariante**. Es la mejor forma de convencerse de que un algoritmo es correcto. Al empezar no hay nada guardado, y la cuenta es 13 × 24. Al terminar no falta nada, y todo está en `total`. Como no ha cambiado, `total` es 13 × 24.
 
-**Por qué termina.** `a` se parte por la mitad hasta llegar a 0. En ese momento ya no falta nada por multiplicar, y todo está en `total`.
+**Cuánto cuesta.** Una vuelta por cada vez que puedes partir `a` por la mitad. Con un millón son solo 20 vueltas. Y si `a` se duplica, es una vuelta más, no el doble.
 
-**Cuánto cuesta.** Una vuelta por cada vez que puedes partir `a` por la mitad. Con un millón son solo 20 vueltas.
+```datos
+vueltas("multiplicar(1000000, 3)") = 20
+```
 
 ```lineas
 1: Define la función `multiplicar`, que recibe dos números.
@@ -117,15 +145,166 @@ def multiplicar(a, b):
     return total
 ```
 
+Has tratado aparte un dato que el algoritmo no esperaba, sin tocar el bucle. Es la forma más común de arreglar un programa, y volverás a usarla.
+
 ## Llevar al límite
+
+De estos cuatro casos, dos salen bien. Y los dos primeros son la misma multiplicación, pero uno cuesta diez veces más: ¿cuál?
 
 ```limite
 multiplicar(1000000, 3) = 3000000 | 20 vueltas, en lugar de sumar 3 un millón de veces.
 multiplicar(3, 1000000) = 3000000 | El mismo resultado en 2 vueltas. Conviene poner primero el número más chico.
-multiplicar(-3, 5) = 0 | Falla, porque aquí se usa la función original. La que arreglaste en «Cambiar» da -15.
+multiplicar(-3, 5) = 0 | Falla, porque aquí se usa la función original. Debería ser −15.
 multiplicar(2.5, 4) = 8 | Falla. Debería ser 10. Al partir 2,5 por la mitad se pierde medio 4 y nadie lo guarda: el algoritmo solo sabe guardar enteros.
 ```
 
-**En la práctica.** Para multiplicar números normales usarás `*`. Con números enormes, Python cambia a otro método llamado Karatsuba, que también parte el problema en trozos.
+```arreglo
+caso: multiplicar(-3, 5)
+pista: Es el reto de «Cambiar». ¿Qué cuenta con el primer número positivo da lo mismo que −3 × 5?
+idea: Se cambia el signo de los dos antes de empezar. −3 × 5 y 3 × (−5) valen lo mismo, y con el segundo el bucle ya sabe trabajar.
+prueba: multiplicar(-3, 5) = -15
+```
 
-**Dónde vuelve.** En la ficha siguiente. Con multiplicaciones donde hay sumas, este mismo código calcula potencias.
+```arreglado
+def multiplicar(a, b):
+    if a < 0:
+        a = -a
+        b = -b
+    total = 0
+    while a > 0:
+        if a % 2 == 1:
+            total = total + b
+        a = a // 2
+        b = b + b
+    return total
+```
+
+```arreglo
+caso: multiplicar(2.5, 4)
+pista: En la ficha anterior, para no usar decimales, se midió en una unidad más pequeña. ¿Qué número entero tiene las mismas cifras que 2,5?
+idea: No hay que tocar el programa. 25 es diez veces 2,5, así que el resultado también es diez veces mayor, y al final se divide entre 10. Es lo que se hace en papel: quitar la coma y ponerla al final.
+prueba: multiplicar(25, 4) / 10 = 10.0
+```
+
+**Ya sabes** decidir con `if`, reconocer un número impar y acumular un resultado. Y una idea que vuelve muchas veces: buscar lo que no cambia de una vuelta a otra.
+
+El papiro Rhind, de hace más de 3500 años, ya multiplica doblando y sumando. **Hoy**, la misma idea está en el centro de ECDSA, una de las firmas con las que un navegador comprueba que una web es la que dice ser.
+
+## Resolver
+
+Cuatro problemas, de menos a más. No hacen falta para seguir.
+
+### Los autobuses, sin bucle
+
+Un autobús pasa cada 12 minutos y otro, cada 18. Coinciden a los 36. En la ficha anterior se podía averiguar mirando de 12 en 12, y con números de siete cifras no acaba nunca.
+
+A los 12 × 18 minutos seguro que coinciden. Pero son 216: demasiado, porque 12 y 18 tienen algo en común y se ha contado dos veces. Escribe `mcm`, sin ningún bucle.
+
+```problema
+clase: Usarlo
+casos: mcm(12, 18) = 36; mcm(4, 6) = 12; mcm(5, 7) = 35; mcm(10, 10) = 10; mcm(1000003, 1000033) = 1000036000099
+pista: 216 es 6 veces 36. ¿Qué es 6 para 12 y 18?
+pista: Es lo que da `mcd(12, 18)`. Quita ese trozo de uno de los dos, con `//`, y multiplica por el otro.
+```
+
+```empieza
+def mcm(a, b):
+    return a * b
+```
+
+```resuelto
+def mcm(a, b):
+    return a // mcd(a, b) * b
+```
+
+12 entre 6 es 2, y 2 × 18 son 36. Se divide antes de multiplicar para que el número de en medio no crezca. Es el **mínimo común múltiplo**, y vuelve a menudo: guárdalo en tus funciones.
+
+### ¿Cuántas filas se guardan?
+
+Con 13 se guardaron 3 filas; con 8, solo una. Escribe `filas_guardadas`, que recibe el primer número y dice cuántas filas se guardarían.
+
+```problema
+clase: Darle la vuelta
+casos: filas_guardadas(13) = 3; filas_guardadas(8) = 1; filas_guardadas(15) = 4; filas_guardadas(0) = 0; filas_guardadas(1000000) = 7
+pista: El segundo número no importa: que una fila se guarde depende solo de las mitades. ¿Qué líneas del algoritmo sobran?
+pista: Donde antes se sumaba `b`, ahora se suma 1.
+```
+
+```empieza
+def filas_guardadas(a):
+    filas = 0
+    while a > 0:
+        a = a // 2
+    return filas
+```
+
+```resuelto
+def filas_guardadas(a):
+    filas = 0
+    while a > 0:
+        if a % 2 == 1:
+            filas = filas + 1
+        a = a // 2
+    return filas
+```
+
+Se queda el recorrido y se cambia lo que se apunta. Has contado, además, los unos de 13 escrito en binario, que es 1101. Lo verás en la etapa 2.
+
+### ¿Qué número va primero?
+
+`multiplicar(1000000, 3)` da 20 vueltas, y `multiplicar(3, 1000000)`, solo 2. Escribe `vueltas`, que recibe el primer número y dice cuántas se darán, sin multiplicar nada.
+
+```problema
+clase: Darle la vuelta
+casos: vueltas(1000000) = 20; vueltas(3) = 2; vueltas(8) = 4; vueltas(7) = 3; vueltas(0) = 0
+pista: Hay una vuelta por cada mitad. ¿Cuándo se deja de partir?
+pista: Es un contador, como el del reto de Euclides: empieza en 0 y sube en cada vuelta.
+```
+
+```empieza
+def vueltas(a):
+    cuantas = 0
+    return cuantas
+```
+
+```resuelto
+def vueltas(a):
+    cuantas = 0
+    while a > 0:
+        a = a // 2
+        cuantas = cuantas + 1
+    return cuantas
+```
+
+De 7 a 8 hay una vuelta más, y después ya no hay otra hasta el 16. Cada vuelta nueva permite un número el doble de grande. Por eso con 20 basta para un millón, y con 30, para mil millones.
+
+### Un cuadrado sin multiplicar
+
+Mira estas sumas: 1 es 1, 1 + 3 son 4, 1 + 3 + 5 son 9 y 1 + 3 + 5 + 7 son 16. Son los cuadrados: sumando los primeros 4 impares sale 4 × 4. Escribe `cuadrado(n)` sin usar `*`.
+
+```problema
+clase: Combinarlo
+casos: cuadrado(4) = 16; cuadrado(7) = 49; cuadrado(1) = 1; cuadrado(0) = 0; cuadrado(100) = 10000
+pista: Hacen falta dos variables además de `n`: lo que llevas sumado y el impar que toca ahora.
+pista: Cada impar es el anterior más 2. En cada vuelta suma el impar, prepara el siguiente y resta 1 a `n`.
+```
+
+```empieza
+def cuadrado(n):
+    total = 0
+    impar = 1
+    return total
+```
+
+```resuelto
+def cuadrado(n):
+    total = 0
+    impar = 1
+    while n > 0:
+        total = total + impar
+        impar = impar + 2
+        n = n - 1
+    return total
+```
+
+¿Por qué impares? Para agrandar un cuadrado de 3 por 3 hay que añadir una fila de 3, una columna de 3 y la esquina: 7. Al siguiente, 9. Siempre 2 más que antes.
