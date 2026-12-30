@@ -56,12 +56,12 @@ const aBase = [...'11010'].flatMap((cifra, i): Trazo[] => {
 	];
 });
 
-/** evaluar([2, -6, 2, -1], 3): lo que se lleva sube multiplicado a la columna siguiente. */
+/** evaluar([2, -5, 4, -1], 3): lo que se lleva sube multiplicado a la columna siguiente. */
 const evaluar = [
 	['2', '2'],
-	['−6', '0'],
-	['2', '2'],
-	['−1', '5']
+	['−5', '1'],
+	['4', '7'],
+	['−1', '20']
 ].flatMap(([c = '', total = ''], i): Trazo[] => {
 	const x = 14 + i * 44;
 	return [

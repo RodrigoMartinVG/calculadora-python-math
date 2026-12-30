@@ -4,12 +4,14 @@ entradas: n = 30
 columnas: p
 observar: tachado[p]
 resumen: Encuentra todos los primos hasta un número tachando los que no lo son.
+aprendes: a gastar memoria para no repetir trabajo, con un bucle dentro de otro.
+siguiente: Hasta aquí las listas guardaban números. Ahora toca juntar letras y cifras: un **texto**.
 
 ## A mano
 
-Quieres todos los primos hasta 30. Podrías preguntar por cada número, como en la ficha de primalidad. Pero hay una forma con mucho menos trabajo: en lugar de buscar los primos, **tachar los que no lo son**.
+Quieres todos los primos hasta 30. La forma torpe es preguntar por cada número, como en la etapa 1. Funciona, pero con cada uno se empieza de cero: lo que aprendiste del 14 no sirve para el 15. En total son 45 vueltas.
 
-Escribe los números del 2 al 30 y ve en orden:
+Hazlo al revés. En lugar de buscar los primos, **tacha los que no lo son**. Escribe los números del 2 al 30 y ve en orden:
 
 | Número | ¿Tachado? | Qué haces |
 |---|---|---|
@@ -17,16 +19,34 @@ Escribe los números del 2 al 30 y ve en orden:
 | 3 | No: es primo | Tachas 6, 9, 12, 15… El 6 y el 12 ya lo estaban |
 | 4 | Sí | Nada. Sus múltiplos ya los tachó el 2 |
 
-Sigue tú con el 5 y el 7, y fíjate en qué números nuevos tacha cada uno. **Uno de los dos no tacha ninguno**: ¿cuál, y por qué? Al terminar tienen que quedarte 10 números sin tachar.
+**Ahora tú**: sigue con el 5 y el 7, y fíjate en qué números nuevos tacha cada uno. Uno de los dos no tacha ninguno. ¿Cuál, y por qué? Al terminar tienen que quedarte 10 sin tachar.
+
+Una **criba** es un colador: lo que no quieres cae, y lo que queda es lo que buscabas. Esta la inventó Eratóstenes hace más de 2200 años.
+
+```datos
+sum(vueltas(f"es_primo({k})") for k in range(2, 31)) = 45
+```
 
 ## Predecir
 
 Por primera vez hay un bucle dentro de otro: el de la línea 7 se recorre entero en cada vuelta del de la línea 4. Pero solo cuando `p` no está tachado.
 
+```partes
+2: Preparar dónde apuntar los primos
+3: Preparar una casilla por número, sin tachar
+4: Ir de número en número
+5-6: ¿Sin tachar? Es primo: apuntarlo
+7-8: Tachar sus múltiplos
+9: Entregar los primos
+```
+
 ```predecir
 pregunta: Al calcular `criba(12)`, ¿cuántas veces se ejecuta la línea 8, la que tacha?
 respuesta: 7
 comprobar: veces 8 criba(12)
+si 6: Se tachan seis números distintos, pero uno de ellos se tacha dos veces.
+si 8: El 3 no empieza en el 6. Mira dónde empieza el `range` de la línea 7.
+pista: El 2 tacha desde el 4, de 2 en 2. El 3 tacha desde el 9, de 3 en 3. ¿Y el 5, que empieza en 5 × 5?
 explicacion: El 2 tacha cinco: 4, 6, 8, 10 y 12. El 3 empieza en 9 y tacha dos: 9 y 12. El 12 se tacha dos veces, y no pasa nada. El 5 empezaría en 25, que ya se pasa.
 ```
 
@@ -51,6 +71,7 @@ El dibujo se detiene cuando aparece un primo y te pregunta qué va a pasar. Cont
 8 si tachado[multiplo]: El {multiplo} ya estaba tachado. Se tacha otra vez y no cambia nada.
 8: Se tacha el {multiplo}, que es {p} × {multiplo // p}.
 9: Los que quedaron sin tachar están en la lista.
+fin si len(primos) > 1: Devuelve {primos}. Hay {len(primos)} primos hasta {n}.
 ```
 
 ```pregunta
@@ -145,17 +166,354 @@ Para contar no hace falta guardar los primos: la lista `primos` sobra. La otra, 
 
 ## Llevar al límite
 
+Los tres primeros parecen peligrosos y salen bien. El último es el precio de guardar una casilla por número.
+
 ```limite
 criba(2) = [2] | Correcto. El 2 es primo, y 2 × 2 ya se pasa, así que no se tacha nada.
 criba(1) = [] | Correcto. No hay ningún número entre 2 y 1, y el bucle no empieza.
-criba(1000000) = LIMITE | Habría que tachar 2 122 048 veces, y esta página se detiene antes porque anota cada línea. Python solo, sin anotar nada, termina en menos de un segundo.
+criba(-5) = [] | Correcto. Tampoco hay primos por debajo del 0.
 criba(1000000000) = MEMORIA | Falla. Pide mil millones de casillas y no caben en la memoria. El método es rápido, pero necesita tener todos los números delante a la vez.
 ```
 
-```datos
-sum(len(range(p * p, 1000001, p)) for p in criba(1000000)) = 2122048
+```arreglo
+caso: criba(1000000000)
+pista: Quieres los primos que hay entre 1 000 000 000 y 1 000 000 100. ¿Hace falta tener delante los anteriores? ¿Qué primos pueden tachar algo ahí?
+idea: Se criba por trozos. Un número que no es primo tiene siempre un divisor que no pasa de su raíz, y la raíz de mil millones es 31 622. Con los primos hasta ahí, que caben de sobra, se tacha en cualquier trozo. Al terminar uno se olvida, y se pasa al siguiente.
+prueba: primos_entre(1000000000, 1000000100) = [1000000007, 1000000009, 1000000021, 1000000033, 1000000087, 1000000093, 1000000097]; primos_entre(2, 30) = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29]
+cuesta: Hay que calcular dónde empieza cada primo dentro del trozo. Es la línea 6: redondea hacia arriba hasta el siguiente múltiplo.
 ```
 
-**En la práctica.** Python no trae una función para esto. Con números muy grandes la criba se hace por tramos, guardando solo un trozo cada vez. Y para saber si **un solo** número enorme es primo no hace falta conocer los demás: eso lo resuelve Miller-Rabin (etapa 10).
+```arreglado
+primos_entre
+```
 
-**Dónde vuelve.** Guardar lo que ya sabes para no repetir trabajo es la idea de toda la etapa 7.
+```python-nuevo
+`for` con una lista: `for p in primos` da a `p` cada valor de la lista, en orden. Con un texto, da cada letra.
+```
+
+**Ya sabes** cambiar una lista por dentro y meter un bucle en otro. Y un trato que vas a ver muchas veces: gastar memoria para no repetir trabajo. Es la idea de toda la etapa 7.
+
+**Hoy**, para proteger una conexión, un programa necesita primos de cientos de cifras. Prueba números al azar, y antes de la prueba lenta descarta los que divide algún primo chico. OpenSSL, que usan muchísimos servidores, lleva escrita una tabla con los primeros 2048 primos para eso.
+
+```datos
+raiz(1000000000) = 31622
+len(criba(17863)) = 2048
+```
+
+## Variantes
+
+La oficial recoge los primos mientras tacha. Compárala con la que no tacha nada, y con la que hace las dos cosas por separado.
+
+### Preguntar a cada número
+
+La forma torpe del comienzo. No guarda ninguna casilla: a cada número le busca su primer divisor. Si resulta ser él mismo, es primo.
+
+```variante
+funcion: criba_preguntando
+tipo: Punto de partida
+mide: tachados = 8; pruebas fallidas = 6
+datos: 30; 100; 1000
+iguales: True
+```
+
+```predecir
+pregunta: Al calcular `criba_preguntando(7)`, ¿cuántas veces sube `d`, en la línea 6?
+respuesta: 9
+comprobar: veces 6 criba_preguntando(7)
+si 15: Esas son las veces que se comprueba la línea 5. `d` sube una menos con cada número.
+pista: Con el 2 no sube ninguna. Con el 3 sube una, del 2 al 3. Con el 5 sube del 2 al 5.
+explicacion: Los pares no suben ninguna. El 3 sube una, el 5, tres, y el 7, cinco. La criba, hasta el 7, solo tacha el 4 y el 6. Los primos, que son lo que buscas, son justo los que más cuestan aquí.
+```
+
+Con 1000 son 1411 tachados contra 77 191 pruebas fallidas. A cambio, no ocupa memoria. Lo que ahorra la criba lo paga en casillas.
+
+### Tachar primero y recoger después
+
+La oficial sigue mirando números cuando ya no queda nada que tachar. Aquí se tacha solo con los primos hasta la raíz, y un segundo bucle recoge lo que quedó.
+
+```variante
+funcion: criba_en_dos_partes
+tipo: Escrita de otra forma
+mide: tachados = 8; tachados = 6
+datos: 30; 100; 1000
+iguales: True
+```
+
+```predecir
+pregunta: Con 100, el bucle de la oficial da 99 vueltas. ¿Cuántas da el primero de esta, el de tachar?
+respuesta: 9
+comprobar: vueltas criba_en_dos_partes(100)
+si 10: Empieza en el 2, no en el 1.
+pista: Va del 2 a la raíz de 100.
+explicacion: Del 2 al 10. Y de esos nueve solo tachan cuatro: el 2, el 3, el 5 y el 7. Con cuatro primos se limpian los cien primeros números.
+```
+
+Tacha exactamente lo mismo, así que no gana tiempo. Lo que gana es orden: tachar es una cosa y recoger, otra. Eso permite cambiar cada parte por algo más rápido, y es lo que hace la versión de «En la práctica».
+
+### Cuál usar
+
+| Si… | Usa |
+|---|---|
+| Quieres entender el método | `criba` |
+| Vas a pasarlo a `numpy` | La forma de `criba_en_dos_partes` |
+| Quieres los primos de un trozo lejano | `primos_entre`, el arreglo de «Llevar al límite» |
+| Quieres comprobar otro método con el más sencillo | `criba_preguntando`, con números chicos |
+| Solo quieres saber si un número es primo | `es_primo`, y nada de listas |
+| Es para un programa tuyo | `numpy` o `sympy`. Es lo que sigue, «En la práctica» |
+
+```datos
+veces(8, "criba(1000)") = 1411
+veces(6, "criba_preguntando(1000)") = 77191
+vueltas("criba(100)") = 99
+veces(8, "criba(7)") = 2
+```
+
+## En la práctica
+
+Python no trae ninguna función para esto. Hay dos librerías que ayudan, y cada una sirve para una cosa distinta.
+
+### Lo que se usa
+
+La misma criba, con [numpy](libreria/numpy). Es `criba_en_dos_partes`, con tres líneas cambiadas:
+
+```python
+import numpy as np
+
+
+def criba_rapida(n):
+    libre = np.ones(n + 1, dtype=bool)
+    libre[0:2] = False
+    for p in range(2, raiz(n) + 1):
+        if libre[p]:
+            libre[p * p : n + 1 : p] = False
+    return np.flatnonzero(libre)
+
+
+criba_rapida(30)
+```
+
+```salida
+array([ 2,  3,  5,  7, 11, 13, 17, 19, 23, 29])
+```
+
+Y para los que están muy lejos, `primerange`, de [sympy](libreria/sympy):
+
+```python
+from sympy import primerange
+
+list(primerange(1000000000000000000, 1000000000000000100))
+```
+
+```salida
+[1000000000000000003, 1000000000000000009, 1000000000000000031, 1000000000000000079]
+```
+
+```python-nuevo
+`import numpy as np`: Trae `numpy` y le pone un nombre más corto. Casi todo el mundo usa ese.
+`np.ones()`: Una lista de `numpy` llena de unos. Se llama arreglo.
+`dtype=bool`: Que cada casilla guarde solo `True` o `False`. Con `np.ones`, empiezan todas en `True`.
+`libre[9:31:3]`: Un tramo de casillas, con las mismas reglas que `range`: desde la 9, sin llegar a la 31, de 3 en 3. Con `= False` se cambian todas a la vez.
+`np.flatnonzero()`: En qué casillas hay algo que no es `False`.
+`from sympy import primerange`: Va dando los primos entre dos números, sin contar el segundo.
+`list()`: Junta en una lista lo que otra función va dando de uno en uno.
+```
+
+### Qué hace distinto
+
+Tu bucle de dentro hace que Python lea una línea por cada casilla que tacha. Con `numpy` es **una sola línea para todas**: el salto entero se hace fuera de Python, en un programa ya preparado para eso. El método es el mismo, y tacha las mismas casillas.
+
+`primerange` no prepara una casilla por número. Va dando los primos de uno en uno, y cuando son muy grandes le pregunta a cada candidato con la prueba de `isprime`, que no busca divisores. Por eso le da igual lo lejos que estén.
+
+### Cuánto se gana
+
+```ventaja
+pregunta: Para tener todos los primos hasta 100 000, ¿cuánto más rápida será la de `numpy`?
+una: criba(n)
+otra: criba_rapida(n)
+crece: hasta
+con: 100, 1000, 10000, 100000
+hasta: 1000000
+importa: import numpy as np
+prepara: def criba_rapida(n):
+prepara:     libre = np.ones(n + 1, dtype=bool)
+prepara:     libre[0:2] = False
+prepara:     for p in range(2, raiz(n) + 1):
+prepara:         if libre[p]:
+prepara:             libre[p * p : n + 1 : p] = False
+prepara:     return np.flatnonzero(libre)
+da: 12 a 400
+al crecer: se dispara
+explicacion: Decenas de veces, con el mismo método. Lo que se ahorra es que Python lea la línea de tachar una y otra vez. Con números chicos no compensa: preparar el arreglo cuesta más que tachar.
+```
+
+### Qué límites quita
+
+```destinos
+criba(1000000000) = MEMORIA → list(primerange(1000000000, 1000000100)) = [1000000007, 1000000009, 1000000021, 1000000033, 1000000087, 1000000093, 1000000097] | Desaparece | No guarda mil millones de casillas: empieza a mirar donde le dices.
+np.ones(-4, dtype=bool) = ValueError | Aparece | Con −5, la tuya da una lista vacía. `numpy` se niega a hacer un arreglo de −4 casillas, y la criba se detiene con un error.
+```
+
+### Una costumbre: mirar la memoria antes de pedirla
+
+No hace falta que el navegador se quede sin memoria para saber que no va a caber. Se mide algo chico y se multiplica:
+
+```python
+import sys
+
+import numpy as np
+
+sys.getsizeof([False] * 1000000), np.ones(1000000, dtype=bool).nbytes
+```
+
+```salida
+(4000028, 1000000)
+```
+
+Un millón de casillas de una lista son 4 millones de bytes en esta página. En un programa de ordenador serían 8. Con mil millones hacen falta 4000 millones, que es todo lo que puede usar una página web. No cabe, y no ha hecho falta probarlo.
+
+El arreglo de `numpy` gasta un solo byte por casilla, así que llega cuatro veces más lejos. Para seguir, la única salida es la de siempre: por trozos.
+
+```python-nuevo
+`sys.getsizeof()`: Cuántos bytes de memoria ocupa algo. Un byte es lo que ocupa una letra.
+`.nbytes`: Lo mismo, para un arreglo de `numpy`.
+```
+
+### Cuándo escribir la tuya
+
+Hasta un millón, la tuya contesta en menos de un segundo y no necesita nada. Con decenas de millones, la de `numpy`. Y hay algo que ninguna librería te da hecho: cambiar lo que se guarda en cada casilla. Lo verás en el tercer problema.
+
+## Resolver
+
+Cuatro problemas, de menos a más. No hacen falta para seguir.
+
+### La suma de los primos
+
+Suma todos los primos hasta `n`. Hasta 10 son 2 + 3 + 5 + 7 = 17. Escribe `suma_de_primos`. Tienes `criba` disponible.
+
+```problema
+clase: Usarlo
+casos: suma_de_primos(10) = 17; suma_de_primos(100) = 1060; suma_de_primos(2) = 2; suma_de_primos(1) = 0; suma_de_primos(100000) = 454396537
+pista: `criba(n)` ya te da la lista. Solo falta recorrerla.
+pista: Empieza con `suma = 0`. Con `for p in primos` puedes ir sumando cada uno.
+```
+
+```empieza
+def suma_de_primos(n):
+    primos = criba(n)
+    suma = 0
+    return suma
+```
+
+```resuelto
+def suma_de_primos(n):
+    primos = criba(n)
+    suma = 0
+    for p in primos:
+        suma = suma + p
+    return suma
+```
+
+Es uno de los primeros retos de Project Euler, una web de problemas para programar: allí piden hasta dos millones. Con la criba sale en un momento: 142 913 828 922.
+
+### El hueco más largo
+
+Entre el 23 y el 29 no hay ningún primo: es un hueco de 6. Escribe `mayor_hueco`, que dice cuál es el más largo entre dos primos seguidos hasta `n`, que será 3 o más.
+
+```problema
+clase: Darle la vuelta
+casos: mayor_hueco(30) = 6; mayor_hueco(100) = 8; mayor_hueco(3) = 1; mayor_hueco(10) = 2; mayor_hueco(1000) = 20
+pista: Recorre los primos recordando cuál fue el anterior. El hueco es la resta.
+pista: Hacen falta dos variables: el primo anterior y el hueco más largo visto hasta ahora. La primera cambia siempre; la segunda, solo si aparece uno mayor.
+```
+
+```empieza
+def mayor_hueco(n):
+    mayor = 0
+    anterior = 2
+    for p in criba(n):
+        mayor = p - anterior
+        anterior = p
+    return mayor
+```
+
+```resuelto
+def mayor_hueco(n):
+    mayor = 0
+    anterior = 2
+    for p in criba(n):
+        if p - anterior > mayor:
+            mayor = p - anterior
+        anterior = p
+    return mayor
+```
+
+Los hay tan largos como quieras. Si multiplicas todos los números del 1 al 100 y le sumas 2, lo divide el 2; si le sumas 3, el 3… y así hasta 100. Son 99 números seguidos sin ningún primo. Y sin embargo, los primos no se acaban nunca.
+
+### Quién tacha a cada uno
+
+La criba tacha el 15, pero no guarda quién lo tachó. Haz que lo guarde: `quien_tacha` devuelve una lista donde la casilla 15 tiene un 3, el primero que llegó. Los que nadie tacha se quedan en 0.
+
+```problema
+clase: Darle la vuelta
+casos: quien_tacha(12) = [0, 0, 0, 0, 2, 0, 2, 0, 2, 3, 2, 0, 2]; quien_tacha(4) = [0, 0, 0, 0, 2]; quien_tacha(1) = [0, 0]; quien_tacha(15) = [0, 0, 0, 0, 2, 0, 2, 0, 2, 3, 2, 0, 2, 0, 2, 3]
+pista: En lugar de `False` y `True`, cada casilla guarda un número. 0 es «sin tachar».
+pista: Al 12 llegan el 2 y el 3. Solo cuenta el primero: antes de escribir, mira si la casilla sigue en 0.
+```
+
+```empieza
+def quien_tacha(n):
+    quien = [0] * (n + 1)
+    for p in range(2, n + 1):
+        if quien[p] == 0:
+            for multiplo in range(p * p, n + 1, p):
+                quien[multiplo] = p
+    return quien
+```
+
+```resuelto
+def quien_tacha(n):
+    quien = [0] * (n + 1)
+    for p in range(2, n + 1):
+        if quien[p] == 0:
+            for multiplo in range(p * p, n + 1, p):
+                if quien[multiplo] == 0:
+                    quien[multiplo] = p
+    return quien
+```
+
+Con esa lista se factoriza sin probar nada. La casilla 84 tiene un 2, y quedan 42. La 42 tiene un 2, y quedan 21. La 21 tiene un 3, y queda 7. La 7 tiene un 0: es primo, y se acabó. Si tienes que factorizar un millón de números, es la mejor manera.
+
+### ¿De cuántas maneras?
+
+En la etapa 1 buscabas dos primos que sumaran un número par. El 10 los tiene de dos maneras: 3 + 7 y 5 + 5. Escribe `parejas_de_primos`, que dice cuántas hay. 3 + 7 y 7 + 3 son la misma.
+
+```problema
+clase: Combinarlo
+casos: parejas_de_primos(10) = 2; parejas_de_primos(4) = 1; parejas_de_primos(28) = 2; parejas_de_primos(100) = 6; parejas_de_primos(1000) = 28
+pista: Si uno es `p`, el otro es `n - p`. ¿Es primo también?
+pista: Para no contar dos veces la misma, el más chico no puede pasar de la mitad: basta con recorrer `criba(n // 2)`.
+```
+
+```empieza
+def parejas_de_primos(n):
+    parejas = 0
+    for p in criba(n):
+        if es_primo(n - p):
+            parejas = parejas + 1
+    return parejas
+```
+
+```resuelto
+def parejas_de_primos(n):
+    parejas = 0
+    for p in criba(n // 2):
+        if es_primo(n - p):
+            parejas = parejas + 1
+    return parejas
+```
+
+Cuanto más grande es el número, más maneras suele haber. Por eso casi todo el mundo cree que siempre hay alguna. Pero nadie ha sabido demostrarlo, y eso que la pregunta es de 1742.
+
+```datos
+sum(criba(2000000)) = 142913828922
+```

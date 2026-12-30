@@ -15,7 +15,7 @@ const FICHAS = {
 		'en 29 vueltas, más 24 del bucle de dentro'
 	],
 	'cambio-de-base-numerica': ["a_base(26, 2) = '11010'", 'en 5 vueltas'],
-	'regla-de-horner': ['evaluar([2, -6, 2, -1], 3) = 5', 'en 4 vueltas'],
+	'regla-de-horner': ['evaluar([2, -5, 4, -1], 3) = 20', 'en 4 vueltas'],
 	'triangulo-de-pascal': [
 		'pascal(5) = [[1], [1, 1], [1, 2, 1], [1, 3, 3, 1], [1, 4, 6, 4, 1]]',
 		'en 5 vueltas, más 6 del bucle de dentro'

@@ -34,4 +34,4 @@ for n in range(2, 10001):
 
 ## Después
 
-Prueba a factorizarlos: `factorizar(8128)` da seis doses y un 127. Todos los perfectos pares tienen esa forma: varios doses y un primo que es una potencia de 2 menos 1. Euclides ya lo sabía. Con eso se puede encontrar el siguiente, 33 550 336, sin probar uno por uno.
+Prueba a factorizarlos: `factorizar(8128)` da seis doses y un 127, que en binario son siete unos. Todos los perfectos pares tienen esa forma: varios doses, y uno de los primos hechos de unos de los problemas mezclados. El 3 da el 6, el 7 da el 28, el 31 da el 496 y el 127, el 8128. Euclides ya lo sabía. Con el siguiente, el 8191, se llega a 33 550 336 sin probar uno por uno: es 8191 × 4096.

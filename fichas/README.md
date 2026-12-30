@@ -118,7 +118,7 @@ Qué se aprende al compararlas.
 
 - **`tipo`** es uno de estos: `Punto de partida`, la forma torpe de la que se viene; `Escrita de otra forma`, el mismo trabajo con otro código; `Otra idea`, otro camino, y `Para casos difíciles`, que aguanta lo que la oficial no.
 - **`mide`** dice qué se cuenta de cada una, y en qué líneas: primero la oficial. `productos = 5 + 7` suma dos líneas. Sin `mide`, se cuentan las vueltas.
-- **`datos`** son los números con los que empieza la tabla. Quien la usa puede añadir los suyos.
+- **`datos`** son los números con los que empieza la tabla, separados por punto y coma. También listas: `[2, -5], 3; [1, 0], 2`. Quien la usa puede añadir los suyos.
 - **`iguales`** dice con qué datos dan lo mismo las dos. Las pruebas lo comprueban con cientos de ellos.
 
 El paso termina con una tabla: qué tienes delante y cuál conviene. Ahí entran los arreglos, la que trae Python, que se ve en el paso siguiente, y las que se escriben en «Resolver».
@@ -147,7 +147,7 @@ mcd(48, -18) = -6 → math.gcd(48, -18) = 6 | Desaparece | Nunca lleva signo.
 2.0**2000 = OverflowError | Aparece | Un decimal no puede pasar de unas 300 cifras.
 ```
 
-Los tipos son cuatro. `Desaparece`: ahora da lo correcto. `Avisa`: sigue sin poder, pero da un error en lugar de un número falso. `Sigue`: tampoco lo quita la librería. `Aparece`: es nuevo, y la tuya no lo tenía. Están todos los casos de «Llevar al límite» que tienen arreglo. `LIMITE` a la izquierda es que no terminaba.
+Los tipos son cuatro. `Desaparece`: ahora da lo correcto. `Avisa`: sigue sin poder, pero da un error en lugar de un número falso. `Sigue`: tampoco lo quita la librería; lo que daba la tuya se puede poner o no. `Aparece`: es nuevo, y la tuya no lo tenía. Están todos los casos de «Llevar al límite» que tienen arreglo. A la izquierda, `LIMITE` es que no terminaba y `MEMORIA`, que no cabía.
 
 - **`ventaja`**: dos llamadas que dan lo mismo, medidas con datos cada vez más grandes.
 
@@ -165,7 +165,7 @@ al crecer: se detiene
 explicacion: …
 ```
 
-La pregunta es sobre el último de `con`. `prepara` son las líneas que hacen los datos con `n`, y no se cuentan en el tiempo. `hasta` es lo más grande que se puede pedir sin que la espera moleste. `da` es entre cuántas veces tiene que quedar, y `al crecer`, qué pasa con la ventaja: `se detiene`, `se dispara` o `pierde siempre`. Las dos últimas líneas no se ven: son lo que afirma la explicación, y lo comprueba `npm run ejemplos`. El margen de `da` es ancho porque cada ordenador es distinto; por eso el texto habla de «decenas» o «miles», y no de un número exacto.
+La pregunta es sobre el último de `con`. `prepara` son las líneas que hacen los datos con `n`, y no se cuentan en el tiempo. `importa` y `prepara` pueden repetirse, una vez por línea: así cabe una función de varias líneas, como la criba con `numpy`. `hasta` es lo más grande que se puede pedir sin que la espera moleste. `da` es entre cuántas veces tiene que quedar, y `al crecer`, qué pasa con la ventaja: `se detiene`, `se dispara` o `pierde siempre`. Las dos últimas líneas no se ven: son lo que afirma la explicación, y lo comprueba `npm run ejemplos`. El margen de `da` es ancho porque cada ordenador es distinto; por eso el texto habla de «decenas» o «miles», y no de un número exacto.
 
 No se escribe que algo es rápido sin haberlo medido aquí. `gmpy2` gana en un ordenador y pierde dentro del navegador.
 

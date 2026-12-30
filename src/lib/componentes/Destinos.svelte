@@ -50,7 +50,8 @@
 					{#if antes}
 						<p class="nota">
 							<code>{antes.expresion}</code>
-							{#if antes.daba === 'LIMITE'}no terminaba{:else}daba <code>{antes.daba}</code>{/if}
+							{#if antes.daba === 'LIMITE'}no terminaba{:else if antes.daba === 'MEMORIA'}no cabía
+								en la memoria{:else}daba <code>{antes.daba}</code>{/if}
 						</p>
 					{/if}
 				</div>

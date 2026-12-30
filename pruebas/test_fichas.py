@@ -1,6 +1,7 @@
 """Todo lo que afirma una ficha se ejecuta para comprobar que es cierto."""
 
 import ast
+import random
 import re
 from functools import cache
 from itertools import pairwise, product
@@ -8,6 +9,8 @@ from pathlib import Path
 
 import motor
 import pytest
+
+import algoritmos
 
 RAIZ = Path(__file__).parent.parent
 PASOS = ["A mano", "Predecir", "Ejecutar", "Entender", "Cambiar", "Llevar al límite"]
@@ -34,11 +37,18 @@ MILES = "\u00a0"  # el espacio que separa los millares
 
 def en_texto(n):
     """Un número como se escribe para leerlo: 2144 y 45 760."""
-    return f"{n:,}".replace(",", MILES) if n > 9999 else str(n)
+    escrito = f"{n:,}".replace(",", MILES) if n > 9999 else str(n)
+    return escrito.replace("-", "−")
 
 
 def campos(bloque):
     return dict(re.findall(r"^([\w-]+): (.+)$", bloque, re.M))
+
+
+def separar_datos(datos):
+    """«[2, 5], 3» son dos datos: las comas de dentro de una lista o de una matriz no separan."""
+    trozos = re.findall(r"(?:\[(?:[^\[\]]|\[[^\[\]]*\])*\]|[^,\[\]])+", datos)
+    return [trozo.strip() for trozo in trozos]
 
 
 def separar_bloques(texto):
@@ -291,11 +301,14 @@ def par(request):
 
 def test_una_variante_hace_lo_mismo_con_los_datos_que_dice(par):
     variante, ficha = par
-    funcion, ambiente = ficha.datos["funcion"], {}
+    funcion, ambiente = ficha.datos["funcion"], dict(vars(algoritmos))
     exec(f"{ficha.fuente}\n\n{variante.fuente}", ambiente)
     nombres = re.findall(r"(\w+) = ", ficha.datos["entradas"])
-    probados = 0
-    for datos in product(range(-5, 40), repeat=len(nombres)):
+    ejemplos = re.findall(r"\w+ = (.+?)(?=, \w+ = |$)", ficha.datos["entradas"])
+    azar, probados = random.Random(1), 0
+    listas = [[azar.randint(-9, 9) for _ in range(largo % 8)] for largo in range(60)]
+    posibles = [listas if ejemplo.startswith("[") else range(-5, 50) for ejemplo in ejemplos]
+    for datos in product(*posibles):
         if eval(variante.datos["iguales"], dict(zip(nombres, datos, strict=True))):
             assert ambiente[funcion](*datos) == ambiente[variante.funcion](*datos), datos
             probados += 1
@@ -327,7 +340,7 @@ def test_una_variante_se_puede_medir(par):
         (variante.fuente, variante.funcion, lineas[1]),
     ]
     for datos in variante.datos["datos"].split("; "):
-        una, otra = motor.pedir_comparar(metodos, datos.split(", "), ejemplos)["medidas"]
+        una, otra = motor.pedir_comparar(metodos, separar_datos(datos), ejemplos)["medidas"]
         assert una["resultado"] == otra["resultado"] is not None
         assert una["cuenta"] and otra["cuenta"]
 
@@ -375,16 +388,21 @@ def test_se_dice_que_pasa_con_cada_limite(ficha):
         *previo, ahora = casos.split(" → ")
         assert tipo in ("Desaparece", "Avisa", "Sigue", "Aparece") and comentario
         # Avisar es dar un error en lugar de un número falso.
-        assert (tipo == "Avisa") == (ahora.endswith("Error") and bool(previo)), linea
-        assert bool(previo) == (tipo in ("Desaparece", "Avisa")), linea
+        falso = previo and not previo[0].endswith("Error")
+        assert (tipo == "Avisa") == bool(ahora.endswith("Error") and falso), linea
+        assert bool(previo) if tipo in ("Desaparece", "Avisa") else tipo == "Sigue" or not previo
         for caso in previo:
             expresion, daba = caso.rsplit(" = ", 1)
             antes.append(expresion)
+            if daba == "MEMORIA":
+                continue  # depende de la memoria que da el navegador: se comprueba en e2e
             e = motor.Ejecucion(motor.extraer(fuentes, expresion.split("(")[0]), expresion)
             if daba == "LIMITE":
                 assert e.detenido, expresion
+            elif daba.endswith("Error"):
+                assert e.error["tipo"] == daba, expresion
             else:
-                assert repr(e.valor) == daba, expresion
+                assert e.valor == ast.literal_eval(daba), expresion
     fallan = {datos["caso"] for datos, _ in ficha.arreglos()}
     assert fallan <= {*antes}
 
@@ -441,8 +459,10 @@ def test_los_numeros_del_texto_son_ciertos(ficha):
     for bloque in re.findall(r"```datos\n(.*?)\n```", ficha.contenido, re.S):
         for linea in bloque.split("\n"):
             expresion, valor = linea.rsplit(" = ", 1)
-            assert eval(expresion, ambiente) == int(valor), expresion
-            assert re.search(rf"(?<![\d.]){en_texto(int(valor))}(?!\d)", texto), valor
+            valor = ast.literal_eval(valor)
+            assert eval(expresion, ambiente) == valor, expresion
+            escrito = valor if isinstance(valor, str) else en_texto(valor)
+            assert re.search(rf"(?<![\d.]){escrito}(?!\d)", texto), valor
 
 
 def test_ningun_numero_lleva_punto_en_los_millares():

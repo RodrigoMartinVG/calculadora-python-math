@@ -48,6 +48,7 @@ SIN_EXPLICAR += (
     ast.Add,
     ast.Sub,
     ast.USub,
+    ast.Slice,
 )
 
 
@@ -56,7 +57,19 @@ def usa(codigo):
     cosas = set()
     arbol = ast.parse(codigo)
     avisos = [x for r in ast.walk(arbol) if isinstance(r, ast.Raise) for x in ast.walk(r)]
-    librerias = {x.name for r in ast.walk(arbol) if isinstance(r, ast.Import) for x in r.names}
+    traidas = [x for r in ast.walk(arbol) if isinstance(r, ast.Import) for x in r.names]
+    librerias = {x.asname or x.name for x in traidas}
+    # Lo que se guarda en una variable se puede llamar después: `p = Polynomial([1, 2])` y `p(3)`.
+    guardados = {
+        x.id
+        for r in ast.walk(arbol)
+        if isinstance(r, ast.Assign)
+        for x in r.targets
+        if isinstance(x, ast.Name)
+    }
+    for r in ast.walk(arbol):
+        if isinstance(r, ast.ImportFrom) and r.module == "algoritmos.variantes":
+            guardados |= {x.name for x in r.names}
     explicaciones = [
         f.body[0].value
         for f in ast.walk(arbol)
@@ -99,7 +112,11 @@ def usa(codigo):
             case ast.Call(func=ast.Name(id="range"), args=[_, _, _]):
                 cosas |= {"range", "`range` con salto"}
             case ast.Call(func=ast.Name(id=nombre)):
-                cosas.add(nombre)
+                cosas |= {nombre} - guardados
+            case ast.keyword():
+                cosas.add("un dato con su nombre")
+            case ast.Subscript(slice=ast.Slice()):
+                cosas.add("un tramo de casillas")
             case ast.Attribute(value=ast.Name(id=libreria), attr=nombre) if libreria in librerias:
                 cosas.add(f"{libreria}.{nombre}")
             case ast.Attribute(attr=nombre):
@@ -121,6 +138,7 @@ def explica(ficha):
     terminos = re.findall(r"^(.+?): ", nuevo, re.M)
     escritas = re.findall(r"`([^`]+)`", " ".join(terminos))
     cosas = {*terminos, *escritas, *(cosa.removesuffix("()") for cosa in escritas)}
+    cosas |= {f"{cosa}()" for cosa in escritas if re.fullmatch(r"\.\w+", cosa)}
     cosas |= funciones(ficha.fuente)
     if any(re.fullmatch(r"\w+(\[\w+\]){2}", cosa) for cosa in cosas):
         cosas.add("dos índices")
@@ -130,11 +148,15 @@ def explica(ficha):
         cosas.add("contar desde el final")
     if any(re.fullmatch(r"\[\w+\] \* \w+", cosa) for cosa in cosas):
         cosas.add("repetir una lista")
+    if any(re.fullmatch(r"\w+=\w+", cosa) for cosa in cosas):
+        cosas.add("un dato con su nombre")
+    if any(re.search(r"\w\[\w*:.*\]", cosa) for cosa in cosas):
+        cosas.add("un tramo de casillas")
     for cosa in [*cosas]:
         if error := re.match(r"raise (\w+)", cosa):
             cosas |= {"raise", error[1]}
-        if traida := re.match(r"from \w+ import (\w+)", cosa):
-            cosas |= {"from … import", traida[1]}
+        if traidas := re.match(r"from [\w.]+ import ([\w, ]+)", cosa):
+            cosas |= {"from … import", *traidas[1].split(", ")}
         if re.match(r"assert \w+ == \w+", cosa):
             cosas |= {"assert", "=="}
         if re.match(r"import \w+", cosa):
@@ -167,5 +189,5 @@ def test_los_mezclados_solo_usan_lo_de_su_etapa(etapa):
 
 
 def test_detecta_lo_que_falta_por_explicar():
-    assert usa("def f(a):\n    return a[1:]") >= {"algo que esta prueba no conoce: Slice"}
+    assert usa("def f(a):\n    return {1, a}") >= {"algo que esta prueba no conoce: Set"}
     assert usa("x = len(a)") == {"=", "len"}

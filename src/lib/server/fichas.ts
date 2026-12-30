@@ -170,6 +170,10 @@ function leerProblema(texto: string, donde: string): Problema {
 	};
 }
 
+/** «[2, 5], 3» son dos datos: las comas de dentro de una lista o de una matriz no separan. */
+const separarDatos = (datos: string) =>
+	(datos.match(/(?:\[(?:[^[\]]|\[[^[\]]*\])*\]|[^,[\]])+/g) ?? []).map((dato) => dato.trim());
+
 /** Las líneas de un código que no están en el otro. El nombre de la función no cuenta. */
 function distintas(codigo: string, otro: string) {
 	const lineas = (fuente: string) => fuente.replace(/^def \w+/gm, 'def f').split('\n');
@@ -202,10 +206,7 @@ function leerVariante(contenido: string, algoritmo: Algoritmo, donde: string): V
 		oficial,
 		otra,
 		entradas: algoritmo.entradas,
-		datos: c
-			.pedir('datos')
-			.split('; ')
-			.map((datos) => datos.split(', '))
+		datos: c.pedir('datos').split('; ').map(separarDatos)
 	};
 }
 

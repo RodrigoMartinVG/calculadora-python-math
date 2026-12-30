@@ -68,6 +68,45 @@ IGUALES_PROBLEMAS = {
     "diagonal": {"lado * lado == suma → lado * lado >= suma"},
     # Empezar con un hueco un poco más grande solo cuesta alguna vuelta más.
     "filas_de_latas": {"bajo = 0 → bajo = -1", "alto = latas + 1 → alto = latas + 2"},
+    "pieza_mas_grande": {"n % d == 0 → n % d <= 0"},
+    "se_acaba": {"n % 2 == 0 → n % 2 <= 0", "n % 5 == 0 → n % 5 <= 0", "n == 1 → n <= 1"},
+    "cajas": {"n % (d * d) == 0 → n % (d * d) <= 0"},
+    # Al dividir 1 entre 5 queda 0: no suma nada.
+    "ceros_finales": {"n > 0 → n > 1"},
+    "huertos": {"n % filas == 0 → n % filas <= 0"},
+    # La persona que viene después de la taquilla no la toca.
+    "queda_abierta": {
+        "range(1, taquilla + 1) → range(1, taquilla + 2)",
+        "cambios % 2 == 1 → cambios % 2 >= 1",
+        "taquilla % persona == 0 → taquilla % persona <= 0",
+    },
+    "son_amigos": {"n % d == 0 → n % d <= 0"},
+    # Entre dos primos siempre hay al menos 1.
+    "mayor_hueco": {
+        "p - anterior > mayor → p - anterior >= mayor",
+        "anterior = 2 → anterior = 1",
+        "anterior = 2 → anterior = 3",
+        "mayor = 0 → mayor = 1",
+        "mayor = 0 → mayor = -1",
+    },
+    "record": {"total > mayor → total >= mayor"},
+    # Una casilla de más.
+    "dias_sin_camion": {"pasa = [False] * (dias + 1) → pasa = [False] * (dias + 2)"},
+    # Si quedara un 2, ya se habría sacado.
+    "cifras_que_dan": {"n > 1 → n > 2", "n % d == 0 → n % d <= 0"},
+    # El 1 tiene un divisor, y empezar antes o después de él no cambia nada.
+    "el_mas_repartible": {
+        "cuantos = 1 → cuantos = 0",
+        "range(1, n + 1) → range(2, n + 1)",
+        "range(1, n + 1) → range(0, n + 1)",
+    },
+    # Los múltiplos de un número tachado ya los tachó otro antes.
+    "quien_tacha": {
+        "quien[p] == 0 → quien[p] <= 0",
+        "quien[p] == 0 → quien[p] >= 0",
+        "quien[multiplo] == 0 → quien[multiplo] <= 0",
+        "range(2, n + 1) → range(2, n + 0)",
+    },
 }
 
 PARECIDAS = {

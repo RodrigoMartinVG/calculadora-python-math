@@ -467,8 +467,9 @@ def iguales(uno, otro):
         if isinstance(uno, float) or isinstance(otro, float):
             return math.isclose(uno, otro, rel_tol=1e-9, abs_tol=1e-9)
         return bool(uno == otro)
-    except Exception:  # como dos arreglos de numpy, que se comparan casilla a casilla
-        return texto(uno) == texto(otro)
+    except Exception:  # un arreglo de numpy se compara casilla a casilla: se pasa a lista
+        uno, otro = (x.tolist() if hasattr(x, "tolist") else x for x in (uno, otro))
+        return uno == otro or texto(uno) == texto(otro)
 
 
 def comprobar(esperada):
