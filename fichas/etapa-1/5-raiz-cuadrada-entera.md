@@ -15,15 +15,15 @@ Puedes probar 1, 2, 3… hasta pasarte. Con 30 son 6 intentos. Con un número de
 
 **Hay un atajo, y es un juego.** Alguien piensa un número y solo te dice «más» o «menos». Lo mejor es probar siempre **por el medio**: contesten lo que contesten, descartas la mitad.
 
-La respuesta está entre 0 y 31, seguro. El del medio se calcula sumando los dos extremos y partiendo por la mitad, sin decimales: 15. Después se mira si su cuadrado se pasa:
+La respuesta está entre 0 y 31, seguro. El del medio se calcula sumando los dos extremos y partiendo por la mitad, sin decimales: 15. Si su cuadrado se pasa de 30, ese es el nuevo alto. Si cabe, el nuevo bajo:
 
-| Bajo | Alto | Medio | Medio × medio | ¿Se pasa de 30? |
-|---|---|---|---|---|
-| 0 | 31 | 15 | 225 | sí, baja el alto a 15 |
-| 0 | 15 | 7 | 49 | sí, baja el alto a 7 |
-| 0 | 7 | 3 | 9 | no, sube el bajo a 3 |
-| 3 | 7 | 5 | 25 | no, sube el bajo a 5 |
-| 5 | 7 | 6 | 36 | sí, baja el alto a 6 |
+| Bajo | Alto | Medio | Su cuadrado |
+|---|---|---|---|
+| 0 | 31 | 15 | 225, se pasa: alto 15 |
+| 0 | 15 | 7 | 49, se pasa: alto 7 |
+| 0 | 7 | 3 | 9, cabe: bajo 3 |
+| 3 | 7 | 5 | 25, cabe: bajo 5 |
+| 5 | 7 | 6 | 36, se pasa: alto 6 |
 
 Entre 5 y 6 ya no queda ningún entero: la respuesta es **5**.
 
