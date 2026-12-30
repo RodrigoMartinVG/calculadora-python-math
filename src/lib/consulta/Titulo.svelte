@@ -13,6 +13,13 @@
 	.titulo {
 		margin: 0;
 	}
+	.titulo > :global(.lucide-icon) {
+		width: 0.85em;
+		height: 0.85em;
+		margin-right: 0.4em;
+		vertical-align: -0.08em;
+		color: var(--acento);
+	}
 	.titulo :global(code) {
 		font-size: 0.875em;
 		overflow-wrap: anywhere;

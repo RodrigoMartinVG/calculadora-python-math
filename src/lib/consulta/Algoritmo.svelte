@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { usar } from '#lib/laboratorio.svelte.ts';
@@ -20,7 +21,7 @@
 		<dt>Da</dt>
 		<dd>{@html algoritmo.da}</dd>
 	</dl>
-	<ul>
+	<ul class="pieza filas">
 		{#each algoritmo.ejemplos as { pide, da } (pide)}
 			<li>
 				{#if enMesa}
@@ -37,7 +38,7 @@
 
 	<h2>El código</h2>
 	<!-- prettier-ignore -->
-	<pre>{#each algoritmo.lineas as linea, i (i)}{@html linea + '\n'}{/each}</pre>
+	<pre class="pieza">{#each algoritmo.lineas as linea, i (i)}{@html linea + '\n'}{/each}</pre>
 	<p>
 		<a
 			href={resolve('/fichas/[ficha]/[paso]', { ficha: algoritmo.ficha, paso: 'a-mano' })}
@@ -50,34 +51,42 @@
 	{#if algoritmo.variantes.length}
 		<h2>Sus variantes</h2>
 		<p>Otras formas de hacer lo mismo. Hay que importarlas aparte.</p>
-		{#each algoritmo.variantes as variante (variante.nombre)}
-			{const linea = $derived(`from algoritmos.variantes import ${variante.nombre}`)}
-			<details id={variante.nombre}>
-				<summary><code>{variante.nombre}</code> <span>{variante.clase}</span></summary>
-				<p>{variante.hace}</p>
-				<!-- prettier-ignore -->
-				<pre>{#each variante.lineas as linea, i (i)}{@html linea + '\n'}{/each}</pre>
-				<p>{variante.cuidado}</p>
-				<p>
-					{#if enMesa}
-						<button type="button" title="Añadir al cuaderno" onclick={() => usar(linea)}>
+		<div class="pieza filas">
+			{#each algoritmo.variantes as variante (variante.nombre)}
+				{const linea = $derived(`from algoritmos.variantes import ${variante.nombre}`)}
+				<details id={variante.nombre}>
+					<summary>
+						<ChevronRight />
+						<span><code>{variante.nombre}</code> <span class="clase">{variante.clase}</span></span>
+					</summary>
+					<p>{variante.hace}</p>
+					<!-- prettier-ignore -->
+					<pre>{#each variante.lineas as linea, i (i)}{@html linea + '\n'}{/each}</pre>
+					<p>{variante.cuidado}</p>
+					<p>
+						{#if enMesa}
+							<button type="button" title="Añadir al cuaderno" onclick={() => usar(linea)}>
+								<code>{linea}</code>
+							</button>
+						{:else}
 							<code>{linea}</code>
-						</button>
-					{:else}
-						<code>{linea}</code>
-					{/if}
-				</p>
-				<p>
-					<a
-						href={resolve('/fichas/[ficha]/[paso]', { ficha: variante.ficha, paso: variante.paso })}
-						aria-label="{variante.nombre}, en su ficha"
-					>
-						{variante.paso === 'variantes' ? 'Compararla con la oficial' : 'Qué arregla'}, en su
-						ficha
-					</a>
-				</p>
-			</details>
-		{/each}
+						{/if}
+					</p>
+					<p>
+						<a
+							href={resolve('/fichas/[ficha]/[paso]', {
+								ficha: variante.ficha,
+								paso: variante.paso
+							})}
+							aria-label="{variante.nombre}, en su ficha"
+						>
+							{variante.paso === 'variantes' ? 'Compararla con la oficial' : 'Qué arregla'}, en su
+							ficha
+						</a>
+					</p>
+				</details>
+			{/each}
+		</div>
 	{/if}
 
 	<h2>Cuándo usarlo y de qué no fiarse</h2>
@@ -94,7 +103,7 @@
 
 <style>
 	h2 {
-		margin: 2.5rem 0 0.75rem;
+		margin: 2rem 0 0.75rem;
 	}
 	p {
 		margin: 0.75rem 0 0;
@@ -114,46 +123,29 @@
 	dd {
 		margin: 0;
 	}
-	ul {
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
 	li {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0 1.25rem;
 		align-items: center;
+		padding: 0.5rem 1rem;
 		overflow-wrap: anywhere;
 	}
-	details {
-		border-top: 1px solid var(--linea);
-		scroll-margin-top: 1rem;
-	}
-	details:first-of-type {
-		margin-top: 1rem;
-	}
-	details:last-of-type {
-		border-bottom: 1px solid var(--linea);
-	}
-	details[open] {
-		padding-bottom: 1.25rem;
-	}
-	summary {
-		margin-left: 1.1rem;
-		padding: 0.6rem 0;
-		list-style-position: outside;
-		cursor: pointer;
-	}
-	summary::marker {
-		color: var(--tenue);
-	}
-	summary span {
-		margin-left: 0.75rem;
+	.clase {
+		margin-left: 0.5rem;
 		color: var(--gris);
 	}
+	details > p {
+		margin: 0;
+		padding: 0.25rem 1rem 0.75rem;
+	}
 	details pre {
-		margin-top: 0.75rem;
+		padding: 0.75rem 1rem;
+		border: solid var(--linea);
+		border-width: 1px 0;
+	}
+	details pre + p {
+		padding-top: 0.75rem;
 	}
 	details button {
 		text-align: left;
@@ -172,9 +164,15 @@
 	}
 	pre {
 		margin: 0;
-		font: 0.9375rem/1.7 var(--mono);
+		font: 0.875rem/1.7 var(--mono);
 		white-space: pre-wrap;
 		overflow-wrap: anywhere;
+	}
+	.lectura > .pieza {
+		margin-top: 0.75rem;
+	}
+	pre.pieza {
+		padding: 0.75rem 1rem;
 	}
 	.lectura > :global(p) {
 		margin: 0.75rem 0 0;

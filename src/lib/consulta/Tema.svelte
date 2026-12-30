@@ -1,14 +1,17 @@
 <script lang="ts">
+	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import { resolve } from '$app/paths';
 	import type { Tema } from '#lib/server/consulta.ts';
 	import { direccion, enlazar } from './enlaces.ts';
+	import { iconoDe } from './iconos.ts';
 	import Plegado from './Plegado.svelte';
 	import Titulo from './Titulo.svelte';
 
 	let { tema }: { tema: Tema } = $props();
+	const Icono = $derived(iconoDe(tema.id));
 </script>
 
-<Titulo>{tema.titulo}</Titulo>
+<Titulo><Icono />{tema.titulo}</Titulo>
 <div class="lectura">{@html enlazar(tema.texto)}</div>
 
 <div class={['partes', { dos: tema.algoritmos.length + tema.librerias.length }]}>
@@ -16,36 +19,42 @@
 		{#each tema.grupos as { titulo, recetas } (titulo)}
 			<section>
 				<h2>{titulo || 'Cómo se hace'}</h2>
-				{#each recetas as receta (receta.id)}<Plegado ejemplo={receta} />{/each}
+				<div class="pieza filas">
+					{#each recetas as receta (receta.id)}<Plegado ejemplo={receta} />{/each}
+				</div>
 			</section>
 		{/each}
 		{#if tema.terminos.length}
 			<section>
 				<h2>Cada palabra, donde se explica</h2>
-				{#each tema.terminos as { etapa, terminos } (etapa)}
-					<details class="palabras">
-						<summary>
-							Etapa {etapa}
-							<span>{terminos.length} palabras y signos</span>
-						</summary>
-						<dl>
-							{#each terminos as { id, termino, significado, ficha, paso, tituloFicha } (id)}
-								<dt {id}>{@html termino}</dt>
-								<dd>
-									{@html significado}
-									<a href={resolve('/fichas/[ficha]/[paso]', { ficha, paso })}>{tituloFicha}</a>
-								</dd>
-							{/each}
-						</dl>
-					</details>
-				{/each}
+				<div class="pieza filas">
+					{#each tema.terminos as { etapa, terminos } (etapa)}
+						<details>
+							<summary>
+								<ChevronRight />
+								<span>
+									Etapa {etapa} <span class="cuantas">{terminos.length} palabras y signos</span>
+								</span>
+							</summary>
+							<dl>
+								{#each terminos as { id, termino, significado, ficha, paso, tituloFicha } (id)}
+									<dt {id}>{@html termino}</dt>
+									<dd>
+										{@html significado}
+										<a href={resolve('/fichas/[ficha]/[paso]', { ficha, paso })}>{tituloFicha}</a>
+									</dd>
+								{/each}
+							</dl>
+						</details>
+					{/each}
+				</div>
 			</section>
 		{/if}
 	</div>
 	<div>
 		{#if tema.algoritmos.length}
 			<h2>Tus algoritmos</h2>
-			<ul>
+			<ul class="pieza filas">
 				{#each tema.algoritmos as { nombre, firma, hace } (nombre)}
 					<li>
 						<a href={direccion(`algoritmo/${nombre}`)}><code>{firma}</code><span>{hace}</span></a>
@@ -55,7 +64,7 @@
 		{/if}
 		{#if tema.librerias.length}
 			<h2>Librerías</h2>
-			<ul>
+			<ul class="pieza filas">
 				{#each tema.librerias as { nombre, resumen } (nombre)}
 					<li>
 						<a href={direccion(`libreria/${nombre}`)}>
@@ -73,69 +82,47 @@
 		margin: 1rem 0 0;
 	}
 	h2 {
-		margin: 2.5rem 0 0.75rem;
+		margin: 2rem 0 0.75rem;
 	}
 	/* Al lado, si caben: dentro del panel del laboratorio, una columna. */
 	.dos {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
-		gap: 0 4rem;
+		gap: 0 2rem;
 		align-items: start;
+	}
+	.partes > div {
+		min-width: 0;
 	}
 	/* Un tema largo se reparte en columnas, sin partir ningún grupo. */
 	.partes:not(.dos) > div {
 		columns: 24rem 2;
-		column-gap: 4rem;
+		column-gap: 2rem;
 	}
 	.partes:not(.dos) section {
 		overflow: hidden;
 		break-inside: avoid;
 	}
-	ul {
-		margin: 0;
-		padding: 0;
-		list-style: none;
-		border-bottom: 1px solid var(--linea);
-	}
 	li a {
 		display: block;
-		padding: 0.6rem 0;
-		text-decoration: none;
-		border-top: 1px solid var(--linea);
+		padding: 0.65rem 1rem;
 	}
 	li code {
 		font-weight: 600;
 	}
-	li a:hover code {
-		text-decoration: underline;
-		text-decoration-thickness: 1px;
-		text-underline-offset: 0.2em;
+	li span,
+	.cuantas {
+		color: var(--gris);
 	}
 	li span {
 		display: block;
-		color: var(--gris);
 	}
-	details {
-		border-top: 1px solid var(--linea);
-	}
-	details:last-of-type {
-		border-bottom: 1px solid var(--linea);
-	}
-	summary {
-		margin-left: 1.1rem;
-		padding: 0.6rem 0;
-		list-style-position: outside;
-		cursor: pointer;
-	}
-	summary::marker {
-		color: var(--tenue);
-	}
-	summary span {
-		margin-left: 0.75rem;
-		color: var(--gris);
+	.cuantas {
+		margin-left: 0.5rem;
 	}
 	dl {
-		margin: 0 0 1rem;
+		margin: 0;
+		padding: 0.25rem 1rem 0.25rem 2.6rem;
 	}
 	dt {
 		font-weight: 500;

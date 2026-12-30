@@ -43,7 +43,7 @@ Cada algoritmo está en un solo tema. Una librería puede estar en varios.
 ## Los ejemplos
 
 - **Cada uno enseña lo que da.** Los resultados no se escriben a mano: los calcula el Python de la web con `npm run ejemplos -- --escribir`, y `npm run ejemplos` comprueba que siguen siendo esos.
-- **Las gráficas se guardan como imagen** en `static/graficas`, para verlas sin descargar nada. Su descripción se escribe a mano.
+- **Las gráficas se guardan como imagen** en `static/graficas`, para verlas sin descargar nada. Hay dos de cada una, con los colores del tema claro y con los del oscuro, y se ve la del tema puesto. Su descripción se escribe a mano.
 - **En su página se prueban ahí mismo**, en un editor y con un Python aparte. Lo que se cambie no toca ningún cuaderno.
 - **En el laboratorio se añaden al cuaderno**, con los archivos que necesiten.
 

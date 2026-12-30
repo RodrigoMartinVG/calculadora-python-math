@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import type { Ejemplo as Uno } from '#lib/server/consulta.ts';
 	import { enlazar } from './enlaces.ts';
 	import Ejemplo from './Ejemplo.svelte';
@@ -14,49 +15,39 @@
 
 <details id={ejemplo.id}>
 	<summary>
-		{#if funcion}
-			<code>{ejemplo.titulo}</code>
-			<span>{@html ejemplo.breve}</span>
-		{:else}
-			{ejemplo.titulo}
-		{/if}
+		<ChevronRight />
+		<span>
+			{#if funcion}
+				<code>{ejemplo.titulo}</code>
+				<span class="breve">{@html ejemplo.breve}</span>
+			{:else}
+				{ejemplo.titulo}
+			{/if}
+		</span>
 	</summary>
 	<div class="texto">{@html enlazar(ejemplo.texto)}</div>
-	<Ejemplo {ejemplo} />
+	<Ejemplo {ejemplo} suelto />
 </details>
 
 <style>
-	details {
-		border-top: 1px solid var(--linea);
-		scroll-margin-top: 1rem;
-	}
-	details:last-of-type {
-		border-bottom: 1px solid var(--linea);
-	}
-	details[open] {
-		padding-bottom: 1.25rem;
-	}
-	summary {
-		margin-left: 1.1rem;
-		padding: 0.6rem 0;
-		list-style-position: outside;
-		cursor: pointer;
-	}
-	summary::marker {
-		color: var(--tenue);
-	}
 	summary code {
 		font-weight: 600;
 	}
-	summary span {
-		margin-left: 0.75rem;
+	.breve {
+		margin-left: 0.5rem;
 		color: var(--gris);
 	}
 	/* Abierto, la primera frase ya está en el texto. */
-	details[open] summary span {
+	details[open] .breve {
 		display: none;
 	}
+	.texto {
+		padding: 0.25rem 1rem 0.75rem;
+	}
 	.texto.texto :global(p) {
-		margin: 0 0 0.75rem;
+		margin: 0;
+	}
+	.texto.texto :global(p + p) {
+		margin-top: 0.75rem;
 	}
 </style>

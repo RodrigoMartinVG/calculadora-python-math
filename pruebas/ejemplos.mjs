@@ -1,6 +1,7 @@
 /**
  * Ejecuta todos los ejemplos de Consulta con el Python de la web, y comprueba que dan lo que dicen.
- * Con --escribir pone en cada uno lo que da, y guarda sus gráficas en static/graficas.
+ * Con --escribir pone en cada uno lo que da, y guarda sus gráficas en static/graficas, con los
+ * colores del tema claro y con los del oscuro.
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import process from 'node:process';
@@ -32,12 +33,17 @@ for (const modulo of ['carpeta', 'colores', 'pasar', 'motor', '_dibujar', 'cuade
 const { atender } = python.pyimport('cuaderno');
 
 let ejecutados = 0;
+let ejemplos = 0;
 const fallos = [];
 
-async function ejecutar(codigo, archivos) {
+async function ejecutar(codigo, archivos, oscuro = false) {
 	await python.loadPackagesFromImports(codigo, { messageCallback: () => {} });
-	return JSON.parse(atender('ejecutar', JSON.stringify([codigo, ++ejecutados, archivos])));
+	return JSON.parse(atender('ejecutar', JSON.stringify([codigo, ++ejecutados, archivos, oscuro])));
 }
+
+const enOscuro = (nombre) => nombre.replace('.png', '-oscuro.png');
+const guardar = (nombre, imagen) =>
+	writeFileSync(`static/graficas/${nombre}`, Buffer.from(imagen, 'base64'));
 
 /** Un bloque de código, lo que da y sus gráficas. */
 const EJEMPLO =
@@ -58,6 +64,7 @@ for (const ruta of RUTAS) {
 		);
 		const fallar = (que) => fallos.push(`${ruta}, «${titulo}»: ${que}`);
 
+		ejemplos++;
 		const r = await ejecutar(codigo, archivos);
 		if (r.error) fallar(`${r.error.tipo}: ${r.error.mensaje}`);
 		const da = [r.salida, r.valor && `${r.valor}\n`].filter(Boolean).join('');
@@ -69,13 +76,15 @@ for (const ruta of RUTAS) {
 		if (nombres.length !== r.graficas.length)
 			fallar(`dibuja ${r.graficas.length} gráficas y enseña ${nombres.length}`);
 		else if (!escribir) {
-			for (const nombre of nombres)
+			for (const nombre of nombres.flatMap((nombre) => [nombre, enOscuro(nombre)]))
 				if (!existsSync(`static/graficas/${nombre}`)) fallar(`falta la imagen ${nombre}`);
-		} else {
+		} else if (nombres.length) {
 			mkdirSync('static/graficas', { recursive: true });
-			nombres.forEach((nombre, i) =>
-				writeFileSync(`static/graficas/${nombre}`, Buffer.from(r.graficas[i], 'base64'))
-			);
+			const oscuras = await ejecutar(codigo, archivos, true);
+			nombres.forEach((nombre, i) => {
+				guardar(nombre, r.graficas[i]);
+				guardar(enOscuro(nombre), oscuras.graficas[i]);
+			});
 		}
 
 		const bloque = da && !cambia ? `\n\`\`\`salida\n${da}\`\`\`\n` : '';
@@ -87,5 +96,5 @@ for (const ruta of RUTAS) {
 }
 
 console.log(fallos.join('\n\n'));
-console.log(`${ejecutados} ejemplos, ${fallos.length} con fallos`);
+console.log(`${ejemplos} ejemplos, ${fallos.length} con fallos`);
 process.exit(fallos.length ? 1 : 0);

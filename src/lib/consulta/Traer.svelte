@@ -57,7 +57,7 @@
 
 {#if almacen.librerias.length}
 	<h2>Las que trajiste</h2>
-	<ul>
+	<ul class="pieza filas">
 		{#each almacen.librerias as { nombre, version, modulos } (nombre)}
 			{const linea = $derived(`import ${modulos[0] ?? nombre}`)}
 			<li>
@@ -86,14 +86,8 @@
 		flex: 1;
 		width: 6rem;
 	}
-	ul {
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
 	li {
-		padding: 0.6rem 0;
-		border-top: 1px solid var(--linea);
+		padding: 0.6rem 1rem;
 	}
 	span {
 		margin-left: 0.5rem;

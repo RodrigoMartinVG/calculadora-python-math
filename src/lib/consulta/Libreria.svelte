@@ -27,9 +27,11 @@
 
 	{#each libreria.apartados as { titulo, ejemplos } (titulo)}
 		<h2>{titulo}</h2>
-		{#each ejemplos as uno (uno.id)}
-			<Plegado ejemplo={uno} funcion={titulo === 'Lo principal'} />
-		{/each}
+		<div class="pieza filas">
+			{#each ejemplos as uno (uno.id)}
+				<Plegado ejemplo={uno} funcion={titulo === 'Lo principal'} />
+			{/each}
+		</div>
 	{/each}
 
 	{#if libreria.dentro}
@@ -53,7 +55,7 @@
 		color: var(--gris);
 	}
 	h2 {
-		margin: 2.5rem 0 0.75rem;
+		margin: 2rem 0 0.75rem;
 	}
 	.lectura :global(p) {
 		margin: 1rem 0 0;
