@@ -3,6 +3,7 @@
 import { loadPyodide, version, type PyodideAPI } from 'pyodide';
 import carpeta from './carpeta.py?raw';
 import cuaderno from './cuaderno.py?raw';
+import dibujar from './_dibujar.py?raw';
 import motor from './motor.py?raw';
 import pasar from './pasar.py?raw';
 
@@ -26,6 +27,7 @@ async function encender(modulo: string) {
 	python.FS.writeFile('carpeta.py', carpeta);
 	python.FS.writeFile('pasar.py', pasar);
 	python.FS.writeFile('motor.py', motor);
+	python.FS.writeFile('_dibujar.py', dibujar);
 	python.FS.writeFile('cuaderno.py', cuaderno);
 	return { python, atender: python.pyimport(modulo).atender as Atender };
 }

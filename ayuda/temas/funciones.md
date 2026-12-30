@@ -1,0 +1,137 @@
+# Funciones y gráficas
+
+resumen: Dibujar una función, ver dónde vale cero, cuánto sube y qué área encierra.
+algoritmos:
+librerias: matplotlib, sympy, scipy, math
+
+Tus algoritmos de este tema llegan en la etapa 5. Mientras tanto, aquí están las formas cortas de hacerlo, con el código a la vista. En **Crear**, dentro del laboratorio, se escribe la fórmula y sale la curva.
+
+## Dibujar una gráfica
+
+La primera vez se descarga `matplotlib`, que pesa 13 MB. El dibujo sale debajo del bloque.
+
+```python
+import matplotlib.pyplot as plt
+
+x = list(range(-10, 11))
+plt.plot(x, [evaluar([1, 0, -4], n) for n in x])
+plt.axhline(0, color="gray")
+plt.title("x² − 4")
+plt.show()
+```
+
+![La parábola x al cuadrado menos 4, que corta la línea del cero en menos 2 y en 2](corte.png)
+
+## Hacer una tabla de valores
+
+Los mismos números con los que se dibuja la curva.
+
+```python
+def f(x):
+    return x**2 - 3
+
+
+for x in range(-3, 4):
+    print(f"{x:>3} {f(x):>4}")
+```
+
+```salida
+ -3    6
+ -2    1
+ -1   -2
+  0   -3
+  1   -2
+  2    1
+  3    6
+```
+
+## Ver dónde vale cero
+
+Si en un extremo es negativa y en el otro positiva, en medio pasa por 0. Se parte por la mitad y se sigue por el lado donde cambia de signo.
+
+```python
+def f(x):
+    return x**2 - 3
+
+
+izq, der = 0, 5
+while der - izq > 0.000001:
+    medio = (izq + der) / 2
+    if f(izq) * f(medio) <= 0:
+        der = medio
+    else:
+        izq = medio
+print(round(izq, 5))
+```
+
+```salida
+1.73205
+```
+
+## Medir la pendiente en un punto
+
+Cuánto sube entre dos puntos muy juntos, dividido entre lo que se avanza.
+
+```python
+def f(x):
+    return x**2 - 3
+
+
+h = 0.001
+print(round((f(2 + h) - f(2 - h)) / (2 * h), 6))
+```
+
+```salida
+4.0
+```
+
+## Medir el área debajo de una curva
+
+Se rellena de rectángulos muy finos y se suman. Cuantos más, mejor sale.
+
+```python
+def f(x):
+    return x**2
+
+
+partes = 1000
+ancho = 3 / partes
+print(round(sum(f((k + 0.5) * ancho) * ancho for k in range(partes)), 4))
+```
+
+```salida
+9.0
+```
+
+## Buscar el punto más alto
+
+Se prueban muchos valores y `max` se queda con el mejor. `key` dice qué se compara.
+
+```python
+def altura(t):
+    return 20 * t - 5 * t**2
+
+
+momentos = [k / 100 for k in range(0, 401)]
+mejor = max(momentos, key=altura)
+print(mejor, altura(mejor))
+```
+
+```salida
+2.0 20.0
+```
+
+## Despejar una ecuación con letras
+
+`sympy` da el resultado exacto, y todos los que haya.
+
+```python
+from sympy import solve, symbols
+
+x = symbols("x")
+print(solve(x**2 - 3, x))
+```
+
+```salida
+[-sqrt(3), sqrt(3)]
+```

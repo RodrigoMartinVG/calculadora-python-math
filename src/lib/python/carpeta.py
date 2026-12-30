@@ -19,7 +19,7 @@ def abrir():
 
 
 def poner(archivos):
-    """Deja en la carpeta los archivos tal como están en sus pestañas."""
+    """Deja en la carpeta los archivos tal como están en la web."""
     cambian = {n for n in archivos.keys() | puestos.keys() if archivos.get(n) != puestos.get(n)}
     for nombre in cambian:
         ruta = os.path.join(CARPETA, nombre)

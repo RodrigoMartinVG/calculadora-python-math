@@ -1,0 +1,168 @@
+# Datos y archivos
+
+resumen: Leer y guardar archivos, usar los tuyos y sacar algo en claro de una tabla.
+algoritmos:
+librerias: statistics, pandas, collections
+
+Los archivos están a la izquierda del laboratorio, en Funciones y en Datos. Un programa los encuentra por su nombre, como en cualquier ordenador.
+
+## Leer un archivo de texto
+
+`with` lo cierra al terminar. Cada línea llega como un texto.
+
+```archivo medidas.txt
+12
+7
+30
+```
+
+```python
+with open("medidas.txt") as archivo:
+    medidas = [int(linea) for linea in archivo]
+print(medidas, sum(medidas))
+```
+
+```salida
+[12, 7, 30] 49
+```
+
+## Leer una tabla de un archivo CSV
+
+Cada fila llega como un diccionario con los nombres de la primera línea. Todo son textos: los números hay que convertirlos.
+
+```archivo ventas.csv
+mes,total
+enero,120
+febrero,95
+marzo,140
+```
+
+```python
+import csv
+
+with open("ventas.csv") as archivo:
+    filas = list(csv.DictReader(archivo))
+print(filas[0]["mes"], sum(int(fila["total"]) for fila in filas))
+```
+
+```salida
+enero 355
+```
+
+## Calcular la media, la mediana y cuánto varían
+
+La mediana es la del medio: un dato muy raro no la mueve, y a la media sí.
+
+```python
+import statistics
+
+sueldos = [1200, 1300, 1250, 1400, 9000]
+print(statistics.mean(sueldos))
+print(statistics.median(sueldos))
+print(round(statistics.pstdev(sueldos)))
+```
+
+```salida
+2830
+1300
+3086
+```
+
+## Agrupar por categoría y sumar
+
+`defaultdict(int)` empieza cada grupo en 0, y así no hay que mirar si ya existía.
+
+```python
+from collections import defaultdict
+
+gastos = [("comida", 12), ("bus", 3), ("comida", 8), ("bus", 3)]
+total = defaultdict(int)
+for que, cuanto in gastos:
+    total[que] = total[que] + cuanto
+print(dict(total))
+```
+
+```salida
+{'comida': 20, 'bus': 6}
+```
+
+## Guardar resultados en un archivo
+
+Con `"w"` se escribe desde cero, y con `"a"` se añade al final. El archivo aparece en «Tus cosas».
+
+```python
+with open("primos.txt", "w") as archivo:
+    for n in criba(20):
+        print(n, file=archivo)
+
+print(open("primos.txt").read().split())
+```
+
+```salida
+['2', '3', '5', '7', '11', '13', '17', '19']
+```
+
+## Guardar y recuperar un diccionario
+
+JSON es un archivo de texto con la misma forma que las listas y los diccionarios.
+
+```python
+import json
+
+with open("puntos.json", "w") as archivo:
+    json.dump({"Ana": 7, "Luis": 5}, archivo)
+
+with open("puntos.json") as archivo:
+    puntos = json.load(archivo)
+print(puntos["Ana"] + puntos["Luis"])
+```
+
+```salida
+12
+```
+
+## Usar tus funciones desde el cuaderno
+
+Se importan del archivo por su nombre, sin `.py`. Si cambias el archivo, vuelve a ejecutar esta línea.
+
+```archivo areas.py
+def cuadrado(lado):
+    return lado * lado
+
+
+def rectangulo(largo, ancho):
+    return largo * ancho
+```
+
+```python
+from areas import cuadrado, rectangulo
+
+print(cuadrado(5) + rectangulo(3, 4))
+```
+
+```salida
+37
+```
+
+## Ejecutar un archivo entero desde un bloque
+
+`run_path` da un diccionario con todo lo que definió el archivo.
+
+```archivo dados.py
+total = 0
+for cara in range(1, 7):
+    total = total + cara
+print("Las caras suman", total)
+```
+
+```python
+import runpy
+
+datos = runpy.run_path("dados.py")
+print(datos["total"] / 6)
+```
+
+```salida
+Las caras suman 21
+3.5
+```

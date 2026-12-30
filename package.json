@@ -14,7 +14,8 @@
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
 		"format": "prettier --write .",
 		"format:check": "prettier --check .",
-		"e2e": "playwright test"
+		"e2e": "playwright test",
+		"ejemplos": "node pruebas/ejemplos.mjs"
 	},
 	"devDependencies": {
 		"@axe-core/playwright": "^4.14.1",

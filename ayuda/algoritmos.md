@@ -1,0 +1,335 @@
+# Los algoritmos
+
+Lo que Consulta cuenta de cada uno, además de lo que dice `help()`. Las pruebas ejecutan los ejemplos.
+
+## mcd
+
+recibe: dos enteros
+da: un entero
+
+Python lo trae en `math`. Los dos dan lo mismo, también con números de cientos de cifras. El de `math` acepta más de dos números y no se equivoca de signo con los negativos.
+
+```python
+import math
+
+mcd(48, 18), math.gcd(48, 18), mcd(-48, -18), math.gcd(-48, -18)
+```
+
+```salida
+(6, 6, -6, 6)
+```
+
+## multiplicar
+
+recibe: un entero que no sea negativo y un número
+da: su producto
+
+En Python es un signo: `a * b`. El procesador trae una instrucción para eso, y por dentro también suma dobles.
+
+```python
+multiplicar(13, 24), 13 * 24
+```
+
+```salida
+(312, 312)
+```
+
+## potencia
+
+recibe: una base y un exponente entero que no sea negativo
+da: un número
+
+En Python es `**`. Por dentro usa esta misma idea. `pow` con tres datos da solo el resto, y así llega a exponentes de cientos de cifras.
+
+```python
+potencia(3, 13), 3**13, pow(3, 13, 10)
+```
+
+```salida
+(1594323, 1594323, 3)
+```
+
+## es_primo
+
+recibe: un entero
+da: `True` o `False`
+
+Python no lo trae. En `sympy` hay uno que no prueba divisores y contesta al momento con números de cien cifras.
+
+```python
+es_primo(97), es_primo(91), [n for n in range(20) if es_primo(n)]
+```
+
+```salida
+(True, False, [2, 3, 5, 7, 11, 13, 17, 19])
+```
+
+## raiz
+
+recibe: un entero que no sea negativo
+da: un entero
+
+En Python es `math.isqrt`, también exacta. `math.sqrt` da los decimales, y con números de más de quince cifras puede fallar por poco.
+
+```python
+import math
+
+raiz(30), math.isqrt(30), math.sqrt(30)
+```
+
+```salida
+(5, 5, 5.477225575051661)
+```
+
+## factorizar
+
+recibe: un entero positivo
+da: una lista de primos, de menor a mayor
+
+Python no lo trae. En `sympy` está `factorint`, que da un diccionario: cada primo con las veces que sale.
+
+```python
+factorizar(140), factorizar(97), factorizar(1)
+```
+
+```salida
+([2, 2, 5, 7], [97], [])
+```
+
+## divisores
+
+recibe: un entero positivo
+da: una lista, de menor a mayor
+
+Python no lo trae. Con números grandes conviene llegar solo a la raíz y apuntar cada divisor con su pareja: está entre las recetas de [Divisores y primos](primos).
+
+```python
+divisores(12), len(divisores(360))
+```
+
+```salida
+([1, 2, 3, 4, 6, 12], 24)
+```
+
+## criba
+
+recibe: el número hasta el que se busca
+da: una lista de primos
+
+Python no la trae. En `sympy` está `primerange`, que no necesita guardar una casilla por número.
+
+```python
+criba(20), len(criba(1000))
+```
+
+```salida
+([2, 3, 5, 7, 11, 13, 17, 19], 168)
+```
+
+## a_base
+
+recibe: un entero positivo y la base, de 2 a 16
+da: un texto
+
+Para las bases 2, 8 y 16, Python tiene `bin`, `oct` y `hex`, que ponen dos letras delante. Para volver, `int` con la base.
+
+```python
+a_base(13, 2), bin(13), int("1101", 2)
+```
+
+```salida
+('1101', '0b1101', 13)
+```
+
+## evaluar
+
+recibe: la lista de coeficientes y el valor de x
+da: un número
+
+Python no lo trae. En `numpy` es `polyval`, con los coeficientes en el mismo orden.
+
+```python
+evaluar([2, 0, 1], 10), 2 * 10**2 + 1
+```
+
+```salida
+(201, 201)
+```
+
+## pascal
+
+recibe: cuántas filas
+da: una lista de listas
+
+Si solo quieres una casilla, `math.comb` la calcula sin hacer las demás.
+
+```python
+import math
+
+pascal(5)[4], [math.comb(4, k) for k in range(5)]
+```
+
+```salida
+([1, 4, 6, 4, 1], [1, 4, 6, 4, 1])
+```
+
+## producto_escalar
+
+recibe: dos listas igual de largas
+da: un número
+
+En Python es `math.sumprod`. En `numpy`, `a @ b`.
+
+```python
+import math
+
+producto_escalar([3, 2, 5], [4, 10, 1]), math.sumprod([3, 2, 5], [4, 10, 1])
+```
+
+```salida
+(37, 37)
+```
+
+## transpuesta
+
+recibe: una matriz
+da: otra matriz
+
+En Python se consigue con `zip`, que da cada columna como una tupla. En `numpy` es `A.T`.
+
+```python
+A = [[1, 2, 3], [4, 5, 6]]
+transpuesta(A), list(zip(*A))
+```
+
+```salida
+([[1, 4], [2, 5], [3, 6]], [(1, 4), (2, 5), (3, 6)])
+```
+
+## producto
+
+recibe: dos matrices
+da: otra matriz
+
+Python no lo trae. En `numpy` es `A @ B`, cientos de veces más rápido con matrices grandes.
+
+```python
+A = [[2, 1], [1, 3]]
+producto(A, A)
+```
+
+```salida
+[[5, 5], [5, 10]]
+```
+
+## vecinos
+
+recibe: el tablero, la fila y la columna
+da: un entero, de 0 a 8
+
+La usa `vida` en cada casilla. Python no la trae.
+
+```python
+vecinos([[1, 1, 0], [0, 0, 0], [0, 0, 0]], 1, 1)
+```
+
+```salida
+2
+```
+
+## vida
+
+recibe: el tablero, con unos y ceros
+da: el tablero siguiente
+
+Python no lo trae. No cambia el tablero que le das: devuelve otro.
+
+```python
+fila = [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 1, 1, 1, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0]]
+vida(vida(fila)) == fila
+```
+
+```salida
+True
+```
+
+## buscar_maximo
+
+recibe: una lista
+da: una posición, o `None` si está vacía
+
+`max` da el número, y no dónde está. Con `index` se encuentra su posición.
+
+```python
+lista = [6, 3, 9]
+buscar_maximo(lista), max(lista), lista.index(max(lista))
+```
+
+```salida
+(2, 9, 2)
+```
+
+## buscar_ordenada
+
+recibe: una lista ordenada y lo que se busca
+da: una posición, o `None`
+
+En Python está `bisect`. Dice dónde habría que ponerlo, y hay que comprobar si ya estaba ahí.
+
+```python
+import bisect
+
+lista = [10, 20, 30, 40]
+buscar_ordenada(lista, 30), bisect.bisect_left(lista, 30), buscar_ordenada(lista, 35)
+```
+
+```salida
+(2, 2, None)
+```
+
+## insercion
+
+recibe: una lista
+da: otra lista, ordenada
+
+En Python es `sorted`, mucho más rápida con listas largas. En los trozos cortos usa esta misma idea.
+
+```python
+insercion([5, 2, 4]), sorted([5, 2, 4])
+```
+
+```salida
+([2, 4, 5], [2, 4, 5])
+```
+
+## acumular
+
+recibe: una lista de números
+da: otra, con uno más
+
+En Python es `accumulate`, de `itertools`. Para que empiece en 0 se le dice `initial=0`.
+
+```python
+from itertools import accumulate
+
+acumular([4, 2, 7]), list(accumulate([4, 2, 7], initial=0))
+```
+
+```salida
+([0, 4, 6, 13], [0, 4, 6, 13])
+```
+
+## mejor_tramo
+
+recibe: una lista de números
+da: un número
+
+Python no lo trae. Si también quieres saber dónde empieza y dónde acaba el tramo, hay que apuntarlo al mejorar.
+
+```python
+mejor_tramo([2, -5, 4, -1, 3]), sum([4, -1, 3])
+```
+
+```salida
+(6, 6)
+```

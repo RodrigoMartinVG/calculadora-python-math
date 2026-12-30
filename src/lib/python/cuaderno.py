@@ -17,7 +17,6 @@ import re
 import sys
 import time
 import traceback
-import warnings
 import zipfile
 from contextlib import redirect_stderr, redirect_stdout
 from importlib import metadata
@@ -32,8 +31,9 @@ INICIO = "from algoritmos import *"
 MAX_SALIDA = 100_000  # caracteres que se guardan de lo que imprime un bloque
 
 # matplotlib dibuja sin abrir una ventana, y cada gráfica se enseña debajo de su bloque.
-os.environ["MPLBACKEND"] = "agg"
-warnings.filterwarnings("ignore", message="FigureCanvasAgg is non-interactive")
+os.environ["MPLBACKEND"] = "module://_dibujar"
+# Está junto a este archivo, y Python solo lo busca ahí si no lo encuentra antes.
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
 ambiente = {"__name__": "__main__"}
 exec(INICIO, ambiente)
@@ -92,15 +92,12 @@ def correr(codigo, origen, nombres, numero):
 
 
 def graficas():
-    """Las gráficas de matplotlib que dejó abiertas el bloque, como imágenes en base 64."""
-    plt = sys.modules.get("matplotlib.pyplot")
-    imagenes = []
-    for n in plt.get_fignums() if plt else []:
-        imagen = io.BytesIO()
-        plt.figure(n).savefig(imagen, format="png", dpi=160, bbox_inches="tight")
-        imagenes.append(base64.b64encode(imagen.getvalue()).decode())
-        plt.close(n)
-    return imagenes
+    """Lo que dibujó el bloque con matplotlib. Sin haberlo importado, nada."""
+    if "matplotlib.pyplot" not in sys.modules:
+        return []
+    import _dibujar
+
+    return _dibujar.tomar()
 
 
 def escribir(valor):
