@@ -12,7 +12,7 @@ Ocupa la ventana entera, sin título ni presentación. Cada zona contesta una pr
 |---|---|---|
 | **Izquierda** | ¿Qué tengo? | Los cuadernos, las funciones (`.py`) y los datos. Buscar, crear, abrir uno del equipo y la copia de todo |
 | **Centro** | ¿Qué estoy haciendo? | El cuaderno o el archivo abierto |
-| **Derecha** | ¿Qué hay, y qué es esto? | Un panel cada vez: la memoria, la ayuda, las librerías o el problema que se está resolviendo |
+| **Derecha** | ¿Qué hay, y qué es esto? | Un panel cada vez: la memoria, [Consulta](consulta.md) o el problema que se está resolviendo |
 
 - **Arriba, una barra que no se mueve.** El nombre de lo que está abierto con sus opciones, y Crear, Ejecutar todo, Detener y Reiniciar.
 - **Los dos lados se pliegan**, y la web recuerda cómo quedaron.
@@ -30,7 +30,7 @@ Ocupa la ventana entera, sin título ni presentación. Cada zona contesta una pr
 
 **La memoria** es una lista con cada nombre, su tipo y un resumen de su valor. Se llama así porque es lo que se pierde al reiniciar. Al elegir un nombre se ve su contenido dibujado. Debajo están los algoritmos que ya vienen cargados.
 
-**Buscar**, con Ctrl + K o ⌘ + K, encuentra cuadernos, archivos, algoritmos, recetas y librerías.
+**Buscar**, con Ctrl + K o ⌘ + K, encuentra cuadernos, archivos y todo lo que hay en Consulta.
 
 **En un teléfono se ve una zona cada vez**, y se cambia con los botones de abajo. Al escribir código aparece encima del teclado una fila con lo que más cuesta encontrar: paréntesis, corchetes, dos puntos, igual y sangría.
 
@@ -49,7 +49,7 @@ Es lo que hace cualquier cuaderno de Python. No se añade ninguna regla propia.
 | Se tapa algo de Python, como `sum = 3` | Deja de funcionar `sum(…)`. Se recupera con `del sum` o reiniciando |
 | Dos nombres apuntan a la misma lista | Al cambiar una, cambia la otra |
 
-Los errores se explican con las mismas palabras que en las fichas, dicen en qué bloque o en qué archivo están, y debajo va el mensaje original de Python. Cuando hay algo que leer sobre ese error, un botón abre la ayuda en ese punto.
+Los errores se explican con las mismas palabras que en las fichas, dicen en qué bloque o en qué archivo están, y debajo va el mensaje original de Python. Cuando hay algo que leer sobre ese error, un botón abre Consulta en ese punto.
 
 ## Crear
 
@@ -102,19 +102,13 @@ En la fórmula de una función:
 - **«Pasar a un archivo»**, en el menú de un bloque, mueve las funciones de un bloque y deja en su lugar el `import`. Añade también los `import` que esas funciones necesiten, y avisa si usan algo que solo existe en el cuaderno.
 - **No pueden llamarse como una librería.** `random.py` taparía la de verdad, y el error que sale después no hay quien lo entienda.
 
-## Librerías
+## Librerías y ayuda
 
-Un panel con las que se pueden usar: para qué sirven, cuánto pesan y un ejemplo que se añade al cuaderno. Cuando una hace lo mismo que un algoritmo del recorrido, el ejemplo enseña los dos.
+Están en [Consulta](consulta.md), una sección de la web que también se abre a la derecha del laboratorio.
 
 - **Las que vienen con Python** no se descargan. Las grandes, solo la primera vez que se importan, y se avisa: `numpy`, 3 MB; `sympy`, 5 MB; `matplotlib`, 13 MB; `scipy`, 17 MB.
-- **Se puede traer otra por su nombre**, de PyPI. Funcionan las que están escritas solo en Python. Hay que pulsar un botón, porque es código de otra gente.
-- **Las que se trajeron quedan apuntadas con su versión.** Después de reiniciar o de recargar, vuelven a descargarse cuando un bloque las importa.
-
-## Ayuda
-
 - **Mientras se escribe,** salen los nombres que existen y lo que hay después de un punto. Se acepta con Tab. Intro siempre es una línea nueva.
-- **`help(mcd)`** dice en español qué hace, con un ejemplo y de qué no fiarse. Es la ayuda normal de Python. Los textos están en `algoritmos/ayuda.py`, y las pruebas ejecutan sus ejemplos.
-- **En el panel** se busca en tres sitios: los algoritmos, recetas cortas de cómo se hace algo, y el Python que explican las fichas, con enlace a cada una. Las recetas están en `ayuda/recetas.md` y las librerías, en `ayuda/librerias.md`. También se ejecutan en las pruebas.
+- **`help(mcd)`** dice en español qué hace, con un ejemplo y de qué no fiarse. Es la ayuda normal de Python.
 
 ## Entre las fichas y el laboratorio
 
@@ -125,7 +119,7 @@ Un panel con las que se pueden usar: para qué sirven, cuánto pesan y un ejempl
 | Llevar al límite, en un caso que falla | **Intentarlo en el laboratorio**: añade un bloque con el algoritmo y la llamada que falla |
 | Resolver, y los problemas mezclados | Lo mismo que en «Cambiar». Además, tu código puede importar tus archivos: `from mis_funciones import mcm` |
 | El problema de cierre de una etapa | Se resuelve en el laboratorio. El enunciado queda a la derecha, junto al código, y se comprueba lo que se guarde en la variable `respuesta` |
-| Un algoritmo, en la ayuda | **Ver su ficha** |
+| Un algoritmo, en Consulta | **Cómo funciona, en su ficha** |
 | Un bloque con una sola llamada a un algoritmo | **Ver paso a paso**: abre «Ejecutar» con esos números y su dibujo |
 
 Tres reglas para que no se estorben:
@@ -169,7 +163,7 @@ Recálculo automático, notación propia, órdenes que no son de Python, como `%
 | Entrega 10 | Archivos propios, librerías, ayuda y autocompletado |
 | Entrega 12 | La mesa de trabajo: tres zonas, varios cuadernos con su memoria, notas, mover bloques, buscar, el cuaderno vacío y el teléfono |
 | Entrega 13 | Crear: matrices, funciones, listas y gráficas que se convierten en código, y qué hacer con cada objeto de la memoria |
-| Entrega 14 | Consulta: la ayuda y las librerías por temas, con una página para cada una |
+| Entrega 14 | [Consulta](consulta.md) a la derecha: por temas, con una página para cada cosa, y siguiendo al cursor. Cada `plt.show()` enseña su gráfica |
 | Entrega 16 | Los demás creadores: tablas de datos, redes, polinomios, sistemas, azar y comparar. «Ver paso a paso» también para funciones propias |
 | Etapas 5 a 8 | Dibujar redes, diccionarios y objetos |
 | Etapas 13 a 16 | Simulaciones animadas y sonido |

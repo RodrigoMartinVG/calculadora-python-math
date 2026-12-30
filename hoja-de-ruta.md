@@ -24,7 +24,11 @@ Antes de tocar nada se miró cómo se organizan otros diecisiete laboratorios. C
   - [x] Matriz, función, lista y gráfica, con el código a la vista
   - [x] Volver a abrir lo que ya está escrito
   - [x] Qué hacer con cada objeto de la memoria
-- [ ] Entrega 14. **Consulta:** ocho temas, una página por algoritmo y las siete librerías que más se usan
+- [ ] Entrega 14. **Consulta:** [cómo se ordena](docs/consulta.md)
+  - [x] Ocho temas, y «Python básico» aparte, con 80 recetas en vez de 32
+  - [x] Una página por algoritmo y siete librerías enteras
+  - [x] Cada ejemplo enseña lo que da y se prueba ahí mismo
+  - [x] En el laboratorio, sigue al cursor
 - [ ] Entrega 15. **El algoritmo oficial**, siempre a la vista, y «Variantes» en la etapa 1. **Aquí la pruebas**
 - [ ] Entrega 16. Los demás creadores y las otras ocho librerías
 - [ ] Entregas 17 a 19. Las etapas 2, 3 y 4 completas, una por entrega
@@ -79,7 +83,7 @@ Cada una es un pull request que se publica terminado.
 | 11 | **Etapa 1 completa** | Contexto, límites resueltos y 20 problemas, más seis mezclados | Por revisar |
 | 12 | **La mesa de trabajo** | Tres zonas, varios cuadernos, notas, búsqueda, el cuaderno vacío y el teléfono | Por revisar |
 | 13 | **Crear** | Matrices, funciones, listas y gráficas que se convierten en código | Por revisar |
-| 14 | **Consulta** | La ayuda y las librerías por temas, con una página para cada cosa | |
+| 14 | **Consulta** | La ayuda y las librerías por temas, con una página para cada cosa | En marcha |
 | 15 | **Algoritmo y variantes** | El oficial a la vista en las 20 fichas, y «Variantes» en la etapa 1 | |
 | 16 | **Lo que falta del laboratorio** | Los demás creadores, ocho librerías y paso a paso de funciones propias | |
 | 17 a 19 | **Etapas 2, 3 y 4 completas** | Contexto, límites, problemas y variantes, una etapa por entrega | |

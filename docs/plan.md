@@ -8,6 +8,7 @@ Lo hecho hasta ahora fue una demo. A partir de aquí se trabaja en la versión r
 | [temario.md](../temario.md) | Los 280 algoritmos, en 16 áreas, y las 16 etapas del recorrido |
 | [recorrido.md](recorrido.md) | Las 91 fichas del recorrido, una por una |
 | [laboratorio.md](laboratorio.md) | Cómo funciona el laboratorio y cómo se une a las fichas |
+| [consulta.md](consulta.md) | Cómo se ordenan las librerías, las recetas y los algoritmos |
 | [estetica.md](estetica.md) | Cómo se ven las pantallas y los dibujos |
 | [decisiones.md](decisiones.md) | Por qué se eligió cada tecnología |
 
@@ -21,6 +22,8 @@ Lo hecho hasta ahora fue una demo. A partir de aquí se trabaja en la versión r
 - **Cada etapa:** una pregunta de apertura y su presentación, sus fichas, seis problemas mezclados, un problema de cierre, la respuesta a la pregunta y un repaso. El repaso son tres preguntas de «Predecir» de etapas anteriores, para volver después de unas semanas.
 - **Cada ficha:** a mano, predecir, ejecutar, entender, cambiar, llevar al límite y resolver. Los problemas del final son opcionales: no cuentan para dar la ficha por terminada, y se anotan aparte.
 - **Las ramas:** los otros 189 algoritmos, con el mismo formato. Se abren al terminar un bloque, según apetezca. No tienen fecha.
+
+**Consulta.** Qué hay y cómo se usa, por temas. También en su documento.
 
 **Laboratorio.** Está en su propio documento. Su idea central es tu propia librería: lo que se escribe en una ficha o en un bloque se guarda en un archivo tuyo y se usa con un `import`.
 
@@ -78,6 +81,7 @@ Los números de entrega son los de la hoja de ruta.
 | Ninguna ficha usa Python sin explicar | Ya funciona |
 | Los nombres de los algoritmos no se repiten ni tapan nada de Python | Entrega 4 |
 | Accesibilidad de cada pantalla | Ya funciona |
+| Cada ejemplo de Consulta da lo que dice, con el Python de la web | Entrega 14 |
 
 ## Cómo se hace una etapa
 

@@ -1,0 +1,80 @@
+# Consulta
+
+La tercera sección de la web, junto a Aprender y Laboratorio. Dice qué hay y cómo se usa: los algoritmos del recorrido, las librerías y cómo se hace lo de cada día.
+
+Aprender enseña una cosa detrás de otra. En Consulta se entra con una pregunta y se sale con un trozo de código que funciona.
+
+## Ordenada por lo que se quiere hacer
+
+Ocho temas. Cada uno junta sus recetas, sus algoritmos y sus librerías, y cabe en una pantalla: se ven los nombres, y lo demás se abre.
+
+| Tema | Algoritmos | Librerías |
+|---|---|---|
+| **Números y cálculo exacto** | `raiz`, `potencia`, `multiplicar`, `a_base`, `evaluar` | `math`, `fractions`, `decimal`, `gmpy2` |
+| **Divisores y primos** | `mcd`, `es_primo`, `factorizar`, `divisores`, `criba` | `math`, `sympy` |
+| **Listas: buscar y ordenar** | `buscar_maximo`, `buscar_ordenada`, `insercion`, `acumular`, `mejor_tramo` | `bisect`, `collections`, `itertools` |
+| **Combinaciones y azar** | `pascal` | `random`, `itertools`, `math` |
+| **Matrices y ecuaciones** | `producto_escalar`, `transpuesta`, `producto` | `numpy`, `sympy`, `scipy` |
+| **Funciones y gráficas** | Llegan en la etapa 5 | `matplotlib`, `sympy`, `scipy`, `math` |
+| **Redes y simulaciones** | `vida`, `vecinos` | `networkx`, `random` |
+| **Datos y archivos** | | `statistics`, `pandas`, `collections` |
+
+**Python básico va aparte.** Son las piezas del lenguaje, por grupos y en el orden en que se aprenden, y cada palabra que explican las fichas, con el sitio donde sale.
+
+Cada algoritmo está en un solo tema. Una librería puede estar en varios.
+
+## Qué hay en cada página
+
+**Una librería:**
+
+1. Qué es, y cuánto se descarga.
+2. Cuándo usarla y cuándo no. `math`, `numpy` y `sympy` tienen raíz cuadrada, y no hacen lo mismo.
+3. Un primer ejemplo.
+4. Lo principal: de cinco a nueve funciones, con una frase a la vista y el ejemplo dentro.
+5. Dos o tres tareas completas, de principio a fin.
+6. Dónde se tropieza.
+7. Qué hace por dentro igual que un algoritmo del recorrido.
+8. Lo demás, por su nombre, y el enlace a su documentación.
+
+**Un algoritmo:** qué hace, qué recibe y qué da, un ejemplo, su código, cuándo usarlo y de qué no fiarse, lo que trae Python para lo mismo y su ficha.
+
+**Una receta:** una frase, el código y lo que da. Si necesita un archivo, también se ve.
+
+## Los ejemplos
+
+- **Cada uno enseña lo que da.** Los resultados no se escriben a mano: los calcula el Python de la web con `npm run ejemplos -- --escribir`, y `npm run ejemplos` comprueba que siguen siendo esos.
+- **Las gráficas se guardan como imagen** en `static/graficas`, para verlas sin descargar nada. Su descripción se escribe a mano.
+- **En su página se prueban ahí mismo**, en un editor y con un Python aparte. Lo que se cambie no toca ningún cuaderno.
+- **En el laboratorio se añaden al cuaderno**, con los archivos que necesiten.
+
+## En el laboratorio
+
+Las mismas páginas se abren a la derecha, sin dejar el cuaderno.
+
+- **Sigue al cursor.** Con él en `producto` o en `math.gcd` sale su página, abierta en esa función. Entiende los nombres cortos, como `np`, y lo que se trajo con `from`.
+- **Lo que se elige se queda fijado**, y lo que hay en el cursor se ofrece en una línea. El botón «Fijada» lo suelta.
+- **Un error lleva a la página que lo explica**, y cada formulario de Crear, a la que dice cómo se escribe a mano.
+- **Se puede traer otra librería por su nombre**, de PyPI. Funcionan las que están escritas solo en Python. Hay que pulsar un botón, porque es código de otra gente. Las que se trajeron quedan apuntadas con su versión, y vuelven a descargarse cuando un bloque las importa.
+
+## Buscar
+
+Mira en todo a la vez: temas, algoritmos, librerías, sus funciones, recetas y palabras de Python. Cada resultado dice qué es. Delante va lo que se llama como lo que se busca.
+
+## Dónde está escrito
+
+| Archivo | Qué tiene |
+|---|---|
+| `ayuda/temas/*.md` | Un tema por archivo, con sus recetas |
+| `ayuda/librerias/*.md` | Una librería por archivo |
+| `ayuda/algoritmos.md` | Qué recibe y qué da cada algoritmo, y lo que trae Python |
+| `algoritmos/ayuda.py` | Lo que dice `help()`: qué hace, un ejemplo y de qué no fiarse. También sale en su página |
+
+Un enlace a otra página se escribe `[numpy](libreria/numpy)`, `[mcd](algoritmo/mcd)` o `[Matrices](matrices)`. Si la página no existe, la web no se construye.
+
+## Por partes
+
+| Entrega | Qué se añade |
+|---|---|
+| 14 | Los temas, los 21 algoritmos y siete librerías enteras: `math`, `fractions`, `random`, `itertools`, `numpy`, `sympy` y `matplotlib` |
+| 15 | Las variantes, en la página de cada algoritmo |
+| 16 | Enteras también `decimal`, `statistics`, `collections`, `bisect`, `networkx`, `scipy`, `pandas` y `gmpy2`. Hasta entonces dicen qué son y traen un ejemplo |
