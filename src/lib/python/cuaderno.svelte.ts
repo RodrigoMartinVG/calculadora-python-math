@@ -1,11 +1,13 @@
 /** El laboratorio: su propio Python, lo que da cada bloque y lo que queda definido. */
-import type { Trozo } from '#lib/almacen.svelte.ts';
+import { almacen, type Archivos, type Libreria, type Trozo } from '#lib/almacen.svelte.ts';
 import { Conexion } from './conexion.svelte.ts';
-import { mensajeDe } from './errores.ts';
+import { explicarLibreria, mensajeDe } from './errores.ts';
 import type { ErrorPython, Forma } from './python.svelte.ts';
 
 export interface ErrorBloque extends ErrorPython {
-	bloque: number;
+	/** El bloque en el que está, o el archivo. */
+	bloque: number | null;
+	archivo: string | null;
 	/** El algoritmo de la librería en el que saltó, si fue en uno. */
 	dentro: string | null;
 }
@@ -29,6 +31,8 @@ interface Salida extends Definido {
 	error: ErrorBloque | null;
 	/** Lo que tardó. */
 	segundos: number;
+	/** Los archivos que creó o cambió el programa. Los que borró, como null. */
+	archivos: Record<string, string | null>;
 }
 export interface Resultado extends Partial<Omit<Salida, keyof Definido>> {
 	estado: 'espera' | 'ejecutando' | 'hecho' | 'detenido';
@@ -40,9 +44,46 @@ export interface Resultado extends Partial<Omit<Salida, keyof Definido>> {
 	fallo?: string;
 }
 
+/** Un nombre que se puede escribir a continuación. */
+export interface Propuesta {
+	nombre: string;
+	/** Con los nombres que usa el editor para sus iconos. */
+	clase: string;
+	datos: string;
+}
+/** Lo que queda al pasar unas funciones a un archivo. Con `linea`, el archivo está mal escrito. */
+export type Pasado =
+	| { linea: number }
+	| {
+			linea: null;
+			contenido: string;
+			nombres: string[];
+			cambiadas: string[];
+			/** Lo que usan esas funciones y el archivo no tiene. */
+			faltan: string[];
+			bloque: string;
+	  };
+
 type Ordenes = {
 	definido: { argumentos: []; salida: Definido };
-	ejecutar: { argumentos: [codigo: string, numero: number]; salida: Salida };
+	ayuda: { argumentos: []; salida: Record<string, string> };
+	completar: { argumentos: [escrito: string]; salida: Propuesta[] };
+	preparar: {
+		argumentos: [codigo: string, archivos: Archivos, librerias: Libreria[]];
+		salida: void;
+	};
+	traer: { argumentos: [nombre: string]; salida: Libreria | { fallo: string } };
+	ejecutar: {
+		argumentos: [codigo: string, numero: number, archivos: Archivos];
+		salida: Salida;
+	};
+	ejecutar_archivo: { argumentos: [nombre: string, archivos: Archivos]; salida: Salida };
+	separar: { argumentos: [codigo: string]; salida: { linea: number | null; nombres: string[] } };
+	pasar_a: {
+		argumentos: [codigo: string, nombre: string, contenido: string];
+		salida: Pasado;
+	};
+	empaquetar: { argumentos: [codigo: string, archivos: Archivos]; salida: string };
 	comprobar: { argumentos: [esperada: string]; salida: { valor: string | null; bien: boolean } };
 };
 
@@ -53,12 +94,17 @@ class Cuaderno {
 	python = new Conexion<Ordenes>(
 		() => new Worker(new URL('./trabajadorCuaderno.ts', import.meta.url), { type: 'module' })
 	);
-	resultados = $state<Record<number, Resultado>>({});
+	/** Lo que dio cada bloque, por su número, y cada archivo, por su nombre. */
+	resultados = $state<Record<number | string, Resultado>>({});
+	/** Lo que dice help() de cada algoritmo. */
+	ayuda = $state.raw<Record<string, string>>({});
 	definido = $state.raw(NADA);
 	/** Se detuvo un cálculo, y con él se fue todo lo definido. */
 	borrado = $state(false);
 
 	#ultimo = 0;
+	/** Ya se ejecutó algo en este Python. */
+	#usado = false;
 	#cola: Promise<unknown> = Promise.resolve();
 	/** Cambia al reiniciar: lo que estaba en la cola de antes ya no se ejecuta. */
 	#tanda = 0;
@@ -72,29 +118,51 @@ class Cuaderno {
 	async encender() {
 		if (this.python.estado !== 'apagado') return;
 		this.definido = await this.python.pedir('definido').catch(() => NADA);
+		this.ayuda = await this.python.pedir('ayuda').catch(() => ({}));
 	}
 
 	/** Ejecuta un bloque cuando terminen los que ya esperaban. Dice si salió bien. */
-	ejecutar({ id, codigo }: Trozo): Promise<boolean> {
+	ejecutar({ id, codigo }: Trozo) {
+		return this.#encolar(id, codigo, (archivos) => {
+			const numero = ++this.#ultimo;
+			return [numero, this.python.pedir('ejecutar', codigo, numero, archivos)];
+		});
+	}
+	/** Ejecuta un archivo entero, aparte del cuaderno. */
+	ejecutarArchivo(nombre: string) {
+		return this.#encolar(nombre, almacen.archivos[nombre] ?? '', (archivos) => [
+			undefined,
+			this.python.pedir('ejecutar_archivo', nombre, archivos)
+		]);
+	}
+
+	#encolar(
+		clave: number | string,
+		codigo: string,
+		pedir: (archivos: Archivos) => [numero: number | undefined, salida: Promise<Salida>]
+	): Promise<boolean> {
 		const tanda = this.#tanda;
-		this.resultados[id] = { estado: 'espera' };
+		this.resultados[clave] = { estado: 'espera' };
 		this.#porHacer++;
 		const turno = this.#cola.then(async () => {
-			if (tanda !== this.#tanda || !(id in this.resultados)) return false;
-			const numero = ++this.#ultimo;
-			this.resultados[id] = { estado: 'ejecutando' };
+			if (tanda !== this.#tanda || !(clave in this.resultados)) return false;
+			this.#usado = true;
+			this.resultados[clave] = { estado: 'ejecutando' };
 			try {
-				const { nombres, algoritmos, ...resto } = await this.python.pedir(
-					'ejecutar',
-					codigo,
-					numero
-				);
+				const archivos = $state.snapshot(almacen.archivos);
+				const librerias = $state.snapshot(almacen.librerias);
+				await this.python.pedir('preparar', codigo, archivos, librerias);
+				const [numero, salida] = pedir(archivos);
+				const { nombres, algoritmos, ...resto } = await salida;
 				this.definido = { nombres, algoritmos };
 				this.borrado = false;
-				this.#anotar(id, { estado: 'hecho', numero, ...resto });
+				for (const [nombre, contenido] of Object.entries(resto.archivos))
+					almacen.guardarArchivo(nombre, contenido);
+				this.#anotar(clave, { estado: 'hecho', numero, ...resto });
 				return !resto.error;
 			} catch (error) {
-				if (tanda === this.#tanda) this.#anotar(id, { estado: 'hecho', fallo: mensajeDe(error) });
+				if (tanda === this.#tanda)
+					this.#anotar(clave, { estado: 'hecho', fallo: mensajeDe(error) });
 				return false;
 			}
 		});
@@ -102,8 +170,8 @@ class Cuaderno {
 		return turno;
 	}
 	/** Si el bloque se borró mientras se ejecutaba, su resultado ya no se guarda. */
-	#anotar(id: number, resultado: Resultado) {
-		if (id in this.resultados) this.resultados[id] = resultado;
+	#anotar(clave: number | string, resultado: Resultado) {
+		if (clave in this.resultados) this.resultados[clave] = resultado;
 	}
 
 	/** Lo que ya se había calculado queda a la vista, pero sin número. */
@@ -119,7 +187,8 @@ class Cuaderno {
 	#vaciar() {
 		this.#tanda++;
 		this.#porHacer = 0;
-		if (this.#ultimo === 0) return; // no se ejecutó nada: ya está como recién encendido
+		if (!this.#usado) return; // ya está como recién encendido
+		this.#usado = false;
 		this.#ultimo = 0;
 		this.#cola = Promise.resolve();
 		this.definido = NADA;
@@ -138,8 +207,26 @@ class Cuaderno {
 		for (const bloque of bloques) if (!(await this.ejecutar(bloque))) return;
 	}
 
-	olvidar(id: number) {
-		delete this.resultados[id];
+	olvidar(clave: number | string) {
+		delete this.resultados[clave];
+	}
+
+	/** Mientras se calcula algo no se puede preguntar nada: se contestaría tarde. */
+	async completar(escrito: string): Promise<Propuesta[]> {
+		if (this.ocupado || this.python.estado !== 'listo') return [];
+		return this.python.pedir('completar', escrito).catch(() => []);
+	}
+
+	/** Trae una librería de PyPI y la apunta. Da lo que falló, o nada. */
+	async traer(nombre: string) {
+		try {
+			const traida = await this.python.pedir('traer', nombre);
+			if ('fallo' in traida) return explicarLibreria(nombre, traida.fallo);
+			almacen.apuntarLibreria(traida);
+			return '';
+		} catch (error) {
+			return mensajeDe(error);
+		}
 	}
 
 	comprobar(esperada: string) {

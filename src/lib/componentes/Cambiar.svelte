@@ -7,6 +7,7 @@
 	import { python, type Caso } from '#lib/python/python.svelte.ts';
 	import Bloques from './Bloques.svelte';
 	import Codigo from './Codigo.svelte';
+	import GuardarFuncion from './GuardarFuncion.svelte';
 
 	interface Props {
 		id: string;
@@ -116,9 +117,12 @@
 </details>
 
 {#if resuelto}
-	<button type="button" class="llevar" onclick={() => llevarAlLaboratorio(codigo)}>
-		Llevar mi versión al laboratorio
-	</button>
+	<div class="fila llevar">
+		{#key codigo}<GuardarFuncion {codigo} />{/key}
+		<button type="button" class="discreto" onclick={() => llevarAlLaboratorio(codigo)}>
+			Llevar mi versión al laboratorio
+		</button>
+	</div>
 	<Bloques {id} {algoritmo} bloques={bloque.despues} />
 {/if}
 

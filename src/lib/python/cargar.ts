@@ -3,6 +3,7 @@
 import { loadPyodide, version, type PyodideAPI } from 'pyodide';
 import cuaderno from './cuaderno.py?raw';
 import motor from './motor.py?raw';
+import pasar from './pasar.py?raw';
 
 const algoritmos = import.meta.glob<string>('/algoritmos/*.py', {
 	query: '?raw',
@@ -21,15 +22,16 @@ async function encender(modulo: string) {
 	python.FS.mkdir('algoritmos');
 	for (const [ruta, codigo] of Object.entries(algoritmos))
 		python.FS.writeFile(ruta.slice(1), codigo);
+	python.FS.writeFile('pasar.py', pasar);
 	python.FS.writeFile('motor.py', motor);
 	python.FS.writeFile('cuaderno.py', cuaderno);
 	return { python, atender: python.pyimport(modulo).atender as Atender };
 }
 
-/** `antes` prepara lo que haga falta para cada pedido, como descargar librerías. */
+/** `propias` son los pedidos que atiende el navegador y no Python, como descargar librerías. */
 export function atender(
 	modulo: 'motor' | 'cuaderno',
-	antes?: (python: PyodideAPI, orden: string, argumentos: unknown[]) => Promise<unknown>
+	propias: Record<string, (python: PyodideAPI, ...argumentos: never[]) => Promise<unknown>> = {}
 ) {
 	const listo = encender(modulo);
 	listo.then(
@@ -40,14 +42,21 @@ export function atender(
 			}),
 		(error) => self.postMessage({ tipo: 'fallo', mensaje: String(error) })
 	);
-	self.onmessage = async ({ data }: MessageEvent) => {
+	const contestar = async ({ data }: MessageEvent) => {
 		try {
 			const { python, atender } = await listo;
-			await antes?.(python, data.orden, data.argumentos);
-			const salida = JSON.parse(atender(data.orden, JSON.stringify(data.argumentos)));
+			const propia = propias[data.orden];
+			const salida = propia
+				? await propia(python, ...(data.argumentos as never[]))
+				: JSON.parse(atender(data.orden, JSON.stringify(data.argumentos)));
 			self.postMessage({ tipo: 'respuesta', id: data.id, salida });
 		} catch (error) {
 			self.postMessage({ tipo: 'error', id: data.id, mensaje: String(error) });
 		}
+	};
+	// De uno en uno y en orden: mientras se descarga una librería también pueden llegar pedidos.
+	let cola = Promise.resolve();
+	self.onmessage = (mensaje) => {
+		cola = cola.then(() => contestar(mensaje));
 	};
 }

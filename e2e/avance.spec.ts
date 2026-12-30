@@ -156,7 +156,9 @@ test('una copia pasa todo a otro navegador', async ({ page, browser, baseURL }) 
 		await expect(otra.getByText('Ese archivo no es una copia de esta web.')).toBeVisible();
 	}
 	await abrir(copia);
-	await expect(otra.getByText('La copia tiene 1 reto resuelto y 2 bloques')).toBeVisible();
+	await expect(
+		otra.getByText('La copia tiene 1 reto resuelto, 2 bloques de laboratorio y 0 archivos')
+	).toBeVisible();
 	await expect(otra.locator('.resuelta')).toHaveCount(0); // todavía no se ha tocado nada
 	await otra.getByRole('button', { name: 'Reemplazar' }).click();
 	await expect(otra.locator('.resuelta')).toHaveCount(1);

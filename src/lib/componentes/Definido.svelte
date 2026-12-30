@@ -1,24 +1,17 @@
 <script lang="ts">
-	import { resolve } from '$app/paths';
 	import { resumir } from '#lib/figuras/numeros.ts';
 	import { cuaderno } from '#lib/python/cuaderno.svelte.ts';
 	import Valor from './Valor.svelte';
 
-	interface Props {
-		/** Los algoritmos de la librería y la ficha de cada uno. */
-		funciones: { nombre: string; id: string; titulo: string }[];
-	}
-	let { funciones }: Props = $props();
-
 	let abierto = $state<string | null>(null);
 	const nombres = $derived(cuaderno.definido.nombres);
-	const intactos = $derived(
-		funciones.filter(({ nombre }) => cuaderno.definido.algoritmos.includes(nombre))
+	/** Los algoritmos que se han vuelto a definir. */
+	const tapados = $derived(
+		nombres.map(({ nombre }) => nombre).filter((nombre) => nombre in cuaderno.ayuda)
 	);
 </script>
 
-<section aria-labelledby="definido">
-	<h2 id="definido">Lo que hay definido</h2>
+<section aria-label="Lo que hay definido">
 	{#if nombres.length === 0}
 		<p class="nota">Nada tuyo todavía. Con <code>x = 5</code> aparece aquí.</p>
 	{:else}
@@ -41,30 +34,14 @@
 			{/each}
 		</ul>
 	{/if}
-
-	<details>
-		<summary>Los algoritmos{intactos.length ? `: ${intactos.length}` : ''}</summary>
-		<ul>
-			{#each intactos as { nombre, id, titulo } (nombre)}
-				<li class="algoritmo">
-					<code>{nombre}</code>
-					<a
-						href={resolve('/fichas/[ficha]/[paso]', { ficha: id, paso: 'a-mano' })}
-						aria-label="Ver la ficha de {nombre}: {titulo}"
-					>
-						Ver su ficha
-					</a>
-				</li>
-			{/each}
-		</ul>
-	</details>
+	{#if tapados.length}
+		<p class="nota">
+			Ahora son tuyos, y no los de la librería: <code>{tapados.join(', ')}</code>.
+		</p>
+	{/if}
 </section>
 
 <style>
-	h2 {
-		margin: 0 0 0.75rem;
-		font-size: 1rem;
-	}
 	ul {
 		margin: 0;
 		padding: 0;
@@ -99,19 +76,5 @@
 	}
 	.dentro {
 		padding: 0.25rem 0 1rem;
-	}
-	details {
-		margin-top: 1.5rem;
-	}
-	summary {
-		margin-bottom: 0.75rem;
-		cursor: pointer;
-		color: var(--gris);
-	}
-	.algoritmo {
-		display: flex;
-		justify-content: space-between;
-		padding: 0.45rem 0;
-		font-size: 0.875rem;
 	}
 </style>

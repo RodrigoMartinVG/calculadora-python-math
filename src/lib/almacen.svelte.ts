@@ -18,6 +18,14 @@ export interface Trozo {
 	id: number;
 	codigo: string;
 }
+/** Los archivos de quien escribe: su nombre y lo que tienen dentro. */
+export type Archivos = Record<string, string>;
+/** Una librería que se trajo de PyPI, y con qué nombres se importa. */
+export interface Libreria {
+	nombre: string;
+	version: string;
+	modulos: string[];
+}
 export interface Guardado {
 	formato: number;
 	/** Tu versión del código de cada reto. */
@@ -27,6 +35,8 @@ export interface Guardado {
 	ultima: string | null;
 	/** Los bloques del laboratorio, en orden. */
 	cuaderno: Trozo[];
+	archivos: Archivos;
+	librerias: Libreria[];
 	/** La etapa cuyo problema de cierre está a la vista en el laboratorio. */
 	problema: number | null;
 }
@@ -43,6 +53,8 @@ const vacio = (): Guardado => ({
 		{ id: 1, codigo: 'mcd(48, 18)' },
 		{ id: 2, codigo: 'A = [[2, 1], [1, 3]]\nproducto(A, A)' }
 	],
+	archivos: {},
+	librerias: [],
 	problema: null
 });
 const hoy = () => new Date().toLocaleDateString('sv');
@@ -83,7 +95,12 @@ export function leerCopia(texto: string): Guardado | null {
 			datos.cuaderno.every(
 				(bloque: Trozo) => Number.isInteger(bloque?.id) && typeof bloque.codigo === 'string'
 			) &&
-			new Set(datos.cuaderno.map(({ id }: Trozo) => id)).size === datos.cuaderno.length;
+			new Set(datos.cuaderno.map(({ id }: Trozo) => id)).size === datos.cuaderno.length &&
+			// Las copias de antes no tienen ni archivos ni librerías.
+			Object.values(datos.archivos ?? {}).every((contenido) => typeof contenido === 'string') &&
+			(datos.librerias ?? []).every(
+				(l: Libreria) => typeof l?.nombre === 'string' && Array.isArray(l.modulos)
+			);
 		return bien ? ponerAlDia(datos) : null;
 	} catch {
 		return null;
@@ -93,6 +110,8 @@ export function leerCopia(texto: string): Guardado | null {
 class Almacen {
 	#datos = $state<Guardado>(vacio());
 	#abierto = $state(false);
+	/** No queda sitio en el navegador, y lo último que se escribió no está guardado. */
+	lleno = $state(false);
 
 	/** Antes de abrirlo no se sabe qué hay: lo que depende de ello espera. */
 	get abierto() {
@@ -126,8 +145,10 @@ class Almacen {
 		if (this.#datos.formato > FORMATO) return;
 		try {
 			localStorage.setItem(CLAVE, JSON.stringify(this.#datos));
-		} catch {
-			// sin permiso para guardar
+			this.lleno = false;
+		} catch (error) {
+			// Sin permiso para guardar no se dice nada: la web funciona igual hasta que se cierra.
+			this.lleno = error instanceof DOMException && error.name === 'QuotaExceededError';
 		}
 	}
 
@@ -222,6 +243,40 @@ class Almacen {
 		this.#datos.cuaderno = this.#datos.cuaderno.filter((bloque) => bloque.id !== id);
 		this.#guardar();
 	}
+
+	get archivos(): Archivos {
+		return this.#datos.archivos;
+	}
+	get librerias(): Libreria[] {
+		return this.#datos.librerias;
+	}
+
+	/** Crea o cambia un archivo, o lo borra si es null. */
+	guardarArchivo(nombre: string, contenido: string | null) {
+		this.abrir();
+		if (contenido === null) delete this.#datos.archivos[nombre];
+		else this.#datos.archivos[nombre] = contenido;
+		this.#guardar();
+	}
+	renombrarArchivo(antes: string, ahora: string) {
+		this.#datos.archivos = Object.fromEntries(
+			Object.entries(this.#datos.archivos).map(([n, contenido]) => [
+				n === antes ? ahora : n,
+				contenido
+			])
+		);
+		this.#guardar();
+	}
+	apuntarLibreria(libreria: Libreria) {
+		this.quitarLibreria(libreria.nombre);
+		this.#datos.librerias.push(libreria);
+		this.#guardar();
+	}
+	quitarLibreria(nombre: string) {
+		this.#datos.librerias = this.#datos.librerias.filter((l) => l.nombre !== nombre);
+		this.#guardar();
+	}
+
 	abrirProblema(etapa: number | null) {
 		this.abrir();
 		this.#datos.problema = etapa;

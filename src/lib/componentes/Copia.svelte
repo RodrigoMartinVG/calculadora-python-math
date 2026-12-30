@@ -3,7 +3,7 @@
 	import { bajar } from '#lib/archivos.ts';
 	import { cuaderno } from '#lib/python/cuaderno.svelte.ts';
 
-	/** Todo lo guardado, en un archivo: tu avance, tu código y los bloques del laboratorio. */
+	/** Todo lo guardado, en un archivo: tu avance, tu código, los bloques y tus archivos. */
 	let elegida = $state.raw<Guardado | null>(null);
 	let mensaje = $state('');
 
@@ -12,7 +12,9 @@
 		if (!elegida) return '';
 		const resueltas = Object.values(elegida.fichas).filter(({ resuelta }) => resuelta).length;
 		const retos = contar(resueltas, 'reto resuelto', 'retos resueltos');
-		return `${retos} y ${contar(elegida.cuaderno.length, 'bloque', 'bloques')} de laboratorio`;
+		const bloques = contar(elegida.cuaderno.length, 'bloque', 'bloques');
+		const archivos = contar(Object.keys(elegida.archivos).length, 'archivo', 'archivos');
+		return `${retos}, ${bloques} de laboratorio y ${archivos}`;
 	});
 
 	async function abrir(entrada: HTMLInputElement) {
@@ -34,8 +36,8 @@
 <section aria-labelledby="copia">
 	<h2 id="copia">Tu copia</h2>
 	<p>
-		Tu avance, tu código y los bloques del laboratorio se guardan solo en este navegador. Con un
-		archivo puedes tener una copia o pasarlos a otro dispositivo.
+		Tu avance, tu código, los bloques y tus archivos se guardan solo en este navegador. Con una
+		copia puedes tenerlo aparte o pasarlo a otro dispositivo.
 	</p>
 	{#if elegida}
 		<p>
@@ -53,7 +55,7 @@
 			>
 				Bajar una copia
 			</button>
-			<label>
+			<label class="boton">
 				<input
 					type="file"
 					class="oculto"
@@ -74,23 +76,5 @@
 	}
 	h2 {
 		font-size: 1rem;
-	}
-	label {
-		display: inline-flex;
-		align-items: center;
-		min-height: 2.75rem;
-		padding: 0 1rem;
-		font-weight: 500;
-		font-size: 0.9375rem;
-		border: 1px solid var(--linea);
-		border-radius: 6px;
-		cursor: pointer;
-	}
-	label:hover {
-		border-color: var(--tenue);
-	}
-	label:focus-within {
-		outline: 2px solid var(--acento);
-		outline-offset: 2px;
 	}
 </style>

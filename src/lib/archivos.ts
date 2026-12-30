@@ -1,7 +1,67 @@
-/** Lo que se baja del navegador a un archivo. */
-import type { Trozo } from './almacen.svelte.ts';
+/** Los archivos de quien escribe, y lo que se baja del navegador. */
+import NOMBRES from './nombres.json';
+import type { Archivos, Trozo } from './almacen.svelte.ts';
 
-export function bajar(nombre: string, contenido: string, tipo: string) {
+/** Más grande no cabe: el navegador guarda unos 5 MB en total. */
+export const MAX_ARCHIVO = 1_000_000;
+/** Donde se guardan las funciones que se escriben en las fichas. */
+export const MIS_FUNCIONES = 'mis_funciones.py';
+
+export const esCodigo = (nombre: string) => nombre.endsWith('.py');
+/** Cómo se llama un archivo en un `import`: sin la extensión. */
+export const modulo = (nombre: string) => nombre.replace(/\.py$/, '');
+
+/** Lo que tiene de malo un nombre de archivo, o nada si sirve. */
+export function malNombre(nombre: string, archivos: Archivos): string {
+	if (nombre in archivos) return `Ya hay un archivo que se llama ${nombre}.`;
+	if (!esCodigo(nombre))
+		return /^[\p{L}\p{N}_][\p{L}\p{N}_ .-]*\.(txt|csv|json)$/u.test(nombre)
+			? ''
+			: 'El nombre tiene que acabar en .py, .txt, .csv o .json.';
+	if (!/^[\p{L}_][\p{L}\p{N}_]*$/u.test(modulo(nombre)))
+		return 'Para poder importarlo, el nombre solo puede llevar letras, números y guiones bajos, y no empezar por un número.';
+	if (NOMBRES.includes(modulo(nombre)))
+		return `Python ya usa el nombre ${modulo(nombre)}, y tu archivo lo taparía. Ponle otro.`;
+	return '';
+}
+
+/** Sin extensión, un nombre es de código: `areas` pasa a ser `areas.py`. */
+export const completarNombre = (escrito: string) => {
+	const nombre = escrito.trim();
+	return !nombre || nombre.includes('.') ? nombre : `${nombre}.py`;
+};
+
+/** Lee un archivo del equipo. Excel en español no siempre guarda en UTF-8. */
+export async function leer(archivo: File) {
+	const datos = await archivo.arrayBuffer();
+	try {
+		return new TextDecoder('utf-8', { fatal: true }).decode(datos);
+	} catch {
+		return new TextDecoder('windows-1252').decode(datos);
+	}
+}
+
+/** Si un nombre aparece entero en un texto, y no como parte de otro. */
+export const menciona = (texto: string, nombre: string) =>
+	new RegExp(
+		`(?<![\\p{L}\\p{N}_])${nombre.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}_])`,
+		'u'
+	).test(texto);
+
+/** Los archivos que usa un código: los que importa, los que abre y los que usan ellos a su vez. */
+export function losQueUsa(codigo: string, archivos: Archivos): Archivos {
+	const textos = [codigo];
+	const usados: Archivos = {};
+	for (const texto of textos)
+		for (const [nombre, contenido] of Object.entries(archivos)) {
+			if (nombre in usados || !menciona(texto, modulo(nombre))) continue;
+			usados[nombre] = contenido;
+			if (esCodigo(nombre)) textos.push(contenido);
+		}
+	return usados;
+}
+
+export function bajar(nombre: string, contenido: BlobPart, tipo = 'text/plain') {
 	const url = URL.createObjectURL(new Blob([contenido], { type: tipo }));
 	const enlace = document.createElement('a');
 	enlace.href = url;
@@ -18,15 +78,22 @@ export function comoPython(bloques: Trozo[], algoritmos: { nombre: string; codig
 	const usados = new Set<string>();
 	const buscar = (codigo: string) => {
 		for (const algoritmo of algoritmos) {
-			if (usados.has(algoritmo.nombre)) continue;
-			if (!new RegExp(`\\b${algoritmo.nombre}\\b`).test(codigo)) continue;
+			if (usados.has(algoritmo.nombre) || !menciona(codigo, algoritmo.nombre)) continue;
 			usados.add(algoritmo.nombre);
 			buscar(algoritmo.codigo);
 		}
 	};
 	bloques.forEach(({ codigo }) => buscar(codigo));
+	const suyos = algoritmos.filter(({ nombre }) => usados.has(nombre)).map(({ codigo }) => codigo);
+	return unir(suyos, bloques);
+}
+
+/** El cuaderno que va junto a sus archivos: los algoritmos se importan, como en el laboratorio. */
+export const conArchivos = (bloques: Trozo[]) => unir(['from algoritmos import *'], bloques);
+
+function unir(antes: string[], bloques: Trozo[]) {
 	const partes = [
-		...algoritmos.filter(({ nombre }) => usados.has(nombre)).map(({ codigo }) => codigo),
+		...antes,
 		...bloques.map(({ codigo }, i) => `# %% Bloque ${i + 1}\n${codigo.trimEnd()}`)
 	];
 	return `# Cuaderno del laboratorio\n\n\n${partes.join('\n\n\n')}\n`;

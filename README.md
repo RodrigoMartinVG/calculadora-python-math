@@ -12,6 +12,7 @@ Cada algoritmo tiene una ficha con seis pasos: hacerlo a mano, predecir, ejecuta
 |---|---|
 | `algoritmos/` | Los algoritmos en Python, uno por función |
 | `fichas/` | Las fichas en Markdown ([formato](fichas/README.md)) |
+| `ayuda/` | Las recetas y las librerías que enseña el laboratorio |
 | `src/` | La web, en SvelteKit y TypeScript |
 | `src/lib/python/` | El motor que ejecuta Python y anota cada paso |
 | `pruebas/` | Comprueba los algoritmos, las fichas y el motor |

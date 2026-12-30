@@ -2,28 +2,9 @@ import { execFileSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { abrir as conArchivos, bloque, codigo, definido, ejecutar, pestana } from './cuaderno.ts';
 
-const bloque = (page: Page, lugar: number) =>
-	page.getByRole('region', { name: `Bloque ${lugar}`, exact: true });
-const codigo = (page: Page, lugar: number) =>
-	page.getByRole('textbox', { name: `Código del bloque ${lugar}`, exact: true });
-const definido = (page: Page) => page.getByRole('region', { name: 'Lo que hay definido' });
-
-async function ejecutar(page: Page, lugar: number) {
-	await page.getByRole('button', { name: `Ejecutar el bloque ${lugar}`, exact: true }).click();
-}
-
-/** Abre el laboratorio con estos bloques. */
-async function abrir(page: Page, ...codigos: string[]) {
-	await page.addInitScript((codigos) => {
-		if (localStorage.getItem('algoritmos')) return;
-		const cuaderno = codigos.map((codigo, i) => ({ id: i + 1, codigo }));
-		const datos = { formato: 1, codigos: {}, fichas: {}, ultima: null, cuaderno, problema: null };
-		localStorage.setItem('algoritmos', JSON.stringify(datos));
-	}, codigos);
-	await page.goto('laboratorio');
-	await expect(page.locator('.cm-content')).toHaveCount(codigos.length);
-}
+const abrir = (page: Page, ...codigos: string[]) => conArchivos(page, codigos);
 
 test('calcula con los algoritmos y enseña lo definido @telefono', async ({ page }) => {
 	await page.goto('./');
@@ -40,8 +21,11 @@ test('calcula con los algoritmos y enseña lo definido @telefono', async ({ page
 		.getByRole('button', { name: /^A list/ })
 		.click();
 	await expect(definido(page).getByRole('img', { name: /A lleva el cuadrado/ })).toBeVisible();
-	await definido(page).getByText('Los algoritmos: 21').click();
-	await expect(definido(page).getByRole('link', { name: /Ver la ficha de mcd/ })).toBeVisible();
+	await pestana(page, 'Ayuda').click();
+	const ayuda = page.getByRole('region', { name: 'Ayuda' });
+	await ayuda.getByRole('searchbox').fill('mcd');
+	await ayuda.locator('summary').getByText('mcd', { exact: true }).click();
+	await expect(ayuda.getByRole('link', { name: /Ver la ficha de mcd/ })).toBeVisible();
 	const ancho = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 	expect(ancho).toBeLessThanOrEqual(0);
 });
@@ -227,7 +211,7 @@ test('mide lo que tarda cada método', async ({ page }) => {
 test('el cuaderno se baja como un archivo de Python que funciona solo', async ({ page }) => {
 	await abrir(page, 'A = [[2, 1], [1, 3]]', 'print(producto(A, A))');
 	const descarga = page.waitForEvent('download');
-	await page.getByRole('button', { name: 'Bajar como .py' }).click();
+	await page.getByRole('button', { name: 'Bajar el cuaderno' }).click();
 	const archivo = await descarga;
 	expect(archivo.suggestedFilename()).toBe('cuaderno.py');
 	const codigo = await readFile(await archivo.path(), 'utf8');
@@ -255,10 +239,9 @@ test('las fichas y el laboratorio no se estorban', async ({ page }) => {
 	await expect(bloque(page, 2).locator('.valor')).toHaveText('5');
 });
 
-test('avisa al descargar una librería y corta lo muy largo', async ({ page }) => {
+test('descarga una librería y corta lo muy largo', async ({ page }) => {
 	await abrir(page, 'import numpy as np\nint(np.arange(5).sum())', 'list(range(3000))');
 	await ejecutar(page, 1);
-	await expect(bloque(page, 1)).toContainText('Descargando numpy');
 	await expect(bloque(page, 1).locator('.valor')).toHaveText('10');
 	await ejecutar(page, 2);
 	await expect(bloque(page, 2).locator('.valor')).not.toContainText('2999');
@@ -266,10 +249,11 @@ test('avisa al descargar una librería y corta lo muy largo', async ({ page }) =
 	await expect(bloque(page, 2).locator('.valor')).toContainText('2999');
 });
 
-test('enseña las gráficas de matplotlib debajo de su bloque', async ({ page }) => {
+test('avisa al descargar, y enseña las gráficas debajo de su bloque', async ({ page }) => {
 	test.slow(); // descarga 13 MB
 	await abrir(page, 'import matplotlib.pyplot as plt\nplt.plot([1, 4, 9])\nplt.show()', '1 + 1');
 	await ejecutar(page, 1);
+	await expect(bloque(page, 1)).toContainText(/Descargando .+…/);
 	const grafica = bloque(page, 1).getByRole('img', { name: 'Gráfica 1 del bloque 1' });
 	await expect(grafica).toBeVisible({ timeout: 60_000 });
 	expect(await grafica.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(400);

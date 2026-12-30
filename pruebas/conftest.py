@@ -1,0 +1,32 @@
+"""El laboratorio recién encendido, para las pruebas que lo usan."""
+
+import importlib
+import json
+import os
+import sys
+
+import motor
+import pasar
+import pytest
+
+AQUI = os.getcwd()
+cuaderno = importlib.import_module("cuaderno")  # al encenderse se va a su carpeta
+os.chdir(AQUI)
+
+
+@pytest.fixture
+def pedir():
+    rutas = list(sys.path)
+    importlib.reload(cuaderno)
+    yield lambda orden, *argumentos: json.loads(cuaderno.atender(orden, json.dumps(argumentos)))
+    cuaderno.poner({})  # olvida los archivos que se importaron
+    # Un archivo propio puede llamarse como uno de estos, y entonces los tapa.
+    sys.modules |= {"cuaderno": cuaderno, "motor": motor, "pasar": pasar}
+    os.chdir(AQUI)
+    sys.path[:] = rutas
+
+
+@pytest.fixture
+def ejecutar(pedir):
+    numeros = iter(range(1, 100))
+    return lambda codigo, archivos=None: pedir("ejecutar", codigo, next(numeros), archivos or {})

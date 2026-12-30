@@ -62,6 +62,9 @@ export interface Recorrido extends Resumen {
 	/** null si no hay un bucle dentro de otro. */
 	total_dentro: number | null;
 }
+/** Un archivo con una función más. Con `linea`, estaba mal escrito y no se tocó. */
+export type Guardada =
+	{ linea: number } | { linea: null; contenido: string; nombres: string[]; cambiadas: string[] };
 export interface Caso extends Resumen {
 	expresion: string;
 	esperado: string;
@@ -75,6 +78,7 @@ type Ordenes = {
 	medir: { argumentos: [fuente: string, orden: string]; salida: string };
 	una: { argumentos: [fuente: string, expresion: string]; salida: Resumen };
 	casos: { argumentos: [fuente: string, casos: string]; salida: Caso[] };
+	guardar: { argumentos: [contenido: string, codigo: string]; salida: Guardada };
 	pasos: {
 		argumentos: [
 			fuente: string,

@@ -1,22 +1,6 @@
 """El laboratorio: bloques que se ejecutan uno detrás de otro en un mismo Python."""
 
-import importlib
-import json
-
 import cuaderno
-import pytest
-
-
-@pytest.fixture(autouse=True)
-def pedir():
-    importlib.reload(cuaderno)  # cada prueba empieza con el laboratorio recién encendido
-    return lambda orden, *argumentos: json.loads(cuaderno.atender(orden, json.dumps(argumentos)))
-
-
-@pytest.fixture
-def ejecutar(pedir):
-    numeros = iter(range(1, 100))
-    return lambda codigo: pedir("ejecutar", codigo, next(numeros))
 
 
 def nombres(resultado):
@@ -52,6 +36,7 @@ def test_un_fallo_deja_hecho_lo_anterior(ejecutar):
         "mensaje": "division by zero",
         "linea": 3,
         "bloque": 1,
+        "archivo": None,
         "dentro": None,
     }
 

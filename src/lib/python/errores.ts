@@ -18,7 +18,8 @@ const AYUDAS: Record<string, string> = {
 	ModuleNotFoundError: 'No hay ninguna librería con ese nombre.',
 	AssertionError: 'Un assert esperaba algo que no se cumple.',
 	EOFError: 'Aquí no se puede preguntar con input. Escribe el valor en el código.',
-	OSError: 'Aquí no se puede preguntar con input ni usar archivos de tu equipo.',
+	OSError: 'Aquí no se puede preguntar con input. Escribe el valor en el código.',
+	FileNotFoundError: 'No hay ningún archivo con ese nombre. Mira tus archivos, en las pestañas.',
 	TypeError: 'En esa línea se mezclan datos que no se pueden operar juntos, o faltan datos.'
 };
 
@@ -60,25 +61,54 @@ export function explicar(r: Resumen, funcion: string): string {
 	return [...partes, `Python dice: ${original}`].filter(Boolean).join(' ');
 }
 
-/** Lo mismo para un bloque del laboratorio, que puede fallar en una función de otro. */
+/** Lo que se busca en la ayuda para entender cada error. */
+const TEMAS: Record<string, string> = {
+	IndexError: 'posición',
+	KeyError: 'diccionario',
+	ZeroDivisionError: 'dato que no sirve',
+	UnboundLocalError: 'función',
+	AssertionError: 'comprobar',
+	FileNotFoundError: 'archivo'
+};
+
+/** Lo mismo para el laboratorio, donde el fallo puede estar en otro bloque o en un archivo. */
 export function explicarBloque(
-	{ tipo, mensaje, linea, bloque, dentro }: ErrorBloque,
-	numero: number
+	{ tipo, mensaje, linea, bloque, archivo, dentro }: ErrorBloque,
+	numero: number | null
 ) {
 	const donde = [
 		linea ? `Línea ${linea}` : '',
-		bloque === numero ? '' : ` del bloque [${bloque}]`,
+		archivo ? ` de ${archivo}` : bloque === numero ? '' : ` del bloque [${bloque}]`,
 		dentro ? `, dentro de ${dentro}` : ''
 	].join('');
 	// En el cuaderno, un nombre también puede faltar porque su bloque está sin ejecutar.
 	const porEjecutar =
-		tipo === 'NameError' && !dentro ? 'O ejecuta antes el bloque que lo define.' : '';
+		tipo === 'NameError' && !dentro && !archivo
+			? 'O ejecuta antes el bloque que lo define.'
+			: tipo === 'NameError' && archivo
+				? 'Un archivo no ve lo que hay en el cuaderno: tiene que definirlo o importarlo.'
+				: '';
 	return {
 		explicacion: [donde && `${donde}.`, ayuda(tipo, mensaje), porEjecutar]
 			.filter(Boolean)
 			.join(' '),
-		original: [tipo, mensaje].filter(Boolean).join(': ')
+		original: [tipo, mensaje].filter(Boolean).join(': '),
+		tema: TEMAS[tipo] ?? '',
+		/** La librería que falta, si es eso. */
+		falta: tipo === 'ModuleNotFoundError' ? (/named '(\w+)/.exec(mensaje)?.[1] ?? '') : ''
 	};
+}
+
+/** Cuenta por qué no se pudo traer una librería de PyPI. */
+export function explicarLibreria(nombre: string, fallo: string) {
+	const culpable = /pure Python 3 wheel for '([\w.-]+)/.exec(fallo)?.[1];
+	if (culpable)
+		return culpable.toLowerCase() === nombre.toLowerCase()
+			? `${nombre} no se puede usar aquí: tiene partes que no están escritas en Python.`
+			: `${nombre} no se puede usar aquí: necesita ${culpable}, que tiene partes que no están escritas en Python.`;
+	if (fallo.includes("Can't fetch metadata"))
+		return `No encuentro ${nombre} en PyPI. Mira si está bien escrito y si hay conexión.`;
+	return `No se pudo traer ${nombre}. Prueba otra vez y, si sigue igual, es que no funciona en el navegador.`;
 }
 
 const FORMAS: Record<Forma, string> = {

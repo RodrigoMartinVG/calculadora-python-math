@@ -1,8 +1,16 @@
 <script lang="ts">
+	import {
+		acceptCompletion,
+		autocompletion,
+		closeCompletion,
+		moveCompletionSelection,
+		startCompletion,
+		type CompletionSource
+	} from '@codemirror/autocomplete';
 	import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands';
 	import { python } from '@codemirror/lang-python';
 	import { bracketMatching, indentUnit, syntaxHighlighting } from '@codemirror/language';
-	import { EditorState } from '@codemirror/state';
+	import { EditorState, Prec } from '@codemirror/state';
 	import { EditorView, keymap, lineNumbers } from '@codemirror/view';
 	import { classHighlighter } from '@lezer/highlight';
 	import { onMount } from 'svelte';
@@ -13,8 +21,12 @@
 		alCambiar: (codigo: string) => void;
 		/** Con Mayúsculas + Intro se ejecuta y se sigue; con Ctrl o Cmd + Intro, sin moverse. */
 		alEjecutar?: (seguir: boolean) => void;
+		/** Lo que se propone mientras se escribe. */
+		completar?: CompletionSource;
+		/** Para los archivos que son datos y no código. */
+		plano?: boolean;
 	}
-	let { codigo, etiqueta, alCambiar, alEjecutar }: Props = $props();
+	let { codigo, etiqueta, alCambiar, alEjecutar, completar, plano = false }: Props = $props();
 
 	let caja: HTMLDivElement;
 	let vista: EditorView | undefined;
@@ -23,6 +35,15 @@
 		alEjecutar?.(seguir);
 		return !!alEjecutar;
 	};
+
+	// Intro no acepta nada: siempre es una línea nueva.
+	const teclas = keymap.of([
+		{ key: 'Tab', run: acceptCompletion },
+		{ key: 'ArrowDown', run: moveCompletionSelection(true) },
+		{ key: 'ArrowUp', run: moveCompletionSelection(false) },
+		{ key: 'Escape', run: closeCompletion },
+		{ key: 'Ctrl-Space', run: startCompletion }
+	]);
 
 	export function enfocar() {
 		vista?.focus();
@@ -38,7 +59,18 @@
 					history(),
 					bracketMatching(),
 					indentUnit.of('    '),
-					python(),
+					plano ? [] : python(),
+					completar
+						? [
+								Prec.highest(teclas),
+								autocompletion({
+									override: [completar],
+									defaultKeymap: false,
+									icons: false,
+									interactionDelay: 0
+								})
+							]
+						: [],
 					syntaxHighlighting(classHighlighter),
 					keymap.of([
 						{ key: 'Shift-Enter', run: ejecutar(true) },
@@ -99,6 +131,30 @@
 	}
 	div :global(.cm-content) {
 		caret-color: var(--texto);
+	}
+	div :global(.cm-tooltip.cm-tooltip-autocomplete) {
+		overflow: hidden;
+		background: var(--fondo);
+		border: 1px solid var(--tenue);
+		border-radius: 6px;
+	}
+	div :global(.cm-tooltip.cm-tooltip-autocomplete > ul) {
+		font: 0.875rem/1.6 var(--mono);
+	}
+	div :global(.cm-tooltip.cm-tooltip-autocomplete > ul > li) {
+		padding: 0.15rem 0.75rem;
+	}
+	div :global(.cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected]) {
+		background: var(--tinte);
+		color: var(--texto);
+	}
+	div :global(.cm-completionMatchedText) {
+		font-weight: 600;
+		text-decoration: none;
+	}
+	div :global(.cm-completionDetail) {
+		font-style: normal;
+		color: var(--gris);
 	}
 	div :global(.cm-matchingBracket) {
 		background: var(--tinte);

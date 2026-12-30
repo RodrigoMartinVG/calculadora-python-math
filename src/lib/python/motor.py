@@ -12,6 +12,8 @@ import sys
 from collections import Counter
 from copy import deepcopy
 
+import pasar
+
 import algoritmos
 
 ARCHIVO = "<ficha>"
@@ -387,11 +389,22 @@ def pedir_casos(fuente, casos):
     return salida
 
 
+def guardar(contenido, codigo):
+    """El archivo de quien programa, con la función que escribió en una ficha."""
+    if linea := pasar.error_de(contenido):
+        return {"linea": linea}
+    funciones, resto = pasar.separar(codigo)
+    if resto and resto not in contenido:
+        contenido = f"{contenido.rstrip()}\n\n\n{resto}\n".lstrip("\n")
+    return {"linea": None, **pasar.guardar(contenido, funciones, vars(algoritmos))}
+
+
 ORDENES = {
     "version": platform.python_version,
     "medir": lambda fuente, orden: texto(medir(fuente, orden)),
     "pasos": pedir_pasos,
     "casos": pedir_casos,
+    "guardar": guardar,
     "una": lambda fuente, expresion: Ejecucion(fuente, expresion).resumen(),
 }
 

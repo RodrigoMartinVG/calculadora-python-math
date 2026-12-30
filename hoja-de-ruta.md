@@ -6,20 +6,27 @@ Qué está hecho, qué se está haciendo y qué viene. Cambia a medida que se av
 
 ## Ahora
 
-**Contar mejor** · La muestra está lista para que la pruebes
+**Un laboratorio completo y fichas con problemas** · En marcha
 
-La web explica bien cómo funciona cada algoritmo y casi nunca por qué importa, de dónde sale ni a dónde lleva. Lo dijiste al ver el primer bloque, y lo confirmó recorrerlo con siete perfiles distintos: quien empieza de cero, quien enseña, quien ya programa, quien solo quiere calcular, quien entra con el teléfono…
+Probaste la muestra y la respuesta fue «sí y no»: Euclides se cuenta mejor, y todavía falta mucho. Al laboratorio, librerías, ayudas y poder escribir scripts y usarlos desde los bloques. A las fichas, problemas para resolver, y saber cómo se arreglan los límites de la última pestaña.
+
+Lo une una idea: que lo que escribas en una ficha se quede en **tu propia librería**, y la uses en el laboratorio con un `import` normal. Cómo funciona está en [docs/laboratorio.md](docs/laboratorio.md).
+
+- [ ] Entrega 10. Laboratorio: archivos, librerías y ayuda. Va primero porque los problemas necesitan dónde guardar
+  - [x] Archivos propios, para importar o ejecutar enteros
+  - [x] Librerías: las que hay, para qué sirven y traer otras
+  - [x] Ayuda en español, recetas y autocompletado
+- [ ] Entrega 11. La etapa 1 completa: contexto, límites que se resuelven y cuatro problemas por ficha. La pruebas tú antes de seguir
+- [ ] Entrega 12. Laboratorio: varios cuadernos, notas, preguntas para empezar y paso a paso de tus funciones
+- [ ] Entregas 13 a 15. Las etapas 2, 3 y 4 completas, una por entrega
+- [ ] Entrega 16. Que se pueda usar a solas: avance, repaso, un escalón antes de cada problema de cierre, y el teléfono
+
+**Entregas 8 y 9, contar mejor** · Por revisar
+
+La web explicaba bien cómo funciona cada algoritmo y casi nunca por qué importa, de dónde sale ni a dónde lleva. Lo dijiste al ver el primer bloque, y lo confirmó recorrerlo con siete perfiles distintos.
 
 - [x] [Entrega 8](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/15). Corregir los errores que salieron: números con punto que Python lee como decimales, retos que aceptaban soluciones a medias, frases que no eran ciertas, y las gráficas y la cuadrícula del laboratorio
-- [x] Entrega 9. Una muestra entera. La pruebas tú antes de seguir
-  - [x] Portada con un problema que se puede tocar
-  - [x] El recorrido en cuatro bloques, y qué podrás hacer al terminar cada uno
-  - [x] La etapa 1 se presenta y contesta su pregunta
-  - [x] Euclides con el guion nuevo, que queda escrito en [fichas/README.md](fichas/README.md)
-  - [x] Volver a pasarla por dos de los perfiles: quien empieza de cero y quien edita divulgación. Euclides se entiende y da ganas de seguir; al lado, las fichas de antes y las etapas 2 a 4 parecen a medio hacer
-- [ ] Entrega 10. Lo mismo en las otras 19 fichas y las etapas 2, 3 y 4. Empieza por la multiplicación campesina, que es la que peor abre
-- [ ] Entrega 11. El laboratorio dice para qué sirve cada algoritmo y se puede empezar por una pregunta
-- [ ] Entrega 12. Que se pueda usar a solas: avance, repaso, un escalón antes de cada problema de cierre, y el teléfono
+- [x] [Entrega 9](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/16). Una muestra: portada con un problema que se puede tocar, el recorrido en cuatro bloques, la etapa 1 presentada y Euclides con el guion nuevo, que queda escrito en [fichas/README.md](fichas/README.md)
 
 **Entregas 2 a 7, hasta terminar la etapa 4** · Por revisar
 
@@ -34,7 +41,7 @@ Cada una va en su pull request, encima de la anterior.
 
 ## Te toca a ti
 
-- **Probar la muestra** de la entrega 9: la portada, la etapa 1 y sobre todo la ficha de Euclides, que es el modelo de las demás. La entrega 10 espera a lo que digas.
+- **Probar el laboratorio y la etapa 1** cuando estén las entregas 10 y 11. Lo que más hace falta saber es si los problemas tienen la dificultad justa.
 - **Decidir cuándo se publica.** Las entregas van una encima de otra y se unen en orden.
 
 ## Entregas del primer bloque
@@ -52,9 +59,11 @@ Cada una es un pull request que se publica terminado.
 | 7 | **Etapa 4** | Cinco fichas, su cierre, medir tiempos y la copia de seguridad | Por revisar |
 | 8 | **Correcciones** | Los errores encontrados al recorrer la web, y una prueba que estropea cada solución para que ningún reto acepte una a medias | Por revisar |
 | 9 | **Muestra** | Portada, etapa 1 y Euclides con contexto | Por revisar |
-| 10 | **Contexto en el resto** | Las otras 19 fichas y las etapas 2 a 4 | |
-| 11 | **Laboratorio con contexto** | Para qué sirve cada algoritmo, empezar por una pregunta, del resultado a su dibujo | |
-| 12 | **Usarla a solas** | Avance, repaso, escalón antes del cierre, teléfono | |
+| 10 | **Laboratorio: archivos, librerías y ayuda** | Scripts propios, librerías de fuera, ayuda en español, recetas y autocompletado | En marcha |
+| 11 | **Etapa 1 completa** | Contexto, límites resueltos y 20 problemas, más los mezclados | |
+| 12 | **Laboratorio: cuadernos** | Varios, con notas, preguntas para empezar y paso a paso de funciones propias | |
+| 13 a 15 | **Etapas 2, 3 y 4 completas** | Lo mismo que la 11, una etapa por entrega | |
+| 16 | **Usarla a solas** | Avance, repaso, escalón antes del cierre, teléfono | |
 
 ## Los cuatro bloques
 
@@ -96,6 +105,7 @@ Lo que se decidió distinto de lo previsto, y por qué.
 
 | Fecha | Cambio | Motivo |
 |---|---|---|
+| 29 dic 2026 | El laboratorio va antes que las demás fichas, y cada etapa se rehace una sola vez, con contexto, límites resueltos y problemas a la vez | Lo que más echaste en falta tras la muestra. Hacerlo en tres pasadas sería abrir cada ficha tres veces |
 | 29 dic 2026 | Lo que se aprende en cada ficha se lee en la página de la etapa, y no al abrir la ficha | La ficha empieza mejor directamente por su problema, y «bucle» se explicaba tres veces |
 | 29 dic 2026 | Antes de la etapa 5 van cinco entregas para contar mejor | Falta contexto, en general y en cada paso. Es mejor arreglarlo con 20 fichas que con 91 |
 | 29 dic 2026 | Las gráficas de `matplotlib` funcionan ya, y no en la etapa 5 | Se podían importar y fallaban después de descargar 13 MB |

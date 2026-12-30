@@ -9,7 +9,11 @@
 | **La misma versión de Python en todas partes** | Los mensajes de error cambian de una a otra. Una prueba compara la del navegador con `.python-version`. |
 | **CodeMirror, donde se escribe código** | Colorea y sangra Python. Se descarga aparte, solo en «Cambiar» y en el laboratorio, porque pesa más que el resto de la web. |
 | **Un Python para las fichas y otro para el laboratorio** | Una ficha detiene los cálculos que tardan más de 10 segundos, y eso borraría lo que haya definido en el laboratorio. |
-| **El cuaderno es un archivo propio, `cuaderno.py`** | Usa solo `ast`, `exec` y `eval`, que ya vienen con Python. Son unas cien líneas, y se prueban sin navegador. |
+| **El cuaderno es un archivo propio, `cuaderno.py`** | Usa solo lo que ya viene con Python, y se prueba sin navegador. |
+| **Los archivos propios son archivos de verdad** | Están en una carpeta de Pyodide donde Python busca al hacer `import`. Así `import`, `open` y `runpy` funcionan como en cualquier equipo, sin órdenes inventadas. Lo único que se añade: cuando un archivo cambia, el próximo `import` lo lee otra vez, sin tener que reiniciar. |
+| **Autocompletado con `@codemirror/autocomplete`** | Ya venía dentro del modo de Python de CodeMirror, así que no pesa más. Los nombres salen de lo que hay definido, no de una lista aparte. Se acepta con Tab y nunca con Intro, para que no escriba lo que no querías. |
+| **`micropip` para traer librerías de PyPI** | Es la herramienta de Pyodide para eso. Se usa con un botón y no con una orden dentro del código, para que lo escrito siga siendo Python. |
+| **La ayuda se escribe aparte del código** | En `algoritmos/ayuda.py`: así `help()` contesta en español, y la ficha enseña el algoritmo limpio. Las recetas y las librerías son Markdown, como las fichas. |
 | **Letra Geist, servida por la propia web** | Distingue bien `0` de `O` y `1` de `l`, y tiene la misma versión para texto y para código. Es libre y así no se pide nada a Google. |
 | **Dibujos en SVG con Svelte, sin librería** | Cada algoritmo necesita el suyo, y se mueve con los pasos que anota Python. Una librería de gráficos no los trae hechos. |
 | **axe para la accesibilidad** | Encuentra solo los fallos de contraste, nombres y teclado que se escapan a la vista. Se usa en las pruebas y no se publica con la web. |
@@ -19,5 +23,7 @@
 ## Alternativas descartadas
 
 - **JupyterLite:** un cuaderno ya hecho, pero sería otra aplicación dentro de esta, con su propia interfaz y almacenamiento.
+- **jedi para autocompletar:** acierta más, pero pesa 1,3 MB y tarda en cargar. Para lo que se escribe aquí basta con mirar lo definido.
+- **`%run` y `!pip`:** son de Jupyter, no de Python, y fuera de ahí no funcionan.
 - **Astro:** excelente para contenido; el laboratorio será más aplicación que contenido.
 - **React:** sirve, pero pide más código para lo mismo.

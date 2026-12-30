@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { almacen, type Trozo } from '#lib/almacen.svelte.ts';
-	import { explicarBloque } from '#lib/python/errores.ts';
 	import { cuaderno } from '#lib/python/cuaderno.svelte.ts';
 	import type Editor from './Editor.svelte';
-	import Matriz from './Matriz.svelte';
+	import PasarArchivo from './PasarArchivo.svelte';
+	import Salida from './Salida.svelte';
 
 	interface Props {
 		bloque: Trozo;
@@ -15,18 +15,12 @@
 	}
 	let { bloque, lugar, alSeguir, alInsertar, alBorrar }: Props = $props();
 
-	const TOPE = 1500;
-	let entera = $state(false);
+	let pasando = $state(false);
 	let editor = $state<ReturnType<typeof Editor>>();
 
 	const resultado = $derived(cuaderno.resultados[bloque.id]);
-	const error = $derived(
-		resultado?.error ? explicarBloque(resultado.error, resultado.numero ?? 0) : null
-	);
-	const larga = $derived(
-		[resultado?.salida, resultado?.valor].some((texto) => (texto?.length ?? 0) > TOPE)
-	);
-	const cortar = (texto: string) => (entera ? texto : texto.slice(0, TOPE));
+	/** Solo hay algo que pasar a un archivo si el bloque define una función o una clase. */
+	const define = $derived(/^(async def|def|class|@)/m.test(bloque.codigo));
 	const orden = $derived(
 		resultado?.estado === 'espera' || resultado?.estado === 'ejecutando'
 			? '…'
@@ -44,7 +38,6 @@
 	});
 
 	function ejecutar(seguir = false) {
-		entera = false;
 		cuaderno.ejecutar($state.snapshot(bloque));
 		if (seguir) alSeguir();
 	}
@@ -71,13 +64,14 @@
 	</div>
 	<div class="cuerpo">
 		<div class="editor" style:min-height="{bloque.codigo.split('\n').length * 1.6 + 1.1}rem">
-			{#await import('./Editor.svelte') then { default: Editor }}
+			{#await Promise.all( [import('./Editor.svelte'), import('#lib/completar.ts')] ) then [{ default: Editor }, { completar }]}
 				<Editor
 					bind:this={editor}
 					codigo={bloque.codigo}
 					etiqueta="Código del bloque {lugar}"
 					alCambiar={(codigo) => almacen.escribir(bloque.id, codigo)}
 					alEjecutar={ejecutar}
+					{completar}
 				/>
 			{/await}
 		</div>
@@ -106,48 +100,19 @@
 				</svg>
 			</button>
 		</div>
-		<div class="salida" aria-live="polite">
-			{#if resultado?.estado === 'ejecutando'}
-				<p class="nota">
-					{cuaderno.python.estado === 'cargando'
-						? 'Preparando Python…'
-						: cuaderno.python.aviso || 'Ejecutando…'}
-				</p>
-			{:else if resultado?.estado === 'espera'}
-				<p class="nota">En espera</p>
-			{:else if resultado?.estado === 'detenido'}
-				<p class="nota">Detenido</p>
-			{:else if resultado?.fallo}
-				<p class="aviso">{resultado.fallo}</p>
-			{:else if resultado}
-				{#if resultado.salida}<pre>{cortar(resultado.salida)}</pre>{/if}
-				{#each resultado.graficas as grafica, i (i)}
-					<img src="data:image/png;base64,{grafica}" alt="Gráfica {i + 1} del bloque {lugar}" />
-				{/each}
-				{#if error}
-					<p class="aviso">{error.explicacion}</p>
-					<pre class="original">{error.original}</pre>
-				{:else if resultado.valor}
-					<pre class="valor">{cortar(resultado.valor)}</pre>
-					{#if resultado.forma === 'matriz' && !larga}<Matriz texto={resultado.valor} />{/if}
-				{/if}
-				{#if larga}
-					<button type="button" onclick={() => (entera = !entera)}>
-						{entera ? 'Ver menos' : 'Ver la salida entera'}
-					</button>
-				{/if}
+		<div class="debajo">
+			{#if define && !pasando}
+				<button type="button" class="discreto pasar" onclick={() => (pasando = true)}>
+					Pasar a un archivo
+				</button>
 			{/if}
+			{#if pasando}<PasarArchivo {bloque} {lugar} alCerrar={() => (pasando = false)} />{/if}
+			<Salida {resultado} de="del bloque {lugar}" />
 		</div>
 	</div>
 </section>
 
 <style>
-	img {
-		display: block;
-		max-width: 100%;
-		margin: 0.75rem 0;
-		border-radius: 5px;
-	}
 	section {
 		display: grid;
 		grid-template-columns: 3.25rem minmax(0, 1fr);
@@ -175,33 +140,13 @@
 		width: 2.75rem;
 		padding: 0;
 	}
-	.salida {
+	.debajo {
 		grid-column: 1 / -1;
 		padding: 0 0.75rem;
 	}
-	.salida p {
-		margin: 0.75rem 0 0;
-	}
-	pre {
-		margin: 0.75rem 0 0;
-		font: 0.9375rem/1.6 var(--mono);
-		white-space: pre-wrap;
-		overflow-wrap: anywhere;
-	}
-	.valor {
-		font-weight: 500;
-		color: var(--acento);
-	}
-	.original {
-		margin-top: 0.25rem;
+	.pasar {
+		padding: 0;
 		font-size: 0.875rem;
-		color: var(--gris);
-	}
-	.salida > :global(.rueda) {
-		margin-top: 0.75rem;
-	}
-	.salida button {
-		margin-top: 0.75rem;
 	}
 	/* En un teléfono los mandos van debajo del código, que necesita todo el ancho. */
 	@media (max-width: 34rem) {
@@ -217,7 +162,7 @@
 		.cuerpo {
 			grid-template-columns: minmax(0, 1fr);
 		}
-		.salida {
+		.debajo {
 			padding: 0;
 		}
 	}

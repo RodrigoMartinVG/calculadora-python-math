@@ -22,7 +22,7 @@ Lo hecho hasta ahora fue una demo. A partir de aquí se trabaja en la versión r
 - **Cada ficha:** a mano, predecir, ejecutar, entender, cambiar y llevar al límite.
 - **Las ramas:** los otros 189 algoritmos, con el mismo formato. Se abren al terminar un bloque, según apetezca. No tienen fecha.
 
-**Laboratorio.** Está en su propio documento.
+**Laboratorio.** Está en su propio documento. Su idea central es tu propia librería: lo que se escribe en una ficha o en un bloque se guarda en un archivo tuyo y se usa con un `import`.
 
 ## De la demo a la versión real
 

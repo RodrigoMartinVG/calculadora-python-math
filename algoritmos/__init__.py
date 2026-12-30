@@ -1,5 +1,6 @@
 """Los algoritmos del recorrido que ya tienen su ficha, listos para usar."""
 
+from .ayuda import AYUDA
 from .etapa_1 import es_primo, mcd, multiplicar, potencia, raiz
 from .etapa_2 import a_base, criba, divisores, evaluar, factorizar
 from .etapa_3 import pascal, producto, producto_escalar, transpuesta, vecinos, vida
@@ -28,3 +29,7 @@ __all__ = [
     "vecinos",
     "vida",
 ]
+
+for nombre in __all__:
+    globals()[nombre].__doc__ = AYUDA[nombre]
+del nombre
