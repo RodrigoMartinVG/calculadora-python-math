@@ -1,9 +1,10 @@
 <script lang="ts">
 	import { almacen, leerCopia, type Guardado } from '#lib/almacen.svelte.ts';
 	import { bajar } from '#lib/archivos.ts';
-	import { cuaderno } from '#lib/python/cuaderno.svelte.ts';
+	import { apagar } from '#lib/python/cuaderno.svelte.ts';
 
 	/** Todo lo guardado, en un archivo: tu avance, tu código, los bloques y tus archivos. */
+	let { sinTitulo = false }: { sinTitulo?: boolean } = $props();
 	let elegida = $state.raw<Guardado | null>(null);
 	let mensaje = $state('');
 
@@ -12,9 +13,9 @@
 		if (!elegida) return '';
 		const resueltas = Object.values(elegida.fichas).filter(({ resuelta }) => resuelta).length;
 		const retos = contar(resueltas, 'reto resuelto', 'retos resueltos');
-		const bloques = contar(elegida.cuaderno.length, 'bloque', 'bloques');
+		const cuadernos = contar(elegida.cuadernos.length, 'cuaderno', 'cuadernos');
 		const archivos = contar(Object.keys(elegida.archivos).length, 'archivo', 'archivos');
-		return `${retos}, ${bloques} de laboratorio y ${archivos}`;
+		return `${retos}, ${cuadernos} y ${archivos}`;
 	});
 
 	async function abrir(entrada: HTMLInputElement) {
@@ -25,18 +26,18 @@
 		entrada.value = '';
 	}
 	function reemplazar() {
+		apagar(); // lo que hay en memoria es de los cuadernos de antes
 		if (elegida) almacen.reemplazar(elegida);
-		cuaderno.resultados = {}; // eran de los bloques de antes
 		elegida = null;
 		mensaje = 'Copia abierta.';
 	}
 	const hoy = () => new Date().toLocaleDateString('sv');
 </script>
 
-<section aria-labelledby="copia">
-	<h2 id="copia">Tu copia</h2>
+<section aria-label="Tu copia" class={{ suelta: !sinTitulo }}>
+	{#if !sinTitulo}<h2>Tu copia</h2>{/if}
 	<p>
-		Tu avance, tu código, los bloques y tus archivos se guardan solo en este navegador. Con una
+		Tu avance, tu código, los cuadernos y tus archivos se guardan solo en este navegador. Con una
 		copia puedes tenerlo aparte o pasarlo a otro dispositivo.
 	</p>
 	{#if elegida}
@@ -70,7 +71,7 @@
 </section>
 
 <style>
-	section {
+	.suelta {
 		max-width: 42rem;
 		margin-top: 4rem;
 	}

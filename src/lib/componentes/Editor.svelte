@@ -7,7 +7,13 @@
 		startCompletion,
 		type CompletionSource
 	} from '@codemirror/autocomplete';
-	import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands';
+	import {
+		defaultKeymap,
+		history,
+		historyKeymap,
+		indentMore,
+		indentWithTab
+	} from '@codemirror/commands';
 	import { python } from '@codemirror/lang-python';
 	import { bracketMatching, indentUnit, syntaxHighlighting } from '@codemirror/language';
 	import { EditorState, Prec } from '@codemirror/state';
@@ -25,8 +31,18 @@
 		completar?: CompletionSource;
 		/** Para los archivos que son datos y no código. */
 		plano?: boolean;
+		/** Al entrar el cursor da cómo escribir en él desde fuera, y al salir, null. */
+		alEntrar?: (escribir: ((texto: string) => void) | null) => void;
 	}
-	let { codigo, etiqueta, alCambiar, alEjecutar, completar, plano = false }: Props = $props();
+	let {
+		codigo,
+		etiqueta,
+		alCambiar,
+		alEjecutar,
+		completar,
+		plano = false,
+		alEntrar
+	}: Props = $props();
 
 	let caja: HTMLDivElement;
 	let vista: EditorView | undefined;
@@ -47,6 +63,13 @@
 
 	export function enfocar() {
 		vista?.focus();
+	}
+
+	/** Un tabulador añade una sangría; lo demás se escribe donde está el cursor. */
+	function escribir(texto: string) {
+		if (!vista) return;
+		if (texto === '\t') indentMore(vista);
+		else vista.dispatch(vista.state.replaceSelection(texto));
 	}
 
 	onMount(() => {
@@ -86,6 +109,7 @@
 					})),
 					EditorView.updateListener.of((cambio) => {
 						if (cambio.docChanged) alCambiar(cambio.state.doc.toString());
+						if (cambio.focusChanged) alEntrar?.(cambio.view.hasFocus ? escribir : null);
 					})
 				]
 			})

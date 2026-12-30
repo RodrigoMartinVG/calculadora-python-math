@@ -1,47 +1,36 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { mesa } from '#lib/laboratorio.svelte.ts';
-	import { cuaderno } from '#lib/python/cuaderno.svelte.ts';
+	import { mesa, usar } from '#lib/laboratorio.svelte.ts';
+	import { enCurso } from '#lib/python/cuaderno.svelte.ts';
 	import type { Receta, Termino } from '#lib/server/ayuda.ts';
+	import { encaja } from '#lib/texto.ts';
 	import Codigo from './Codigo.svelte';
 
 	interface Props {
 		funciones: { nombre: string; id: string; titulo: string }[];
 		recetas: Receta[];
 		terminos: Termino[];
-		/** Añade código al cuaderno, con los archivos que necesite. */
-		alUsar: (codigo: string, archivos?: Record<string, string>) => void;
 	}
-	let { funciones, recetas, terminos, alUsar }: Props = $props();
+	let { funciones, recetas, terminos }: Props = $props();
 
-	/** Sin tildes ni mayúsculas, para que «busqueda» encuentre «búsqueda». */
-	const plano = (texto: string) =>
-		texto
-			.normalize('NFD')
-			.replace(/\p{Diacritic}/gu, '')
-			.toLowerCase();
-	const palabras = $derived(plano(mesa.busca).split(/\s+/).filter(Boolean));
-	const encaja = (...textos: string[]) => {
-		const donde = plano(textos.join(' '));
-		return palabras.every((palabra) => donde.includes(palabra));
-	};
+	const buscado = (...textos: string[]) => encaja(mesa.busca, ...textos);
 	const sinMarcas = (html: string) => html.replace(/<[^>]+>/g, '');
 
 	const algoritmos = $derived(
 		funciones
 			.map((f) => {
 				// Lo que dice help(): qué hace, los ejemplos y de qué no fiarse.
-				const [resumen = '', ...resto] = (cuaderno.ayuda[f.nombre] ?? '').split('\n\n');
+				const [resumen = '', ...resto] = (enCurso().ayuda[f.nombre] ?? '').split('\n\n');
 				const ejemplo = />>> (.+)/.exec(resto[0] ?? '')?.[1] ?? '';
 				return { ...f, resumen, ejemplo, notas: resto.slice(1).join(' ').replace(/\s+/g, ' ') };
 			})
-			.filter((f) => encaja(f.nombre, f.titulo, f.resumen, f.notas))
+			.filter((f) => buscado(f.nombre, f.titulo, f.resumen, f.notas))
 	);
 	const como = $derived(
-		recetas.filter((r) => encaja(r.titulo, sinMarcas(r.texto), palabras.length ? r.codigo : ''))
+		recetas.filter((r) => buscado(r.titulo, sinMarcas(r.texto), mesa.busca.trim() ? r.codigo : ''))
 	);
 	const explicado = $derived(
-		terminos.filter((t) => encaja(sinMarcas(t.termino), sinMarcas(t.significado)))
+		terminos.filter((t) => buscado(sinMarcas(t.termino), sinMarcas(t.significado)))
 	);
 	const nada = $derived(!algoritmos.length && !como.length && !explicado.length);
 </script>
@@ -69,7 +58,7 @@
 					<p class="nota">Usa el archivo <code>{nombre}</code>, que se crea también.</p>
 				{/each}
 				<Codigo lineas={receta.lineas} />
-				<button type="button" onclick={() => alUsar(receta.codigo, receta.archivos)}>
+				<button type="button" onclick={() => usar(receta.codigo, receta.archivos)}>
 					Añadir al cuaderno
 				</button>
 			</details>
@@ -85,7 +74,7 @@
 				<p class="nota">{notas}</p>
 				<div class="fila">
 					{#if ejemplo}
-						<button type="button" onclick={() => alUsar(ejemplo)}><code>{ejemplo}</code></button>
+						<button type="button" onclick={() => usar(ejemplo)}><code>{ejemplo}</code></button>
 					{/if}
 					<a
 						href={resolve('/fichas/[ficha]/[paso]', { ficha: id, paso: 'a-mano' })}

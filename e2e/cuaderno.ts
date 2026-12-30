@@ -5,10 +5,36 @@ export const bloque = (page: Page, lugar: number) =>
 	page.getByRole('region', { name: `Bloque ${lugar}`, exact: true });
 export const codigo = (page: Page, lugar: number) =>
 	page.getByRole('textbox', { name: `Código del bloque ${lugar}`, exact: true });
-export const definido = (page: Page) => page.getByRole('region', { name: 'Lo que hay definido' });
-/** Una pestaña, de las del trabajo o de las de consulta. */
-export const pestana = (page: Page, nombre: string) =>
-	page.getByRole('navigation').getByRole('button', { name: nombre, exact: true });
+export const memoria = (page: Page) => page.getByRole('region', { name: 'Memoria' });
+/** Un botón de los que cambian de panel: arriba o, en un teléfono, abajo. */
+export const panel = (page: Page, nombre: string) =>
+	page
+		.getByRole('navigation', { name: /^(Consultar|Zonas)$/ })
+		.getByRole('button', { name: nombre, exact: true });
+/** Un cuaderno o un archivo, en la lista de la izquierda. */
+export const cosa = (page: Page, nombre: string) =>
+	page
+		.getByRole('navigation', { name: 'Tus cosas' })
+		.getByRole('button', { name: nombre, exact: true });
+/** Va a la lista, que en un teléfono no está a la vista. */
+export async function irACosas(page: Page) {
+	const zona = page.getByRole('navigation', { name: 'Zonas' }).getByText('Tus cosas');
+	if (await zona.isVisible()) await zona.click();
+}
+export async function abrirCosa(page: Page, nombre: string) {
+	await irACosas(page);
+	await cosa(page, nombre).click();
+}
+/** Una acción del menú «Más» de un bloque. */
+export async function accion(page: Page, lugar: number, nombre: string) {
+	await page.getByRole('button', { name: `Más acciones del bloque ${lugar}`, exact: true }).click();
+	await page.getByRole('menuitem', { name: nombre, exact: true }).click();
+}
+/** Una acción del menú «Opciones» de lo que está abierto. */
+export async function opcion(page: Page, nombre: string) {
+	await page.getByRole('button', { name: /^Opciones para/ }).click();
+	await page.getByRole('menuitem', { name: nombre, exact: true }).click();
+}
 
 export async function ejecutar(page: Page, lugar: number) {
 	await page.getByRole('button', { name: `Ejecutar el bloque ${lugar}`, exact: true }).click();

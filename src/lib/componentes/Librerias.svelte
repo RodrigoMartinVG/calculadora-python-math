@@ -1,17 +1,13 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import { almacen } from '#lib/almacen.svelte.ts';
-	import { mesa } from '#lib/laboratorio.svelte.ts';
-	import { cuaderno } from '#lib/python/cuaderno.svelte.ts';
+	import { mesa, usar } from '#lib/laboratorio.svelte.ts';
+	import { enCurso } from '#lib/python/cuaderno.svelte.ts';
 	import type { Receta } from '#lib/server/ayuda.ts';
 	import Codigo from './Codigo.svelte';
 
-	interface Props {
-		librerias: Receta[];
-		/** Añade código al cuaderno. */
-		alUsar: (codigo: string) => void;
-	}
-	let { librerias, alUsar }: Props = $props();
+	let { librerias }: { librerias: Receta[] } = $props();
+	const cuaderno = $derived(enCurso());
 
 	let trayendo = $state('');
 	let fallo = $state('');
@@ -50,7 +46,7 @@
 			<summary><code>{titulo}</code> <span class="pesa">{pesa}</span></summary>
 			{@html texto}
 			<Codigo {lineas} />
-			<button type="button" onclick={() => alUsar(codigo)}>Añadir al cuaderno</button>
+			<button type="button" onclick={() => usar(codigo)}>Añadir al cuaderno</button>
 		</details>
 	{/each}
 
@@ -83,7 +79,7 @@
 				<li>
 					<div><code>{nombre}</code> <span class="pesa">{version}</span></div>
 					<div class="fila">
-						<button type="button" onclick={() => alUsar(linea)}><code>{linea}</code></button>
+						<button type="button" onclick={() => usar(linea)}><code>{linea}</code></button>
 						<button
 							type="button"
 							class="discreto"

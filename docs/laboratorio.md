@@ -24,7 +24,7 @@ Ocupa la ventana entera, sin título ni presentación. Cada zona contesta una pr
 - **Un bloque de código** muestra debajo, pegado a él, lo que imprime y el valor de su última línea. A la izquierda lleva el botón de ejecutar, el orden en que se ejecutó y lo que tardó. El orden es la forma de saber de dónde sale un valor cuando se ejecutan salteados.
 - **Si se cambia después de ejecutarlo**, dice «Sin ejecutar»: lo de debajo es del código anterior.
 - **Una nota** es texto, con el formato de las fichas: `**negrita**`, listas y enlaces.
-- **Lo demás está en «Más»:** añadir debajo, subir, bajar, duplicar, pasar a un archivo y borrar.
+- **Lo demás está en «Más»:** añadir debajo, mover arriba o abajo, duplicar, pasar a un archivo y borrar.
 
 **Un cuaderno vacío pregunta qué quieres hacer** y ofrece por dónde empezar. Una de las opciones es un paseo: un cuaderno con notas que explica el laboratorio usándolo. Está en `ayuda/paseo.md`.
 

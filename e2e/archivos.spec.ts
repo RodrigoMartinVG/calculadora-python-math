@@ -4,7 +4,19 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { abrir, bloque, codigo, definido, ejecutar, pestana } from './cuaderno.ts';
+import {
+	abrir,
+	abrirCosa,
+	accion,
+	bloque,
+	codigo,
+	cosa,
+	ejecutar,
+	irACosas,
+	memoria,
+	opcion,
+	panel
+} from './cuaderno.ts';
 
 const AREAS = 'def area(lado):\n    return lado * lado\n';
 const contenido = (page: Page, nombre: string) =>
@@ -16,17 +28,18 @@ test('un archivo propio se crea, se ejecuta y se usa desde un bloque @telefono',
 	page
 }) => {
 	await abrir(page, ['']);
-	await page.getByRole('button', { name: 'Archivo nuevo' }).click();
+	await irACosas(page);
+	await page.getByRole('button', { name: 'Archivo de funciones nuevo' }).click();
 	const nombre = page.getByLabel('Nombre', { exact: true });
 	await nombre.fill('random');
-	await page.getByRole('button', { name: 'Crear', exact: true }).click();
+	await page.getByRole('button', { name: 'Crear archivo' }).click();
 	await expect(page.getByRole('alert')).toContainText('Python ya usa el nombre random');
 	await nombre.fill('areas');
-	await page.getByRole('button', { name: 'Crear', exact: true }).click();
+	await page.getByRole('button', { name: 'Crear archivo' }).click();
 	await contenido(page, 'areas.py').fill(
 		`${AREAS}\nif __name__ == "__main__":\n    print(area(3))`
 	);
-	await archivo(page, 'areas.py').getByRole('button', { name: 'Ejecutar' }).click();
+	await page.getByRole('button', { name: 'Ejecutar', exact: true }).click();
 	await expect(archivo(page, 'areas.py').locator('.salida pre')).toHaveText('9');
 
 	await archivo(page, 'areas.py').getByRole('button', { name: 'Añadir al cuaderno' }).click();
@@ -40,53 +53,52 @@ test('un archivo propio se crea, se ejecuta y se usa desde un bloque @telefono',
 	expect(ancho).toBeLessThanOrEqual(0);
 
 	// Un cambio se nota al repetir el import, y todo sigue ahí al volver.
-	await pestana(page, 'areas.py').click();
+	await abrirCosa(page, 'areas.py');
 	await contenido(page, 'areas.py').fill(AREAS.replace('lado * lado', 'lado / 0'));
-	await pestana(page, 'Cuaderno').click();
+	await abrirCosa(page, 'Cuaderno 1');
 	await ejecutar(page, 1);
 	await expect(bloque(page, 1).locator('.salida')).toContainText('Línea 2 de areas.py.');
 	await page.reload();
-	await pestana(page, 'areas.py').click();
+	await abrirCosa(page, 'areas.py');
 	await expect(contenido(page, 'areas.py')).toContainText('lado / 0');
 });
 
 test('un archivo cambia de nombre, se borra y se recupera', async ({ page }) => {
 	await abrir(page, ['x = 1'], { 'areas.py': AREAS, 'datos.csv': 'a,b\n1,2\n' });
-	await pestana(page, 'areas.py').click();
-	await page.getByRole('button', { name: 'Cambiar el nombre' }).click();
+	await abrirCosa(page, 'areas.py');
+	await opcion(page, 'Cambiar el nombre');
 	await page.getByLabel('Nombre nuevo').fill('datos.csv');
 	await page.getByRole('button', { name: 'Cambiar', exact: true }).click();
 	await expect(page.getByRole('alert')).toContainText('Ya hay un archivo');
 	await page.getByLabel('Nombre nuevo').fill('figuras');
 	await page.getByRole('button', { name: 'Cambiar', exact: true }).click();
 	await expect(contenido(page, 'figuras.py')).toContainText('def area');
-	await expect(pestana(page, 'areas.py')).toHaveCount(0);
+	await expect(cosa(page, 'areas.py')).toHaveCount(0);
 
-	await page.getByRole('button', { name: 'Borrar', exact: true }).click();
-	await expect(pestana(page, 'figuras.py')).toHaveCount(0);
+	await opcion(page, 'Borrar');
+	await expect(cosa(page, 'figuras.py')).toHaveCount(0);
 	await expect(codigo(page, 1)).toBeVisible();
 	await page.getByRole('button', { name: 'Deshacer' }).click();
 	await expect(contenido(page, 'figuras.py')).toContainText('def area');
 
-	await pestana(page, 'datos.csv').click();
-	await expect(archivo(page, 'datos.csv').getByRole('button', { name: 'Ejecutar' })).toHaveCount(0);
+	await abrirCosa(page, 'datos.csv');
+	await expect(page.getByRole('button', { name: 'Ejecutar', exact: true })).toHaveCount(0);
 });
 
 test('abre un archivo del equipo, y lo que escribe un programa aparece', async ({ page }) => {
 	await abrir(page, [
 		'total = sum(int(n) for n in open("ventas.txt"))\nwith open("total.txt", "w") as f:\n    print("Son", total, file=f)'
 	]);
-	await page.getByRole('button', { name: 'Archivo nuevo' }).click();
 	const elegir = page.getByLabel('Abrir uno de tu equipo');
 	await elegir.setInputFiles({ name: 'foto.png', mimeType: 'image/png', buffer: Buffer.from('a') });
 	await expect(page.getByRole('alert')).toContainText('El nombre tiene que acabar en');
 	const buffer = Buffer.from('10\n20\n');
 	await elegir.setInputFiles({ name: 'ventas.txt', mimeType: 'text/plain', buffer });
 	await expect(contenido(page, 'ventas.txt')).toContainText('20');
-	await pestana(page, 'Cuaderno').click();
+	await abrirCosa(page, 'Cuaderno 1');
 	await ejecutar(page, 1);
 	await expect(bloque(page, 1)).toContainText('Guardado: total.txt');
-	await pestana(page, 'total.txt').click();
+	await abrirCosa(page, 'total.txt');
 	await expect(contenido(page, 'total.txt')).toContainText('Son 30');
 });
 
@@ -94,18 +106,18 @@ test('las funciones de un bloque pasan a un archivo', async ({ page }) => {
 	const mcm = 'def mcm(a, b):\n    return a // mcd(a, b) * b * factor\n\nmcm(4, 6)';
 	await abrir(page, ['factor = 1', mcm]);
 	await ejecutar(page, 1);
-	await expect(definido(page)).toContainText('factor');
-	await bloque(page, 2).getByRole('button', { name: 'Pasar a un archivo' }).click();
+	await expect(memoria(page)).toContainText('factor');
+	await accion(page, 2, 'Pasar a un archivo');
 	await bloque(page, 2).getByRole('button', { name: 'Pasar', exact: true }).click();
 	await expect(bloque(page, 2)).toContainText('Ahora mcm está en mis_funciones.py.');
 	await expect(bloque(page, 2)).toContainText('Usa factor, que solo existe en el cuaderno.');
 	await expect(codigo(page, 2)).toContainText('from mis_funciones import mcm');
 	await bloque(page, 2).getByRole('button', { name: 'Deshacer' }).click();
 	await expect(codigo(page, 2)).toContainText('def mcm');
-	await expect(pestana(page, 'mis_funciones.py')).toHaveCount(0);
+	await expect(cosa(page, 'mis_funciones.py')).toHaveCount(0);
 
 	await codigo(page, 2).fill(mcm.replace(' * factor', ''));
-	await bloque(page, 2).getByRole('button', { name: 'Pasar a un archivo' }).click();
+	await accion(page, 2, 'Pasar a un archivo');
 	await bloque(page, 2).getByRole('button', { name: 'Pasar', exact: true }).click();
 	await ejecutar(page, 2);
 	await expect(bloque(page, 2).locator('.valor')).toHaveText('12');
@@ -125,9 +137,9 @@ test('lo que se resuelve en una ficha se guarda en tu librería', async ({ page 
 	await page.getByRole('button', { name: 'Ver mis funciones' }).click();
 	await expect(contenido(page, 'mis_funciones.py')).toContainText('def distancia_cuadrada');
 	await page.getByRole('button', { name: 'Añadir al cuaderno' }).click();
-	await codigo(page, 3).fill(`${linea}\ndistancia_cuadrada([0, 0], [3, 4])`);
-	await ejecutar(page, 3);
-	await expect(bloque(page, 3).locator('.valor')).toHaveText('25');
+	await codigo(page, 1).fill(`${linea}\ndistancia_cuadrada([0, 0], [3, 4])`);
+	await ejecutar(page, 1);
+	await expect(bloque(page, 1).locator('.valor')).toHaveText('25');
 });
 
 test('el cuaderno se baja junto con los archivos que usa', async ({ page }) => {
@@ -137,9 +149,9 @@ test('el cuaderno se baja junto con los archivos que usa', async ({ page }) => {
 	});
 	await expect(page.getByText('Python 3.')).toBeVisible();
 	const descarga = page.waitForEvent('download');
-	await page.getByRole('button', { name: 'Bajar el cuaderno' }).click();
+	await opcion(page, 'Bajar');
 	const zip = await descarga;
-	expect(zip.suggestedFilename()).toBe('cuaderno.zip');
+	expect(zip.suggestedFilename()).toBe('cuaderno_1.zip');
 	const carpeta = await mkdtemp(join(tmpdir(), 'cuaderno-'));
 	execFileSync('unzip', ['-q', await zip.path(), '-d', carpeta]);
 	expect(execFileSync('python3', ['cuaderno.py'], { cwd: carpeta, encoding: 'utf8' })).toBe(
@@ -151,7 +163,7 @@ test('el cuaderno se baja junto con los archivos que usa', async ({ page }) => {
 test('propone cómo sigue lo que se escribe', async ({ page }) => {
 	await abrir(page, ['mi_lista = [3, 1]', ''], { 'areas.py': AREAS });
 	await ejecutar(page, 1);
-	await expect(definido(page)).toContainText('mi_lista');
+	await expect(memoria(page)).toContainText('mi_lista');
 	const lista = page.getByRole('listbox');
 	await codigo(page, 2).pressSequentially('mi_l');
 	await expect(lista).toContainText('mi_lista');
@@ -185,7 +197,7 @@ test('la ayuda se busca y se añade al cuaderno', async ({ page }) => {
 	await ayuda.getByRole('searchbox').fill('LEER tabla');
 	await ayuda.getByText('Leer una tabla de un archivo CSV').click();
 	await ayuda.getByRole('button', { name: 'Añadir al cuaderno' }).click();
-	await expect(pestana(page, 'ventas.csv')).toBeVisible();
+	await expect(cosa(page, 'ventas.csv')).toBeVisible();
 	await ejecutar(page, 3);
 	await expect(bloque(page, 3).locator('.salida')).toContainText('enero 355');
 	await ayuda.getByRole('searchbox').fill('xyzxyz');
@@ -207,7 +219,7 @@ test('trae una librería de PyPI, y la recuerda', async ({ page }) => {
 	await ejecutar(page, 1);
 	await expect(bloque(page, 1).locator('.valor')).toHaveText('True');
 
-	await pestana(page, 'Librerías').click();
+	await panel(page, 'Librerías').click();
 	await librerias.getByLabel('Nombre de la librería').fill('no-existe-esta-libreria-xyz');
 	await librerias.getByRole('button', { name: 'Traer', exact: true }).click();
 	await expect(page.getByRole('alert')).toContainText('No encuentro no-existe-esta-libreria-xyz');
@@ -220,7 +232,7 @@ const FUERA = ['numpy', 'sympy', 'networkx', 'scipy', 'pandas', 'gmpy2', 'matplo
 test('los ejemplos de las librerías que se descargan funcionan', async ({ page }) => {
 	test.setTimeout(180_000); // unos 50 MB
 	await abrir(page, ['']);
-	await pestana(page, 'Librerías').click();
+	await panel(page, 'Librerías').click();
 	const librerias = page.getByRole('region', { name: 'Librerías' });
 	for (const nombre of FUERA) {
 		const ficha = librerias.locator(`[data-libreria="${nombre}"]`);
@@ -248,16 +260,16 @@ test('los archivos, la ayuda y las librerías son accesibles', async ({ page }) 
 		}
 	};
 	await expect(page.getByText('Python 3.')).toBeVisible();
-	await pestana(page, 'Ayuda').click();
+	await panel(page, 'Ayuda').click();
 	await page.getByText('Escribir una función').click();
-	await bloque(page, 1).getByRole('button', { name: 'Pasar a un archivo' }).click();
+	await accion(page, 1, 'Pasar a un archivo');
 	await revisar();
-	await pestana(page, 'Librerías').click();
+	await panel(page, 'Librerías').click();
 	await page.getByText('numpy', { exact: true }).first().click();
-	await page.getByRole('button', { name: 'Archivo nuevo' }).click();
+	await page.getByRole('button', { name: 'Archivo de datos nuevo' }).click();
 	await revisar();
-	await pestana(page, 'areas.py').click();
-	await archivo(page, 'areas.py').getByRole('button', { name: 'Ejecutar' }).click();
+	await abrirCosa(page, 'areas.py');
+	await page.getByRole('button', { name: 'Ejecutar', exact: true }).click();
 	await expect(archivo(page, 'areas.py').locator('.original')).toBeVisible();
 	await revisar();
 });

@@ -25,6 +25,7 @@ def apartados(archivo):
 
 RECETAS = dict(apartados("recetas.md"))
 LIBRERIAS = dict(apartados("librerias.md"))
+PASEO = (RAIZ / "ayuda" / "paseo.md").read_text()
 
 
 @pytest.mark.parametrize("nombre", algoritmos.__all__)
@@ -41,6 +42,16 @@ def test_la_ayuda_llega_entera(pedir):
     ayuda = pedir("ayuda")
     assert list(ayuda) == algoritmos.__all__
     assert "    " not in ayuda["mcd"]  # sin la sangría del código
+
+
+def test_el_paseo(ejecutar):
+    codigos = re.findall(r"^```python\n(.*?)^```$", PASEO, re.M | re.S)
+    resultados = [ejecutar(codigo) for codigo in codigos]
+    assert [r["error"] for r in resultados] == [None] * len(codigos)
+    valores = ["391", "48", "6.0", "6", None, "[[5, 5], [5, 10]]", "12"]
+    assert [r["valor"] for r in resultados] == valores
+    assert resultados[1]["salida"] == "El área es 144\n"
+    assert "máximo común divisor" in resultados[4]["salida"]
 
 
 @pytest.mark.parametrize("titulo", RECETAS)

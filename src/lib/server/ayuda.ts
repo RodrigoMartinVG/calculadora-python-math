@@ -50,6 +50,18 @@ export type Receta = ReturnType<typeof leer>[number];
 export const recetas = leer('/ayuda/recetas.md');
 export const librerias = leer('/ayuda/librerias.md');
 
+/** Un cuaderno que explica el laboratorio: lo que va entre códigos son notas. */
+export const paseo = marked
+	.lexer(textos['/ayuda/paseo.md'] ?? '')
+	.reduce<{ codigo: string; nota?: boolean }[]>((bloques, parte) => {
+		const ultimo = bloques.at(-1);
+		if (parte.type === 'code') bloques.push({ codigo: parte.text });
+		else if (ultimo?.nota) ultimo.codigo += parte.raw;
+		else if (parte.type !== 'space') bloques.push({ codigo: parte.raw, nota: true });
+		return bloques;
+	}, [])
+	.map((bloque) => ({ ...bloque, codigo: bloque.codigo.trim() }));
+
 /** Lo que las fichas van explicando de Python, en el orden en que aparece, y en qué paso. */
 export const terminos = fichas.flatMap(({ id, titulo, pasos }) =>
 	pasos.flatMap((bloques, i) =>

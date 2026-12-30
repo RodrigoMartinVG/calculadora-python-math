@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { mesa } from '#lib/laboratorio.svelte.ts';
-	import { cuaderno, type Resultado } from '#lib/python/cuaderno.svelte.ts';
+	import { enCurso, type Resultado } from '#lib/python/cuaderno.svelte.ts';
 	import { explicarBloque } from '#lib/python/errores.ts';
 	import Matriz from './Matriz.svelte';
 
@@ -13,6 +13,7 @@
 	}
 	let { resultado, de, nada = '' }: Props = $props();
 
+	const cuaderno = $derived(enCurso());
 	const TOPE = 1500;
 	let entera = $state(false);
 	$effect(() => {

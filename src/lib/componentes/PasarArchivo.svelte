@@ -4,7 +4,7 @@
 	import { completarNombre, esCodigo, malNombre, MIS_FUNCIONES } from '#lib/archivos.ts';
 	import { mesa } from '#lib/laboratorio.svelte.ts';
 	import { mensajeDe } from '#lib/python/errores.ts';
-	import { cuaderno } from '#lib/python/cuaderno.svelte.ts';
+	import { enCurso } from '#lib/python/cuaderno.svelte.ts';
 
 	/** Mueve las funciones de un bloque a un archivo. El bloque se queda con su `import`. */
 	interface Props {
@@ -14,6 +14,7 @@
 	}
 	let { bloque, lugar, alCerrar }: Props = $props();
 
+	const cuaderno = $derived(enCurso());
 	const NUEVO = '';
 	const propios = $derived(Object.keys(almacen.archivos).filter(esCodigo));
 	let elegido = $state(
@@ -75,7 +76,7 @@
 	{#if hecho}
 		<p role="status">{hecho.texto}</p>
 		<div class="fila">
-			<button type="button" onclick={() => (mesa.archivo = hecho?.archivo ?? null)}>
+			<button type="button" onclick={() => hecho && mesa.abrirArchivo(hecho.archivo)}>
 				Ver el archivo
 			</button>
 			<button type="button" class="discreto" onclick={deshacer}>Deshacer</button>

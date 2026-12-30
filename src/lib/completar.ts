@@ -4,7 +4,7 @@ import { localCompletionSource } from '@codemirror/lang-python';
 import { syntaxTree } from '@codemirror/language';
 import { almacen } from './almacen.svelte.ts';
 import { esCodigo, modulo } from './archivos.ts';
-import { cuaderno } from './python/cuaderno.svelte.ts';
+import { enCurso } from './python/cuaderno.svelte.ts';
 
 const PALABRA = /^[\p{L}\p{N}_]*$/u;
 /** Las que más se importan. Escribir otra no está mal: solo que no se propone. */
@@ -34,7 +34,7 @@ export async function completar(contexto: CompletionContext): Promise<Completion
 
 	const importa = /^\s*from\s+([\p{L}\p{N}_]+)\s+import\s/u.exec(antes)?.[1];
 	if (importa === 'algoritmos')
-		return dar(Object.keys(cuaderno.ayuda).map((label) => ({ label, type: 'function' })));
+		return dar(Object.keys(enCurso().ayuda).map((label) => ({ label, type: 'function' })));
 	if (importa) return dar(define(almacen.archivos[`${importa}.py`] ?? ''));
 	if (/^\s*(from|import)\s+[\p{L}\p{N}_]*$/u.test(antes)) {
 		const propios = Object.keys(almacen.archivos).filter(esCodigo).map(modulo);
@@ -46,7 +46,7 @@ export async function completar(contexto: CompletionContext): Promise<Completion
 	if (!/^[\p{L}_]/u.test(escrito) || (!conPunto && principio.length < 2 && !explicit)) return null;
 
 	const deAqui = conPunto ? null : localCompletionSource(contexto);
-	const propuestas = await cuaderno.completar(escrito);
+	const propuestas = await enCurso().completar(escrito);
 	const vistos = new Map<string, Completion>();
 	for (const { nombre, clase, datos } of propuestas)
 		vistos.set(nombre, { label: nombre, type: clase, detail: datos });

@@ -2,13 +2,21 @@ import { execFileSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { abrir as conArchivos, bloque, codigo, definido, ejecutar, pestana } from './cuaderno.ts';
+import {
+	abrir as conArchivos,
+	accion,
+	bloque,
+	codigo,
+	ejecutar,
+	memoria,
+	opcion,
+	panel
+} from './cuaderno.ts';
 
 const abrir = (page: Page, ...codigos: string[]) => conArchivos(page, codigos);
 
 test('calcula con los algoritmos y enseña lo definido @telefono', async ({ page }) => {
-	await page.goto('./');
-	await page.getByRole('main').getByRole('link', { name: 'Laboratorio' }).click();
+	await abrir(page, 'mcd(48, 18)', 'A = [[2, 1], [1, 3]]\nproducto(A, A)');
 	await expect(page.getByText('from algoritmos import *')).toBeVisible();
 	await ejecutar(page, 1);
 	await expect(bloque(page, 1).locator('.valor')).toHaveText('6');
@@ -17,11 +25,12 @@ test('calcula con los algoritmos y enseña lo definido @telefono', async ({ page
 	await expect(bloque(page, 2).getByRole('table', { name: 'Matriz de 2 por 2' })).toBeVisible();
 	await expect(bloque(page, 2).locator('.orden')).toContainText('[2]');
 
-	await definido(page)
+	if (await panel(page, 'Cuaderno').isVisible()) await panel(page, 'Memoria').click();
+	await memoria(page)
 		.getByRole('button', { name: /^A list/ })
 		.click();
-	await expect(definido(page).getByRole('img', { name: /A lleva el cuadrado/ })).toBeVisible();
-	await pestana(page, 'Ayuda').click();
+	await expect(memoria(page).getByRole('img', { name: /A lleva el cuadrado/ })).toBeVisible();
+	await panel(page, 'Ayuda').click();
 	const ayuda = page.getByRole('region', { name: 'Ayuda' });
 	await ayuda.getByRole('searchbox').fill('mcd');
 	await ayuda.locator('summary').getByText('mcd', { exact: true }).click();
@@ -71,23 +80,23 @@ test('se detiene a mano y se recupera', async ({ page }) => {
 	await expect(bloque(page, 3)).toContainText('En espera');
 	await page.getByRole('button', { name: 'Detener' }).click();
 	await expect(bloque(page, 2)).toContainText('Detenido');
-	await expect(page.getByText('Python se detuvo')).toBeVisible();
+	await expect(page.getByText('La memoria se vació')).toBeVisible();
 	await expect(bloque(page, 1).locator('.valor')).toHaveText('5'); // se ve, pero ya no existe
 	await expect(bloque(page, 1).locator('.orden')).not.toContainText('[1]');
 	await ejecutar(page, 3);
 	await expect(bloque(page, 3)).toContainText('Usas un nombre que no existe');
 
 	await codigo(page, 2).fill('x = x + 1');
-	await page.getByRole('button', { name: 'Reiniciar y ejecutar todo' }).click();
+	await page.getByRole('button', { name: 'Ejecutar todo' }).click();
 	await expect(bloque(page, 3).locator('.valor')).toHaveText('6');
-	await expect(page.getByText('Python se detuvo')).toHaveCount(0);
+	await expect(page.getByText('La memoria se vació')).toHaveCount(0);
 });
 
 test('un bloque borrado mientras se ejecuta se puede detener', async ({ page }) => {
 	await abrir(page, 'while True:\n    pass', '1 + 1');
 	await ejecutar(page, 1);
 	await expect(bloque(page, 1)).toContainText('Ejecutando…');
-	await page.getByRole('button', { name: 'Borrar el bloque 1' }).click();
+	await accion(page, 1, 'Borrar');
 	await expect(codigo(page, 1)).toHaveText('1 + 1');
 	await page.getByRole('button', { name: 'Detener' }).click();
 	await ejecutar(page, 1);
@@ -97,7 +106,7 @@ test('un bloque borrado mientras se ejecuta se puede detener', async ({ page }) 
 
 test('ejecutar todo se para en el primer fallo', async ({ page }) => {
 	await abrir(page, '1 + 1', '1 / 0', '2 + 2');
-	await page.getByRole('button', { name: 'Reiniciar y ejecutar todo' }).click();
+	await page.getByRole('button', { name: 'Ejecutar todo' }).click();
 	await expect(bloque(page, 2)).toContainText('se divide entre 0');
 	await expect(page.getByRole('button', { name: 'Detener' })).toBeDisabled();
 	await expect(bloque(page, 3).locator('.salida')).toBeEmpty();
@@ -114,10 +123,10 @@ test('los bloques se añaden, se borran y se guardan', async ({ page }) => {
 	await page.keyboard.press('Control+Enter');
 	await expect(bloque(page, 2).locator('.orden')).toContainText('[3]');
 
-	await page.getByRole('button', { name: 'Añadir un bloque debajo del 1' }).click();
+	await accion(page, 1, 'Añadir código debajo');
 	await expect(codigo(page, 2)).toBeFocused();
 	await page.keyboard.type('medio');
-	await page.getByRole('button', { name: 'Borrar el bloque 1' }).click();
+	await accion(page, 1, 'Borrar');
 	await expect(codigo(page, 1)).toHaveText('medio');
 	await page.getByRole('button', { name: 'Deshacer' }).click();
 	await expect(codigo(page, 1)).toHaveText('uno = 1');
@@ -128,8 +137,12 @@ test('los bloques se añaden, se borran y se guardan', async ({ page }) => {
 });
 
 test('una matriz se escribe en una cuadrícula', async ({ page }) => {
-	await abrir(page, '');
-	await page.getByRole('button', { name: 'Escribir una matriz' }).click();
+	await abrir(page, 'x = 1');
+	const crearMatriz = async () => {
+		await page.getByRole('button', { name: 'Crear', exact: true }).click();
+		await page.getByRole('menuitem', { name: 'Matriz' }).click();
+	};
+	await crearMatriz();
 	await page.getByRole('spinbutton', { name: 'Columnas' }).fill('3');
 	await page.getByRole('textbox', { name: 'Fila 0, columna 0' }).fill('1/2');
 	await page.getByRole('textbox', { name: 'Fila 1, columna 2' }).fill('hola');
@@ -139,10 +152,10 @@ test('una matriz se escribe en una cuadrícula', async ({ page }) => {
 	await expect(page.getByRole('textbox', { name: 'Fila 1, columna 0' })).toBeFocused();
 	await page.getByRole('button', { name: 'Añadir al cuaderno' }).click();
 	// Se escribe el código, se ejecuta y queda un bloque para usarla.
-	await expect(codigo(page, 1)).toHaveText('A = [[1/2, 0, 0], [0, 0, -3]]');
-	await expect(codigo(page, 2)).toBeFocused();
-	await expect(definido(page).getByRole('button', { name: /^A list/ })).toBeVisible();
-	await page.getByRole('button', { name: 'Escribir una matriz' }).click();
+	await expect(codigo(page, 2)).toHaveText('A = [[1/2, 0, 0], [0, 0, -3]]');
+	await expect(codigo(page, 3)).toBeFocused();
+	await expect(memoria(page).getByRole('button', { name: /^A list/ })).toBeVisible();
+	await crearMatriz();
 	await expect(page.getByRole('textbox', { name: 'Nombre' })).toHaveValue('B');
 });
 
@@ -150,13 +163,13 @@ test('las fichas llevan su código al laboratorio', async ({ page }) => {
 	await page.goto('fichas/euclides/ejecutar');
 	await page.getByRole('textbox', { name: 'a', exact: true }).fill('100');
 	await page.getByRole('button', { name: 'Abrir en el laboratorio' }).click();
-	await expect(codigo(page, 3)).toHaveText('mcd(100, 18)');
-	await ejecutar(page, 3);
-	await expect(bloque(page, 3).locator('.valor')).toHaveText('2');
+	await expect(codigo(page, 1)).toHaveText('mcd(100, 18)');
+	await ejecutar(page, 1);
+	await expect(bloque(page, 1).locator('.valor')).toHaveText('2');
 	await page.goBack();
 	await page.getByRole('textbox', { name: 'a', exact: true }).fill('100');
 	await page.getByRole('button', { name: 'Abrir en el laboratorio' }).click();
-	await expect(page.locator('.cm-content')).toHaveCount(3); // el mismo no se repite
+	await expect(page.locator('.cm-content')).toHaveCount(1); // el mismo no se repite
 
 	await page.goto('fichas/vectores/cambiar');
 	await expect(page.getByRole('button', { name: 'Llevar mi versión' })).toHaveCount(0);
@@ -165,7 +178,7 @@ test('las fichas llevan su código al laboratorio', async ({ page }) => {
 		.fill('def distancia_cuadrada(u, v):\n    return sum((a - b) ** 2 for a, b in zip(u, v))');
 	await page.getByRole('button', { name: 'Comprobar' }).click();
 	await page.getByRole('button', { name: 'Llevar mi versión al laboratorio' }).click();
-	await expect(codigo(page, 4)).toContainText('def distancia_cuadrada(u, v):');
+	await expect(codigo(page, 2)).toContainText('def distancia_cuadrada(u, v):');
 });
 
 test('el problema de una etapa se resuelve en el laboratorio', async ({ page }) => {
@@ -173,27 +186,27 @@ test('el problema de una etapa se resuelve en el laboratorio', async ({ page }) 
 	await page.getByRole('button', { name: 'Resolver en el laboratorio' }).click();
 	const problema = page.getByRole('region', { name: 'Caminos en una red' });
 	await expect(problema.getByRole('img', { name: /Red de cinco puntos/ })).toBeVisible();
-	await expect(codigo(page, 3)).toContainText('red = [');
+	await expect(codigo(page, 1)).toContainText('red = [');
 	await problema.getByRole('button', { name: 'Comprobar' }).click();
 	await expect(problema).toContainText('Todavía no hay ninguna variable que se llame respuesta');
 
-	await page.getByRole('button', { name: 'Añadir un bloque', exact: true }).click();
-	await codigo(page, 4).fill('dos = producto(red, red)\nrespuesta = dos[0][4]');
-	await ejecutar(page, 3);
-	await ejecutar(page, 4);
-	await expect(bloque(page, 4).locator('.orden')).toContainText('[2]');
+	await page.getByRole('button', { name: 'Añadir código', exact: true }).click();
+	await codigo(page, 2).fill('dos = producto(red, red)\nrespuesta = dos[0][4]');
+	await ejecutar(page, 1);
+	await ejecutar(page, 2);
+	await expect(bloque(page, 2).locator('.orden')).toContainText('[2]');
 	await problema.getByRole('button', { name: 'Comprobar' }).click();
 	await expect(problema).toContainText('Todavía no: respuesta vale 1.');
 	await expect(problema).not.toContainText('Por eso multiplicar matrices cuenta caminos');
 
-	await codigo(page, 4).fill('dos = producto(red, red)\nrespuesta = producto(dos, dos)[0][4]');
-	await ejecutar(page, 4);
-	await expect(bloque(page, 4).locator('.orden')).toContainText('[3]');
+	await codigo(page, 2).fill('dos = producto(red, red)\nrespuesta = producto(dos, dos)[0][4]');
+	await ejecutar(page, 2);
+	await expect(bloque(page, 2).locator('.orden')).toContainText('[3]');
 	await problema.getByRole('button', { name: 'Comprobar' }).click();
 	await expect(problema).toContainText('Sí: respuesta vale 6.');
 	await expect(problema).toContainText('Por eso multiplicar matrices cuenta caminos');
 
-	await problema.getByRole('button', { name: 'Cerrar' }).click();
+	await problema.getByRole('button', { name: 'Dejar el problema' }).click();
 	await expect(problema).toHaveCount(0);
 	await page.goto('aprender/3');
 	await expect(page.getByText('Resuelto', { exact: true })).toBeVisible();
@@ -202,18 +215,18 @@ test('el problema de una etapa se resuelve en el laboratorio', async ({ page }) 
 test('mide lo que tarda cada método', async ({ page }) => {
 	await page.goto('fichas/subarreglo-maximo/entender');
 	await page.getByRole('button', { name: 'Abrir en el laboratorio' }).click();
-	await expect(codigo(page, 3)).toContainText('time.perf_counter()');
-	await ejecutar(page, 3);
-	await expect(bloque(page, 3)).toContainText(/Con los totales: \d+ en [\d.e-]+ s/);
-	await expect(bloque(page, 3).locator('.tiempo')).toHaveText(/^Tardó [\d,]+ m?s$/);
+	await expect(codigo(page, 1)).toContainText('time.perf_counter()');
+	await ejecutar(page, 1);
+	await expect(bloque(page, 1)).toContainText(/Con los totales: \d+ en [\d.e-]+ s/);
+	await expect(bloque(page, 1).locator('.tiempo')).toHaveText(/^Tardó [\d,]+ m?s$/);
 });
 
 test('el cuaderno se baja como un archivo de Python que funciona solo', async ({ page }) => {
 	await abrir(page, 'A = [[2, 1], [1, 3]]', 'print(producto(A, A))');
 	const descarga = page.waitForEvent('download');
-	await page.getByRole('button', { name: 'Bajar el cuaderno' }).click();
+	await opcion(page, 'Bajar');
 	const archivo = await descarga;
-	expect(archivo.suggestedFilename()).toBe('cuaderno.py');
+	expect(archivo.suggestedFilename()).toBe('cuaderno_1.py');
 	const codigo = await readFile(await archivo.path(), 'utf8');
 	// producto usa transpuesta y producto_escalar: van también, y nada más.
 	expect(codigo.match(/^def \w+/gm)).toEqual([
@@ -228,7 +241,7 @@ test('el cuaderno se baja como un archivo de Python que funciona solo', async ({
 test('las fichas y el laboratorio no se estorban', async ({ page }) => {
 	await abrir(page, 'x = 5', 'x');
 	await ejecutar(page, 1);
-	await expect(definido(page)).toContainText('x int');
+	await expect(memoria(page)).toContainText('x int');
 	await page.getByRole('link', { name: 'Aprender' }).click();
 	await page.getByRole('link', { name: 'Repetir y decidir' }).click();
 	await page.getByRole('link', { name: 'Algoritmo de Euclides' }).click();
@@ -274,11 +287,12 @@ test('el laboratorio es accesible', async ({ page }) => {
 		localStorage.setItem('algoritmos', JSON.stringify({ ...datos, problema: 3 }));
 	});
 	await page.reload();
-	await page.getByRole('button', { name: 'Reiniciar y ejecutar todo' }).click();
+	await page.getByRole('button', { name: 'Ejecutar todo' }).click();
 	await expect(bloque(page, 3)).toContainText('se divide entre 0');
-	await page.getByRole('button', { name: 'Escribir una matriz' }).click();
+	await page.getByRole('button', { name: 'Crear', exact: true }).click();
+	await page.getByRole('menuitem', { name: 'Matriz' }).click();
 	for (const nombre of [/^A list/, /^v list/]) {
-		await definido(page).getByRole('button', { name: nombre }).click();
+		await memoria(page).getByRole('button', { name: nombre }).click();
 		for (const colorScheme of ['light', 'dark'] as const) {
 			await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
 			const { violations } = await new AxeBuilder({ page }).analyze();

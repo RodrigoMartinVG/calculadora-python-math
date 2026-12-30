@@ -74,7 +74,11 @@ export function bajar(nombre: string, contenido: BlobPart, tipo = 'text/plain') 
  * El cuaderno como un archivo de Python que funciona solo: delante van los algoritmos que usa.
  * Las marcas `# %%` separan los bloques, y muchos editores los ejecutan de uno en uno.
  */
-export function comoPython(bloques: Trozo[], algoritmos: { nombre: string; codigo: string }[]) {
+export function comoPython(
+	nombre: string,
+	bloques: Trozo[],
+	algoritmos: { nombre: string; codigo: string }[]
+) {
 	const usados = new Set<string>();
 	const buscar = (codigo: string) => {
 		for (const algoritmo of algoritmos) {
@@ -83,18 +87,31 @@ export function comoPython(bloques: Trozo[], algoritmos: { nombre: string; codig
 			buscar(algoritmo.codigo);
 		}
 	};
-	bloques.forEach(({ codigo }) => buscar(codigo));
+	bloques.forEach(({ codigo, nota }) => nota || buscar(codigo));
 	const suyos = algoritmos.filter(({ nombre }) => usados.has(nombre)).map(({ codigo }) => codigo);
-	return unir(suyos, bloques);
+	return unir(nombre, suyos, bloques);
 }
 
 /** El cuaderno que va junto a sus archivos: los algoritmos se importan, como en el laboratorio. */
-export const conArchivos = (bloques: Trozo[]) => unir(['from algoritmos import *'], bloques);
+export const conArchivos = (nombre: string, bloques: Trozo[]) =>
+	unir(nombre, ['from algoritmos import *'], bloques);
 
-function unir(antes: string[], bloques: Trozo[]) {
+function unir(nombre: string, antes: string[], bloques: Trozo[]) {
+	const comentar = (texto: string) => texto.trimEnd().replace(/^/gm, '# ').replace(/ +$/gm, '');
 	const partes = [
 		...antes,
-		...bloques.map(({ codigo }, i) => `# %% Bloque ${i + 1}\n${codigo.trimEnd()}`)
+		...bloques.map(({ codigo, nota }, i) =>
+			nota ? `# %% [markdown]\n${comentar(codigo)}` : `# %% Bloque ${i + 1}\n${codigo.trimEnd()}`
+		)
 	];
-	return `# Cuaderno del laboratorio\n\n\n${partes.join('\n\n\n')}\n`;
+	return `# ${nombre}\n\n\n${partes.join('\n\n\n')}\n`;
 }
+
+/** El nombre de un cuaderno como nombre de archivo: «Más primos» pasa a ser `mas_primos`. */
+export const comoArchivo = (nombre: string) =>
+	nombre
+		.normalize('NFD')
+		.replace(/\p{Diacritic}/gu, '')
+		.toLowerCase()
+		.replace(/[^a-z0-9]+/g, '_')
+		.replace(/^_+|_+$/g, '') || 'cuaderno';

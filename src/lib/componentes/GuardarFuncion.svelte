@@ -38,7 +38,7 @@
 		hecho = null;
 	}
 	function ver() {
-		mesa.archivo = MIS_FUNCIONES;
+		mesa.abrirArchivo(MIS_FUNCIONES);
 		goto(resolve('/laboratorio'));
 	}
 </script>

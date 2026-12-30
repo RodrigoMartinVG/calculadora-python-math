@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { almacen, type Trozo } from '#lib/almacen.svelte.ts';
-	import { cuaderno } from '#lib/python/cuaderno.svelte.ts';
+	import { insertar, mesa } from '#lib/laboratorio.svelte.ts';
+	import { enCurso } from '#lib/python/cuaderno.svelte.ts';
 	import type Editor from './Editor.svelte';
 	import PasarArchivo from './PasarArchivo.svelte';
 	import Salida from './Salida.svelte';
@@ -9,24 +10,25 @@
 		bloque: Trozo;
 		/** Su lugar en el cuaderno, empezando por 1. */
 		lugar: number;
-		alSeguir: () => void;
-		alInsertar: () => void;
-		alBorrar: () => void;
+		pasando: boolean;
+		alCerrar: () => void;
 	}
-	let { bloque, lugar, alSeguir, alInsertar, alBorrar }: Props = $props();
+	let { bloque, lugar, pasando, alCerrar }: Props = $props();
 
-	let pasando = $state(false);
 	let editor = $state<ReturnType<typeof Editor>>();
 
+	const cuaderno = $derived(enCurso());
 	const resultado = $derived(cuaderno.resultados[bloque.id]);
-	/** Solo hay algo que pasar a un archivo si el bloque define una función o una clase. */
-	const define = $derived(/^(async def|def|class|@)/m.test(bloque.codigo));
 	const orden = $derived(
 		resultado?.estado === 'espera' || resultado?.estado === 'ejecutando'
 			? '…'
 			: resultado?.viejo
 				? ' '
 				: (resultado?.numero ?? ' ')
+	);
+	/** Lo de debajo es de un código que ya no es este. */
+	const cambiado = $derived(
+		resultado?.estado === 'hecho' && !resultado.viejo && resultado.codigo !== bloque.codigo
 	);
 
 	/** Lo que tardó, con las cifras que importan: 3 ms, 0,25 s o 12,4 s. */
@@ -39,128 +41,98 @@
 
 	function ejecutar(seguir = false) {
 		cuaderno.ejecutar($state.snapshot(bloque));
-		if (seguir) alSeguir();
+		if (!seguir) return;
+		const siguiente = almacen.bloques.slice(lugar).find(({ nota }) => !nota);
+		if (siguiente) mesa.enfocar = siguiente.id;
+		else insertar();
 	}
 
 	// En un bloque nuevo, el editor tarda un momento en aparecer.
-	let porEnfocar = $state(false);
 	$effect(() => {
-		if (!porEnfocar || !editor) return;
+		if (mesa.enfocar !== bloque.id || !editor) return;
 		editor.enfocar();
-		porEnfocar = false;
+		mesa.enfocar = null;
 	});
-	export function enfocar() {
-		porEnfocar = true;
-	}
 </script>
 
-<section id="bloque-{bloque.id}" aria-label="Bloque {lugar}">
+<div class="lado">
+	<button
+		type="button"
+		aria-label="Ejecutar el bloque {lugar}"
+		title="Ejecutar. También con Mayúsculas + Intro"
+		onclick={() => ejecutar()}
+	>
+		<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.5v11l9-5.5z" /></svg>
+	</button>
 	<div class="orden" title="El orden en que se ejecutó">
 		<span class="oculto">Ejecutado en el lugar</span>[{orden}]
-		{#if tiempo}<span class="tiempo">
-				<span class="oculto">Tardó</span>
-				{tiempo}
-			</span>{/if}
 	</div>
-	<div class="cuerpo">
-		<div class="editor" style:min-height="{bloque.codigo.split('\n').length * 1.6 + 1.1}rem">
-			{#await Promise.all( [import('./Editor.svelte'), import('#lib/completar.ts')] ) then [{ default: Editor }, { completar }]}
-				<Editor
-					bind:this={editor}
-					codigo={bloque.codigo}
-					etiqueta="Código del bloque {lugar}"
-					alCambiar={(codigo) => almacen.escribir(bloque.id, codigo)}
-					alEjecutar={ejecutar}
-					{completar}
-				/>
-			{/await}
-		</div>
-		<div class="mandos">
-			<button type="button" aria-label="Ejecutar el bloque {lugar}" onclick={() => ejecutar()}>
-				<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.5v11l9-5.5z" /></svg>
-			</button>
-			<button
-				type="button"
-				class="discreto"
-				aria-label="Añadir un bloque debajo del {lugar}"
-				onclick={alInsertar}
-			>
-				<svg viewBox="0 0 16 16" aria-hidden="true">
-					<path d="M7.3 3h1.4v4.3H13v1.4H8.7V13H7.3V8.7H3V7.3h4.3z" />
-				</svg>
-			</button>
-			<button
-				type="button"
-				class="discreto"
-				aria-label="Borrar el bloque {lugar}"
-				onclick={alBorrar}
-			>
-				<svg viewBox="0 0 16 16" aria-hidden="true">
-					<path d="m4.5 3.5 3.5 3.5 3.5-3.5 1 1L9 8l3.5 3.5-1 1L8 9l-3.5 3.5-1-1L7 8 3.5 4.5z" />
-				</svg>
-			</button>
-		</div>
-		<div class="debajo">
-			{#if define && !pasando}
-				<button type="button" class="discreto pasar" onclick={() => (pasando = true)}>
-					Pasar a un archivo
-				</button>
-			{/if}
-			{#if pasando}<PasarArchivo {bloque} {lugar} alCerrar={() => (pasando = false)} />{/if}
-			<Salida {resultado} de="del bloque {lugar}" />
-		</div>
+	{#if tiempo}<div class="tiempo"><span class="oculto">Tardó</span> {tiempo}</div>{/if}
+</div>
+<div class="cuerpo">
+	<div class="editor" style:min-height="{bloque.codigo.split('\n').length * 1.6 + 1.1}rem">
+		{#await Promise.all( [import('./Editor.svelte'), import('#lib/completar.ts')] ) then [{ default: Editor }, { completar }]}
+			<Editor
+				bind:this={editor}
+				codigo={bloque.codigo}
+				etiqueta="Código del bloque {lugar}"
+				alCambiar={(codigo) => almacen.escribir(bloque.id, codigo)}
+				alEjecutar={ejecutar}
+				alEntrar={(escribir) => (mesa.escribir = escribir)}
+				{completar}
+			/>
+		{/await}
 	</div>
-</section>
+	{#if cambiado}
+		<p class="nota cambiado">Sin ejecutar: lo de debajo es del código de antes.</p>
+	{/if}
+	<div class="debajo">
+		<Salida {resultado} de="del bloque {lugar}" />
+		{#if pasando}<PasarArchivo {bloque} {lugar} {alCerrar} />{/if}
+	</div>
+</div>
 
 <style>
-	section {
-		display: grid;
-		grid-template-columns: 3.25rem minmax(0, 1fr);
+	.lado button {
+		width: 2.25rem;
+		min-height: 2.25rem;
+		margin-top: 0.2rem;
+		padding: 0;
 	}
-	.orden {
-		padding-top: 0.75rem;
-		font: 0.8125rem/1.6 var(--mono);
+	.orden,
+	.tiempo {
+		font: 0.75rem/1.5 var(--mono);
 		color: var(--gris);
 		white-space: pre;
 	}
+	.orden {
+		padding-top: 0.15rem;
+	}
 	.tiempo {
-		display: block;
 		font-size: 0.6875rem;
 	}
-	.cuerpo {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) auto;
-		column-gap: 0.25rem;
-	}
-	.mandos {
-		display: flex;
-		align-items: flex-start;
-	}
-	.mandos button {
-		width: 2.75rem;
-		padding: 0;
-	}
 	.debajo {
-		grid-column: 1 / -1;
 		padding: 0 0.75rem;
 	}
-	.pasar {
-		padding: 0;
+	.cambiado {
+		margin: 0.35rem 0 0 0.75rem;
 		font-size: 0.875rem;
 	}
-	/* En un teléfono los mandos van debajo del código, que necesita todo el ancho. */
+	/* En un teléfono el código necesita todo el ancho: el botón y el orden van encima. */
 	@media (max-width: 34rem) {
-		section {
-			grid-template-columns: minmax(0, 1fr);
-		}
-		.orden {
+		.lado {
 			display: flex;
 			gap: 0.75rem;
-			align-items: baseline;
-			padding: 0 0 0.25rem;
+			align-items: center;
+			padding-bottom: 0.25rem;
 		}
-		.cuerpo {
-			grid-template-columns: minmax(0, 1fr);
+		.lado button {
+			width: 2.75rem;
+			min-height: 2.75rem;
+			margin: 0;
+		}
+		.orden {
+			padding: 0;
 		}
 		.debajo {
 			padding: 0;

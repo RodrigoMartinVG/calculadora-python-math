@@ -3,6 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { almacen } from '#lib/almacen.svelte.ts';
 	import type { Cierre } from '#lib/fichas.ts';
+	import { mesa } from '#lib/laboratorio.svelte.ts';
 	import { llevarAlLaboratorio } from '#lib/llevar.ts';
 
 	/** El problema de cierre, en la página de su etapa. */
@@ -12,6 +13,7 @@
 
 	function resolver() {
 		almacen.abrirProblema(cierre.etapa);
+		mesa.ver('problema');
 		if (cierre.inicio) llevarAlLaboratorio(cierre.inicio);
 		else goto(resolve('/laboratorio'));
 	}

@@ -36,6 +36,8 @@ interface Salida extends Definido {
 }
 export interface Resultado extends Partial<Omit<Salida, keyof Definido>> {
 	estado: 'espera' | 'ejecutando' | 'hecho' | 'detenido';
+	/** Lo que se ejecutó, para saber si después cambió. */
+	codigo: string;
 	/** El orden en que se ejecutó. */
 	numero?: number;
 	/** Es de antes de detener Python: sus valores ya no existen. */
@@ -89,7 +91,7 @@ type Ordenes = {
 
 const NADA: Definido = { nombres: [], algoritmos: [] };
 
-class Cuaderno {
+class Sesion {
 	// Sin límite de tiempo: se detiene a mano.
 	python = new Conexion<Ordenes>(
 		() => new Worker(new URL('./trabajadorCuaderno.ts', import.meta.url), { type: 'module' })
@@ -99,7 +101,7 @@ class Cuaderno {
 	/** Lo que dice help() de cada algoritmo. */
 	ayuda = $state.raw<Record<string, string>>({});
 	definido = $state.raw(NADA);
-	/** Se detuvo un cálculo, y con él se fue todo lo definido. */
+	/** Se detuvo o se reinició, y con eso se fue todo lo definido. */
 	borrado = $state(false);
 
 	#ultimo = 0;
@@ -142,12 +144,12 @@ class Cuaderno {
 		pedir: (archivos: Archivos) => [numero: number | undefined, salida: Promise<Salida>]
 	): Promise<boolean> {
 		const tanda = this.#tanda;
-		this.resultados[clave] = { estado: 'espera' };
+		this.resultados[clave] = { estado: 'espera', codigo };
 		this.#porHacer++;
 		const turno = this.#cola.then(async () => {
 			if (tanda !== this.#tanda || !(clave in this.resultados)) return false;
 			this.#usado = true;
-			this.resultados[clave] = { estado: 'ejecutando' };
+			this.resultados[clave] = { estado: 'ejecutando', codigo };
 			try {
 				const archivos = $state.snapshot(almacen.archivos);
 				const librerias = $state.snapshot(almacen.librerias);
@@ -158,11 +160,11 @@ class Cuaderno {
 				this.borrado = false;
 				for (const [nombre, contenido] of Object.entries(resto.archivos))
 					almacen.guardarArchivo(nombre, contenido);
-				this.#anotar(clave, { estado: 'hecho', numero, ...resto });
+				this.#anotar(clave, { estado: 'hecho', codigo, numero, ...resto });
 				return !resto.error;
 			} catch (error) {
 				if (tanda === this.#tanda)
-					this.#anotar(clave, { estado: 'hecho', fallo: mensajeDe(error) });
+					this.#anotar(clave, { estado: 'hecho', codigo, fallo: mensajeDe(error) });
 				return false;
 			}
 		});
@@ -174,8 +176,9 @@ class Cuaderno {
 		if (clave in this.resultados) this.resultados[clave] = resultado;
 	}
 
-	/** Lo que ya se había calculado queda a la vista, pero sin número. */
-	detener() {
+	/** Vacía la memoria. Lo que ya se había calculado queda a la vista, pero sin número. */
+	reiniciar() {
+		if (!this.#usado) return; // ya está como recién encendido
 		this.#vaciar();
 		for (const resultado of Object.values(this.resultados)) {
 			if (resultado.estado !== 'hecho') resultado.estado = 'detenido';
@@ -204,7 +207,7 @@ class Cuaderno {
 		this.#vaciar();
 		this.resultados = {};
 		this.borrado = false;
-		for (const bloque of bloques) if (!(await this.ejecutar(bloque))) return;
+		for (const bloque of bloques) if (!bloque.nota && !(await this.ejecutar(bloque))) return;
 	}
 
 	olvidar(clave: number | string) {
@@ -234,4 +237,16 @@ class Cuaderno {
 	}
 }
 
-export const cuaderno = new Cuaderno();
+/** Cada cuaderno tiene su Python, que se enciende al abrirlo y sigue ahí hasta cerrar la página. */
+const encendidos: Record<number, Sesion> = {};
+
+/** El Python del cuaderno abierto. */
+export const enCurso = () => (encendidos[almacen.cuaderno.id] ??= new Sesion());
+
+/** Apaga el Python de un cuaderno que ya no está, o el de todos. */
+export function apagar(id?: number) {
+	for (const clave of id === undefined ? Object.keys(encendidos).map(Number) : [id]) {
+		encendidos[clave]?.python.apagar();
+		delete encendidos[clave];
+	}
+}

@@ -67,7 +67,7 @@ test('resolver un reto queda anotado', async ({ page }) => {
 	// Lo que viene después del reto ya no se esconde.
 	await expect(page.getByText('Es el teorema de Pitágoras')).toBeVisible();
 	const { fichas, formato, ultima } = await guardado(page);
-	expect(formato).toBe(1);
+	expect(formato).toBe(2);
 	expect(ultima).toBe('vectores');
 	expect(fichas.vectores).toMatchObject({
 		paso: 'cambiar',
@@ -135,7 +135,7 @@ test('una copia pasa todo a otro navegador', async ({ page, browser, baseURL }) 
 	const archivo = await descarga;
 	expect(archivo.suggestedFilename()).toMatch(/^algoritmos-\d{4}-\d\d-\d\d\.json$/);
 	const copia = await readFile(await archivo.path(), 'utf8');
-	expect(JSON.parse(copia)).toMatchObject(EMPEZADO);
+	expect(JSON.parse(copia)).toMatchObject({ ...EMPEZADO, formato: 2 });
 
 	const contexto = await browser.newContext({ baseURL: baseURL! });
 	const otra = await contexto.newPage();
@@ -150,14 +150,15 @@ test('una copia pasa todo a otro navegador', async ({ page, browser, baseURL }) 
 		'hola',
 		'[]',
 		'{"formato": 99}',
-		copia.replace('"cuaderno": [', '"cuaderno": [3,')
+		JSON.stringify({ ...JSON.parse(copia), cuadernos: [3] }),
+		JSON.stringify({ ...JSON.parse(copia), abierto: 7 })
 	]) {
 		await abrir(mala);
 		await expect(otra.getByText('Ese archivo no es una copia de esta web.')).toBeVisible();
 	}
 	await abrir(copia);
 	await expect(
-		otra.getByText('La copia tiene 1 reto resuelto, 2 bloques de laboratorio y 0 archivos')
+		otra.getByText('La copia tiene 1 reto resuelto, 1 cuaderno y 0 archivos')
 	).toBeVisible();
 	await expect(otra.locator('.resuelta')).toHaveCount(0); // todavía no se ha tocado nada
 	await otra.getByRole('button', { name: 'Reemplazar' }).click();

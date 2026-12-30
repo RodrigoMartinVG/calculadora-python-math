@@ -90,12 +90,21 @@ export class Conexion<Ordenes extends Pedidos> {
 
 	/** Apaga Python, que es la única forma de parar un cálculo, y lo vuelve a encender vacío. */
 	reiniciar(motivo: string) {
+		const pendientes = this.#soltar();
+		this.encender();
+		for (const { mal } of pendientes) mal(new Error(motivo));
+	}
+	/** Lo apaga del todo, cuando ya no se va a usar. */
+	apagar() {
+		for (const { mal } of this.#soltar()) mal(new Error(''));
+		this.estado = 'apagado';
+	}
+	#soltar() {
 		this.#trabajador?.terminate();
 		this.#trabajador = null;
 		this.aviso = '';
 		const pendientes = [...this.#pendientes.values()];
 		this.#pendientes.clear();
-		this.encender();
-		for (const { mal } of pendientes) mal(new Error(motivo));
+		return pendientes;
 	}
 }
