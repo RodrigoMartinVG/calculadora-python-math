@@ -137,7 +137,8 @@ test('los bloques se añaden, se borran y se guardan', async ({ page }) => {
 });
 
 test('una matriz se escribe en una cuadrícula', async ({ page }) => {
-	await abrir(page, 'x = 1');
+	await abrir(page, 'x = 1', 'y = 2');
+	await codigo(page, 1).click(); // se crea debajo de donde está el cursor
 	const crearMatriz = async () => {
 		await page.getByRole('button', { name: 'Crear', exact: true }).click();
 		await page.getByRole('menuitem', { name: 'Matriz' }).click();

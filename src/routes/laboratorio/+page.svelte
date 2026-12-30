@@ -108,6 +108,8 @@
 		</p>
 	{/if}
 
+	<!-- En un teléfono, la barra y su título solo están en la zona del centro. -->
+	{#if mesa.zona !== 'centro'}<h1 class="oculto">Laboratorio</h1>{/if}
 	<nav class="abajo" aria-label="Zonas">
 		<button
 			type="button"
@@ -206,7 +208,8 @@
 		border-radius: 8px;
 		transform: translateX(-50%);
 	}
-	.abajo {
+	.abajo,
+	h1 {
 		display: none;
 	}
 	/* En el panel el código es para leer de un vistazo: sin números, y sin salirse. */
@@ -250,6 +253,9 @@
 		}
 		.mesa:not(.ve-centro) > :global(.barra) {
 			display: none;
+		}
+		h1 {
+			display: block;
 		}
 		.abajo {
 			grid-area: abajo;

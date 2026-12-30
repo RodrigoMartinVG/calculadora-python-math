@@ -78,7 +78,10 @@
 				etiqueta="Código del bloque {lugar}"
 				alCambiar={(codigo) => almacen.escribir(bloque.id, codigo)}
 				alEjecutar={ejecutar}
-				alEntrar={(escribir) => (mesa.escribir = escribir)}
+				alEntrar={(escribir) => {
+					mesa.escribir = escribir;
+					mesa.aqui = bloque.id;
+				}}
 				{completar}
 			/>
 		{/await}

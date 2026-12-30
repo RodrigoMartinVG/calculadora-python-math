@@ -20,6 +20,8 @@ class Mesa {
 	borrado = $state.raw<{ texto: string; devolver: () => void } | null>(null);
 	/** El bloque al que tiene que ir el cursor. */
 	enfocar = $state<number | null>(null);
+	/** El último bloque en el que estuvo el cursor. */
+	aqui = $state<number | null>(null);
 	/** Lo que se está creando con un formulario, y en qué lugar del cuaderno irá. */
 	creando = $state<{ que: 'matriz'; lugar: number } | null>(null);
 	/** Escribe en el editor en el que está el cursor. */
@@ -72,12 +74,19 @@ class Mesa {
 		this.archivo = null;
 		this.zona = 'centro';
 		this.creando = null;
-		if (id !== almacen.cuaderno.id) almacen.abrirCuaderno(id);
+		if (id === almacen.cuaderno.id) return;
+		this.aqui = null;
+		almacen.abrirCuaderno(id);
 	}
 }
 
 export const mesa = new Mesa();
 
+/** Debajo del bloque en el que se estaba escribiendo o, si no hay ninguno, al final. */
+export function trasElCursor() {
+	const lugar = almacen.bloques.findIndex(({ id }) => id === mesa.aqui);
+	return lugar < 0 ? almacen.bloques.length : lugar + 1;
+}
 /** Pone un bloque en el cuaderno abierto y deja el cursor en él. */
 export function insertar(codigo = '', lugar?: number, nota = false) {
 	mesa.abrirCuaderno();
@@ -92,7 +101,7 @@ export function usar(codigo: string, archivos: Record<string, string> = {}) {
 	mesa.borrado = null;
 	mesa.enfocar = almacen.llevar(codigo);
 }
-export function crear(que: 'matriz', lugar = almacen.bloques.length) {
+export function crear(que: 'matriz', lugar = trasElCursor()) {
 	mesa.abrirCuaderno();
 	mesa.creando = { que, lugar };
 }

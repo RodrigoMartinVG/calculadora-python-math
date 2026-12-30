@@ -10,7 +10,7 @@
 		losQueUsa,
 		malNombre
 	} from '#lib/archivos.ts';
-	import { crear, insertar, mesa, type Panel } from '#lib/laboratorio.svelte.ts';
+	import { crear, insertar, mesa, trasElCursor, type Panel } from '#lib/laboratorio.svelte.ts';
 	import { mensajeDe } from '#lib/python/errores.ts';
 	import { apagar, enCurso } from '#lib/python/cuaderno.svelte.ts';
 	import Menu from './Menu.svelte';
@@ -114,8 +114,8 @@
 		{ texto: 'Borrar', hacer: borrar }
 	]);
 	const CREAR = [
-		{ texto: 'Código', hacer: () => insertar() },
-		{ texto: 'Nota', hacer: () => insertar('', undefined, true) },
+		{ texto: 'Código', hacer: () => insertar('', trasElCursor()) },
+		{ texto: 'Nota', hacer: () => insertar('', trasElCursor(), true) },
 		{ texto: 'Matriz', hacer: () => crear('matriz') }
 	];
 </script>

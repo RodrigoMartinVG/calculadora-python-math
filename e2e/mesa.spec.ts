@@ -163,7 +163,7 @@ test('se busca cualquier cosa por su nombre', async ({ page }) => {
 
 	await page.keyboard.press('ControlOrMeta+k');
 	await busca.fill('xyzxyz');
-	await expect(page.getByRole('status')).toContainText('No hay nada con «xyzxyz»');
+	await expect(page.getByRole('dialog')).toContainText('No hay nada con «xyzxyz»');
 	await page.keyboard.press('Escape');
 	await expect(busca).toHaveCount(0);
 });

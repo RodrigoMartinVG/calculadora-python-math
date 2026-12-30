@@ -59,11 +59,13 @@
 </script>
 
 {#snippet creador()}
-	<CrearMatriz
-		usados={bloques.flatMap(({ codigo }) => codigo.match(/^\w+(?=\s*=)/gm) ?? [])}
-		alCrear={crear}
-		alCerrar={() => (mesa.creando = null)}
-	/>
+	<div class="creador" {@attach (caja) => caja.scrollIntoView({ block: 'nearest' })}>
+		<CrearMatriz
+			usados={bloques.flatMap(({ codigo }) => codigo.match(/^\w+(?=\s*=)/gm) ?? [])}
+			alCrear={crear}
+			alCerrar={() => (mesa.creando = null)}
+		/>
+	</div>
 {/snippet}
 
 {#snippet entre(lugar: number)}
@@ -134,6 +136,10 @@
 		min-height: 2.75rem;
 		padding: 0 0.5rem;
 		font-size: 0.875rem;
+	}
+	.creador {
+		margin: 1rem 0;
+		scroll-margin: 1.5rem;
 	}
 	.borrado {
 		margin: 0 0 1.25rem;
