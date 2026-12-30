@@ -84,7 +84,7 @@ test('fuera del laboratorio también hay un solo botón azul', async ({ page }) 
 	await page.goto('aprender');
 	await expect(azules).toHaveText(['Empezar por Algoritmo de Euclides']);
 	await page.goto('fichas/euclides/ejecutar');
-	await expect(azules).toHaveText(['Reproducir']);
+	await expect(azules).toHaveText(['Siguiente']);
 	// Con un dato mal escrito no hay dibujo, y lo principal es volver a ejecutar.
 	await page.getByRole('textbox', { name: 'a', exact: true }).fill('hola');
 	await page.getByRole('button', { name: 'Ejecutar', exact: true }).click();

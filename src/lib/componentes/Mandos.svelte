@@ -3,6 +3,8 @@
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import Pause from '@lucide/svelte/icons/pause';
 	import Play from '@lucide/svelte/icons/play';
+	import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
+	import type { Snippet } from 'svelte';
 
 	/** Para moverse por los pasos: uno a uno, solos o con la barra. */
 	interface Props {
@@ -10,37 +12,45 @@
 		cuantos: number;
 		/** Hay una pregunta por contestar: al llegar a ella se para. */
 		espera?: boolean;
+		/** A qué paso se va desde uno, o null si no hay más. Si no se dice, al de al lado. */
+		siguiente?: (desde: number) => number | null;
+		anterior?: (desde: number) => number | null;
+		/** Otras formas de avanzar, junto a «Siguiente». */
+		children?: Snippet;
 	}
-	let { actual = $bindable(), cuantos, espera = false }: Props = $props();
+	let {
+		actual = $bindable(),
+		cuantos,
+		espera = false,
+		siguiente = (desde) => (desde < cuantos - 1 ? desde + 1 : null),
+		anterior = (desde) => (desde ? desde - 1 : null),
+		children
+	}: Props = $props();
 
 	let andando = $state(false);
-	let reproductor = $state<HTMLButtonElement>();
+	let avanzar = $state<HTMLButtonElement>();
 	const ultimo = $derived(cuantos - 1);
+	const proximo = $derived(siguiente(actual));
 
-	export const enfocar = () => reproductor?.focus({ preventScroll: true });
+	export const enfocar = () => avanzar?.focus({ preventScroll: true });
 	export const parar = () => (andando = false);
+	export function mover(a: number | null) {
+		andando = false;
+		if (a !== null) actual = a;
+	}
 
-	// Los recorridos largos se reproducen más deprisa.
+	// Los recorridos largos avanzan más deprisa.
 	$effect(() => {
 		if (!andando) return;
 		const reloj = setInterval(
 			() => {
-				if (actual < ultimo) actual++;
-				if (actual === ultimo || espera) andando = false;
+				actual = siguiente(actual) ?? actual;
+				if (siguiente(actual) === null || espera) andando = false;
 			},
 			Math.max(80, Math.min(1400, 45_000 / cuantos))
 		);
 		return () => clearInterval(reloj);
 	});
-
-	function reproducir() {
-		if (actual === ultimo) actual = 0;
-		andando = !andando;
-	}
-	function mover(cuanto: number) {
-		andando = false;
-		actual += cuanto;
-	}
 </script>
 
 <div class="mandos">
@@ -48,34 +58,39 @@
 		type="button"
 		class="icono"
 		aria-label="Anterior"
+		title="Anterior"
 		disabled={actual === 0}
-		onclick={() => mover(-1)}
+		onclick={() => mover(anterior(actual))}
 	>
 		<ChevronLeft />
 	</button>
-	<button type="button" class="principal" bind:this={reproductor} onclick={reproducir}>
-		{#if andando}<Pause class="lleno" />{:else}<Play class="lleno" />{/if}
-		{andando ? 'Pausar' : 'Reproducir'}
+	<!-- Al final sirve para volver a empezar: así el teclado no se queda sin botón. -->
+	<button type="button" class="principal" bind:this={avanzar} onclick={() => mover(proximo ?? 0)}>
+		{#if proximo === null}<RotateCcw />Otra vez{:else}Siguiente<ChevronRight />{/if}
 	</button>
-	<button
-		type="button"
-		class="icono"
-		aria-label="Siguiente"
-		disabled={actual === ultimo}
-		onclick={() => mover(1)}
-	>
-		<ChevronRight />
-	</button>
-	<input
-		type="range"
-		min="0"
-		max={ultimo}
-		bind:value={actual}
-		oninput={() => (andando = false)}
-		aria-label="Paso"
-		style:--lleno="{(actual / (ultimo || 1)) * 100}%"
-	/>
-	<span>{actual + 1} de {cuantos}</span>
+	{@render children?.()}
+	<div class="barra">
+		<input
+			type="range"
+			min="0"
+			max={ultimo}
+			bind:value={actual}
+			oninput={() => (andando = false)}
+			aria-label="Paso"
+			style:--lleno="{(actual / (ultimo || 1)) * 100}%"
+		/>
+		<span>{actual + 1} de {cuantos}</span>
+		<button
+			type="button"
+			class="icono"
+			aria-label={andando ? 'Pausar' : 'Avanzar solo'}
+			title={andando ? 'Pausar' : 'Avanzar solo'}
+			disabled={!andando && proximo === null}
+			onclick={() => (andando = !andando)}
+		>
+			{#if andando}<Pause class="lleno" />{:else}<Play />{/if}
+		</button>
+	</div>
 </div>
 
 <style>
@@ -90,7 +105,14 @@
 		min-height: 2.75rem;
 	}
 	.principal {
-		min-width: 8.5rem;
+		min-width: 8rem;
+	}
+	.barra {
+		display: flex;
+		flex: 1 1 14rem;
+		gap: 0.5rem;
+		align-items: center;
+		margin-left: 0.5rem;
 	}
 	span {
 		color: var(--gris);
@@ -98,13 +120,12 @@
 		white-space: nowrap;
 	}
 	input {
-		flex: 1 1 11rem;
-		margin: 0 1rem;
+		flex: 1;
 	}
 	/* Si no cabe todo en una fila, la barra baja con su cuenta. */
 	@container (max-width: 32rem) {
-		input {
-			flex-basis: 60%;
+		.barra {
+			flex-basis: 100%;
 			margin-left: 0;
 		}
 	}

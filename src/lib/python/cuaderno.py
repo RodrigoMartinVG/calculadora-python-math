@@ -21,7 +21,6 @@ import timeit
 import traceback
 import zipfile
 from contextlib import contextmanager, redirect_stderr, redirect_stdout
-from copy import deepcopy
 from fractions import Fraction
 from importlib import metadata
 from pathlib import Path
@@ -30,11 +29,13 @@ import carpeta
 import colores
 import pasar
 import pasos
+from copias import aparte, funcion_de, nombres_de
 from motor import forma, texto
 from vistas import vista
 
 import algoritmos
 
+SUELTO = "<bloque suelto>"  # el código que se sigue paso a paso: no es el de la memoria
 INICIO = "from algoritmos import *"
 MAX_VISTA = 0.5  # segundos que puede tardar un formulario en probar algo
 MEDIDA = 0.02  # segundos que hay que medir para fiarse del reloj de un navegador
@@ -151,6 +152,8 @@ def explicar(error, numero):
     for ruta, linea, nombre in tramos:
         if bloque := re.fullmatch(r"<bloque (\d+)>", ruta):
             lugar = {"linea": linea, "bloque": int(bloque[1]), "archivo": None, "dentro": None}
+        elif ruta == SUELTO:
+            lugar = {"linea": linea, "bloque": None, "archivo": None, "dentro": None}
         elif os.path.dirname(ruta) == carpeta.CARPETA:
             archivo = os.path.basename(ruta)
             lugar = {"linea": linea, "bloque": None, "archivo": archivo, "dentro": None}
@@ -197,7 +200,7 @@ def es_propio(origen):
 
 
 def describir(nombre, valor):
-    funcion = pasos.funcion_de(valor)
+    funcion = funcion_de(valor)
     if funcion:
         escrito = f"{nombre}{inspect.signature(valor)}"
     elif inspect.ismodule(valor):
@@ -216,54 +219,64 @@ def describir(nombre, valor):
     }
 
 
-def seguir(codigo, nombre, archivos, antes=""):
-    """Un código, paso a paso: la llamada a una función o, sin nombre, el bloque entero.
+def seguir(codigo, nombre, archivos, antes="", archivo=None, vigiladas=()):
+    """Un código, paso a paso: entero o, con un nombre, la llamada a esa función.
 
-    `antes` prepara los datos de la llamada: los de la memoria pueden haber cambiado al usarlos.
+    `antes` se ejecuta sin verlo: define la función o prepara los datos de la llamada, que en la
+    memoria pueden haber cambiado. Con un archivo no se ve lo que hay en el cuaderno, como al
+    ejecutarlo.
     """
     carpeta.poner(archivos)
-    origen = "<bloque suelto>"
+    origen, nombres = SUELTO, ambiente
+    if archivo:
+        origen = os.path.join(carpeta.CARPETA, archivo)
+        como = Path(archivo).stem if nombre else "__main__"
+        nombres = {"__name__": como, "__file__": origen}
     try:
-        arbol, previo = ast.parse(codigo, origen), ast.parse(antes, origen)
-        partes = partir(ast.parse(codigo, origen), origen)
+        previo = compile(antes, origen, "exec")
+        # La llamada no es del archivo, aunque use lo que hay en él.
+        suyo = "<llamada>" if nombre else origen
+        arbol = ast.parse(codigo, suyo)
+        partes = partir(ast.parse(codigo, suyo), suyo)
     except SyntaxError as fallo:
         return {"error": explicar(fallo, None)}
+    try:
+        miradas = [pasos.Vigilada(una) for una in vigiladas]
+    except SyntaxError:
+        return {"no": "expresion"}
+    propio = lambda de: de in (origen, "<llamada>") or es_propio(de)  # noqa: E731
     salida = Salida()
-    if nombre:
-        funcion = pasos.funcion_de(ambiente.get(nombre))
-        if not funcion:
-            return {"no": "falta"}
-        suya = funcion.__code__
-        fuente = escritos.get(suya.co_filename)
-        if fuente is None:
-            fuente = Path(suya.co_filename).read_text(encoding="utf-8")
-        hallada = pasos.buscar(fuente, suya.co_filename, suya)
-        if not hallada:
-            return {"no": "cambio"}
-        nodo, primera = hallada
-        visto = pasos.recorte(fuente, nodo, primera)
-        s = pasos.Seguimiento(nodo, fuente, [suya], es_propio, salida, primera)
-    else:
-        visto = codigo
-        s = pasos.Seguimiento(
-            arbol, codigo, partes, lambda de: de == origen or es_propio(de), salida, suelto=True
-        )
-    with sin_tocar([arbol, previo], nombre), redirect_stdout(salida), redirect_stderr(salida):
+    usados = {nodo.id for nodo in ast.walk(arbol) if isinstance(nodo, ast.Name)}
+    usados |= nombres_de(previo) | {nombre, *(n for una in miradas for n in una.nombres)}
+    with sin_tocar(usados, nombres, propio), redirect_stdout(salida), redirect_stderr(salida):
         try:
-            with redirect_stdout(Salida()):
-                exec(compile(previo, origen, "exec"), ambiente)
-        except BaseException as fallo:
+            with redirect_stdout(Salida()), sin_quedarse():
+                exec(previo, nombres)
+        except (Exception, SystemExit) as fallo:
             return {"error": explicar(fallo, None)}
-        if nombre and hasattr(ambiente[nombre], "cache_clear"):
-            ambiente[nombre].cache_clear()  # con todo ya guardado, no entraría en la función
-        valor, fallo = pasos.correr(s, *(lambda p=parte: eval(p, ambiente) for parte in partes))
-        if not nombre and not fallo:
-            s.terminar(ambiente, valor)
+        except pasos.Basta:
+            return {"no": "tarda"}
+        hallar = buscador({origen: antes if nombre else codigo}, None if nombre else origen)
+        raiz, entradas = None, partes
+        if nombre:
+            funcion = funcion_de(nombres.get(nombre))
+            if not funcion:
+                return {"no": "falta"}
+            if not hallar(funcion.__code__):
+                return {"no": "cambio"}
+            entradas = [funcion.__code__]
+            if hasattr(nombres[nombre], "cache_clear"):
+                nombres[nombre].cache_clear()  # con todo ya guardado, no entraría en la función
+        else:
+            raiz = pasos.Lugar(arbol, codigo, codigo)
+        s = pasos.Seguimiento(hallar, propio, salida, raiz, entradas, miradas)
+        valor, fallo = pasos.correr(s, *(lambda p=parte: eval(p, nombres) for parte in partes))
+        if not isinstance(fallo, pasos.Basta):
+            s.terminar(None if archivo else valor, fallo)
         resultado = None if fallo else pasos.breve(valor)
     detenido = isinstance(fallo, pasos.Basta)
     return {
         **s.resumen(),
-        "codigo": visto,
         "resultado": resultado,
         "perezosa": inspect.isgenerator(valor),
         "detenido": detenido,
@@ -271,52 +284,44 @@ def seguir(codigo, nombre, archivos, antes=""):
     }
 
 
+def buscador(sueltos, entero):
+    """Da el lugar donde está escrita una función. Lo de `entero` se ve entero, y no solo ella."""
+
+    def hallar(codigo):
+        origen = codigo.co_filename
+        fuente = sueltos.get(origen) or escritos.get(origen)
+        if fuente is None:
+            fuente = Path(origen).read_text(encoding="utf-8")
+        hallada = pasos.buscar(fuente, origen, codigo)
+        if not hallada:
+            return None
+        nodo, primera = hallada
+        if origen == entero:
+            return pasos.Lugar(nodo, fuente, fuente, nombre=nodo.name)
+        visto = pasos.recorte(fuente, nodo, primera)
+        # Las líneas llevan el número que tienen en su bloque o en su archivo.
+        de_fuera = os.path.dirname(origen) == LIBRERIA
+        return pasos.Lugar(nodo, fuente, visto, primera, nodo.name, de_fuera)
+
+    return hallar
+
+
 @contextmanager
-def sin_tocar(arboles, nombre):
+def sin_tocar(usados, nombres, propio):
     """Lo que pase dentro no deja nada: ni en la memoria, ni en los archivos, ni en el azar."""
-    memoria, archivos, azar = dict(ambiente), dict(carpeta.puestos), random.getstate()
-    ambiente.update(copiar(alcance(arboles, nombre)))
+    archivos, azar, estaban = dict(carpeta.puestos), random.getstate(), set(sys.modules)
+    suyos = [(vars(modulo), n) for modulo in carpeta.importados() for n in vars(modulo)]
     try:
-        yield
+        with aparte([*suyos, *((nombres, n) for n in usados)], propio, ambiente):
+            yield
     finally:
-        ambiente.clear()
-        ambiente.update(memoria)
         random.setstate(azar)
         graficas()
         carpeta.tomar()
         carpeta.poner(archivos)
-
-
-def alcance(arboles, nombre):
-    """Los datos de la memoria a los que puede llegar un código, también por sus funciones."""
-    nodos = (nodo for arbol in arboles for nodo in ast.walk(arbol))
-    pendientes = {nodo.id for nodo in nodos if isinstance(nodo, ast.Name)} | {nombre}
-    vistos, datos_suyos = set(), {}
-    while pendientes:
-        uno = pendientes.pop()
-        if uno in vistos or uno not in ambiente:
-            continue
-        vistos.add(uno)
-        valor = ambiente[uno]
-        if funcion := pasos.funcion_de(valor):
-            pendientes.update(funcion.__code__.co_names)
-        elif not (callable(valor) or inspect.ismodule(valor)):
-            datos_suyos[uno] = valor
-    return datos_suyos
-
-
-def copiar(valores):
-    """Una copia de todo a la vez: si dos nombres son la misma lista, lo siguen siendo."""
-    try:
-        return deepcopy(valores)
-    except Exception:  # algo no se puede copiar, como un archivo abierto: lo demás, sí
-        copias = {}
-        for nombre, valor in valores.items():
-            try:
-                copias[nombre] = deepcopy(valor)
-            except Exception:
-                pass
-        return copias
+        for modulo in carpeta.importados():
+            if modulo.__name__ not in estaban:
+                sys.modules.pop(modulo.__name__, None)
 
 
 @contextmanager

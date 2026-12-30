@@ -7,6 +7,8 @@ import sys
 
 import carpeta
 import colores
+import copias
+import cuentas
 import motor
 import pasar
 import pasos
@@ -28,7 +30,7 @@ def pedir():
     # Un archivo propio puede llamarse como uno de estos, y entonces los tapa.
     sys.modules |= {
         modulo.__name__: modulo
-        for modulo in (carpeta, colores, cuaderno, motor, pasar, pasos, vistas)
+        for modulo in (carpeta, colores, copias, cuaderno, cuentas, motor, pasar, pasos, vistas)
     }
     os.chdir(AQUI)
     sys.path[:] = rutas

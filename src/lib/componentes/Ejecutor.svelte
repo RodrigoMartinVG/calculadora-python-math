@@ -93,7 +93,7 @@
 				/>
 			</label>
 		{/each}
-		<!-- Con el dibujo delante, lo principal es reproducirlo. -->
+		<!-- Con el dibujo delante, lo principal es avanzar. -->
 		<button class={{ principal: fallo }} disabled={ocupado}>Ejecutar</button>
 		<button
 			type="button"

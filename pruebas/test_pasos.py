@@ -50,14 +50,15 @@ def pruebas_de(r):
 def test_una_funcion_linea_a_linea(seguir):
     r = seguir(MEDIA, "media([4, 6])", "media")
     vistos = list(recorrer(r))
-    assert r["codigo"] == MEDIA.rstrip()
+    lugar = r["lugares"][0]
+    assert (lugar["nombre"], lugar["codigo"]) == ("media", MEDIA.rstrip())
     assert [paso["linea"] for paso, _ in vistos] == [2, 3, 4, 3, 4, 3, 5, 5]
     assert vistos[0][1] == {"xs": "[4, 6]"}
     assert vistos[2][1] == {"xs": "[4, 6]", "total": "0", "i": "0"}
     assert vistos[-1][0]["devuelve"] == r["resultado"] == "5.0"
     assert r["pasos"][3]["cambian"].keys() == {"total"}  # solo lo que cambia
-    assert r["bucle"] == [3, 4]
-    assert r["posiciones"] == {"xs": [["i"], []]}
+    assert lugar["bucle"] == [3, 4]
+    assert lugar["posiciones"] == {"xs": [["i"], []]}
     assert pruebas_de(r) == [("i", True), ("i", True), ("i", False)]
     assert r["pasos"][0]["cambian"]["xs"]["casillas"] == ["4", "6"]
 
@@ -110,22 +111,101 @@ def test_un_if_en_una_sola_linea(seguir):
 def test_una_funcion_que_se_llama_a_si_misma(seguir):
     r = seguir(FACTORIAL, "factorial(2)", "factorial")
     assert r["marcos"] == [
-        {"llamada": "factorial(2)", "padre": None},
-        {"llamada": "factorial(1)", "padre": 0},
-        {"llamada": "factorial(0)", "padre": 1},
+        {"llamada": "factorial(2)", "padre": None, "lugar": 0, "da": "2"},
+        {"llamada": "factorial(1)", "padre": 0, "lugar": 0, "da": "1"},
+        {"llamada": "factorial(0)", "padre": 1, "lugar": 0, "da": "1"},
     ]
-    vueltas = [(p["marco"], p["devuelve"]) for p in r["pasos"] if "devuelve" in p]
-    assert vueltas == [(2, "1"), (1, "1"), (0, "2")]
-    assert [n["n"] for _, n in recorrer(r)] == list("221100012")
+    salidas = [(p["marco"], p["devuelve"]) for p in r["pasos"] if "devuelve" in p]
+    assert salidas == [(2, "1"), (1, "1"), (0, "2")]
+    assert [n["n"] for _, n in recorrer(r)] == list("22110001122")
 
 
-def test_lo_que_llama_por_dentro_cuenta_como_un_paso(seguir):
-    codigo = (
-        "def doble(x):\n    y = 2 * x\n    return y\n\ndef f(x):\n    a = doble(x)\n    return a\n"
-    )
+def test_al_volver_se_ve_lo_que_queda_por_hacer(seguir):
+    """Después de `factorial(1)`, en la línea que la llamó queda `2 * 1`."""
+    r = seguir(FACTORIAL, "factorial(2)", "factorial")
+    vueltas = [(p["marco"], p["vuelve"], p["cuenta"]) for p in r["pasos"] if "vuelve" in p]
+    assert vueltas == [(1, 2, "return 1 * 1"), (0, 1, "return 2 * 1")]
+    fib = "def fib(n):\n    return n if n < 2 else fib(n - 1) + fib(n - 2)\n"
+    pasos = seguir("", f"{fib}s = fib(1) + fib(0) * 5")["pasos"]
+    assert [p["cuenta"] for p in pasos if "vuelve" in p] == ["s = 1 + fib(0) * 5", "s = 1 + 0 * 5"]
+
+
+def test_se_entra_en_todas_las_funciones_propias(seguir):
+    codigo = """def doble(x):
+    y = 2 * x
+    return y
+
+def f(x):
+    a = doble(x)
+    return sum([a])
+"""
     r = seguir(codigo, "f(3)", "f")
-    assert [p["linea"] for p in r["pasos"]] == [2, 3, 3]
-    assert len(r["marcos"]) == 1
+    assert [m["llamada"] for m in r["marcos"]] == ["f(3)", "doble(3)"]
+    assert [lugar["nombre"] for lugar in r["lugares"]] == ["f", "doble"]
+    # En `sum`, que es de Python, no se entra.
+    assert [(p["marco"], p["linea"]) for p in r["pasos"]] == [
+        (0, 2), (1, 2), (1, 3), (1, 3), (0, 2), (0, 3), (0, 3),
+    ]  # fmt: skip
+    # Las que calculan los datos de la llamada no son lo que se pidió ver.
+    r = seguir(codigo, "f(doble(3))", "f")
+    assert [m["llamada"] for m in r["marcos"]] == ["f(6)", "doble(6)"]
+
+
+def test_en_un_bloque_se_entra_en_lo_que_define_y_en_los_algoritmos(seguir):
+    r = seguir("", f"{FACTORIAL}\nmcd(factorial(3), 4)")
+    assert [m["llamada"] for m in r["marcos"][::4]] == [None, "factorial(0)"]
+    assert r["marcos"][-1]["llamada"] == "mcd(6, 4)"
+    # Lo del bloque se ve en el propio bloque, y lo de fuera, aparte.
+    del_bloque, de_la_funcion, del_algoritmo = r["lugares"]
+    assert del_bloque["codigo"] == de_la_funcion["codigo"]
+    assert del_algoritmo["codigo"].startswith("def mcd(a, b):")
+    assert [p["linea"] for p in r["pasos"] if p["marco"] == 4][:2] == [2, 3]
+
+
+def test_un_bloque_que_es_una_sola_expresion(seguir):
+    r = seguir("", "mcd(48, 18)")
+    assert [(p["marco"], p["linea"]) for p in r["pasos"][:2]] == [(0, 1), (1, 2)]
+    assert r["lugares"][1]["desde"] == 1  # un algoritmo se cuenta desde su primera línea
+
+
+def test_los_objetos_dicen_lo_que_guardan(seguir):
+    codigo = """class Cuenta:
+    def __init__(self, saldo):
+        self.saldo = saldo
+    def sacar(self, n):
+        self.saldo -= n
+        return self
+c = Cuenta(100)
+c.sacar(30)
+[c]"""
+    r = seguir("", codigo)
+    assert [m["llamada"] for m in r["marcos"]] == [None, "Cuenta(100)", "sacar(30)"]
+    assert "da" not in r["marcos"][1]  # `__init__` no devuelve nada
+    vistos = [v for _, v in recorrer(r)]
+    assert vistos[-1] == {"c": "Cuenta(saldo=70)"}
+    assert r["resultado"] == "[Cuenta(saldo=70)]"
+    cuentas = [p.get("cuenta") for p in r["pasos"]]
+    assert "self.saldo = 100" in cuentas and "self.saldo = 100 - 30" in cuentas
+    nodos = "class N:\n    def __init__(self, v, s):\n        self.v, self.s = v, s\n"
+    r = seguir("", f"{nodos}n = N(1, N(2, None))\nn.s.s = n\nn")
+    assert r["resultado"].startswith("N(v=1, s=N(v=2, s=N(v=1, ") and "…" in r["resultado"]
+
+
+def test_se_avisa_de_dos_nombres_para_la_misma_lista(seguir):
+    codigo = """def vaciar(lista):
+    lista.clear()
+a = [1]
+b = a
+c = [1]
+vaciar(b)
+b = [2]
+b"""
+    r = seguir("", codigo)
+    juntas = [(p["marco"], p["linea"], p["juntas"]) for p in r["pasos"] if "juntas" in p]
+    aqui = {"a": {"aqui": ["b"], "fuera": None}, "b": {"aqui": ["a"], "fuera": None}}
+    assert juntas[0] == (0, 5, aqui)
+    assert juntas[1] == (1, 2, {"lista": {"aqui": [], "fuera": "b"}})
+    assert juntas[2] == (0, 8, {})
 
 
 def test_lo_que_cambia_con_global_tambien_se_ve(seguir, pedir):
@@ -147,7 +227,7 @@ def fib(n):
 fib(6)"""
     r = seguir(codigo, "fib(3)", "fib")
     assert r["resultado"] == "2"
-    assert r["codigo"].startswith("@lru_cache\ndef fib(n):")
+    assert r["lugares"][0]["codigo"].startswith("@lru_cache\ndef fib(n):")
     assert [m["llamada"] for m in r["marcos"]] == ["fib(3)", "fib(2)", "fib(1)", "fib(0)"]
 
 
@@ -169,7 +249,8 @@ def test_dice_donde_falla(seguir):
     return xs[5]
 """
     r = seguir(codigo, "ultimo([1])", "ultimo")
-    assert [(p["linea"], p["falla"]) for p in r["pasos"] if "falla" in p] == [(6, True)]
+    fallos = [(p["linea"], p["falla"]) for p in r["pasos"] if "falla" in p]
+    assert fallos == [(6, "IndexError: list index out of range")]
     assert (r["error"]["tipo"], r["resultado"]) == ("IndexError", None)
 
 
@@ -188,10 +269,66 @@ def test_lo_que_escribe_se_anota_en_su_paso(seguir):
 
 
 def test_un_bucle_que_no_termina_se_para_y_deja_ver_sus_pasos(seguir, monkeypatch):
-    monkeypatch.setattr(pasos, "MAX_SEGUNDOS", 0.3)
+    monkeypatch.setattr(pasos, "MAX_SEGUNDOS", 1)
     r = seguir("def f(n):\n    while n > 0:\n        n = n + 1\n", "f(1)", "f")
     assert r["detenido"] and r["error"] is None and r["resultado"] is None
     assert len(r["pasos"]) == pasos.MAX_PASOS < r["total"]
+    assert r["marcos"][0]["cortada"]
+
+
+def test_si_no_cabe_todo_se_pierde_antes_lo_de_mas_adentro(seguir):
+    """El bloque se ve entero, y de las funciones quedan las primeras llamadas."""
+    codigo = """def es_primo(n):
+    for d in range(2, n):
+        if n % d == 0:
+            return False
+    return True
+cuantos = 0
+for n in range(2, 300):
+    if es_primo(n):
+        cuantos += 1
+        print(n)
+cuantos"""
+    r = seguir("", codigo)
+    raiz = [p for p in r["pasos"] if p["marco"] == 0]
+    assert raiz[-1]["fin"] and r["total"] > 10_000 and len(r["pasos"]) <= pasos.MAX_PASOS
+    assert len([p for p in raiz if p["linea"] == 7 and "vuelve" not in p]) == 299
+    dentro = {p["marco"] for p in r["pasos"]} - {0}
+    assert dentro == set(range(1, len(dentro) + 1))  # las primeras, seguidas y enteras
+    assert not any(r["marcos"][n].get("cortada") for n in dentro)
+    # Lo que se escribió en lo que ya no está no se pierde.
+    primos = [int(x) for p in r["pasos"] for x in p.get("escribe", "").split()]
+    assert len(primos) == int(r["resultado"]) and primos == sorted(primos)
+
+
+def test_lo_que_escribe_una_llamada_que_no_se_guarda(seguir):
+    codigo = "def f(n):\n    print(n)\n    for _ in range(50):\n        n += 1\n"
+    r = seguir("", codigo + "for i in range(200):\n    f(i)")
+    escrito = "".join(p.get("escribe", "") for p in r["pasos"])
+    assert escrito == "".join(f"{n}\n" for n in range(200))
+
+
+def test_una_funcion_que_no_termina_deja_ver_como_empieza(seguir, monkeypatch):
+    monkeypatch.setattr(pasos, "MAX_SEGUNDOS", 1)
+    r = seguir("", "def f(n):\n    while n:\n        n += 1\nx = f(1)")
+    assert r["detenido"] and not r["marcos"][0].get("cortada")
+    assert len([p for p in r["pasos"] if p["marco"] == 1]) >= pasos.RESERVA
+    assert r["marcos"][1]["cortada"]
+
+
+def test_en_una_recursion_quedan_enteros_los_primeros_niveles(seguir):
+    r = seguir("", FACTORIAL.replace("n * factorial(n - 1)", "factorial(n - 1) + factorial(n - 1)")
+               + "factorial(12)")  # fmt: skip
+    assert r["resultado"] == "4096"
+    marcos, guardados = r["marcos"], {p["marco"] for p in r["pasos"]}
+    de_la_primera = [n for n, m in enumerate(marcos) if m["padre"] == 1]
+    assert len(de_la_primera) == 2 and guardados >= {0, 1, *de_la_primera}
+    assert not marcos[1].get("cortada")
+
+
+def test_una_recursion_sin_final_dice_por_que_falla(seguir):
+    r = seguir("", "def cae(n):\n    return cae(n + 1)\ncae(1)")
+    assert r["error"]["tipo"] == "RecursionError" and r["pasos"][-1]["falla"]
 
 
 def test_tambien_se_para_si_no_termina_otra_funcion(seguir, monkeypatch):
@@ -201,7 +338,7 @@ def test_tambien_se_para_si_no_termina_otra_funcion(seguir, monkeypatch):
 
 
 def test_los_dos_topes_que_se_dicen_en_los_documentos():
-    assert (pasos.MAX_PASOS, pasos.MAX_SEGUNDOS) == (2000, 5)
+    assert (pasos.MAX_PASOS, pasos.MAX_SEGUNDOS) == (4000, 5)
 
 
 # Un bloque suelto
@@ -245,6 +382,146 @@ def test_un_bloque_que_falla(seguir):
     assert [p["linea"] for p in r["pasos"] if p.get("falla")] == [2]
     assert r["error"]["tipo"] == "ZeroDivisionError"
     assert not any(p.get("fin") for p in r["pasos"])
+
+
+def test_un_bloque_sin_bucles_ni_funciones(seguir):
+    r = seguir("", "x = 5\ny = x * 2\nprint(x, y)\nx + y")
+    assert [p.get("cuenta") for p in r["pasos"]] == [
+        None,
+        "y = 5 * 2",
+        "print(5, 10)",
+        "5 + 10",
+        None,
+    ]
+    assert [p.get("escribe") for p in r["pasos"]][3] == "5 10\n"
+    assert r["resultado"] == "15"
+    assert seguir("", "x = (")["error"]["linea"] == 1
+
+
+def test_lo_que_ocupa_varias_lineas_es_un_paso(seguir):
+    codigo = """xs = [
+    1,
+    2,
+]
+if (xs[0] == 1
+        and xs[1] == 2):
+    y = sum(
+        xs
+    )
+y"""
+    r = seguir("", codigo)
+    assert [p["linea"] for p in r["pasos"]] == [1, 5, 7, 10, 10]
+    assert r["pasos"][2]["prueba"]["si"]
+
+
+def test_el_cuerpo_de_una_clase_y_una_lambda_cuentan_como_un_paso(seguir):
+    r = seguir("", "class P:\n    a = 1\n    b = 2\nf = lambda x: x + 1\nf(P.a)")
+    assert [(p["marco"], p["linea"]) for p in r["pasos"]] == [(0, 1), (0, 4), (0, 5), (0, 5)]
+
+
+def test_un_bloque_que_solo_define_una_funcion_no_hace_falta_ejecutarlo(seguir, pedir):
+    r = pedir("seguir", "factorial(1)", "factorial", {}, FACTORIAL)
+    assert r["resultado"] == "1"
+    assert not pedir("definido")["nombres"]
+    assert pedir("seguir", "f(1)", "f", {}, "def f(x) return")["error"]["tipo"] == "SyntaxError"
+
+
+# Vigilar
+
+
+def test_una_expresion_en_cada_paso(pedir):
+    codigo = "def f(xs):\n    s = 0\n    for x in xs:\n        s += x\n    return s\nf([1, 2])"
+    r = pedir("seguir", codigo, None, {}, "", None, ["s + 1", "s > 0", "xs[5]"])
+    valen = [(p["linea"], *p["vigila"]) for p in r["pasos"] if "vigila" in p]
+    assert valen == [
+        (1, None, None, None),  # en el bloque no hay ninguna `s`
+        (2, None, None, "IndexError"),
+        (3, "1", "False", "IndexError"),
+        (3, "2", "True", "IndexError"),
+        (3, "4", "True", "IndexError"),
+    ]
+    assert pedir("seguir", codigo, None, {}, "", None, ["s = 1"]) == {"no": "expresion"}
+
+
+def test_vigilar_no_cambia_nada(pedir, ejecutar):
+    ejecutar(
+        "veces = 0\ndef cuenta():\n    global veces\n    veces += 1\n"
+        "    print('eh')\n    return veces"
+    )
+    codigo = "import random\nrandom.seed(1)\nxs = [3, 2, 1]\nxs.append(random.random())\nxs, veces"
+    solo = pedir("seguir", codigo, None, {})
+    con = pedir("seguir", codigo, None, {}, "", None, ["xs.pop()", "cuenta()", "random.random()"])
+    assert solo["resultado"] == con["resultado"]
+    assert con["pasos"][3]["vigila"][:2] == ["1", "1"]
+    assert not any("escribe" in p for p in con["pasos"])
+    assert pedir("mirar", "", "veces")["valor"] == "0"
+
+
+def test_lo_vigilado_no_usa_lo_que_dejo_otra_vez(pedir, ejecutar):
+    ejecutar("n = 99")
+    r = pedir("seguir", "n = 1\nn = 2", None, {}, "", None, ["n"])
+    assert [p["vigila"] for p in r["pasos"] if "vigila" in p] == [[None], ["1"], ["2"]]
+
+
+# Los archivos
+
+OPS = """veces = 0
+
+def mas(a):
+    global veces
+    veces += 1
+    return a + 1
+
+if __name__ == '__main__':
+    print(mas(3))
+"""
+
+
+def test_un_archivo_entero(pedir, ejecutar):
+    ejecutar("veces = 7", {"ops.py": OPS})
+    r = pedir("seguir", OPS, None, {"ops.py": OPS}, "", "ops.py")
+    assert [m["llamada"] for m in r["marcos"]] == [None, "mas(3)"]
+    assert {lugar["codigo"] for lugar in r["lugares"]} == {OPS}
+    assert [p["linea"] for p in r["pasos"]] == [1, 3, 8, 9, 5, 6, 6, 9, 9]
+    assert r["pasos"][-1]["escribe"] == "4\n"
+    # No ve lo del cuaderno, ni le deja nada.
+    assert next(recorrer(r))[1] == {}
+    assert pedir("mirar", "", "veces")["valor"] == "7"
+
+
+def test_una_funcion_de_un_archivo_sin_importarla(pedir):
+    r = pedir("seguir", "mas(4)", "mas", {"ops.py": OPS}, OPS, "ops.py")
+    assert (r["resultado"], r["lugares"][0]["codigo"].count("\n")) == ("5", 3)
+    # Se ve ella sola, con los números que tiene en el archivo.
+    assert r["lugares"][0]["desde"] == 3
+    assert "escribe" not in r["pasos"][0]  # se importa: no se ejecuta como programa
+    assert pedir("seguir", "nada(4)", "nada", {"ops.py": OPS}, OPS, "ops.py") == {"no": "falta"}
+
+
+def test_lo_que_guarda_un_archivo_importado_tampoco_cambia(seguir, pedir, ejecutar):
+    archivos = {"ops.py": OPS + "vistos = []\ndef ver(x):\n    vistos.append(x)\n"}
+    ejecutar("import ops\nops.mas(1)\nops.ver(1)", archivos)
+    r = seguir("", "ops.ver(2)\nops.mas(1)\nops.veces, ops.vistos", archivos=archivos)
+    assert r["resultado"] == "(2, [1, 2])"
+    assert ejecutar("ops.veces, ops.vistos", archivos)["valor"] == "(1, [1])"
+
+
+def test_lo_que_se_importa_al_seguir_se_olvida(seguir, ejecutar):
+    archivos = {"ops.py": OPS}
+    assert seguir("", "import ops\nops.mas(1)\nops.veces", archivos=archivos)["resultado"] == "1"
+    assert ejecutar("import ops\nops.veces", archivos)["valor"] == "0"
+
+
+def test_ni_lo_que_guarda_una_clase(seguir, ejecutar):
+    codigo = """class C:
+    cuantas, todas = 0, []
+    def __init__(self):
+        C.cuantas += 1
+        C.todas.append(1)
+C()"""
+    ejecutar(codigo)
+    assert seguir("", "C()\nC.cuantas, C.todas")["resultado"] == "(2, [1, 1])"
+    assert ejecutar("C.cuantas, C.todas")["valor"] == "(1, [1])"
 
 
 # No deja nada cambiado
@@ -317,7 +594,8 @@ n = 1"""
 def test_una_funcion_de_un_archivo(seguir):
     archivos = {"ops.py": "import math\n\n\ndef mas(a):\n    b = a + 1\n    return b\n"}
     r = seguir("from ops import mas", "mas(2)", "mas", archivos)
-    assert (r["codigo"], r["resultado"]) == ("def mas(a):\n    b = a + 1\n    return b", "3")
+    suyo = r["lugares"][0]["codigo"]
+    assert (suyo, r["resultado"]) == ("def mas(a):\n    b = a + 1\n    return b", "3")
     archivos["ops.py"] = "def mas(a):\n    return a + 1\n"
     assert seguir("", "mas(2)", "mas", archivos) == {"no": "cambio"}
 
@@ -332,14 +610,14 @@ triple = crear(3)
 def f(): return 1
 def f(): return 2"""
     r = seguir(codigo, "triple(4)", "triple")
-    assert r["codigo"] == "def veces(x):\n    r = k * x\n    return r"
+    assert r["lugares"][0]["codigo"] == "def veces(x):\n    r = k * x\n    return r"
     assert ([p["linea"] for p in r["pasos"]], r["resultado"]) == ([2, 3, 3], "12")
-    assert seguir("", "f()", "f")["codigo"] == "def f(): return 2"
+    assert seguir("", "f()", "f")["lugares"][0]["codigo"] == "def f(): return 2"
 
 
 def test_los_algoritmos_de_la_libreria(seguir):
     r = seguir("", "mcd(48, 18)", "mcd")
-    assert r["codigo"].startswith("def mcd(a, b):") and r["resultado"] == "6"
+    assert r["lugares"][0]["codigo"].startswith("def mcd(a, b):") and r["resultado"] == "6"
     assert all(p["linea"] > 1 for p in r["pasos"])
 
 
@@ -354,7 +632,7 @@ def test_las_posiciones_salen_del_codigo(seguir):
     return A
 """
     r = seguir(codigo, "f([[0, 0], [0, 0]], [1, 2])", "f")
-    assert r["posiciones"] == {"A": [["i"], ["j"]], "xs": [["i", "j"], []]}
+    assert r["lugares"][0]["posiciones"] == {"A": [["i"], ["j"]], "xs": [["i", "j"], []]}
     assert r["pasos"][0]["cambian"]["A"]["filas"] == [["0", "0"], ["0", "0"]]
 
 
@@ -369,7 +647,35 @@ def test_lo_muy_largo_se_abrevia():
     assert "filas" not in pasos.describir([[0] * 13])
 
 
+def test_un_diccionario_y_un_texto_en_casillas(seguir):
+    r = seguir("", "p = 'ab'\nc = {}\nfor i in range(2):\n    c[p[i]] = i\nq = 'zz'")
+    cambian = [p.get("cambian", {}) for p in r["pasos"]]
+    assert cambian[1]["p"] == {"texto": "'ab'", "tipo": "str", "casillas": ["a", "b"]}
+    assert cambian[-3]["c"] | {"texto": ""} == {
+        "texto": "", "tipo": "dict", "claves": ["'a'", "'b'"], "casillas": ["0", "1"],
+    }  # fmt: skip
+    assert cambian[-1]["q"] == {"texto": "'zz'", "tipo": "str"}  # sus letras no se usan
+
+
 def test_una_lista_por_comprension_es_un_paso(seguir):
     r = seguir("def f(xs):\n    ys = [x * 2 for x in xs]\n    return ys\n", "f([1, 2, 3])", "f")
     assert [p["linea"] for p in r["pasos"]] == [2, 3, 3]
     assert list(recorrer(r))[1][1] == {"xs": "[1, 2, 3]", "ys": "[2, 4, 6]"}
+
+
+def test_un_error_que_el_codigo_atrapa(seguir):
+    codigo = """def parte(x):
+    return 1 / x
+
+try:
+    if parte(0) > 1:
+        x = 1
+except ZeroDivisionError:
+    x = 0
+for n in iter([1]):
+    x = n"""
+    r = seguir("", codigo)
+    (salta,) = [p for p in r["pasos"] if "atrapa" in p]
+    assert (salta["linea"], salta["atrapa"]) == (7, "ZeroDivisionError: division by zero")
+    assert "prueba" not in salta  # la condición no llegó a saberse
+    assert [p["falla"] for p in r["pasos"] if "falla" in p] == [salta["atrapa"]]

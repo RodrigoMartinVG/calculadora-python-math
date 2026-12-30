@@ -1,15 +1,13 @@
 /// <reference lib="webworker" />
 /** Enciende Python en un hilo aparte, para no congelar la página, y atiende lo que se le pide. */
 import { loadPyodide, version, type PyodideAPI } from 'pyodide';
-import carpeta from './carpeta.py?raw';
-import colores from './colores.py?raw';
-import cuaderno from './cuaderno.py?raw';
-import dibujar from './_dibujar.py?raw';
-import motor from './motor.py?raw';
-import pasar from './pasar.py?raw';
-import pasos from './pasos.py?raw';
-import vistas from './vistas.py?raw';
 
+/** El Python de la web: el motor de las fichas, el cuaderno y lo que usan. */
+const propios = import.meta.glob<string>('./*.py', {
+	query: '?raw',
+	import: 'default',
+	eager: true
+});
 const algoritmos = import.meta.glob<string>('/algoritmos/*.py', {
 	query: '?raw',
 	import: 'default',
@@ -27,14 +25,7 @@ async function encender(modulo: string) {
 	python.FS.mkdir('algoritmos');
 	for (const [ruta, codigo] of Object.entries(algoritmos))
 		python.FS.writeFile(ruta.slice(1), codigo);
-	python.FS.writeFile('carpeta.py', carpeta);
-	python.FS.writeFile('colores.py', colores);
-	python.FS.writeFile('pasar.py', pasar);
-	python.FS.writeFile('motor.py', motor);
-	python.FS.writeFile('pasos.py', pasos);
-	python.FS.writeFile('vistas.py', vistas);
-	python.FS.writeFile('_dibujar.py', dibujar);
-	python.FS.writeFile('cuaderno.py', cuaderno);
+	for (const [ruta, codigo] of Object.entries(propios)) python.FS.writeFile(ruta.slice(2), codigo);
 	return { python, atender: python.pyimport(modulo).atender as Atender };
 }
 

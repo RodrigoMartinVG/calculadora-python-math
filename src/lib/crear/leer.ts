@@ -207,32 +207,33 @@ const deAntes = (nodos: Nodo[], codigo: string) =>
 		.map(({ from, to }) => codigo.slice(from, to).trimEnd())
 		.join('\n');
 
-/** La última llamada que no está dentro de un bucle ni de otra función. */
+/** La última llamada que no está dentro de un bucle ni de otra función, y dónde está. */
 export function ultimaLlamada(codigo: string, funciones: string[]) {
 	const nodos = hijos(raizDe(codigo));
 	for (const [i, nodo] of [...nodos.entries()].toReversed()) {
 		if (!/^(Expression|Assign)Statement$/.test(nodo.name) || conErrores(nodo)) continue;
 		const llamada = llamadaEn(nodo, codigo, funciones);
-		if (llamada) return { ...llamada, antes: deAntes(nodos.slice(0, i), codigo) };
+		if (llamada) return { ...llamada, antes: deAntes(nodos.slice(0, i), codigo), desde: nodo.from };
 	}
 	return null;
 }
 
-/**
- * Lo que merece verse paso a paso de un bloque: entero, si tiene un bucle o una condición, o la
- * función a la que llama al final. Las que define él mismo también cuentan.
- */
-export function queSeguir(codigo: string, funciones: string[]) {
-	const nodos = hijos(raizDe(codigo));
-	if (nodos.some(conErrores)) return null;
-	if (nodos.some(({ name }) => /^(For|While|If)Statement$/.test(name)))
-		return { nombre: null, codigo, antes: '' };
-	const ultimo = nodos.at(-1);
-	if (!ultimo || !/^(Expression|Assign)Statement$/.test(ultimo.name)) return null;
-	const suyas = [...codigo.matchAll(/^def (\w+)/gm)].map(([, nombre]) => nombre!);
-	const llamada = llamadaEn(ultimo, codigo, [...funciones, ...suyas]);
-	return llamada && { ...llamada, antes: deAntes(nodos.slice(0, -1), codigo) };
+/** Las funciones que define un código, con los datos que pide cada una: `a, b=2`. */
+export function definidas(codigo: string) {
+	return hijos(raizDe(codigo)).flatMap((nodo) => {
+		const suya = nodo.name === 'DecoratedStatement' ? nodo.getChild('FunctionDefinition') : nodo;
+		const [nombre, datos] = [suya?.getChild('VariableName'), suya?.getChild('ParamList')];
+		if (suya?.name !== 'FunctionDefinition' || suya.getChild('async') || !nombre || !datos)
+			return [];
+		const pide = codigo.slice(datos.from + 1, datos.to - 1);
+		return [{ nombre: codigo.slice(nombre.from, nombre.to), pide }];
+	});
 }
+
+/** Un código que solo define funciones: al ejecutarlo todavía no pasa nada que ver. */
+export const soloDefine = (codigo: string) =>
+	definidas(codigo).length > 0 &&
+	hijos(raizDe(codigo)).every(({ name }) => /^(Function|Class|Decorated|Import)/.test(name));
 
 /** `np.array(…)` es la misma matriz, guardada de otra forma. */
 function sinNumpy(nodo: Nodo, texto: Texto): [Nodo, boolean] {

@@ -1,13 +1,13 @@
 <script lang="ts">
-	import type { Dicho } from '#lib/pasos.ts';
+	import type { Dicho, Marcas } from '#lib/pasos.ts';
 
-	/** Una lista o una matriz en casillas, con el nombre de quien apunta a cada posición. */
+	/** Una lista, un diccionario o una matriz en casillas, y quién apunta a cada una. */
 	interface Props {
 		nombre: string;
 		valor: Dicho;
 		antes: Dicho | undefined;
-		/** Dónde está cada nombre que el código usa como posición: en la fila y en la columna. */
-		marcas: [fila: Record<string, number>, columna: Record<string, number>];
+		/** Lo que vale cada nombre que el código usa como posición. Si no usa ninguno, nada. */
+		marcas: Marcas | null;
 	}
 	let { nombre, valor, antes, marcas }: Props = $props();
 
@@ -15,14 +15,26 @@
 	const previas = $derived(antes?.filas ?? [antes?.casillas ?? []]);
 	const deFilas = $derived(!!valor.filas);
 	const ancho = $derived(Math.max(...filas.map((fila) => fila.length)));
-	const [arriba, lado] = $derived(deFilas ? [marcas[1], marcas[0]] : [marcas[0], {}]);
+	const [arriba, lado] = $derived.by(() => {
+		const [fila, columna] = marcas ?? [{}, {}];
+		return deFilas ? [columna, fila] : [fila, {}];
+	});
 	/** Los nombres que están en una posición. En Python, −1 es la última. */
-	const en = (cuales: Record<string, number>, lugar: number, cuantos: number) =>
+	const en = (cuales: Record<string, string>, lugar: number, cuantos: number) =>
 		Object.entries(cuales)
-			.filter(([, n]) => (n < 0 ? n + cuantos : n) === lugar)
+			.filter(([, n]) =>
+				valor.claves
+					? n === valor.claves[lugar]
+					: /^-?\d+$/.test(n) && (Number(n) < 0 ? Number(n) + cuantos : Number(n)) === lugar
+			)
 			.map(([suyo]) => suyo)
 			.join(', ');
-	const cambio = (i: number, j: number) => antes !== undefined && previas[i]?.[j] !== filas[i]?.[j];
+	const cambio = (i: number, j: number) => {
+		if (!antes) return false;
+		// Un diccionario se compara clave a clave: al quitar una, las demás se corren.
+		const lugar = valor.claves ? (antes.claves?.indexOf(valor.claves[j]!) ?? -1) : j;
+		return previas[i]?.[lugar] !== filas[i]?.[j];
+	};
 	/** La casilla a la que se apunta: con las dos posiciones, si es una matriz. */
 	const apuntada = (i: number, j: number) =>
 		!!en(arriba, j, filas[i]!.length) && (!deFilas || !!en(lado, i, filas.length));
@@ -33,13 +45,15 @@
 <div class="rueda" role="region" aria-label="{nombre}, en casillas" tabindex="0">
 	<table>
 		<thead>
-			<tr class="marcas">
-				{#if deFilas}<td></td><td></td>{/if}
-				{#each { length: ancho } as _, j (j)}<td>{en(arriba, j, ancho)}</td>{/each}
-			</tr>
+			{#if marcas}
+				<tr class="marcas">
+					{#if deFilas}<td></td><td></td>{/if}
+					{#each { length: ancho } as _, j (j)}<td>{en(arriba, j, ancho)}</td>{/each}
+				</tr>
+			{/if}
 			<tr>
 				{#if deFilas}<td></td><td></td>{/if}
-				{#each { length: ancho } as _, j (j)}<th scope="col">{j}</th>{/each}
+				{#each { length: ancho } as _, j (j)}<th scope="col">{valor.claves?.[j] ?? j}</th>{/each}
 			</tr>
 		</thead>
 		<tbody>

@@ -34,12 +34,20 @@ def poner(archivos):
         olvidar_importados()
 
 
+def importados():
+    """Los archivos propios que ya se han importado."""
+    return [
+        modulo
+        for nombre, modulo in list(sys.modules.items())
+        if f"{nombre}.py" in puestos
+        or os.path.dirname(getattr(modulo, "__dict__", {}).get("__file__") or "") == CARPETA
+    ]
+
+
 def olvidar_importados():
     """El próximo `import` de un archivo propio lo lee otra vez."""
-    for nombre, modulo in list(sys.modules.items()):
-        ruta = getattr(modulo, "__dict__", {}).get("__file__") or ""
-        if f"{nombre}.py" in puestos or os.path.dirname(ruta) == CARPETA:
-            del sys.modules[nombre]
+    for modulo in importados():
+        sys.modules.pop(modulo.__name__, None)
     importlib.invalidate_caches()
 
 

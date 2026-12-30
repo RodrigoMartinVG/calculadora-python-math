@@ -158,6 +158,8 @@ test('lo que se añade cae en el borde que se pulsa', async ({ page, browserName
 	if (browserName === 'webkit') return;
 	await page.keyboard.press('Escape');
 	await page.keyboard.press('Tab');
+	await expect(page.getByRole('button', { name: 'Ver paso a paso el bloque 1' })).toBeFocused();
+	await page.keyboard.press('Tab');
 	await expect(page.getByRole('button', { name: 'Más acciones del bloque 1' })).toBeFocused();
 	await page.keyboard.press('Tab');
 	await expect(codigoEn('debajo del bloque 1')).toBeFocused();

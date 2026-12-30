@@ -11,9 +11,9 @@
 	import Waypoints from '@lucide/svelte/icons/waypoints';
 	import X from '@lucide/svelte/icons/x';
 	import { almacen, type Trozo } from '#lib/almacen.svelte.ts';
-	import { hallar, queSeguir } from '#lib/crear/leer.ts';
+	import { hallar } from '#lib/crear/leer.ts';
 	import { tipoYMedida } from '#lib/figuras/numeros.ts';
-	import { editar, insertar, mesa, seguir } from '#lib/laboratorio.svelte.ts';
+	import { editar, insertar, mesa } from '#lib/laboratorio.svelte.ts';
 	import { enCurso, loQueSeCopia } from '#lib/python/cuaderno.svelte.ts';
 	import Copiar from './Copiar.svelte';
 	import type Editor from './Editor.svelte';
@@ -57,20 +57,10 @@
 		polinomio: { donde: 'con su curva', Icono: ChartSpline },
 		sistema: { donde: 'con sus ecuaciones', Icono: Equal }
 	};
-	/** Lo que se puede ver paso a paso: el bloque, o la función a la que llama. */
-	const seguible = $derived.by(() => {
-		const { nombres, algoritmos } = cuaderno.definido;
-		const propias = nombres.flatMap(({ nombre, propia }) => (propia ? nombre : []));
-		return queSeguir(bloque.codigo, [...propias, ...algoritmos]);
-	});
-	async function verPasos() {
-		if (!seguible) return;
-		const lo = seguible;
-		// Para seguir una función tiene que estar en la memoria, y tal como se lee ahora.
-		const alDia = resultado?.estado === 'hecho' && !resultado.viejo && !cambiado;
-		if (lo.nombre && !alDia && !(await cuaderno.ejecutar($state.snapshot(bloque)))) return;
-		seguir({ ...lo, lugar });
-	}
+	const siguiendo = $derived(
+		mesa.siguiendo?.que === 'bloque' && mesa.siguiendo.bloque === bloque.id
+	);
+	const sePuedeSeguir = $derived(!!bloque.codigo.trim() && !siguiendo);
 	const tipo = $derived.by(() => {
 		if (!resultado?.valor || !resultado.tipo || resultado.error) return '';
 		const { tipo, forma, valor, vista } = resultado;
@@ -145,7 +135,7 @@
 			<p class="cambiado">Sin ejecutar: lo de debajo es del código de antes.</p>
 		{/if}
 		<Salida {resultado} de="del bloque {lugar}" />
-		{#if tipo || copiable || hallados.length || seguible}
+		{#if tipo || copiable || hallados.length || sePuedeSeguir}
 			<div class="datos">
 				{#if hallados.length && mesa.creando?.editar?.bloque !== bloque.id}
 					{#each hallados as hallado (hallado.principio)}
@@ -156,13 +146,13 @@
 						</button>
 					{/each}
 				{/if}
-				{#if seguible}
+				{#if sePuedeSeguir}
 					<button
 						type="button"
 						class="discreto"
 						aria-label="Ver paso a paso el bloque {lugar}"
 						title="Avanza línea a línea, hacia delante y hacia atrás, y mira cómo cambia cada variable"
-						onclick={verPasos}
+						onclick={() => (mesa.siguiendo = { que: 'bloque', bloque: bloque.id })}
 					>
 						<Footprints />Ver paso a paso
 					</button>

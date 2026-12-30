@@ -5,6 +5,7 @@
 	import { enCurso } from '#lib/python/cuaderno.svelte.ts';
 	import Check from '@lucide/svelte/icons/check';
 	import Eraser from '@lucide/svelte/icons/eraser';
+	import Footprints from '@lucide/svelte/icons/footprints';
 	import PanelLeftOpen from '@lucide/svelte/icons/panel-left-open';
 	import Play from '@lucide/svelte/icons/play';
 	import RotateCw from '@lucide/svelte/icons/rotate-cw';
@@ -82,21 +83,36 @@
 		{#if archivo === null}
 			<button
 				type="button"
-				class={{ principal: !mesa.creando }}
+				class={{ principal: !mesa.creando && !mesa.siguiendo }}
 				title="Empieza de cero y ejecuta los bloques en orden"
 				disabled={!hayCodigo || cuaderno.python.estado === 'fallo'}
-				onclick={() => cuaderno.ejecutarTodo($state.snapshot(almacen.bloques))}
+				onclick={() => {
+					mesa.siguiendo = null;
+					cuaderno.ejecutarTodo($state.snapshot(almacen.bloques));
+				}}
 			>
 				<Play class="lleno" />Ejecutar todo
 			</button>
 		{:else if esCodigo(archivo)}
 			<button
 				type="button"
-				class="principal"
+				class={{ principal: !mesa.siguiendo }}
 				disabled={cuaderno.ocupado}
-				onclick={() => cuaderno.ejecutarArchivo(archivo)}
+				onclick={() => {
+					mesa.siguiendo = null;
+					cuaderno.ejecutarArchivo(archivo);
+				}}
 			>
 				<Play class="lleno" />Ejecutar
+			</button>
+			<button
+				type="button"
+				class="corto"
+				title="Avanza línea a línea y mira cómo cambia cada variable"
+				disabled={!!mesa.siguiendo || !almacen.archivos[archivo]?.trim()}
+				onclick={() => (mesa.siguiendo = { que: 'archivo', archivo })}
+			>
+				<Footprints /><span>Ver paso a paso</span>
 			</button>
 		{/if}
 		<button

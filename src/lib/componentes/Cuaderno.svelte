@@ -160,8 +160,17 @@
 		sistema: CrearSistema,
 		comparacion: CrearComparacion
 	};
-	/** Dónde está abierto un formulario, o algo que se ve paso a paso. */
-	const puesto = $derived((mesa.creando ?? mesa.siguiendo)?.lugar);
+	/** Una función de la memoria se ve entre dos bloques. Un bloque, en su sitio. */
+	const deMemoria = $derived(mesa.siguiendo?.que === 'memoria' ? mesa.siguiendo : null);
+	const seSigue = (id: number) => mesa.siguiendo?.que === 'bloque' && mesa.siguiendo.bloque === id;
+	/** Si ya hay pasos que ver. Hasta entonces, el bloque sigue debajo. */
+	let grabado = $state(false);
+	function cerrarPasos(bloque?: number) {
+		mesa.siguiendo = null;
+		if (bloque !== undefined) mesa.enfocar = bloque;
+	}
+	/** Dónde está abierto un formulario, o una función que se ve paso a paso. */
+	const puesto = $derived(mesa.creando?.lugar ?? deMemoria?.lugar);
 	const donde = (lugar: number) => {
 		if (lugar === bloques.length) return 'al final';
 		if (!lugar) return 'al principio';
@@ -170,15 +179,20 @@
 </script>
 
 {#snippet abierto()}
-	{#key mesa.creando ?? mesa.siguiendo}
+	{#key mesa.creando ?? deMemoria}
 		{#if mesa.creando}
 			{const Formulario = CREADORES[mesa.creando.que]}
 			<div class="creador" {@attach (caja) => caja.scrollIntoView({ block: 'nearest' })}>
 				<Formulario />
 			</div>
-		{:else if mesa.siguiendo}
+		{:else if deMemoria}
 			<div class="creador" {@attach (caja) => caja.scrollIntoView({ block: 'nearest' })}>
-				<PasoAPaso {funciones} />
+				<PasoAPaso
+					que={deMemoria}
+					titulo={deMemoria.nombre}
+					{funciones}
+					alCerrar={() => cerrarPasos()}
+				/>
 			</div>
 		{/if}
 	{/key}
@@ -230,14 +244,29 @@
 			{#if bloque.nota}
 				<Nota {bloque} lugar={i + 1} />
 			{:else}
-				<BloqueCodigo
-					{bloque}
-					lugar={i + 1}
-					pasando={!!pasando[bloque.id]}
-					alCerrar={() => (pasando[bloque.id] = false)}
-				/>
+				{#if seSigue(bloque.id)}
+					<div class="seguido" {@attach (caja) => caja.scrollIntoView({ block: 'nearest' })}>
+						<PasoAPaso
+							que={mesa.siguiendo!}
+							codigo={bloque.codigo}
+							titulo="El bloque {i + 1}"
+							{funciones}
+							bind:grabado
+							alCerrar={() => cerrarPasos(bloque.id)}
+						/>
+					</div>
+				{/if}
+				<!-- Montado también mientras se sigue: así no se pierde el deshacer. -->
+				<div class="suyo" hidden={grabado && seSigue(bloque.id)}>
+					<BloqueCodigo
+						{bloque}
+						lugar={i + 1}
+						pasando={!!pasando[bloque.id]}
+						alCerrar={() => (pasando[bloque.id] = false)}
+					/>
+				</div>
 			{/if}
-			<div class="mandos">
+			<div class="mandos" hidden={seSigue(bloque.id)}>
 				<!-- Un atajo para el ratón. Con el teclado o el dedo, lo mismo está en «•••». -->
 				<div class="atajos" aria-hidden="true">
 					<button
@@ -305,6 +334,20 @@
 		grid-template-columns: var(--lado-bloque) minmax(0, 1fr);
 		align-items: start;
 		scroll-margin: 1.75rem;
+	}
+	.suyo:not([hidden]) {
+		display: contents;
+	}
+	.seguido {
+		grid-column: 1 / -1;
+		min-width: 0;
+		scroll-margin: 1.5rem;
+	}
+	.seguido:has(+ .suyo:not([hidden])) {
+		margin-bottom: 0.75rem;
+	}
+	.mandos[hidden] {
+		display: none;
 	}
 	.creador {
 		margin: 1rem 0;

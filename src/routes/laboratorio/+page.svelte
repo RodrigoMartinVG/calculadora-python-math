@@ -92,7 +92,7 @@
 			{/if}
 			{#if almacen.abierto}
 				{#if archivo !== null}
-					{#key archivo}<Archivo nombre={archivo} />{/key}
+					{#key archivo}<Archivo nombre={archivo} funciones={data.funciones} />{/key}
 				{/if}
 				<!-- El cuaderno se queda montado: así no se pierden ni el cursor ni el deshacer. -->
 				<div hidden={archivo !== null}>

@@ -6,10 +6,19 @@
 	import { leerCsv } from '#lib/csv.ts';
 	import { mesa, usar } from '#lib/laboratorio.svelte.ts';
 	import { enCurso } from '#lib/python/cuaderno.svelte.ts';
+	import PasoAPaso from './PasoAPaso.svelte';
 	import Salida from './Salida.svelte';
 	import Tabla from './Tabla.svelte';
 
-	let { nombre }: { nombre: string } = $props();
+	interface Props {
+		nombre: string;
+		/** Los algoritmos de la librería, con su ficha. */
+		funciones: { nombre: string; id: string }[];
+	}
+	let { nombre, funciones }: Props = $props();
+
+	/** Si ya hay pasos que ver. Hasta entonces, el editor sigue debajo. */
+	let grabado = $state(false);
 
 	// Se venía de otra página, quizá más larga.
 	onMount(() => scrollTo(0, 0));
@@ -75,8 +84,19 @@
 			entera
 		/>
 	{:else}
+		{#if mesa.siguiendo?.que === 'archivo'}
+			<PasoAPaso
+				que={{ que: 'archivo', archivo: nombre }}
+				codigo={contenido}
+				titulo={nombre}
+				{funciones}
+				bind:grabado
+				alCerrar={() => (mesa.siguiendo = null)}
+			/>
+		{/if}
 		<div
 			class="pieza editor"
+			hidden={grabado && mesa.siguiendo?.que === 'archivo'}
 			style:min-height="{Math.max(8, contenido.split('\n').length) * 1.6 + 1.1}rem"
 		>
 			{#await Promise.all( [import('./Editor.svelte'), import('#lib/completar.ts')] ) then [{ default: Editor }, { completar }]}
@@ -95,7 +115,7 @@
 	{/if}
 
 	<Salida
-		resultado={cuaderno.resultados[nombre]}
+		resultado={mesa.siguiendo ? undefined : cuaderno.resultados[nombre]}
 		de="de {nombre}"
 		nada="Se ejecutó sin imprimir nada. En un archivo, para ver un valor hace falta print."
 	/>
@@ -112,6 +132,9 @@
 </section>
 
 <style>
+	.editor[hidden] {
+		display: none;
+	}
 	.editor {
 		margin-bottom: 1rem;
 	}

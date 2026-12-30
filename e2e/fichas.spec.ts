@@ -247,7 +247,7 @@ test('se avanza paso a paso con números propios @telefono', async ({ page }) =>
 	await expect(page.locator('.resultado')).toContainText('mcd(1.5');
 });
 
-test('se reproduce solo hasta el final, y avisa si no puede dibujar', async ({ page }) => {
+test('avanza solo hasta el final, y avisa si no puede dibujar', async ({ page }) => {
 	await page.goto('fichas/euclides/ejecutar');
 	const probar = async (a: string, b: string) => {
 		await page.getByRole('textbox', { name: 'a', exact: true }).fill(a);
@@ -256,14 +256,14 @@ test('se reproduce solo hasta el final, y avisa si no puede dibujar', async ({ p
 	};
 	await probar('7', '7');
 	await expect(page.locator('.resultado')).toHaveText('mcd(7, 7) = 7 en 1 vuelta');
-	await page.getByRole('button', { name: 'Reproducir' }).click();
+	await page.getByRole('button', { name: 'Avanzar solo' }).click();
 	await expect(page.locator('.frase')).toContainText('¿Cuántos cuadrados'); // se detiene a preguntar
-	await page.getByRole('button', { name: 'Reproducir' }).click();
+	await page.getByRole('button', { name: 'Avanzar solo' }).click();
 	await expect(page.getByText('7 de 7')).toBeVisible();
 	await expect(page.locator('.frase')).toHaveText(
 		'Devuelve 7. El suelo es cuadrado, y una sola baldosa de 7 lo cubre.'
 	);
-	await expect(page.getByRole('button', { name: 'Reproducir' })).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Avanzar solo' })).toBeVisible();
 
 	await probar('2.5', '1');
 	await expect(page.getByText('El dibujo sale con enteros positivos')).toBeVisible();
@@ -332,9 +332,9 @@ test('el dibujo pregunta, contesta a cada respuesta y espera @telefono', async (
 	await page.getByRole('button', { name: 'Ejecutar' }).click();
 	await expect(page.locator('.resultado')).toContainText('criba(12)');
 
-	await page.getByRole('button', { name: 'Reproducir' }).click();
+	await page.getByRole('button', { name: 'Avanzar solo' }).click();
 	await expect(frase).toContainText('¿Cuál es el primer múltiplo de 2');
-	await expect(page.getByRole('button', { name: 'Reproducir' })).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Avanzar solo' })).toBeVisible();
 	await casilla(3).click();
 	await expect(page.locator('.replica')).toHaveText('El 3 no es múltiplo de 2.');
 	await page.getByRole('button', { name: 'Ninguno' }).click();
@@ -402,7 +402,7 @@ test('el rectángulo de puntos se cambia a mano hasta avanzar', async ({ page })
 test('una matriz se contesta tocando la casilla de destino', async ({ page }) => {
 	await page.goto('fichas/suma-transpuesta-y-traza/ejecutar');
 	const frase = page.locator('.frase');
-	await page.getByRole('button', { name: 'Reproducir' }).click();
+	await page.getByRole('button', { name: 'Avanzar solo' }).click();
 	await expect(frase).toHaveText('El 4 está en la fila 1, columna 0. ¿A qué casilla va a parar?');
 	await page.getByRole('button', { name: 'Fila 1, columna 0: vacía' }).click();
 	await expect(page.locator('.replica')).toContainText('En la fila 1 de la nueva va la columna 1');
@@ -413,7 +413,7 @@ test('una matriz se contesta tocando la casilla de destino', async ({ page }) =>
 test('un producto se contesta señalando una fila y una columna', async ({ page }) => {
 	await page.goto('fichas/producto-de-matrices/ejecutar');
 	const frase = page.locator('.frase');
-	await page.getByRole('button', { name: 'Reproducir' }).click();
+	await page.getByRole('button', { name: 'Avanzar solo' }).click();
 	await expect(frase).toContainText('forman la casilla (0, 1)');
 	await page.getByRole('button', { name: '3, en la fila 1 de a' }).click();
 	await expect(page.locator('.dicha')).toHaveCount(2); // falta elegir la columna
@@ -546,7 +546,7 @@ test('la pregunta se contesta solo con el teclado', async ({ page }) => {
 	await expect(casilla(4)).toBeFocused();
 	await page.keyboard.press('Enter');
 	await expect(page.locator('.frase')).toContainText('Eso es. El 4');
-	await expect(page.getByRole('button', { name: 'Reproducir' })).toBeFocused();
+	await expect(page.getByRole('button', { name: 'Siguiente' })).toBeFocused();
 });
 
 test('sin dibujo no hay pregunta, pero sí frase', async ({ page }) => {

@@ -165,12 +165,32 @@ type Ordenes = {
 			{ tiempos: [number, number]; iguales: boolean; error?: undefined } | { error: ErrorBloque };
 	};
 	seguir: {
-		argumentos: [codigo: string, nombre: string | null, archivos: Archivos, antes: string];
+		argumentos: [
+			codigo: string,
+			nombre: string | null,
+			archivos: Archivos,
+			antes: string,
+			archivo: string | null,
+			vigiladas: string[]
+		];
 		salida: Seguimiento;
 	};
 	svg: { argumentos: [clave: string]; salida: string | null };
 	comprobar: { argumentos: [esperada: string]; salida: { valor: string | null; bien: boolean } };
 };
+
+/** Lo que se quiere ver paso a paso. */
+export interface Pedido {
+	codigo: string;
+	/** La función a la que llama ese código, si solo se quiere ver ella. */
+	nombre: string | null;
+	/** Lo que se ejecuta antes sin verlo: la define, o prepara sus datos. */
+	antes?: string;
+	/** El archivo del que es el código. No ve lo que hay en el cuaderno. */
+	archivo?: string | null;
+	/** Expresiones que se calculan en cada paso. */
+	vigiladas?: string[];
+}
 
 const NADA: Definido = { nombres: [], algoritmos: [] };
 
@@ -338,15 +358,15 @@ class Sesion {
 	}
 
 	/**
-	 * Sigue paso a paso una llamada o un bloque, cuando termine lo que se esté ejecutando.
-	 * `antes` es lo que prepara sus datos.
+	 * Sigue paso a paso un código o, con un nombre, la llamada a esa función, cuando termine lo que
+	 * se esté ejecutando.
 	 */
-	async seguir(codigo: string, nombre: string | null, antes = '') {
+	async seguir({ codigo, nombre, antes = '', archivo = null, vigiladas = [] }: Pedido) {
 		await this.#cola;
 		const archivos = $state.snapshot(almacen.archivos);
 		const librerias = $state.snapshot(almacen.librerias);
 		await this.python.pedir('preparar', `${antes}\n${codigo}`, archivos, librerias);
-		return this.python.pedir('seguir', codigo, nombre, archivos, antes);
+		return this.python.pedir('seguir', codigo, nombre, archivos, antes, archivo, vigiladas);
 	}
 
 	comprobar(esperada: string) {

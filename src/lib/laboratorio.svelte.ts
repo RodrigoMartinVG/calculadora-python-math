@@ -16,15 +16,24 @@ interface Creando {
 	/** Con qué se empieza: el nombre de lo que se va a dibujar. */
 	de?: string;
 }
-interface Siguiendo {
-	/** La función que se sigue, o null si es un bloque suelto. */
-	nombre: string | null;
-	/** La llamada, si ya se sabe con qué datos, o el código del bloque. */
-	codigo: string;
-	/** Lo que prepara sus datos, tal como está escrito encima de la llamada. */
-	antes: string;
-	/** En qué lugar del cuaderno se ve. */
-	lugar: number;
+/** Lo que se ve paso a paso: un bloque o un archivo, en su sitio, o una función de la memoria. */
+export type Siguiendo =
+	| { que: 'bloque'; bloque: number }
+	| { que: 'archivo'; archivo: string }
+	| {
+			que: 'memoria';
+			nombre: string;
+			/** La llamada, si ya se sabe con qué datos. */
+			codigo: string;
+			/** Lo que prepara sus datos, tal como está escrito encima de la llamada. */
+			antes: string;
+			/** En qué lugar del cuaderno se ve. */
+			lugar: number;
+	  };
+/** Una expresión que se calcula en cada paso, y si hay que pararse por ella. */
+export interface Vigilada {
+	texto: string;
+	marca: boolean;
 }
 
 const CLAVE = 'algoritmos-mesa';
@@ -59,6 +68,10 @@ class Mesa {
 	creando = $state.raw<Creando | null>(null);
 	/** Lo que se está viendo paso a paso. */
 	siguiendo = $state.raw<Siguiendo | null>(null);
+	/** Las líneas en las que hay que pararse, según el código en el que están. */
+	marcas = $state<Record<string, number[]>>({});
+	/** Lo que se vigila en cada bloque, archivo o función. */
+	vigiladas = $state<Record<string, Vigilada[]>>({});
 	/** El nombre que está abierto en la memoria. */
 	mirado = $state<string | null>(null);
 	/** Escribe en el editor en el que está el cursor. */
@@ -113,6 +126,7 @@ class Mesa {
 	}
 
 	abrirArchivo(nombre: string) {
+		if (nombre !== this.archivo) this.siguiendo = null;
 		this.archivo = nombre;
 		this.zona = 'centro';
 	}
@@ -158,18 +172,17 @@ export function editar(bloque: number, hallado: Hallado) {
 	const lugar = almacen.bloques.findIndex(({ id }) => id === bloque) + 1;
 	mesa.creando = { que: hallado.que, lugar, editar: { bloque, hallado } };
 }
-/** Enseña paso a paso una función o un bloque, en ese lugar del cuaderno. */
-export function seguir(lo: Siguiendo) {
-	mesa.abrirCuaderno();
-	mesa.siguiendo = lo;
-}
-/** Una función de la memoria, con la última llamada que se escribió en el cuaderno. */
+/** Una función de la memoria, paso a paso, con la última llamada que se escribió en el cuaderno. */
 export function seguirFuncion(nombre: string) {
+	mesa.abrirCuaderno();
 	for (const [i, { codigo, nota }] of [...almacen.bloques.entries()].toReversed()) {
 		const llamada = nota ? null : ultimaLlamada(codigo, [nombre]);
-		if (llamada) return seguir({ ...llamada, lugar: i + 1 });
+		if (!llamada) continue;
+		const { antes } = llamada;
+		mesa.siguiendo = { que: 'memoria', nombre, codigo: llamada.codigo, antes, lugar: i + 1 };
+		return;
 	}
-	seguir({ nombre, codigo: '', antes: '', lugar: trasElCursor() });
+	mesa.siguiendo = { que: 'memoria', nombre, codigo: '', antes: '', lugar: trasElCursor() };
 }
 /** Añade un bloque ya ejecutado y deja el cursor en el siguiente. */
 export function poner(codigo: string, lugar = trasElCursor()) {
