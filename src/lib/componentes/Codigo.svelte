@@ -4,6 +4,8 @@
 	interface Props {
 		/** HTML de cada línea, ya coloreado. */
 		lineas: string[];
+		/** Qué código es: «El algoritmo», «Una solución»… Se escribe encima. */
+		titulo?: string;
 		activa?: number | null;
 		/** Las líneas que son nuevas. */
 		marcadas?: number[];
@@ -11,7 +13,7 @@
 		/** El nombre de cada trozo, que se escribe al lado. */
 		partes?: Parte[];
 	}
-	let { lineas, activa = null, marcadas = [], alTocar, partes = [] }: Props = $props();
+	let { lineas, titulo = '', activa = null, marcadas = [], alTocar, partes = [] }: Props = $props();
 
 	/** Lo que ocupa la línea más larga, para que los nombres de las partes queden alineados. */
 	const largo = $derived(
@@ -30,12 +32,13 @@
 	{#if parte}<span class="parte">{n === parte.desde ? parte.nombre : ''}</span>{/if}
 {/snippet}
 
+{#if titulo}<p class="titulo" aria-hidden="true">{titulo}</p>{/if}
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 <div
 	class="codigo"
 	role="group"
 	style:--largo={largo}
-	aria-label="Código"
+	aria-label={titulo || 'Código'}
 	tabindex={desborda && !alTocar ? 0 : undefined}
 	bind:this={caja}
 	bind:clientWidth={ancho}
@@ -62,6 +65,14 @@
 	.codigo {
 		margin: 1.25rem 0 0.5rem;
 		overflow-x: auto;
+	}
+	.titulo {
+		margin: 1.25rem 0 0;
+		font-size: 0.9375rem;
+		color: var(--gris);
+	}
+	.titulo + .codigo {
+		margin-top: 0.35rem;
 	}
 	.linea {
 		display: flex;

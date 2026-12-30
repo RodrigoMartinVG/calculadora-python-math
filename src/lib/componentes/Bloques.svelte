@@ -6,8 +6,10 @@
 	import Codigo from './Codigo.svelte';
 	import CodigoExplicado from './CodigoExplicado.svelte';
 	import CodigoTocable from './CodigoTocable.svelte';
+	import DosCodigos from './DosCodigos.svelte';
 	import Ejecutor from './Ejecutor.svelte';
 	import Limites from './Limites.svelte';
+	import Medir from './Medir.svelte';
 	import Prediccion from './Prediccion.svelte';
 	import Problemas from './Problemas.svelte';
 	import PythonNuevo from './PythonNuevo.svelte';
@@ -39,8 +41,10 @@
 		<Ejecutor {algoritmo} />
 	{:else if bloque.tipo === 'lineas'}
 		<CodigoExplicado {algoritmo} />
-	{:else if bloque.tipo === 'otra'}
-		<div class="lectura"><Codigo lineas={bloque.lineas} /></div>
+	{:else if bloque.tipo === 'variante'}
+		<DosCodigos variante={bloque.variante} />
+	{:else if bloque.tipo === 'medir'}
+		<Medir variante={bloque.variante} predecir={bloque.predecir} />
 	{:else if bloque.tipo === 'python-nuevo'}
 		<div class="lectura"><PythonNuevo terminos={bloque.terminos} /></div>
 	{:else if bloque.tipo === 'cambiar'}
@@ -58,3 +62,10 @@
 		<div class="lectura"><Problemas {id} problemas={bloque.problemas} /></div>
 	{/if}
 {/each}
+
+<style>
+	.lectura > :global(h2) {
+		margin: 3.5rem 0 0.75rem;
+		font-size: 1.5rem;
+	}
+</style>

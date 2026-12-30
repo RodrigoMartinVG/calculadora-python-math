@@ -1,6 +1,6 @@
 /** Lo que enseña Consulta. Los textos están en `ayuda/`, y los ejemplos ya traen lo que dan. */
 import { marked, type Token, type Tokens } from 'marked';
-import { PASOS } from '#lib/fichas.ts';
+import type { Paso } from '#lib/fichas.ts';
 import { RUTAS } from '#lib/consulta/rutas.ts';
 import { ancla } from '#lib/texto.ts';
 import { fichas, funciones } from './fichas.ts';
@@ -130,7 +130,7 @@ function ejemplo(titulo: string, partes: Token[], donde: string): Ejemplo {
 
 /** Lo que las fichas van explicando de Python, en el orden en que aparece, y en qué paso. */
 const terminos = fichas.flatMap(({ id, titulo, etapa, pasos }) =>
-	pasos.flatMap((bloques, i) =>
+	pasos.flatMap(({ id: paso, bloques }) =>
 		bloques
 			.flatMap((bloque) => {
 				if (bloque.tipo === 'python-nuevo') return bloque.terminos;
@@ -143,7 +143,7 @@ const terminos = fichas.flatMap(({ id, titulo, etapa, pasos }) =>
 				etapa,
 				ficha: id,
 				tituloFicha: titulo,
-				paso: PASOS[i]?.id ?? 'entender'
+				paso
 			}))
 	)
 );
@@ -253,29 +253,62 @@ const CUENTA = new Map(
 	])
 );
 
-export const algoritmos = funciones.map(({ nombre, id: ficha, titulo, codigo }) => {
-	const donde = `/ayuda/algoritmos.md, ${nombre}`;
+const seguido = (texto: string) => texto.trim().replace(/\s+/g, ' ');
+/** Lo que dice help() de una función: qué hace, sus ejemplos y de qué no fiarse. */
+function dice(nombre: string) {
 	const [hace, ejemplos, cuidado] = DICE.get(nombre) ?? [];
-	const partes = CUENTA.get(nombre)?.filter(({ type }) => type !== 'space');
-	const tema = temas.find(({ algoritmos }) => algoritmos.includes(nombre));
-	if (!hace || !ejemplos || !cuidado || !partes || !tema)
-		throw new Error(`${donde}: le falta la ayuda, su página o su tema`);
-	const datos = /^recibe: (.+)\nda: (.+)$/.exec((partes[0] as { text: string }).text);
-	if (!datos) throw new Error(`${donde}: falta qué recibe y qué da`);
-	const seguido = (texto: string) => texto.trim().replace(/\s+/g, ' ');
+	if (!hace || !ejemplos || !cuidado) throw new Error(`A ${nombre} le falta la ayuda`);
 	return {
-		nombre,
-		firma: /^def (.+):/m.exec(codigo.slice(codigo.indexOf(`def ${nombre}(`)))?.[1] ?? nombre,
 		hace: seguido(hace),
-		recibe: enLinea(datos[1] ?? ''),
-		da: enLinea(datos[2] ?? ''),
-		codigo,
-		lineas: resaltar(codigo),
 		ejemplos: [...ejemplos.matchAll(/>>> (.+)\n([^>]+)/g)].map(([, pide = '', da = '']) => ({
 			pide,
 			da: seguido(da)
 		})),
-		cuidado: seguido(cuidado),
+		cuidado: seguido(cuidado)
+	};
+}
+
+/** Las otras versiones que enseña una ficha: las que se comparan y los arreglos. */
+function versiones({ id: ficha, pasos }: (typeof fichas)[number]) {
+	const version = (nombre: string, lineas: string[], clase: string, paso: Paso) => ({
+		nombre,
+		lineas,
+		clase,
+		ficha,
+		paso,
+		...dice(nombre)
+	});
+	return pasos.flatMap(({ id: paso, bloques }) =>
+		bloques.flatMap((bloque) => {
+			if (bloque.tipo === 'variante') {
+				const { tipo, otra } = bloque.variante;
+				return version(otra.funcion, otra.lineas, tipo, paso);
+			}
+			if (bloque.tipo !== 'limite') return [];
+			return bloque.casos.flatMap(({ arreglo }) =>
+				arreglo?.funcion ? version(arreglo.funcion, arreglo.lineas, 'Arreglo', paso) : []
+			);
+		})
+	);
+}
+const variantesDe = new Map(fichas.map((ficha) => [ficha.algoritmo.funcion, versiones(ficha)]));
+
+export const algoritmos = funciones.map(({ nombre, id: ficha, titulo, codigo }) => {
+	const donde = `/ayuda/algoritmos.md, ${nombre}`;
+	const partes = CUENTA.get(nombre)?.filter(({ type }) => type !== 'space');
+	const tema = temas.find(({ algoritmos }) => algoritmos.includes(nombre));
+	if (!partes || !tema) throw new Error(`${donde}: le falta su página o su tema`);
+	const datos = /^recibe: (.+)\nda: (.+)$/.exec((partes[0] as { text: string }).text);
+	if (!datos) throw new Error(`${donde}: falta qué recibe y qué da`);
+	return {
+		nombre,
+		firma: /^def (.+):/m.exec(codigo.slice(codigo.indexOf(`def ${nombre}(`)))?.[1] ?? nombre,
+		...dice(nombre),
+		recibe: enLinea(datos[1] ?? ''),
+		da: enLinea(datos[2] ?? ''),
+		codigo,
+		lineas: resaltar(codigo),
+		variantes: variantesDe.get(nombre) ?? [],
 		python: ejemplo('En Python', partes.slice(1), donde),
 		tema: { id: tema.id, titulo: tema.titulo },
 		ficha,
@@ -283,6 +316,14 @@ export const algoritmos = funciones.map(({ nombre, id: ficha, titulo, codigo }) 
 	};
 });
 export type AlgoritmoExplicado = (typeof algoritmos)[number];
+
+/** Cómo se llama el algoritmo de una ficha y qué hace, para tenerlo a la vista en sus pasos. */
+export function oficial(funcion: string) {
+	const hallado = algoritmos.find(({ nombre }) => nombre === funcion);
+	if (!hallado) throw new Error(`${funcion} no está en Consulta`);
+	const { nombre, firma, hace } = hallado;
+	return { nombre, firma, hace };
+}
 
 /** Un tema con una línea de cada algoritmo y de cada librería. */
 export function paginaTema(id: string) {
@@ -309,7 +350,7 @@ export type Tema = NonNullable<ReturnType<typeof paginaTema>>;
 
 export interface Entrada {
 	texto: string;
-	que: 'Tema' | 'Algoritmo' | 'Librería' | 'Función' | 'Cómo se hace' | 'Python';
+	que: 'Tema' | 'Algoritmo' | 'Variante' | 'Librería' | 'Función' | 'Cómo se hace' | 'Python';
 	/** Una línea que dice qué es, o de dónde. */
 	de: string;
 	/** Su página dentro de Consulta, y lo que hay que abrir en ella. */
@@ -338,6 +379,15 @@ export const indice: Entrada[] = [
 		ruta: `algoritmo/${nombre}`,
 		claves: `${tituloFicha} ${cuidado}`
 	})),
+	...algoritmos.flatMap(({ nombre: oficial, variantes }) =>
+		variantes.map(({ nombre, hace, cuidado }): Entrada => ({
+			texto: nombre,
+			que: 'Variante',
+			de: hace,
+			ruta: `algoritmo/${oficial}#${nombre}`,
+			claves: cuidado
+		}))
+	),
 	...librerias.map(({ nombre, resumen, corto }): Entrada => ({
 		texto: nombre,
 		que: 'Librería',

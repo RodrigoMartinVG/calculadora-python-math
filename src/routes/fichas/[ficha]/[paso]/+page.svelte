@@ -3,6 +3,7 @@
 	import { onMount, untrack } from 'svelte';
 	import { almacen } from '#lib/almacen.svelte.ts';
 	import Bloques from '#lib/componentes/Bloques.svelte';
+	import Oficial from '#lib/componentes/Oficial.svelte';
 	import Pie from '#lib/componentes/Pie.svelte';
 	import { PASOS } from '#lib/fichas.ts';
 	import { python } from '#lib/python/python.svelte.ts';
@@ -10,8 +11,8 @@
 
 	let { data } = $props();
 
-	const pasos = $derived(PASOS.slice(0, data.cuantos));
-	const paso = $derived(PASOS[data.numero] ?? PASOS[0]);
+	const pasos = $derived(PASOS.filter(({ id }) => data.pasos.includes(id)));
+	const paso = $derived(pasos[data.numero] ?? PASOS[0]);
 	const anterior = $derived(pasos[data.numero - 1]);
 	const siguiente = $derived(pasos[data.numero + 1]);
 	const enlace = (ficha: string, paso: string) =>
@@ -33,6 +34,7 @@
 	<a href={resolve('/aprender/[etapa]', etapa)}>Etapa {data.etapa}</a>
 </p>
 <h1>{data.titulo}</h1>
+<Oficial oficial={data.oficial} acompanan={data.acompanan} lineas={data.algoritmo.lineas} />
 <nav aria-label="Pasos de la ficha">
 	<ol>
 		{#each pasos as { id, titulo }, i (id)}

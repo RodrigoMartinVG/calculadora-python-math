@@ -14,6 +14,8 @@
 		clave: string;
 		etiqueta: string;
 		inicio: string;
+		/** Cómo se llamaba antes la función. Lo guardado con ese nombre se conserva. */
+		antes?: string;
 		casos: string;
 		pistas: string[];
 		solucion: string[];
@@ -28,6 +30,7 @@
 		clave,
 		etiqueta,
 		inicio,
+		antes = '',
 		casos,
 		pistas,
 		solucion,
@@ -47,8 +50,15 @@
 
 	onMount(() => {
 		almacen.abrir();
-		codigo = almacen.codigo(clave) ?? codigo;
+		codigo = conNombre(almacen.codigo(clave) ?? codigo);
 	});
+
+	/** Pone a la función el nombre de ahora, si todavía tiene el de antes. */
+	function conNombre(guardado: string) {
+		const ahora = casos.split('(')[0] ?? '';
+		if (!antes || new RegExp(`^def ${ahora}\\b`, 'm').test(guardado)) return guardado;
+		return guardado.replace(new RegExp(`\\b${antes}(?=\\()`, 'g'), ahora);
+	}
 
 	function cambiar(nuevo: string) {
 		codigo = nuevo;

@@ -47,6 +47,39 @@
 		</a>
 	</p>
 
+	{#if algoritmo.variantes.length}
+		<h2>Sus variantes</h2>
+		<p>Otras formas de hacer lo mismo. Hay que importarlas aparte.</p>
+		{#each algoritmo.variantes as variante (variante.nombre)}
+			{const linea = $derived(`from algoritmos.variantes import ${variante.nombre}`)}
+			<details id={variante.nombre}>
+				<summary><code>{variante.nombre}</code> <span>{variante.clase}</span></summary>
+				<p>{variante.hace}</p>
+				<!-- prettier-ignore -->
+				<pre>{#each variante.lineas as linea, i (i)}{@html linea + '\n'}{/each}</pre>
+				<p>{variante.cuidado}</p>
+				<p>
+					{#if enMesa}
+						<button type="button" title="Añadir al cuaderno" onclick={() => usar(linea)}>
+							<code>{linea}</code>
+						</button>
+					{:else}
+						<code>{linea}</code>
+					{/if}
+				</p>
+				<p>
+					<a
+						href={resolve('/fichas/[ficha]/[paso]', { ficha: variante.ficha, paso: variante.paso })}
+						aria-label="{variante.nombre}, en su ficha"
+					>
+						{variante.paso === 'variantes' ? 'Compararla con la oficial' : 'Qué arregla'}, en su
+						ficha
+					</a>
+				</p>
+			</details>
+		{/each}
+	{/if}
+
 	<h2>Cuándo usarlo y de qué no fiarse</h2>
 	<p>{algoritmo.cuidado}</p>
 
@@ -91,6 +124,39 @@
 		flex-wrap: wrap;
 		gap: 0 1.25rem;
 		align-items: center;
+		overflow-wrap: anywhere;
+	}
+	details {
+		border-top: 1px solid var(--linea);
+		scroll-margin-top: 1rem;
+	}
+	details:first-of-type {
+		margin-top: 1rem;
+	}
+	details:last-of-type {
+		border-bottom: 1px solid var(--linea);
+	}
+	details[open] {
+		padding-bottom: 1.25rem;
+	}
+	summary {
+		margin-left: 1.1rem;
+		padding: 0.6rem 0;
+		list-style-position: outside;
+		cursor: pointer;
+	}
+	summary::marker {
+		color: var(--tenue);
+	}
+	summary span {
+		margin-left: 0.75rem;
+		color: var(--gris);
+	}
+	details pre {
+		margin-top: 0.75rem;
+	}
+	details button {
+		text-align: left;
 		overflow-wrap: anywhere;
 	}
 	li button {

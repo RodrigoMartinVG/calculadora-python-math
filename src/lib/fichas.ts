@@ -1,7 +1,7 @@
 /** Los tipos y datos de las fichas que comparten el servidor y el navegador. */
 import type { Guion } from '#lib/python/python.svelte.ts';
 
-/** El último solo está en las fichas que ya traen problemas. */
+/** Los dos últimos solo están en las etapas que ya se han rehecho. */
 export const PASOS = [
 	{ id: 'a-mano', titulo: 'A mano' },
 	{ id: 'predecir', titulo: 'Predecir' },
@@ -9,8 +9,10 @@ export const PASOS = [
 	{ id: 'entender', titulo: 'Entender' },
 	{ id: 'cambiar', titulo: 'Cambiar' },
 	{ id: 'al-limite', titulo: 'Llevar al límite' },
+	{ id: 'variantes', titulo: 'Variantes' },
 	{ id: 'resolver', titulo: 'Resolver' }
 ] as const;
+export type Paso = (typeof PASOS)[number]['id'];
 
 /** Lo que hace falta para nombrar una ficha y enlazarla. */
 export interface FichaBreve {
@@ -67,12 +69,38 @@ export interface Arreglo {
 	/** Lo que se ejecuta para ver que ya funciona. */
 	pruebas: string[];
 	fuente: string;
-	/** El código arreglado y cuáles de sus líneas son nuevas. Vacío si el programa no cambia. */
+	/** Cómo se llama ya arreglada. Vacío si el programa no cambia. */
+	funcion: string;
+	/** Su código, y cuáles de sus líneas son nuevas. */
 	lineas: string[];
 	nuevas: number[];
 	/** Lo que se pierde a cambio. */
 	cuesta: string | null;
 	terminos: Termino[];
+}
+
+/** Uno de los dos métodos que se comparan. */
+export interface Metodo {
+	funcion: string;
+	fuente: string;
+	lineas: string[];
+	/** Las líneas que no están en el otro. */
+	distintas: number[];
+	/** Qué se cuenta de él, y en qué líneas. Sin líneas, sus vueltas. */
+	mide: string;
+	cuenta: number[];
+}
+
+/** Otra forma de hacer lo mismo, al lado de la oficial. */
+export interface Variante {
+	/** En qué se diferencia: «Otra idea». */
+	tipo: string;
+	oficial: Metodo;
+	otra: Metodo;
+	/** Los nombres de las entradas, y un valor de ejemplo de cada una. */
+	entradas: Algoritmo['entradas'];
+	/** Los datos con los que empieza la tabla. */
+	datos: string[][];
 }
 
 /** Algo de Python que se explica por primera vez, en HTML. */
@@ -109,28 +137,33 @@ export interface Algoritmo {
 export interface Repasable {
 	id: string;
 	titulo: string;
-	predecir: Extract<Bloque, { tipo: 'predecir' }>;
+	predecir: Predecir;
 	fuente: string;
 	lineas: string[];
 }
 
+/** Una pregunta que se contesta antes de ejecutar. */
+export interface Predecir {
+	tipo: 'predecir';
+	pregunta: string;
+	comprobar: string;
+	explicacion: string;
+	/** Con pista, la primera vez que se falla se puede volver a intentar. */
+	pista: string | null;
+	/** Una pista para cada error típico, por lo que se contestó. */
+	errores: Record<string, string>;
+}
+
 export type Bloque =
 	| { tipo: 'texto'; html: string }
-	| {
-			tipo: 'predecir';
-			pregunta: string;
-			comprobar: string;
-			explicacion: string;
-			/** Con pista, la primera vez que se falla se puede volver a intentar. */
-			pista: string | null;
-			/** Una pista para cada error típico, por lo que se contestó. */
-			errores: Record<string, string>;
-	  }
+	| Predecir
 	| { tipo: 'dibujo'; nombre: string }
 	| { tipo: 'ejecutar' }
 	| { tipo: 'lineas' }
-	/** El mismo algoritmo, escrito como lo suelen escribir otras personas. */
-	| { tipo: 'otra'; lineas: string[] }
+	/** La oficial y la variante, una al lado de la otra. */
+	| { tipo: 'variante'; variante: Variante }
+	/** Una pregunta sobre la variante, y después el trabajo de las dos. */
+	| { tipo: 'medir'; variante: Variante; predecir: Predecir }
 	| { tipo: 'python-nuevo'; terminos: Termino[] }
 	| {
 			tipo: 'cambiar';

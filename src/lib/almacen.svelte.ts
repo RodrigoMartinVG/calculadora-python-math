@@ -2,9 +2,7 @@
  * Lo que se guarda en este navegador: tu código y tu avance.
  * Si no hay permiso para guardar, la web funciona igual hasta que se cierra.
  */
-import type { FichaBreve, PASOS } from './fichas.ts';
-
-type Paso = (typeof PASOS)[number]['id'];
+import type { FichaBreve, Paso } from './fichas.ts';
 
 interface Avance {
 	/** El último paso que se abrió. */

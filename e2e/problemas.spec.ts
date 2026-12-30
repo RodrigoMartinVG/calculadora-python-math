@@ -19,7 +19,7 @@ test.beforeEach(({ page }) => {
 test.afterEach(() => expect(errores).toEqual([]));
 
 test('un problema se resuelve, se guarda y no se olvida @telefono', async ({ page }) => {
-	await page.goto('fichas/euclides/al-limite');
+	await page.goto('fichas/euclides/variantes');
 	await page.getByRole('link', { name: 'Resolver →' }).click();
 	await comprobar(page);
 	await expect(page.locator('.veredicto')).toHaveText('Todavía no.');

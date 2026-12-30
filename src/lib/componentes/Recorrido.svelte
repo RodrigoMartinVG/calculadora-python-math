@@ -145,7 +145,7 @@
 
 {#if paso}
 	<div class="mesa">
-		<Codigo lineas={algoritmo.lineas} activa={paso.linea} />
+		<Codigo titulo="El algoritmo" lineas={algoritmo.lineas} activa={paso.linea} />
 		<div class="escena">
 			{#if figura && cabe}
 				<div class="dibujo">

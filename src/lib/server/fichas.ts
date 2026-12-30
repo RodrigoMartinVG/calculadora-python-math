@@ -7,8 +7,12 @@ import {
 	type Bloque,
 	type Cierre,
 	type Mezclados,
+	type Metodo,
+	type Paso,
+	type Predecir,
 	type Problema,
-	type Repasable
+	type Repasable,
+	type Variante
 } from '#lib/fichas.ts';
 import { resaltar } from './resaltar.ts';
 
@@ -32,6 +36,17 @@ const modulos = import.meta.glob<string>('/algoritmos/etapa_*.py', {
 	import: 'default',
 	eager: true
 });
+
+const fuenteVariantes = Object.values(
+	import.meta.glob<string>('/algoritmos/variantes.py', {
+		query: '?raw',
+		import: 'default',
+		eager: true
+	})
+).join();
+/** Los arreglos y las variantes, que en la librería están aparte. */
+export const deVariantes = (funcion: string, donde: string) =>
+	extraerFunciones(fuenteVariantes, [funcion], donde);
 
 const recorrido = Object.values(
 	import.meta.glob<string>('/docs/recorrido.md', { query: '?raw', import: 'default', eager: true })
@@ -76,8 +91,10 @@ export interface Ficha {
 	/** Por qué conviene seguir con la siguiente. */
 	siguiente: string | null;
 	algoritmo: Algoritmo;
-	/** Los bloques de cada paso, en el orden de PASOS. Sin problemas, falta el último. */
-	pasos: Bloque[][];
+	/** Las otras funciones de la librería que promete el título. */
+	acompanan: { nombre: string; codigo: string }[];
+	/** Los que tiene, en el orden de PASOS. */
+	pasos: { id: Paso; bloques: Bloque[] }[];
 }
 
 /** Convierte líneas «clave: valor» en un diccionario que protesta si falta algo. */
@@ -149,6 +166,45 @@ function leerProblema(texto: string, donde: string): Problema {
 	};
 }
 
+/** Las líneas de un código que no están en el otro. El nombre de la función no cuenta. */
+function distintas(codigo: string, otro: string) {
+	const lineas = (fuente: string) => fuente.replace(/^def \w+/gm, 'def f').split('\n');
+	const suyas = lineas(otro);
+	return lineas(codigo).flatMap((linea, i) => (suyas.includes(linea) ? [] : [i + 1]));
+}
+
+function leerVariante(contenido: string, algoritmo: Algoritmo, donde: string): Variante {
+	const c = campos(contenido, donde);
+	const funcion = c.pedir('funcion');
+	const fuente = deVariantes(funcion, donde);
+	const mide = (c.opcional('mide') ?? 'vueltas; vueltas').split('; ').map((parte) => {
+		const [nombre = '', lineas] = parte.split(' = ');
+		return { mide: nombre, cuenta: lineas?.split(' + ').map(Number) ?? [] };
+	});
+	const metodo = (cual: number, funcion: string, fuente: string, otra: string): Metodo => ({
+		funcion,
+		fuente,
+		lineas: resaltar(fuente),
+		distintas: distintas(fuente, otra),
+		...(mide[cual] ?? { mide: 'vueltas', cuenta: [] })
+	});
+	const oficial = metodo(0, algoritmo.funcion, algoritmo.fuente, fuente);
+	const otra = metodo(1, funcion, fuente, algoritmo.fuente);
+	const cuantas = (que: 'lineas' | 'distintas') => oficial[que].length + otra[que].length;
+	// Si casi todo es distinto, marcarlo no dice nada.
+	if (cuantas('distintas') > (cuantas('lineas') * 2) / 3) oficial.distintas = otra.distintas = [];
+	return {
+		tipo: c.pedir('tipo'),
+		oficial,
+		otra,
+		entradas: algoritmo.entradas,
+		datos: c
+			.pedir('datos')
+			.split('; ')
+			.map((datos) => datos.split(', '))
+	};
+}
+
 function leerPaso(texto: string, algoritmo: Algoritmo, donde: string): Bloque[] {
 	const partes = marked.lexer(texto);
 	const codigos = new Map(
@@ -158,11 +214,14 @@ function leerPaso(texto: string, algoritmo: Algoritmo, donde: string): Bloque[] 
 	let destino = bloques;
 	/** El último arreglo: el código que lo sigue es suyo. */
 	let arreglo: Arreglo | null = null;
+	let variante: Variante | null = null;
 
 	for (const parte of partes) {
 		if (parte.type === 'space') continue;
 		if (parte.type !== 'code') {
-			destino.push({ tipo: 'texto', html: aHtml(parte, partes) });
+			// En la página ya hay un título principal: los de dentro son los siguientes.
+			const suya = parte.type === 'heading' ? { ...parte, depth: 2 } : parte;
+			destino.push({ tipo: 'texto', html: aHtml(suya, partes) });
 			arreglo = null;
 			continue;
 		}
@@ -170,7 +229,7 @@ function leerPaso(texto: string, algoritmo: Algoritmo, donde: string): Bloque[] 
 		switch (parte.lang) {
 			case 'predecir': {
 				const c = campos(contenido, donde);
-				destino.push({
+				const predecir: Predecir = {
 					tipo: 'predecir',
 					pregunta: enLinea(c.pedir('pregunta')),
 					comprobar: c.pedir('comprobar'),
@@ -181,7 +240,9 @@ function leerPaso(texto: string, algoritmo: Algoritmo, donde: string): Bloque[] 
 							.filter(([clave]) => clave.startsWith('si '))
 							.map(([clave, texto]) => [clave.slice(3), enLinea(texto)])
 					)
-				});
+				};
+				// La que sigue a una variante trata de ella, y después se miden las dos.
+				destino.push(variante ? { tipo: 'medir', variante, predecir } : predecir);
 				break;
 			}
 			case 'dibujo':
@@ -194,8 +255,9 @@ function leerPaso(texto: string, algoritmo: Algoritmo, donde: string): Bloque[] 
 				if (arreglo) arreglo.terminos = leerTerminos(contenido, donde);
 				else destino.push({ tipo: 'python-nuevo', terminos: leerTerminos(contenido, donde) });
 				break;
-			case 'otra':
-				destino.push({ tipo: 'otra', lineas: resaltar(contenido) });
+			case 'variante':
+				variante = leerVariante(contenido, algoritmo, donde);
+				destino.push({ tipo: 'variante', variante });
 				break;
 			case 'cambiar': {
 				const c = campos(contenido, donde);
@@ -245,6 +307,7 @@ function leerPaso(texto: string, algoritmo: Algoritmo, donde: string): Bloque[] 
 						.split('; ')
 						.map((caso) => caso.slice(0, caso.lastIndexOf(' = '))),
 					fuente: algoritmo.fuente,
+					funcion: '',
 					lineas: [],
 					nuevas: [],
 					cuesta: c.opcional('cuesta') && enLinea(c.pedir('cuesta')),
@@ -259,13 +322,12 @@ function leerPaso(texto: string, algoritmo: Algoritmo, donde: string): Bloque[] 
 			}
 			case 'arreglado': {
 				if (!arreglo) throw new Error(`${donde}: «arreglado» va después de «arreglo»`);
-				const antes = algoritmo.fuente.split('\n');
-				const ahora = contenido.split('\n');
-				arreglo.fuente = contenido;
-				arreglo.lineas = resaltar(contenido);
-				// Si es otra función, no tiene sentido decir qué líneas cambian.
-				if (antes[0] === ahora[0])
-					arreglo.nuevas = ahora.flatMap((linea, i) => (antes.includes(linea) ? [] : [i + 1]));
+				arreglo.funcion = contenido;
+				arreglo.fuente = deVariantes(contenido, donde);
+				arreglo.lineas = resaltar(arreglo.fuente);
+				const nuevas = distintas(arreglo.fuente, algoritmo.fuente);
+				// Si es otro método, no tiene sentido decir qué líneas cambian.
+				if (nuevas.length < arreglo.lineas.length / 2) arreglo.nuevas = nuevas;
 				break;
 			}
 			default:
@@ -334,17 +396,28 @@ function leerFicha(ruta: string, contenido: string): Ficha {
 		columnas: datos.opcional('columnas')?.split(', ') ?? null
 	};
 
-	const pasos = PASOS.flatMap((paso, i) => {
-		const seccion = secciones[i];
-		if (!seccion && paso.id === 'resolver') return [];
-		const [titulo, ...resto] = (seccion ?? '').split('\n');
-		if (titulo !== paso.titulo) throw new Error(`${ruta}: falta el paso «${paso.titulo}»`);
-		const [texto = '', ...problemas] = resto.join('\n').split(/^### /m);
-		const bloques = leerPaso(texto, algoritmo, ruta);
-		if (paso.id === 'ejecutar') bloques.push({ tipo: 'ejecutar' });
-		if (problemas.length)
-			bloques.push({ tipo: 'problemas', problemas: problemas.map((p) => leerProblema(p, ruta)) });
-		return [bloques];
+	const porTitulo = new Map(
+		secciones.map((seccion) => {
+			const corte = seccion.indexOf('\n');
+			return [seccion.slice(0, corte), seccion.slice(corte)];
+		})
+	);
+	const pasos = PASOS.flatMap(({ id, titulo }): Ficha['pasos'] => {
+		const seccion = porTitulo.get(titulo);
+		if (seccion === undefined) {
+			if (id === 'variantes' || id === 'resolver') return [];
+			throw new Error(`${ruta}: falta el paso «${titulo}»`);
+		}
+		if (id !== 'resolver') {
+			const bloques = leerPaso(seccion, algoritmo, ruta);
+			if (id === 'ejecutar') bloques.push({ tipo: 'ejecutar' });
+			return [{ id, bloques }];
+		}
+		const [texto = '', ...suyos] = seccion.split(/^### /m);
+		const problemas = suyos.map((problema) => leerProblema(problema, ruta));
+		return [
+			{ id, bloques: [...leerPaso(texto, algoritmo, ruta), { tipo: 'problemas', problemas }] }
+		];
 	});
 
 	return {
@@ -355,6 +428,10 @@ function leerFicha(ruta: string, contenido: string): Ficha {
 		aprendes: datos.opcional('aprendes') && enLinea(datos.pedir('aprendes')),
 		siguiente: datos.opcional('siguiente') && enLinea(datos.pedir('siguiente')),
 		algoritmo,
+		acompanan: (datos.opcional('acompañan')?.split(', ') ?? []).map((nombre) => ({
+			nombre,
+			codigo: extraerFunciones(modulos[`/algoritmos/etapa_${etapa}.py`] ?? '', [nombre], ruta)
+		})),
 		pasos
 	};
 }
@@ -370,16 +447,17 @@ export const breves = fichas.map(({ id, titulo, resumen, aprendes, algoritmo, pa
 	aprendes,
 	funcion: algoritmo.funcion,
 	problemas: pasos
-		.flat()
+		.flatMap(({ bloques }) => bloques)
 		.reduce((n, bloque) => n + (bloque.tipo === 'problemas' ? bloque.problemas.length : 0), 0)
 }));
 
 /** Los algoritmos de la librería, cada uno con la ficha que lo explica. */
-export const funciones = fichas.flatMap(({ id, titulo, algoritmo }) =>
-	algoritmo.fuente
+export const funciones = fichas.flatMap(({ id, titulo, algoritmo, acompanan }) => [
+	...algoritmo.fuente
 		.split('\n\n')
-		.map((codigo) => ({ nombre: /^def (\w+)/.exec(codigo)?.[1] ?? '', codigo, id, titulo }))
-);
+		.map((codigo) => ({ nombre: /^def (\w+)/.exec(codigo)?.[1] ?? '', codigo, id, titulo })),
+	...acompanan.map((funcion) => ({ ...funcion, id, titulo }))
+]);
 
 function leerCierre(ruta: string, contenido: string): Cierre {
 	const [cabecera = '', ...resto] = contenido.split(/^## /m);
@@ -441,6 +519,8 @@ export const etapas = bloques.flatMap((bloque) => bloque.etapas);
 /** Las preguntas de «Predecir» de las etapas anteriores a una. */
 export const repasables = (etapa: number): Repasable[] =>
 	fichas.flatMap(({ id, titulo, etapa: suya, algoritmo: { fuente, lineas }, pasos }) => {
-		const predecir = pasos.flat().find((bloque) => bloque.tipo === 'predecir');
+		const predecir = pasos
+			.flatMap(({ bloques }) => bloques)
+			.find((bloque) => bloque.tipo === 'predecir');
 		return predecir && suya < etapa ? [{ id, titulo, predecir, fuente, lineas }] : [];
 	});

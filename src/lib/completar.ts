@@ -5,11 +5,12 @@ import { syntaxTree } from '@codemirror/language';
 import { almacen } from './almacen.svelte.ts';
 import { esCodigo, modulo } from './archivos.ts';
 import { enCurso } from './python/cuaderno.svelte.ts';
+import variantes from '../../algoritmos/variantes.py?raw';
 
 const PALABRA = /^[\p{L}\p{N}_]*$/u;
 /** Las que más se importan. Escribir otra no está mal: solo que no se propone. */
 const LIBRERIAS =
-	'algoritmos bisect collections csv decimal fractions functools itertools json math matplotlib networkx numpy pandas random runpy scipy statistics sympy time'.split(
+	'algoritmos algoritmos.variantes bisect collections csv decimal fractions functools itertools json math matplotlib networkx numpy pandas random runpy scipy statistics sympy time'.split(
 		' '
 	);
 
@@ -32,9 +33,10 @@ export async function completar(contexto: CompletionContext): Promise<Completion
 	const dar = (options: Completion[]) =>
 		options.length ? { from: pos - principio.length, options, validFor: PALABRA } : null;
 
-	const importa = /^\s*from\s+([\p{L}\p{N}_]+)\s+import\s/u.exec(antes)?.[1];
+	const importa = /^\s*from\s+([\p{L}\p{N}_.]+)\s+import\s/u.exec(antes)?.[1];
 	if (importa === 'algoritmos')
 		return dar(Object.keys(enCurso().ayuda).map((label) => ({ label, type: 'function' })));
+	if (importa === 'algoritmos.variantes') return dar(define(variantes));
 	if (importa) return dar(define(almacen.archivos[`${importa}.py`] ?? ''));
 	if (/^\s*(from|import)\s+[\p{L}\p{N}_]*$/u.test(antes)) {
 		const propios = Object.keys(almacen.archivos).filter(esCodigo).map(modulo);

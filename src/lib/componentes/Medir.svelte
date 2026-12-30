@@ -1,0 +1,172 @@
+<script lang="ts">
+	import { untrack } from 'svelte';
+	import type { Predecir, Variante } from '#lib/fichas.ts';
+	import { cifras, resumir } from '#lib/figuras/numeros.ts';
+	import { llevarAlLaboratorio } from '#lib/llevar.ts';
+	import { avisarDeMiles, explicarEntrada, mensajeDe } from '#lib/python/errores.ts';
+	import { python, type Comparacion } from '#lib/python/python.svelte.ts';
+	import Prediccion from './Prediccion.svelte';
+
+	/** Una pregunta sobre la variante y, después, cuánto trabaja cada una con los mismos datos. */
+	interface Props {
+		variante: Variante;
+		predecir: Predecir;
+	}
+	let { variante, predecir }: Props = $props();
+
+	const NOMBRES = ['El algoritmo', 'La variante'];
+	const metodos = $derived([variante.oficial, variante.otra]);
+	const ejemplos = $derived(variante.entradas.map(({ valor }) => valor));
+
+	let valores = $state(untrack(() => variante.entradas.map(({ valor }) => valor)));
+	let filas = $state.raw<Comparacion[]>([]);
+	let ocupado = $state(false);
+	let fallo = $state('');
+	let miles = $state('');
+
+	async function medir(tandas: string[][]) {
+		ocupado = true;
+		fallo = '';
+		try {
+			for (const entradas of tandas) {
+				const pedidos = metodos.map(({ fuente, funcion, cuenta }): [string, string, number[]] => [
+					fuente,
+					funcion,
+					cuenta
+				]);
+				const r = await python.pedir('comparar', pedidos, entradas, ejemplos);
+				if ('entrada_mala' in r) fallo = explicarEntrada(r.entrada_mala, r.forma);
+				else filas = [...filas.filter(({ datos }) => datos !== r.datos), r];
+			}
+		} catch (error) {
+			fallo = mensajeDe(error);
+		}
+		ocupado = false;
+	}
+
+	function medirOtros(evento: SubmitEvent) {
+		evento.preventDefault();
+		const escritos = $state.snapshot(valores);
+		miles = avisarDeMiles(escritos);
+		void medir([escritos]);
+	}
+
+	/** Lo que da una de las dos, o por qué no da nada. */
+	const dice = ({ resultado, error }: Comparacion['medidas'][number]) =>
+		resultado !== null ? resumir(resultado) : error ? `falla: ${error.tipo}` : 'no terminó';
+
+	function llevar() {
+		const datos = filas.at(-1)?.datos ?? variante.datos[0]?.join(', ');
+		const llamadas = metodos.map(({ funcion }) => `${funcion}(${datos})`).join(', ');
+		return llevarAlLaboratorio(
+			`from algoritmos.variantes import ${variante.otra.funcion}\n\n${llamadas}`
+		);
+	}
+</script>
+
+<div class="lectura">
+	<Prediccion
+		bloque={predecir}
+		fuente={variante.otra.fuente}
+		alContestar={() => void (filas.length || medir(variante.datos))}
+	/>
+</div>
+
+{#if !filas.length}
+	<div class="fila medir">
+		<button type="button" disabled={ocupado} onclick={() => medir(variante.datos)}>
+			Medir las dos
+		</button>
+	</div>
+{:else}
+	<div class="rueda">
+		<table>
+			<caption class="oculto">El trabajo de las dos con los mismos datos</caption>
+			<thead>
+				<tr>
+					<th scope="col">Con</th>
+					{#each metodos as { mide }, i (i)}
+						<th scope="col"><span>{NOMBRES[i]}</span><br />{mide}</th>
+					{/each}
+					<th scope="col">Dan</th>
+				</tr>
+			</thead>
+			<tbody>
+				{#each filas as { datos, medidas } (datos)}
+					{const mayor = $derived(Math.max(1, ...medidas.map(({ cuenta }) => cuenta)))}
+					{const [una, otra] = $derived(medidas)}
+					<tr>
+						<td><code>{datos}</code></td>
+						{#each medidas as { cuenta, detenido }, i (i)}
+							<td class={{ propia: i === 0 }}>
+								{detenido ? 'más de ' : ''}{cifras(cuenta)}
+								<i style:--parte={cuenta / mayor}></i>
+							</td>
+						{/each}
+						<td>
+							{#if una && otra && una.resultado !== null && una.resultado === otra.resultado}
+								<code>{dice(una)}</code>
+							{:else}
+								{#each medidas as medida, i (i)}
+									<div>{NOMBRES[i]}: {dice(medida)}</div>
+								{/each}
+							{/if}
+						</td>
+					</tr>
+				{/each}
+			</tbody>
+		</table>
+	</div>
+	<form class="fila" onsubmit={medirOtros}>
+		{#each variante.entradas as { nombre }, i (nombre)}
+			<label>
+				<code>{nombre}</code>
+				<input bind:value={valores[i]} size="9" autocomplete="off" spellcheck="false" />
+			</label>
+		{/each}
+		<button disabled={ocupado}>Medir con estos</button>
+		<button type="button" class="discreto" onclick={llevar}>Llevar las dos al laboratorio</button>
+	</form>
+{/if}
+<div aria-live="polite">
+	{#if ocupado}<p class="nota">Ejecutando…</p>{/if}
+	{#if miles}<p class="nota">{miles}</p>{/if}
+	{#if fallo}<p class="aviso">{fallo}</p>{/if}
+</div>
+
+<style>
+	.medir {
+		margin: 1.5rem 0;
+	}
+	label {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+	}
+	form {
+		margin-bottom: 1.5rem;
+	}
+	.rueda {
+		margin-top: 1.75rem;
+	}
+	th span {
+		color: var(--texto);
+	}
+	td i {
+		display: block;
+		width: calc(var(--parte) * clamp(3rem, 12vw, 11rem));
+		min-width: 2px;
+		height: 3px;
+		margin-top: 0.35rem;
+		background: var(--tenue);
+		animation: crecer 0.5s var(--curva);
+	}
+	.propia i {
+		background: var(--acento);
+	}
+	@keyframes crecer {
+		from {
+			width: 0;
+		}
+	}
+</style>

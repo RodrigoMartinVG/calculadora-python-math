@@ -52,5 +52,9 @@ export function paginaDe(indice: Entrada[], palabra: string, codigo: string) {
 	);
 	if (traida) return deLibreria(traida.texto, cabeza);
 	if (librerias.some(({ texto }) => texto === palabra)) return `libreria/${palabra}`;
-	return indice.find(({ que, texto }) => que === 'Algoritmo' && texto === palabra)?.ruta ?? '';
+	return (
+		indice.find(
+			({ que, texto }) => (que === 'Algoritmo' || que === 'Variante') && texto === palabra
+		)?.ruta ?? ''
+	);
 }

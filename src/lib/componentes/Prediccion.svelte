@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { tick } from 'svelte';
-	import type { Bloque } from '#lib/fichas.ts';
+	import type { Predecir } from '#lib/fichas.ts';
 	import { mensajeDe } from '#lib/python/errores.ts';
 	import { python } from '#lib/python/python.svelte.ts';
 
 	interface Props {
-		bloque: Extract<Bloque, { tipo: 'predecir' }>;
+		bloque: Predecir;
 		fuente: string;
 		alContestar?: () => void;
 	}

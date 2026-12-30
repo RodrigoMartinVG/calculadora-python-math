@@ -7,6 +7,7 @@
 </script>
 
 <Codigo
+	titulo="El algoritmo"
 	lineas={algoritmo.lineas}
 	partes={algoritmo.partes}
 	activa={tocada}

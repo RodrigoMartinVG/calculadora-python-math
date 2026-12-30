@@ -324,8 +324,10 @@ def separar_casos(bloque):
 
 
 def medir(fuente, orden):
-    """'vueltas f(1)', 'veces 5 f(1)' o 'ultimo d f(1)'"""
+    """'vueltas f(1)', 'veces 5 f(1)', 'ultimo d f(1)' o 'da f(1)'"""
     que, resto = orden.split(" ", 1)
+    if que == "da":
+        return Ejecucion(fuente, resto).valor
     if que == "vueltas":
         return Ejecucion(fuente, resto).total_vueltas
     dato, expresion = resto.split(" ", 1)
@@ -357,15 +359,23 @@ def leer_entrada(escrita, ejemplo):
     return repr(valor)
 
 
-def pedir_pasos(fuente, funcion, entradas, ejemplos, guion):
-    """El guion lleva lo que la ficha añade: invariante, observar, frases, pregunta y comparar."""
+def leer_entradas(entradas, ejemplos):
+    """Los datos listos para una llamada, y cuál está mal escrito, si hay alguno."""
     datos = []
     for escrita, ejemplo in zip(entradas, ejemplos, strict=True):
         try:
             datos.append(leer_entrada(escrita, ejemplo))
         except ValueError:
-            return {"entrada_mala": escrita, "forma": forma(ast.literal_eval(ejemplo))}
-    expresion = f"{funcion}({', '.join(datos)})"
+            return "", {"entrada_mala": escrita, "forma": forma(ast.literal_eval(ejemplo))}
+    return ", ".join(datos), None
+
+
+def pedir_pasos(fuente, funcion, entradas, ejemplos, guion):
+    """El guion lleva lo que la ficha añade: invariante, observar, frases, pregunta y comparar."""
+    datos, mala = leer_entradas(entradas, ejemplos)
+    if mala:
+        return mala
+    expresion = f"{funcion}({datos})"
     e = Ejecucion(fuente, expresion, **guion)
     return {
         **e.resumen(),
@@ -378,6 +388,19 @@ def pedir_pasos(fuente, funcion, entradas, ejemplos, guion):
         "total_vueltas": e.total_vueltas,
         "total_dentro": e.total_dentro if e.dentro else None,
     }
+
+
+def pedir_comparar(metodos, entradas, ejemplos):
+    """Lo que da cada método con los mismos datos, y cuántas veces pasa por sus líneas."""
+    datos, mala = leer_entradas(entradas, ejemplos)
+    if mala:
+        return mala
+    medidas = []
+    for fuente, funcion, lineas in metodos:
+        e = Ejecucion(fuente, f"{funcion}({datos})")
+        cuenta = sum(e.veces[n] for n in lineas) if lineas else e.total_vueltas
+        medidas.append({**e.resumen(), "cuenta": cuenta})
+    return {"datos": datos, "medidas": medidas}
 
 
 def pedir_casos(fuente, casos, archivos=None):
@@ -410,6 +433,7 @@ ORDENES = {
     "medir": lambda fuente, orden: texto(medir(fuente, orden)),
     "pasos": pedir_pasos,
     "casos": pedir_casos,
+    "comparar": pedir_comparar,
     "guardar": guardar,
     "una": lambda fuente, expresion: Ejecucion(fuente, expresion).resumen(),
 }

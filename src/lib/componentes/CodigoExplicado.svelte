@@ -7,7 +7,7 @@
 </script>
 
 <details>
-	<summary>Línea por línea</summary>
+	<summary>El algoritmo, línea por línea</summary>
 	{#each algoritmo.lineas as html, i (i)}
 		<div class="par" style:--largo={largo}>
 			<div class="linea">

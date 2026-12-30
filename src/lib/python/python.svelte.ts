@@ -72,6 +72,13 @@ export interface Caso extends Resumen {
 	bien: boolean;
 }
 
+/** Lo que da cada método con los mismos datos, y cuánto trabaja. */
+export interface Comparacion {
+	/** Los datos, como se escriben entre los paréntesis. */
+	datos: string;
+	medidas: (Resumen & { cuenta: number })[];
+}
+
 /** Las clases de datos que se pueden escribir como entrada. */
 export type Forma = 'numero' | 'lista' | 'matriz';
 
@@ -81,6 +88,15 @@ type Ordenes = {
 	casos: {
 		argumentos: [fuente: string, casos: string, archivos: Archivos];
 		salida: Caso[];
+	};
+	comparar: {
+		argumentos: [
+			/** El código, su función y las líneas que se cuentan. Sin líneas, las vueltas. */
+			metodos: [fuente: string, funcion: string, lineas: number[]][],
+			entradas: string[],
+			ejemplos: string[]
+		];
+		salida: Comparacion | { entrada_mala: string; forma: Forma };
 	};
 	guardar: { argumentos: [contenido: string, codigo: string]; salida: Guardada };
 	pasos: {
