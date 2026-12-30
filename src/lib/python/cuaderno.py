@@ -22,6 +22,7 @@ from contextlib import redirect_stderr, redirect_stdout
 from importlib import metadata
 
 import carpeta
+import colores
 import pasar
 from motor import forma, texto
 
@@ -49,15 +50,17 @@ class Salida(io.StringIO):
         return len(escrito)
 
 
-def ejecutar(codigo, numero, archivos):
+def ejecutar(codigo, numero, archivos, oscuro=False):
     """Ejecuta un bloque. Si su última línea es una expresión, también da su valor."""
     carpeta.poner(archivos)
+    colores.vestir(oscuro)
     return correr(codigo, f"<bloque {numero}>", ambiente, numero)
 
 
-def ejecutar_archivo(nombre, archivos):
+def ejecutar_archivo(nombre, archivos, oscuro=False):
     """Ejecuta un archivo entero, como `python nombre.py`: no ve lo que hay en el cuaderno."""
     carpeta.poner(archivos)
+    colores.vestir(oscuro)
     ruta = os.path.join(carpeta.CARPETA, nombre)
     return correr(archivos[nombre], ruta, {"__name__": "__main__", "__file__": ruta}, None)
 
@@ -82,6 +85,7 @@ def correr(codigo, origen, nombres, numero):
     return {
         "salida": salida.getvalue(),
         "valor": escrito,
+        "tipo": type(valor).__name__,
         "forma": forma(valor),
         "graficas": dibujos,
         "error": error,

@@ -45,3 +45,13 @@ export function resumir(texto: string, tope = 44) {
 	if (elementos.length < 5) return texto;
 	return `[${elementos.slice(0, 3).join(', ')}, …] (${elementos.length} elementos)`;
 }
+
+/** El tipo de un valor y, si es una lista de números, cuánto mide: `list 2 × 2` o `list de 3`. */
+export function tipoYMedida(tipo: string, forma: string | null | undefined, texto: string) {
+	if (!texto.endsWith(']')) return tipo; // se cortó por ser muy larga
+	const filas = forma === 'matriz' ? matriz(texto) : [];
+	const ancho = filas[0]?.length ?? 0;
+	if (ancho && filas.every((fila) => fila.length === ancho))
+		return `${tipo} ${filas.length} × ${ancho}`;
+	return forma === 'lista' ? `${tipo} de ${lista(texto).length}` : tipo;
+}

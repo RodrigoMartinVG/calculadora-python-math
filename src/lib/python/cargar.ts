@@ -2,6 +2,7 @@
 /** Enciende Python en un hilo aparte, para no congelar la página, y atiende lo que se le pide. */
 import { loadPyodide, version, type PyodideAPI } from 'pyodide';
 import carpeta from './carpeta.py?raw';
+import colores from './colores.py?raw';
 import cuaderno from './cuaderno.py?raw';
 import dibujar from './_dibujar.py?raw';
 import motor from './motor.py?raw';
@@ -25,6 +26,7 @@ async function encender(modulo: string) {
 	for (const [ruta, codigo] of Object.entries(algoritmos))
 		python.FS.writeFile(ruta.slice(1), codigo);
 	python.FS.writeFile('carpeta.py', carpeta);
+	python.FS.writeFile('colores.py', colores);
 	python.FS.writeFile('pasar.py', pasar);
 	python.FS.writeFile('motor.py', motor);
 	python.FS.writeFile('_dibujar.py', dibujar);

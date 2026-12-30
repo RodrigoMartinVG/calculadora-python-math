@@ -6,6 +6,7 @@ import os
 import sys
 
 import carpeta
+import colores
 import motor
 import pasar
 import pytest
@@ -23,7 +24,9 @@ def pedir():
     yield lambda orden, *argumentos: json.loads(cuaderno.atender(orden, json.dumps(argumentos)))
     carpeta.poner({})  # olvida los archivos que se importaron
     # Un archivo propio puede llamarse como uno de estos, y entonces los tapa.
-    sys.modules |= {"carpeta": carpeta, "cuaderno": cuaderno, "motor": motor, "pasar": pasar}
+    sys.modules |= {
+        modulo.__name__: modulo for modulo in (carpeta, colores, cuaderno, motor, pasar)
+    }
     os.chdir(AQUI)
     sys.path[:] = rutas
 

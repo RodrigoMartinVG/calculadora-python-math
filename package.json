@@ -29,6 +29,7 @@
 		"@fontsource-variable/geist-mono": "^6.0.1",
 		"@lezer/highlight": "^1.2.5",
 		"@lezer/python": "^1.1.22",
+		"@lucide/svelte": "1.96.0",
 		"@playwright/test": "^1.66.1",
 		"@sveltejs/adapter-static": "^4.0.2",
 		"@sveltejs/kit": "^3.7.0",

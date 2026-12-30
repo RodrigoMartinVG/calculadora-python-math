@@ -3,6 +3,7 @@ import { almacen, type Archivos, type Libreria, type Trozo } from '#lib/almacen.
 import { Conexion } from './conexion.svelte.ts';
 import { explicarLibreria, mensajeDe } from './errores.ts';
 import type { ErrorPython, Forma } from './python.svelte.ts';
+import { tema } from '#lib/tema.svelte.ts';
 
 export interface ErrorBloque extends ErrorPython {
 	/** El bloque en el que está, o el archivo. */
@@ -25,6 +26,8 @@ interface Definido {
 interface Salida extends Definido {
 	salida: string;
 	valor: string | null;
+	/** El de ese valor: `int`, `list`… */
+	tipo: string;
 	forma: Forma | null;
 	/** Las que dibujó con matplotlib: imágenes PNG en base 64. */
 	graficas: string[];
@@ -81,10 +84,14 @@ type Ordenes = {
 	};
 	traer: { argumentos: [nombre: string]; salida: Libreria | { fallo: string } };
 	ejecutar: {
-		argumentos: [codigo: string, numero: number, archivos: Archivos];
+		/** `oscuro` es para las gráficas, que salen con los colores de la pantalla. */
+		argumentos: [codigo: string, numero: number, archivos: Archivos, oscuro: boolean];
 		salida: Salida;
 	};
-	ejecutar_archivo: { argumentos: [nombre: string, archivos: Archivos]; salida: Salida };
+	ejecutar_archivo: {
+		argumentos: [nombre: string, archivos: Archivos, oscuro: boolean];
+		salida: Salida;
+	};
 	separar: { argumentos: [codigo: string]; salida: { linea: number | null; nombres: string[] } };
 	pasar_a: {
 		argumentos: [codigo: string, nombre: string, contenido: string];
@@ -143,14 +150,14 @@ class Sesion {
 	ejecutar({ id, codigo }: Trozo) {
 		return this.#encolar(id, codigo, (archivos) => {
 			const numero = ++this.#ultimo;
-			return [numero, this.python.pedir('ejecutar', codigo, numero, archivos)];
+			return [numero, this.python.pedir('ejecutar', codigo, numero, archivos, tema.oscuro)];
 		});
 	}
 	/** Ejecuta un archivo entero, aparte del cuaderno. */
 	ejecutarArchivo(nombre: string) {
 		return this.#encolar(nombre, almacen.archivos[nombre] ?? '', (archivos) => [
 			undefined,
-			this.python.pedir('ejecutar_archivo', nombre, archivos)
+			this.python.pedir('ejecutar_archivo', nombre, archivos, tema.oscuro)
 		]);
 	}
 

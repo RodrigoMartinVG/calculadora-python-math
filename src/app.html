@@ -4,6 +4,15 @@
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<link rel="icon" href="data:," />
+		<script>
+			// Antes de dibujar nada, para que la página no cambie de color al abrirse.
+			try {
+				const tema = localStorage.getItem('algoritmos-tema');
+				if (tema) document.documentElement.dataset.tema = tema;
+			} catch {
+				// sin permiso para leerlo: el del equipo
+			}
+		</script>
 		%sveltekit.head%
 	</head>
 	<body data-sveltekit-preload-data="hover">
