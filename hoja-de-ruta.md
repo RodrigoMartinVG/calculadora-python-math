@@ -66,7 +66,15 @@ Los límites **ya se resuelven en las quince fichas de las etapas 1 a 3**, dentr
   - [ ] Las cinco fichas, con los nueve pasos: contexto, límites resueltos, variantes y «En la práctica» en cada una
   - [ ] Veinte problemas, cuatro por ficha, y seis mezclados
   - [ ] Todo comprobado en el navegador y leído de principio a fin
-- [ ] Entrega 24. Que se pueda usar a solas: avance, repaso y un escalón antes de cada problema de cierre
+- [ ] Entrega 24. **«Ver paso a paso», más cerca de un depurador**
+  - [ ] Primero, un repaso de toda la función: cuándo aparece, desde dónde se abre, qué enseña y qué le falta. De ahí sale la lista definitiva. Lo de abajo es lo que ya se sabe
+  - [ ] Cualquier bloque se puede seguir, entero. Hoy solo si llama a una función o tiene un `for`, un `while` o un `if`: unas líneas seguidas se quedan sin botón, y no se dice por qué. Lo viste tú
+  - [ ] Entrar en una función, pasarla por alto y salir de ella. Hoy no se entra nunca, y en las que se llaman a sí mismas se entra siempre
+  - [ ] La cuenta de cada condición: `lista[medio] < x` se lee `41 < 60`
+  - [ ] Inspeccionar: los valores que tuvo una variable, y una expresión tuya, seguida en todos los pasos
+  - [ ] Marcar una línea para parar en ella, y parar cuando se cumpla algo
+  - [ ] También desde un archivo `.py`, en «Funciones»: seguir una de sus funciones, o el archivo entero. Hoy hay que importarla antes en un cuaderno. Lo pediste
+- [ ] Entrega 25. Que se pueda usar a solas: avance, repaso y un escalón antes de cada problema de cierre
 
 **Entregas 12 a 15, un laboratorio donde se encuentran las cosas** · Por revisar
 
@@ -156,7 +164,8 @@ Cada una es un pull request que se publica terminado.
 | 21 | **Etapa 2 completa** | Contexto, límites resueltos, variantes y «En la práctica» en las cinco fichas de listas, con 20 problemas y seis mezclados | Por revisar |
 | 22 | **Etapa 3 completa** | Lo mismo en las cinco fichas de tablas: contexto, límites resueltos, variantes, «En la práctica», 20 problemas y seis mezclados | Por revisar |
 | 23 | **Etapa 4 completa** | Lo mismo en las cinco de buscar y ordenar, con 20 problemas y seis mezclados | En marcha |
-| 24 | **Usarla a solas** | Avance, repaso y un escalón antes del cierre | |
+| 24 | **Paso a paso, como un depurador** | Seguir cualquier bloque, entrar y salir de una función, la cuenta de cada condición, inspeccionar, parar donde se quiera y usarlo también en los archivos `.py` | |
+| 25 | **Usarla a solas** | Avance, repaso y un escalón antes del cierre | |
 
 ## Los cuatro bloques
 
@@ -198,6 +207,8 @@ Lo que se decidió distinto de lo previsto, y por qué.
 
 | Fecha | Cambio | Motivo |
 |---|---|---|
+| 30 dic 2026 | Una entrega nueva, la 24, para «Ver paso a paso». Que se pueda usar a solas pasa a ser la 25 | Preguntaste si no le falta lo básico de un depurador, como entrar en una función o pasarla por alto. Le falta. Va después de la etapa 4, que ya estaba empezada |
+| 30 dic 2026 | La lista al revés, en la inserción, sí se arregla: con saltos largos, el orden de Shell | El plan la dejaba para Mergesort. Pero este arreglo es el mismo código con un número cambiado, y enseña de dónde venía la lentitud |
 | 30 dic 2026 | En el juego de la vida, el último problema es una vida en una sola fila, y no un bosque que arde | Dibuja los impares del triángulo de Pascal: la última ficha de la etapa enlaza con la primera |
 | 30 dic 2026 | Las tablas de Python se parten entre filas en toda la web, dentro de la entrega 22 | Al medir y probar con matrices, en el teléfono los datos tapaban los números |
 | 30 dic 2026 | En la criba no se mide `primerange`, de `sympy`, y el límite de un millón se quita | `primerange` recuerda los primos que ya buscó, y cada vez tarda distinto: una apuesta así engaña. Y el millón era un límite de la página, no de la criba. El que sí es suyo, la memoria, se resuelve |
