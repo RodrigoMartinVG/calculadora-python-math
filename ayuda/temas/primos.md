@@ -1,7 +1,7 @@
 # Divisores y primos
 
 resumen: Dividir sin que sobre, partir un número en primos y encontrar primos.
-algoritmos: mcd, es_primo, factorizar, divisores, criba
+algoritmos: mcd, es_primo, factorizar, divisores, es_perfecto, criba
 librerias: math, sympy
 
 Casi todo sale de una sola cuenta: `a % b`, lo que sobra al dividir `a` entre `b`. Si no sobra nada, `b` es un divisor de `a`.

@@ -4,6 +4,7 @@ import random
 
 from algoritmos.etapa_4 import (
     acumular,
+    buscar,
     buscar_maximo,
     buscar_ordenada,
     insercion,
@@ -12,6 +13,12 @@ from algoritmos.etapa_4 import (
 
 azar = random.Random(4)
 LISTAS = [[azar.randrange(-20, 20) for _ in range(azar.randrange(14))] for _ in range(1500)]
+
+
+def test_buscar():
+    for lista in LISTAS:
+        for x in range(-21, 21):
+            assert buscar(lista, x) == (lista.index(x) if x in lista else None)
 
 
 def test_buscar_maximo():

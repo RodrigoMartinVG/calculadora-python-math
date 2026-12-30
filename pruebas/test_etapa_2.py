@@ -4,7 +4,7 @@ import math
 import random
 
 from algoritmos.etapa_1 import es_primo
-from algoritmos.etapa_2 import a_base, criba, divisores, evaluar, factorizar
+from algoritmos.etapa_2 import a_base, criba, divisores, es_perfecto, evaluar, factorizar
 
 azar = random.Random(1)
 
@@ -22,6 +22,11 @@ def test_divisores():
         assert len(divisores(n)) == math.prod(
             factorizar(n).count(p) + 1 for p in set(factorizar(n))
         )
+
+
+def test_es_perfecto():
+    assert [n for n in range(1, 9000) if es_perfecto(n)] == [6, 28, 496, 8128]
+    assert es_perfecto(0)  # no lo es: lo avisa su ayuda
 
 
 def test_criba():

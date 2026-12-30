@@ -52,6 +52,15 @@ AYUDA = {
     [1, 2, 3, 4, 6, 12]
 
     Los prueba todos hasta n: con más de 8 cifras se hace largo.""",
+    "es_perfecto": """Dice si un número es perfecto: si es la suma de sus divisores, sin él.
+
+    >>> es_perfecto(28)
+    True
+    >>> es_perfecto(12)
+    False
+
+    Prueba todos los menores que n: con más de 8 cifras se hace largo. Con 0 dice que sí, y no
+    lo es.""",
     "criba": """Todos los números primos hasta n.
 
     >>> criba(20)
@@ -93,6 +102,19 @@ AYUDA = {
     [[1, 4], [2, 5], [3, 6]]
 
     Todas las filas tienen que medir lo mismo. Si no, falla o pierde números.""",
+    "sumar": """La suma de dos matrices, casilla a casilla.
+
+    >>> sumar([[1, 2], [3, 4]], [[10, 20], [30, 40]])
+    [[11, 22], [33, 44]]
+
+    Las dos tienen que medir lo mismo, y no lo comprueba.
+    Para sumar los números de una lista, usa sum.""",
+    "traza": """La suma de la diagonal de una matriz: la casilla 0 de la fila 0, la 1 de la 1…
+
+    >>> traza([[2, 1], [1, 3]])
+    5
+
+    La matriz tiene que ser cuadrada. Si sobran columnas, las ignora.""",
     "producto": """El producto de dos matrices.
 
     >>> producto([[2, 1], [1, 3]], [[1, 0], [0, 1]])
@@ -118,6 +140,13 @@ AYUDA = {
     2
 
     Da la posición, y no el número. Si hay varios iguales, la primera. Sin nada, None.""",
+    "buscar": """En qué posición está x en una lista cualquiera, o None si no está.
+
+    >>> buscar([5, 3, 8], 8)
+    2
+
+    Mira de una en una hasta encontrarlo. Si hay varios iguales, da el primero.
+    Si la lista está ordenada, buscar_ordenada es mucho más rápida.""",
     "buscar_ordenada": """En qué posición está x en una lista ordenada, o None si no está.
 
     >>> buscar_ordenada([10, 20, 30, 40], 30)
@@ -143,4 +172,106 @@ AYUDA = {
     6
 
     Si todos son negativos da 0, que es no elegir ninguno.""",
+}
+
+# Las de `algoritmos/variantes.py`.
+DE_VARIANTES = {
+    "mcd_corto": """El máximo común divisor, escrito como lo suele escribir quien programa a diario.
+
+    >>> mcd_corto(48, 18)
+    6
+
+    Hace lo mismo que mcd, en las mismas vueltas y con los mismos fallos.""",
+    "mcd_restando": """El máximo común divisor, restando en lugar de dividir.
+
+    >>> mcd_restando(48, 18)
+    6
+
+    Para ver qué hace % por dentro. Con 1000 y 1 son 1000 restas en lugar de una división.
+    Con un número negativo puede no terminar nunca.""",
+    "mcd_con_negativos": """El máximo común divisor, siempre sin signo.
+
+    >>> mcd_con_negativos(48, -18)
+    6
+
+    La misma que mcd, con el signo quitado al final. Conviene si puede haber negativos.""",
+    "multiplicar_sumando": """El producto de dos números, sumando el segundo una y otra vez.
+
+    >>> multiplicar_sumando(13, 24)
+    312
+
+    Da una vuelta por cada unidad del primero: con un millón, un millón de vueltas.""",
+    "multiplicar_corto_primero": """El producto de dos números, partiendo siempre el más chico.
+
+    >>> multiplicar_corto_primero(1000000, 3)
+    3000000
+
+    Ahorra vueltas cuando el primero es el más grande. Con un negativo da 0, que es falso.""",
+    "multiplicar_con_signo": """El producto de dos enteros, también si son negativos.
+
+    >>> multiplicar_con_signo(-3, 5)
+    -15
+
+    La misma que multiplicar, con los signos cambiados antes de empezar.""",
+    "potencia_de_una_en_una": """La base multiplicada por sí misma, exp veces y de una en una.
+
+    >>> potencia_de_una_en_una(3, 13)
+    1594323
+
+    Un producto por cada unidad del exponente. La rápida hace 7 aquí, y esta, 13.""",
+    "potencia_sin_sobras": """La potencia rápida sin el último cuadrado, que no servía para nada.
+
+    >>> potencia_sin_sobras(3, 13)
+    1594323
+
+    Ahorra un producto, el más grande. A cambio, con exponente 0 da la base, que es falso.""",
+    "potencia_con_negativos": """La potencia rápida, también con exponentes negativos.
+
+    >>> potencia_con_negativos(2, -1)
+    0.5
+
+    Con un exponente negativo el resultado tiene decimales, con su error minúsculo.""",
+    "potencia_segura": """La potencia rápida, que se niega si el exponente no es entero.
+
+    >>> potencia_segura(2, -1)
+    0.5
+
+    Admite negativos. Con 0.5 da un ValueError en lugar de un número falso.""",
+    "es_primo_probando_todos": """Dice si un número es primo probando todos los que son menores.
+
+    >>> es_primo_probando_todos(97)
+    True
+
+    Con un primo no se salta ninguno: para 1000003 son un millón de vueltas en lugar de 999.""",
+    "es_primo_impares": """Dice si un número es primo probando el 2 y después solo los impares.
+
+    >>> es_primo_impares(97)
+    True
+
+    La mitad de vueltas que es_primo. Con primos de más de 15 cifras también tarda demasiado.""",
+    "parece_primo": """Dice si un número parece primo, sin buscar ningún divisor.
+
+    >>> parece_primo(2305843009213693951)
+    True
+
+    Contesta enseguida con cientos de cifras. Pero a veces se equivoca: con 341 dice que sí, y es
+    11 × 31. Cuando dice que no, es seguro que no.""",
+    "raiz_de_uno_en_uno": """La raíz cuadrada sin decimales, probando 1, 2, 3…
+
+    >>> raiz_de_uno_en_uno(30)
+    5
+
+    Una vuelta por cada número hasta la raíz: con un número de 20 cifras no termina.""",
+    "raiz_heron": """La raíz cuadrada sin decimales, con el método de Herón.
+
+    >>> raiz_heron(30)
+    5
+
+    Con números grandes da la mitad de vueltas que raiz. Con un negativo falla.""",
+    "raiz_segura": """La raíz cuadrada sin decimales, que se niega si el número es negativo.
+
+    >>> raiz_segura(30)
+    5
+
+    La misma que raiz. Con −4 da un ValueError en lugar de un 0 falso.""",
 }

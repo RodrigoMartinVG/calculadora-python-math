@@ -3,7 +3,16 @@
 import math
 import random
 
-from algoritmos.etapa_3 import pascal, producto, producto_escalar, transpuesta, vecinos, vida
+from algoritmos.etapa_3 import (
+    pascal,
+    producto,
+    producto_escalar,
+    sumar,
+    transpuesta,
+    traza,
+    vecinos,
+    vida,
+)
 
 azar = random.Random(3)
 
@@ -20,6 +29,18 @@ def test_producto_escalar():
     for largo in range(20):
         [u, v] = matriz(2, largo)
         assert producto_escalar(u, v) == sum(a * b for a, b in zip(u, v, strict=True))
+
+
+def test_sumar_y_traza():
+    for alto in range(1, 7):
+        for ancho in range(1, 7):
+            a, b = matriz(alto, ancho), matriz(alto, ancho)
+            suma = sumar(a, b)
+            assert suma == sumar(b, a)
+            assert all(suma[i][j] == a[i][j] + b[i][j] for i in range(alto) for j in range(ancho))
+        c, d = matriz(alto, alto), matriz(alto, alto)
+        assert traza(c) == sum(c[i][i] for i in range(alto)) == traza(transpuesta(c))
+        assert traza(producto(c, d)) == traza(producto(d, c))
 
 
 def test_transpuesta():

@@ -23,6 +23,14 @@ def divisores(n):
     return encontrados
 
 
+def es_perfecto(n):
+    suma = 0
+    for d in range(1, n):
+        if n % d == 0:
+            suma = suma + d
+    return suma == n
+
+
 def criba(n):
     primos = []
     tachado = [False] * (n + 1)

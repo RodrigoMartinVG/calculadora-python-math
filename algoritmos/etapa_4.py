@@ -11,6 +11,13 @@ def buscar_maximo(lista):
     return mejor
 
 
+def buscar(lista, x):
+    for i in range(len(lista)):
+        if lista[i] == x:
+            return i
+    return None
+
+
 def buscar_ordenada(lista, x):
     desde = 0
     hasta = len(lista) - 1

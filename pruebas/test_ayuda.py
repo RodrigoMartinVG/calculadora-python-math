@@ -13,16 +13,18 @@ from pathlib import Path
 import pytest
 
 import algoritmos
+from algoritmos import variantes
 
 RAIZ = Path(__file__).parent.parent
 FUERA = {"numpy", "sympy", "matplotlib", "networkx", "scipy", "pandas", "gmpy2"}
 PASEO = (RAIZ / "ayuda" / "paseo.md").read_text()
 
 
-@pytest.mark.parametrize("nombre", algoritmos.__all__)
+@pytest.mark.parametrize("nombre", [*algoritmos.__all__, *variantes.__all__])
 def test_lo_que_dice_help(nombre):
-    funcion = getattr(algoritmos, nombre)
-    pruebas = doctest.DocTestFinder().find(funcion, nombre, globs=vars(algoritmos).copy())
+    modulo = variantes if nombre in variantes.__all__ else algoritmos
+    funcion = getattr(modulo, nombre)
+    pruebas = doctest.DocTestFinder().find(funcion, nombre, globs=vars(modulo).copy())
     r = doctest.DocTestRunner().run(pruebas[0])
     assert r.attempted and not r.failed
     # El panel la parte en tres: qué hace, ejemplos, y para qué y de qué no fiarse.

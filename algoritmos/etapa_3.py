@@ -28,6 +28,23 @@ def transpuesta(a):
     return nueva
 
 
+def sumar(a, b):
+    nueva = []
+    for i in range(len(a)):
+        fila = []
+        for j in range(len(a[0])):
+            fila.append(a[i][j] + b[i][j])
+        nueva.append(fila)
+    return nueva
+
+
+def traza(a):
+    total = 0
+    for i in range(len(a)):
+        total += a[i][i]
+    return total
+
+
 def producto(a, b):
     columnas = transpuesta(b)
     resultado = []

@@ -111,6 +111,21 @@ divisores(12), len(divisores(360))
 ([1, 2, 3, 4, 6, 12], 24)
 ```
 
+## es_perfecto
+
+recibe: un entero positivo
+da: `True` o `False`
+
+Python no lo trae. Con [divisores](algoritmo/divisores) sale en una línea: los suma todos, y el último es el propio número.
+
+```python
+es_perfecto(496), sum(divisores(496)) == 2 * 496
+```
+
+```salida
+(True, True)
+```
+
 ## criba
 
 recibe: el número hasta el que se busca
@@ -206,6 +221,38 @@ transpuesta(A), list(zip(*A))
 ([[1, 4], [2, 5], [3, 6]], [(1, 4), (2, 5), (3, 6)])
 ```
 
+## sumar
+
+recibe: dos matrices del mismo tamaño
+da: otra matriz
+
+En `numpy` es `A + B`. Con listas de Python, ese signo hace otra cosa: pone las filas de una detrás de las de la otra.
+
+```python
+A = [[1, 2], [3, 4]]
+sumar(A, A), A + A
+```
+
+```salida
+([[2, 4], [6, 8]], [[1, 2], [3, 4], [1, 2], [3, 4]])
+```
+
+## traza
+
+recibe: una matriz cuadrada
+da: un número
+
+Python no la trae. En `numpy` es `A.trace()`. Si la matriz es la de una red, la traza de su cuadrado cuenta los caminos de ida y vuelta.
+
+```python
+A = [[0, 1, 1], [1, 0, 0], [1, 0, 0]]
+traza([[2, 1], [1, 3]]), traza(producto(A, A))
+```
+
+```salida
+(5, 4)
+```
+
 ## producto
 
 recibe: dos matrices
@@ -267,6 +314,22 @@ buscar_maximo(lista), max(lista), lista.index(max(lista))
 
 ```salida
 (2, 9, 2)
+```
+
+## buscar
+
+recibe: una lista y lo que se busca
+da: una posición, o `None`
+
+En Python es `lista.index(x)`, que da un error si no está. Para saber solo si está, `x in lista`.
+
+```python
+lista = [5, 3, 8]
+buscar(lista, 8), lista.index(8), buscar(lista, 4), 4 in lista
+```
+
+```salida
+(2, 2, None, False)
 ```
 
 ## buscar_ordenada

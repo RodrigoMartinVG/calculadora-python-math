@@ -11,10 +11,10 @@ Ocho temas. Cada uno junta sus recetas, sus algoritmos y sus librerías, y cabe 
 | Tema | Algoritmos | Librerías |
 |---|---|---|
 | **Números y cálculo exacto** | `raiz`, `potencia`, `multiplicar`, `a_base`, `evaluar` | `math`, `fractions`, `decimal`, `gmpy2` |
-| **Divisores y primos** | `mcd`, `es_primo`, `factorizar`, `divisores`, `criba` | `math`, `sympy` |
-| **Listas: buscar y ordenar** | `buscar_maximo`, `buscar_ordenada`, `insercion`, `acumular`, `mejor_tramo` | `bisect`, `collections`, `itertools` |
+| **Divisores y primos** | `mcd`, `es_primo`, `factorizar`, `divisores`, `es_perfecto`, `criba` | `math`, `sympy` |
+| **Listas: buscar y ordenar** | `buscar_maximo`, `buscar`, `buscar_ordenada`, `insercion`, `acumular`, `mejor_tramo` | `bisect`, `collections`, `itertools` |
 | **Combinaciones y azar** | `pascal` | `random`, `itertools`, `math` |
-| **Matrices y ecuaciones** | `producto_escalar`, `transpuesta`, `producto` | `numpy`, `sympy`, `scipy` |
+| **Matrices y ecuaciones** | `producto_escalar`, `transpuesta`, `sumar`, `traza`, `producto` | `numpy`, `sympy`, `scipy` |
 | **Funciones y gráficas** | Llegan en la etapa 5 | `matplotlib`, `sympy`, `scipy`, `math` |
 | **Redes y simulaciones** | `vida`, `vecinos` | `networkx`, `random` |
 | **Datos y archivos** | | `statistics`, `pandas`, `collections` |
@@ -36,7 +36,7 @@ Cada algoritmo está en un solo tema. Una librería puede estar en varios.
 7. Qué hace por dentro igual que un algoritmo del recorrido.
 8. Lo demás, por su nombre, y el enlace a su documentación.
 
-**Un algoritmo:** qué hace, qué recibe y qué da, un ejemplo, su código, cuándo usarlo y de qué no fiarse, lo que trae Python para lo mismo y su ficha.
+**Un algoritmo:** qué hace, qué recibe y qué da, un ejemplo, su código, sus variantes, cuándo usarlo y de qué no fiarse, lo que trae Python para lo mismo y su ficha.
 
 **Una receta:** una frase, el código y lo que da. Si necesita un archivo, también se ve.
 
@@ -75,6 +75,6 @@ Un enlace a otra página se escribe `[numpy](libreria/numpy)`, `[mcd](algoritmo/
 
 | Entrega | Qué se añade |
 |---|---|
-| 14 | Los temas, los 21 algoritmos y siete librerías enteras: `math`, `fractions`, `random`, `itertools`, `numpy`, `sympy` y `matplotlib` |
-| 15 | Las variantes, en la página de cada algoritmo |
+| 14 | Los temas, los 21 algoritmos que había y siete librerías enteras: `math`, `fractions`, `random`, `itertools`, `numpy`, `sympy` y `matplotlib` |
+| 15 | Las variantes, en la página de cada algoritmo, y cuatro algoritmos más: `es_perfecto`, `sumar`, `traza` y `buscar` |
 | 16 | Enteras también `decimal`, `statistics`, `collections`, `bisect`, `networkx`, `scipy`, `pandas` y `gmpy2`. Hasta entonces dicen qué son y traen un ejemplo |
