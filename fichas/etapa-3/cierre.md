@@ -42,4 +42,6 @@ respuesta = cuatro[0][4]
 
 Para ir de `i` a `j` en dos pasos hay que pasar por algún punto intermedio. El producto escalar prueba todos los intermedios y suma los que sirven. Por eso multiplicar matrices cuenta caminos.
 
-Y no hicieron falta tres multiplicaciones, sino dos: 4 pasos son 2 y 2. Es la potencia rápida otra vez, ahora con matrices.
+Y no hicieron falta tres multiplicaciones, sino dos: 4 pasos son 2 y 2. Es la potencia rápida otra vez, ahora con matrices. Prueba a llegar a 32 pasos: son cinco multiplicaciones, y salen más de 650 000 millones de caminos. De uno en uno no acabarías nunca.
+
+Fíjate en qué ha pasado en esta etapa. El triángulo de Pascal también contaba caminos, y sumaba los de las dos casillas de al lado. Aquí las de al lado las dice la tabla. Es la misma idea, para cualquier red.

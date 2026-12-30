@@ -148,6 +148,29 @@ IGUALES_PROBLEMAS = {
         "rodeado[i][j] == 1 → rodeado[i][j] >= 1",
     },
     "difuminar": {"len(foto[0]) → len(foto[1])", "len(foto[0]) → len(foto[-1])"},
+    # Una casilla de más, y un empate da igual. Al final solo queda un número.
+    "mejor_bajada": {
+        "mejor = [0] * (len(puertas) + 1) → mejor = [0] * (len(puertas) + 2)",
+        "mejor[k] > mejor[k + 1] → mejor[k] >= mejor[k + 1]",
+        "return mejor[0] → return mejor[-1]",
+    },
+    # El día 0 pondría un 0 donde ya hay un 0.
+    "calendario": {"range(1, dias + 1) → range(0, dias + 1)"},
+    # Solo hay tres letras, y la A es la primera y la I, la última.
+    "robot": {"orden == 'A' → orden <= 'A'", "orden == 'I' → orden >= 'I'"},
+    # Todas las alturas son mayores que 0: vale cualquier borde más bajo, y un borde no es cumbre.
+    "cumbres": {
+        "la_tapan == 1 → la_tapan <= 1",
+        "len(mapa[0]) → len(mapa[-1])",
+        "range(1, ancho + 1) → range(0, ancho + 1)",
+        "range(1, len(mapa) + 1) → range(0, len(mapa) + 1)",
+        "rodeado = [[0] * (ancho + 2)] → rodeado = [[-1] * (ancho + 2)]",
+        "rodeado = [[0] * (ancho + 2)] → rodeado = [[0] * (ancho + 3)]",
+        "rodeado.append([0] * (ancho + 2)) → rodeado.append([-1] * (ancho + 2))",
+        "rodeado.append([0] * (ancho + 2)) → rodeado.append([0] * (ancho + 3))",
+        "rodeado.append([0] + fila + [0]) → rodeado.append([-1] + fila + [0])",
+        "rodeado.append([0] + fila + [0]) → rodeado.append([0] + fila + [-1])",
+    },
 }
 
 PARECIDAS = {
