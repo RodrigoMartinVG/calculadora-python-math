@@ -109,6 +109,7 @@ test('desde la portada se llega a todos los pasos y Python sigue encendido @tele
 		'Cambiar',
 		'Llevar al límite',
 		'Variantes',
+		'En la práctica',
 		'Resolver'
 	];
 	for (const paso of pasos) {
