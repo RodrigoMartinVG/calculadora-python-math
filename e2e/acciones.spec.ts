@@ -145,8 +145,8 @@ test('lo que se añade cae en el borde que se pulsa', async ({ page, browserName
 	await codigo(page, 1).click();
 	await page.getByRole('button', { name: 'Crear algo debajo del bloque 1' }).click();
 	const lista = page.getByRole('menu');
-	await expect(lista).toContainText('Objetos');
-	await expect(lista).toContainText('Trozos de Python');
+	for (const grupo of ['Datos', 'Funciones y ecuaciones', 'Ver y comparar', 'Trozos de Python'])
+		await expect(lista).toContainText(grupo);
 	await page.getByRole('menuitem', { name: 'Repetir mientras' }).click();
 	await expect(codigo(page, 2)).toContainText('while n > 1:');
 
