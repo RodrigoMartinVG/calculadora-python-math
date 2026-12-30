@@ -51,6 +51,7 @@ El acento también marca el elemento activo al usar el teclado.
 | Aprender | Las etapas en listas, una por bloque. El avance, en azul |
 | Fichas | El algoritmo oficial en una franja bajo el título. En «Ejecutar», el código, el dibujo y las variables en tres paneles. Lo que dice el dibujo y sus mandos, en la franja de abajo |
 | Laboratorio | Tres zonas con su cabecera, en [laboratorio.md](laboratorio.md) |
+| Paso a paso | Ocupa el sitio del bloque. Arriba, los mandos y las frases «Hecho» y «Ahora», que no se mueven. Debajo, el código a la izquierda y lo que vale todo a la derecha |
 | Consulta | Cada tema en una pieza con su icono. Un ejemplo es como un bloque del laboratorio: el código arriba y lo que da abajo |
 
 ## Letra

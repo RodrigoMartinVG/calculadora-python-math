@@ -67,16 +67,20 @@ Los límites **se resuelven en las veinte fichas**, dentro de «Llevar al límit
   - [x] Veinte problemas, cuatro por ficha, y seis mezclados
   - [x] Al comprobar un problema, se ve siempre lo que da tu código y si está bien. En el teléfono, una prueba larga lo empujaba fuera de la pantalla. No estaba previsto, y salió al mirar esta etapa
   - [x] Todo comprobado en el navegador, con ratón, teclado y teléfono. La lectura de principio a fin encontró 41 cosas, y están corregidas. La más seria: la pista del problema de cierre regalaba la respuesta
-- [ ] Entrega 24. **«Ver paso a paso», más cerca de un depurador**
-  - [ ] Primero, un repaso de toda la función: cuándo aparece, desde dónde se abre, qué enseña y qué le falta. De ahí sale la lista definitiva. Lo de abajo es lo que ya se sabe
-  - [ ] Cualquier bloque se puede seguir, entero. Hoy solo si llama a una función o tiene un `for`, un `while` o un `if`: unas líneas seguidas se quedan sin botón, y no se dice por qué. Lo viste tú
-  - [ ] Entrar en una función, pasarla por alto y salir de ella. Hoy no se entra nunca, y en las que se llaman a sí mismas se entra siempre
-  - [ ] La cuenta de cada condición: `lista[medio] < x` se lee `41 < 60`
-  - [ ] Inspeccionar: los valores que tuvo una variable, y una expresión tuya, seguida en todos los pasos
-  - [ ] Marcar una línea para parar en ella, y parar cuando se cumpla algo
-  - [ ] También desde un archivo `.py`, en «Funciones»: seguir una de sus funciones, o el archivo entero. Hoy hay que importarla antes en un cuaderno. Lo pediste
-  - [ ] Los mandos. El botón grande es «Reproducir», como en un vídeo, y avanzar un paso son dos flechas chicas. Para entender un código, lo principal es avanzar tú. Que «Siguiente» sea el botón grande, y que lo de ir solo quede al lado, con otro nombre o sin él. Son los mismos mandos que en el paso «Ejecutar» de las fichas, así que se decide para los dos. Lo pediste
-  - [ ] El aspecto. Hoy es una caja suelta debajo del bloque: repite el código en chico, deja medio ancho vacío y los mandos cambian de sitio según lo que haya encima. Tiene que parecer parte del laboratorio. Lo pediste
+- [ ] Entrega 24. **«Ver paso a paso», más cerca de un depurador**. En marcha
+  - [x] Un repaso de toda la función, usándola con códigos distintos. Además de lo que habías visto tú, salió esto. Lo que lleva ahora está en [docs/laboratorio.md](docs/laboratorio.md#ver-paso-a-paso)
+    - El botón faltaba en tres de seis códigos normales, también en uno que define una función y la usa
+    - Unas veces seguía el bloque y otras solo una función, sin decirlo ni dejar elegir
+    - La línea señalada es la que se va a ejecutar, y la frase contaba lo que pasó en la anterior. Parecía la misma
+    - Lo que se imprime no se veía junto, y un objeto tuyo salía como `<Cuenta object at 0x…>`
+  - [ ] Cualquier bloque se puede seguir, entero y en su sitio, sin repetir el código debajo. Lo viste tú
+  - [ ] Entrar en una función tuya, pasarla por alto y salir de ella, también en las que se llaman a sí mismas
+  - [ ] «Hecho» y «Ahora»: lo que acaba de pasar y lo que toca, con su cuenta. `lista[medio] < x` se lee `31 < 41`
+  - [ ] Inspeccionar: todos los valores que tuvo una variable, y una expresión tuya en cada paso
+  - [ ] Marcar una línea o una condición, e ir de marca en marca
+  - [ ] Mandos nuevos: «Siguiente» es el botón principal, también en las fichas, y avanzar solo queda al lado. Lo pediste
+  - [ ] También desde un archivo `.py`, en «Funciones»: el archivo entero, o una de sus funciones. Lo pediste
+  - [ ] Todo comprobado en el navegador, con ratón, teclado y teléfono
 - [ ] Entrega 25. Que se pueda usar a solas: avance, repaso y un escalón antes de cada problema de cierre
 
 **Entregas 12 a 15, un laboratorio donde se encuentran las cosas** · Por revisar
@@ -167,7 +171,7 @@ Cada una es un pull request que se publica terminado.
 | 21 | **Etapa 2 completa** | Contexto, límites resueltos, variantes y «En la práctica» en las cinco fichas de listas, con 20 problemas y seis mezclados | Por revisar |
 | 22 | **Etapa 3 completa** | Lo mismo en las cinco fichas de tablas: contexto, límites resueltos, variantes, «En la práctica», 20 problemas y seis mezclados | Por revisar |
 | 23 | **Etapa 4 completa** | Lo mismo en las cinco de buscar y ordenar, con 20 problemas y seis mezclados | Por revisar |
-| 24 | **Paso a paso, como un depurador** | Seguir cualquier bloque, entrar y salir de una función, la cuenta de cada condición, inspeccionar, parar donde se quiera y usarlo también en los archivos `.py` | |
+| 24 | **Paso a paso, como un depurador** | Seguir cualquier bloque, entrar y salir de una función, la cuenta de cada condición, inspeccionar, parar donde se quiera y usarlo también en los archivos `.py` | En marcha |
 | 25 | **Usarla a solas** | Avance, repaso y un escalón antes del cierre | |
 
 ## Los cuatro bloques

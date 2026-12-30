@@ -140,24 +140,65 @@ Al elegir un nombre en la memoria salen sus operaciones, y cada una añade un bl
 
 ## Ver paso a paso
 
-Sigue un código línea a línea, como en las fichas, pero con lo tuyo. Se abre desde tres sitios:
+Ejecuta un código de línea en línea, y deja mirar qué vale todo en cada momento. Es para dos cosas: entender un código que no se entiende, y encontrar por qué el tuyo no hace lo que esperabas.
+
+Es un depurador con una diferencia: primero se ejecuta todo y se graba, y después se recorre la grabación. Por eso se puede ir **hacia atrás**, y nada de lo que hagas ahí cambia tus datos.
+
+### Desde dónde se abre
 
 | Desde | Qué sigue |
 |---|---|
+| Cualquier bloque con código | El bloque entero, desde su primera línea. Se ve en el mismo sitio del bloque, no en una copia debajo |
+| Un bloque que solo define funciones | La última, con la llamada que escribas. Solo con definirla no hay nada que ver |
 | Una función tuya, en la memoria | La función, con la última llamada que escribiste o con la que pongas |
-| Un bloque que acaba llamando a una función tuya o a un algoritmo | Esa llamada |
-| Un bloque con un `for`, un `while` o un `if` sueltos | El bloque |
+| Un archivo `.py` | El archivo entero, como al ejecutarlo, o una de sus funciones con la llamada que pongas |
 
-Se ve el código con la línea por la que va, lo que vale cada variable y, en una frase, qué acaba de pasar: qué cambió y de cuánto a cuánto, si una condición se cumple, qué se escribió o qué devuelve.
+### Moverse
 
-- **Los datos son una llamada de Python normal**, como `mediana([3, 1, 2])`. Puede usar lo que haya en la memoria. Lo que está escrito encima de la llamada, como `datos = [5, 2, 9]`, se prepara otra vez, así que una función que cambia su lista se ve desde el principio.
+| Mando | Tecla | Qué hace |
+|---|---|---|
+| **Siguiente** | → | Ejecuta la línea. Si llama a una función tuya, la hace entera de una vez |
+| Anterior | ← | Lo contrario |
+| **Entrar** | ↓ | Va a la primera línea de la función a la que se está llamando |
+| **Salir** | ↑ | Termina la función en la que estás y vuelve a quien la llamó |
+| **Hasta la marca** | | Avanza hasta la próxima marca. Solo está si hay alguna |
+| La barra | | Va a cualquier paso, de cualquier función |
+| Avanzar solo | | Pulsa «Siguiente» por ti, hasta el final |
+
+- **Se entra en lo tuyo:** las funciones de tus bloques, las de tus archivos y los algoritmos de la librería. En las de Python y las de `numpy` no se entra nunca: cuentan como un paso.
+- **Al salir se vuelve a la mitad de la línea.** Después de `factorial(2)`, en `return n * factorial(n - 1)` queda por hacer `3 * 2`. Es lo que cuesta ver de una función que se llama a sí misma.
+- **La fila de llamadas**, encima del código, dice dónde estás: `El bloque › factorial(3) › factorial(2)`. Al tocar una se ven su código y sus variables en ese momento.
+
+### Lo que se lee
+
+- **Hecho** cuenta la línea que se acaba de ejecutar: qué cambió y de cuánto a cuánto, si una condición se cumple, qué dio una función.
+- **Ahora** es la línea que toca, la señalada en azul, con la cuenta que va a hacer Python: `lista[medio] < x` se lee `31 < 41`. Se puede contestar antes de pulsar «Siguiente».
+- En un `and` o un `or`, la cuenta llega hasta donde llega Python: con `j = 0`, `j > 0 and lista[j - 1] > x` se queda en `0 > 0`.
+- **Lo que escribe** `print` se va juntando debajo, como en la salida del bloque.
+
+### Inspeccionar
+
+- **Cada variable** está en una fila con su valor y, si acaba de cambiar, el que tenía. Al tocarla se abre: el valor entero, su tipo y **todos los que tuvo**. Al tocar uno se va a ese momento.
+- **Una lista, una matriz o un diccionario pequeños** se dibujan en casillas. Si el código usa `lista[i]`, encima se ve dónde está `i`. Un texto también, si el código usa sus letras por su posición. No dice más, porque nadie puede saber qué significa cada número.
+- **Un objeto tuyo** enseña lo que guarda: `Cuenta(saldo=70)`.
+- **Dos nombres para la misma lista** se avisan: si cambia una, cambia la otra.
+- **Vigilar** es escribir una expresión, como `hasta - desde` o `suma(xs) > 10`, y ver cuánto da en cada paso. Se calcula aparte, con una copia, así que no estropea nada.
+
+### Parar donde interesa
+
+- **Tocar el número de una línea** pone una marca. «Hasta la marca» se para cada vez que se va a ejecutar.
+- **Una expresión vigilada también puede llevar marca.** Si es una condición, se para cuando pasa a cumplirse. Si no, cuando cambia.
+- **Tocar el código de una línea** lleva a la próxima vez que pasa por ella, sin dejar marca.
+- Las marcas y lo vigilado siguen ahí si cierras, corriges el código y lo vuelves a abrir. Se pierden al cerrar la página. Las marcas, también si el código cambia.
+
+### Lo que hay que saber
+
 - **No deja nada cambiado.** Trabaja con una copia de tus datos, y al terminar la memoria y los archivos están como antes. La excepción es lo que Python no sabe copiar, como un generador a medias: ese sí avanza.
-- **El dibujo sale del código.** Una lista se dibuja en casillas, y si el código usa `lista[i]`, encima se ve dónde está `i`. En una matriz se marca la casilla `A[i][j]`. No dice más, porque nadie puede saber qué significa cada número.
-- **Se sigue una sola función.** Las demás a las que llama cuentan como un paso. Si se llama a sí misma sí se entra, y encima del código se ve la fila de llamadas: `factorial(3) › factorial(2)`.
-- **Tocar una línea** lleva a la próxima vez que pasa por ella.
+- **Los datos de una función son una llamada de Python normal**, como `mediana([3, 1, 2])`. Puede usar lo que haya en la memoria. Lo que está escrito encima de la llamada, como `datos = [5, 2, 9]`, se prepara otra vez, así que una función que cambia su lista se ve desde el principio.
+- **Se para solo.** Guarda los primeros 4000 pasos y se detiene a los cinco segundos o al millón de líneas, así que también sirve para ver por qué un bucle no termina. Si no cabe todo, lo primero que deja de guardarse es lo de más adentro: el bloque se ve entero aunque una función dé muchas vueltas.
 - **Vuelta por vuelta** es la tabla de lo que valía cada variable al empezar cada vuelta del bucle.
-- **Se para solo.** Guarda los primeros 2000 pasos y se detiene a los cinco segundos o al millón de líneas, así que también sirve para ver por qué un bucle no termina.
-- **Un algoritmo de la librería** enlaza además con su ficha, que tiene su propio dibujo y sus preguntas.
+- **Un algoritmo de la librería** enlaza con su ficha, que tiene su propio dibujo y sus preguntas.
+- **No se cambia un valor a mitad de camino.** Otros depuradores dejan. Aquí confundiría: lo que se ve después ya no sería lo que hace tu código.
 
 ## Los algoritmos
 
@@ -198,7 +239,7 @@ Están en [Consulta](consulta.md), una sección de la web que también se abre a
 | Resolver, y los problemas mezclados | Lo mismo que en «Cambiar». Además, tu código puede importar tus archivos: `from mis_funciones import mcm` |
 | El problema de cierre de una etapa | Se resuelve en el laboratorio. El enunciado queda a la derecha, junto al código, y se comprueba lo que se guarde en la variable `respuesta` |
 | Un algoritmo, en Consulta | **Cómo funciona, en su ficha** |
-| Un bloque que acaba llamando a un algoritmo | **Ver paso a paso**, ahí mismo y con tus datos. Desde él se va a su ficha |
+| Un bloque que llama a un algoritmo | **Ver paso a paso** y **Entrar**, con tus datos. Desde él se va a su ficha |
 
 Tres reglas para que no se estorben:
 
