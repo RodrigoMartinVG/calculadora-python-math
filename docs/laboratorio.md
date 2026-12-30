@@ -27,7 +27,7 @@ Hay tres niveles, y ninguna acción está fuera del suyo. Así se sabe a qué af
 |---|---|---|
 | **La web** | La barra de arriba | Las secciones, cómo está Python, buscar y el tema |
 | **El cuaderno** | La cabecera del centro | Su nombre, si está guardado, **Ejecutar todo**, Detener, Reiniciar y Limpiar. En «•••»: cambiar el nombre, duplicar, bajar y borrar |
-| **Un bloque** | El propio bloque | Ejecutarlo, a la izquierda. Subir, bajar, duplicar, borrar y «•••», en su esquina. Añadir algo debajo, en su borde |
+| **Un bloque** | El propio bloque | Ejecutarlo y verlo paso a paso, a la izquierda. Subir, bajar, duplicar, borrar y «•••», en su esquina. Añadir algo debajo, en su borde |
 
 - **Cómo está Python** se dice arriba: «Preparando Python», «Python listo» o «Ejecutando el bloque 3», con los segundos que lleva. Lo que termina en un instante no se anuncia: sería un parpadeo.
 - **El nombre se cambia con doble clic.** Intro lo acepta y Escape lo deja como estaba.
@@ -148,7 +148,7 @@ Es un depurador con una diferencia: primero se ejecuta todo y se graba, y despu�
 
 | Desde | Qué sigue |
 |---|---|
-| Cualquier bloque con código | El bloque entero, desde su primera línea. Se ve en el mismo sitio del bloque, no en una copia debajo |
+| Cualquier bloque con código, con las huellas que hay al lado de «Ejecutar» | El bloque entero, desde su primera línea. Se ve en el mismo sitio del bloque, no en una copia debajo |
 | Un bloque que solo define funciones | La última, con la llamada que escribas. Solo con definirla no hay nada que ver |
 | Una función tuya, en la memoria | La función, con la última llamada que escribiste o con la que pongas |
 | Un archivo `.py` | El archivo entero, como al ejecutarlo, o una de sus funciones con la llamada que pongas |

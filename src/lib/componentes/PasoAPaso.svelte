@@ -79,6 +79,7 @@
 	let mandos = $state<ReturnType<typeof Mandos>>();
 	let campo = $state<HTMLInputElement>();
 	let seccion = $state<HTMLElement>();
+	let guia = $state<HTMLElement>();
 
 	const g = $derived(grabacion);
 	const paso = $derived(g?.pasos[actual]);
@@ -195,7 +196,7 @@
 				const primera = !grabado;
 				grabacion = new Grabacion(r);
 				actual = Math.min(desde, r.pasos.length - 1);
-				if (primera) tick().then(() => seccion?.scrollIntoView({ block: 'nearest' }));
+				if (primera) tick().then(colocar);
 			} else if (r.error) fallo = sinLugar(r.error);
 			else if (r.perezosa)
 				fallo = {
@@ -207,6 +208,12 @@
 			fallo = { explicacion: mensajeDe(error) };
 		}
 		siguiendo = false;
+	}
+
+	/** Que se vea todo a la vez. En un teléfono solo cabe con los mandos arriba. */
+	function colocar() {
+		if (seccion && seccion.clientWidth < 512) guia?.scrollIntoView({ block: 'start' });
+		else seccion?.scrollIntoView({ block: 'nearest' });
 	}
 
 	/** Empieza con lo elegido. Si faltan los datos de la llamada, los pide. */
@@ -330,7 +337,7 @@
 	{/if}
 
 	{#if g && paso && lugar && estado && hecho && ahora}
-		<div class="guia">
+		<div class="guia" bind:this={guia}>
 			<Mandos
 				bind:this={mandos}
 				bind:actual
@@ -422,7 +429,7 @@
 				/>
 			</div>
 			<div class="lado">
-				<p class="cabecera">Variables</p>
+				<p class="cabecera variables">Variables</p>
 				{#each variables as [nombre, valor] (nombre)}
 					<Variable
 						{nombre}
@@ -682,7 +689,7 @@
 		}
 		/* Que quepan a la vez los mandos, el código y los valores. */
 		.mesa :global(.codigo) {
-			max-height: 10rem;
+			max-height: clamp(7.75rem, 20svh, 10rem);
 		}
 		.llamada p {
 			display: none;
@@ -693,6 +700,11 @@
 		}
 	}
 	@container (max-width: 32rem) {
+		/* Se ve lo que es, y la fila hace falta para las casillas. */
+		.variables {
+			position: absolute;
+			clip-path: inset(50%);
+		}
 		.otro span {
 			position: absolute;
 			clip-path: inset(50%);

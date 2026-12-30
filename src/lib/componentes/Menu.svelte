@@ -49,7 +49,9 @@
 			top: arriba ? 'auto' : `${bottom + 4}px`,
 			bottom: arriba ? `${innerHeight - top + 4}px` : 'auto',
 			left: derecha ? 'auto' : `${left}px`,
-			right: derecha ? `${innerWidth - right}px` : 'auto'
+			right: derecha ? `${innerWidth - right}px` : 'auto',
+			// Si no cabe entero, se desplaza por dentro.
+			maxHeight: `min(70dvh, ${(arriba ? top : innerHeight - bottom) - 12}px)`
 		});
 	}
 	/** Se vacía cuando ya está cerrado: antes, el navegador no sabría devolver el foco al botón. */
@@ -119,7 +121,6 @@
 	[popover] {
 		position: fixed;
 		min-width: 12rem;
-		max-height: 70dvh;
 		margin: 0;
 		padding: 0.35rem;
 		overflow: auto;

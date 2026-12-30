@@ -147,6 +147,9 @@ test('lo que se añade cae en el borde que se pulsa', async ({ page, browserName
 	const lista = page.getByRole('menu');
 	for (const grupo of ['Datos', 'Funciones y ecuaciones', 'Ver y comparar', 'Trozos de Python'])
 		await expect(lista).toContainText(grupo);
+	// El menú no se sale de la pantalla, aunque no quepa entero.
+	const { y, height } = (await lista.boundingBox())!;
+	expect(y + height).toBeLessThan(page.viewportSize()!.height);
 	await page.getByRole('menuitem', { name: 'Repetir mientras' }).click();
 	await expect(codigo(page, 2)).toContainText('while n > 1:');
 
@@ -157,8 +160,6 @@ test('lo que se añade cae en el borde que se pulsa', async ({ page, browserName
 	// En un Mac, Safari se salta todos los botones si no se cambia en sus ajustes.
 	if (browserName === 'webkit') return;
 	await page.keyboard.press('Escape');
-	await page.keyboard.press('Tab');
-	await expect(page.getByRole('button', { name: 'Ver paso a paso el bloque 1' })).toBeFocused();
 	await page.keyboard.press('Tab');
 	await expect(page.getByRole('button', { name: 'Más acciones del bloque 1' })).toBeFocused();
 	await page.keyboard.press('Tab');

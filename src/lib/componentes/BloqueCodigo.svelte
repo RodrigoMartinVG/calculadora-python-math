@@ -60,7 +60,6 @@
 	const siguiendo = $derived(
 		mesa.siguiendo?.que === 'bloque' && mesa.siguiendo.bloque === bloque.id
 	);
-	const sePuedeSeguir = $derived(!!bloque.codigo.trim() && !siguiendo);
 	const tipo = $derived.by(() => {
 		if (!resultado?.valor || !resultado.tipo || resultado.error) return '';
 		const { tipo, forma, valor, vista } = resultado;
@@ -105,6 +104,16 @@
 	>
 		<Play class="lleno" />
 	</button>
+	<button
+		type="button"
+		class="icono"
+		aria-label="Ver paso a paso el bloque {lugar}"
+		title="Ver paso a paso: línea a línea, y cómo cambia cada variable"
+		disabled={!bloque.codigo.trim() || siguiendo}
+		onclick={() => (mesa.siguiendo = { que: 'bloque', bloque: bloque.id })}
+	>
+		<Footprints />
+	</button>
 	<div class="orden" title="El orden en que se ejecutó">
 		<span class="oculto">Ejecutado en el lugar</span>[{orden}]
 	</div>
@@ -135,7 +144,7 @@
 			<p class="cambiado">Sin ejecutar: lo de debajo es del código de antes.</p>
 		{/if}
 		<Salida {resultado} de="del bloque {lugar}" />
-		{#if tipo || copiable || hallados.length || sePuedeSeguir}
+		{#if tipo || copiable || hallados.length}
 			<div class="datos">
 				{#if hallados.length && mesa.creando?.editar?.bloque !== bloque.id}
 					{#each hallados as hallado (hallado.principio)}
@@ -145,17 +154,6 @@
 							{donde}
 						</button>
 					{/each}
-				{/if}
-				{#if sePuedeSeguir}
-					<button
-						type="button"
-						class="discreto"
-						aria-label="Ver paso a paso el bloque {lugar}"
-						title="Avanza línea a línea, hacia delante y hacia atrás, y mira cómo cambia cada variable"
-						onclick={() => (mesa.siguiendo = { que: 'bloque', bloque: bloque.id })}
-					>
-						<Footprints />Ver paso a paso
-					</button>
 				{/if}
 				{#if copiable}
 					<Copiar
@@ -178,13 +176,23 @@
 		width: 2rem;
 		min-height: 2rem;
 		padding: 0;
+		vertical-align: top;
+	}
+	.lado button:not(.icono) {
 		background: var(--pieza);
+	}
+	.lado .icono {
+		width: 1.75rem;
 	}
 	.lado button :global(.lucide-icon) {
 		width: 0.8rem;
 		height: 0.8rem;
 	}
-	.lado button:hover {
+	.lado .icono :global(.lucide-icon) {
+		width: 1rem;
+		height: 1rem;
+	}
+	.lado button:hover:not(:disabled) {
 		color: var(--acento);
 		border-color: var(--acento);
 	}

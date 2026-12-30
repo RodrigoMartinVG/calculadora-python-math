@@ -5,6 +5,7 @@
 	import Code from '@lucide/svelte/icons/code';
 	import CopyPlus from '@lucide/svelte/icons/copy-plus';
 	import Eraser from '@lucide/svelte/icons/eraser';
+	import Footprints from '@lucide/svelte/icons/footprints';
 	import FileInput from '@lucide/svelte/icons/file-input';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import Plus from '@lucide/svelte/icons/plus';
@@ -323,12 +324,13 @@
 	<p class="teclas">
 		<kbd class="etiqueta">Mayús ↵</kbd> ejecuta y sigue
 		<kbd class="etiqueta">{enMac() ? '⌘' : 'Ctrl'} ↵</kbd> ejecuta sin moverse
+		<Footprints /> lo enseña paso a paso
 	</p>
 {/if}
 
 <style>
 	section {
-		--lado-bloque: 3.5rem;
+		--lado-bloque: 4.5rem;
 		position: relative;
 		display: grid;
 		grid-template-columns: var(--lado-bloque) minmax(0, 1fr);
@@ -390,7 +392,7 @@
 		gap: 0.35rem;
 		align-items: center;
 		height: 2rem;
-		padding-left: 3.5rem;
+		padding-left: 4.5rem;
 		opacity: 0;
 	}
 	.entre:hover,
@@ -426,12 +428,16 @@
 		flex-wrap: wrap;
 		gap: 0.25rem 0.4rem;
 		align-items: center;
-		margin: 0.75rem 0 0 3.5rem;
+		margin: 0.75rem 0 0 4.5rem;
 		font-size: 0.75rem;
 		color: var(--gris);
 	}
-	.teclas kbd + kbd {
+	.teclas :is(kbd + kbd, :global(.lucide-icon)) {
 		margin-left: 0.75rem;
+	}
+	.teclas :global(.lucide-icon) {
+		width: 0.875rem;
+		height: 0.875rem;
 	}
 	/* Con el dedo no hay nada que señalar: queda «•••», dentro del bloque. */
 	@media (hover: none) {

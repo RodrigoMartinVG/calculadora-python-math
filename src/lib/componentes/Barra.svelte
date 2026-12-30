@@ -79,7 +79,7 @@
 			{/if}
 		{/if}
 	</div>
-	<div class="mandos">
+	<div class={['mandos', { sobran: mesa.siguiendo }]}>
 		{#if archivo === null}
 			<button
 				type="button"
@@ -245,6 +245,10 @@
 		.mandos {
 			width: 100%;
 			white-space: nowrap;
+		}
+		/* Paso a paso no se usan, y hace falta el sitio para ver a la vez el código y los valores. */
+		.sobran {
+			display: none;
 		}
 	}
 	@media (max-width: 24rem) {

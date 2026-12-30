@@ -33,17 +33,8 @@ const python = await loadPyodide();
 python.FS.mkdir('algoritmos');
 for (const archivo of readdirSync('algoritmos').filter((nombre) => nombre.endsWith('.py')))
 	python.FS.writeFile(`algoritmos/${archivo}`, readFileSync(`algoritmos/${archivo}`, 'utf8'));
-for (const modulo of [
-	'carpeta',
-	'colores',
-	'pasar',
-	'motor',
-	'pasos',
-	'vistas',
-	'_dibujar',
-	'cuaderno'
-])
-	python.FS.writeFile(`${modulo}.py`, readFileSync(`src/lib/python/${modulo}.py`, 'utf8'));
+for (const archivo of readdirSync('src/lib/python').filter((nombre) => nombre.endsWith('.py')))
+	python.FS.writeFile(archivo, readFileSync(`src/lib/python/${archivo}`, 'utf8'));
 const { atender } = python.pyimport('cuaderno');
 
 let ejecutados = 0;

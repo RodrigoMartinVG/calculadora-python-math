@@ -362,7 +362,9 @@ if __name__ == "__main__":
 	const { violations } = await new AxeBuilder({ page }).analyze();
 	expect(violations).toEqual([]);
 	await boton(page, 'Cerrar').click();
-	await expect(page.locator('.editor .cm-content')).toContainText('def con_iva(precio)');
+	await expect(page.getByRole('textbox', { name: 'Contenido de ops.py' })).toContainText(
+		'def con_iva(precio)'
+	);
 });
 
 test('un algoritmo de la librería también se ve por dentro, con su ficha', async ({ page }) => {
