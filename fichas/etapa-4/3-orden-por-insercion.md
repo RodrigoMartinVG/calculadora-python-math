@@ -172,7 +172,7 @@ insercion_a_saltos
 caso: insercion(["uva", "Zorro", "árbol"])
 pista: Las palabras se tienen que quedar como están. Pero ¿hay que comparar justo esas palabras?
 idea: Se compara una clave: la misma palabra en minúsculas y sin tildes. La ñ se cambia por `n~`, porque ese signo va detrás de todas las letras, y así «ñu» queda después de «nube». Se ordenan parejas de clave y palabra, y al final la clave se tira.
-prueba: insercion_alfabetica(["uva", "Zorro", "árbol"]) = ["árbol", "uva", "Zorro"]; insercion_alfabetica(["ñu", "oca", "nube", "Nácar"]) = ["Nácar", "nube", "ñu", "oca"]; insercion_alfabetica([]) = []
+prueba: insercion_alfabetica(["uva", "Zorro", "árbol"]) = ['árbol', 'uva', 'Zorro']; insercion_alfabetica(["ñu", "oca", "nube", "Nácar"]) = ['Nácar', 'nube', 'ñu', 'oca']; insercion_alfabetica([]) = []
 cuesta: Son las reglas del español. En sueco, por ejemplo, la «ä» va detrás de la «z».
 ```
 

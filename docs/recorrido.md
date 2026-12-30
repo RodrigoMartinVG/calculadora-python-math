@@ -392,7 +392,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **En la práctica:** `sorted`, con `key`. Aprovecha los trozos que ya venían en orden y usa la inserción en los cortos.
 - **Se mide:** `insercion` y `sorted`. La ventaja se dispara.
 - **Una costumbre:** saber qué pasa con los empates. Sirve para ordenar por dos cosas.
-- **Resolver:** ordenar palabras por su largo (`por_largo`), si dos palabras tienen las mismas letras (`son_anagramas`), cuánto de desordenada está una lista (`desorden`) y los dos valores que más se parecen (`mas_parecidos`).
+- **Resolver:** ordenar palabras por su largo (`por_largo`), si dos palabras tienen las mismas letras (`son_anagramas`), cuánto desorden hay en una lista (`desorden`) y los dos valores que más se parecen (`mas_parecidos`).
 
 ### 4.4 Sumas acumuladas
 

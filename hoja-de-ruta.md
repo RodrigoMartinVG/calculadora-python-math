@@ -74,6 +74,8 @@ Los límites **se resuelven en las veinte fichas**, dentro de «Llevar al límit
   - [ ] Inspeccionar: los valores que tuvo una variable, y una expresión tuya, seguida en todos los pasos
   - [ ] Marcar una línea para parar en ella, y parar cuando se cumpla algo
   - [ ] También desde un archivo `.py`, en «Funciones»: seguir una de sus funciones, o el archivo entero. Hoy hay que importarla antes en un cuaderno. Lo pediste
+  - [ ] Los mandos. El botón grande es «Reproducir», como en un vídeo, y avanzar un paso son dos flechas chicas. Para entender un código, lo principal es avanzar tú. Que «Siguiente» sea el botón grande, y que lo de ir solo quede al lado, con otro nombre o sin él. Son los mismos mandos que en el paso «Ejecutar» de las fichas, así que se decide para los dos. Lo pediste
+  - [ ] El aspecto. Hoy es una caja suelta debajo del bloque: repite el código en chico, deja medio ancho vacío y los mandos cambian de sitio según lo que haya encima. Tiene que parecer parte del laboratorio. Lo pediste
 - [ ] Entrega 25. Que se pueda usar a solas: avance, repaso y un escalón antes de cada problema de cierre
 
 **Entregas 12 a 15, un laboratorio donde se encuentran las cosas** · Por revisar
