@@ -1,7 +1,7 @@
 /** Los tipos y datos de las fichas que comparten el servidor y el navegador. */
 import type { Guion } from '#lib/python/python.svelte.ts';
 
-/** Los dos últimos solo están en las etapas que ya se han rehecho. */
+/** Los tres últimos solo están en las etapas que ya se han rehecho. */
 export const PASOS = [
 	{ id: 'a-mano', titulo: 'A mano' },
 	{ id: 'predecir', titulo: 'Predecir' },
@@ -10,6 +10,7 @@ export const PASOS = [
 	{ id: 'cambiar', titulo: 'Cambiar' },
 	{ id: 'al-limite', titulo: 'Llevar al límite' },
 	{ id: 'variantes', titulo: 'Variantes' },
+	{ id: 'en-la-practica', titulo: 'En la práctica' },
 	{ id: 'resolver', titulo: 'Resolver' }
 ] as const;
 export type Paso = (typeof PASOS)[number]['id'];
@@ -103,6 +104,46 @@ export interface Variante {
 	datos: string[][];
 }
 
+/** Un código para ejecutarlo tal cual o cambiarlo, y lo que da. */
+export interface Muestra {
+	codigo: string;
+	lineas: string[];
+	/** Lo que imprime y el valor de su última línea. */
+	salida: string;
+	graficas: { archivo: string; describe: string }[];
+	/** Los archivos que necesita. */
+	archivos: Record<string, string>;
+}
+
+/** Dos formas de calcular lo mismo, para medirlas con datos cada vez más grandes. */
+export interface Ventaja {
+	/** En HTML. Se apuesta antes de medir. */
+	pregunta: string;
+	explicacion: string;
+	/** Las dos llamadas, tal como se escriben. La segunda es de la que se pregunta. */
+	una: string;
+	otra: string;
+	importa: string;
+	/** Las líneas que preparan los datos, a partir de `n`. */
+	prepara: string;
+	/** Qué es `n`: «cifras». */
+	crece: string;
+	con: number[];
+	/** Lo más grande que se puede pedir sin que tarde demasiado. */
+	hasta: number;
+}
+
+/** Qué pasa con cada límite al usar la librería. */
+export const DESTINOS = ['Desaparece', 'Avisa', 'Sigue', 'Aparece'] as const;
+export interface Destino {
+	/** Lo que daba el algoritmo de la ficha, si es que tenía ese límite. */
+	antes: { expresion: string; daba: string } | null;
+	expresion: string;
+	tipo: (typeof DESTINOS)[number];
+	/** En HTML. */
+	comentario: string;
+}
+
 /** Algo de Python que se explica por primera vez, en HTML. */
 export interface Termino {
 	termino: string;
@@ -165,6 +206,10 @@ export type Bloque =
 	/** Una pregunta sobre la variante, y después el trabajo de las dos. */
 	| { tipo: 'medir'; variante: Variante; predecir: Predecir }
 	| { tipo: 'python-nuevo'; terminos: Termino[] }
+	| { tipo: 'muestra'; muestra: Muestra }
+	| { tipo: 'ventaja'; ventaja: Ventaja }
+	/** Los límites, con la librería. `importa` son las líneas que la traen. */
+	| { tipo: 'destinos'; importa: string; destinos: Destino[] }
 	| {
 			tipo: 'cambiar';
 			inicio: string;

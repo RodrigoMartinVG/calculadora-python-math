@@ -7,12 +7,12 @@
 	import { page } from '$app/state';
 	import { usar } from '#lib/laboratorio.svelte.ts';
 	import { llevarAlLaboratorio } from '#lib/llevar.ts';
-	import type { Ejemplo } from '#lib/server/consulta.ts';
+	import type { Muestra } from '#lib/fichas.ts';
 	import Probar from './Probar.svelte';
 
 	/** Un código y lo que da. En su página se puede probar; en el laboratorio, pasa al cuaderno. */
 	interface Props {
-		ejemplo: Ejemplo;
+		ejemplo: Muestra;
 		/** Dentro de otra pieza, sin su borde. */
 		suelto?: boolean;
 	}

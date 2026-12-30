@@ -1,6 +1,7 @@
 """El laboratorio: bloques que se ejecutan uno detrás de otro en un mismo Python."""
 
 import sys
+from functools import partial
 
 import cuaderno
 
@@ -176,3 +177,15 @@ def test_una_curva(pedir, ejecutar):
     assert pedir("curva", "def f(x):\n    return y", "f", 0, 1, 2)["error"]["tipo"] == "NameError"
     assert pedir("curva", "def f(x):\n    return 'a'", "f", 0, 1, 2)["error"]
     assert "f" not in nombres(ejecutar(""))
+
+
+def test_cronometrar_mide_dos_llamadas_y_dice_si_dan_lo_mismo(pedir):
+    cronometrar = partial(pedir, "cronometrar")
+    r = cronometrar("import math", "a = 10**n\nb = 6", ["mcd(a, b)", "math.gcd(a, b)"], 20)
+    assert r["iguales"] and len(r["tiempos"]) == 2 and min(r["tiempos"]) > 0
+    assert cronometrar("", "", ["n / 3 * 3", "n"], 7)["iguales"]
+    assert not cronometrar("", "", ["n + 1", "n"], 3)["iguales"]
+    assert cronometrar("", "", ["raiz('30')", "5"], 1)["error"]["tipo"] == "TypeError"
+    assert cronometrar("import no_hay", "", ["1", "1"], 1)["error"]["tipo"] == "ModuleNotFoundError"
+    # Los datos con los que se mide no quedan en la memoria.
+    assert "a" not in nombres(pedir("ejecutar", "", 1, {}))

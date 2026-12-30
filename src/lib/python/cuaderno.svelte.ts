@@ -159,6 +159,11 @@ type Ordenes = {
 			error?: ErrorBloque;
 		};
 	};
+	cronometrar: {
+		argumentos: [importa: string, prepara: string, llamadas: string[], n: number];
+		salida:
+			{ tiempos: [number, number]; iguales: boolean; error?: undefined } | { error: ErrorBloque };
+	};
 	seguir: {
 		argumentos: [codigo: string, nombre: string | null, archivos: Archivos, antes: string];
 		salida: Seguimiento;

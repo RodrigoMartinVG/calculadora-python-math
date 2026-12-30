@@ -13,6 +13,9 @@
 </section>
 
 <style>
+	section {
+		margin-bottom: 1.5rem;
+	}
 	dt {
 		font-weight: 500;
 		margin-top: 1rem;

@@ -95,6 +95,15 @@
 	<h2>Lo que trae Python</h2>
 	{@html enlazar(algoritmo.python.texto)}
 	<Ejemplo ejemplo={algoritmo.python} />
+	{#if algoritmo.practica}
+		<p>
+			<a
+				href={resolve('/fichas/[ficha]/[paso]', { ficha: algoritmo.ficha, paso: 'en-la-practica' })}
+			>
+				Cuánto se gana y qué límites quita, en su ficha
+			</a>
+		</p>
+	{/if}
 
 	<p class="tema">
 		Más de este tema: <a href={direccion(algoritmo.tema.id)}>{algoritmo.tema.titulo}</a>

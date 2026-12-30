@@ -1,18 +1,22 @@
 /** Lee las fichas (Markdown) y los algoritmos (Python) al construir la web. */
 import { marked, type Token, type TokensList } from 'marked';
 import {
+	DESTINOS,
 	PASOS,
 	type Algoritmo,
 	type Arreglo,
 	type Bloque,
 	type Cierre,
+	type Destino,
 	type Mezclados,
 	type Metodo,
+	type Muestra,
 	type Paso,
 	type Predecir,
 	type Problema,
 	type Repasable,
-	type Variante
+	type Variante,
+	type Ventaja
 } from '#lib/fichas.ts';
 import { resaltar } from '#lib/resaltar.ts';
 
@@ -205,6 +209,42 @@ function leerVariante(contenido: string, algoritmo: Algoritmo, donde: string): V
 	};
 }
 
+/** Una pregunta sobre cuánto se gana, y cómo se mide. `importa` y `prepara` pueden repetirse. */
+function leerVentaja(contenido: string, donde: string): Ventaja {
+	const c = campos(contenido, donde);
+	const todas = (clave: string) =>
+		c.pares.flatMap(([suya, valor]) => (suya === clave ? [valor] : [])).join('\n');
+	return {
+		pregunta: enLinea(c.pedir('pregunta')),
+		explicacion: enLinea(c.pedir('explicacion')),
+		una: c.pedir('una'),
+		otra: c.pedir('otra'),
+		importa: todas('importa'),
+		prepara: todas('prepara'),
+		crece: c.pedir('crece'),
+		con: c.pedir('con').split(', ').map(Number),
+		hasta: Number(c.pedir('hasta'))
+	};
+}
+
+/** «mcd(48, -18) = -6 → math.gcd(48, -18) = 6 | Desaparece | …». Lo que aparece no tiene antes. */
+function leerDestino(linea: string, donde: string): Destino {
+	const [casos = '', tipo, comentario = ''] = linea.split(' | ');
+	const [ahora = '', antes] = casos.split(' → ').reverse();
+	const partir = (caso: string) => {
+		const corte = caso.lastIndexOf(' = ');
+		return { expresion: caso.slice(0, corte), daba: caso.slice(corte + 3) };
+	};
+	const suyo = DESTINOS.find((destino) => destino === tipo);
+	if (!suyo) throw new Error(`${donde}: «${tipo}» no es ninguno de ${DESTINOS.join(', ')}`);
+	return {
+		antes: antes === undefined ? null : partir(antes),
+		expresion: partir(ahora).expresion,
+		tipo: suyo,
+		comentario: enLinea(comentario)
+	};
+}
+
 function leerPaso(texto: string, algoritmo: Algoritmo, donde: string): Bloque[] {
 	const partes = marked.lexer(texto);
 	const codigos = new Map(
@@ -215,6 +255,9 @@ function leerPaso(texto: string, algoritmo: Algoritmo, donde: string): Bloque[] 
 	/** El último arreglo: el código que lo sigue es suyo. */
 	let arreglo: Arreglo | null = null;
 	let variante: Variante | null = null;
+	let muestra: Muestra | null = null;
+	/** Las líneas que traen las librerías que ya han salido. */
+	const importa = new Set<string>();
 
 	for (const parte of partes) {
 		if (parte.type === 'space') continue;
@@ -281,6 +324,31 @@ function leerPaso(texto: string, algoritmo: Algoritmo, donde: string): Bloque[] 
 			case 'comparar': // van en el algoritmo
 			case 'datos': // solo los leen las pruebas
 				break;
+			case 'python':
+				muestra = {
+					codigo: contenido,
+					lineas: resaltar(contenido),
+					salida: '',
+					graficas: [],
+					archivos: {}
+				};
+				for (const [linea] of contenido.matchAll(/^(?:import|from) .+$/gm)) importa.add(linea);
+				destino.push({ tipo: 'muestra', muestra });
+				break;
+			case 'salida':
+				if (!muestra) throw new Error(`${donde}: «salida» va después de su código`);
+				muestra.salida = contenido;
+				break;
+			case 'ventaja':
+				destino.push({ tipo: 'ventaja', ventaja: leerVentaja(contenido, donde) });
+				break;
+			case 'destinos':
+				destino.push({
+					tipo: 'destinos',
+					importa: [...importa].join('\n'),
+					destinos: contenido.split('\n').map((linea) => leerDestino(linea, donde))
+				});
+				break;
 			case 'laboratorio':
 				destino.push({ tipo: 'laboratorio', codigo: contenido, lineas: resaltar(contenido) });
 				break;
@@ -340,6 +408,7 @@ function leerPaso(texto: string, algoritmo: Algoritmo, donde: string): Bloque[] 
 function aHtml(parte: Token, todas: TokensList) {
 	const html = marked.parser(Object.assign([parte], { links: todas.links }));
 	return html
+		.replace(/href="(?!https?:)/g, 'href="@') // las páginas de Consulta: `libreria/math`
 		.replaceAll('<table>', '<div class="rueda"><table>')
 		.replaceAll('</table>', '</table></div>');
 }
@@ -405,7 +474,7 @@ function leerFicha(ruta: string, contenido: string): Ficha {
 	const pasos = PASOS.flatMap(({ id, titulo }): Ficha['pasos'] => {
 		const seccion = porTitulo.get(titulo);
 		if (seccion === undefined) {
-			if (id === 'variantes' || id === 'resolver') return [];
+			if (id === 'variantes' || id === 'en-la-practica' || id === 'resolver') return [];
 			throw new Error(`${ruta}: falta el paso «${titulo}»`);
 		}
 		if (id !== 'resolver') {

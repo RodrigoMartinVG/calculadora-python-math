@@ -2,11 +2,14 @@
 	import FlaskConical from '@lucide/svelte/icons/flask-conical';
 	import type { Component } from 'svelte';
 	import type { Algoritmo, Bloque } from '#lib/fichas.ts';
+	import Ejemplo from '#lib/consulta/Ejemplo.svelte';
+	import { enlazar } from '#lib/consulta/enlaces.ts';
 	import { llevarAlLaboratorio } from '#lib/llevar.ts';
 	import Cambiar from './Cambiar.svelte';
 	import Codigo from './Codigo.svelte';
 	import CodigoExplicado from './CodigoExplicado.svelte';
 	import CodigoTocable from './CodigoTocable.svelte';
+	import Destinos from './Destinos.svelte';
 	import DosCodigos from './DosCodigos.svelte';
 	import Ejecutor from './Ejecutor.svelte';
 	import Limites from './Limites.svelte';
@@ -14,6 +17,7 @@
 	import Prediccion from './Prediccion.svelte';
 	import Problemas from './Problemas.svelte';
 	import PythonNuevo from './PythonNuevo.svelte';
+	import Ventaja from './Ventaja.svelte';
 	import Suelo from '#lib/figuras/Suelo.svelte';
 
 	interface Props {
@@ -29,7 +33,7 @@
 
 {#each bloques as bloque, i (i)}
 	{#if bloque.tipo === 'texto'}
-		<div class="lectura">{@html bloque.html}</div>
+		<div class="lectura">{@html enlazar(bloque.html)}</div>
 	{:else if bloque.tipo === 'dibujo'}
 		{const Dibujo = $derived(DIBUJOS[bloque.nombre])}
 		<div class="lectura pieza dibujo"><Dibujo /></div>
@@ -46,6 +50,12 @@
 		<DosCodigos variante={bloque.variante} />
 	{:else if bloque.tipo === 'medir'}
 		<Medir variante={bloque.variante} predecir={bloque.predecir} />
+	{:else if bloque.tipo === 'muestra'}
+		<div class="lectura"><Ejemplo ejemplo={bloque.muestra} /></div>
+	{:else if bloque.tipo === 'ventaja'}
+		<div class="lectura"><Ventaja ventaja={bloque.ventaja} /></div>
+	{:else if bloque.tipo === 'destinos'}
+		<div class="lectura"><Destinos {...bloque} /></div>
 	{:else if bloque.tipo === 'python-nuevo'}
 		<div class="lectura"><PythonNuevo terminos={bloque.terminos} /></div>
 	{:else if bloque.tipo === 'cambiar'}

@@ -17,6 +17,7 @@ import random
 import re
 import sys
 import time
+import timeit
 import traceback
 import zipfile
 from contextlib import contextmanager, redirect_stderr, redirect_stdout
@@ -36,6 +37,7 @@ import algoritmos
 
 INICIO = "from algoritmos import *"
 MAX_VISTA = 0.5  # segundos que puede tardar un formulario en probar algo
+MEDIDA = 0.02  # segundos que hay que medir para fiarse del reloj de un navegador
 MAX_SALIDA = 100_000  # caracteres que se guardan de lo que imprime un bloque
 LIBRERIA = os.path.dirname(os.path.abspath(algoritmos.__file__))
 
@@ -438,6 +440,28 @@ def comparar(importa, datos, llamadas, tamanos):
     return {"n": probado, "tiempos": [fila for fila in tiempos if fila[0] in tamanos]}
 
 
+def cronometrar(importa, prepara, llamadas, n):
+    """Los milisegundos de cada llamada con datos de un tamaño, y si las dos dan lo mismo.
+
+    Una llamada muy corta se repite hasta que haya tiempo que medir. Se mide tres veces y vale la
+    menor: lo que sobra en las otras es de lo demás que hace el ordenador.
+    """
+    nombres, azar, tiempos = dict(ambiente) | {"n": n}, random.getstate(), []
+    try:
+        exec(f"{importa}\n{prepara}", nombres)
+        for llamada in llamadas:
+            reloj, veces = timeit.Timer(llamada, globals=nombres), 1
+            while (segundos := reloj.timeit(veces)) < MEDIDA:
+                veces *= 4
+            tiempos.append(min(segundos, *reloj.repeat(2, veces)) / veces * 1000)
+        dan = [eval(llamada, nombres) for llamada in llamadas]
+        return {"tiempos": tiempos, "iguales": iguales(*dan)}
+    except Exception as fallo:
+        return {"error": explicar(fallo, None)}
+    finally:
+        random.setstate(azar)
+
+
 def iguales(uno, otro):
     try:
         if isinstance(uno, float) or isinstance(otro, float):
@@ -558,6 +582,7 @@ ORDENES = {
     "curva": curva,
     "resolver": resolver,
     "comparar": comparar,
+    "cronometrar": cronometrar,
     "seguir": seguir,
     "svg": svg,
     "separar": separar,

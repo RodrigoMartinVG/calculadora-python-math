@@ -1,6 +1,6 @@
 /** Lo que enseña Consulta. Los textos están en `ayuda/`, y los ejemplos ya traen lo que dan. */
 import { marked, type Token, type Tokens } from 'marked';
-import type { Paso } from '#lib/fichas.ts';
+import type { Muestra, Paso } from '#lib/fichas.ts';
 import { RUTAS } from '#lib/consulta/rutas.ts';
 import { ancla } from '#lib/texto.ts';
 import { fichas, funciones } from './fichas.ts';
@@ -72,20 +72,13 @@ function abrir(ruta: string) {
 	};
 }
 
-export interface Ejemplo {
+export interface Ejemplo extends Muestra {
 	/** Lo que va detrás de # para llegar a él. */
 	id: string;
 	titulo: string;
 	/** La primera frase, para saber qué es sin abrirlo. */
 	breve: string;
 	texto: string;
-	codigo: string;
-	lineas: string[];
-	/** Lo que imprime y el valor de su última línea. */
-	salida: string;
-	graficas: { archivo: string; describe: string }[];
-	/** Los archivos que necesita. */
-	archivos: Record<string, string>;
 }
 
 /** Un apartado con código: el texto de antes, los archivos que usa, lo que da y lo que dibuja. */
@@ -292,6 +285,12 @@ function versiones({ id: ficha, pasos }: (typeof fichas)[number]) {
 	);
 }
 const variantesDe = new Map(fichas.map((ficha) => [ficha.algoritmo.funcion, versiones(ficha)]));
+/** Los algoritmos cuya ficha cuenta cómo se hace en la práctica. */
+const conPractica = new Set(
+	fichas
+		.filter(({ pasos }) => pasos.some(({ id }) => id === 'en-la-practica'))
+		.map(({ algoritmo }) => algoritmo.funcion)
+);
 
 export const algoritmos = funciones.map(({ nombre, id: ficha, titulo, codigo }) => {
 	const donde = `/ayuda/algoritmos.md, ${nombre}`;
@@ -309,6 +308,7 @@ export const algoritmos = funciones.map(({ nombre, id: ficha, titulo, codigo }) 
 		codigo,
 		lineas: resaltar(codigo),
 		variantes: variantesDe.get(nombre) ?? [],
+		practica: conPractica.has(nombre),
 		python: ejemplo('En Python', partes.slice(1), donde),
 		tema: { id: tema.id, titulo: tema.titulo },
 		ficha,
