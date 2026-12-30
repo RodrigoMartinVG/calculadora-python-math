@@ -26,7 +26,7 @@ for n in range(1, 2001):
 ordenados = sorted(numeros)
 for x in ordenados:
     lugar = buscar_ordenada(ordenados, 1000 - x)
-    if lugar != None and x < 500:
+    if lugar is not None and x < 500:
         respuesta = [x, 1000 - x]
 ```
 
@@ -35,3 +35,5 @@ for x in ordenados:
 Ordenar cuesta trabajo, pero se hace una vez. Después, cada búsqueda son 11 preguntas y no 2000. Preparar los datos antes de preguntar es lo mismo que hacían las sumas acumuladas.
 
 Todavía se puede más: con la lista ordenada, un dedo en cada punta y un poco de cuidado, basta una sola pasada. ¿Qué dedo hay que mover si la suma se queda corta?
+
+Fíjate en qué ha pasado en esta etapa. Empezaba preguntando cuánto cambia el tiempo cuando los datos crecen, y la respuesta depende de la idea. Si tuvieras 20 000 números en lugar de 2000, comparar todos con todos costaría cien veces más. Con las búsquedas, unas trece. Y el ordenador sería el mismo.

@@ -171,6 +171,36 @@ IGUALES_PROBLEMAS = {
         "rodeado.append([0] + fila + [0]) → rodeado.append([-1] + fila + [0])",
         "rodeado.append([0] + fila + [0]) → rodeado.append([0] + fila + [-1])",
     },
+    # Ningún edificio mide menos de 0, y en la carrera no hay empates.
+    "con_vistas": {"mayor = 0 → mayor = -1"},
+    "segundo": {"x > plata → x >= plata", "plata > oro → plata >= oro"},
+    # Contar de dos en dos, o empezar todas en lo mismo, no cambia cuál es la mayor.
+    "mas_repetida": {
+        "veces[nota] += 1 → veces[nota] += 2",
+        "veces = [0] * 11 → veces = [0] * 12",
+        "veces = [0] * 11 → veces = [1] * 11",
+        "veces = [0] * 11 → veces = [-1] * 11",
+    },
+    # Nada va antes que la primera página. Lo otro acierta, pero mira de uno en uno.
+    "pagina": {
+        "desde = 0 → desde = 1",
+        "medio = (desde + hasta) // 2 → medio = (desde + hasta) // 1",
+    },
+    # No hay repetidos ni tramos llanos.
+    "donde_empieza": {"lista[medio] > lista[hasta] → lista[medio] >= lista[hasta]"},
+    "cima": {"alturas[medio] < alturas[medio + 1] → alturas[medio] <= alturas[medio + 1]"},
+    # El primero, él solo, no tiene con quién compararse.
+    "por_largo": {"range(1, len(lista)) → range(0, len(lista))"},
+    "desorden": {"range(1, len(lista)) → range(0, len(lista))"},
+    "mas_parecidos": {"range(2, len(orden)) → range(1, len(orden))"},
+    # Una casilla de más. Y nadie da menos de 0 pasos.
+    "ocupacion": {"cambios = [0] * (noches + 1) → cambios = [0] * (noches + 2)"},
+    "mejores_dias": {"mejor = 0 → mejor = -1"},
+    # Solo hay unos y ceros.
+    "racha": {"dia == 1 → dia >= 1"},
+    # Si empatan, da igual con cuál quedarse. Y la ventaja no baja de 0.
+    "mejor_venta": {"precio < barato → precio <= barato"},
+    "con_mayoria": {"ventaja == 0 → ventaja <= 0"},
 }
 
 PARECIDAS = {

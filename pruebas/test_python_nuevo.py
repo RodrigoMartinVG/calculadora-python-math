@@ -13,6 +13,8 @@ SIMBOLOS = {
     ast.LtE: "<=",
     ast.Gt: ">",
     ast.GtE: ">=",
+    ast.Is: "is",
+    ast.IsNot: "is not",
     ast.Mult: "*",
     ast.MatMult: "@",
     ast.Mod: "%",
@@ -107,7 +109,7 @@ def usa(codigo):
                 cosas.add("repartir una lista")
             case ast.Subscript(value=ast.Subscript()):
                 cosas.add("dos índices")
-            case ast.Subscript(slice=ast.Name() | ast.BinOp() | ast.Constant()):
+            case ast.Subscript(slice=ast.Name() | ast.BinOp() | ast.Constant() | ast.Subscript()):
                 cosas.add("una casilla")
             case ast.Constant(value=bool() | None):
                 cosas.add(str(nodo.value))
@@ -201,7 +203,8 @@ def test_los_mezclados_solo_usan_lo_de_su_etapa(etapa):
     explicado = set().union(*map(explica, vistas))
     problemas = leer_problemas(MEZCLADOS[etapa])
     codigos = [codigo for p in problemas for codigo in (p.inicio, p.solucion)]
-    assert set().union(*map(usa, codigos)) - explicado == set()
+    propias = set().union(*map(funciones, codigos))
+    assert set().union(*map(usa, codigos)) - explicado - propias == set()
 
 
 def test_detecta_lo_que_falta_por_explicar():
