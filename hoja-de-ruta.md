@@ -50,7 +50,7 @@ Los límites **ya se resuelven en las fichas de la etapa 1 y de la 2**, dentro d
   - [x] Medir la tuya contra la de la librería, con números cada vez más grandes. Primero apuestas, y después se mide en tu ordenador
   - [x] En cada ficha, una costumbre de los programas de verdad: escribir una prueba, medir, documentar, leer la documentación y comprobar lo que entra
   - [x] Los límites de la etapa 1, repasados: cuáles quita la librería, cuáles solo avisan, cuáles no quita nadie y cuáles aparecen. Salieron dos que no se conocían: `raiz(0.5)` no termina nunca y `es_primo(2.5)` dice que sí
-- [x] Entrega 21. **La etapa 2 completa**. Por revisar
+- [x] Entrega 21. [**La etapa 2 completa**](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/31). Por revisar
   - [x] Qué lleva cada ficha, en [docs/recorrido.md](docs/recorrido.md): con qué situación se abre, qué se resuelve, con qué se compara y qué se mide
   - [x] Las cinco fichas, con los nueve pasos: contexto, límites resueltos, dos variantes y «En la práctica» en cada una
   - [x] Veinte problemas, cuatro por ficha, y seis mezclados
