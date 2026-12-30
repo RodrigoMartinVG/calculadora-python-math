@@ -11,6 +11,7 @@ import inspect
 import io
 import json
 import keyword
+import math
 import os
 import re
 import sys
@@ -158,6 +159,39 @@ def describir(nombre, valor):
     }
 
 
+def mirar(antes, expresion):
+    """Lo que daría una expresión, sin que quede nada definido en el cuaderno."""
+    try:
+        nombres = dict(ambiente)
+        exec(antes, nombres)
+        valor = eval(expresion, nombres)
+        return {"valor": escribir(valor), "forma": forma(valor), "error": None}
+    except Exception as fallo:
+        return {"valor": None, "forma": None, "error": explicar(fallo, None)}
+
+
+def curva(codigo, nombre, desde, hasta, tramos):
+    """Los valores de una función a lo largo de un intervalo. Donde no existe, None."""
+    try:
+        nombres = dict(ambiente)
+        exec(codigo, nombres)
+        funcion = nombres[nombre]
+    except Exception as fallo:
+        return {"puntos": [], "error": explicar(fallo, None)}
+    puntos, error = [], None
+    for k in range(tramos + 1):
+        x = desde + (hasta - desde) * k / tramos
+        x = int(x) if x == int(x) else x  # hay funciones que solo admiten enteros
+        try:
+            y = float(funcion(x))
+            puntos.append([x, y if math.isfinite(y) else None])
+        except Exception as fallo:  # no existe ahí, como 1/x en 0
+            puntos.append([x, None])
+            error = error or explicar(fallo, None)
+    vale = any(y is not None for _, y in puntos)
+    return {"puntos": puntos, "error": None if vale else error}
+
+
 def comprobar(esperada):
     """Compara la variable `respuesta` con la solución de un problema de cierre."""
     if "respuesta" not in ambiente:
@@ -260,6 +294,8 @@ ORDENES = {
     "ejecutar": ejecutar,
     "ejecutar_archivo": ejecutar_archivo,
     "comprobar": comprobar,
+    "mirar": mirar,
+    "curva": curva,
     "separar": separar,
     "pasar_a": pasar_a,
     "traida": traida,

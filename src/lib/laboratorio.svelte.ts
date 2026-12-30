@@ -1,7 +1,21 @@
 /** Qué se está viendo en el laboratorio. Lo que se escribe está en el almacén. */
 import { almacen } from './almacen.svelte.ts';
+import { hallar, type Hallado } from './crear/leer.ts';
+import { conImportes, unir, type Obra } from './crear/python.ts';
+import { enCurso } from './python/cuaderno.svelte.ts';
 
 export type Panel = 'problema' | 'memoria' | 'ayuda' | 'librerias';
+
+export type Que = 'matriz' | 'funcion' | 'lista' | 'grafica';
+interface Creando {
+	que: Que;
+	/** En qué lugar del cuaderno irá. */
+	lugar: number;
+	/** Lo que se vuelve a abrir, y en qué bloque está escrito. */
+	editar?: { bloque: number; hallado: Hallado };
+	/** Con qué se empieza: el nombre de lo que se va a dibujar. */
+	de?: string;
+}
 
 const CLAVE = 'algoritmos-mesa';
 
@@ -22,8 +36,10 @@ class Mesa {
 	enfocar = $state<number | null>(null);
 	/** El último bloque en el que estuvo el cursor. */
 	aqui = $state<number | null>(null);
-	/** Lo que se está creando con un formulario, y en qué lugar del cuaderno irá. */
-	creando = $state<{ que: 'matriz'; lugar: number } | null>(null);
+	/** Lo que se está creando con un formulario. */
+	creando = $state.raw<Creando | null>(null);
+	/** El nombre que está abierto en la memoria. */
+	mirado = $state<string | null>(null);
 	/** Escribe en el editor en el que está el cursor. */
 	escribir = $state.raw<((texto: string) => void) | null>(null);
 
@@ -101,7 +117,58 @@ export function usar(codigo: string, archivos: Record<string, string> = {}) {
 	mesa.borrado = null;
 	mesa.enfocar = almacen.llevar(codigo);
 }
-export function crear(que: 'matriz', lugar = trasElCursor()) {
+export function crear(que: Que, lugar = trasElCursor(), de?: string) {
 	mesa.abrirCuaderno();
-	mesa.creando = { que, lugar };
+	mesa.creando = { que, lugar, de };
+}
+/** Vuelve a abrir en su formulario algo que ya está escrito en un bloque. */
+export function editar(bloque: number, hallado: Hallado) {
+	mesa.abrirCuaderno();
+	const lugar = almacen.bloques.findIndex(({ id }) => id === bloque) + 1;
+	mesa.creando = { que: hallado.que, lugar, editar: { bloque, hallado } };
+}
+/** Añade un bloque ya ejecutado y deja el cursor en el siguiente. */
+export function poner(codigo: string, lugar = trasElCursor()) {
+	mesa.abrirCuaderno();
+	mesa.borrado = null;
+	const anterior = almacen.bloques[lugar - 1];
+	// Si justo encima hay un bloque sin nada escrito, se usa ese.
+	if (anterior && !anterior.nota && !anterior.codigo.trim()) {
+		lugar--;
+		almacen.escribir(anterior.id, codigo);
+	} else almacen.insertar(codigo, lugar);
+	enCurso().ejecutar({ id: almacen.bloques[lugar]!.id, codigo });
+	const siguiente = almacen.bloques[lugar + 1];
+	if (siguiente && !siguiente.nota) mesa.enfocar = siguiente.id;
+	else insertar('', lugar + 1);
+}
+/** Escribe lo que salió de un formulario: en un bloque nuevo o en el sitio del que salió. */
+export function terminar(obra: Obra) {
+	if (!mesa.creando) return;
+	const { editar, lugar } = mesa.creando;
+	mesa.creando = null;
+	if (obra.nombre) mesa.mirado = obra.nombre;
+	const bloque = almacen.bloques.find(({ id }) => id === editar?.bloque);
+	// Mientras el formulario estaba abierto, el bloque pudo cambiar: se busca otra vez.
+	const suyo =
+		bloque &&
+		hallar(bloque.codigo).find(
+			({ nombre, que }) => nombre === editar?.hallado.nombre && que === editar.hallado.que
+		);
+	if (!bloque || !suyo) return poner(unir(obra), Math.min(lugar, almacen.bloques.length));
+	const codigo = conImportes(
+		bloque.codigo.slice(0, suyo.principio) + obra.codigo + bloque.codigo.slice(suyo.fin),
+		obra.importa
+	);
+	almacen.escribir(bloque.id, codigo);
+	enCurso().ejecutar({ id: bloque.id, codigo });
+	mesa.enfocar = bloque.id;
+}
+/** El bloque en el que se define un nombre, si se puede abrir en un formulario. */
+export function dondeSeDefine(nombre: string) {
+	for (const { id, codigo, nota } of almacen.bloques.toReversed()) {
+		const hallado = nota ? undefined : hallar(codigo).findLast((h) => h.nombre === nombre);
+		if (hallado) return { bloque: id, hallado };
+	}
+	return null;
 }

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { almacen, type Trozo } from '#lib/almacen.svelte.ts';
-	import { insertar, mesa } from '#lib/laboratorio.svelte.ts';
+	import { hallar } from '#lib/crear/leer.ts';
+	import { editar, insertar, mesa } from '#lib/laboratorio.svelte.ts';
 	import { enCurso } from '#lib/python/cuaderno.svelte.ts';
 	import type Editor from './Editor.svelte';
 	import PasarArchivo from './PasarArchivo.svelte';
@@ -30,6 +31,14 @@
 	const cambiado = $derived(
 		resultado?.estado === 'hecho' && !resultado.viejo && resultado.codigo !== bloque.codigo
 	);
+
+	/** Lo que se puede volver a abrir en un formulario. */
+	const hallados = $derived(hallar(bloque.codigo).slice(0, 4));
+	const CON = {
+		matriz: 'en la cuadrícula',
+		funcion: 'con su curva',
+		lista: 'en su formulario'
+	};
 
 	/** Lo que tardó, con las cifras que importan: 3 ms, 0,25 s o 12,4 s. */
 	const tiempo = $derived.by(() => {
@@ -86,6 +95,16 @@
 			/>
 		{/await}
 	</div>
+	{#if hallados.length && mesa.creando?.editar?.bloque !== bloque.id}
+		<div class="editar">
+			{#each hallados as hallado (hallado.principio)}
+				<button type="button" class="discreto" onclick={() => editar(bloque.id, hallado)}>
+					Editar <code>{hallado.nombre}</code>
+					{CON[hallado.que]}
+				</button>
+			{/each}
+		</div>
+	{/if}
 	{#if cambiado}
 		<p class="nota cambiado">Sin ejecutar: lo de debajo es del código de antes.</p>
 	{/if}
@@ -116,6 +135,18 @@
 	}
 	.debajo {
 		padding: 0 0.75rem;
+	}
+	.editar {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 1rem;
+		padding-left: 0.75rem;
+	}
+	.editar button {
+		gap: 0.3em;
+		min-height: 1.75rem;
+		padding: 0;
+		font-size: 0.8125rem;
 	}
 	.cambiado {
 		margin: 0.35rem 0 0 0.75rem;

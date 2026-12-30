@@ -1,11 +1,11 @@
 <script lang="ts">
+	import Hacer from '#lib/crear/Hacer.svelte';
 	import { mesa } from '#lib/laboratorio.svelte.ts';
 	import { resumir } from '#lib/figuras/numeros.ts';
 	import { enCurso } from '#lib/python/cuaderno.svelte.ts';
 	import Valor from './Valor.svelte';
 
 	const cuaderno = $derived(enCurso());
-	let abierto = $state<string | null>(null);
 	const nombres = $derived(cuaderno.definido.nombres);
 	const algoritmos = $derived(cuaderno.definido.algoritmos);
 	/** Los algoritmos que se han vuelto a definir. */
@@ -22,20 +22,24 @@
 		</p>
 	{:else}
 		<ul>
-			{#each nombres as { nombre, tipo, texto, forma } (nombre)}
+			{#each nombres as uno (uno.nombre)}
+				{const { nombre, tipo, texto, forma } = $derived(uno)}
 				<li>
 					<button
 						type="button"
-						aria-expanded={abierto === nombre}
-						onclick={() => (abierto = abierto === nombre ? null : nombre)}
+						aria-expanded={mesa.mirado === nombre}
+						onclick={() => (mesa.mirado = mesa.mirado === nombre ? null : nombre)}
 					>
 						<code>{nombre}</code>
 						<span class="tipo">{tipo}</span>
 						<span class="resumen">{resumir(texto, 30)}</span>
 					</button>
-					{#if abierto === nombre}<div class="dentro">
+					{#if mesa.mirado === nombre}
+						<div class="dentro" {@attach (caja) => caja.scrollIntoView({ block: 'nearest' })}>
 							<Valor {nombre} {tipo} {texto} {forma} />
-						</div>{/if}
+							<Hacer {uno} />
+						</div>
+					{/if}
 				</li>
 			{/each}
 		</ul>
@@ -91,7 +95,7 @@
 	.algoritmos button:hover {
 		color: var(--texto);
 	}
-	li button {
+	li > button {
 		display: flex;
 		align-items: baseline;
 		justify-content: flex-start;

@@ -1,9 +1,13 @@
 <script lang="ts">
 	import { almacen, type Trozo } from '#lib/almacen.svelte.ts';
-	import { insertar, mesa } from '#lib/laboratorio.svelte.ts';
+	import CrearFuncion from '#lib/crear/CrearFuncion.svelte';
+	import CrearGrafica from '#lib/crear/CrearGrafica.svelte';
+	import CrearLista from '#lib/crear/CrearLista.svelte';
+	import CrearMatriz from '#lib/crear/CrearMatriz.svelte';
+	import { hallar } from '#lib/crear/leer.ts';
+	import { crear, editar, insertar, mesa } from '#lib/laboratorio.svelte.ts';
 	import { enCurso } from '#lib/python/cuaderno.svelte.ts';
 	import BloqueCodigo from './BloqueCodigo.svelte';
-	import CrearMatriz from './CrearMatriz.svelte';
 	import Empezar from './Empezar.svelte';
 	import Menu from './Menu.svelte';
 	import Nota from './Nota.svelte';
@@ -29,6 +33,10 @@
 		};
 	}
 	const acciones = (bloque: Trozo, lugar: number) => [
+		...(bloque.nota ? [] : hallar(bloque.codigo)).map((hallado) => ({
+			texto: `Editar ${hallado.nombre} en su formulario`,
+			hacer: () => editar(bloque.id, hallado)
+		})),
 		{ texto: 'Añadir código debajo', hacer: () => insertar('', lugar + 1) },
 		{ texto: 'Añadir una nota debajo', hacer: () => insertar('', lugar + 1, true) },
 		{ texto: 'Mover arriba', hacer: () => almacen.mover(lugar, -1), si: lugar > 0 },
@@ -49,23 +57,23 @@
 	const alaVista = (id: number) => (seccion: HTMLElement) => {
 		if (mesa.enfocar === id) seccion.scrollIntoView({ block: 'nearest' });
 	};
-	function crear(codigo: string) {
-		const lugar = mesa.creando?.lugar ?? bloques.length;
-		mesa.creando = null;
-		cuaderno.ejecutar({ id: almacen.insertar(codigo, lugar), codigo });
-		if (bloques.length === lugar + 1) insertar();
-		else mesa.enfocar = bloques[lugar + 1]?.id ?? null;
-	}
+	const CREADORES = {
+		matriz: CrearMatriz,
+		funcion: CrearFuncion,
+		lista: CrearLista,
+		grafica: CrearGrafica
+	};
 </script>
 
 {#snippet creador()}
-	<div class="creador" {@attach (caja) => caja.scrollIntoView({ block: 'nearest' })}>
-		<CrearMatriz
-			usados={bloques.flatMap(({ codigo }) => codigo.match(/^\w+(?=\s*=)/gm) ?? [])}
-			alCrear={crear}
-			alCerrar={() => (mesa.creando = null)}
-		/>
-	</div>
+	{#key mesa.creando}
+		{#if mesa.creando}
+			{const Formulario = CREADORES[mesa.creando.que]}
+			<div class="creador" {@attach (caja) => caja.scrollIntoView({ block: 'nearest' })}>
+				<Formulario />
+			</div>
+		{/if}
+	{/key}
 {/snippet}
 
 {#snippet entre(lugar: number)}
@@ -73,6 +81,10 @@
 	<div class="entre" aria-hidden="true">
 		<button type="button" tabindex="-1" onclick={() => insertar('', lugar)}>Código</button>
 		<button type="button" tabindex="-1" onclick={() => insertar('', lugar, true)}>Nota</button>
+		<button type="button" tabindex="-1" onclick={() => crear('matriz', lugar)}>Matriz</button>
+		<button type="button" tabindex="-1" onclick={() => crear('funcion', lugar)}>Función</button>
+		<button type="button" tabindex="-1" onclick={() => crear('lista', lugar)}>Lista</button>
+		<button type="button" tabindex="-1" onclick={() => crear('grafica', lugar)}>Gráfica</button>
 	</div>
 {/snippet}
 

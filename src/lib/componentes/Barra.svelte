@@ -10,7 +10,15 @@
 		losQueUsa,
 		malNombre
 	} from '#lib/archivos.ts';
-	import { crear, insertar, mesa, trasElCursor, type Panel } from '#lib/laboratorio.svelte.ts';
+	import {
+		crear,
+		insertar,
+		mesa,
+		trasElCursor,
+		type Panel,
+		type Que
+	} from '#lib/laboratorio.svelte.ts';
+	import { TROZOS } from '#lib/crear/hacer.ts';
 	import { mensajeDe } from '#lib/python/errores.ts';
 	import { apagar, enCurso } from '#lib/python/cuaderno.svelte.ts';
 	import Menu from './Menu.svelte';
@@ -116,7 +124,25 @@
 	const CREAR = [
 		{ texto: 'Código', hacer: () => insertar('', trasElCursor()) },
 		{ texto: 'Nota', hacer: () => insertar('', trasElCursor(), true) },
-		{ texto: 'Matriz', hacer: () => crear('matriz') }
+		...(
+			[
+				['Matriz', 'matriz', '[[2, 1], [1, 3]]'],
+				['Función', 'funcion', 'def f(x)'],
+				['Lista', 'lista', '[3, 8, 1]'],
+				['Gráfica', 'grafica', 'plt.plot(…)']
+			] satisfies [string, Que, string][]
+		).map(([texto, que, detalle], i) => ({
+			texto,
+			detalle,
+			corte: i === 0,
+			hacer: () => crear(que)
+		})),
+		...TROZOS.map(({ texto, detalle, codigo }, i) => ({
+			texto,
+			detalle,
+			corte: i === 0,
+			hacer: () => insertar(codigo, trasElCursor())
+		}))
 	];
 </script>
 

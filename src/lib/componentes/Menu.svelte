@@ -5,7 +5,15 @@
 		/** Lo que oye quien no ve la pantalla, si el texto no basta. */
 		etiqueta?: string;
 		/** Las que no se pueden usar ahora no se enseñan. */
-		acciones: { texto: string; hacer: () => void; si?: boolean }[];
+		acciones: {
+			texto: string;
+			hacer: () => void;
+			si?: boolean;
+			/** Un ejemplo del código que sale. */
+			detalle?: string;
+			/** Empieza un grupo nuevo. */
+			corte?: boolean;
+		}[];
 		clase?: string;
 	}
 	let { texto, etiqueta, acciones, clase = 'discreto' }: Props = $props();
@@ -62,7 +70,8 @@
 	ontoggle={({ newState }) => newState === 'open' && opciones()[0]?.focus()}
 	onkeydown={mover}
 >
-	{#each acciones.filter(({ si = true }) => si) as { texto, hacer } (texto)}
+	{#each acciones.filter(({ si = true }) => si) as { texto, hacer, detalle, corte } (texto)}
+		{#if corte}<hr />{/if}
 		<button
 			type="button"
 			role="menuitem"
@@ -73,6 +82,7 @@
 			}}
 		>
 			{texto}
+			{#if detalle}<code aria-hidden="true">{detalle}</code>{/if}
 		</button>
 	{/each}
 </div>
@@ -100,6 +110,17 @@
 		text-align: left;
 		border: 0;
 		border-radius: 5px;
+	}
+	hr {
+		margin: 0.35rem 0.75rem;
+		border: 0;
+		border-top: 1px solid var(--linea);
+	}
+	code {
+		margin-left: auto;
+		padding-left: 1.5rem;
+		font-size: 0.8125rem;
+		color: var(--gris);
 	}
 	[role='menuitem']:is(:hover, :focus-visible) {
 		background: var(--sutil);

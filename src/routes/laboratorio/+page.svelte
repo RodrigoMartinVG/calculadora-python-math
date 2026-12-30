@@ -172,7 +172,8 @@
 	}
 	.centro {
 		grid-area: centro;
-		padding: 1rem 1.25rem 6rem;
+		--pie: 6rem; /* lo de abajo de un formulario se pega al borde */
+		padding: 1rem 1.25rem var(--pie);
 	}
 	.centro > :global(*) {
 		max-width: 60rem;
@@ -242,6 +243,7 @@
 		.cosas,
 		.centro,
 		.panel {
+			--pie: 1rem;
 			grid-area: zona;
 			padding: 1rem;
 			border: 0;

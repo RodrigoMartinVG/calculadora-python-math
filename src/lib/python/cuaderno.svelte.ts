@@ -46,6 +46,11 @@ export interface Resultado extends Partial<Omit<Salida, keyof Definido>> {
 	fallo?: string;
 }
 
+/** Los valores de una función a lo largo de un intervalo. Donde no existe, null. */
+export interface Curva {
+	puntos: [x: number, y: number | null][];
+	error: ErrorBloque | null;
+}
 /** Un nombre que se puede escribir a continuación. */
 export interface Propuesta {
 	nombre: string;
@@ -86,6 +91,14 @@ type Ordenes = {
 		salida: Pasado;
 	};
 	empaquetar: { argumentos: [codigo: string, archivos: Archivos]; salida: string };
+	mirar: {
+		argumentos: [antes: string, expresion: string];
+		salida: { valor: string | null; forma: Forma | null; error: ErrorBloque | null };
+	};
+	curva: {
+		argumentos: [codigo: string, nombre: string, desde: number, hasta: number, tramos: number];
+		salida: Curva;
+	};
 	comprobar: { argumentos: [esperada: string]; salida: { valor: string | null; bien: boolean } };
 };
 

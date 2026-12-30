@@ -1,0 +1,192 @@
+<script lang="ts">
+	import type { Snippet } from 'svelte';
+	import { mesa, terminar } from '#lib/laboratorio.svelte.ts';
+	import { enCurso } from '#lib/python/cuaderno.svelte.ts';
+	import { malNombre, unir, type Obra } from './python.ts';
+
+	/** El marco de un creador: su nombre, el código que va escribiendo y los botones. */
+	interface Props {
+		titulo: string;
+		nombre?: string;
+		/** Lo que va a escribir, o null si todavía falta algo. */
+		obra: Omit<Obra, 'nombre'> | null;
+		/** Lo que falta o está mal. */
+		fallo?: string;
+		/** Lo que hay que buscar en la ayuda para escribirlo a mano. */
+		ayuda: string;
+		/** Lo que va junto al nombre, como el tamaño. */
+		medidas?: Snippet;
+		children: Snippet;
+	}
+	let {
+		titulo,
+		nombre = $bindable(),
+		obra,
+		fallo = '',
+		ayuda,
+		medidas,
+		children
+	}: Props = $props();
+
+	const id = $props.id();
+	const cuaderno = $derived(enCurso());
+	const editando = $derived(mesa.creando?.editar?.hallado.nombre);
+	const malo = $derived((nombre !== undefined && malNombre(nombre)) || fallo);
+	const aviso = $derived.by(() => {
+		if (nombre === undefined || nombre === editando) return '';
+		if (cuaderno.definido.algoritmos.includes(nombre))
+			return `${nombre} es un algoritmo que ya está cargado, y este nombre lo taparía.`;
+		return cuaderno.definido.nombres.some((n) => n.nombre === nombre)
+			? `Ya hay algo que se llama ${nombre}: lo reemplaza.`
+			: '';
+	});
+
+	function alTerminar(evento: SubmitEvent) {
+		evento.preventDefault();
+		if (obra && !malo) terminar({ nombre: nombre ?? '', ...obra });
+	}
+	/** Con un ratón se empieza a escribir ya. En un teléfono, el teclado taparía el formulario. */
+	function empezar(formulario: HTMLElement) {
+		if (matchMedia('(pointer: fine)').matches)
+			formulario.querySelector<HTMLElement>('[data-primero]')?.focus({ preventScroll: true });
+	}
+</script>
+
+<form onsubmit={alTerminar} aria-labelledby={id} {@attach empezar}>
+	<div class="cabeza">
+		<h2 {id}>{titulo}</h2>
+		<button type="button" class="discreto" onclick={() => (mesa.creando = null)}>Cerrar</button>
+	</div>
+	<div class="fila arriba">
+		{#if nombre !== undefined}
+			<label>
+				Nombre
+				<input
+					class="nombre"
+					bind:value={nombre}
+					autocomplete="off"
+					autocapitalize="off"
+					spellcheck="false"
+				/>
+			</label>
+		{/if}
+		{@render medidas?.()}
+	</div>
+	{@render children()}
+	<div class={['abajo', { fijo: !obra || unir(obra).split('\n').length < 9 }]}>
+		<div class="codigo" aria-live="polite">
+			{#if malo}
+				<p class="aviso">{malo}</p>
+			{:else if obra}
+				<p class="oculto">Se escribirá</p>
+				<pre>{#each unir(obra).split('\n') as linea, i (i)}<span class={{ hueco: !linea }}
+							>{linea + '\n'}</span
+						>{/each}</pre>
+				{#if aviso}<p class="nota">{aviso}</p>{/if}
+			{/if}
+		</div>
+		<div class="fila">
+			<button class="principal" disabled={!obra || !!malo}>
+				{editando ? 'Cambiar el código' : 'Añadir al cuaderno'}
+			</button>
+			<button type="button" class="discreto" onclick={() => mesa.buscar(ayuda)}>
+				Cómo se escribe a mano
+			</button>
+		</div>
+	</div>
+</form>
+
+<style>
+	form {
+		padding: 0.75rem 1.25rem 0;
+		border: 1px solid var(--acento);
+		border-radius: 8px;
+	}
+	.cabeza {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+	}
+	h2 {
+		margin: 0;
+		font-size: 1.0625rem;
+	}
+	.cabeza button {
+		padding: 0;
+	}
+	.nombre {
+		width: 7rem;
+	}
+	/* El código y el botón están a la vista por largo que sea el formulario, si no lo tapan. */
+	pre span {
+		display: block;
+	}
+	/* Una línea en blanco ocupa menos, para que quepa todo. */
+	.hueco {
+		height: 0.6em;
+	}
+	.fijo {
+		position: sticky;
+		bottom: calc(-1 * var(--pie, 0px));
+	}
+	.abajo {
+		margin: 0 -1.25rem;
+		padding: 0.75rem 1.25rem 1rem;
+		background: var(--fondo);
+		border-top: 1px solid var(--linea);
+		border-radius: 0 0 8px 8px;
+	}
+	form :global(label) {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		margin-right: 0.75rem;
+	}
+	form :global(label input[type='number']) {
+		width: 5rem;
+	}
+	form :global(input:not([type='range'], [type='checkbox'])) {
+		min-height: 2.5rem;
+		font-size: 0.9375rem;
+	}
+	/* Los que rellenan algo de golpe. */
+	form :global(.atajos) {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.35rem;
+		margin: 0.6rem 0;
+	}
+	form :global(.atajos button) {
+		min-height: 2.25rem;
+		padding: 0 0.7rem;
+		font-size: 0.875rem;
+		font-weight: 400;
+	}
+	form :global(.atajos button[aria-pressed='true']) {
+		border-color: var(--texto);
+		font-weight: 500;
+	}
+	form :global(.atajos span) {
+		align-self: center;
+		margin-right: 0.35rem;
+		font-size: 0.875rem;
+		color: var(--gris);
+	}
+	form :global(.vista) {
+		margin: 1rem 0;
+	}
+	.codigo {
+		margin: 0 0 0.75rem;
+	}
+	.codigo p {
+		margin: 0;
+		font-size: 0.9375rem;
+	}
+	pre {
+		margin: 0;
+		font: 0.9375rem/1.45 var(--mono);
+		color: var(--acento);
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+	}
+</style>

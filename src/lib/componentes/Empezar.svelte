@@ -6,16 +6,6 @@
 	/** Lo que ofrece un cuaderno vacío. */
 	let { paseo }: { paseo: Omit<Trozo, 'id'>[] } = $props();
 
-	const GRAFICA = `import matplotlib.pyplot as plt
-
-def f(x):
-    return x**2 - 3
-
-xs = [n / 10 for n in range(-30, 31)]
-plt.plot(xs, [f(x) for x in xs])
-plt.grid()
-plt.show()`;
-
 	function probar() {
 		insertar('mcd(48, 18)');
 		mesa.panel = 'ayuda';
@@ -34,8 +24,8 @@ plt.show()`;
 		},
 		{
 			titulo: 'Dibujar una función',
-			texto: 'Su gráfica. La primera vez descarga 13 MB.',
-			hacer: () => insertar(GRAFICA)
+			texto: 'Escribes la fórmula y la curva sale mientras.',
+			hacer: () => crear('funcion')
 		},
 		{ titulo: 'Probar un algoritmo', texto: 'Los de las fichas ya están cargados.', hacer: probar },
 		{

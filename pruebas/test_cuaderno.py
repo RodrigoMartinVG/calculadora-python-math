@@ -97,3 +97,23 @@ def test_comprobar_la_respuesta(ejecutar, pedir):
     assert pedir("comprobar", "168")["bien"]
     ejecutar("respuesta = [6, 28]")
     assert pedir("comprobar", "[6, 28]")["bien"]
+
+
+def test_mirar_no_deja_nada_definido(pedir, ejecutar):
+    ejecutar("k = 3")
+    r = pedir("mirar", "import random", "[[k * i for j in range(2)] for i in range(2)]")
+    assert (r["valor"], r["forma"], r["error"]) == ("[[0, 0], [3, 3]]", "matriz", None)
+    assert nombres(ejecutar("")) == {"k": "3"}
+    assert pedir("mirar", "", "falta")["error"]["tipo"] == "NameError"
+
+
+def test_una_curva(pedir, ejecutar):
+    ejecutar("def doble(x):\n    return 2 * x")
+    r = pedir("curva", "def f(x):\n    return doble(x) + 1", "f", -1, 1, 4)
+    assert r == {"puntos": [[-1, -1], [-0.5, 0], [0, 1], [0.5, 2], [1, 3]], "error": None}
+    # Donde no existe hay un hueco, y los demás puntos se dibujan igual.
+    puntos = pedir("curva", "def f(x):\n    return 1 / x", "f", -1, 1, 2)["puntos"]
+    assert puntos == [[-1, -1], [0, None], [1, 1]]
+    assert pedir("curva", "def f(x):\n    return y", "f", 0, 1, 2)["error"]["tipo"] == "NameError"
+    assert pedir("curva", "def f(x):\n    return 'a'", "f", 0, 1, 2)["error"]
+    assert "f" not in nombres(ejecutar(""))

@@ -20,7 +20,10 @@ Antes de tocar nada se miró cómo se organizan otros diecisiete laboratorios. C
   - [x] Tres zonas a ventana completa, barra fija y bloques con lo demás en un menú
   - [x] Varios cuadernos, cada uno con su memoria, notas y búsqueda
   - [x] El cuaderno vacío pregunta qué quieres hacer, y el teléfono
-- [ ] Entrega 13. **Crear:** matriz, función, lista y gráfica, y qué hacer con cada objeto
+- [x] Entrega 13. **Crear**
+  - [x] Matriz, función, lista y gráfica, con el código a la vista
+  - [x] Volver a abrir lo que ya está escrito
+  - [x] Qué hacer con cada objeto de la memoria
 - [ ] Entrega 14. **Consulta:** ocho temas, una página por algoritmo y las siete librerías que más se usan
 - [ ] Entrega 15. **El algoritmo oficial**, siempre a la vista, y «Variantes» en la etapa 1. **Aquí la pruebas**
 - [ ] Entrega 16. Los demás creadores y las otras ocho librerías
@@ -75,7 +78,7 @@ Cada una es un pull request que se publica terminado.
 | 10 | **Laboratorio: archivos, librerías y ayuda** | Scripts propios, librerías de fuera, ayuda en español, recetas y autocompletado | Por revisar |
 | 11 | **Etapa 1 completa** | Contexto, límites resueltos y 20 problemas, más seis mezclados | Por revisar |
 | 12 | **La mesa de trabajo** | Tres zonas, varios cuadernos, notas, búsqueda, el cuaderno vacío y el teléfono | Por revisar |
-| 13 | **Crear** | Matrices, funciones, listas y gráficas que se convierten en código | |
+| 13 | **Crear** | Matrices, funciones, listas y gráficas que se convierten en código | En marcha |
 | 14 | **Consulta** | La ayuda y las librerías por temas, con una página para cada cosa | |
 | 15 | **Algoritmo y variantes** | El oficial a la vista en las 20 fichas, y «Variantes» en la etapa 1 | |
 | 16 | **Lo que falta del laboratorio** | Los demás creadores, ocho librerías y paso a paso de funciones propias | |

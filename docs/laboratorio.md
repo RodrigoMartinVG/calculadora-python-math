@@ -51,6 +51,39 @@ Es lo que hace cualquier cuaderno de Python. No se añade ninguna regla propia.
 
 Los errores se explican con las mismas palabras que en las fichas, dicen en qué bloque o en qué archivo están, y debajo va el mensaje original de Python. Cuando hay algo que leer sobre ese error, un botón abre la ayuda en ese punto.
 
+## Crear
+
+Un botón en la barra abre una lista con lo que se puede crear y el código que sale de cada cosa. Los formularios escriben Python por ti, y se ve cambiar mientras se tocan.
+
+| Se crea | Cómo | Qué escribe |
+|---|---|---|
+| **Una matriz** | Casilla a casilla, pegando una hoja de cálculo, con un tipo ya hecho o por fórmula. El tamaño se estira con el ratón | `A = [[2, 1], [1, 3]]` |
+| **Una función** | Se escribe la fórmula y se ve la curva. Puede tener varios trozos | `def f(x):` y debajo `return x**2 - 3` |
+| **Una lista** | A mano, pegando o por fórmula: desde, hasta, de cuánto en cuánto y solo los que cumplen algo | `[n**2 for n in range(1, 11)]` |
+| **Una gráfica** | Se elige qué dibujar de lo que hay en la memoria | Las líneas de `matplotlib` |
+| **Un trozo de Python** | Función, `for`, `while` e `if` | Un ejemplo que funciona, para cambiarlo |
+
+Cuatro reglas:
+
+- **Sale Python normal, y nada más.** Al terminar queda un bloque como cualquier otro, ya ejecutado.
+- **Se vuelve a abrir leyendo el código**, sin guardar nada aparte. Una matriz, una lista o una función escritas a mano también se pueden abrir en su formulario.
+- **Lo que no se reconoce no se toca.** Al editar cambia solo esa definición. Lo que hay alrededor se queda como está.
+- **Lo que se ve lo calcula tu Python**: la curva, los números de una fórmula y el movimiento del plano.
+
+En la fórmula de una función:
+
+- **Se escribe en Python**, con botones para lo que más cuesta recordar. Si se pone `2x`, `x^2` o `sen(x)`, dice cómo se escribe y lo cambia con un botón.
+- **Una letra de más se convierte en un mando.** Con `a*x**2` aparece uno para `a`, y la curva se mueve. En el código queda `a = 2`, encima de la función.
+
+**Qué hacer con algo que ya existe.** Al elegir un nombre en la memoria salen sus operaciones, y cada una añade un bloque con el código a la vista. Primero se usan los algoritmos del recorrido: trasponer escribe `transpuesta(A)`. Si todavía no está construido, como el determinante, se usa una librería y se dice en qué etapa se hará.
+
+| Si es… | Ofrece |
+|---|---|
+| Una matriz | Trasponer, multiplicar, sumar, aplicarla a un vector, determinante e inversa |
+| Una función de una variable | Su valor en un punto, tabla de valores, dibujarla, dónde vale cero, pendiente y área |
+| Una lista de números | Ordenar, dónde está el mayor, sumas acumuladas, mejor tramo, resumen y dibujarla |
+| Un número entero | Factores, divisores, si es primo y cómo se escribe en base 2 |
+
 ## Los algoritmos
 
 - Forman una librería normal, `algoritmos`, con un módulo por etapa.
@@ -107,7 +140,6 @@ Al elegir un nombre se dibuja con las mismas piezas de las fichas: una lista de 
 
 Para gráficas propias se usa `matplotlib`, que se enseña en la etapa 5. Salen debajo del bloque que las dibuja.
 
-Las matrices se pueden escribir en una cuadrícula. Lo que hace es escribir el código por ti, `A = [[2, 1], [1, 3]]`, y ejecutarlo.
 
 ## Límites reales
 
