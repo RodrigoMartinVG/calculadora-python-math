@@ -114,6 +114,7 @@ vueltas("multiplicar(1000000, 3)") = 20
 ```
 
 ```python-nuevo
+`*`: Multiplica. En Python, el signo × se escribe con un asterisco: `13 * 24` es `312`.
 `if`: Ejecuta un bloque solo si se cumple la condición. A diferencia de `while`, no repite.
 `==`: Pregunta si dos cosas son iguales. No lo confundas con `=`, que guarda un valor.
 `//`: Divide y descarta lo que sobra: `13 // 2` es `6`.
@@ -154,14 +155,14 @@ De estos cuatro casos, dos salen bien. Y los dos primeros son la misma multiplic
 ```limite
 multiplicar(1000000, 3) = 3000000 | 20 vueltas, en lugar de sumar 3 un millón de veces.
 multiplicar(3, 1000000) = 3000000 | El mismo resultado en 2 vueltas. Conviene poner primero el número más chico.
-multiplicar(-3, 5) = 0 | Falla, porque aquí se usa la función original. Debería ser −15.
+multiplicar(-3, 5) = 0 | Falla. Debería ser −15. Es lo que arreglaste en «Cambiar»: aquí se ejecuta la versión de antes, para comparar.
 multiplicar(2.5, 4) = 8 | Falla. Debería ser 10. Al partir 2,5 por la mitad se pierde medio 4 y nadie lo guarda: el algoritmo solo sabe guardar enteros.
 ```
 
 ```arreglo
 caso: multiplicar(-3, 5)
-pista: Es el reto de «Cambiar». ¿Qué cuenta con el primer número positivo da lo mismo que −3 × 5?
-idea: Se cambia el signo de los dos antes de empezar. −3 × 5 y 3 × (−5) valen lo mismo, y con el segundo el bucle ya sabe trabajar.
+pista: Es lo mismo que en el reto. ¿Qué cuenta con el primer número positivo da lo mismo que −3 × 5?
+idea: Como en el reto, se cambia el signo de los dos antes de empezar. −3 × 5 y 3 × (−5) valen lo mismo, y con el segundo el bucle ya sabe trabajar.
 prueba: multiplicar(-3, 5) = -15
 ```
 
@@ -196,9 +197,9 @@ Cuatro problemas, de menos a más. No hacen falta para seguir.
 
 ### Los autobuses, sin bucle
 
-Un autobús pasa cada 12 minutos y otro, cada 18. Coinciden a los 36. En la ficha anterior se podía averiguar mirando de 12 en 12, y con números de siete cifras no acaba nunca.
+Un autobús pasa cada 12 minutos y otro, cada 18. Coinciden a los 36. En la ficha anterior se averiguaba mirando de 12 en 12. Con números de siete cifras puede ser un millón de vueltas, y la página se detiene antes.
 
-A los 12 × 18 minutos seguro que coinciden. Pero son 216: demasiado, porque 12 y 18 tienen algo en común y se ha contado dos veces. Escribe `mcm`, sin ningún bucle.
+A los 12 × 18 = 216 minutos seguro que coinciden, pero no es la primera vez. Sale un número demasiado grande porque algo divide a la vez a 12 y a 18. Escribe `mcm`, que da la primera vez que coinciden, sin escribir ningún `while`. Puedes usar los algoritmos de las fichas anteriores.
 
 ```problema
 clase: Usarlo

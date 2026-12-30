@@ -106,7 +106,7 @@ def lado_corto(n):
     return lado
 ```
 
-**Venía de la raíz y de la primalidad.** Mirando desde la raíz hacia abajo, el primero que aparece es el mejor, y no hay que comparar. Si da 1, el número es primo.
+**Venía de la raíz y de la primalidad.** Mirando desde la raíz hacia abajo, el primero que aparece es el mejor, y no hay que comparar. Si da 1, el número no se puede repartir de otra forma: es primo.
 
 ### ¿Qué día será?
 

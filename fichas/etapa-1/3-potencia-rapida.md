@@ -10,11 +10,13 @@ siguiente: Hasta aquí las respuestas eran números. Ahora será un sí o un no,
 
 Cada persona que recibe un mensaje se lo reenvía a otras 3. En la primera ronda lo reciben 3; en la segunda, 9. ¿Cuántas lo reciben en la ronda 13?
 
-Son 3 × 3 × 3…, con 13 treses: 3¹³. De uno en uno hacen falta 12 productos. Aquí no importa, pero para cifrar un mensaje se usan exponentes de cientos de cifras, y así no se acabaría nunca.
+Son 3 × 3 × 3…, con 13 treses. Se escribe 3¹³: el 3 es la **base**, el número que se repite, y el 13 es el **exponente**, las veces que se repite.
 
-**Hay un atajo: elevar al cuadrado.** 3 × 3 son 9. 9 × 9 son 81, que ya es 3⁴. Y 81 × 81 son 6561, que es 3⁸. Con 3 productos has avanzado 8 lugares. Como 13 es 8 + 4 + 1, basta con juntar esos tres resultados.
+De uno en uno hacen falta 12 productos. Aquí no importa, pero para descifrar un mensaje se usan exponentes de cientos de cifras, y así no se acabaría nunca.
 
-¿Y cómo se sabe cuáles hay que juntar? Partiendo el exponente por la mitad:
+**Hay un atajo: elevar al cuadrado**, que es multiplicar cada resultado por sí mismo. 3 × 3 son 9, que son dos treses. 9 × 9 son 81, que son cuatro. Y 81 × 81 son 6561, que son ocho. Como 13 es 8 + 4 + 1, basta con multiplicar tres números: el de ocho, el de cuatro y un 3 suelto.
+
+¿Y cómo se sabe cuáles se usan? Haciendo parejas. 13 treses son un 3 suelto y 6 nueves. Esos 6 nueves son 3 de 81. Y esos 3 son un 81 suelto y un 6561:
 
 | Exponente | Base | ¿Queda una suelta? |
 |---|---|---|
@@ -90,7 +92,7 @@ Elevando al cuadrado: {veces[5] + veces[7]}
 
 **Por qué `total` empieza en 1.** Al sumar se empieza en 0, porque sumar 0 no cambia nada. Al multiplicar se empieza en 1, porque multiplicar por 1 no cambia nada.
 
-**Cuánto cuesta.** Un producto por vuelta, más otro cuando el exponente es impar. Para 3¹³ son 7 en lugar de 12. Para 2¹⁰⁰⁰ son 16 en lugar de 999.
+**Cuánto cuesta.** Un producto por vuelta, más otro cuando el exponente es impar. Para 3¹³ son 7 en lugar de 12. A mano bastaban 5: el programa gasta dos de más, al multiplicar por el 1 del comienzo y al calcular un último cuadrado que ya no usa. Para 2¹⁰⁰⁰ son 16 en lugar de 999.
 
 ```datos
 veces(5, "potencia(3, 13)") + veces(7, "potencia(3, 13)") = 7
@@ -163,8 +165,8 @@ potencia(4, 0.5) = 1 | Falla. Debería ser 2, la raíz cuadrada de 4. El exponen
 
 ```arreglo
 caso: potencia(2, -1)
-pista: 2⁻¹ es ½, y 2⁻³ es ½ × ½ × ½. ¿Con qué base y qué exponente se calcula eso, sin negativos?
-idea: Un exponente negativo es lo mismo que dar la vuelta a la base y cambiar el signo del exponente.
+pista: Un exponente con signo menos quiere decir «divide en lugar de multiplicar». 2⁻³ es 1 dividido tres veces entre 2, o sea, ½ × ½ × ½. ¿Con qué base y qué exponente se calcula eso, sin negativos?
+idea: La base se cambia por 1 dividido entre ella, así que 2 pasa a ser 0,5. Y al exponente se le quita el signo.
 prueba: potencia(2, -1) = 0.5
 cuesta: El resultado pasa a tener decimales, con su error minúsculo.
 ```
@@ -186,14 +188,17 @@ def potencia(base, exp):
 ```arreglo
 caso: potencia(4, 0.5)
 pista: Este algoritmo no sabe calcular raíces. Si no puede contestar bien, ¿qué es mejor, un número falso o ninguno?
-idea: Se niega a contestar y dice por qué. Un entero dividido entre 1 deja resto 0, y un decimal no: así se reconoce.
-prueba: potencia(4, 0.5) = ValueError
+idea: Se niega a contestar y dice por qué. Al dividir entre 1, lo que sobra es la parte decimal: si no es 0, el exponente no es entero. El arreglo de los negativos se queda, y va después.
+prueba: potencia(4, 0.5) = ValueError; potencia(2, -1) = 0.5
 ```
 
 ```arreglado
 def potencia(base, exp):
     if exp % 1 != 0:
         raise ValueError("el exponente tiene que ser entero")
+    if exp < 0:
+        base = 1 / base
+        exp = -exp
     total = 1
     while exp > 0:
         if exp % 2 == 1:
@@ -211,7 +216,7 @@ Los dos fallos tenían algo en común: **no daban error, daban un número equivo
 
 **Ya sabes** reutilizar la forma de un algoritmo con otra operación, y negarte a contestar cuando un dato no sirve.
 
-Al-Kashi explicó este método en 1427, para calcular a mano. **Hoy** es lo que hace Python cuando escribes `2 ** 1000`. Con restos (etapa 10) es la pieza que cifra y descifra los mensajes de RSA, con exponentes de cientos de cifras.
+Al-Kashi explicó este método en 1427, para calcular a mano. **Hoy** Python usa la misma idea cuando escribes `2 ** 1000`. Con restos (etapa 10), es la pieza que cifra y descifra los mensajes de RSA: al descifrar, el exponente tiene cientos de cifras.
 
 ## Resolver
 
@@ -344,7 +349,7 @@ def ultima_cifra(base, exp):
     return total
 ```
 
-Los números no pasan nunca de 81, por muy grande que sea el exponente. Con otro número en lugar del 10, esta es la cuenta que se hace al cifrar un mensaje. Python la trae hecha: `pow(7, 2024, 10)`.
+Después de la primera vuelta solo se multiplican números de una cifra, por muy grande que sea el exponente. Con otro número en lugar del 10, esta es la cuenta que se hace al cifrar un mensaje. Python la trae hecha: `pow(7, 2024, 10)`.
 
 ```datos
 len(str(7 ** 2024)) = 1711

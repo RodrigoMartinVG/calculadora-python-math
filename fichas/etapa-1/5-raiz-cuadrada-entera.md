@@ -15,7 +15,7 @@ Puedes probar 1, 2, 3… hasta pasarte. Con 30 son 6 intentos. Con un número de
 
 **Hay un atajo, y es un juego.** Alguien piensa un número y solo te dice «más» o «menos». Lo mejor es probar siempre **por el medio**: contesten lo que contesten, descartas la mitad.
 
-La respuesta está entre 0 y 31, seguro. Se prueba el del medio, 15, y se mira si su cuadrado se pasa:
+La respuesta está entre 0 y 31, seguro. El del medio se calcula sumando los dos extremos y partiendo por la mitad, sin decimales: 15. Después se mira si su cuadrado se pasa:
 
 | Bajo | Alto | Medio | Medio × medio | ¿Se pasa de 30? |
 |---|---|---|---|---|
@@ -161,7 +161,7 @@ Has cambiado una sola línea. Todo lo demás sirve para buscar cualquier número
 
 ## Llevar al límite
 
-En uno de estos casos, esta función acierta y la calculadora de Python falla. En otro, es ella la que falla.
+En uno de estos casos, esta función acierta y la raíz que trae Python se equivoca. En otro, la que se equivoca es esta.
 
 ```limite
 raiz(0) = 0 | Correcto, sin entrar en el bucle.
@@ -192,7 +192,7 @@ def raiz(n):
     return bajo
 ```
 
-**Ya sabes** elegir entre dos caminos con `else`, y descartar la mitad en cada intento. Con solo `while`, `if` y unas pocas cuentas ya tienes cinco algoritmos que funcionan con números de cualquier tamaño.
+**Ya sabes** elegir entre dos caminos con `else`, y descartar la mitad en cada intento. Con solo `while`, `if` y unas pocas cuentas ya tienes cinco algoritmos. Cuatro aguantan números enormes. El de los primos, no: por eso habrá que volver a él.
 
 **Hoy** Python trae hecha la raíz entera exacta: `math.isqrt(30)`. Y la misma trampa que se cierra vuelve dos veces: para encontrar un dato entre millones (etapa 4) y para resolver ecuaciones (etapa 5).
 
@@ -246,7 +246,7 @@ def raiz_en_centesimas(n):
     return raiz(n * 10000)
 ```
 
-Multiplicar después no sirve: los decimales ya se han perdido. Hay que hacerlo antes. Con un 1 seguido de 100 ceros salen 50 decimales exactos, muchos más de los que da `math.sqrt`.
+Multiplicar después no sirve: los decimales ya se han perdido. Hay que hacerlo antes. Si en lugar de multiplicar `n` por `10000` lo multiplicas por un 1 seguido de 100 ceros, salen 50 decimales exactos. `math.sqrt` da unos 15.
 
 ### Adivinar un número
 
@@ -305,4 +305,4 @@ def diagonal(a, b):
         return 0
 ```
 
-Es el teorema de Pitágoras. Si guardaste `es_cuadrado` en tus funciones, también vale usarla aquí. En la etapa 2 buscarás todas las parejas de medidas que cumplen esto.
+Es el teorema de Pitágoras. Si guardaste `es_cuadrado` en tus funciones, también vale usarla aquí.

@@ -39,6 +39,8 @@ mcd(48, 18) = 6
 
 Esto es lo que acabas de hacer, escrito para Python. Repetías mientras quedaba algo por cubrir, y eso dice `while`: «mientras». Lo que se repite es el **bucle**, y cada repetición, una **vuelta**.
 
+No hace falta entender cada signo todavía. Bastan tres: `!=` quiere decir «distinto de», `%` da lo que sobra al dividir y `=` guarda un valor con un nombre.
+
 ```partes
 2: ¿Queda algo?
 3: Medir lo que sobra
@@ -106,7 +108,7 @@ mcd(481, 336) = 1
 
 **Por qué la respuesta está en `a`.** Cuando `b` llega a 0 ya no sobra nada, y el último cuadrado, que estaba en `b`, acaba de guardarse en `a`.
 
-**Cuánto cuesta.** Pocas vueltas: cada dos, el número mayor queda en menos de la mitad. Aquí, de 48 pasa a 12. Con números de 30 cifras suelen bastar unas 60 vueltas.
+**Cuánto cuesta.** Pocas vueltas: cada dos, el lado largo queda en menos de la mitad. Aquí, de 48 pasa a 12. Con números de 30 cifras suelen bastar unas 60 vueltas.
 
 ```lineas
 1: Define una función llamada `mcd`. Recibe dos números y los llama `a` y `b`: el largo y el alto del suelo.
@@ -288,7 +290,7 @@ Al comienzo de la ficha se probaban baldosas de una en una, bajando desde 18. Es
 clase: Darle la vuelta
 casos: mcd_torpe(48, 18) = 6; mcd_torpe(20, 8) = 4; mcd_torpe(7, 5) = 1; mcd_torpe(18, 48) = 6; mcd_torpe(15, 10) = 5
 pista: Hay que seguir bajando mientras sobre algo. Lo que sobra a lo largo es `a % baldosa`, y a lo alto, `b % baldosa`.
-pista: Un resto nunca es negativo. Por eso, los dos son 0 solo cuando su suma es 0.
+pista: Al dividir medidas, lo que sobra nunca es negativo. Por eso, los dos son 0 solo cuando su suma es 0.
 ```
 
 ```empieza

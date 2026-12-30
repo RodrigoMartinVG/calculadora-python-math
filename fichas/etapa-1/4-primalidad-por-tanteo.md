@@ -8,7 +8,7 @@ siguiente: Aquí se prueban los números de uno en uno. En la siguiente, cada in
 
 ## A mano
 
-Tienes 91 sillas y quieres ponerlas en filas iguales, sin que sobre ninguna. Todas en una sola fila no vale, ni una detrás de otra. ¿Se puede?
+Tienes 91 sillas y quieres ponerlas en filas iguales, sin que sobre ninguna. No vale hacer una sola fila de 91, ni 91 filas de una silla. ¿Se puede?
 
 Prueba con 2 filas, con 3, con 4…
 
@@ -25,7 +25,7 @@ Se puede: 7 filas de 13. Cuando no se puede de ninguna manera, el número es **p
 
 Con 97 sillas no hay suerte: ni 2 filas, ni 3, ni 4… Para estar seguro, parece que hay que llegar hasta 96, que son 95 intentos.
 
-**Hay un atajo: puedes parar en el 9.** 10 filas de 10 ya son 100, más de las que tienes. Así que, con 10 filas o más, cada una tendría menos de 10 sillas. Y eso, mirado de lado, es un reparto que ya probaste. Bastan 8 intentos.
+**Hay un atajo: puedes parar en el 9.** 10 filas de 10 ya son 100, más de las que tienes. Así que, con 10 filas o más, cada una tendría menos de 10 sillas. Gira ese rectángulo: las filas pasan a ser columnas, y quedan menos de 10 filas, que ya las habías probado. Bastan 8 intentos.
 
 **Ahora tú**, en papel, con 53 sillas. ¿Hasta cuántas filas tienes que probar?
 
@@ -62,7 +62,7 @@ explicacion: 7 × 7 es 49, y la condición dice «menor o igual», así que el 7
 
 Reproduce primero con 91 y después con 97. Mira en qué línea termina cada uno.
 
-Luego usa **Cambia el alto**. Con 36, busca todas las parejas: al pasar de 6 filas, que es la raíz, vuelven a salir las mismas de lado.
+Luego usa **Cambia el alto**. Con 36, busca todas las parejas: al pasar de 6 filas vuelven a salir las mismas, giradas. Como 6 × 6 son 36, ese 6 es la **raíz cuadrada** de 36.
 
 ```frases
 2 si n < 2: {n} es menor que 2.
@@ -85,7 +85,7 @@ fin si n > 3: Devuelve True. Las {n} sillas no se pueden poner en filas iguales.
 
 **Por qué alcanza con llegar a la raíz.** Si `n` es el producto de dos números, no pueden ser los dos mayores que su raíz cuadrada, porque el producto se pasaría de `n`. Así que, si hay algún divisor, al menos uno aparece antes. Escribir `d * d <= n` es una forma de decir «hasta la raíz» sin calcularla.
 
-**Cuánto cuesta.** Depende de la suerte. Un número par se resuelve en una vuelta. Un primo es el peor caso, porque obliga a probarlo todo: con 1 000 003 son 999 vueltas.
+**Cuánto cuesta.** Depende de la suerte. Un número par mayor que 2 se resuelve en una vuelta. Un primo es el peor caso, porque obliga a probarlo todo: con 1 000 003 son 999 vueltas.
 
 **Qué se podría mejorar.** Si con 2 filas sobra una silla, también sobrará alguna con 4 y con 6. Se hacen pruebas de más.
 
@@ -149,7 +149,7 @@ Acabas de escribir la pieza principal para descomponer un número en factores, q
 
 ## Llevar al límite
 
-Los cuatro resultados son correctos. Pero uno no llega nunca.
+Tres resultados son correctos. El cuarto no llega nunca.
 
 ```limite
 es_primo(1) = False | Correcto, gracias a las líneas 2 y 3. Sin ellas diría que es primo.
@@ -161,9 +161,9 @@ es_primo(2305843009213693951) = LIMITE | También es primo, pero harían falta u
 ```arreglo
 caso: es_primo(2305843009213693951)
 pista: Ninguna línea está mal. Por mucho que se retoque, hay demasiados divisores que probar. ¿Y si se pudiera saber sin buscar ninguno?
-idea: Es otro método. Si `n` es primo, 2 elevado a `n - 1` deja siempre resto 1 al dividirlo entre `n`. `pow(2, n - 1, n)` calcula ese resto con la potencia rápida de la ficha anterior.
+idea: Es otro método. Si `n` es un primo mayor que 2, 2 elevado a `n - 1` deja siempre resto 1 al dividirlo entre `n`. `pow(2, n - 1, n)` calcula ese resto con la potencia rápida de la ficha anterior.
 prueba: parece_primo(2305843009213693951) = True; parece_primo(91) = False; parece_primo(341) = True
-cuesta: Alguna vez se equivoca. 341 es 11 × 31, y dice que sí: por eso se llama «parece». En la etapa 10 está el método que usan los programas de verdad, Miller-Rabin, que tapa ese agujero.
+cuesta: Alguna vez se equivoca. 341 es 11 × 31, y dice que sí: por eso se llama «parece». En la etapa 10 está el método que usan los programas de verdad, Miller-Rabin, que casi nunca se deja engañar.
 ```
 
 ```arreglado
@@ -179,7 +179,7 @@ def parece_primo(n):
 
 **Ya sabes** responder sí o no con `True` y `False`, y terminar en cuanto se conoce la respuesta. Y una pregunta que conviene hacerse siempre: ¿hasta dónde hace falta mirar?
 
-**Hoy**, las claves que protegen una compra se hacen con dos primos de cientos de cifras. Encontrarlos es fácil. Averiguar cuáles son a partir de su producto, que es lo que haría este programa, no se sabe hacer en un tiempo razonable.
+**Hoy**, muchas de las claves que protegen una compra, las de RSA, se hacen con dos primos de cientos de cifras. Encontrarlos es fácil. Averiguar cuáles son a partir de su producto, que es lo que haría este programa, no se sabe hacer en un tiempo razonable.
 
 ## Resolver
 
@@ -275,7 +275,7 @@ Parecía que había que buscar parejas, y al fijar un número el otro queda deci
 
 Una rueda tiene 10 casillas, del 0 al 9. Empiezas en la 0 y das siempre el mismo salto. De 3 en 3 acabas pisando todas: 3, 6, 9, 2, 5, 8, 1, 4, 7 y 0. De 4 en 4 no: 4, 8, 2, 6, 0 y vuelta a empezar.
 
-¿Con cuántos saltos distintos, del 1 al 10, se pisan todas? Escribe `saltos_completos`, que recibe cuántas casillas tiene la rueda.
+Con 10 casillas hay 4 saltos que las pisan todas: de 1, de 3, de 7 y de 9. Escribe `saltos_completos`, que recibe cuántas casillas tiene la rueda, prueba los saltos desde 1 hasta ese número y dice cuántos las pisan todas.
 
 ```problema
 clase: Combinarlo
