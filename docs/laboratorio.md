@@ -10,14 +10,34 @@ Ocupa la ventana entera, sin título ni presentación. Cada zona contesta una pr
 
 | Zona | Pregunta | Qué hay |
 |---|---|---|
-| **Izquierda** | ¿Qué tengo? | Los cuadernos, las funciones (`.py`) y los datos. Buscar, crear, abrir uno del equipo y la copia de todo |
+| **Izquierda** | ¿Qué tengo? | El explorador: los cuadernos, las funciones (`.py`) y los datos. Crear, abrir un archivo y la copia de seguridad |
 | **Centro** | ¿Qué estoy haciendo? | El cuaderno o el archivo abierto |
 | **Derecha** | ¿Qué hay, y qué es esto? | Un panel cada vez: la memoria, [Consulta](consulta.md) o el problema que se está resolviendo |
 
-- **Cada zona tiene su cabecera, que no se mueve.** La del centro, el nombre de lo que está abierto con sus opciones, y Ejecutar todo, Detener, Reiniciar y Crear. La de la derecha, sus pestañas.
+- **Cada zona tiene su cabecera, que no se mueve.**
 - **Los dos lados se pliegan** desde su cabecera, y se vuelven a abrir desde la del centro. La web recuerda cómo quedaron.
 - **Un cuaderno y un archivo son documentos iguales.** Se abren desde la misma lista y en el mismo sitio.
 - **Un solo botón azul: Ejecutar todo.** Qué botones llevan icono y cuáles nombre, en [estetica.md](estetica.md).
+
+### Cada acción en su sitio
+
+Hay tres niveles, y ninguna acción está fuera del suyo. Así se sabe a qué afecta cada botón por el sitio en el que está.
+
+| Nivel | Dónde | Qué hay |
+|---|---|---|
+| **La web** | La barra de arriba | Las secciones, cómo está Python, buscar y el tema |
+| **El cuaderno** | La cabecera del centro | Su nombre, si está guardado, **Ejecutar todo**, Detener, Reiniciar y Limpiar. En «•••»: cambiar el nombre, duplicar, bajar y borrar |
+| **Un bloque** | El propio bloque | Ejecutarlo, a la izquierda. Subir, bajar, duplicar, borrar y «•••», en su esquina. Añadir algo debajo, en su borde |
+
+- **Cómo está Python** se dice arriba: «Preparando Python», «Python listo» o «Ejecutando el bloque 3», con los segundos que lleva. Lo que termina en un instante no se anuncia: sería un parpadeo.
+- **El nombre se cambia con doble clic.** Intro lo acepta y Escape lo deja como estaba.
+- **Limpiar** quita lo que hay debajo de los bloques. La memoria no se toca, y los bloques tampoco.
+- **«Ejecutar hasta aquí»**, en «•••», empieza de cero y ejecuta desde el primer bloque hasta ese. Es lo que hace falta al recargar la página, con la memoria vacía.
+- **En el borde de cada bloque: + Código, + Nota y + Crear.** Lo nuevo cae justo ahí. Se ven siempre debajo del bloque en el que estás y al final del cuaderno; en los demás, al pasar el ratón.
+- **Con el teclado o con el dedo está todo en «•••».** Los botones de la esquina son un atajo para el ratón. Al subir o bajar un bloque, la página se desplaza con él: el botón sigue debajo del ratón y se puede repetir.
+- **En el explorador, cada fila tiene su «•••»,** para cambiar el nombre, bajar o borrar algo sin abrirlo. Un archivo del equipo también se puede soltar encima de la página.
+
+**Los algoritmos** están en una franja al comienzo del cuaderno, `from algoritmos import *`, con los que hay. Al abrirla salen por etapas, y cada uno lleva a su página.
 
 **Un cuaderno** son bloques, uno debajo de otro, de dos clases: código y notas. Se puede tener varios, y **cada uno tiene su propia memoria**: una `x` de uno no existe en otro.
 
@@ -25,13 +45,12 @@ Ocupa la ventana entera, sin título ni presentación. Cada zona contesta una pr
 - **Si se cambia después de ejecutarlo**, dice «Sin ejecutar», en ámbar: lo de debajo es del código anterior.
 - **Una nota** es texto, con el formato de las fichas: `**negrita**`, listas y enlaces.
 - **El código y lo que da son una sola pieza.** Junto al valor, una etiqueta dice de qué tipo es: `float`, `list 2 × 2`.
-- **Lo demás está en «•••»:** añadir debajo, mover arriba o abajo, duplicar, pasar a un archivo y borrar.
 
 **Un cuaderno vacío pregunta qué quieres hacer** y ofrece por dónde empezar. Una de las opciones es un paseo: un cuaderno con notas que explica el laboratorio usándolo. Está en `ayuda/paseo.md`.
 
-**La memoria** es una lista con cada nombre, su tipo y un resumen de su valor. Se llama así porque es lo que se pierde al reiniciar. Al elegir un nombre se ve su contenido dibujado. Debajo están los algoritmos que ya vienen cargados.
+**La memoria** es una lista con cada nombre, su tipo y un resumen de su valor. Se llama así porque es lo que se pierde al reiniciar. Al elegir un nombre se ve su contenido dibujado. Solo está lo tuyo: los algoritmos se ven al comienzo del cuaderno.
 
-**Buscar**, con Ctrl + K o ⌘ + K, encuentra cuadernos, archivos y todo lo que hay en Consulta.
+**Buscar**, con Ctrl + K o ⌘ + K, funciona en toda la web. Encuentra cuadernos, archivos, fichas y todo lo que hay en Consulta. Desde el laboratorio, una página de Consulta se abre a la derecha, sin dejar el cuaderno.
 
 **En un teléfono se ve una zona cada vez**, y se cambia con los botones de abajo. Al escribir código aparece encima del teclado una fila con lo que más cuesta encontrar: paréntesis, corchetes, dos puntos, igual y sangría.
 
@@ -54,15 +73,15 @@ Los errores se explican con las mismas palabras que en las fichas, dicen en qué
 
 ## Crear
 
-Un botón en la barra abre una lista con lo que se puede crear y el código que sale de cada cosa. Los formularios escriben Python por ti, y se ve cambiar mientras se tocan.
+**+ Crear**, en el borde de cada bloque, abre una lista con lo que se puede crear y el código que sale de cada cosa. Tiene dos grupos: «Objetos», con formulario, y «Trozos de Python», que se escriben tal cual para cambiarlos. Los formularios escriben Python por ti, y se ve cambiar mientras se tocan.
 
 | Se crea | Cómo | Qué escribe |
 |---|---|---|
 | **Una matriz** | Casilla a casilla, pegando una hoja de cálculo, con un tipo ya hecho o por fórmula. El tamaño se estira con el ratón | `A = [[2, 1], [1, 3]]` |
-| **Una función** | Se escribe la fórmula y se ve la curva. Puede tener varios trozos | `def f(x):` y debajo `return x**2 - 3` |
+| **Una función matemática** | Se escribe la fórmula y se ve la curva. Puede tener varios trozos | `def f(x):` y debajo `return x**2 - 3` |
 | **Una lista** | A mano, pegando o por fórmula: desde, hasta, de cuánto en cuánto y solo los que cumplen algo | `[n**2 for n in range(1, 11)]` |
 | **Una gráfica** | Se elige qué dibujar de lo que hay en la memoria | Las líneas de `matplotlib` |
-| **Un trozo de Python** | Función, `for`, `while` e `if` | Un ejemplo que funciona, para cambiarlo |
+| **Un trozo de Python** | Función con pasos, `for`, `while` e `if` | Un ejemplo que funciona, para cambiarlo |
 
 Cuatro reglas:
 
@@ -100,7 +119,7 @@ En la fórmula de una función:
 - **Se usan de dos maneras.** Para coger lo que define, `from mis_funciones import mcm`. Para ejecutarlo entero, su botón «Ejecutar»; desde un bloque, `runpy.run_path("dados.py")`.
 - **Al ejecutarlo entero no ve lo que hay en el cuaderno**, y para enseñar algo tiene que usar `print`. Es lo que pasa en cualquier Python.
 - **Lo que un programa escribe con `open(…, "w")` aparece como un archivo más.**
-- **«Pasar a un archivo»**, en el menú de un bloque, mueve las funciones de un bloque y deja en su lugar el `import`. Añade también los `import` que esas funciones necesiten, y avisa si usan algo que solo existe en el cuaderno.
+- **«Pasar a un archivo»**, en el «•••» de un bloque, mueve las funciones de un bloque y deja en su lugar el `import`. Añade también los `import` que esas funciones necesiten, y avisa si usan algo que solo existe en el cuaderno.
 - **No pueden llamarse como una librería.** `random.py` taparía la de verdad, y el error que sale después no hay quien lo entienda.
 
 ## Librerías y ayuda

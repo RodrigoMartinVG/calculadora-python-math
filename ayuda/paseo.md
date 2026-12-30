@@ -30,14 +30,14 @@ mcd(48, 18)
 help(mcd)
 ```
 
-Una matriz es una lista de filas. En «Crear» hay una cuadrícula que la escribe por ti. Después de ejecutar este bloque, toca `A` en la memoria para verla dibujada.
+Una matriz es una lista de filas. En «+ Crear», debajo de cada bloque, hay una cuadrícula que la escribe por ti. Después de ejecutar este bloque, toca `A` en la memoria para verla dibujada.
 
 ```python
 A = [[2, 1], [1, 3]]
 producto(A, A)
 ```
 
-También puedes escribir **tus propias funciones**. Cuando una te guste, abre «•••», en la esquina del bloque, y pásala a un archivo: así la usas en cualquier cuaderno.
+También puedes escribir **tus propias funciones**. Cuando una te guste, abre «•••», en la esquina de arriba del bloque, y pásala a un archivo: así la usas en cualquier cuaderno.
 
 ```python
 def mcm(a, b):

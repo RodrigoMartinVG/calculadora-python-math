@@ -8,7 +8,7 @@ La de un buen programa de trabajo: precisa, compacta y ordenada. Se ve qué es c
 2. **Lo que va junto es una sola pieza.** Puede tener tres partes: una cabecera con su nombre, el contenido y, abajo, lo que contesta. Un código y lo que da son una pieza, no dos cosas sueltas. Una pieza no va dentro de otra.
 3. **Un botón azul por pantalla,** el que hace lo principal. Si una página tiene varios ejercicios, uno en cada ejercicio. Los demás llevan borde, o nada.
 4. **Cada color significa algo.** Están en la tabla de abajo, y ninguno se usa de adorno.
-5. **Icono y nombre.** Un icono va solo cuando se entiende en cualquier programa: ejecutar, añadir, cerrar, plegar y «•••». Aun así dice su nombre al pasar el ratón y a quien no ve la pantalla.
+5. **Icono y nombre.** Un icono va solo cuando se entiende en cualquier programa: ejecutar, añadir, subir, bajar, duplicar, borrar, cerrar, plegar y «•••». Aun así dice su nombre al pasar el ratón y a quien no ve la pantalla.
 6. **Solo se subrayan los enlaces dentro de un texto.** Un botón se reconoce por su borde, su icono o su sitio. La fila de una lista, porque su fondo cambia al señalarla.
 7. **Un dibujo enseña algo concreto o no está.** Antes de hacerlo se escribe qué se sabrá explicar después de usarlo, y pide algo a quien lo usa. Cómo, en `docs/plan.md`.
 8. **El dibujo sale de la ejecución.** En «Ejecutar» se mueve con los valores que anota Python en cada paso. Solo los esquemas pequeños de la portada son fijos, con el ejemplo de cada ficha.
@@ -46,7 +46,7 @@ El acento también marca el elemento activo al usar el teclado.
 
 | Pantalla | Cómo se reparte |
 |---|---|
-| Barra de arriba | Dónde estás, enmarcado en azul. A la derecha, cómo va Python y el tema |
+| Barra de arriba | Dónde estás, enmarcado en azul. A la derecha, cómo va Python, buscar y el tema |
 | Portada | El suelo de baldosas en una pieza, con su control abajo. Cada puerta, otra pieza |
 | Aprender | Las etapas en listas, una por bloque. El avance, en azul |
 | Fichas | El algoritmo oficial en una franja bajo el título. En «Ejecutar», el código, el dibujo y las variables en tres paneles. Lo que dice el dibujo y sus mandos, en la franja de abajo |
