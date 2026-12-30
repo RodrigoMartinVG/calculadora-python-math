@@ -74,6 +74,7 @@
 	}
 
 	/** Un tabulador añade una sangría; lo demás se escribe donde está el cursor. */
+	let dentro = false;
 	function escribir(texto: string) {
 		if (!vista) return;
 		if (texto === '\t') indentMore(vista);
@@ -127,14 +128,20 @@
 					})),
 					EditorView.updateListener.of((cambio) => {
 						if (cambio.docChanged) alCambiar(cambio.state.doc.toString());
-						if (cambio.focusChanged) alEntrar?.(cambio.view.hasFocus ? escribir : null);
+						if (cambio.focusChanged) {
+							dentro = cambio.view.hasFocus;
+							alEntrar?.(dentro ? escribir : null);
+						}
 						if (cambio.view.hasFocus && (cambio.selectionSet || cambio.focusChanged))
 							alMover?.(palabraEn(cambio.state));
 					})
 				]
 			})
 		});
-		return () => vista?.destroy();
+		return () => {
+			if (dentro) alEntrar?.(null); // lo quitan con el cursor dentro
+			vista?.destroy();
+		};
 	});
 
 	// La etiqueta de un bloque del laboratorio cambia al añadir otro antes.

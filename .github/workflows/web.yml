@@ -19,6 +19,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      # Una prueba compara cómo lee un .csv la web y cómo lo lee Python.
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: mise.toml
       - run: uv sync --locked
       - run: uv run ruff format --check .
       - run: uv run ruff check .
