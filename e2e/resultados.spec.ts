@@ -5,7 +5,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 import { abrir, abrirCosa, bloque, codigo, cosa, ejecutar, memoria, opcion } from './cuaderno.ts';
 
 const VENTAS = 'día;producto;precio\nlunes;"pan; integral";1,5\nmartes;"dijo ""café""";12,25\n';
@@ -24,10 +24,18 @@ const traer = (page: Page, name: string, contenido: unknown) =>
 		buffer: Buffer.from(typeof contenido === 'string' ? contenido : JSON.stringify(contenido))
 	});
 
+/**
+ * El Chromium de las pruebas no deja usar el portapapeles si no se le da permiso; el Chrome de
+ * verdad, sí. Safari deja escribir en él, pero no leerlo sin preguntar. Dice si se puede leer.
+ */
+async function dejarCopiar(navegador: string, context: BrowserContext) {
+	if (navegador !== 'chromium') return false;
+	await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+	return true;
+}
+
 test('copia el valor, lo que se imprimió o el error', async ({ page, browserName, context }) => {
-	// Safari deja escribir en el portapapeles, pero no leerlo sin preguntar.
-	const seLee = browserName === 'chromium';
-	if (seLee) await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+	const seLee = await dejarCopiar(browserName, context);
 	await abrir(page, ['print("hola")\n[1, 2]', 'print("solo esto")', '1 / 0', 'x = 5']);
 	for (const [lugar, que, texto] of [
 		[1, 'el valor', '[1, 2]'],
@@ -46,7 +54,12 @@ test('copia el valor, lo que se imprimió o el error', async ({ page, browserNam
 	await expect(bloque(page, 4).getByRole('button', { name: /^Copiar/ })).toHaveCount(0);
 });
 
-test('una gráfica se copia y se baja como PNG o como SVG', async ({ page }) => {
+test('una gráfica se copia y se baja como PNG o como SVG', async ({
+	page,
+	browserName,
+	context
+}) => {
+	await dejarCopiar(browserName, context);
 	await abrir(page, [
 		'import matplotlib.pyplot as plt\nplt.plot([1, 4, 9])\nplt.title("Cuadrados")'
 	]);
