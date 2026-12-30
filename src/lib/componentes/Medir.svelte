@@ -6,6 +6,7 @@
 	import { avisarDeMiles, explicarEntrada, mensajeDe } from '#lib/python/errores.ts';
 	import { python, type Comparacion } from '#lib/python/python.svelte.ts';
 	import Prediccion from './Prediccion.svelte';
+	import PorFilas from './PorFilas.svelte';
 
 	/** Una pregunta sobre la variante y, después, cuánto trabaja cada una con los mismos datos. */
 	interface Props {
@@ -97,7 +98,7 @@
 						{const mayor = $derived(Math.max(1, ...medidas.map(({ cuenta }) => cuenta)))}
 						{const [una, otra] = $derived(medidas)}
 						<tr>
-							<td><code>{datos}</code></td>
+							<td class="datos"><code><PorFilas texto={datos} /></code></td>
 							{#each medidas as { cuenta, detenido }, i (i)}
 								<td class={{ propia: i === 0 }}>
 									{detenido ? 'más de ' : ''}{cifras(cuenta)}
@@ -119,10 +120,15 @@
 			</table>
 		</div>
 		<form class="fila responde" onsubmit={medirOtros}>
-			{#each variante.entradas as { nombre }, i (nombre)}
+			{#each variante.entradas as { nombre, valor }, i (nombre)}
 				<label>
 					<code>{nombre}</code>
-					<input bind:value={valores[i]} size="9" autocomplete="off" spellcheck="false" />
+					<input
+						bind:value={valores[i]}
+						size={Math.min(24, Math.max(9, valor.length))}
+						autocomplete="off"
+						spellcheck="false"
+					/>
 				</label>
 			{/each}
 			<button disabled={ocupado}>
@@ -149,6 +155,11 @@
 	}
 	.pieza {
 		margin: 1rem 0 1.5rem;
+	}
+	label,
+	input {
+		min-width: 0;
+		max-width: 100%;
 	}
 	form {
 		gap: 0.5rem 1rem;

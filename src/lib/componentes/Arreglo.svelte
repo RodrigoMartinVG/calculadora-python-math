@@ -5,6 +5,7 @@
 	import { python } from '#lib/python/python.svelte.ts';
 	import Codigo from './Codigo.svelte';
 	import PythonNuevo from './PythonNuevo.svelte';
+	import PorFilas from './PorFilas.svelte';
 
 	/** Cómo se resuelve un caso límite: primero se puede pensar, y después verlo. */
 	interface Props {
@@ -60,8 +61,8 @@
 			{#if ocupado}<p>Ejecutando…</p>{/if}
 			{#each resultados as { prueba, texto, esCodigo } (prueba)}
 				<p class="resultado">
-					<code>{prueba}</code> →
-					{#if esCodigo}<code>{texto}</code>{:else}{texto}{/if}
+					<code><PorFilas texto={prueba} /></code> →
+					{#if esCodigo}<code><PorFilas {texto} /></code>{:else}{texto}{/if}
 				</p>
 			{/each}
 		</div>

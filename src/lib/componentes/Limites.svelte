@@ -3,6 +3,7 @@
 	import { python } from '#lib/python/python.svelte.ts';
 	import type { Algoritmo, Bloque } from '#lib/fichas.ts';
 	import Arreglo from './Arreglo.svelte';
+	import PorFilas from './PorFilas.svelte';
 
 	interface Props {
 		algoritmo: Algoritmo;
@@ -32,7 +33,7 @@
 		<p>Ejecutando…</p>
 	{:else if estado}
 		<p class="resultado">
-			{#if estado.esCodigo}<code>{estado.texto}</code>{:else}{estado.texto}{/if}
+			{#if estado.esCodigo}<code><PorFilas texto={estado.texto} /></code>{:else}{estado.texto}{/if}
 		</p>
 		<p>{@html comentario}</p>
 	{/if}
@@ -42,7 +43,7 @@
 	{#each casos as { expresion, comentario, arreglo } (expresion)}
 		<li>
 			<div class="fila">
-				<code>{expresion}</code>
+				<code><PorFilas texto={expresion} /></code>
 				<button
 					type="button"
 					aria-label="Ejecutar {expresion}"

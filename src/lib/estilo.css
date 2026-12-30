@@ -456,6 +456,13 @@ th,
 td code {
 	white-space: nowrap;
 }
+/* Una tabla de Python dentro de una casilla: se parte entre filas. */
+.datos code {
+	white-space: normal;
+}
+.datos span {
+	white-space: nowrap;
+}
 
 @media (prefers-reduced-motion: reduce) {
 	*,

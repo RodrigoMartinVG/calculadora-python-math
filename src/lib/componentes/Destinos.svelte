@@ -6,6 +6,7 @@
 	import type { Destino } from '#lib/fichas.ts';
 	import { aparte } from '#lib/python/aparte.svelte.ts';
 	import { mensajeDe } from '#lib/python/errores.ts';
+	import PorFilas from './PorFilas.svelte';
 
 	/** Qué pasa con cada límite al usar la librería: se ejecuta, y se ve. */
 	interface Props {
@@ -46,12 +47,12 @@
 		<li>
 			<div class="fila">
 				<div class="que">
-					<code>{expresion}</code>
+					<code><PorFilas texto={expresion} /></code>
 					{#if antes}
 						<p class="nota">
-							<code>{antes.expresion}</code>
+							<code><PorFilas texto={antes.expresion} /></code>
 							{#if antes.daba === 'LIMITE'}no terminaba{:else if antes.daba === 'MEMORIA'}no cabía
-								en la memoria{:else}daba <code>{antes.daba}</code>{/if}
+								en la memoria{:else}daba <code><PorFilas texto={antes.daba} /></code>{/if}
 						</p>
 					{/if}
 				</div>
@@ -70,7 +71,9 @@
 				{:else if estado && 'fallo' in estado}
 					<p class="aviso">{estado.fallo}</p>
 				{:else if estado}
-					<p class="resultado"><code>{'da' in estado ? estado.da : estado.error}</code></p>
+					<p class="resultado">
+						<code><PorFilas texto={'da' in estado ? estado.da : estado.error} /></code>
+					</p>
 					<p class="tipo"><Icono />{dice}</p>
 					<p>{@html comentario}</p>
 				{/if}

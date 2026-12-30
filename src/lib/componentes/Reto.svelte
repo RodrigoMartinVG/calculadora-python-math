@@ -8,6 +8,7 @@
 	import { python, type Caso } from '#lib/python/python.svelte.ts';
 	import Codigo from './Codigo.svelte';
 	import GuardarFuncion from './GuardarFuncion.svelte';
+	import PorFilas from './PorFilas.svelte';
 
 	/** Un código que hay que escribir, y los casos que tiene que pasar. */
 	interface Props {
@@ -133,12 +134,13 @@
 					<tbody>
 						{#each probados as caso (caso.expresion)}
 							<tr>
-								<td><code>{caso.expresion}</code></td>
-								<td>{caso.esperado}</td>
-								<td>
-									{caso.resultado === 'None' && caso.esperado !== 'None'
-										? 'nada: falta el return'
-										: (caso.resultado ?? '—')}
+								<td class="datos"><code><PorFilas texto={caso.expresion} /></code></td>
+								<td class="datos"><code><PorFilas texto={caso.esperado} /></code></td>
+								<td class="datos">
+									{#if caso.resultado === null}—
+									{:else if caso.resultado === 'None' && caso.esperado !== 'None'}nada: falta el
+										return
+									{:else}<code><PorFilas texto={caso.resultado} /></code>{/if}
 								</td>
 								<td class={{ aviso: !caso.bien }}>{caso.bien ? 'bien' : 'mal'}</td>
 							</tr>
