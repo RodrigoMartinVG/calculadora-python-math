@@ -12,12 +12,15 @@ Trajiste una imagen de cómo podría verse el laboratorio, hecha con otra inteli
 
 Va antes que lo que quedaba, porque todo lo que se construya después nace con este aspecto. Las reglas nuevas están en [docs/estetica.md](docs/estetica.md).
 
-- [ ] Entrega 16. **La estética nueva**, en toda la web
-  - [x] [El laboratorio](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/23). **Aquí la ves, antes de seguir con lo demás**
+- [x] Entrega 16. **La estética nueva**, en toda la web
+  - [x] [El laboratorio](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/23)
     - [x] Cada zona, cada bloque y cada resultado, en su pieza. Iconos, y un solo botón azul
     - [x] El código en colores, y una etiqueta con el tipo de cada valor
     - [x] Tema claro u oscuro con un botón, y las gráficas a juego
-  - [ ] Fichas, Aprender, Consulta y portada
+  - [x] [Fichas, Aprender, Consulta y portada](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/24). **Aquí la ves entera, con el laboratorio dentro**
+    - [x] Las fichas: el código, el dibujo y las variables en tres paneles, y cada ejercicio en su pieza
+    - [x] Aprender y la portada: el avance en azul, y un botón para seguir donde ibas
+    - [x] Consulta: cada tema con su icono, los ejemplos como un bloque del laboratorio, y sus gráficas en claro y en oscuro
 - [ ] Entrega 17. **Cada acción en su sitio:** lo de la web arriba, lo del cuaderno en su cabecera y lo de un bloque en el bloque. Limpiar resultados, ejecutar hasta un bloque y ver qué está haciendo Python
 - [ ] Entrega 18. **Resultados:** copiarlos, bajar las gráficas, fórmulas bien escritas, un `.csv` como tabla y bajar el cuaderno como `.ipynb`
 - [ ] Entrega 19. Los demás creadores y las otras ocho librerías. *Antes era la 16*
