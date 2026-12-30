@@ -34,10 +34,10 @@ Va antes que lo que quedaba, porque todo lo que se construya después nace con e
   - [x] Tablas: las de `numpy`, las de `pandas` y las listas que salen de leer un `.csv`
   - [x] Un `.csv` visto como tabla, con las líneas para leerlo
   - [x] Jupyter: bajar un cuaderno como `.ipynb`, con sus resultados, y abrir los de otros
-- [ ] Entrega 19. **Lo que falta del laboratorio**, en tres partes. En marcha
+- [x] Entrega 19. **Lo que falta del laboratorio**, en tres partes
   - [x] [Las otras ocho librerías](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/27), enteras: `decimal`, `statistics`, `collections`, `bisect`, `networkx`, `scipy`, `pandas` y `gmpy2`
   - [x] [Ver paso a paso lo que escribes tú](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/28), una función o un bucle suelto, con la línea por la que va y lo que cambia
-  - [ ] Los demás creadores: tablas de datos, redes, polinomios, sistemas de ecuaciones, azar y comparar dos funciones. En marcha
+  - [x] [Los demás creadores](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/29): tablas de datos, redes, polinomios, sistemas de ecuaciones, azar y comparar dos funciones. Cada uno se vuelve a abrir, menos la comparación, y tiene sus operaciones en la memoria
 
 **Después, las fichas: cómo se hace de verdad, y cómo se superan los límites**
 
@@ -136,7 +136,7 @@ Cada una es un pull request que se publica terminado.
 | 16 | **La estética nueva** | Niveles de fondo, iconos, código en colores y un solo botón principal, en toda la web | Por revisar |
 | 17 | **Cada acción en su sitio** | El laboratorio, con las acciones de la web, del cuaderno y del bloque separadas | Por revisar |
 | 18 | **Resultados** | Copiar, bajar gráficas, fórmulas, `.csv` como tabla y `.ipynb` | Por revisar |
-| 19 | **Lo que falta del laboratorio** | Ocho librerías, paso a paso de funciones propias y los demás creadores | En marcha |
+| 19 | **Lo que falta del laboratorio** | Ocho librerías, paso a paso de funciones propias y los demás creadores | Por revisar |
 | 20 | **En la práctica** | Cómo se resuelve con las librerías que usa todo el mundo, en las cinco fichas de la etapa 1 | |
 | 21 a 23 | **Etapas 2, 3 y 4 completas** | Contexto, límites resueltos, variantes, «En la práctica» y problemas, una etapa por entrega | |
 | 24 | **Usarla a solas** | Avance, repaso y un escalón antes del cierre | |
