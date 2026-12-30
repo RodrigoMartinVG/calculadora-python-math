@@ -106,7 +106,7 @@ test('una tabla se parte entre filas, y deja ver lo que se mide @telefono', asyn
 		expect(width).toBeGreaterThan(height * 3); // entera, en un solo renglón
 	}
 	// El tablero se puede cambiar: aquí, uno donde todas viven.
-	await page.getByRole('textbox', { name: 'tablero' }).first().fill('[[1, 1], [1, 1]]');
+	await page.getByRole('textbox', { name: 'tablero', exact: true }).first().fill('[[1, 1], [1, 1]]');
 	await page.getByRole('button', { name: 'Medir con este' }).first().click();
 	await expect(fila(page, '[[1, 1], [1, 1]]')).toContainText(/36\s+32\s+\[\[0, 0\], \[0, 0\]\]/);
 	const sobra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);

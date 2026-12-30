@@ -324,7 +324,7 @@ explicacion: Con primos de dos cifras tardan más o menos lo mismo. Pero cada ci
 ```destinos
 factorizar(-12) = [] → factorint(-12, multiple=True) = [-1, 2, 2, 3] | Desaparece | Apunta el −1, igual que tu arreglo.
 factorizar(1000036000099) = LIMITE → factorint(1000036000099, multiple=True) = [1000003, 1000033] | Desaparece | Al momento, porque los dos primos se parecen.
-factorint(999999999999659 * 989399999999987) = {999999999999659: 1, 989399999999987: 1} | Sigue | Dos primos de 15 cifras, en más o menos un segundo. Pero el límite solo se ha ido más lejos. En 2020 se factorizó un número de 250 cifras, e hicieron falta miles de ordenadores durante meses. Los de RSA tienen más de 600.
+factorint(989399999999987 * 999999999999659) = {989399999999987: 1, 999999999999659: 1} | Sigue | Dos primos de 15 cifras, en más o menos un segundo. Pero el límite solo se ha ido más lejos. En 2020 se factorizó un número de 250 cifras, e hicieron falta miles de ordenadores durante meses. Los de RSA tienen más de 600.
 ```
 
 ### Una costumbre: poner un tope
