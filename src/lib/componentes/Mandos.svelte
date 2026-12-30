@@ -28,6 +28,7 @@
 	}: Props = $props();
 
 	let andando = $state(false);
+	let mandos: HTMLDivElement;
 	let avanzar = $state<HTMLButtonElement>();
 	const ultimo = $derived(cuantos - 1);
 	const proximo = $derived(siguiente(actual));
@@ -38,6 +39,13 @@
 		andando = false;
 		if (a !== null) actual = a;
 	}
+
+	// Si el botón que se acaba de pulsar se apaga, el teclado se quedaría sin sitio.
+	$effect(() => {
+		void actual;
+		const pulsado = document.activeElement;
+		if (pulsado?.matches(':disabled') && mandos?.contains(pulsado)) enfocar();
+	});
 
 	// Los recorridos largos avanzan más deprisa.
 	$effect(() => {
@@ -53,7 +61,7 @@
 	});
 </script>
 
-<div class="mandos">
+<div class="mandos" bind:this={mandos}>
 	<button
 		type="button"
 		class="icono"

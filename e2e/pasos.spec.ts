@@ -125,7 +125,9 @@ test('se pasa por encima de una función, se entra en ella o se sale', async ({ 
 	await boton(page, 'Entrar').click();
 	await expect(hecho(page)).toHaveText('Empieza suma([3, 4]).');
 	await expect(llamadas(page)).toHaveText(['El bloque', 'suma([3, 4])']);
-	await avanzar(page, 2);
+	// «Entrar» se acaba de apagar, y las flechas siguen sirviendo.
+	await page.keyboard.press('ArrowRight');
+	await page.keyboard.press('ArrowRight');
 	await expect(ahora(page)).toHaveText('línea 7 total = 0 + cuadrado(3)');
 	// Por encima: «cuadrado» se hace entera, de una vez.
 	await avanzar(page, 1);

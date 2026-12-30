@@ -274,7 +274,8 @@
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-<section class="pieza" aria-labelledby={id} bind:this={seccion} onkeydown={alPulsar}>
+<!-- En Safari un botón no se queda con el teclado al pulsarlo con el ratón: se lo queda la sección. -->
+<section class="pieza" aria-labelledby={id} tabindex="-1" bind:this={seccion} onkeydown={alPulsar}>
 	<div class="cabecera">
 		<Footprints />
 		<h2 {id}>{titulo}, paso a paso</h2>
@@ -473,6 +474,9 @@
 </section>
 
 <style>
+	section:focus {
+		outline: none;
+	}
 	section {
 		scroll-margin: 1.25rem;
 		container-type: inline-size;
