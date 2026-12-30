@@ -61,11 +61,12 @@ Los límites **se resuelven en las veinte fichas**, dentro de «Llevar al límit
   - [x] Veinte problemas, cuatro por ficha, y seis mezclados
   - [x] Las tablas se leen mejor en toda la web: se parten entre filas, y en el teléfono no tapan los números. No estaba previsto, y hacía falta al medir y probar con matrices
   - [x] Todo comprobado en el navegador, con ratón, teclado y teléfono. La lectura de principio a fin encontró 38 cosas, y están corregidas. La más seria: tres fichas decían «no termina» de cuentas que sí terminan, y que solo detiene la página
-- [ ] Entrega 23. **La etapa 4 completa**. En marcha
+- [x] Entrega 23. [**La etapa 4 completa**](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/33). Por revisar
   - [x] Qué lleva cada ficha, en [docs/recorrido.md](docs/recorrido.md): con qué situación se abre, qué se resuelve, con qué se compara y qué se mide
   - [x] Las cinco fichas, con los nueve pasos: contexto, límites resueltos, variantes y «En la práctica» en cada una. De los diez límites que fallaban o salían caros, nueve tienen arreglo aquí. El otro, corregir un dato ya sumado, pide una estructura que está en el temario
   - [x] Veinte problemas, cuatro por ficha, y seis mezclados
-  - [ ] Todo comprobado en el navegador y leído de principio a fin
+  - [x] Al comprobar un problema, se ve siempre lo que da tu código y si está bien. En el teléfono, una prueba larga lo empujaba fuera de la pantalla. No estaba previsto, y salió al mirar esta etapa
+  - [x] Todo comprobado en el navegador, con ratón, teclado y teléfono. La lectura de principio a fin encontró 41 cosas, y están corregidas. La más seria: la pista del problema de cierre regalaba la respuesta
 - [ ] Entrega 24. **«Ver paso a paso», más cerca de un depurador**
   - [ ] Primero, un repaso de toda la función: cuándo aparece, desde dónde se abre, qué enseña y qué le falta. De ahí sale la lista definitiva. Lo de abajo es lo que ya se sabe
   - [ ] Cualquier bloque se puede seguir, entero. Hoy solo si llama a una función o tiene un `for`, un `while` o un `if`: unas líneas seguidas se quedan sin botón, y no se dice por qué. Lo viste tú
