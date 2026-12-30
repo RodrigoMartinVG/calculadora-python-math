@@ -8,6 +8,7 @@ Cada ficha es un archivo `etapa-N/M-nombre.md`. El algoritmo está en `algoritmo
 # Título
 funcion: nombre de la función en Python
 con: otras funciones que se enseñan encima, como `vecinos` (opcional)
+acompañan: otras de la librería que promete el título, como `traza` (opcional)
 entradas: a = 48, b = 18. También listas, [3, 1, 2], y matrices, [[1, 2], [3, 4]]
 invariante: expresión que no cambia de una vuelta a otra (opcional)
 observar: expresión que interesa ver en cada vuelta (opcional)
@@ -17,18 +18,25 @@ aprendes: lo que se aprende a programar; completa «Aprendes…», en la página
 siguiente: por qué conviene seguir con la ficha que viene después
 ```
 
-## Los siete pasos
+## El algoritmo oficial
 
-Siempre estos títulos y en este orden. Lo que no es un bloque especial es texto normal. El último falta en las etapas que todavía no se han rehecho.
+Cada ficha tiene uno, y se ve debajo del título en todos los pasos. Es el que se estudia, el que trae `from algoritmos import *` y **el único con ese nombre**. Sigue siendo la versión sencilla, aunque falle con negativos: es la que se entiende.
+
+Los demás códigos llevan otro nombre y una etiqueta que dice qué son: **Tu reto**, **Una solución**, **Arreglo** o **Variante**. Los arreglos y las variantes están en `algoritmos/variantes.py`, y en el laboratorio se traen con `from algoritmos.variantes import mcd_restando`.
+
+## Los ocho pasos
+
+Siempre estos títulos y en este orden. Lo que no es un bloque especial es texto normal. Los dos últimos faltan en las etapas que todavía no se han rehecho, y «Llevar al límite» va antes que ellos en todas.
 
 | Paso | Bloques especiales |
 |---|---|
 | `## A mano` | `dibujo` |
 | `## Predecir` | `partes`, `predecir` |
 | `## Ejecutar` | `frases`, y si hacen falta `pregunta` y `comparar`. El ejecutor se añade solo |
-| `## Entender` | `lineas`, `python-nuevo`, `otra` (opcional) |
+| `## Entender` | `lineas`, `python-nuevo` |
 | `## Cambiar` | `cambiar`, `inicio` (opcional), `solucion` |
 | `## Llevar al límite` | `limite`, y por cada caso que falla `arreglo` y `arreglado` |
+| `## Variantes` | Dos o tres, cada una con su `variante` y su `predecir`. Se explican abajo |
 | `## Resolver` | Cuatro problemas. Se explican abajo |
 
 - **`dibujo`**: el nombre de un dibujo de `src/lib/figuras/` que acompaña lo que se hace en papel, como `suelo`. La lista está en `Bloques.svelte`.
@@ -41,9 +49,8 @@ Siempre estos títulos y en este orden. Lo que no es un bloque especial es texto
 - **`cambiar`**: `funcion`, `pista` y `casos`, separados por punto y coma: `f(1) = 2; f(2) = 4`.
 - **`limite`**: un caso por línea: `f(1) = 2 | comentario`. Con `LIMITE` como resultado se comprueba que el cálculo se detiene; con `MEMORIA`, que no cabe en la memoria del navegador, y con el nombre de un error, como `IndexError`, que falla con ese error.
 - **`arreglo`**: cómo se resuelve un caso límite que falla. Lleva `caso`, escrito igual que en `limite`; `pista`, para pensarlo antes; `idea`; `prueba`, con el mismo formato que `casos`, que puede esperar un error como `ValueError`; y `cuesta`, si se pierde algo a cambio.
-- **`arreglado`**: el código con el arreglo puesto, justo detrás. En la web se marcan las líneas nuevas. Si no hay que cambiar el programa, sino los datos, no se pone. Un `python-nuevo` detrás de un arreglo se enseña dentro de él.
-- **`otra`**: el mismo algoritmo como lo suelen escribir otras personas, más corto. Se explica en el texto y no se pide usarlo. Una prueba comprueba que hace lo mismo.
-- **`datos`**: de dónde sale cada número que se cuenta en el texto. No se ve en la web: solo lo leen las pruebas. `veces(8, "criba(1000)") = 1411` comprueba la cuenta y que el texto diga «1411». También vale `vueltas("es_primo(7)")`.
+- **`arreglado`**: el nombre de la función con el arreglo puesto, que está en `algoritmos/variantes.py`. Va justo detrás. En la web se marcan las líneas nuevas. Si no hay que cambiar el programa, sino los datos, no se pone. Un `python-nuevo` detrás de un arreglo se enseña dentro de él.
+- **`datos`**: de dónde sale cada número que se cuenta en el texto. No se ve en la web: solo lo leen las pruebas. `veces(8, "criba(1000)") = 1411` comprueba la cuenta y que el texto diga «1411». También vale `vueltas("es_primo(7)")`, y con las variantes.
 
 - **`laboratorio`**: código que se enseña con un botón para abrirlo en el laboratorio. Las pruebas lo ejecutan.
 
@@ -84,6 +91,38 @@ Elevando al cuadrado: {veces[5] + veces[7]}
 ```
 
 En los tres bloques, además de las variables, están `inicio`, con lo que recibió la función, y `veces`, con cuántas veces se llegó a cada línea.
+
+## Las variantes
+
+Van después de «Llevar al límite», cuando ya se entiende la oficial y se sabe dónde falla. Se enseñan de dos en dos: la oficial a un lado, la variante al otro y las líneas distintas marcadas. Las dos se ejecutan con los mismos datos.
+
+````
+### Restar en lugar de dividir
+
+En qué se diferencia, antes de verla.
+
+```variante
+funcion: mcd_restando
+tipo: Otra idea
+mide: divisiones = 3; restas = 4
+datos: 48, 18; 1000, 1
+iguales: a >= 0 and b >= 0
+```
+```predecir
+la pregunta de antes de medir, igual que en «Predecir», sobre la variante
+```
+
+Qué se aprende al compararlas.
+````
+
+- **`tipo`** es uno de estos: `Punto de partida`, la forma torpe de la que se viene; `Escrita de otra forma`, el mismo trabajo con otro código; `Otra idea`, otro camino, y `Para casos difíciles`, que aguanta lo que la oficial no.
+- **`mide`** dice qué se cuenta de cada una, y en qué líneas: primero la oficial. `productos = 5 + 7` suma dos líneas. Sin `mide`, se cuentan las vueltas.
+- **`datos`** son los números con los que empieza la tabla. Quien la usa puede añadir los suyos.
+- **`iguales`** dice con qué datos dan lo mismo las dos. Las pruebas lo comprueban con cientos de ellos.
+
+El paso termina con una tabla: qué tienes delante y cuál conviene. Ahí entran los arreglos, la que trae Python y las que se escriben en «Resolver».
+
+Una variante solo usa Python ya explicado. Si necesita algo más, va en un `python-nuevo` y basta con saber leerlo.
 
 ## Los problemas
 

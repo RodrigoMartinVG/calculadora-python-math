@@ -10,8 +10,11 @@ import motor
 import pytest
 
 RAIZ = Path(__file__).parent.parent
-PASOS = ["A mano", "Predecir", "Ejecutar", "Entender", "Cambiar", "Llevar al límite", "Resolver"]
+PASOS = ["A mano", "Predecir", "Ejecutar", "Entender", "Cambiar", "Llevar al límite"]
+PASOS_NUEVOS = [*PASOS, "Variantes", "Resolver"]
 MODULOS = sorted((RAIZ / "algoritmos").glob("etapa_*.py"))
+VARIANTES = (RAIZ / "algoritmos" / "variantes.py").read_text()
+TIPOS = ["Punto de partida", "Escrita de otra forma", "Otra idea", "Para casos difíciles"]
 RUTAS = sorted(
     (RAIZ / "fichas").glob("etapa-*/[0-9]*.md"),
     key=lambda ruta: [int(n) for n in re.findall(r"\d+", f"{ruta.parent.name} {ruta.name}")],
@@ -50,6 +53,16 @@ def leer_problemas(texto):
     return [Problema(trozo) for trozo in re.split(r"^### ", texto, flags=re.M)[1:]]
 
 
+class Variante:
+    def __init__(self, texto):
+        self.titulo = texto.split("\n")[0]
+        bloques = dict(separar_bloques(texto))
+        self.datos, self.prediccion = campos(bloques["variante"]), bloques["predecir"]
+        self.funcion = self.datos["funcion"]
+        self.fuente = motor.extraer(VARIANTES, self.funcion)
+        self.ejemplos = [f"{self.funcion}({x})" for x in self.datos["datos"].split("; ")]
+
+
 MEZCLADOS = {
     ruta.parent.name: ruta.read_text() for ruta in (RAIZ / "fichas").glob("etapa-*/mezclados.md")
 }
@@ -58,9 +71,14 @@ MEZCLADOS = {
 class Ficha:
     def __init__(self, ruta):
         self.contenido = ruta.read_text()
-        self.datos = campos(self.contenido.split("\n## ")[0])
-        self.bloques = dict(separar_bloques(self.contenido))
-        self.problemas = leer_problemas(self.contenido)
+        cabecera, *secciones = re.split(r"^## ", self.contenido, flags=re.M)
+        pasos = dict(seccion.split("\n", 1) for seccion in secciones)
+        self.datos = campos(cabecera)
+        self.problemas = leer_problemas(pasos.pop("Resolver", ""))
+        # La última parte de «Variantes» es la tabla que dice cuál usar.
+        *variantes, self.cual = re.split(r"^### ", pasos.pop("Variantes", ""), flags=re.M)
+        self.variantes = [Variante(texto) for texto in variantes[1:]]
+        self.bloques = dict(separar_bloques("\n".join(pasos.values())))
         modulo = RAIZ / "algoritmos" / f"{ruta.parent.name.replace('-', '_')}.py"
         con = self.datos["con"].split(", ") if "con" in self.datos else []
         self.fuente = motor.extraer(modulo.read_text(), *con, self.datos["funcion"])
@@ -87,7 +105,7 @@ class Ficha:
             if lenguaje == "arreglo":
                 arreglos.append((campos(contenido), self.fuente))
             elif lenguaje == "arreglado":
-                arreglos[-1] = (arreglos[-1][0], contenido)
+                arreglos[-1] = (arreglos[-1][0], motor.extraer(VARIANTES, contenido))
         return arreglos
 
 
@@ -104,7 +122,7 @@ def test_hay_fichas_y_sus_nombres_no_se_repiten():
 def test_tiene_todos_los_pasos(ficha):
     """Las etapas que no se han rehecho todavía no traen problemas."""
     pasos = re.findall(r"^## (.+)$", ficha.contenido, re.M)
-    assert pasos == (PASOS if ficha.problemas else PASOS[:-1])
+    assert pasos == (PASOS_NUEVOS if ficha.problemas else PASOS)
 
 
 def test_explica_todas_las_lineas(ficha):
@@ -249,15 +267,81 @@ def test_los_limites_se_resuelven(ficha):
                 assert repr(e.valor) == repr(eval(esperado)), expresion
 
 
-def test_la_otra_forma_hace_lo_mismo(ficha):
-    if "otra" not in ficha.bloques:
-        pytest.skip("esta ficha no enseña otra forma de escribirlo")
-    funcion = ficha.datos["funcion"]
-    una, otra = {}, {}
-    exec(ficha.fuente, una)
-    exec(ficha.bloques["otra"], otra)
-    for datos in product(range(12), repeat=ficha.datos["entradas"].count(" = ")):
-        assert una[funcion](*datos) == otra[funcion](*datos), datos
+def test_ningun_otro_codigo_se_llama_como_el_oficial(ficha):
+    oficial = re.findall(r"^def (\w+)", ficha.fuente, re.M)
+    assert not {*re.findall(r"^def (\w+)", ficha.contenido, re.M)} & {*oficial}
+
+
+VARIANTES_Y_FICHAS = [(v, f) for f in map(Ficha, RUTAS) for v in f.variantes]
+
+
+@pytest.fixture(params=VARIANTES_Y_FICHAS, ids=lambda par: par[0].funcion)
+def par(request):
+    return request.param
+
+
+def test_una_variante_hace_lo_mismo_con_los_datos_que_dice(par):
+    variante, ficha = par
+    funcion, ambiente = ficha.datos["funcion"], {}
+    exec(f"{ficha.fuente}\n\n{variante.fuente}", ambiente)
+    nombres = re.findall(r"(\w+) = ", ficha.datos["entradas"])
+    probados = 0
+    for datos in product(range(-5, 40), repeat=len(nombres)):
+        if eval(variante.datos["iguales"], dict(zip(nombres, datos, strict=True))):
+            assert ambiente[funcion](*datos) == ambiente[variante.funcion](*datos), datos
+            probados += 1
+    assert probados >= 40
+
+
+def test_lo_que_se_predice_de_una_variante_es_correcto(par):
+    variante, _ = par
+    prediccion = campos(variante.prediccion)
+    assert variante.funcion in prediccion["comprobar"]
+    assert str(motor.medir(variante.fuente, prediccion["comprobar"])) == prediccion["respuesta"]
+    errores = re.findall(r"^si (.+?): .+$", variante.prediccion, re.M)
+    assert prediccion["respuesta"] not in errores and prediccion["pista"]
+
+
+def test_una_variante_se_puede_medir(par):
+    variante, ficha = par
+    assert variante.datos["tipo"] in TIPOS
+    nombres = ["vueltas", "vueltas"]
+    lineas = [[], []]
+    if "mide" in variante.datos:
+        partes = [parte.split(" = ") for parte in variante.datos["mide"].split("; ")]
+        nombres = [nombre for nombre, _ in partes]
+        lineas = [[int(n) for n in cuales.split(" + ")] for _, cuales in partes]
+    assert len(nombres) == 2
+    ejemplos = re.findall(r"\w+ = (.+?)(?=, \w+ = |$)", ficha.datos["entradas"])
+    metodos = [
+        (ficha.fuente, ficha.datos["funcion"], lineas[0]),
+        (variante.fuente, variante.funcion, lineas[1]),
+    ]
+    for datos in variante.datos["datos"].split("; "):
+        una, otra = motor.pedir_comparar(metodos, datos.split(", "), ejemplos)["medidas"]
+        assert una["resultado"] == otra["resultado"] is not None
+        assert una["cuenta"] and otra["cuenta"]
+
+
+def test_el_paso_de_variantes_termina_diciendo_cual_usar(ficha):
+    if not ficha.problemas:
+        pytest.skip("esta etapa no se ha rehecho todavía")
+    assert 2 <= len(ficha.variantes) <= 3
+    assert ficha.cual.startswith("Cuál usar\n")
+    nombradas = set(re.findall(r"^\|.+?\| [^`|]*`(\w+)`", ficha.cual, re.M))
+    assert ficha.datos["funcion"] in nombradas
+    assert {variante.funcion for variante in ficha.variantes} <= nombradas
+    arreglos = [x for lenguaje, x in separar_bloques(ficha.contenido) if lenguaje == "arreglado"]
+    assert {*arreglos} <= nombradas
+
+
+def test_todas_las_variantes_se_ensenan():
+    """Las del módulo salen en alguna ficha: comparadas o como arreglo."""
+    ensenadas = {variante.funcion for variante, _ in VARIANTES_Y_FICHAS}
+    for ruta in RUTAS:
+        bloques = separar_bloques(ruta.read_text())
+        ensenadas |= {contenido for lenguaje, contenido in bloques if lenguaje == "arreglado"}
+    assert ensenadas == {*re.findall(r"^def (\w+)", VARIANTES, re.M)}
 
 
 def test_cada_ficha_trae_cuatro_problemas_de_menos_a_mas(ficha):
@@ -269,9 +353,8 @@ def test_cada_ficha_trae_cuatro_problemas_de_menos_a_mas(ficha):
 
 
 PROBLEMAS = [
-    problema
-    for texto in [*(ruta.read_text() for ruta in RUTAS), *MEZCLADOS.values()]
-    for problema in leer_problemas(texto)
+    *(problema for ruta in RUTAS for problema in Ficha(ruta).problemas),
+    *(problema for texto in MEZCLADOS.values() for problema in leer_problemas(texto)),
 ]
 
 
@@ -299,11 +382,14 @@ def test_los_numeros_de_los_mezclados_son_ciertos():
 
 def test_los_numeros_del_texto_son_ciertos(ficha):
     """El bloque `datos` dice cómo se calcula cada número que se cuenta en el texto."""
-    fuente = "\n\n\n".join(modulo.read_text() for modulo in MODULOS)
+    variantes = motor.extraer(VARIANTES, *re.findall(r"^def (\w+)", VARIANTES, re.M))
+    fuente = "\n\n\n".join([*(modulo.read_text() for modulo in MODULOS), variantes])
     solo = cache(lambda expresion: motor.extraer(fuente, expresion))
     ambiente = {
         "vueltas": lambda e: motor.Ejecucion(solo(e.split("(")[0]), e).total_vueltas,
-        "veces": lambda linea, e: motor.Ejecucion(ficha.fuente, e).veces[linea],
+        "veces": lambda linea, e: motor.Ejecucion(
+            ficha.fuente if e.startswith(ficha.datos["funcion"] + "(") else solo(e.split("(")[0]), e
+        ).veces[linea],
     }
     exec(fuente, ambiente)
     texto = re.sub(r"```datos\n.*?\n```", "", ficha.contenido, flags=re.S)

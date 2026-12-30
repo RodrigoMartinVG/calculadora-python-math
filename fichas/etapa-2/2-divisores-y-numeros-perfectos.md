@@ -1,5 +1,6 @@
 # Divisores y números perfectos
 funcion: divisores
+acompañan: es_perfecto
 entradas: n = 28
 columnas: d
 observar: n % d

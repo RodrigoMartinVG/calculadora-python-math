@@ -167,10 +167,7 @@ cuesta: Alguna vez se equivoca. 341 es 11 × 31, y dice que sí: por eso se llam
 ```
 
 ```arreglado
-def parece_primo(n):
-    if n < 4:
-        return n > 1
-    return pow(2, n - 1, n) == 1
+parece_primo
 ```
 
 ```python-nuevo
@@ -180,6 +177,72 @@ def parece_primo(n):
 **Ya sabes** responder sí o no con `True` y `False`, y terminar en cuanto se conoce la respuesta. Y una pregunta que conviene hacerse siempre: ¿hasta dónde hace falta mirar?
 
 **Hoy**, muchas de las claves que protegen una compra, las de RSA, se hacen con dos primos de cientos de cifras. Encontrarlos es fácil. Averiguar cuáles son a partir de su producto, que es lo que haría este programa, no se sabe hacer en un tiempo razonable.
+
+## Variantes
+
+Las tres buscan un divisor probando números. Solo cambia cuáles se saltan.
+
+### Probarlos todos
+
+Un número es primo si no lo divide ninguno de los que hay entre 1 y él. Esta versión hace justo eso, sin pensar más.
+
+```variante
+funcion: es_primo_probando_todos
+tipo: Punto de partida
+datos: 97; 91; 10007
+iguales: True
+```
+
+```predecir
+pregunta: Con 97, la oficial da 8 vueltas. ¿Cuántas dará esta?
+respuesta: 95
+comprobar: vueltas es_primo_probando_todos(97)
+si 97: Casi. ¿En qué número empieza `d`, y cuál es el último que prueba?
+si 96: Casi. `d` empieza en 2, y con 97 ya no entra en el bucle.
+pista: `d` va desde 2 hasta 96, sin saltarse ninguno.
+explicacion: Prueba del 2 al 96. La oficial se detiene en el 9, porque 10 × 10 ya se pasa de 97.
+```
+
+Solo cambia una línea, `d < n` en lugar de `d * d <= n`. Con 91 las dos dan 6 vueltas, porque paran al encontrar el 7. La diferencia está en los primos, que obligan a llegar hasta el final.
+
+### Saltarse los pares
+
+Si el 2 no divide a un número, tampoco lo dividen el 4, el 6 ni ningún otro par. Se prueba el 2 aparte y después solo los impares.
+
+```variante
+funcion: es_primo_impares
+tipo: Otra idea
+datos: 97; 91; 1000003
+iguales: True
+```
+
+```predecir
+pregunta: Con 1 000 003, la oficial da 999 vueltas. ¿Cuántas dará esta?
+respuesta: 499
+comprobar: vueltas es_primo_impares(1000003)
+si 500: Casi. El 1 es impar, pero no se prueba.
+pista: Va de 3 a 999, de dos en dos.
+explicacion: La mitad: del 3 al 999, de dos en dos. Es lo que se podía mejorar en «Entender».
+```
+
+Aquí el ahorro es siempre el mismo, la mitad. No es como pararse en la raíz: con 1 000 003, eso baja de un millón de vueltas a 999. Llevada hasta el final, la idea de no probar los múltiplos de lo ya probado es la **criba**, en la etapa 2.
+
+### Cuál usar
+
+| Si… | Usa |
+|---|---|
+| Quieres entender el método | `es_primo` |
+| Quieres comprobar otra con la definición | `es_primo_probando_todos`, con números chicos |
+| Vas a preguntar por muchos números | `es_primo_impares`: la mitad de trabajo |
+| El número tiene cientos de cifras | `parece_primo`, si una equivocación rara no importa |
+| Es para un programa tuyo | `isprime`, de la librería `sympy`. Está en Consulta |
+
+```datos
+vueltas("es_primo(97)") = 8
+vueltas("es_primo(91)") = 6
+vueltas("es_primo_probando_todos(91)") = 6
+vueltas("es_primo(1000003)") = 999
+```
 
 ## Resolver
 

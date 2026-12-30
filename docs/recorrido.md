@@ -9,6 +9,7 @@ De cada ficha se dice:
 - **Dibujo.** La pieza que usa y qué pide: *pregunta*, deja *tocar*, *compara* o enseña un *fallo*.
 - **Cambiar.** El reto de esa ficha.
 - **Al límite.** El caso que la rompe o la sorprende.
+- **Variantes.** Otras formas de hacer lo mismo, para compararlas con la oficial. De momento, en la etapa 1.
 
 De cada etapa se dice qué pregunta la abre, cómo se presenta y qué se contesta al terminarla. De cada bloque, qué se sabrá hacer. Esos párrafos salen en la web tal como están aquí.
 
@@ -45,6 +46,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Cambiar:** contar las vueltas, con otro nombre: `vueltas_mcd`.
 - **Al límite:** Un número negativo devuelve el signo cambiado; los decimales arrastran un error minúsculo.
 - **Se resuelve:** quitar el signo al entregar el resultado, y medir en una unidad más pequeña para no tener decimales.
+- **Variantes:** escrita más corta (`mcd_corto`) y restando en lugar de dividir (`mcd_restando`). La de Python, `math.gcd`.
 - **Resolver:** cortar dos cuerdas (`trozo`), cortar tres (`trozo_de_tres`), la forma torpe (`mcd_torpe`) y dos autobuses que coinciden (`coinciden`).
 
 ### 1.2 Multiplicación campesina
@@ -54,9 +56,10 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Sabrás explicar por qué** basta con sumar las filas impares.
 - **Python nuevo:** `*`, `if`, `==`, `//`, `>`, `<`.
 - **Dibujo:** barras. *Pregunta:* ¿Esta fila se suma o se salta?
-- **Cambiar:** admitir negativos.
+- **Cambiar:** admitir negativos, con otro nombre: `multiplicar_con_signo`.
 - **Al límite:** Con 2,5 pierde la mitad que descarta `//`.
 - **Se resuelve:** cambiar el signo de los dos antes de empezar, y quitar la coma para ponerla al final.
+- **Variantes:** sumar una y otra vez (`multiplicar_sumando`) y poner delante el número más chico (`multiplicar_corto_primero`), que pierde los negativos. La de Python, `*`.
 - **Resolver:** los autobuses sin bucle (`mcm`), cuántas filas se guardan (`filas_guardadas`), qué número va primero (`vueltas`) y un cuadrado sumando impares (`cuadrado`).
 
 ### 1.3 Potencia rápida
@@ -69,6 +72,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Cambiar:** convertir la multiplicación en potencia con tres cambios.
 - **Al límite:** Un exponente negativo devuelve 1 sin avisar.
 - **Se resuelve:** dar la vuelta a la base, y negarse a contestar con `raise ValueError`.
+- **Variantes:** de una en una (`potencia_de_una_en_una`) y sin el último cuadrado, que no se usa (`potencia_sin_sobras`), que falla con exponente 0. La de Python, `**`.
 - **Resolver:** un papel hasta la Luna (`dobleces`), los granos del ajedrez (`granos`), cuántos productos hace (`productos`) y la última cifra de una potencia enorme (`ultima_cifra`).
 
 ### 1.4 Primalidad por tanteo
@@ -81,6 +85,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Cambiar:** devolver el divisor más chico.
 - **Al límite:** Un primo de 19 cifras no termina en un tiempo razonable.
 - **Se resuelve:** otro método, que a veces se equivoca: `parece_primo`.
+- **Variantes:** probar todos los números (`es_primo_probando_todos`) y saltarse los pares (`es_primo_impares`). La de fuera, `sympy.isprime`.
 - **Resolver:** el primo que viene después (`siguiente_primo`), primos gemelos (`son_gemelos`), la sospecha de Goldbach (`goldbach`) y saltar en una rueda (`saltos_completos`).
 
 ### 1.5 Raíz cuadrada entera
@@ -93,6 +98,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Cambiar:** raíz cúbica.
 - **Al límite:** Los negativos devuelven 0 sin avisar.
 - **Se resuelve:** negarse a contestar con un negativo.
+- **Variantes:** probar 1, 2, 3… (`raiz_de_uno_en_uno`) y el método de Herón (`raiz_heron`). La de Python, `math.isqrt`.
 - **Resolver:** si sale un cuadrado justo (`es_cuadrado`), dos decimales sin decimales (`raiz_en_centesimas`), adivinar un número (`preguntas`) y una esquina recta (`diagonal`).
 
 

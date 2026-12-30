@@ -1,5 +1,6 @@
 # Búsqueda lineal y máximo
 funcion: buscar_maximo
+acompañan: buscar
 entradas: lista = [6, 3, 5, 9, 7, 9]
 columnas: i, mejor
 observar: lista[mejor]

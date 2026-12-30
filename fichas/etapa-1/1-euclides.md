@@ -129,17 +129,6 @@ mcd(481, 336) = 1
 Los espacios al comienzo: Indican qué líneas están dentro de otra. Las tres que se repiten están más adentro que `while`.
 ```
 
-**Así lo verás en otros sitios.** Quien programa a diario suele escribirlo más corto:
-
-```otra
-def mcd(a, b):
-    while b:
-        a, b = b, a % b
-    return a
-```
-
-Hace lo mismo. `while b` repite mientras `b` no sea 0. Y la línea de abajo cambia los dos a la vez: primero calcula toda la derecha, y por eso no necesita guardar el resto. No hace falta que lo escribas así: basta con reconocerlo.
-
 ## Cambiar
 
 ¿Cuánto trabajo ahorra el atajo? Para saberlo, haz que la función **cuente sus vueltas** y devuelva cuántas fueron, en lugar del máximo común divisor. Como ya no hace lo mismo, lleva otro nombre: `vueltas_mcd`.
@@ -195,16 +184,11 @@ mcd(0.3, 0.1) = 2.7755575615628914e-17 | Falla. Debería ser 0,1. Los decimales 
 caso: mcd(48, -18)
 pista: El número es el bueno, y solo sobra el signo. ¿En qué línea se puede quitar, sin tocar el bucle?
 idea: Se quita al final, al entregar la respuesta. `abs` da el mismo número sin el signo, y así da igual cuál de los dos era negativo.
-prueba: mcd(48, -18) = 6; mcd(-48, 18) = 6; mcd(-48, -18) = 6
+prueba: mcd_con_negativos(48, -18) = 6; mcd_con_negativos(-48, 18) = 6; mcd_con_negativos(-48, -18) = 6
 ```
 
 ```arreglado
-def mcd(a, b):
-    while b != 0:
-        resto = a % b
-        a = b
-        b = resto
-    return abs(a)
+mcd_con_negativos
 ```
 
 ```python-nuevo
@@ -228,6 +212,78 @@ Euclides lo describió hace más de dos mil años, restando una y otra vez en lu
 
 ```datos
 round(sum(vueltas(f"mcd({7**k % 10**18}, {3**k % 10**18})") for k in range(50, 550)) / 500) = 35
+```
+
+## Variantes
+
+Ya entiendes `mcd` y sabes dónde falla. Pero no es la única forma de escribirlo. Compárala con otras dos.
+
+### Restar en lugar de dividir
+
+Es como lo contó Euclides, que no dividía. En lugar de averiguar de una vez cuántos cuadrados caben, quita uno, y otro, y otro, hasta que no quepa ninguno más.
+
+```variante
+funcion: mcd_restando
+tipo: Otra idea
+mide: divisiones = 3; restas = 4
+datos: 48, 18; 89, 55
+iguales: a >= 0 and b >= 0
+```
+
+```python-nuevo
+`>=`: Significa «mayor o igual».
+Un bucle dentro de otro: En cada vuelta del de fuera, el de dentro da todas las suyas. Aquí basta con leerlo: lo escribirás en la etapa 2.
+```
+
+```predecir
+pregunta: Con 48 y 18, `mcd` hace 3 divisiones. ¿Cuántas restas hará `mcd_restando`?
+respuesta: 5
+comprobar: veces 4 mcd_restando(48, 18)
+si 3: Son 3 vueltas del bucle de fuera. ¿Y cuántas veces se resta en cada una?
+pista: Una resta por cada cuadrado que se quita. Mira la tabla de «A mano»: ¿cuántos caben en cada fila?
+explicacion: Son los cuadrados del suelo: 2 de 18, 1 de 12 y 2 de 6. La división los quita todos de una vez, y la resta, uno a uno.
+```
+
+Eso es lo que hace `%` por dentro: restar hasta que no se pueda más. Con estos suelos cuesta poco más. Pero prueba con 1000 y 1: son 1000 restas en lugar de una sola división.
+
+### Lo mismo, más corto
+
+Así lo suele escribir quien programa a diario. No hace falta que lo escribas así: basta con reconocerlo.
+
+```variante
+funcion: mcd_corto
+tipo: Escrita de otra forma
+datos: 48, 18
+iguales: True
+```
+
+```python-nuevo
+`while b`: Repite mientras `b` no sea 0. Es otra forma de escribir `while b != 0`.
+`a, b = b, a`: Cambia dos variables a la vez. Primero se calcula toda la derecha y después se guarda, así que ninguna se pierde y no hace falta `resto`.
+```
+
+```predecir
+pregunta: Ya no está la variable `resto`. ¿Cuántas vueltas dará con 48 y 18?
+respuesta: 3
+comprobar: vueltas mcd_corto(48, 18)
+pista: La línea del medio hace lo mismo que las otras tres juntas. ¿Cambia algo del método?
+explicacion: Las mismas que la original. Son menos líneas, pero el mismo trabajo: un código más corto no es más rápido por ser más corto.
+```
+
+### Cuál usar
+
+| Si… | Usa |
+|---|---|
+| Quieres entender el método | `mcd` |
+| Lees un programa de otra persona | Seguramente encuentres `mcd_corto` |
+| Puede haber algún número negativo | `mcd_con_negativos`, el arreglo de «Llevar al límite» |
+| Quieres ver qué hace `%` por dentro | `mcd_restando` |
+| Quieres comprobar otro método con uno que no puede fallar | `mcd_torpe`, que escribirás en «Resolver» |
+| Es para un programa tuyo | `math.gcd(48, 18)`, el de Python: es el más rápido y admite negativos |
+
+```datos
+veces(4, "mcd_restando(1000, 1)") = 1000
+vueltas("mcd(1000, 1)") = 1
 ```
 
 ## Resolver

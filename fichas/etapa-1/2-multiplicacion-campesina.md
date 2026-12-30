@@ -124,16 +124,27 @@ vueltas("multiplicar(1000000, 3)") = 20
 
 ## Cambiar
 
-Prueba `multiplicar(-3, 5)` y verás que da 0: como `a` no es mayor que 0, el bucle no empieza. Arréglalo.
+Prueba `multiplicar(-3, 5)` y verás que da 0: como `a` no es mayor que 0, el bucle no empieza. Arréglalo. La que escribas admite negativos, así que lleva otro nombre: `multiplicar_con_signo`.
 
 ```cambiar
-funcion: multiplicar
+funcion: multiplicar_con_signo
 pista: −3 × 5 es lo mismo que 3 × (−5). Antes del `while`, pregunta `if a < 0:` y, dentro, cambia el signo de los dos números. El signo se cambia así: `a = -a`.
-casos: multiplicar(-3, 5) = -15; multiplicar(-3, -5) = 15; multiplicar(3, -5) = -15; multiplicar(13, 24) = 312; multiplicar(-1, 7) = -7; multiplicar(0, 9) = 0
+casos: multiplicar_con_signo(-3, 5) = -15; multiplicar_con_signo(-3, -5) = 15; multiplicar_con_signo(3, -5) = -15; multiplicar_con_signo(13, 24) = 312; multiplicar_con_signo(-1, 7) = -7; multiplicar_con_signo(0, 9) = 0
+```
+
+```inicio
+def multiplicar_con_signo(a, b):
+    total = 0
+    while a > 0:
+        if a % 2 == 1:
+            total = total + b
+        a = a // 2
+        b = b + b
+    return total
 ```
 
 ```solucion
-def multiplicar(a, b):
+def multiplicar_con_signo(a, b):
     if a < 0:
         a = -a
         b = -b
@@ -163,21 +174,11 @@ multiplicar(2.5, 4) = 8 | Falla. Debería ser 10. Al partir 2,5 por la mitad se 
 caso: multiplicar(-3, 5)
 pista: Es lo mismo que en el reto. ¿Qué cuenta con el primer número positivo da lo mismo que −3 × 5?
 idea: Como en el reto, se cambia el signo de los dos antes de empezar. −3 × 5 y 3 × (−5) valen lo mismo, y con el segundo el bucle ya sabe trabajar.
-prueba: multiplicar(-3, 5) = -15
+prueba: multiplicar_con_signo(-3, 5) = -15
 ```
 
 ```arreglado
-def multiplicar(a, b):
-    if a < 0:
-        a = -a
-        b = -b
-    total = 0
-    while a > 0:
-        if a % 2 == 1:
-            total = total + b
-        a = a // 2
-        b = b + b
-    return total
+multiplicar_con_signo
 ```
 
 ```arreglo
@@ -190,6 +191,68 @@ prueba: multiplicar(25, 4) / 10 = 10.0
 **Ya sabes** decidir con `if`, reconocer un número impar y acumular un resultado. Y una idea que vuelve muchas veces: buscar lo que no cambia de una vuelta a otra.
 
 El papiro Rhind, de hace más de 3500 años, ya multiplica doblando y sumando. **Hoy**, la misma idea está en el centro de ECDSA, una de las firmas con las que un navegador comprueba que una web es la que dice ser.
+
+## Variantes
+
+La oficial parte `a` por la mitad y dobla `b`. Aquí la comparas con la forma torpe de la que viene, y con otra que parece mejor. No lo es del todo.
+
+### Sumar una y otra vez
+
+Multiplicar 13 × 24 es sumar 24 trece veces. Es lo primero que se le ocurre a cualquiera, y es correcto.
+
+```variante
+funcion: multiplicar_sumando
+tipo: Punto de partida
+datos: 13, 24; 1000, 7
+iguales: True
+```
+
+```predecir
+pregunta: `multiplicar(1000, 7)` da 10 vueltas. ¿Cuántas dará `multiplicar_sumando(1000, 7)`?
+respuesta: 1000
+comprobar: vueltas multiplicar_sumando(1000, 7)
+pista: En cada vuelta se quita 1 de `a`. ¿Cuántas veces hasta llegar a 0?
+explicacion: Una por cada unidad de `a`. Quitar 1 y partir por la mitad parecen cosas parecidas, y esa es toda la diferencia entre 1000 vueltas y 10.
+```
+
+Fíjate en las líneas marcadas; las demás son iguales. Lo que cambia es cuánto se acerca `a` a 0 en cada vuelta.
+
+### El más chico, primero
+
+En «Llevar al límite» viste que 1 000 000 × 3 cuesta diez veces más que 3 × 1 000 000. Esta versión los cambia de sitio si hace falta. Necesita una variable más para no perder ninguno.
+
+```variante
+funcion: multiplicar_corto_primero
+tipo: Otra idea
+datos: 1000, 7; 13, 24
+iguales: a >= 0 and b >= 0
+```
+
+```predecir
+pregunta: Ahorra vueltas, pero tiene una trampa. ¿Qué dará `multiplicar_corto_primero(3, -5)`?
+respuesta: 0
+comprobar: da multiplicar_corto_primero(3, -5)
+si -15: Es lo que debería dar, y lo que da la oficial. Pero 3 es mayor que −5. ¿Quién se queda en `a`?
+pista: El −5 es más chico que el 3. Sigue el código: ¿quién acaba en `a`, y empieza el bucle?
+explicacion: Los cambia de sitio, `a` pasa a valer −5 y el bucle no empieza. La oficial acierta, porque solo le importa el signo del primero.
+```
+
+Pasa a menudo: un cambio que ahorra trabajo rompe un caso que antes salía bien. Por eso conviene volver a probar los casos difíciles después de cada mejora.
+
+### Cuál usar
+
+| Si… | Usa |
+|---|---|
+| Quieres entender el método | `multiplicar` |
+| Puede haber algún número negativo | `multiplicar_con_signo`, la que escribiste en «Cambiar» |
+| Los dos son positivos y el primero es enorme | `multiplicar_corto_primero` |
+| Quieres comprobar otra con la más sencilla | `multiplicar_sumando`, con números chicos |
+| Es para un programa tuyo | `13 * 24`. El procesador ya sabe multiplicar |
+
+```datos
+vueltas("multiplicar(1000, 7)") = 10
+vueltas("multiplicar_sumando(1000, 7)") = 1000
+```
 
 ## Resolver
 

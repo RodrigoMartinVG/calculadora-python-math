@@ -174,27 +174,81 @@ raiz(-4) = 0 | Falla. Ningún cuadrado mide menos que nada: los negativos no tie
 caso: raiz(-4)
 pista: No hay ninguna respuesta buena que dar. ¿Qué hiciste en la potencia cuando pasaba eso?
 idea: Se niega a contestar. La comprobación va al comienzo, antes de gastar ninguna vuelta.
-prueba: raiz(-4) = ValueError
+prueba: raiz_segura(-4) = ValueError
 ```
 
 ```arreglado
-def raiz(n):
-    if n < 0:
-        raise ValueError("un número negativo no tiene raíz")
-    bajo = 0
-    alto = n + 1
-    while alto - bajo > 1:
-        medio = (bajo + alto) // 2
-        if medio * medio <= n:
-            bajo = medio
-        else:
-            alto = medio
-    return bajo
+raiz_segura
 ```
 
 **Ya sabes** elegir entre dos caminos con `else`, y descartar la mitad en cada intento. Con solo `while`, `if` y unas pocas cuentas ya tienes cinco algoritmos. Cuatro aguantan números enormes. El de los primos, no: por eso habrá que volver a él.
 
 **Hoy** Python trae hecha la raíz entera exacta: `math.isqrt(30)`. Y la misma trampa que se cierra vuelve dos veces: para encontrar un dato entre millones (etapa 4) y para resolver ecuaciones (etapa 5).
+
+## Variantes
+
+La oficial cierra una trampa partiendo por la mitad. Las otras dos se acercan a la raíz por un lado: una despacio, desde abajo, y la otra a saltos, desde arriba.
+
+### Probar 1, 2, 3…
+
+La forma torpe: hacer el cuadrado un poco más grande mientras alcancen las baldosas.
+
+```variante
+funcion: raiz_de_uno_en_uno
+tipo: Punto de partida
+datos: 30; 10000
+iguales: n >= 0
+```
+
+```predecir
+pregunta: Con 30, las dos dan 5 vueltas. Con 10 000, la oficial da 14. ¿Cuántas dará esta?
+respuesta: 100
+comprobar: vueltas raiz_de_uno_en_uno(10000)
+pista: Sube de uno en uno desde 0 hasta la respuesta. ¿Cuál es la raíz de 10 000?
+explicacion: Una por cada número hasta la raíz, que es 100. Con números chicos no se nota ninguna diferencia, y por eso conviene probar también con grandes.
+```
+
+Que dos programas tarden lo mismo con 30 no dice nada. Lo que importa es qué pasa cuando el número crece: por cada dos ceros más, la oficial necesita unas 7 vueltas más, y esta, diez veces más.
+
+### El método de Herón
+
+Imagina un rectángulo con 30 baldosas. Si un lado es demasiado largo, el otro, `30 // lado`, es demasiado corto. El promedio de los dos está más cerca del cuadrado. Se repite hasta que deje de pasarse.
+
+```variante
+funcion: raiz_heron
+tipo: Otra idea
+datos: 30; 10000; 1000000000000
+iguales: n >= 0
+```
+
+```predecir
+pregunta: Con 10 000, la oficial da 14 vueltas. ¿Cuántas dará Herón?
+respuesta: 9
+comprobar: vueltas raiz_heron(10000)
+si 5: Está cerca. Al comienzo solo parte por la mitad, y son bastantes vueltas hasta llegar cerca de 100.
+pista: Son menos que las de la oficial. Prueba con las primeras: 10 000 pasa a 5000, después a 2501…
+explicacion: Al comienzo parte por la mitad, como la oficial. Cuando ya está cerca, en pocas llega: 176, 116, 101 y 100.
+```
+
+Para el número de 41 cifras son 71 vueltas, en lugar de 133. A cambio, en cada una hay una división, que cuesta más que una multiplicación. Se conoce con el nombre de Herón de Alejandría, que lo describió hace casi dos mil años.
+
+### Cuál usar
+
+| Si… | Usa |
+|---|---|
+| Quieres entender el método | `raiz`. La misma búsqueda sirve para muchas otras cosas |
+| El número puede ser negativo | `raiz_segura`, que se niega a contestar |
+| El número es enorme y quieres pocas vueltas | `raiz_heron` |
+| Quieres comprobar otra con la más sencilla | `raiz_de_uno_en_uno`, con números chicos |
+| Es para un programa tuyo | `math.isqrt(30)`. Por dentro usa una idea parecida a la de Herón |
+
+```datos
+vueltas("raiz_heron(10 ** 40)") = 71
+vueltas("raiz(10 ** 40)") = 133
+vueltas("raiz(10000)") = 14
+vueltas("raiz(30)") = 5
+vueltas("raiz_de_uno_en_uno(30)") = 5
+```
 
 ## Resolver
 

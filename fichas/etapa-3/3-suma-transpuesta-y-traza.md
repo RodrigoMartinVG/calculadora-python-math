@@ -1,5 +1,6 @@
 # Suma, transpuesta y traza
 funcion: transpuesta
+acompañan: sumar, traza
 entradas: a = [[1, 2, 3], [4, 5, 6]]
 columnas: j, fila
 resumen: Gira una tabla para que sus filas pasen a ser columnas, y enseña a recorrerla en cualquier orden.

@@ -121,16 +121,16 @@ Nada más: Todo lo demás ya lo viste en las dos fichas anteriores.
 
 ## Cambiar
 
-Este código todavía **multiplica**: es el de la ficha anterior con otros nombres. Con tres cambios pequeños, haz que calcule potencias. Intenta no mirar arriba.
+Este código todavía **multiplica**: es el de la ficha anterior con otros nombres. Con tres cambios pequeños, haz que calcule potencias. Intenta no mirar el algoritmo. La tuya se llama `mi_potencia`, para no confundirla con él.
 
 ```cambiar
-funcion: potencia
+funcion: mi_potencia
 pista: Cambia dónde empieza `total` y convierte las dos sumas en productos.
-casos: potencia(3, 13) = 1594323; potencia(2, 10) = 1024; potencia(7, 0) = 1; potencia(5, 1) = 5; potencia(-2, 3) = -8
+casos: mi_potencia(3, 13) = 1594323; mi_potencia(2, 10) = 1024; mi_potencia(7, 0) = 1; mi_potencia(5, 1) = 5; mi_potencia(-2, 3) = -8
 ```
 
 ```inicio
-def potencia(base, exp):
+def mi_potencia(base, exp):
     total = 0
     while exp > 0:
         if exp % 2 == 1:
@@ -141,7 +141,7 @@ def potencia(base, exp):
 ```
 
 ```solucion
-def potencia(base, exp):
+def mi_potencia(base, exp):
     total = 1
     while exp > 0:
         if exp % 2 == 1:
@@ -167,45 +167,23 @@ potencia(4, 0.5) = 1 | Falla. Debería ser 2, la raíz cuadrada de 4. El exponen
 caso: potencia(2, -1)
 pista: Un exponente con signo menos quiere decir «divide en lugar de multiplicar». 2⁻³ es 1 dividido tres veces entre 2, o sea, ½ × ½ × ½. ¿Con qué base y qué exponente se calcula eso, sin negativos?
 idea: La base se cambia por 1 dividido entre ella, así que 2 pasa a ser 0,5. Y al exponente se le quita el signo.
-prueba: potencia(2, -1) = 0.5
+prueba: potencia_con_negativos(2, -1) = 0.5
 cuesta: El resultado pasa a tener decimales, con su error minúsculo.
 ```
 
 ```arreglado
-def potencia(base, exp):
-    if exp < 0:
-        base = 1 / base
-        exp = -exp
-    total = 1
-    while exp > 0:
-        if exp % 2 == 1:
-            total = total * base
-        exp = exp // 2
-        base = base * base
-    return total
+potencia_con_negativos
 ```
 
 ```arreglo
 caso: potencia(4, 0.5)
 pista: Este algoritmo no sabe calcular raíces. Si no puede contestar bien, ¿qué es mejor, un número falso o ninguno?
 idea: Se niega a contestar y dice por qué. Al dividir entre 1, lo que sobra es la parte decimal: si no es 0, el exponente no es entero. El arreglo de los negativos se queda, y va después.
-prueba: potencia(4, 0.5) = ValueError; potencia(2, -1) = 0.5
+prueba: potencia_segura(4, 0.5) = ValueError; potencia_segura(2, -1) = 0.5
 ```
 
 ```arreglado
-def potencia(base, exp):
-    if exp % 1 != 0:
-        raise ValueError("el exponente tiene que ser entero")
-    if exp < 0:
-        base = 1 / base
-        exp = -exp
-    total = 1
-    while exp > 0:
-        if exp % 2 == 1:
-            total = total * base
-        exp = exp // 2
-        base = base * base
-    return total
+potencia_segura
 ```
 
 ```python-nuevo
@@ -217,6 +195,74 @@ Los dos fallos tenían algo en común: **no daban error, daban un número equivo
 **Ya sabes** reutilizar la forma de un algoritmo con otra operación, y negarte a contestar cuando un dato no sirve.
 
 Al-Kashi explicó este método en 1427, para calcular a mano. **Hoy** Python usa la misma idea cuando escribes `2 ** 1000`. Con restos (etapa 10), es la pieza que cifra y descifra los mensajes de RSA: al descifrar, el exponente tiene cientos de cifras.
+
+## Variantes
+
+La oficial hace 7 productos para llegar a 3¹³. Una de estas hace casi el doble. La otra hace uno menos, y lo paga en otro sitio.
+
+### De una en una
+
+Es la definición, escrita tal cual: 3¹³ es el 3 multiplicado trece veces.
+
+```variante
+funcion: potencia_de_una_en_una
+tipo: Punto de partida
+mide: productos = 5 + 7; productos = 4
+datos: 3, 13; 2, 1000
+iguales: exp >= 0
+```
+
+```predecir
+pregunta: Para 2¹⁰⁰⁰, la oficial hace 16 productos. ¿Cuántos hará esta?
+respuesta: 1000
+comprobar: veces 4 potencia_de_una_en_una(2, 1000)
+si 999: A mano bastarían 999. Pero este programa empieza en 1, y también multiplica ese 1.
+pista: Cuenta las vueltas: hay un producto en cada una.
+explicacion: Uno por cada unidad del exponente. Y si el exponente se duplica, esta hace el doble de productos, y la oficial, uno más.
+```
+
+Es la misma diferencia que en la ficha anterior entre sumar una y otra vez y partir por la mitad. Tiene sentido: es el mismo algoritmo con otra operación.
+
+### Sin el último cuadrado
+
+En la última vuelta, la oficial eleva la base al cuadrado y ya no la usa. Para 3¹³ calcula 43 046 721 y lo tira. Esta se detiene una vuelta antes y hace el último producto al devolver el resultado.
+
+```variante
+funcion: potencia_sin_sobras
+tipo: Otra idea
+mide: productos = 5 + 7; productos = 5 + 7 + 8
+datos: 3, 13; 2, 1000
+iguales: exp >= 1
+```
+
+```predecir
+pregunta: Se ahorra un producto. ¿Y qué da `potencia_sin_sobras(7, 0)`, que debería ser 1?
+respuesta: 7
+comprobar: da potencia_sin_sobras(7, 0)
+si 0: No llega a haber ningún 0: `total` empieza en 1. ¿Qué se devuelve?
+si 1: Es lo que debería dar. Pero el bucle no empieza, y se va directo a la última línea.
+pista: Con exponente 0 el bucle no empieza. Mira qué hace la última línea.
+explicacion: El bucle no empieza y devuelve 1 × 7. La última multiplicación se hace siempre, también cuando no toca.
+```
+
+Un producto menos parece poco. Pero ese último cuadrado es el número más largo de todos, y con exponentes enormes es de lo que más tarda. Quien la use tiene que tratar aparte el exponente 0, con un `if` al comienzo.
+
+### Cuál usar
+
+| Si… | Usa |
+|---|---|
+| Quieres entender el método | `potencia` |
+| El exponente puede ser negativo | `potencia_con_negativos`, el primer arreglo |
+| No sabes qué exponente te van a dar | `potencia_segura`, que se niega si no es entero |
+| Cada producto cuenta, y el exponente nunca es 0 | `potencia_sin_sobras` |
+| Solo te interesan las últimas cifras | La que escribirás en «Resolver», `ultima_cifra` |
+| Quieres comprobar otra con la más sencilla | `potencia_de_una_en_una`, con exponentes chicos |
+| Es para un programa tuyo | `3 ** 13` |
+
+```datos
+veces(5, "potencia(3, 13)") + veces(7, "potencia(3, 13)") = 7
+3 ** 16 = 43046721
+```
 
 ## Resolver
 

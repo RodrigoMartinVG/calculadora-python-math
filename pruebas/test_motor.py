@@ -135,3 +135,20 @@ def test_guarda_un_numero_limitado_de_pasos():
     r = pasos(contar, "f", ["5000"])
     assert (len(r["pasos"]), len(r["vueltas"])) == (motor.MAX_PASOS, motor.MAX_VUELTAS)
     assert (r["resultado"], r["total_vueltas"]) == ("0", 5000)
+
+
+def test_compara_dos_metodos_con_los_mismos_datos():
+    contar = "def f(a, b):\n    while a > 0:\n        a = a - 1\n    return a"
+    metodos = [(MCD, "mcd", [3]), (contar, "f", [])]
+    r = motor.pedir_comparar(metodos, ["48", " 18 "], ["1", "1"])
+    assert r["datos"] == "48, 18"
+    assert [(m["resultado"], m["cuenta"]) for m in r["medidas"]] == [("6", 3), ("0", 48)]
+    assert motor.pedir_comparar(metodos, ["48", "[1]"], ["1", "1"])["entrada_mala"] == "[1]"
+    sin_fin = motor.pedir_comparar([(contar, "f", [])], ["10**9", "1"], ["1", "1"])
+    assert "entrada_mala" in sin_fin
+    largo = motor.pedir_comparar([(contar, "f", [])], ["1000000000", "1"], ["1", "1"])["medidas"][0]
+    assert largo["detenido"] and largo["cuenta"] > 100_000
+
+
+def test_mide_tambien_lo_que_da():
+    assert motor.medir(MCD, "da mcd(48, 18)") == 6

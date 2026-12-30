@@ -117,6 +117,7 @@ Están en [Consulta](consulta.md), una sección de la web que también se abre a
 | Ejecutar, en una ficha | **Abrir en el laboratorio**: añade un bloque con esa misma llamada, `mcd(48, 18)`. Si ya estaba, lleva a él |
 | Cambiar, ya resuelto | **Guardar en mis_funciones.py**: tu función pasa a tu librería. O **Llevar mi versión**: añade un bloque con tu código |
 | Llevar al límite, en un caso que falla | **Intentarlo en el laboratorio**: añade un bloque con el algoritmo y la llamada que falla |
+| Variantes | Medir la oficial y la variante con tus números. Las dos se llevan juntas al laboratorio, con `from algoritmos.variantes import mcd_restando` |
 | Resolver, y los problemas mezclados | Lo mismo que en «Cambiar». Además, tu código puede importar tus archivos: `from mis_funciones import mcm` |
 | El problema de cierre de una etapa | Se resuelve en el laboratorio. El enunciado queda a la derecha, junto al código, y se comprueba lo que se guarde en la variable `respuesta` |
 | Un algoritmo, en Consulta | **Cómo funciona, en su ficha** |

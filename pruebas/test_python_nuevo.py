@@ -131,6 +131,7 @@ def test_solo_usa_lo_ya_explicado(lugar):
     ficha = FICHAS[lugar]
     codigos = [ficha.fuente, ficha.bloques["solucion"], ficha.bloques.get("inicio", "")]
     codigos += [codigo for _, codigo in ficha.arreglos()]
+    codigos += [variante.fuente for variante in ficha.variantes]
     codigos += [codigo for p in ficha.problemas for codigo in (p.inicio, p.solucion)]
     assert set().union(*map(usa, codigos)) - explicado - funciones(ficha.contenido) == set()
 
