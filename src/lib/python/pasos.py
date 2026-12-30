@@ -35,7 +35,8 @@ def funcion_de(valor):
         valor = inspect.unwrap(valor)
     except Exception:  # un objeto que contesta a todo lo que se le pregunta
         return None
-    return valor if inspect.isfunction(valor) and valor.__name__ != "<lambda>" else None
+    sirve = inspect.isfunction(valor) and not inspect.iscoroutinefunction(valor)
+    return valor if sirve and valor.__name__ != "<lambda>" else None
 
 
 def buscar(fuente, origen, codigo):
@@ -168,6 +169,10 @@ class Seguimiento:
         self.pruebas, self.posiciones, self.bucle, self.apretadas = leer(nodo, fuente)
         self.codigos, self.es_propio, self.salida = codigos, es_propio, salida
         self.primera = primera
+        # Lo que la función cambia fuera de ella, con `global`.
+        self.globales = [
+            nombre for n in ast.walk(nodo) if isinstance(n, ast.Global) for nombre in n.names
+        ]
         # De un bloque suelto se ven los nombres que usa, y no toda la memoria.
         self.suelto = suelto
         self.leidos, self.dados = nombres_en_orden(nodo) if suelto else (set(), {})
@@ -201,9 +206,13 @@ class Seguimiento:
             n, linea = self.abiertos[marco], marco.f_lineno
             # `[x * 2 for x in xs]` pasa muchas veces por su línea: basta con verla una.
             if self.anterior.get(n) != linea or linea not in self.apretadas:
-                self.anotar(n, linea, marco.f_locals)
+                self.anotar(n, linea, self.variables(marco))
         elif evento == "return":
             self.salir(marco, dato)
+
+    def variables(self, marco):
+        fuera = {n: marco.f_globals[n] for n in self.globales if n in marco.f_globals}
+        return dict(marco.f_locals) | fuera
 
     def entrar(self, marco):
         """Un marco nuevo es una llamada. Una función con `yield` vuelve a entrar en el suyo."""
@@ -227,10 +236,10 @@ class Seguimiento:
         n, linea = self.abiertos[marco], marco.f_lineno
         entrega = opcode.opname[marco.f_code.co_code[marco.f_lasti]] == "YIELD_VALUE"
         if self.fallando is marco:
-            self.anotar(n, linea, marco.f_locals, falla=True)
+            self.anotar(n, linea, self.variables(marco), falla=True)
         elif not self.suelto:
             clave = "entrega" if entrega else "devuelve"
-            self.anotar(n, linea, marco.f_locals, **{clave: breve(dato)})
+            self.anotar(n, linea, self.variables(marco), **{clave: breve(dato)})
         if not self.suelto:
             self.pila.pop()
         if not entrega:
@@ -252,7 +261,7 @@ class Seguimiento:
         if "falla" not in final and (prueba := self.probar(antes, linea, bool(final))):
             paso["prueba"] = prueba
         previos = self.valores.get(n, {})
-        ahora = {k: describir(v) for k, v in dict(variables).items() if self.se_ve(k, v)}
+        ahora = {k: describir(v) for k, v in variables.items() if self.se_ve(k, v)}
         self.valores[n] = ahora
         if cambian := {k: v for k, v in ahora.items() if previos.get(k) != v}:
             paso["cambian"] = cambian

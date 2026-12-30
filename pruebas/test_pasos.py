@@ -128,6 +128,13 @@ def test_lo_que_llama_por_dentro_cuenta_como_un_paso(seguir):
     assert len(r["marcos"]) == 1
 
 
+def test_lo_que_cambia_con_global_tambien_se_ve(seguir, pedir):
+    codigo = "veces = 0\ndef sumar():\n    global veces\n    veces += 1\n    return veces\n"
+    r = seguir(codigo, "sumar()", "sumar")
+    assert [v["veces"] for _, v in recorrer(r)] == ["0", "1", "1"]
+    assert pedir("mirar", "", "veces")["valor"] == "0"
+
+
 def test_con_lru_cache_entra_aunque_ya_se_hubiera_calculado(seguir):
     codigo = """from functools import lru_cache
 
@@ -290,12 +297,21 @@ def test_ni_los_archivos_ni_el_azar(seguir, ejecutar):
 
 
 def test_se_sabe_que_funciones_se_pueden_seguir(ejecutar):
-    r = ejecutar(
-        MEDIA + "f = lambda x: x\nfrom statistics import mean\nfrom ops import mas\nn = 1",
-        {"ops.py": "def mas(a):\n    return a + 1\n"},
-    )
+    codigo = """f = lambda x: x
+async def g(): pass
+from statistics import mean
+from ops import mas
+n = 1"""
+    r = ejecutar(MEDIA + codigo, {"ops.py": "def mas(a):\n    return a + 1\n"})
     propias = {n["nombre"]: n["propia"] for n in r["nombres"]}
-    assert propias == {"media": True, "f": False, "mean": False, "mas": True, "n": False}
+    assert propias == {
+        "media": True,
+        "f": False,
+        "g": False,
+        "mean": False,
+        "mas": True,
+        "n": False,
+    }
 
 
 def test_una_funcion_de_un_archivo(seguir):
