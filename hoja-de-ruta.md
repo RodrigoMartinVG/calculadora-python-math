@@ -6,7 +6,25 @@ Qué está hecho, qué se está haciendo y qué viene. Cambia a medida que se av
 
 ## Ahora
 
-**Un laboratorio donde se encuentran las cosas** · Listo para que lo pruebes
+**Una estética más industrial, y un laboratorio más directo** · En marcha
+
+Trajiste una imagen de cómo podría verse el laboratorio, hecha con otra inteligencia artificial, y te gusta más que lo que hay. Comparada con nuestra pantalla, gana en tres cosas: se ve qué va junto, hay un solo botón principal y cada cosa se reconoce por su icono y no por un subrayado.
+
+Va antes que lo que quedaba, porque todo lo que se construya después nace con este aspecto. Las reglas nuevas están en [docs/estetica.md](docs/estetica.md).
+
+- [ ] Entrega 16. **La estética nueva**, en toda la web
+  - [x] [El laboratorio](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/23). **Aquí la ves, antes de seguir con lo demás**
+    - [x] Cada zona, cada bloque y cada resultado, en su pieza. Iconos, y un solo botón azul
+    - [x] El código en colores, y una etiqueta con el tipo de cada valor
+    - [x] Tema claro u oscuro con un botón, y las gráficas a juego
+  - [ ] Fichas, Aprender, Consulta y portada
+- [ ] Entrega 17. **Cada acción en su sitio:** lo de la web arriba, lo del cuaderno en su cabecera y lo de un bloque en el bloque. Limpiar resultados, ejecutar hasta un bloque y ver qué está haciendo Python
+- [ ] Entrega 18. **Resultados:** copiarlos, bajar las gráficas, fórmulas bien escritas, un `.csv` como tabla y bajar el cuaderno como `.ipynb`
+- [ ] Entrega 19. Los demás creadores y las otras ocho librerías. *Antes era la 16*
+- [ ] Entregas 20 a 22. Las etapas 2, 3 y 4 completas, una por entrega. *Antes, 17 a 19*
+- [ ] Entrega 23. Que se pueda usar a solas: avance, repaso y un escalón antes de cada problema de cierre. *Antes, la 20*
+
+**Entregas 12 a 15, un laboratorio donde se encuentran las cosas** · Por revisar
 
 Probaste el laboratorio con archivos y la etapa 1 completa. Mejoró mucho, y quedaron tres cosas:
 
@@ -34,9 +52,6 @@ Antes de tocar nada se miró cómo se organizan otros diecisiete laboratorios. C
   - [x] El paso «Variantes» en la etapa 1: la oficial y otras dos, medidas con los mismos números
   - [x] Las variantes en el laboratorio y en Consulta
   - [x] Lo que prometían los títulos y faltaba en la librería: `es_perfecto`, `sumar`, `traza` y `buscar`
-- [ ] Entrega 16. Los demás creadores y las otras ocho librerías
-- [ ] Entregas 17 a 19. Las etapas 2, 3 y 4 completas, una por entrega
-- [ ] Entrega 20. Que se pueda usar a solas: avance, repaso y un escalón antes de cada problema de cierre
 
 **Entregas 10 y 11, archivos y problemas** · Las probaste el 30 de diciembre
 
@@ -65,7 +80,7 @@ Cada una va en su pull request, encima de la anterior.
 
 ## Te toca a ti
 
-- **Nada hasta la entrega 15.** Ahí se ve el laboratorio entero y la forma definitiva de una ficha.
+- **Ver el laboratorio con la estética nueva.** Si te convence, sigue por el resto de la web.
 - **Decidir cuándo se publica.** Las entregas van una encima de otra y se unen en orden.
 
 ## Entregas del primer bloque
@@ -89,9 +104,12 @@ Cada una es un pull request que se publica terminado.
 | 13 | **Crear** | Matrices, funciones, listas y gráficas que se convierten en código | Por revisar |
 | 14 | **Consulta** | La ayuda y las librerías por temas, con una página para cada cosa | Por revisar |
 | 15 | **Algoritmo y variantes** | El oficial a la vista en las 20 fichas, y «Variantes» en la etapa 1 | Por revisar |
-| 16 | **Lo que falta del laboratorio** | Los demás creadores, ocho librerías y paso a paso de funciones propias | |
-| 17 a 19 | **Etapas 2, 3 y 4 completas** | Contexto, límites, problemas y variantes, una etapa por entrega | |
-| 20 | **Usarla a solas** | Avance, repaso y un escalón antes del cierre | |
+| 16 | **La estética nueva** | Niveles de fondo, iconos, código en colores y un solo botón principal, en toda la web | En marcha |
+| 17 | **Cada acción en su sitio** | El laboratorio, con las acciones de la web, del cuaderno y del bloque separadas | |
+| 18 | **Resultados** | Copiar, bajar gráficas, fórmulas, `.csv` como tabla y `.ipynb` | |
+| 19 | **Lo que falta del laboratorio** | Los demás creadores, ocho librerías y paso a paso de funciones propias | |
+| 20 a 22 | **Etapas 2, 3 y 4 completas** | Contexto, límites, problemas y variantes, una etapa por entrega | |
+| 23 | **Usarla a solas** | Avance, repaso y un escalón antes del cierre | |
 
 ## Los cuatro bloques
 
