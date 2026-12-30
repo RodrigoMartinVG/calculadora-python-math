@@ -434,8 +434,8 @@ test('la flecha se mueve con el ratón y con el teclado @telefono', async ({ pag
 	await expect(punta).toBeFocused();
 	await expect(page.getByRole('textbox', { name: 'v' })).toHaveValue('[-1, 2]');
 
+	await punta.hover(); // si la punta queda fuera de la pantalla, la página se desplaza: se mide después
 	const plano = (await page.locator('.plano svg').boundingBox())!;
-	await punta.hover();
 	await page.mouse.down();
 	await page.mouse.move(plano.x + plano.width / 2, plano.y + (plano.height * 2.5) / 11, {
 		steps: 4
