@@ -193,6 +193,8 @@ class Ejecucion:
             if self.lineas > LIMITE:
                 raise Detenido
         if marco.f_code.co_name != self.funcion:
+            if evento == "line":  # las que se enseñan encima, como `vecinos`, solo se cuentan
+                self.veces[marco.f_lineno] += 1
             return self.seguir
         if self.marco is None:
             self.marco = marco

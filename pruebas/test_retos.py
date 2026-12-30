@@ -107,6 +107,47 @@ IGUALES_PROBLEMAS = {
         "quien[multiplo] == 0 → quien[multiplo] <= 0",
         "range(2, n + 1) → range(2, n + 0)",
     },
+    # Una fila de más, que no se mira.
+    "caminos_a_la_plaza": {"pascal(calles + 1) → pascal(calles + 2)"},
+    "impares_en": {"pascal(n + 1) → pascal(n + 2)"},
+    # Una casilla de más. Y todas las filas de un plano miden lo mismo.
+    "caminos_con_obras": {
+        "arriba = [0] * (ancho + 1) → arriba = [0] * (ancho + 2)",
+        "fila = [0] * (ancho + 1) → fila = [0] * (ancho + 2)",
+        "len(plano[0]) → len(plano[-1])",
+        "calle[j] == 0 → calle[j] <= 0",
+    },
+    # Ningún dado saca menos de 1.
+    "sumas_de_dados": {
+        "nueva = [0] * (total + 1) → nueva = [0] * (total + 2)",
+        "range(1, total + 1) → range(0, total + 1)",
+    },
+    # Un resto nunca es negativo. Y a la suma le da igual que sobren pesos.
+    "codigo_valido": {
+        "producto_escalar(cifras, pesos) % 10 == 0 → producto_escalar(cifras, pesos) % 10 <= 0",
+        "pesos = [1, 3] * 6 + [1] → pesos = [1, 3] * 7 + [1]",
+    },
+    # Todas las filas suman lo mismo que todas las columnas: si unas se pasan, las otras fallan.
+    "es_magico": {
+        "sum(fila) != suma → sum(fila) < suma",
+        "sum(fila) != suma → sum(fila) > suma",
+        "sum(columna) != suma → sum(columna) < suma",
+        "sum(columna) != suma → sum(columna) > suma",
+    },
+    # De una tabla de una sola fila, la primera también es la última.
+    "ingredientes": {
+        "return producto([pedido], recetas)[0] → return producto([pedido], recetas)[-1]"
+    },
+    "menos_productos": {"derecha < izquierda → derecha <= izquierda"},
+    # El borde es de ceros: da igual que sobre alguno. Y no hay casilla que valga más de 1.
+    "buscaminas": {
+        "len(minas[0]) → len(minas[-1])",
+        "rodeado = [[0] * (ancho + 2)] → rodeado = [[0] * (ancho + 1)]",
+        "rodeado = [[0] * (ancho + 2)] → rodeado = [[0] * (ancho + 3)]",
+        "rodeado.append([0] * (ancho + 2)) → rodeado.append([0] * (ancho + 3))",
+        "rodeado[i][j] == 1 → rodeado[i][j] >= 1",
+    },
+    "difuminar": {"len(foto[0]) → len(foto[1])", "len(foto[0]) → len(foto[-1])"},
 }
 
 PARECIDAS = {

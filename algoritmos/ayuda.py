@@ -391,4 +391,118 @@ DE_VARIANTES = {
     201
 
     No hay huecos que olvidar. Compensa cuando casi todos los coeficientes son 0.""",
+    "pascal_camino_a_camino": """El triángulo de Pascal, siguiendo los caminos de uno en uno.
+
+    >>> pascal_camino_a_camino(4)
+    [[1], [1, 1], [1, 2, 1], [1, 3, 3, 1]]
+
+    Para ver qué cuenta el triángulo. Cada fila tiene el doble de caminos que la anterior.""",
+    "pascal_con_ceros": """El triángulo de Pascal, con un 0 a cada lado de la fila de arriba.
+
+    >>> pascal_con_ceros(4)
+    [[1], [1, 1], [1, 2, 1], [1, 3, 3, 1]]
+
+    Así todas las casillas se calculan igual, también las de los bordes.""",
+    "pascal_segura": """El triángulo de Pascal, que se niega con un número negativo de filas.
+
+    >>> pascal_segura(3)
+    [[1], [1, 1], [1, 2, 1]]
+
+    Con -3 da un ValueError que explica por qué no puede. Con 0, una tabla vacía.""",
+    "fila_sola": """Una fila del triángulo de Pascal, sin calcular las de arriba.
+
+    >>> fila_sola(4)
+    [1, 4, 6, 4, 1]
+
+    Las filas se cuentan desde 0. Cada número sale del que tiene a su izquierda.""",
+    "producto_escalar_emparejando": """El producto escalar, recorriendo las dos listas a la vez.
+
+    >>> producto_escalar_emparejando([4, 2], [1, 3])
+    10
+
+    Como se suele escribir. Si una lista es más larga que la otra, da un ValueError.""",
+    "producto_con_distancias": """El producto escalar, solo con distancias al cuadrado.
+
+    >>> producto_con_distancias([4, 2], [1, 3])
+    10
+
+    Con números enteros. Da lo mismo porque una distancia ya lleva dentro el producto.""",
+    "producto_escalar_seguro": """El producto escalar, que se niega si las listas no miden lo mismo.
+
+    >>> producto_escalar_seguro([4, 2], [1, 3])
+    10
+
+    Si una es más larga que la otra, da un ValueError.""",
+    "producto_escalar_sin_perder": """El producto escalar, sin acumular error con los decimales.
+
+    >>> producto_escalar_sin_perder([0.1] * 10, [1] * 10)
+    1.0
+
+    En cada suma guarda lo que se ha perdido, y lo devuelve en la siguiente.""",
+    "transpuesta_corta": """La transpuesta, con zip.
+
+    >>> transpuesta_corta([[1, 2, 3], [4, 5, 6]])
+    [[1, 4], [2, 5], [3, 6]]
+
+    Como se suele escribir. Admite la matriz vacía, y avisa si las filas no miden lo mismo.""",
+    "transpuesta_colocando": """La transpuesta, con la tabla nueva preparada de antemano.
+
+    >>> transpuesta_colocando([[1, 2, 3], [4, 5, 6]])
+    [[1, 4], [2, 5], [3, 6]]
+
+    Recorre la tabla en su orden y deja cada número en su sitio.""",
+    "transpuesta_revisada": """La transpuesta, que se niega si las filas no miden lo mismo.
+
+    >>> transpuesta_revisada([[1, 2, 3], [4, 5, 6]])
+    [[1, 4], [2, 5], [3, 6]]
+
+    Con la matriz vacía sigue fallando.""",
+    "transpuesta_segura": """La transpuesta, también de una matriz vacía.
+
+    >>> transpuesta_segura([])
+    []
+
+    Si las filas no miden lo mismo, da un ValueError.""",
+    "producto_con_tres_bucles": """El producto de matrices, con todas las cuentas a la vista.
+
+    >>> producto_con_tres_bucles([[2, 1], [1, 3]], [[3, 4], [5, 2]])
+    [[11, 10], [18, 10]]
+
+    Como sale en los libros. Hace las mismas multiplicaciones que producto.""",
+    "producto_por_filas": """El producto de matrices, mezclando filas enteras de la segunda.
+
+    >>> producto_por_filas([[2, 1], [1, 3]], [[3, 4], [5, 2]])
+    [[11, 10], [18, 10]]
+
+    Se salta los ceros de la primera. Conviene cuando hay muchos.""",
+    "producto_con_medidas": """El producto de matrices, que se niega si las medidas no encajan.
+
+    >>> producto_con_medidas([[1, 2]], [[3], [4]])
+    [[11]]
+
+    Si no encajan, da un ValueError que dice las dos medidas.""",
+    "vida_con_ocho_vecinas": """La generación siguiente, nombrando a las ocho vecinas.
+
+    >>> vida_con_ocho_vecinas([[0, 1, 1, 0], [0, 1, 1, 0], [0, 0, 0, 0], [0, 0, 0, 0]])
+    [[0, 1, 1, 0], [0, 1, 1, 0], [0, 0, 0, 0], [0, 0, 0, 0]]
+
+    Los bordes se tocan, como en vida. Para otras vecinas basta con cambiar la lista.""",
+    "vida_por_sumas": """La generación siguiente, sumando tableros enteros corridos.
+
+    >>> vida_por_sumas([[0, 1, 1, 0], [0, 1, 1, 0], [0, 0, 0, 0], [0, 0, 0, 0]])
+    [[0, 1, 1, 0], [0, 1, 1, 0], [0, 0, 0, 0], [0, 0, 0, 0]]
+
+    La misma idea que usan las librerías: contar todas las vecinas a la vez.""",
+    "vida_con_borde": """La generación siguiente, en un tablero que se acaba en los bordes.
+
+    >>> vida_con_borde([[1, 1, 1], [0, 0, 0], [0, 0, 0]])
+    [[0, 1, 0], [0, 1, 0], [0, 0, 0]]
+
+    Rodea el tablero de células muertas. Lo que sale por un lado no vuelve a entrar.""",
+    "vida_repartiendo": """La generación siguiente, avisando desde las células vivas.
+
+    >>> vida_repartiendo([[0, 1, 1, 0], [0, 1, 1, 0], [0, 0, 0, 0], [0, 0, 0, 0]])
+    [[0, 1, 1, 0], [0, 1, 1, 0], [0, 0, 0, 0], [0, 0, 0, 0]]
+
+    Da lo mismo que vida. Conviene en tableros grandes y casi vacíos.""",
 }

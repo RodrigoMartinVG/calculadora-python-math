@@ -55,7 +55,12 @@ Los límites **ya se resuelven en las fichas de la etapa 1 y de la 2**, dentro d
   - [x] Las cinco fichas, con los nueve pasos: contexto, límites resueltos, dos variantes y «En la práctica» en cada una
   - [x] Veinte problemas, cuatro por ficha, y seis mezclados
   - [x] Todo comprobado en el navegador, con ratón, teclado y teléfono. Una lectura de principio a fin encontró treinta cosas que ninguna prueba ve, y están corregidas. La más seria: se atribuía a Euclides algo que demostró Euler
-- [ ] Entregas 22 y 23. **Las etapas 3 y 4 completas**, una por entrega, con lo mismo
+- [ ] Entrega 22. **La etapa 3 completa**. En marcha
+  - [x] Qué lleva cada ficha, en [docs/recorrido.md](docs/recorrido.md): con qué situación se abre, qué se resuelve, con qué se compara y qué se mide
+  - [x] Las cinco fichas, con los nueve pasos: contexto, límites resueltos, dos variantes y «En la práctica» en cada una
+  - [ ] Veinte problemas, cuatro por ficha, y seis mezclados
+  - [ ] Todo comprobado en el navegador, con ratón, teclado y teléfono
+- [ ] Entrega 23. **La etapa 4 completa**, con lo mismo
 - [ ] Entrega 24. Que se pueda usar a solas: avance, repaso y un escalón antes de cada problema de cierre
 
 **Entregas 12 a 15, un laboratorio donde se encuentran las cosas** · Por revisar
@@ -144,7 +149,8 @@ Cada una es un pull request que se publica terminado.
 | 19 | **Lo que falta del laboratorio** | Ocho librerías, paso a paso de funciones propias y los demás creadores | Por revisar |
 | 20 | **En la práctica** | Cómo se resuelve con las librerías que usa todo el mundo, en las cinco fichas de la etapa 1 | Por revisar |
 | 21 | **Etapa 2 completa** | Contexto, límites resueltos, variantes y «En la práctica» en las cinco fichas de listas, con 20 problemas y seis mezclados | Por revisar |
-| 22 y 23 | **Etapas 3 y 4 completas** | Lo mismo, una etapa por entrega | |
+| 22 | **Etapa 3 completa** | Lo mismo en las cinco fichas de tablas: contexto, límites resueltos, variantes, «En la práctica», 20 problemas y seis mezclados | En marcha |
+| 23 | **Etapa 4 completa** | Lo mismo en las cinco de buscar y ordenar | |
 | 24 | **Usarla a solas** | Avance, repaso y un escalón antes del cierre | |
 
 ## Los cuatro bloques

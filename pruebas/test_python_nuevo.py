@@ -14,6 +14,7 @@ SIMBOLOS = {
     ast.Gt: ">",
     ast.GtE: ">=",
     ast.Mult: "*",
+    ast.MatMult: "@",
     ast.Mod: "%",
     ast.FloorDiv: "//",
     ast.Pow: "**",
@@ -21,6 +22,8 @@ SIMBOLOS = {
     ast.Not: "not",
     ast.And: "and",
     ast.Or: "or",
+    ast.BitOr: "|",
+    ast.BitAnd: "&",
 }
 PALABRAS = {
     ast.FunctionDef: "def",
@@ -31,6 +34,8 @@ PALABRAS = {
     ast.If: "if",
     ast.For: "for",
     ast.List: "[]",
+    ast.Dict: "Un diccionario",
+    ast.JoinedStr: 'f"…"',
     ast.Raise: "raise",
     ast.Assert: "assert",
     ast.Import: "import",
@@ -45,6 +50,7 @@ SIN_EXPLICAR += (
     ast.UnaryOp,
     ast.BoolOp,
     ast.Compare,
+    ast.FormattedValue,
     ast.Add,
     ast.Sub,
     ast.USub,
@@ -95,6 +101,10 @@ def usa(codigo):
                 cosas.add("a, b = b, a")
             case ast.Subscript(slice=ast.UnaryOp()):
                 cosas.add("contar desde el final")
+            case ast.Subscript(slice=ast.Tuple()):
+                cosas.add("dos índices juntos")
+            case ast.Starred():
+                cosas.add("repartir una lista")
             case ast.Subscript(value=ast.Subscript()):
                 cosas.add("dos índices")
             case ast.Subscript(slice=ast.Name() | ast.BinOp() | ast.Constant()):
@@ -139,7 +149,7 @@ def explica(ficha):
     escritas = re.findall(r"`([^`]+)`", " ".join(terminos))
     cosas = {*terminos, *escritas, *(cosa.removesuffix("()") for cosa in escritas)}
     cosas |= {f"{cosa}()" for cosa in escritas if re.fullmatch(r"\.\w+", cosa)}
-    cosas |= funciones(ficha.fuente)
+    cosas |= {*funciones(ficha.fuente), *ficha.datos.get("acompañan", "").split(", ")}
     if any(re.fullmatch(r"\w+(\[\w+\]){2}", cosa) for cosa in cosas):
         cosas.add("dos índices")
     if any(re.fullmatch(r"\w+\[\w+\]", cosa) for cosa in cosas):
@@ -150,6 +160,10 @@ def explica(ficha):
         cosas.add("repetir una lista")
     if any(re.fullmatch(r"\w+=\w+", cosa) for cosa in cosas):
         cosas.add("un dato con su nombre")
+    if any(re.fullmatch(r"\w+\[\w+, \w+\]", cosa) for cosa in cosas):
+        cosas.add("dos índices juntos")
+    if any(re.fullmatch(r"\w+\(\*\w+\)", cosa) for cosa in cosas):
+        cosas.add("repartir una lista")
     if any(re.search(r"\w\[\w*:.*\]", cosa) for cosa in cosas):
         cosas.add("un tramo de casillas")
     for cosa in [*cosas]:
@@ -159,6 +173,8 @@ def explica(ficha):
             cosas |= {"from … import", *traidas[1].split(", ")}
         if re.match(r"assert \w+ == \w+", cosa):
             cosas |= {"assert", "=="}
+        if dentro := re.fullmatch(r"(\w+\.\w+)(\.\w+\(\))", cosa):  # np.linalg.multi_dot()
+            cosas |= {*dentro.groups()}
         if re.match(r"import \w+", cosa):
             cosas.add("import")
     return cosas

@@ -9,11 +9,11 @@ De cada ficha se dice:
 - **Dibujo.** La pieza que usa y qué pide: *pregunta*, deja *tocar*, *compara* o enseña un *fallo*.
 - **Cambiar.** El reto de esa ficha.
 - **Al límite.** El caso que la rompe o la sorprende.
-- **Se resuelve.** Cómo se supera ese límite, o por qué no se puede. Escrito en las etapas 1 y 2, y previsto en la 3 y la 4.
-- **Variantes.** Otras formas de hacer lo mismo, para compararlas con la oficial. De momento, en las etapas 1 y 2.
-- **En la práctica.** Cómo lo resuelve quien programa a diario: con qué librería, y qué cambia. Escrito en las etapas 1 y 2, y previsto en la 3 y la 4.
-- **Se mide.** Qué dos cosas se comparan, y qué se descubre. En las etapas 1 y 2.
-- **Una costumbre.** Lo que hace fiable un programa, además de su algoritmo. En las etapas 1 y 2.
+- **Se resuelve.** Cómo se supera ese límite, o por qué no se puede. Escrito en las etapas 1 a 3, y previsto en la 4.
+- **Variantes.** Otras formas de hacer lo mismo, para compararlas con la oficial. De momento, en las etapas 1 a 3.
+- **En la práctica.** Cómo lo resuelve quien programa a diario: con qué librería, y qué cambia. Escrito en las etapas 1 a 3, y previsto en la 4.
+- **Se mide.** Qué dos cosas se comparan, y qué se descubre. En las etapas 1 a 3.
+- **Una costumbre.** Lo que hace fiable un programa, además de su algoritmo. En las etapas 1 a 3.
 
 De cada etapa se dice qué pregunta la abre, cómo se presenta y qué se contesta al terminarla. De cada bloque, qué se sabrá hacer. Esos párrafos salen en la web tal como están aquí.
 
@@ -227,71 +227,102 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 
 **Pregunta de apertura.** ¿Qué se puede hacer cuando los datos tienen filas y columnas?
 
+**Presentación.** Una lista va en una sola dirección. Pero las notas de una clase, los precios de varias tiendas o una foto tienen dos: filas y columnas. En estas cinco fichas los datos son tablas, y una tabla no es más que una lista de listas. Se llenan mirando lo que ya está escrito, se les da la vuelta, se cruzan entre ellas y se dejan crecer solas. Y casi todo se hace con lo mismo: un bucle para las filas y otro para las columnas.
+
+**Respuesta.** Mirarlas en la dirección que convenga, y combinarlas. En el triángulo, cada fila sale de la anterior: una tabla se puede llenar con lo que ya hay en ella. Dos listas se resumen en un número, que dice si van hacia el mismo lado. Al darle la vuelta a una tabla, sus columnas pasan a ser listas, y todo lo que sabes hacer con una lista sirve también para ellas. Multiplicar matrices junta las dos cosas: cada fila con cada columna. Y en el juego de la vida, una tabla entera sale de otra.
+
+**Problemas mezclados.** La bajada que más suma (`mejor_bajada`), un robot que obedece letras (`robot`), los puntos de una liga (`puntos_de_liga`), una foto en gris (`a_grises`), las cumbres de un mapa (`cumbres`) y un mes en semanas (`calendario`).
+
 **Problema de cierre.** Contar los caminos de 4 pasos entre dos puntos de una red, multiplicando su matriz por sí misma.
 
 **El laboratorio gana.** Sumar, trasponer y multiplicar matrices. Se escriben en una cuadrícula que rellena el código por ti.
 
-**La web tiene que aprender.** Matrices como entrada, fichas que usan varias funciones y funciones de etapas anteriores.
+**La web tiene que aprender.** Matrices como entrada, también al medir variantes, fichas que usan varias funciones y funciones de etapas anteriores.
 
 ### 3.1 Triángulo de Pascal
 
 `pascal(filas)`
 
 - **Sabrás explicar por qué** cada número es la suma de los dos que tiene encima.
-- **Python nuevo:** listas de listas, dos índices `a[i][j]`.
+- **Se empieza por** una bola que cae entre clavos, y en cada uno va a la izquierda o a la derecha: por cuántos caminos llega al centro.
+- **Python nuevo:** listas de listas, dos índices `a[i][j]`. En la práctica, `math.comb()`.
 - **Dibujo:** tabla. *Pregunta:* ¿Qué número va en esta casilla?
 - **Cambiar:** dar solo una fila, sin guardar las demás.
-- **Al límite:** Con 0 filas devuelve una lista vacía.
-- **Se resuelve:** negarse con un número negativo, y dar una sola fila sin guardar las demás.
+- **Al límite:** Con un número negativo de filas da una tabla vacía; con 2000 no termina.
+- **Se resuelve:** negarse con un número negativo. Y si solo hace falta una fila, sacarla sin las demás: cada número sale del que tiene a su izquierda, multiplicando y dividiendo.
+- **Variantes:** seguir los caminos de uno en uno (`pascal_camino_a_camino`), que se duplican en cada fila, y rodear cada fila de ceros (`pascal_con_ceros`), que quita los casos especiales y vuelve en el juego de la vida.
 - **En la práctica:** `math.comb`, que da una casilla sin calcular las demás.
+- **Se mide:** sacar una casilla de `pascal`, o pedírsela a `math.comb`. La ventaja se dispara.
+- **Una costumbre:** buscar algo que tenga que cumplirse siempre, y comprobarlo. Aquí, que cada fila sume el doble que la anterior.
+- **Resolver:** caminos por una ciudad en cuadrícula (`caminos_a_la_plaza`), los mismos con calles cortadas (`caminos_con_obras`), cuántos impares hay en una fila (`impares_en`) y de cuántas maneras suman unos dados (`sumas_de_dados`).
 
 ### 3.2 Vectores
 
 `producto_escalar(u, v)`
 
 - **Sabrás explicar por qué** da 0 cuando las flechas son perpendiculares.
-- **Python nuevo:** `len`, `+=`.
+- **Se empieza por** ir en bici con viento: si empuja, frena o viene de lado, sin medir ningún ángulo.
+- **Python nuevo:** `len`, `+=`. En las variantes, `zip()`. En la práctica, `@` y un diccionario escrito a mano.
 - **Dibujo:** plano. *Deja tocar:* Gira una flecha hasta que el producto valga 0.
 - **Cambiar:** la distancia al cuadrado entre dos puntos.
-- **Al límite:** Si las listas tienen distinto largo, falla o ignora datos según cuál va primero.
-- **Se resuelve:** comparar los largos antes de empezar, y negarse si no coinciden.
+- **Al límite:** Si las listas tienen distinto largo, falla o ignora datos según cuál va primero; diez veces 0,1 no suman 1.
+- **Se resuelve:** comparar los largos antes de empezar, y negarse si no coinciden. Y guardar aparte lo que se pierde en cada suma, para devolverlo en la siguiente.
+- **Variantes:** recorrer las dos listas emparejadas (`producto_escalar_emparejando`), que es como se escribe de verdad, y sacarlo solo con distancias (`producto_con_distancias`), que es la regla del 3, 4 y 5 de los albañiles.
 - **En la práctica:** `u @ v`, en `numpy`, y `math.sumprod`. Las dos avisan si los largos no coinciden.
+- **Se mide:** `producto_escalar` y `@`. Con listas cortas gana la tuya.
+- **Una costumbre:** guardar cada dato con su nombre, y no por el lugar que ocupa.
+- **Resolver:** un balancín (`en_equilibrio`), el código de barras (`codigo_valido`), si una esquina es recta (`esquina_recta`) y quién tiene tus gustos (`quien_se_parece`).
 
 ### 3.3 Suma, transpuesta y traza
 
 `transpuesta(a)`
 
 - **Sabrás explicar por qué** la casilla (i, j) va a parar a la (j, i).
-- **Python nuevo:** nada, solo lo ya visto.
+- **Se empieza por** los puntos de dos equipos en tres partidas: los de un equipo son una lista, y los de una partida, no.
+- **Python nuevo:** nada, solo lo ya visto. En las variantes, `zip(*a)`. En la práctica, `.T`, `.copy()` y `t[0, 0]`.
 - **Dibujo:** tabla. *Pregunta:* ¿A qué casilla va a parar esta?
 - **Cambiar:** sumar dos matrices.
-- **Al límite:** Una matriz con filas de distinto largo.
+- **Al límite:** Una matriz con filas de distinto largo pierde números; la vacía falla.
 - **Se resuelve:** comprobar que todas las filas miden lo mismo, y contestar algo con la matriz vacía.
+- **Variantes:** con `zip` (`transpuesta_corta`), y preparar antes la tabla para dejar cada número en su sitio (`transpuesta_colocando`).
 - **En la práctica:** `A.T`, en `numpy`. No copia nada: es la misma tabla, leída de otra forma.
+- **Se mide:** `transpuesta` y `.T`. La ventaja se dispara, porque la de `numpy` no hace nada.
+- **Una costumbre:** saber si lo que tienes es una copia o el original.
+- **Resolver:** las entradas de cada día (`por_dia`), girar una foto (`girar`), si una tabla es igual a su transpuesta (`es_simetrica`) y el cuadrado mágico (`es_magico`).
 
 ### 3.4 Producto de matrices
 
 `producto(a, b)`
 
 - **Sabrás explicar por qué** el orden importa, y las medidas tienen que encajar.
-- **Python nuevo:** una función que usa otras.
+- **Se empieza por** dos personas y dos tiendas: cuánto gastaría cada una en cada una.
+- **Python nuevo:** una función que usa otras. En los arreglos, `f"…"`. En la práctica, `.shape`.
 - **Dibujo:** tabla. *Pregunta:* ¿Qué fila y qué columna forman esta casilla? Se contesta señalándolas.
 - **Cambiar:** multiplicar una matriz por un vector.
-- **Al límite:** Medidas que no encajan: el error aparece lejos de la causa.
-- **Se resuelve:** comprobar las medidas al entrar, con un mensaje que diga las dos.
-- **En la práctica:** `A @ B`, en `numpy`. Usa código que lleva décadas afinándose, y dice qué medidas no encajan.
+- **Al límite:** Medidas que no encajan: a veces falla lejos de la causa, y a veces calla. Y con tres matrices, según qué se multiplique antes, termina o no.
+- **Se resuelve:** comprobar las medidas al entrar, con un mensaje que diga las dos. Y mover los paréntesis, que no cambia el resultado y sí el trabajo.
+- **Variantes:** con los tres bucles a la vista (`producto_con_tres_bucles`), que es como sale en los libros, y mezclando filas enteras (`producto_por_filas`), que se salta los ceros.
+- **En la práctica:** `A @ B`, en `numpy`, que dice qué medidas no encajan. Y `multi_dot`, que elige los paréntesis.
+- **Se mide:** `producto` y `@`. La ventaja se dispara.
+- **Una costumbre:** escribir las medidas al lado de cada matriz.
+- **Resolver:** los ingredientes de varios pedidos (`ingredientes`), girar una figura (`girar_figura`), la matriz que no cambia nada (`identidad`) y el orden que menos trabaja (`menos_productos`).
 
 ### 3.5 Juego de la vida
 
 `vida(tablero)`
 
 - **Sabrás explicar por qué** hay que calcular todo el tablero nuevo antes de cambiar el viejo.
-- **Python nuevo:** `or`, `and`.
+- **Se empieza por** tres células en fila, y por qué sale mal si se borra y se escribe en la misma hoja.
+- **Python nuevo:** `or`, `and`. En las variantes, `lista[1:]`. En la práctica, `|`, `&` y `.astype()`.
 - **Dibujo:** tabla. *Deja tocar:* Dibuja unas células, marca cuáles crees que viven y avanza.
 - **Cambiar:** cambiar las reglas, con el juego Semillas.
-- **Al límite:** Los bordes se conectan entre sí: una figura sale por un lado y entra por el otro.
-- **Se resuelve:** rodear el tablero de células muertas, y no contarse a una misma como vecina.
+- **Al límite:** Los bordes se conectan entre sí: una figura sale por un lado y entra por el otro, y en un tablero chico se cuenta dos veces a la misma. Con un tablero grande y vacío no termina.
+- **Se resuelve:** rodear el tablero de células muertas. Y que sean las vivas las que avisen a sus vecinas, y no cada casilla la que pregunte.
+- **Variantes:** nombrar a las ocho vecinas (`vida_con_ocho_vecinas`), y sumar tableros enteros corridos (`vida_por_sumas`), con las funciones de las otras fichas.
 - **En la práctica:** `convolve2d`, de `scipy`, que cuenta todas las vecinas a la vez. Con `boundary` se elige qué pasa en los bordes.
+- **Se mide:** `vida` y la de `scipy`. Con tableros chicos gana la tuya.
+- **Una costumbre:** dibujar los datos para verlos.
+- **Resolver:** difuminar una foto (`difuminar`), los números del buscaminas (`buscaminas`), cada cuánto se repite una figura (`cada_cuanto`) y cuánto tarda en arder un bosque (`pasos_hasta_arder`).
 
 
 ## Etapa 4. Buscar y ordenar

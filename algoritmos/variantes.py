@@ -8,6 +8,7 @@ Cada una se enseña en el paso «Variantes» de su ficha. Se traen por su nombre
 from .ayuda import DE_VARIANTES
 from .etapa_1 import potencia, raiz
 from .etapa_2 import criba
+from .etapa_3 import producto_escalar, sumar, transpuesta, vecinos
 
 
 def mcd_corto(a, b):
@@ -395,6 +396,258 @@ def evaluar_con_exponentes(terminos, x):
     for coeficiente, exponente in terminos:
         total = total + coeficiente * potencia(x, exponente)
     return total
+
+
+def pascal_camino_a_camino(filas):
+    triangulo = []
+    for n in range(filas):
+        fila = [0] * (n + 1)
+        for camino in range(2**n):
+            derechas = 0
+            queda = camino
+            while queda > 0:
+                derechas = derechas + queda % 2
+                queda = queda // 2
+            fila[derechas] = fila[derechas] + 1
+        triangulo.append(fila)
+    return triangulo
+
+
+def pascal_con_ceros(filas):
+    triangulo = []
+    fila = [1]
+    for n in range(filas):
+        triangulo.append(fila)
+        arriba = [0] + fila + [0]
+        fila = []
+        for k in range(n + 2):
+            fila.append(arriba[k] + arriba[k + 1])
+    return triangulo
+
+
+def pascal_segura(filas):
+    if filas < 0:
+        raise ValueError("no hay triángulos con menos de 0 filas")
+    triangulo = []
+    for n in range(filas):
+        fila = [1] * (n + 1)
+        for k in range(1, n):
+            fila[k] = triangulo[n - 1][k - 1] + triangulo[n - 1][k]
+        triangulo.append(fila)
+    return triangulo
+
+
+def fila_sola(n):
+    fila = [1]
+    for k in range(1, n + 1):
+        fila.append(fila[k - 1] * (n - k + 1) // k)
+    return fila
+
+
+def producto_escalar_emparejando(u, v):
+    total = 0
+    for a, b in zip(u, v, strict=True):
+        total += a * b
+    return total
+
+
+def producto_con_distancias(u, v):
+    largo_u = 0
+    largo_v = 0
+    separacion = 0
+    for i in range(len(u)):
+        largo_u += u[i] * u[i]
+        largo_v += v[i] * v[i]
+        separacion += (u[i] - v[i]) * (u[i] - v[i])
+    return (largo_u + largo_v - separacion) // 2
+
+
+def producto_escalar_seguro(u, v):
+    if len(u) != len(v):
+        raise ValueError("las dos listas tienen que ser igual de largas")
+    total = 0
+    for i in range(len(u)):
+        total += u[i] * v[i]
+    return total
+
+
+def producto_escalar_sin_perder(u, v):
+    total = 0
+    falta = 0
+    for i in range(len(u)):
+        nuevo = u[i] * v[i] + falta
+        suma = total + nuevo
+        falta = nuevo - (suma - total)
+        total = suma
+    return total
+
+
+def transpuesta_corta(a):
+    nueva = []
+    for columna in zip(*a, strict=True):
+        nueva.append(list(columna))
+    return nueva
+
+
+def transpuesta_colocando(a):
+    nueva = []
+    for j in range(len(a[0])):
+        nueva.append([0] * len(a))
+    for i in range(len(a)):
+        for j in range(len(a[0])):
+            nueva[j][i] = a[i][j]
+    return nueva
+
+
+def transpuesta_revisada(a):
+    for fila in a:
+        if len(fila) != len(a[0]):
+            raise ValueError("todas las filas tienen que medir lo mismo")
+    nueva = []
+    for j in range(len(a[0])):
+        fila = []
+        for i in range(len(a)):
+            fila.append(a[i][j])
+        nueva.append(fila)
+    return nueva
+
+
+def transpuesta_segura(a):
+    if len(a) == 0:
+        return []
+    for fila in a:
+        if len(fila) != len(a[0]):
+            raise ValueError("todas las filas tienen que medir lo mismo")
+    nueva = []
+    for j in range(len(a[0])):
+        fila = []
+        for i in range(len(a)):
+            fila.append(a[i][j])
+        nueva.append(fila)
+    return nueva
+
+
+def producto_con_tres_bucles(a, b):
+    resultado = []
+    for i in range(len(a)):
+        nueva = []
+        for j in range(len(b[0])):
+            total = 0
+            for k in range(len(b)):
+                total += a[i][k] * b[k][j]
+            nueva.append(total)
+        resultado.append(nueva)
+    return resultado
+
+
+def producto_por_filas(a, b):
+    resultado = []
+    for fila in a:
+        nueva = [0] * len(b[0])
+        for k in range(len(b)):
+            if fila[k] != 0:
+                for j in range(len(b[0])):
+                    nueva[j] += fila[k] * b[k][j]
+        resultado.append(nueva)
+    return resultado
+
+
+def producto_con_medidas(a, b):
+    if len(a[0]) != len(b):
+        raise ValueError(f"no encajan: a tiene {len(a[0])} columnas, y b, {len(b)} filas")
+    columnas = transpuesta(b)
+    resultado = []
+    for fila in a:
+        nueva = []
+        for columna in columnas:
+            nueva.append(producto_escalar(fila, columna))
+        resultado.append(nueva)
+    return resultado
+
+
+def vida_con_ocho_vecinas(tablero):
+    alto = len(tablero)
+    ancho = len(tablero[0])
+    alrededor = [(-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 1), (1, -1), (1, 0), (1, 1)]
+    nuevo = []
+    for i in range(alto):
+        fila = []
+        for j in range(ancho):
+            n = 0
+            for f, c in alrededor:
+                n += tablero[(i + f) % alto][(j + c) % ancho]
+            if n == 3 or (n == 2 and tablero[i][j] == 1):
+                fila.append(1)
+            else:
+                fila.append(0)
+        nuevo.append(fila)
+    return nuevo
+
+
+def vida_por_sumas(tablero):
+    cuadros = tablero
+    for vez in range(2):
+        sube = cuadros[1:] + cuadros[:1]
+        baja = cuadros[-1:] + cuadros[:-1]
+        cuadros = sumar(cuadros, sube)
+        cuadros = sumar(cuadros, baja)
+        cuadros = transpuesta(cuadros)
+    nuevo = []
+    for i in range(len(tablero)):
+        fila = []
+        for j in range(len(tablero[0])):
+            n = cuadros[i][j] - tablero[i][j]
+            if n == 3 or (n == 2 and tablero[i][j] == 1):
+                fila.append(1)
+            else:
+                fila.append(0)
+        nuevo.append(fila)
+    return nuevo
+
+
+def vida_con_borde(tablero):
+    ancho = len(tablero[0])
+    rodeado = [[0] * (ancho + 2)]
+    for fila in tablero:
+        rodeado.append([0] + fila + [0])
+    rodeado.append([0] * (ancho + 2))
+    nuevo = []
+    for i in range(1, len(tablero) + 1):
+        fila = []
+        for j in range(1, ancho + 1):
+            n = vecinos(rodeado, i, j)
+            if n == 3 or (n == 2 and rodeado[i][j] == 1):
+                fila.append(1)
+            else:
+                fila.append(0)
+        nuevo.append(fila)
+    return nuevo
+
+
+def vida_repartiendo(tablero):
+    alto = len(tablero)
+    ancho = len(tablero[0])
+    avisos = []
+    for i in range(alto):
+        avisos.append([0] * ancho)
+    for i in range(alto):
+        for j in range(ancho):
+            if tablero[i][j] == 1:
+                for f in range(i - 1, i + 2):
+                    for c in range(j - 1, j + 2):
+                        avisos[f % alto][c % ancho] += 1
+                avisos[i][j] = avisos[i][j] - 1
+    nuevo = []
+    for i in range(alto):
+        fila = []
+        for j in range(ancho):
+            n = avisos[i][j]
+            if n == 3 or (n == 2 and tablero[i][j] == 1):
+                fila.append(1)
+            else:
+                fila.append(0)
+        nuevo.append(fila)
+    return nuevo
 
 
 __all__ = list(DE_VARIANTES)

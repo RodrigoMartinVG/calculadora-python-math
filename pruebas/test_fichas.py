@@ -191,7 +191,12 @@ def test_cada_paso_tiene_su_frase(ficha):
         for paso in motor.Ejecucion(ficha.fuente, expresion, **ficha.guion).pasos:
             assert "devuelve" in paso or paso["frase"], (expresion, paso["linea"])
             if "devuelve" in paso and paso["frase"]:
-                assert paso["frase"].startswith(f"Devuelve {paso['devuelve']}.")
+                valor = paso["devuelve"]
+                if valor.startswith("[["):  # una tabla no se lee en una frase: se dice cuánto mide
+                    valor = f"{valor.count(']') - 1} filas"
+                    assert re.match(rf"Devuelve {valor}( de \d+)?\. \S", paso["frase"])
+                else:
+                    assert paso["frase"].startswith(f"Devuelve {valor}.")
 
 
 def test_las_preguntas_se_contestan_con_lo_que_pasa_despues(ficha):
@@ -299,6 +304,21 @@ def par(request):
     return request.param
 
 
+def de_ejemplo(ejemplo, azar):
+    """Datos parecidos a uno de ejemplo: matrices de todas las medidas, listas o números."""
+    if ejemplo.startswith("[["):
+        # Donde la ficha solo pone unos y ceros, como en un tablero, van unos y ceros.
+        menor, mayor = (-9, 9) if re.search(r"[2-9]", ejemplo) else (0, 1)
+        return [
+            [[azar.randint(menor, mayor) for _ in range(ancho)] for _ in range(alto)]
+            for alto, ancho in product(range(1, 6), repeat=2)
+            for _ in range(4)
+        ]
+    if ejemplo.startswith("["):
+        return [[azar.randint(-9, 9) for _ in range(largo % 8)] for largo in range(60)]
+    return range(-5, 50)
+
+
 def test_una_variante_hace_lo_mismo_con_los_datos_que_dice(par):
     variante, ficha = par
     funcion, ambiente = ficha.datos["funcion"], dict(vars(algoritmos))
@@ -306,13 +326,13 @@ def test_una_variante_hace_lo_mismo_con_los_datos_que_dice(par):
     nombres = re.findall(r"(\w+) = ", ficha.datos["entradas"])
     ejemplos = re.findall(r"\w+ = (.+?)(?=, \w+ = |$)", ficha.datos["entradas"])
     azar, probados = random.Random(1), 0
-    listas = [[azar.randint(-9, 9) for _ in range(largo % 8)] for largo in range(60)]
-    posibles = [listas if ejemplo.startswith("[") else range(-5, 50) for ejemplo in ejemplos]
+    posibles = [de_ejemplo(ejemplo, azar) for ejemplo in ejemplos]
     for datos in product(*posibles):
         if eval(variante.datos["iguales"], dict(zip(nombres, datos, strict=True))):
             assert ambiente[funcion](*datos) == ambiente[variante.funcion](*datos), datos
             probados += 1
-    assert probados >= 40
+    # Si solo recibe un número y crece muy deprisa, no hay cuarenta que probar.
+    assert probados >= (15 if type(posibles[0]) is range and len(posibles) == 1 else 40)
 
 
 def test_lo_que_se_predice_de_una_variante_es_correcto(par):
@@ -396,7 +416,10 @@ def test_se_dice_que_pasa_con_cada_limite(ficha):
             antes.append(expresion)
             if daba == "MEMORIA":
                 continue  # depende de la memoria que da el navegador: se comprueba en e2e
-            e = motor.Ejecucion(motor.extraer(fuentes, expresion.split("(")[0]), expresion)
+            nombre = expresion.split("(")[0]
+            es_la_oficial = nombre == ficha.datos["funcion"]  # con las que se enseñan encima
+            fuente = ficha.fuente if es_la_oficial else motor.extraer(fuentes, nombre)
+            e = motor.Ejecucion(fuente, expresion)
             if daba == "LIMITE":
                 assert e.detenido, expresion
             elif daba.endswith("Error"):
