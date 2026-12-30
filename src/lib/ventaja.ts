@@ -27,9 +27,12 @@ export function decirVeces(veces: number) {
 /** Lo mismo que hace la ficha, en Python y para cambiarlo. */
 export function escribirMedida({ una, otra, importa, prepara, crece, con }: Ventaja) {
 	const sangrar = (lineas: string) => lineas.replace(/^/gm, '    ');
+	// Si la ficha trae una función escrita, va detrás de todo lo que se importa.
+	const [trae, ...funciones] = importa.split(/\n(?=def )/);
 	return [
-		...(importa ? [importa] : []),
+		...(trae ? [trae] : []),
 		'from timeit import Timer',
+		...funciones.flatMap((funcion) => ['', '', funcion]),
 		'',
 		'',
 		'def ms(hacer):',

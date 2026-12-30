@@ -192,14 +192,12 @@ caso: factorizar(1000036000099)
 pista: Los dos primos son casi iguales. ¿Por qué extremo conviene empezar a buscar: por el 2 o por la raíz?
 idea: Por la raíz. Entre dos números parecidos hay uno justo en medio, aquí 1 000 018, y los dos están a la misma distancia de él, que es 15. Su producto es el cuadrado del medio menos el cuadrado de la distancia. Así que se prueba un medio y se mira si lo que falta es un cuadrado justo. Aquí sale a la primera.
 prueba: factores_cercanos(1000036000099) = [1000003, 1000033]; factores_cercanos(91) = [7, 13]
-cuesta: Solo sirve con números impares, y solo va deprisa si los dos factores se parecen. Con uno de 6 cifras y otro de 10 tarda más que la oficial.
+cuesta: Solo sirve con números impares, y solo va deprisa si los dos factores se parecen. Con uno de 6 cifras y otro de 10 tarda más que la oficial. Aun así importa. La idea es de Fermat, y las claves que protegen las compras por internet son el producto de dos primos enormes. La norma que dice cómo hacerlas obliga a que no estén cerca: si lo estuvieran, este programa las rompería.
 ```
 
 ```arreglado
 factores_cercanos
 ```
-
-La idea es de Fermat, y todavía importa. Las claves que protegen las compras por internet son el producto de dos primos enormes, y la norma que dice cómo hacerlas obliga a que no estén cerca. Si lo estuvieran, este programa las rompería.
 
 **Ya sabes** apuntar resultados en una lista y entregarlos todos juntos. Y algo más: multiplicar dos primos es inmediato, y recuperarlos a partir del resultado es larguísimo. En esa diferencia se apoya el cifrado RSA (etapa 10).
 

@@ -165,7 +165,7 @@ al crecer: se detiene
 explicacion: …
 ```
 
-La pregunta es sobre el último de `con`. `prepara` son las líneas que hacen los datos con `n`, y no se cuentan en el tiempo. `importa` y `prepara` pueden repetirse, una vez por línea: así cabe una función de varias líneas, como la criba con `numpy`. `hasta` es lo más grande que se puede pedir sin que la espera moleste. `da` es entre cuántas veces tiene que quedar, y `al crecer`, qué pasa con la ventaja: `se detiene`, `se dispara` o `pierde siempre`. Las dos últimas líneas no se ven: son lo que afirma la explicación, y lo comprueba `npm run ejemplos`. El margen de `da` es ancho porque cada ordenador es distinto; por eso el texto habla de «decenas» o «miles», y no de un número exacto.
+La pregunta es sobre el último de `con`. `prepara` son las líneas que hacen los datos con `n`, y no se cuentan en el tiempo. `importa` y `prepara` pueden repetirse, una vez por línea. Si lo que se mide es una función de varias líneas, como la criba con `numpy`, va en `importa`, detrás de lo que trae. `hasta` es lo más grande que se puede pedir sin que la espera moleste. `da` es entre cuántas veces tiene que quedar, y `al crecer`, qué pasa con la ventaja: `se detiene`, `se dispara` o `pierde siempre`. Las dos últimas líneas no se ven: son lo que afirma la explicación, y lo comprueba `npm run ejemplos`. El margen de `da` es ancho porque cada ordenador es distinto; por eso el texto habla de «decenas» o «miles», y no de un número exacto.
 
 No se escribe que algo es rápido sin haberlo medido aquí. `gmpy2` gana en un ordenador y pierde dentro del navegador.
 

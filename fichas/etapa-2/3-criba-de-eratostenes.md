@@ -274,7 +274,7 @@ Python no trae ninguna función para esto. Hay dos librerías que ayudan, y cada
 
 ### Lo que se usa
 
-La misma criba, con [numpy](libreria/numpy). Es `criba_en_dos_partes`, con tres líneas cambiadas:
+La misma criba, con [numpy](libreria/numpy). Es `criba_en_dos_partes`, pero el bucle que tacha y el que recoge son ahora una sola línea cada uno:
 
 ```python
 import numpy as np
@@ -334,13 +334,13 @@ crece: hasta
 con: 100, 1000, 10000, 100000
 hasta: 1000000
 importa: import numpy as np
-prepara: def criba_rapida(n):
-prepara:     libre = np.ones(n + 1, dtype=bool)
-prepara:     libre[0:2] = False
-prepara:     for p in range(2, raiz(n) + 1):
-prepara:         if libre[p]:
-prepara:             libre[p * p : n + 1 : p] = False
-prepara:     return np.flatnonzero(libre)
+importa: def criba_rapida(n):
+importa:     libre = np.ones(n + 1, dtype=bool)
+importa:     libre[0:2] = False
+importa:     for p in range(2, raiz(n) + 1):
+importa:         if libre[p]:
+importa:             libre[p * p : n + 1 : p] = False
+importa:     return np.flatnonzero(libre)
 da: 12 a 400
 al crecer: se dispara
 explicacion: Decenas de veces, con el mismo método. Lo que se ahorra es que Python lea la línea de tachar una y otra vez. Con números chicos no compensa: preparar el arreglo cuesta más que tachar.

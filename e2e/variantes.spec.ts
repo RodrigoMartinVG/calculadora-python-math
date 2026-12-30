@@ -67,6 +67,24 @@ test('una variante se compara con la oficial y se lleva al laboratorio @telefono
 	await expect(bloque(page, 1).locator('.valor')).toHaveText('(-15, 0)');
 });
 
+test('también se miden con listas @telefono', async ({ page }) => {
+	await page.goto('fichas/regla-de-horner/variantes');
+	await expect(page.getByRole('status').first()).toContainText('Python listo');
+	await page.getByRole('button', { name: 'Medir las dos' }).first().click();
+	await expect(fila(page, '[2, -5, 4, -1], 3')).toContainText(/4\s+6\s+20/);
+	const lista = page.getByRole('textbox', { name: 'coeficientes', exact: true });
+	await expect(lista).toHaveValue('[2, -5, 4, -1]');
+	await lista.fill('[1, 0, 2]');
+	await page.getByRole('textbox', { name: 'x', exact: true }).fill('10');
+	await page.getByRole('button', { name: 'Medir con estos' }).click();
+	await expect(fila(page, '[1, 0, 2], 10')).toContainText(/3\s+3\s+102/);
+	await lista.fill('1, 0, 2');
+	await page.getByRole('button', { name: 'Medir con estos' }).click();
+	await expect(page.locator('.aviso')).toBeVisible();
+	const sobra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+	expect(sobra).toBeLessThanOrEqual(0);
+});
+
 test('si una no termina, se dice', async ({ page }) => {
 	await page.goto('fichas/raiz-cuadrada-entera/variantes');
 	await page.getByRole('button', { name: 'Medir las dos' }).first().click();

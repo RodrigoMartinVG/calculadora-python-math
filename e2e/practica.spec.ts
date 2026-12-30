@@ -74,6 +74,32 @@ test('cada límite se ejecuta y dice qué pasa con él @telefono', async ({ page
 	await expect(limite(nuevo)).toContainText('Este límite es nuevo');
 });
 
+test('se dice si antes no cabía, y si la librería tampoco lo resuelve', async ({ page }) => {
+	await abrirPractica(page, 'criba-de-eratostenes');
+	const limite = (caso: string) =>
+		page.getByRole('listitem').filter({ has: page.getByText(caso, { exact: true }) });
+	const lejos = 'list(primerange(1000000000, 1000000100))';
+	await expect(limite(lejos)).toContainText('criba(1000000000) no cabía en la memoria');
+	await limite(lejos).getByRole('button').click();
+	await expect(limite(lejos)).toContainText('1000000007, 1000000009');
+
+	// La función que se mide se prepara en la ficha, y también se lleva al laboratorio.
+	await apuesta(page, 'Para tener todos los primos')
+		.getByRole('button', { name: 'Medir sin apostar' })
+		.click();
+	await expect(page.locator('.veredicto')).toHaveText(/^Aquí es .+ veces más rápida\.$/);
+	await page.getByRole('button', { name: 'Llevar la medida al laboratorio' }).click();
+	await expect(codigo(page, 1)).toContainText('def criba_rapida(n):');
+	await ejecutar(page, 1);
+	await expect(bloque(page, 1)).toContainText(/100000/);
+	await expect(bloque(page, 1).locator('.aviso')).toHaveCount(0);
+
+	await abrirPractica(page, 'divisores-y-numeros-perfectos');
+	await expect(limite('divisors(0)')).toContainText('divisores(0) daba []');
+	await limite('divisors(0)').getByRole('button').click();
+	await expect(limite('divisors(0)')).toContainText('Este no lo quita');
+});
+
 test('los ejemplos se cambian y se ejecutan en la página', async ({ page }) => {
 	await abrirPractica(page, 'euclides');
 	await page.getByRole('button', { name: 'Probarlo aquí' }).last().click();
@@ -91,7 +117,7 @@ test('desde Consulta se llega a la ficha, y de la ficha a Consulta', async ({ pa
 	await page.getByRole('main').getByRole('link', { name: 'fractions' }).click();
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('fractions');
 	// Las etapas que no se han rehecho no lo tienen, y no se ofrece.
-	await page.goto('consulta/algoritmo/criba');
+	await page.goto('consulta/algoritmo/transpuesta');
 	await expect(page.getByRole('heading', { name: 'Lo que trae Python' })).toBeVisible();
 	await expect(page.getByRole('link', { name: 'Cuánto se gana' })).toHaveCount(0);
 });

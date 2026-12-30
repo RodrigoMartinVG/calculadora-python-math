@@ -171,7 +171,7 @@ a_base(100, 40) = IndexError | Falla, y al menos avisa. Sobran 20, y el texto de
 caso: a_base(0, 2)
 pista: El 0 es el único número que se escribe con una cifra que no sale del bucle.
 idea: Se contesta antes de empezar. `return` termina la función, así que lo de abajo ni se lee.
-prueba: a_base_con_cero(0, 2) = "0"; a_base_con_cero(26, 2) = "11010"
+prueba: a_base_con_cero(0, 2) = '0'; a_base_con_cero(26, 2) = '11010'
 ```
 
 ```arreglado
@@ -182,7 +182,7 @@ a_base_con_cero
 caso: a_base(-5, 2)
 pista: ¿Cómo escribes −5 en base 10? ¿Cambian las cifras por el signo?
 idea: Las cifras de −5 son las de 5. El signo se guarda aparte, se trabaja con el número sin él, y al final se pone delante.
-prueba: a_base_con_signo(-5, 2) = "-101"; a_base_con_signo(0, 2) = "0"; a_base_con_signo(-255, 16) = "-FF"
+prueba: a_base_con_signo(-5, 2) = '-101'; a_base_con_signo(0, 2) = '0'; a_base_con_signo(-255, 16) = '-FF'
 ```
 
 ```arreglado
@@ -193,7 +193,7 @@ a_base_con_signo
 caso: a_base(100, 40)
 pista: En base 40 hacen falta 40 cifras distintas. ¿Cuántas hay en el texto de la línea 4?
 idea: Hay 16. Se podrían añadir más letras, pero siempre habrá una base que no quepa. Lo que falta es decirlo claro: qué se puede pedir y qué no. Con base 1 es todavía peor, porque el bucle no terminaría nunca.
-prueba: a_base_segura(100, 40) = ValueError; a_base_segura(5, 1) = ValueError; a_base_segura(-255, 16) = "-FF"
+prueba: a_base_segura(100, 40) = ValueError; a_base_segura(5, 1) = ValueError; a_base_segura(-255, 16) = '-FF'
 ```
 
 ```arreglado
