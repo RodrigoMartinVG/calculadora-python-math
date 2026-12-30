@@ -61,7 +61,11 @@ Los límites **ya se resuelven en las quince fichas de las etapas 1 a 3**, dentr
   - [x] Veinte problemas, cuatro por ficha, y seis mezclados
   - [x] Las tablas se leen mejor en toda la web: se parten entre filas, y en el teléfono no tapan los números. No estaba previsto, y hacía falta al medir y probar con matrices
   - [x] Todo comprobado en el navegador, con ratón, teclado y teléfono. La lectura de principio a fin encontró 38 cosas, y están corregidas. La más seria: tres fichas decían «no termina» de cuentas que sí terminan, y que solo detiene la página
-- [ ] Entrega 23. **La etapa 4 completa**, con lo mismo
+- [ ] Entrega 23. **La etapa 4 completa**. En marcha
+  - [x] Qué lleva cada ficha, en [docs/recorrido.md](docs/recorrido.md): con qué situación se abre, qué se resuelve, con qué se compara y qué se mide
+  - [ ] Las cinco fichas, con los nueve pasos: contexto, límites resueltos, variantes y «En la práctica» en cada una
+  - [ ] Veinte problemas, cuatro por ficha, y seis mezclados
+  - [ ] Todo comprobado en el navegador y leído de principio a fin
 - [ ] Entrega 24. Que se pueda usar a solas: avance, repaso y un escalón antes de cada problema de cierre
 
 **Entregas 12 a 15, un laboratorio donde se encuentran las cosas** · Por revisar
@@ -151,7 +155,7 @@ Cada una es un pull request que se publica terminado.
 | 20 | **En la práctica** | Cómo se resuelve con las librerías que usa todo el mundo, en las cinco fichas de la etapa 1 | Por revisar |
 | 21 | **Etapa 2 completa** | Contexto, límites resueltos, variantes y «En la práctica» en las cinco fichas de listas, con 20 problemas y seis mezclados | Por revisar |
 | 22 | **Etapa 3 completa** | Lo mismo en las cinco fichas de tablas: contexto, límites resueltos, variantes, «En la práctica», 20 problemas y seis mezclados | Por revisar |
-| 23 | **Etapa 4 completa** | Lo mismo en las cinco de buscar y ordenar | |
+| 23 | **Etapa 4 completa** | Lo mismo en las cinco de buscar y ordenar, con 20 problemas y seis mezclados | En marcha |
 | 24 | **Usarla a solas** | Avance, repaso y un escalón antes del cierre | |
 
 ## Los cuatro bloques

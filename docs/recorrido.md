@@ -329,6 +329,12 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 
 **Pregunta de apertura.** ¿Cuánto cambia el tiempo cuando los datos crecen?
 
+**Presentación.** Hasta aquí has aprendido a recorrer datos. Ahora toca que no cueste tanto. Con diez números, cualquier método va bien; con un millón, uno contesta al momento y otro no acaba nunca. En estas cinco fichas la pregunta es siempre la misma: si los datos se multiplican por diez, ¿por cuánto se multiplica el trabajo? Buscarás en una lista, la ordenarás, sumarás trozos de ella y encontrarás el mejor. Y en todas verás dos formas de hacerlo, para comparar cómo crecen.
+
+**Respuesta.** Depende de la idea, y muy poco del ordenador. Con diez veces más datos, buscar por mitades da tres o cuatro vueltas más. Recorrer la lista una sola vez, como al buscar el máximo o al acumular, cuesta diez veces más. Ordenar por inserción, unas cien. Y sumar todos los tramos desde cero, unas mil. Lo que hace buena una idea es no repetir: recordar lo mejor hasta ahora, descartar lo que ya no puede ser, y dejar preparado lo que se va a preguntar muchas veces.
+
+**Problemas mezclados.** Comprar un día y vender otro (`mejor_venta`), el sueldo de en medio (`mediana`), cuántas veces está un número en una lista ordenada (`cuantas_veces`), cuánta gente coincide en una sala (`a_la_vez`), dónde cortar para que los dos lados pesen lo mismo (`por_la_mitad`) y quién tiene más de la mitad de los votos (`con_mayoria`).
+
 **Problema de cierre.** Encontrar en una lista de 2000 números dos que sumen 1000 sin comparar todos con todos.
 
 **El laboratorio gana.** Buscar, ordenar y medir cuánto tarda cada método con tus propios datos.
@@ -340,60 +346,85 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 `buscar_maximo(lista)`
 
 - **Sabrás explicar por qué** en cada vuelta ya está resuelto todo lo que quedó atrás.
-- **Python nuevo:** `None`.
+- **Se empieza por** un termómetro que apunta los grados cada hora: a qué hora hizo más calor. Por eso se busca la posición, y no el número.
+- **Python nuevo:** `None`. En los arreglos, `is` y pasar una función a otra. En la práctica, `key=`, `default=` y `np.argmax()`.
 - **Dibujo:** casillas. *Pregunta:* ¿Cambia el mejor hasta ahora?
 - **Cambiar:** buscar la posición de un valor.
-- **Al límite:** La lista vacía no tiene máximo: devuelve `None`.
-- **Se resuelve:** decir con qué se compara: el largo de un texto, o el precio de un producto.
-- **En la práctica:** `max`, con `key` para decir qué se compara y `default` para la lista vacía.
+- **Al límite:** La lista vacía no tiene máximo: devuelve `None`. Con números escritos como texto se equivoca sin avisar, y con un hueco, falla.
+- **Se resuelve:** decir con qué se compara: el número que hay en un texto, o su largo. Y saltarse los huecos, empezando sin ningún mejor.
+- **Variantes:** comparar cada uno con todos (`maximo_comparando_todos`), y por eliminatorias (`maximo_por_eliminatorias`), que enseña por qué no se puede con menos comparaciones.
+- **En la práctica:** `max`, con `key` para decir qué se compara y `default` para la lista vacía. Y `np.argmax`, que da la posición.
+- **Se mide:** `buscar_maximo` y `np.argmax`.
+- **Una costumbre:** distinguir el 0 de la nada. `if lugar` falla justo cuando está el primero.
+- **Resolver:** el más barato de los que quedan (`mas_barato`), qué edificios ven el mar (`con_vistas`), el segundo mejor (`segundo`) y la nota que más se repite (`mas_repetida`).
 
 ### 4.2 Búsqueda binaria
 
 `buscar_ordenada(lista, x)`
 
 - **Sabrás explicar por qué** con un millón de datos bastan 20 preguntas.
-- **Python nuevo:** `elif`.
+- **Se empieza por** un estante de cómics ordenados por número, en el que hay que sacar uno para ver cuál es.
+- **Python nuevo:** `elif`. En la práctica, `bisect_left()` y `bisect_right()`.
 - **Dibujo:** casillas. *Compara:* buscar uno a uno, o descartando la mitad.
 - **Cambiar:** encontrar dónde habría que insertar un valor.
-- **Al límite:** Si la lista no está ordenada, puede no encontrar lo que sí está.
+- **Al límite:** Si la lista no está ordenada, puede no encontrar lo que sí está. Con repetidos, da uno cualquiera.
 - **Se resuelve:** ordenar antes, y cuándo compensa. Seguir buscando a la izquierda para dar el primero de los repetidos.
+- **Variantes:** con una sola pregunta por vuelta (`buscar_con_una_pregunta`), que es como la escribe Python, y calculando por dónde estará (`buscar_a_ojo`), como quien abre el diccionario por el final para buscar la Z.
 - **En la práctica:** `bisect_left`, que da el primero de los repetidos. Con millones de datos, el índice de una base de datos.
+- **Se mide:** `buscar_ordenada` y `bisect_left`. Se detiene pronto: el método ya era bueno.
+- **Una costumbre:** probar los bordes. Es donde fallan casi todas las búsquedas binarias mal escritas.
+- **Resolver:** en qué página del diccionario está una palabra (`pagina`), dónde empieza una lista girada (`donde_empieza`), la cima de una montaña (`cima`) y el camión más chico que hace el reparto (`camion`).
 
 ### 4.3 Orden por inserción
 
 `insercion(lista)`
 
 - **Sabrás explicar por qué** la parte izquierda está siempre ordenada.
-- **Python nuevo:** intercambiar `a, b = b, a`, copiar con `list()`.
+- **Se empieza por** seis cartas, que se pueden poner de 720 maneras: una sola es la buena.
+- **Python nuevo:** intercambiar `a, b = b, a`, copiar con `list()`. En los arreglos y las variantes, `.lower()`, `.replace()` e `.insert()`. En la práctica, `sorted()`, `.sort()` y `reverse=`.
 - **Dibujo:** casillas. *Pregunta:* ¿Hasta dónde retrocede este número?
 - **Cambiar:** ordenar de mayor a menor.
-- **Al límite:** Una lista al revés obliga a hacer todas las comparaciones.
-- **Se resuelve:** comparar sin mayúsculas ni tildes. La lista al revés no se arregla: pide otra idea, la de Mergesort (etapa 6).
+- **Al límite:** Una lista al revés obliga a hacer todas las comparaciones. Y con palabras, las mayúsculas y las tildes se van a otro sitio.
+- **Se resuelve:** comparar sin mayúsculas ni tildes, y con la ñ en su lugar. Para la lista al revés, dar primero saltos largos: es el orden de Shell. No alcanza a Mergesort (etapa 6), pero cabe en tres líneas más.
+- **Variantes:** buscar cada vez el menor de los que quedan (`seleccion`), y encontrar el sitio de cada carta por mitades (`insercion_a_mitades`).
 - **En la práctica:** `sorted`, con `key`. Aprovecha los trozos que ya venían en orden y usa la inserción en los cortos.
+- **Se mide:** `insercion` y `sorted`. La ventaja se dispara.
+- **Una costumbre:** saber qué pasa con los empates. Sirve para ordenar por dos cosas.
+- **Resolver:** ordenar palabras por su largo (`por_largo`), si dos palabras tienen las mismas letras (`son_anagramas`), cuánto de desordenada está una lista (`desorden`) y los dos valores que más se parecen (`mas_parecidos`).
 
 ### 4.4 Sumas acumuladas
 
 `acumular(lista)`
 
 - **Sabrás explicar por qué** la suma de cualquier tramo es una resta.
-- **Python nuevo:** último elemento `lista[-1]`.
+- **Se empieza por** el cuentakilómetros de una bici, que solo sabe el total. Con dos lecturas se sabe lo de en medio.
+- **Python nuevo:** último elemento `lista[-1]`. En los arreglos, `round()`. En la práctica, `accumulate()`, `initial=`, `np.cumsum()`, `.loc` y `.iloc`.
 - **Dibujo:** casillas. *Deja tocar:* Estira un tramo y mira qué dos acumulados se restan.
 - **Cambiar:** sumar un tramo sin recorrerlo.
-- **Al límite:** Si cambia un dato, hay que rehacer todo lo que viene después.
-- **Se resuelve:** sumar en céntimos, sin decimales. Si los datos cambian a menudo, hace falta otra estructura.
+- **Al límite:** Si cambia un dato, hay que rehacer todo lo que viene después. Con decimales, el error se arrastra.
+- **Se resuelve:** sumar en céntimos, sin decimales. Si los datos cambian a menudo hace falta otra estructura, y se dice cuál.
+- **Variantes:** sumar cada vez desde el principio (`acumular_desde_cero`), y por rondas (`acumular_por_rondas`), que trabaja más y espera menos: es como lo hace una tarjeta gráfica.
 - **En la práctica:** `accumulate`, de `itertools`, y `cumsum`, en `numpy` y `pandas`.
+- **Se mide:** `acumular` y `accumulate`. Gana unas pocas veces, y ahí se queda.
+- **Una costumbre:** decir si el último cuenta. En `pandas`, `.loc` lo incluye y `.iloc`, no.
+- **Resolver:** la lluvia entre dos fechas (`lluvia`), lo gastado cada día según el contador (`gasto_por_dia`), cuánta gente duerme cada noche en un hotel (`ocupacion`) y los días seguidos en los que más se anduvo (`mejores_dias`).
 
 ### 4.5 Subarreglo máximo
 
 `mejor_tramo(lista)`
 
 - **Sabrás explicar por qué** cuando lo acumulado es negativo conviene empezar de cero.
-- **Python nuevo:** `max`, `import`, medir con `time`.
+- **Se empieza por** lo que ganó y perdió un puesto del mercado cada día: qué días seguidos fueron los mejores.
+- **Python nuevo:** `max` y `min`, medir con `time`. En la práctica, dar una función a `accumulate`, y `np.minimum.accumulate()`.
 - **Dibujo:** comparador. *Compara:* tres métodos para la misma pregunta mientras la lista crece.
 - **Cambiar:** devolver también dónde empieza y termina.
-- **Al límite:** Si todos son negativos responde 0, el tramo vacío.
-- **Se resuelve:** empezar por el primer número y no por 0, si hay que elegir al menos un día.
-- **En la práctica:** no la trae nadie. Se escribe, así que aquí toca lo que hace fiable un código propio: su prueba, su explicación y qué rechaza.
+- **Al límite:** Si todos son negativos responde 0, el tramo vacío. Si todos son positivos, la lista entera.
+- **Se resuelve:** empezar por el primer número y no por 0, si hay que elegir al menos un día. Y restar a cada número lo normal, para que destaque lo que se sale.
+- **Variantes:** los otros métodos de la ficha, escritos: cada tramo desde cero (`mejor_tramo_probando_todos`) y con los totales (`mejor_tramo_con_totales`). Y uno más, también de una pasada: al total de ahora se le resta el menor de los anteriores (`mejor_tramo_con_el_menor`).
+- **En la práctica:** no la trae nadie. Se arma con dos piezas, `accumulate` y `max`, o con `numpy`.
+- **Se mide:** `mejor_tramo` y la de `numpy`, que usa la idea del menor total.
+- **Una costumbre:** comparar con la forma torpe, con mil listas al azar.
+- **Resolver:** la racha más larga (`racha`), un trozo de ADN (`zona_rica`), los trabajos que no se pueden hacer seguidos (`trabajos`) y una pista que da la vuelta (`en_circulo`).
 
 
 # Bloque 2. Técnicas
