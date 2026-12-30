@@ -25,6 +25,9 @@
 | **Letra Geist, servida por la propia web** | Distingue bien `0` de `O` y `1` de `l`, y tiene la misma versión para texto y para código. Es libre y así no se pide nada a Google. |
 | **Iconos de Lucide, con `@lucide/svelte`** | Son libres, de línea fina y hay uno para cada cosa. Solo se descargan los que se usan. La versión está fija en la 1.96.0 porque la 1.97.0 se publicó sin los archivos que dice traer. |
 | **`matplotlib` con los colores de la pantalla** | Se cambian con `rcParams`, que es lo que trae matplotlib para eso. El código no cambia, y al ejecutarlo en otro sitio sale la misma gráfica con los colores de allí. |
+| **Las fórmulas, con el LaTeX de `sympy` y Temml** | `sympy` también escribe MathML, que el navegador dibuja sin ayuda. Se probó con 40 expresiones: siete no salían, entre ellas las listas que da `solve`, y dos salían mal. Su LaTeX acierta en las 40. Temml lo pasa a MathML, pesa 50 kB comprimido y solo se descarga si hay una fórmula. KaTeX hace lo mismo y pesa la mitad más. |
+| **El SVG de una gráfica, al pedirlo** | Hacerlo siempre alargaría cada bloque que dibuja. Se guarda la figura de matplotlib, y se escribe solo cuando se baja. |
+| **El `.csv` se lee en la web, sin Python** | Se ve al momento, aunque Python no haya terminado de cargar. Son pocas líneas, y una prueba compara lo que leen con el módulo `csv`. |
 | **Dibujos en SVG con Svelte, sin librería** | Cada algoritmo necesita el suyo, y se mueve con los pasos que anota Python. Una librería de gráficos no los trae hechos. |
 | **axe para la accesibilidad** | Encuentra solo los fallos de contraste, nombres y teclado que se escapan a la vista. Se usa en las pruebas y no se publica con la web. |
 | **El avance vive en el navegador** | Sin cuentas ni base de datos. Va todo en una sola clave de `localStorage`, con un número de formato para poder cambiarlo. Pasarlo a otro dispositivo será exportar e importar un archivo. |

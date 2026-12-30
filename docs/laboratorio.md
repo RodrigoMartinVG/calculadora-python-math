@@ -48,7 +48,7 @@ Hay tres niveles, y ninguna acción está fuera del suyo. Así se sabe a qué af
 
 **Un cuaderno vacío pregunta qué quieres hacer** y ofrece por dónde empezar. Una de las opciones es un paseo: un cuaderno con notas que explica el laboratorio usándolo. Está en `ayuda/paseo.md`.
 
-**La memoria** es una lista con cada nombre, su tipo y un resumen de su valor. Se llama así porque es lo que se pierde al reiniciar. Al elegir un nombre se ve su contenido dibujado. Solo está lo tuyo: los algoritmos se ven al comienzo del cuaderno.
+**La memoria** es una lista con cada nombre, su tipo y un resumen de su valor. Se llama así porque es lo que se pierde al reiniciar. Al elegir un nombre se ve su contenido dibujado. Solo está lo tuyo: los algoritmos se ven al comienzo del cuaderno, y de una librería traída entera con `import *` se dice que está, sin poner sus cientos de nombres.
 
 **Buscar**, con Ctrl + K o ⌘ + K, funciona en toda la web. Encuentra cuadernos, archivos, fichas y todo lo que hay en Consulta. Desde el laboratorio, una página de Consulta se abre a la derecha, sin dejar el cuaderno.
 
@@ -116,6 +116,7 @@ En la fórmula de una función:
 
 - **Se crean, se cambian de nombre, se editan y se borran.** También se abren desde tu equipo y se bajan.
 - **Pueden ser código, `.py`, o datos:** `.txt`, `.csv` y `.json`. Un archivo de datos se lee con `open("ventas.csv")`, como siempre.
+- **Un `.csv` se ve como tabla**, con cuántas filas y columnas tiene, y como texto para cambiarlo. El separador se reconoce solo: Excel en español usa punto y coma. Debajo están las líneas para leerlo desde el cuaderno, ya con ese separador.
 - **Se usan de dos maneras.** Para coger lo que define, `from mis_funciones import mcm`. Para ejecutarlo entero, su botón «Ejecutar»; desde un bloque, `runpy.run_path("dados.py")`.
 - **Al ejecutarlo entero no ve lo que hay en el cuaderno**, y para enseñar algo tiene que usar `print`. Es lo que pasa en cualquier Python.
 - **Lo que un programa escribe con `open(…, "w")` aparece como un archivo más.**
@@ -150,6 +151,24 @@ Tres reglas para que no se estorben:
 - **Guardar en un archivo es siempre un botón.** Un archivo que se llena solo deja de ser tuyo.
 - **Las fichas y el laboratorio usan dos Python separados.** El de las fichas se reinicia cuando un cálculo tarda más de 10 segundos. Compartido, borraría todo lo definido en el laboratorio.
 
+## Resultados
+
+Debajo de un bloque está siempre lo que escribe Python, tal cual. Cuando hay una forma mejor de leerlo, va a continuación.
+
+| Si el valor es… | Además se ve |
+|---|---|
+| Una expresión de `sympy`, o una lista o un diccionario con alguna | La fórmula, como en un libro: fracciones, raíces, integrales y funciones a trozos |
+| Una lista de filas de números, o una tabla de `numpy` | La matriz, con sus corchetes |
+| Una lista de diccionarios con las mismas claves | Una tabla. Es lo que da `csv.DictReader` |
+| Una tabla de `pandas` | La tabla, en lugar de su texto, que ya es un dibujo de la tabla |
+
+- **Copiar** lleva al portapapeles lo que escribe Python: el valor, para pegarlo en otro bloque; si no lo hay, lo que se imprimió; y si falló, el mensaje de error, para buscarlo.
+- **Una gráfica se copia o se baja**, como PNG para un documento o como SVG, que se puede ampliar sin que pierda. Sale con los colores que se ven. Para tenerla con fondo claro, se cambia el tema y se ejecuta otra vez.
+- **El SVG se dibuja al pedirlo.** Por eso hace falta que la gráfica siga en la memoria: después de reiniciar solo queda el PNG.
+- **No se cambia un número de decimal a fracción con un botón:** lo que se ve dejaría de ser lo que tiene Python. Se hace con `Fraction` o con `round`.
+
+**Una nota también puede llevar fórmulas**, entre signos de dólar: `$x^2$` dentro de una frase, o `$$…$$` en su propia línea. Es la forma de escribirlas en Jupyter.
+
 ## Ver los datos
 
 Al elegir un nombre se dibuja con las mismas piezas de las fichas: una lista de números, en barras; una matriz, en tabla, y si es de 2 × 2 también como movimiento del plano; una red, en nodos. Solo se mira: no cambia el valor ni añade nada al lenguaje.
@@ -172,6 +191,11 @@ Los cuadernos, los archivos, las librerías que se trajeron, el código de los r
 
 Se puede bajar un archivo con todo para tener una copia o pasarlo a otro dispositivo. Cada cuaderno también se baja aparte, y funciona en cualquier Python: como un solo `.py` con los algoritmos que usa o, si usa archivos tuyos, como un `.zip` con todo. Las notas van como comentarios. Al abrir un archivo no se ejecuta nada hasta pulsar el botón.
 
+**También va y viene de Jupyter**, como `.ipynb`:
+
+- **Al bajarlo** lleva los resultados que están a la vista, y se abre en Jupyter, en Colab o en GitHub. Delante va una celda con los algoritmos que usa. Si usa archivos tuyos, otras celdas los escriben con `%%writefile`, que es de Jupyter. Al volver a abrirlo aquí, esas celdas no hacen falta y no salen.
+- **Al abrir uno,** sus celdas pasan a ser bloques y notas de un cuaderno nuevo. Los resultados no se traen: se ejecuta para verlos. Las órdenes que son de Jupyter y no de Python, como `%matplotlib inline` o `!pip`, quedan como comentarios, y se avisa.
+
 ## Qué no va a tener
 
 Recálculo automático, notación propia, órdenes que no son de Python, como `%run` o `!pip`, avisos sobre variables, cuentas de usuario, sincronización ni enlaces que lleven código dentro.
@@ -188,7 +212,7 @@ Recálculo automático, notación propia, órdenes que no son de Python, como `%
 | Entrega 14 | [Consulta](consulta.md) a la derecha: por temas, con una página para cada cosa, y siguiendo al cursor. Cada `plt.show()` enseña su gráfica |
 | Entrega 16 | La estética nueva: piezas, iconos, código en colores y las cabeceras de cada zona |
 | Entrega 17 | Cada acción en su sitio: lo de la web arriba, lo del cuaderno en su cabecera y lo de un bloque en el bloque |
-| Entrega 18 | Resultados: copiar, bajar gráficas, fórmulas de `sympy`, un `.csv` como tabla y `.ipynb` |
+| Entrega 18 | Resultados: copiar, bajar gráficas, fórmulas de `sympy` y en las notas, tablas, un `.csv` como tabla, y bajar y abrir `.ipynb` |
 | Entrega 19 | Los demás creadores: tablas de datos, redes, polinomios, sistemas, azar y comparar. «Ver paso a paso» también para funciones propias |
 | Etapas 5 a 8 | Dibujar redes, diccionarios y objetos |
 | Etapas 13 a 16 | Simulaciones animadas y sonido |

@@ -28,7 +28,12 @@ Va antes que lo que quedaba, porque todo lo que se construya después nace con e
   - [x] En el borde de cada bloque: + Código, + Nota y + Crear, para que se vea dónde va a caer
   - [x] En el explorador: «•••» en cada fila, y soltar archivos encima
   - [x] La memoria, solo para lo tuyo. Los algoritmos, en una franja al comienzo, por etapas
-- [ ] Entrega 18. **Resultados:** copiarlos, bajar las gráficas, fórmulas bien escritas, un `.csv` como tabla y bajar el cuaderno como `.ipynb`
+- [ ] Entrega 18. **Resultados.** En marcha
+  - [ ] Copiar un resultado o un error, y copiar o bajar una gráfica como PNG o SVG
+  - [ ] Las fórmulas de `sympy`, como en un libro. También en las notas
+  - [ ] Tablas: las de `numpy`, las de `pandas` y las listas que salen de leer un `.csv`
+  - [ ] Un `.csv` visto como tabla, con las líneas para leerlo
+  - [ ] Jupyter: bajar un cuaderno como `.ipynb`, con sus resultados, y abrir los de otros
 - [ ] Entrega 19. Los demás creadores y las otras ocho librerías
 
 **Después, las fichas: cómo se hace de verdad, y cómo se superan los límites**
@@ -127,7 +132,7 @@ Cada una es un pull request que se publica terminado.
 | 15 | **Algoritmo y variantes** | El oficial a la vista en las 20 fichas, y «Variantes» en la etapa 1 | Por revisar |
 | 16 | **La estética nueva** | Niveles de fondo, iconos, código en colores y un solo botón principal, en toda la web | Por revisar |
 | 17 | **Cada acción en su sitio** | El laboratorio, con las acciones de la web, del cuaderno y del bloque separadas | Por revisar |
-| 18 | **Resultados** | Copiar, bajar gráficas, fórmulas, `.csv` como tabla y `.ipynb` | |
+| 18 | **Resultados** | Copiar, bajar gráficas, fórmulas, `.csv` como tabla y `.ipynb` | En marcha |
 | 19 | **Lo que falta del laboratorio** | Los demás creadores, ocho librerías y paso a paso de funciones propias | |
 | 20 | **En la práctica** | Cómo se resuelve con las librerías que usa todo el mundo, en las cinco fichas de la etapa 1 | |
 | 21 a 23 | **Etapas 2, 3 y 4 completas** | Contexto, límites resueltos, variantes, «En la práctica» y problemas, una etapa por entrega | |
@@ -173,6 +178,7 @@ Lo que se decidió distinto de lo previsto, y por qué.
 
 | Fecha | Cambio | Motivo |
 |---|---|---|
+| 30 dic 2026 | Las fórmulas se dibujan con una librería pequeña, Temml, y no solo con el navegador. La entrega 18 también abre cuadernos de Jupyter | Al probar 40 fórmulas, sin ella fallaban nueve. Y los cuadernos de otros traen fórmulas en sus notas: con esto se ven |
 | 30 dic 2026 | Un paso nuevo en cada ficha, «En la práctica», en la entrega 20. Las etapas 2 a 4 pasan a ser la 21, la 22 y la 23 | Quieres ver cómo se resuelve en la industria. Va después de la entrega 19, que trae las librerías que faltan, y antes de rehacer las etapas, para abrir cada ficha una sola vez |
 | 30 dic 2026 | La estética nueva, las acciones y los resultados van antes que lo que quedaba del laboratorio | La imagen que trajiste ordena mejor la pantalla, y así lo que venga ya nace con ese aspecto |
 | 30 dic 2026 | Cuatro entregas nuevas antes de las etapas 2 a 4: la mesa, Crear, Consulta y las variantes | Tras probarlo dijiste que cuesta encontrar las cosas, que falta crear objetos y que no se ve cuál es el algoritmo de cada ficha. Las etapas se rehacen una sola vez, ya con variantes |
