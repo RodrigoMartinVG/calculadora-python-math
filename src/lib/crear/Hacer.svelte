@@ -14,8 +14,8 @@
 			.filter((linea) => linea && !/^(from|import|#)/.test(linea))
 			.map((linea) => linea.trim())
 			.join(' ');
-	const todas = $derived(acciones(uno, cuaderno.definido.nombres));
 	const escrito = $derived(dondeSeDefine(uno.nombre));
+	const todas = $derived(acciones(uno, cuaderno.definido.nombres, escrito?.hallado));
 	const seDibuja = $derived(deUnaVariable(uno) || (uno.forma === 'lista' && uno.texto !== '[]'));
 </script>
 

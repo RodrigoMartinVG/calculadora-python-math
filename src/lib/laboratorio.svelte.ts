@@ -6,7 +6,7 @@ import { enCurso } from './python/cuaderno.svelte.ts';
 
 export type Panel = 'problema' | 'memoria' | 'consulta';
 
-export type Que = 'matriz' | 'funcion' | 'lista' | 'grafica';
+export type Que = Hallado['que'] | 'grafica' | 'comparacion';
 interface Creando {
 	que: Que;
 	/** En qué lugar del cuaderno irá. */

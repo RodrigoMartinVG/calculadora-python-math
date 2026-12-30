@@ -143,6 +143,22 @@ type Ordenes = {
 		argumentos: [codigo: string, nombre: string, desde: number, hasta: number, tramos: number];
 		salida: Curva;
 	};
+	resolver: {
+		argumentos: [filas: string[][], resultados: string[]];
+		salida: { cuantas: 'una' | 'ninguna' | 'infinitas'; valores: string[] };
+	};
+	comparar: {
+		argumentos: [importa: string, datos: string, llamadas: string[], tamanos: number[]];
+		salida: {
+			/** El último tamaño con el que se probaron. */
+			n: number;
+			/** Por cada tamaño, él y los segundos de cada una. */
+			tiempos?: number[][];
+			/** Lo que da cada una, si no es lo mismo. */
+			distintos?: string[];
+			error?: ErrorBloque;
+		};
+	};
 	seguir: {
 		argumentos: [codigo: string, nombre: string | null, archivos: Archivos, antes: string];
 		salida: Seguimiento;

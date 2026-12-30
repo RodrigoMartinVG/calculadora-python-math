@@ -6,6 +6,26 @@ librerias: statistics, pandas, collections
 
 Los archivos están a la izquierda del laboratorio, en Funciones y en Datos. Un programa los encuentra por su nombre, como en cualquier ordenador.
 
+## Escribir una tabla de datos
+
+Una lista en la que cada fila es un diccionario con los nombres de las columnas. En **Crear** se escribe casilla a casilla, o se pega una hoja de cálculo.
+
+```python
+ventas = [
+    {"día": "lunes", "kilos": 3},
+    {"día": "martes", "kilos": 5.5},
+]
+print(ventas[1]["kilos"])
+print(sum(fila["kilos"] for fila in ventas))
+print(max(ventas, key=lambda fila: fila["kilos"]))
+```
+
+```salida
+5.5
+8.5
+{'día': 'martes', 'kilos': 5.5}
+```
+
 ## Leer un archivo de texto
 
 `with` lo cierra al terminar. Cada línea llega como un texto.

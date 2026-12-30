@@ -37,8 +37,7 @@
 		{ id: 'seguidos', texto: 'Seguidos', formula: 'n', si: '' },
 		{ id: 'cuadrados', texto: 'Cuadrados', formula: 'n**2', si: '' },
 		{ id: 'pares', texto: 'Solo los pares', formula: 'n', si: 'n % 2 == 0' },
-		{ id: 'primos', texto: 'Solo los primos', formula: 'n', si: 'es_primo(n)' },
-		{ id: 'azar', texto: 'Al azar', formula: 'random.randint(1, 6)', si: '' }
+		{ id: 'primos', texto: 'Solo los primos', formula: 'n', si: 'es_primo(n)' }
 	];
 	const opciones = [
 		{ id: 'mano', texto: 'A mano', hacer: () => (modo = 'mano') },

@@ -1,10 +1,14 @@
 <script lang="ts">
 	import Check from '@lucide/svelte/icons/check';
 	import ChartSpline from '@lucide/svelte/icons/chart-spline';
+	import Dices from '@lucide/svelte/icons/dices';
+	import Equal from '@lucide/svelte/icons/equal';
 	import Footprints from '@lucide/svelte/icons/footprints';
 	import Grid from '@lucide/svelte/icons/grid-3x3';
 	import List from '@lucide/svelte/icons/list';
 	import Play from '@lucide/svelte/icons/play';
+	import Table from '@lucide/svelte/icons/table';
+	import Waypoints from '@lucide/svelte/icons/waypoints';
 	import X from '@lucide/svelte/icons/x';
 	import { almacen, type Trozo } from '#lib/almacen.svelte.ts';
 	import { hallar, queSeguir } from '#lib/crear/leer.ts';
@@ -46,7 +50,12 @@
 	const CON = {
 		matriz: { donde: 'en la cuadrícula', Icono: Grid },
 		funcion: { donde: 'con su curva', Icono: ChartSpline },
-		lista: { donde: 'en su formulario', Icono: List }
+		lista: { donde: 'en su formulario', Icono: List },
+		tabla: { donde: 'en su tabla', Icono: Table },
+		red: { donde: 'en su dibujo', Icono: Waypoints },
+		azar: { donde: 'en su formulario', Icono: Dices },
+		polinomio: { donde: 'con su curva', Icono: ChartSpline },
+		sistema: { donde: 'con sus ecuaciones', Icono: Equal }
 	};
 	/** Lo que se puede ver paso a paso: el bloque, o la función a la que llama. */
 	const seguible = $derived.by(() => {

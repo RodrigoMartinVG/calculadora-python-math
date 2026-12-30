@@ -1,10 +1,11 @@
 /**
- * Lee un código y encuentra lo que se puede volver a abrir en un creador: matrices, listas y
- * funciones. Solo mira lo escrito. No guarda nada aparte, y lo que no reconoce no lo toca.
+ * Lee un código y encuentra lo que se puede volver a abrir en un creador: matrices, listas,
+ * funciones, tablas… Solo mira lo escrito. No guarda nada aparte, y lo que no reconoce no lo toca.
  */
-import { parser } from '@lezer/python';
-
-type SyntaxNode = ReturnType<typeof parser.parse>['topNode'];
+import { conErrores, hijos, raizDe, type Nodo, type Texto } from './arbol.ts';
+import { leerSistema, type Sistema } from './ecuaciones.ts';
+import { leerAzar, leerRed, leerTabla, type Azar, type Red, type Tabla } from './leerDatos.ts';
+import { leerNumero } from './racional.ts';
 
 /** Una lista que se cuenta: `[n**2 for n in range(1, 11) if n % 2 == 0]`. */
 export interface Cuenta {
@@ -26,7 +27,12 @@ export type Leido =
 	| { que: 'matriz'; numpy: boolean; formula: string; filas: string; columnas: string }
 	| { que: 'lista'; valores: string[] }
 	| ({ que: 'lista' } & Cuenta)
-	| { que: 'funcion'; letra: string; ajustes: Record<string, string>; trozos: Trozo[] };
+	| { que: 'funcion'; letra: string; ajustes: Record<string, string>; trozos: Trozo[] }
+	| { que: 'polinomio'; coeficientes: string[] }
+	| ({ que: 'sistema'; nombreResultados: string } & Sistema)
+	| Tabla
+	| Red
+	| Azar;
 export type Hallado = Leido & {
 	nombre: string;
 	/** Dónde empieza y dónde acaba en el código. */
@@ -34,22 +40,6 @@ export type Hallado = Leido & {
 	fin: number;
 };
 
-/** Los hijos de un nodo, sin comas ni corchetes. */
-function hijos(nodo: SyntaxNode) {
-	const suyos: SyntaxNode[] = [];
-	for (let hijo = nodo.firstChild; hijo; hijo = hijo.nextSibling)
-		if (/^[A-Z]/.test(hijo.name) && hijo.name !== 'Comment') suyos.push(hijo);
-	return suyos;
-}
-
-/** Algo está a medio escribir. */
-function conErrores(nodo: SyntaxNode) {
-	let hay = false;
-	nodo.cursor().iterate(({ type }) => {
-		if (type.isError) hay = true;
-	});
-	return hay;
-}
 /** Los formularios solo escriben números enteros en los tamaños y en los límites. */
 const ENTERO = /^-?\d+$/;
 const MUCHAS = 30;
@@ -61,25 +51,43 @@ export function nombresDe(expresion: string): string[] | null {
 	let bien = true;
 	// Entre paréntesis solo cabe una expresión: así `x = 1` no pasa por buena.
 	const texto = `(${expresion})`;
-	const arbol = parser.parse(texto);
-	const suya = arbol.topNode.firstChild?.firstChild;
+	const arbol = raizDe(texto);
+	const suya = arbol.firstChild?.firstChild;
 	if (suya?.name !== 'ParenthesizedExpression' || suya.to !== texto.length) return null;
-	arbol.iterate({
-		enter: ({ type, from, to }) => {
-			if (type.isError) bien = false;
-			if (type.name === 'VariableName') nombres.add(texto.slice(from, to));
-		}
+	arbol.cursor().iterate(({ type, from, to }) => {
+		if (type.isError) bien = false;
+		if (type.name === 'VariableName') nombres.add(texto.slice(from, to));
 	});
 	return bien ? [...nombres] : null;
 }
 
+/** Las líneas de comentario que están pegadas encima de un lugar, sin la almohadilla. */
+function comentario(codigo: string, lugar: number) {
+	const suyo = /(?:^[ \t]*#.*\n)+$/m.exec(codigo.slice(0, lugar));
+	return {
+		principio: suyo ? suyo.index : lugar,
+		lineas: suyo
+			? suyo[0]
+					.trimEnd()
+					.split('\n')
+					.map((linea) => linea.replace(/^\s*#\s*/, ''))
+			: []
+	};
+}
+/** La línea `random.seed(1)` que está justo encima. */
+function semillaDe(codigo: string, lugar: number) {
+	const [escrita, semilla] =
+		/(?:^|(?<=\n))random\.seed\((\d+)\)\n$/.exec(codigo.slice(0, lugar)) ?? [];
+	return { principio: lugar - (escrita?.length ?? 0), semilla: semilla ?? '' };
+}
+
 export function hallar(codigo: string): Hallado[] {
-	const texto = ({ from, to }: SyntaxNode) => codigo.slice(from, to);
+	const texto = ({ from, to }: Nodo) => codigo.slice(from, to);
 	const hallados: Hallado[] = [];
 	/** Los `a = 2` que hay justo encima de lo que se está mirando. */
 	let encima: { nombre: string; valor: string; principio: number }[] = [];
 
-	for (const nodo of hijos(parser.parse(codigo).topNode)) {
+	for (const nodo of hijos(raizDe(codigo))) {
 		if (conErrores(nodo)) {
 			encima = [];
 			continue;
@@ -91,8 +99,19 @@ export function hallar(codigo: string): Hallado[] {
 				continue;
 			}
 			const nombre = texto(quien);
-			const leido = leerMatriz(valor, texto) ?? leerLista(valor, texto);
-			if (leido) hallados.push({ ...leido, nombre, principio: nodo.from, fin: valor.to });
+			const { principio, semilla } = semillaDe(codigo, nodo.from);
+			const azar = leerAzar(valor, texto, semilla);
+			const leido =
+				azar ??
+				leerTabla(valor, texto) ??
+				leerRed(valor, texto) ??
+				leerMatriz(valor, texto) ??
+				leerLista(valor, texto);
+			const suyo = { nombre, principio: azar ? principio : nodo.from, fin: valor.to };
+			const anterior = hallados.at(-1);
+			const sistema = leido && juntar(codigo, anterior, { ...leido, ...suyo });
+			if (sistema) hallados.splice(-1, 1, sistema);
+			else if (leido) hallados.push(comoPolinomio(codigo, { ...leido, ...suyo }));
 			if (/^-?\d+(\.\d+)?$/.test(texto(valor)))
 				encima.push({ nombre, valor: texto(valor), principio: nodo.from });
 			else encima = [];
@@ -121,11 +140,56 @@ export function hallar(codigo: string): Hallado[] {
 	return hallados;
 }
 
+/** Una lista con `# Polinomio: …` encima. Si la fórmula ya no es esa, valen los números. */
+function comoPolinomio(codigo: string, lista: Hallado): Hallado {
+	const { principio, lineas } = comentario(codigo, lista.principio);
+	const { nombre, fin } = lista;
+	return lista.que === 'lista' && 'valores' in lista && /^Polinomio:/.test(lineas.at(-1) ?? '')
+		? {
+				que: 'polinomio',
+				coeficientes: lista.valores,
+				nombre,
+				principio: codigo.lastIndexOf('#', lista.principio - 1 - lineas.at(-1)!.length),
+				fin
+			}
+		: lista;
+}
+
+/**
+ * Una matriz y, en la línea siguiente, una lista: es un sistema si encima están sus ecuaciones.
+ * De ellas salen los nombres de las incógnitas. Los números, de la matriz y de la lista.
+ */
+function juntar(codigo: string, matriz: Hallado | undefined, lista: Hallado): Hallado | null {
+	if (matriz?.que !== 'matriz' || !('casillas' in matriz) || matriz.numpy) return null;
+	if (lista.que !== 'lista' || !('valores' in lista)) return null;
+	if (codigo.slice(matriz.fin, lista.principio) !== '\n') return null;
+	const { principio, lineas } = comentario(codigo, matriz.principio);
+	const leido = leerSistema(lineas.join('\n'));
+	const { casillas } = matriz;
+	const cuadra =
+		'incognitas' in leido &&
+		leido.incognitas.length === casillas[0]!.length &&
+		casillas.length === lista.valores.length &&
+		[...casillas.flat(), ...lista.valores].every((valor) => leerNumero(valor));
+	return cuadra
+		? {
+				que: 'sistema',
+				incognitas: leido.incognitas,
+				filas: casillas,
+				resultados: lista.valores,
+				nombre: matriz.nombre,
+				nombreResultados: lista.nombre,
+				principio,
+				fin: lista.fin
+			}
+		: null;
+}
+
 /** Dentro de estos, los datos de una llamada son nombres que solo existen ahí. */
 const APARTE = /^(Lambda|.*Comprehension)Expression$/;
 
 /** Una llamada a una de esas funciones, tal como está escrita: `mediana([3, 1, 2])`. */
-function llamadaEn(nodo: SyntaxNode, codigo: string, funciones: string[]) {
+function llamadaEn(nodo: Nodo, codigo: string, funciones: string[]) {
 	let hallada: { nombre: string; codigo: string } | null = null;
 	nodo.cursor().iterate(({ name, node }) => {
 		if (hallada || APARTE.test(name)) return false;
@@ -137,7 +201,7 @@ function llamadaEn(nodo: SyntaxNode, codigo: string, funciones: string[]) {
 }
 
 /** Lo que prepara los datos de una llamada: lo que hay encima, sin las funciones. */
-const deAntes = (nodos: SyntaxNode[], codigo: string) =>
+const deAntes = (nodos: Nodo[], codigo: string) =>
 	nodos
 		.filter(({ name }) => !/^(Function|Class|Decorated)/.test(name))
 		.map(({ from, to }) => codigo.slice(from, to).trimEnd())
@@ -145,7 +209,7 @@ const deAntes = (nodos: SyntaxNode[], codigo: string) =>
 
 /** La última llamada que no está dentro de un bucle ni de otra función. */
 export function ultimaLlamada(codigo: string, funciones: string[]) {
-	const nodos = hijos(parser.parse(codigo).topNode);
+	const nodos = hijos(raizDe(codigo));
 	for (const [i, nodo] of [...nodos.entries()].toReversed()) {
 		if (!/^(Expression|Assign)Statement$/.test(nodo.name) || conErrores(nodo)) continue;
 		const llamada = llamadaEn(nodo, codigo, funciones);
@@ -159,7 +223,7 @@ export function ultimaLlamada(codigo: string, funciones: string[]) {
  * función a la que llama al final. Las que define él mismo también cuentan.
  */
 export function queSeguir(codigo: string, funciones: string[]) {
-	const nodos = hijos(parser.parse(codigo).topNode);
+	const nodos = hijos(raizDe(codigo));
 	if (nodos.some(conErrores)) return null;
 	if (nodos.some(({ name }) => /^(For|While|If)Statement$/.test(name)))
 		return { nombre: null, codigo, antes: '' };
@@ -170,10 +234,8 @@ export function queSeguir(codigo: string, funciones: string[]) {
 	return llamada && { ...llamada, antes: deAntes(nodos.slice(0, -1), codigo) };
 }
 
-type Texto = (nodo: SyntaxNode) => string;
-
 /** `np.array(…)` es la misma matriz, guardada de otra forma. */
-function sinNumpy(nodo: SyntaxNode, texto: Texto): [SyntaxNode, boolean] {
+function sinNumpy(nodo: Nodo, texto: Texto): [Nodo, boolean] {
 	if (nodo.name !== 'CallExpression') return [nodo, false];
 	const [llamada, datos] = hijos(nodo);
 	const dentro = datos ? hijos(datos) : [];
@@ -182,7 +244,7 @@ function sinNumpy(nodo: SyntaxNode, texto: Texto): [SyntaxNode, boolean] {
 		: [nodo, false];
 }
 
-function leerMatriz(nodo: SyntaxNode, texto: Texto): Leido | null {
+function leerMatriz(nodo: Nodo, texto: Texto): Leido | null {
 	const [valor, numpy] = sinNumpy(nodo, texto);
 	if (valor.name === 'ArrayExpression') {
 		const filas = hijos(valor);
@@ -215,7 +277,7 @@ function leerMatriz(nodo: SyntaxNode, texto: Texto): Leido | null {
 		: null;
 }
 
-function leerLista(nodo: SyntaxNode, texto: Texto): Leido | null {
+function leerLista(nodo: Nodo, texto: Texto): Leido | null {
 	if (nodo.name === 'ArrayExpression') {
 		const valores = hijos(nodo);
 		return valores.some(({ name }) => /^(Array|Dictionary|Set|Tuple)/.test(name))
@@ -233,7 +295,7 @@ function leerLista(nodo: SyntaxNode, texto: Texto): Leido | null {
 	return cuenta && !cuenta.formula.startsWith('[') ? { que: 'lista', ...cuenta } : null;
 }
 
-function leerRango(nodo: SyntaxNode, texto: Texto) {
+function leerRango(nodo: Nodo, texto: Texto) {
 	const [llamada, datos] = nodo.name === 'CallExpression' ? hijos(nodo) : [];
 	if (!llamada || !datos || texto(llamada) !== 'range') return null;
 	const limites = hijos(datos).map(texto);
@@ -245,7 +307,7 @@ function leerRango(nodo: SyntaxNode, texto: Texto) {
 }
 
 /** Una lista por comprensión con un solo `for` sobre un `range`. */
-function leerCuenta(nodo: SyntaxNode, texto: Texto): Cuenta | null {
+function leerCuenta(nodo: Nodo, texto: Texto): Cuenta | null {
 	if (nodo.name !== 'ArrayComprehensionExpression') return null;
 	const palabras: string[] = [];
 	for (let hijo = nodo.firstChild; hijo; hijo = hijo.nextSibling)
@@ -259,7 +321,7 @@ function leerCuenta(nodo: SyntaxNode, texto: Texto): Cuenta | null {
 }
 
 /** Una función de una variable que solo da un valor, o uno distinto según el caso. */
-function leerFuncion(nodo: SyntaxNode, texto: Texto) {
+function leerFuncion(nodo: Nodo, texto: Texto) {
 	const [nombre, parametros, cuerpo, ...mas] = hijos(nodo);
 	if (!nombre || parametros?.name !== 'ParamList' || cuerpo?.name !== 'Body' || mas.length)
 		return null;
@@ -268,10 +330,10 @@ function leerFuncion(nodo: SyntaxNode, texto: Texto) {
 	return trozos ? { que: 'funcion' as const, nombre: texto(nombre), letra, trozos } : null;
 }
 
-function valorDe(cuerpo: SyntaxNode, texto: Texto): Trozo[] | null {
+function valorDe(cuerpo: Nodo, texto: Texto): Trozo[] | null {
 	const [primero, segundo, ...mas] = hijos(cuerpo);
 	if (!primero || mas.length) return null;
-	const devuelve = (nodo: SyntaxNode | undefined) => {
+	const devuelve = (nodo: Nodo | undefined) => {
 		const [valor, ...otros] = nodo?.name === 'ReturnStatement' ? hijos(nodo) : [];
 		return valor && !otros.length ? texto(valor) : null;
 	};

@@ -107,6 +107,51 @@ def test_mirar_no_deja_nada_definido(pedir, ejecutar):
     assert pedir("mirar", "", "falta")["error"]["tipo"] == "NameError"
 
 
+def test_mirar_no_cambia_los_numeros_al_azar_del_cuaderno(pedir, ejecutar):
+    ejecutar("import random\nrandom.seed(5)")
+    antes = pedir("mirar", "import random\nrandom.seed(1)", "random.random()")["valor"]
+    assert antes == "0.13436424411240122"
+    assert ejecutar("random.random()")["valor"] == "0.6229016948897019"
+
+
+def test_resuelve_un_sistema(pedir):
+    def resolver(filas, resultados):
+        r = pedir("resolver", filas, resultados)
+        return r["cuantas"], r["valores"]
+
+    assert resolver([["2", "1"], ["1", "3"]], ["5", "10"]) == ("una", ["1", "3"])
+    assert resolver([["0", "2"], ["3", "0"]], ["1", "1"]) == ("una", ["1/3", "1/2"])
+    assert resolver([["0.1", "1/3"], ["1", "0"]], ["1", "0"]) == ("una", ["0", "3"])
+    assert resolver([["1", "1"], ["2", "2"]], ["1", "3"]) == ("ninguna", [])
+    assert resolver([["1", "1"], ["2", "2"]], ["1", "2"]) == ("infinitas", [])
+    assert resolver([["1", "1"]], ["1"]) == ("infinitas", [])
+    # Con más ecuaciones que incógnitas, puede haber una o ninguna.
+    assert resolver([["1"], ["2"]], ["3", "6"]) == ("una", ["3"])
+    assert resolver([["1"], ["2"]], ["3", "7"]) == ("ninguna", [])
+
+
+def test_compara_dos_funciones(pedir, ejecutar):
+    AZAR = "[random.random() for _ in range(n)]"
+    r = pedir("comparar", "import random", AZAR, ["insercion(datos)", "sorted(datos)"], [20, 40])
+    assert r["n"] == 40 and [fila[0] for fila in r["tiempos"]] == [20, 40]
+    assert all(len(fila) == 3 and min(fila[1:]) >= 0 for fila in r["tiempos"])
+
+    # La primera ordena la suya, y la segunda no se la encuentra ordenada.
+    ejecutar("def primero(xs):\n    return xs[0]\ndef menor(xs):\n    xs.sort()\n    return xs[0]")
+    r = pedir("comparar", "", "list(range(n, 0, -1))", ["menor(datos)", "primero(datos)"], [20])
+    assert r == {"distintos": ["1", "4"], "n": 4}
+    assert "TypeError" == pedir("comparar", "", "n", ["sum(datos)", "n"], [5])["error"]["tipo"]
+    # Sumar en otro orden cambia la última cifra, y no por eso dan cosas distintas.
+    r = pedir("comparar", "", "[0.1, 0.2, 0.3]", ["sum(datos)", "sum(datos[::-1])"], [5])
+    assert r["n"] == 5
+
+
+def test_comparar_se_para_antes_de_tardar_demasiado(pedir, ejecutar):
+    ejecutar("def lenta(n):\n    return 1 if n < 2 else lenta(n - 1) + lenta(n - 2)")
+    r = pedir("comparar", "", "n", ["lenta(n)", "lenta(n)"], [200, 400])
+    assert r["tiempos"] == [] and 8 <= r["n"] <= 32
+
+
 def test_una_curva(pedir, ejecutar):
     ejecutar("def doble(x):\n    return 2 * x")
     r = pedir("curva", "def f(x):\n    return doble(x) + 1", "f", -1, 1, 4)

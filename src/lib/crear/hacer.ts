@@ -1,6 +1,11 @@
 /** Qué se puede hacer con algo de la memoria. Cada cosa es un código corto, que se ve. */
 import { lista, matriz } from '#lib/figuras/numeros.ts';
 import type { Nombre } from '#lib/python/cuaderno.svelte.ts';
+import { hallar, type Hallado } from './leer.ts';
+import type { Red, Tabla } from './leerDatos.ts';
+import { libre } from './python.ts';
+import { enPython } from './redes.ts';
+import { claseDe, entreComillas } from './tablas.ts';
 
 export interface Accion {
 	texto: string;
@@ -18,7 +23,7 @@ const medidas = ({ forma, texto }: Nombre) => {
 	return filas.every((fila) => fila.length === ancho) ? [filas.length, ancho] : [0, 0];
 };
 
-function conMatriz(una: Nombre, memoria: Nombre[]): Accion[] {
+function conMatriz(una: Nombre, memoria: Nombre[], escrita?: Hallado): Accion[] {
 	const [alto, ancho] = medidas(una) as [number, number];
 	if (!alto || !ancho) return [];
 	const A = una.nombre;
@@ -28,9 +33,24 @@ function conMatriz(una: Nombre, memoria: Nombre[]): Accion[] {
 	const vector = otras.find(
 		({ forma, texto }) => forma === 'lista' && lista(texto).length === ancho
 	)?.nombre;
+	const suyos = escrita?.que === 'sistema' && escrita.nombreResultados;
+	const resultados = otras.find(
+		({ nombre, forma, texto }) =>
+			forma === 'lista' && lista(texto).length === alto && (!suyos || nombre === suyos)
+	)?.nombre;
 	const cuadrada = alto === ancho;
+	const resolver: Accion[] = resultados
+		? [
+				{
+					texto: `Resolver el sistema con ${resultados}`,
+					codigo: `from sympy import Matrix, linsolve\n\nlinsolve((Matrix(${A}), Matrix(${resultados})))`,
+					etapa: 9
+				}
+			]
+		: [];
 	const conSympy = (que: string) => `from sympy import Matrix\n\nMatrix(${A})${que}`;
 	return [
+		...(suyos ? resolver : []),
 		{ texto: 'Trasponer', codigo: `transpuesta(${A})` },
 		...(cuadrada ? [{ texto: 'Multiplicar por sí misma', codigo: `producto(${A}, ${A})` }] : []),
 		...(deAlto
@@ -53,7 +73,8 @@ function conMatriz(una: Nombre, memoria: Nombre[]): Accion[] {
 					{ texto: 'Determinante', codigo: conSympy('.det()'), etapa: 6 },
 					{ texto: 'Inversa', codigo: conSympy('.inv().tolist()'), etapa: 9 }
 				]
-			: [])
+			: []),
+		...(suyos ? [] : resolver)
 	];
 }
 
@@ -101,6 +122,182 @@ function conLista({ nombre: v, texto }: Nombre): Accion[] {
 		{
 			texto: 'Cuántos, mínimo, máximo y media',
 			codigo: `len(${v}), min(${v}), max(${v}), sum(${v}) / len(${v})`
+		},
+		contar(v)
+	];
+}
+const contar = (v: string): Accion => ({
+	texto: 'Cuántas veces sale cada uno',
+	codigo: `from collections import Counter\n\nCounter(${v})`
+});
+
+function conPolinomio({ nombre: p }: Nombre, memoria: Nombre[]): Accion[] {
+	const f = libre(
+		[...'fgh'],
+		memoria.map(({ nombre }) => nombre)
+	);
+	return [
+		{ texto: 'Su valor en un punto', codigo: `evaluar(${p}, 2)` },
+		{
+			texto: `Convertirlo en la función ${f}`,
+			codigo: `def ${f}(x):\n    return evaluar(${p}, x)`
+		},
+		{
+			texto: 'Derivarlo',
+			codigo: `# Cada número se multiplica por su potencia, que baja uno. El suelto desaparece.
+[c * (len(${p}) - 1 - i) for i, c in enumerate(${p}[:-1])]`,
+			etapa: 5
+		},
+		{
+			texto: 'Dónde vale cero',
+			codigo: `import numpy as np\n\nnp.roots(${p})`,
+			etapa: 5
+		}
+	];
+}
+
+/** Las columnas de una tabla: la primera de números, la primera de textos y si falta algo. */
+function columnasDe({ columnas, filas }: Tabla) {
+	const todas = columnas.map(({ nombre, comoTexto }, j) => {
+		const suyas = filas.map((fila) => fila[j]!);
+		return { nombre, clase: claseDe(suyas, comoTexto), entera: suyas.every(Boolean) };
+	});
+	// Con un hueco no se puede sumar ni ordenar: antes, una que esté completa.
+	const buscar = (clase: string) =>
+		todas.find((c) => c.clase === clase && c.entera) ?? todas.find((c) => c.clase === clase);
+	return { primera: todas[0]!, numero: buscar('números'), grupo: buscar('textos') };
+}
+
+function conTabla({ nombre: t }: Nombre, tabla: Tabla, memoria: Nombre[]): Accion[] {
+	const { primera, numero, grupo } = columnasDe(tabla);
+	const una = numero ?? primera;
+	const de = (columna: { nombre: string }) => `fila[${entreComillas(columna.nombre)}]`;
+	const hay = numero && !numero.entera ? ` if ${de(numero)} is not None` : '';
+	const total = libre(
+		['total', 'suma', 'total_2'],
+		memoria.map(({ nombre }) => nombre)
+	);
+	return [
+		{ texto: `La columna ${una.nombre}`, codigo: `[${de(una)} for fila in ${t}]` },
+		...(numero
+			? [{ texto: `Sumar ${numero.nombre}`, codigo: `sum(${de(numero)} for fila in ${t}${hay})` }]
+			: []),
+		...(una.entera
+			? [
+					{
+						texto: `Ordenar por ${una.nombre}`,
+						codigo: `sorted(${t}, key=lambda fila: ${de(una)})`
+					}
+				]
+			: []),
+		...(numero && grupo
+			? [
+					{
+						texto: `Sumar ${numero.nombre} por ${grupo.nombre}`,
+						codigo: `# get da 0 la primera vez que sale cada uno.
+${total} = {}
+for fila in ${t}:${hay ? `\n    if ${de(numero)} is None:\n        continue` : ''}
+    ${total}[${de(grupo)}] = ${total}.get(${de(grupo)}, 0) + ${de(numero)}
+${total}`
+					}
+				]
+			: []),
+		...(grupo
+			? [
+					{
+						texto: `Cuántas filas hay de cada ${grupo.nombre}`,
+						codigo: `from collections import Counter\n\nCounter(${de(grupo)} for fila in ${t})`
+					}
+				]
+			: []),
+		{ texto: 'Pasarla a pandas', codigo: `import pandas as pd\n\npd.DataFrame(${t})` }
+	];
+}
+
+/** Con pandas, cada cosa es un método. Los nombres de las columnas se saben si está escrita aquí. */
+function conPandas({ nombre: t }: Nombre, tabla: Tabla | undefined): Accion[] {
+	const { numero, grupo } = tabla ? columnasDe(tabla) : {};
+	const de = (columna: { nombre: string }) => `[${entreComillas(columna.nombre)}]`;
+	return [
+		{ texto: 'Resumen de los números', codigo: `${t}.describe()` },
+		...(numero
+			? [
+					{ texto: `Sumar ${numero.nombre}`, codigo: `${t}${de(numero)}.sum()` },
+					{
+						texto: `Ordenar por ${numero.nombre}`,
+						codigo: `${t}.sort_values(${entreComillas(numero.nombre)})`
+					}
+				]
+			: []),
+		...(numero && grupo
+			? [
+					{
+						texto: `Sumar ${numero.nombre} por ${grupo.nombre}`,
+						codigo: `${t}.groupby(${entreComillas(grupo.nombre)})${de(numero)}.sum()`
+					}
+				]
+			: []),
+		...(grupo
+			? [
+					{
+						texto: `Cuántas filas hay de cada ${grupo.nombre}`,
+						codigo: `${t}${de(grupo)}.value_counts()`
+					}
+				]
+			: [])
+	];
+}
+
+function conRed({ nombre: red }: Nombre, { puntos, lineas, dirigida, pesada }: Red): Accion[] {
+	const primero = puntos.find((punto) => lineas.some(({ de }) => de === punto))!;
+	const vistos = [primero];
+	for (const punto of vistos)
+		for (const { de, a } of lineas) {
+			const otro = de === punto ? a : !dirigida && a === punto ? de : null;
+			if (otro && !vistos.includes(otro)) vistos.push(otro);
+		}
+	const ultimo = vistos.at(-1)!;
+	const Tipo = dirigida ? 'DiGraph' : 'Graph';
+	// networkx quiere cada número con su nombre: {"A": {"B": {"weight": 4}}}.
+	const suya = pesada
+		? `nx.${Tipo}({p: {v: {"weight": n} for v, n in vecinos.items()} for p, vecinos in ${red}.items()})`
+		: `nx.${Tipo}(${red})`;
+	return [
+		{ texto: `Los vecinos de ${primero}`, codigo: `${red}[${enPython(primero)}]` },
+		{
+			texto: 'Cuántas uniones tiene cada uno',
+			codigo: `{punto: len(vecinos) for punto, vecinos in ${red}.items()}`
+		},
+		{
+			texto: `Hasta dónde se llega desde ${primero}`,
+			codigo: `# De cada punto se apuntan los vecinos que aún no se habían visto.
+vistos = [${enPython(primero)}]
+for punto in vistos:
+    for vecino in ${red}[punto]:
+        if vecino not in vistos:
+            vistos.append(vecino)
+vistos`,
+			etapa: 12
+		},
+		{
+			texto: `El camino ${pesada ? 'que menos cuesta' : 'más corto'} de ${primero} a ${ultimo}`,
+			codigo: `import networkx as nx
+
+nx.shortest_path(
+    ${suya},
+    ${enPython(primero)},
+    ${enPython(ultimo)},${pesada ? '\n    weight="weight",' : ''}
+)`,
+			etapa: 12
+		},
+		{
+			texto: 'Dibujarla',
+			codigo: `import matplotlib.pyplot as plt
+import networkx as nx
+
+dibujo = nx.${Tipo}(${red})
+nx.draw_circular(dibujo, with_labels=True, node_size=900, font_color="white", edge_color="gray")
+plt.show()`
 		}
 	];
 }
@@ -117,10 +314,27 @@ function conEntero({ nombre: n, texto }: Nombre): Accion[] {
 	];
 }
 
-export function acciones(uno: Nombre, memoria: Nombre[]): Accion[] {
-	if (uno.forma === 'matriz') return conMatriz(uno, memoria);
-	if (uno.forma === 'lista') return conLista(uno);
+/** Una tabla o una red, por lo que valen. De una tabla larga, que llega cortada, la primera fila. */
+function leerValor({ tipo, texto }: Nombre) {
+	if (tipo !== 'dict' && !(tipo === 'list' && texto.startsWith('[{'))) return undefined;
+	const primera = `${texto.slice(0, texto.indexOf('}, {') + 1)}]`;
+	return [texto, primera].flatMap((valor) => hallar(`valor = ${valor}`))[0];
+}
+
+/** `escrito` es lo que se sabe por el código en el que se define, si se reconoce. */
+export function acciones(uno: Nombre, memoria: Nombre[], escrito?: Hallado): Accion[] {
+	if (uno.forma === 'matriz') return conMatriz(uno, memoria, escrito);
+	if (uno.forma === 'lista')
+		return escrito?.que === 'polinomio' && escrito.coeficientes.length === lista(uno.texto).length
+			? conPolinomio(uno, memoria)
+			: conLista(uno);
 	if (uno.tipo === 'int') return conEntero(uno);
+	if (uno.tipo === 'DataFrame')
+		return conPandas(uno, escrito?.que === 'tabla' ? escrito : undefined);
+	const valor = leerValor(uno);
+	if (valor?.que === 'tabla') return conTabla(uno, valor, memoria);
+	if (valor?.que === 'red') return conRed(uno, valor);
+	if (uno.tipo === 'list' && /^\[["']/.test(uno.texto)) return [contar(uno.nombre)];
 	return deUnaVariable(uno) ? conFuncion(uno) : [];
 }
 

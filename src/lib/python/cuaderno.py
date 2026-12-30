@@ -21,6 +21,7 @@ import traceback
 import zipfile
 from contextlib import contextmanager, redirect_stderr, redirect_stdout
 from copy import deepcopy
+from fractions import Fraction
 from importlib import metadata
 from pathlib import Path
 
@@ -34,6 +35,7 @@ from vistas import vista
 import algoritmos
 
 INICIO = "from algoritmos import *"
+MAX_VISTA = 0.5  # segundos que puede tardar un formulario en probar algo
 MAX_SALIDA = 100_000  # caracteres que se guardan de lo que imprime un bloque
 LIBRERIA = os.path.dirname(os.path.abspath(algoritmos.__file__))
 
@@ -317,6 +319,7 @@ def copiar(valores):
 
 def mirar(antes, expresion):
     """Lo que daría una expresión, sin que quede nada definido en el cuaderno."""
+    azar = random.getstate()
     try:
         nombres = dict(ambiente)
         exec(antes, nombres)
@@ -324,6 +327,8 @@ def mirar(antes, expresion):
         return {"valor": escribir(valor), "forma": forma(valor), "error": None}
     except Exception as fallo:
         return {"valor": None, "forma": None, "error": explicar(fallo, None)}
+    finally:
+        random.setstate(azar)
 
 
 def curva(codigo, nombre, desde, hasta, tramos):
@@ -346,6 +351,66 @@ def curva(codigo, nombre, desde, hasta, tramos):
             error = error or explicar(fallo, None)
     vale = any(y is not None for _, y in puntos)
     return {"puntos": puntos, "error": None if vale else error}
+
+
+def resolver(filas, resultados):
+    """Cuántas soluciones tiene un sistema de ecuaciones y, si es una, cuál. Con fracciones."""
+    tabla = [[Fraction(x) for x in [*fila, r]] for fila, r in zip(filas, resultados, strict=True)]
+    hechas = 0
+    for j in range(len(filas[0])):
+        i = next((i for i in range(hechas, len(tabla)) if tabla[i][j]), None)
+        if i is None:
+            continue
+        tabla[hechas], tabla[i] = tabla[i], tabla[hechas]
+        pivote = [x / tabla[hechas][j] for x in tabla[hechas]]
+        tabla = [[x - fila[j] * p for x, p in zip(fila, pivote, strict=True)] for fila in tabla]
+        tabla[hechas] = pivote
+        hechas += 1
+    if any(fila[-1] for fila in tabla[hechas:]):
+        return {"cuantas": "ninguna", "valores": []}
+    if hechas < len(filas[0]):
+        return {"cuantas": "infinitas", "valores": []}
+    return {"cuantas": "una", "valores": [str(fila[-1]) for fila in tabla[:hechas]]}
+
+
+def comparar(importa, datos, llamadas, tamanos):
+    """Si dos llamadas dan lo mismo, y lo que tardan con los tamaños que dé tiempo a probar.
+
+    Empieza por tamaños pequeños, y no pasa al siguiente si parece que va a tardar demasiado.
+    """
+    azar = random.getstate()
+    nombres, tiempos, probado = dict(ambiente), [], 0
+    pequenos = [2**k for k in range(2, 30) if 2**k < tamanos[0]]
+    try:
+        exec(importa, nombres)
+        for n in [*pequenos, *tamanos]:
+            if tiempos and max(tiempos[-1][1:]) * (n / tiempos[-1][0]) ** 3 > MAX_VISTA:
+                break
+            valor = eval(datos, nombres | {"n": n})
+            dan, fila = [], [n]
+            for llamada in llamadas:
+                suyos = nombres | {"n": n, "datos": deepcopy(valor)}
+                antes = time.perf_counter()
+                dan.append(eval(llamada, suyos))
+                fila.append(time.perf_counter() - antes)
+            tiempos.append(fila)
+            probado = n
+            if not iguales(*dan):
+                return {"distintos": [texto(uno)[:200] for uno in dan], "n": n}
+    except Exception as fallo:
+        return {"error": explicar(fallo, None)}
+    finally:
+        random.setstate(azar)
+    return {"n": probado, "tiempos": [fila for fila in tiempos if fila[0] in tamanos]}
+
+
+def iguales(uno, otro):
+    try:
+        if isinstance(uno, float) or isinstance(otro, float):
+            return math.isclose(uno, otro, rel_tol=1e-9, abs_tol=1e-9)
+        return bool(uno == otro)
+    except Exception:  # como dos arreglos de numpy, que se comparan casilla a casilla
+        return texto(uno) == texto(otro)
 
 
 def comprobar(esperada):
@@ -457,6 +522,8 @@ ORDENES = {
     "comprobar": comprobar,
     "mirar": mirar,
     "curva": curva,
+    "resolver": resolver,
+    "comparar": comparar,
     "seguir": seguir,
     "svg": svg,
     "separar": separar,

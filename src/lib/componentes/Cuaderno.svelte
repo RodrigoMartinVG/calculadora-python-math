@@ -12,10 +12,16 @@
 	import Trash from '@lucide/svelte/icons/trash-2';
 	import { tick } from 'svelte';
 	import { almacen, type Trozo } from '#lib/almacen.svelte.ts';
+	import CrearAzar from '#lib/crear/CrearAzar.svelte';
+	import CrearComparacion from '#lib/crear/CrearComparacion.svelte';
 	import CrearFuncion from '#lib/crear/CrearFuncion.svelte';
 	import CrearGrafica from '#lib/crear/CrearGrafica.svelte';
 	import CrearLista from '#lib/crear/CrearLista.svelte';
 	import CrearMatriz from '#lib/crear/CrearMatriz.svelte';
+	import CrearPolinomio from '#lib/crear/CrearPolinomio.svelte';
+	import CrearRed from '#lib/crear/CrearRed.svelte';
+	import CrearSistema from '#lib/crear/CrearSistema.svelte';
+	import CrearTabla from '#lib/crear/CrearTabla.svelte';
 	import { hallar } from '#lib/crear/leer.ts';
 	import { editar, insertar, mesa, trasElCursor } from '#lib/laboratorio.svelte.ts';
 	import { enCurso } from '#lib/python/cuaderno.svelte.ts';
@@ -146,7 +152,13 @@
 		matriz: CrearMatriz,
 		funcion: CrearFuncion,
 		lista: CrearLista,
-		grafica: CrearGrafica
+		grafica: CrearGrafica,
+		tabla: CrearTabla,
+		red: CrearRed,
+		azar: CrearAzar,
+		polinomio: CrearPolinomio,
+		sistema: CrearSistema,
+		comparacion: CrearComparacion
 	};
 	/** Dónde está abierto un formulario, o algo que se ve paso a paso. */
 	const puesto = $derived((mesa.creando ?? mesa.siguiendo)?.lugar);

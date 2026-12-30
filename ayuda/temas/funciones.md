@@ -45,6 +45,22 @@ for x in range(-3, 4):
   3    6
 ```
 
+## Guardar un polinomio en una lista
+
+Se guardan sus números, del de la potencia mayor al que va suelto. `evaluar` da lo que vale en un punto.
+
+```python
+# Polinomio: x**2 - 3*x + 2
+p = [1, -3, 2]
+print(evaluar(p, 5))
+print([x for x in range(-10, 11) if evaluar(p, x) == 0])
+```
+
+```salida
+12
+[1, 2]
+```
+
 ## Ver dónde vale cero
 
 Si en un extremo es negativa y en el otro positiva, en medio pasa por 0. Se parte por la mitad y se sigue por el lado donde cambia de signo.
