@@ -7,6 +7,7 @@ import {
 	accion,
 	bloque,
 	codigo,
+	consulta,
 	ejecutar,
 	memoria,
 	opcion,
@@ -30,11 +31,10 @@ test('calcula con los algoritmos y enseña lo definido @telefono', async ({ page
 		.getByRole('button', { name: /^A list/ })
 		.click();
 	await expect(memoria(page).getByRole('img', { name: /A lleva el cuadrado/ })).toBeVisible();
-	await panel(page, 'Ayuda').click();
-	const ayuda = page.getByRole('region', { name: 'Ayuda' });
-	await ayuda.getByRole('searchbox').fill('mcd');
-	await ayuda.locator('summary').getByText('mcd', { exact: true }).click();
-	await expect(ayuda.getByRole('link', { name: /Ver la ficha de mcd/ })).toBeVisible();
+	await panel(page, 'Consulta').click();
+	await consulta(page).getByRole('searchbox').fill('mcd');
+	await page.keyboard.press('Enter');
+	await expect(consulta(page).getByRole('link', { name: /en su ficha: .*Euclides/ })).toBeVisible();
 	const ancho = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 	expect(ancho).toBeLessThanOrEqual(0);
 });
@@ -265,12 +265,15 @@ test('descarga una librería y corta lo muy largo', async ({ page }) => {
 
 test('avisa al descargar, y enseña las gráficas debajo de su bloque', async ({ page }) => {
 	test.slow(); // descarga 13 MB
-	await abrir(page, 'import matplotlib.pyplot as plt\nplt.plot([1, 4, 9])\nplt.show()', '1 + 1');
+	const dos = 'for datos in [[1, 4, 9], [9, 4, 1]]:\n    plt.plot(datos)\n    plt.show()';
+	await abrir(page, `import matplotlib.pyplot as plt\n${dos}`, '1 + 1');
 	await ejecutar(page, 1);
 	await expect(bloque(page, 1)).toContainText(/Descargando .+…/);
 	const grafica = bloque(page, 1).getByRole('img', { name: 'Gráfica 1 del bloque 1' });
 	await expect(grafica).toBeVisible({ timeout: 60_000 });
 	expect(await grafica.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(400);
+	// Cada plt.show() enseña la suya.
+	await expect(bloque(page, 1).getByRole('img')).toHaveCount(2);
 	await expect(bloque(page, 1)).not.toContainText('Warning');
 	await page.setViewportSize({ width: 390, height: 844 });
 	const ancho = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);

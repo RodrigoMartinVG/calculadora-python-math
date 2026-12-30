@@ -7,6 +7,7 @@ import {
 	accion,
 	bloque,
 	codigo,
+	consulta,
 	cosa,
 	ejecutar,
 	irACosas,
@@ -59,10 +60,10 @@ test('siempre queda un cuaderno, y vacío pregunta qué hacer', async ({ page })
 	await expect(page.getByRole('heading', { name: '¿Qué quieres hacer?' })).toBeVisible();
 	await page.getByRole('button', { name: /^Probar un algoritmo/ }).click();
 	await expect(codigo(page, 1)).toHaveText('mcd(48, 18)');
-	await expect(page.getByRole('region', { name: 'Ayuda' })).toContainText('mcd');
+	await expect(consulta(page)).toContainText('mcd(a, b)');
 	await accion(page, 1, 'Borrar');
 	await page.getByRole('button', { name: /^Escribir una matriz/ }).click();
-	await page.getByRole('button', { name: 'Añadir al cuaderno' }).click();
+	await page.getByRole('form').getByRole('button', { name: 'Añadir al cuaderno' }).click();
 	await expect(codigo(page, 1)).toHaveText('A = [[0, 0], [0, 0]]');
 });
 
@@ -159,7 +160,7 @@ test('se busca cualquier cosa por su nombre', async ({ page }) => {
 	await expect(opciones.nth(1)).toHaveAttribute('aria-selected', 'true');
 	await busca.fill('numpy');
 	await opciones.first().click();
-	await expect(page.getByRole('region', { name: 'Librerías' })).toBeVisible();
+	await expect(consulta(page).getByRole('heading', { name: 'numpy' })).toBeVisible();
 
 	await page.keyboard.press('ControlOrMeta+k');
 	await busca.fill('xyzxyz');

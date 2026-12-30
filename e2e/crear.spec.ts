@@ -10,7 +10,7 @@ import {
 	malNombre,
 	repartir
 } from '../src/lib/crear/python.ts';
-import { abrir, accion, bloque, codigo, ejecutar, memoria } from './cuaderno.ts';
+import { abrir, accion, bloque, codigo, crear, ejecutar, memoria } from './cuaderno.ts';
 
 test('reconoce lo que se puede volver a abrir, y nada más', () => {
 	const que = (codigo: string) => hallar(codigo).map(({ que, nombre }) => `${que} ${nombre}`);
@@ -75,10 +75,6 @@ test('dice cómo se escribe en Python lo que se pone en la pizarra', () => {
 	expect(repartir('7')).toBeNull();
 });
 
-const crear = async (page: Page, que: string) => {
-	await page.getByRole('button', { name: 'Crear', exact: true }).click();
-	await page.getByRole('menuitem', { name: que, exact: true }).click();
-};
 const formulario = (page: Page) => page.getByRole('form');
 const escrito = (page: Page) => formulario(page).locator('pre');
 const terminar = (page: Page) =>

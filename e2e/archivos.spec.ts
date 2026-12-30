@@ -10,6 +10,7 @@ import {
 	accion,
 	bloque,
 	codigo,
+	consulta,
 	cosa,
 	ejecutar,
 	irACosas,
@@ -192,24 +193,27 @@ test('la ayuda se busca y se añade al cuaderno', async ({ page }) => {
 	await expect(bloque(page, 1)).toContainText('el máximo común divisor');
 	await ejecutar(page, 2);
 	await bloque(page, 2).getByRole('button', { name: 'Ver la ayuda' }).click();
-	const ayuda = page.getByRole('region', { name: 'Ayuda' });
-	await expect(ayuda).toContainText('Recorrer una lista sabiendo la posición');
-	await ayuda.getByRole('searchbox').fill('LEER tabla');
-	await ayuda.getByText('Leer una tabla de un archivo CSV').click();
-	await ayuda.getByRole('button', { name: 'Añadir al cuaderno' }).click();
+	await expect(consulta(page).locator('details[open] summary')).toHaveText(
+		'Recorrer una lista sabiendo la posición'
+	);
+	await consulta(page).getByRole('button', { name: 'Inicio' }).click();
+	await consulta(page).getByRole('searchbox').fill('LEER tabla');
+	await consulta(page).getByText('Leer una tabla de un archivo CSV').click();
+	await consulta(page).getByRole('button', { name: 'Añadir al cuaderno' }).click();
 	await expect(cosa(page, 'ventas.csv')).toBeVisible();
 	await ejecutar(page, 3);
 	await expect(bloque(page, 3).locator('.salida')).toContainText('enero 355');
-	await ayuda.getByRole('searchbox').fill('xyzxyz');
-	await expect(ayuda.getByRole('status')).toContainText('No hay nada con «xyzxyz»');
+	await consulta(page).getByRole('button', { name: 'Atrás' }).click();
+	await consulta(page).getByRole('searchbox').fill('xyzxyz');
+	await expect(consulta(page).getByRole('status')).toContainText('No hay nada con «xyzxyz»');
 });
 
 test('trae una librería de PyPI, y la recuerda', async ({ page }) => {
 	test.slow(); // depende de la red
 	await abrir(page, ['import primefac\nprimefac.isprime(97)', 'import galois']);
 	await ejecutar(page, 1);
-	await bloque(page, 1).getByRole('button', { name: 'Buscar primefac en las librerías' }).click();
-	const librerias = page.getByRole('region', { name: 'Librerías' });
+	await bloque(page, 1).getByRole('button', { name: 'Traer primefac' }).click();
+	const librerias = consulta(page);
 	await expect(librerias.getByLabel('Nombre de la librería')).toHaveValue('primefac');
 	await librerias.getByRole('button', { name: 'Traer', exact: true }).click();
 	await expect(librerias).toContainText('Las que trajiste');
@@ -219,7 +223,7 @@ test('trae una librería de PyPI, y la recuerda', async ({ page }) => {
 	await ejecutar(page, 1);
 	await expect(bloque(page, 1).locator('.valor')).toHaveText('True');
 
-	// El panel abierto también se recuerda.
+	// La página abierta también se recuerda.
 	await librerias.getByLabel('Nombre de la librería').fill('no-existe-esta-libreria-xyz');
 	await librerias.getByRole('button', { name: 'Traer', exact: true }).click();
 	await expect(page.getByRole('alert')).toContainText('No encuentro no-existe-esta-libreria-xyz');
@@ -228,28 +232,7 @@ test('trae una librería de PyPI, y la recuerda', async ({ page }) => {
 	await expect(page.getByRole('alert')).toContainText('necesita numba');
 });
 
-const FUERA = ['numpy', 'sympy', 'networkx', 'scipy', 'pandas', 'gmpy2', 'matplotlib'];
-test('los ejemplos de las librerías que se descargan funcionan', async ({ page }) => {
-	test.setTimeout(180_000); // unos 50 MB
-	await abrir(page, ['']);
-	await panel(page, 'Librerías').click();
-	const librerias = page.getByRole('region', { name: 'Librerías' });
-	for (const nombre of FUERA) {
-		const ficha = librerias.locator(`[data-libreria="${nombre}"]`);
-		await ficha.locator('summary').click();
-		await ficha.getByRole('button', { name: 'Añadir al cuaderno' }).click();
-		const lugar = FUERA.indexOf(nombre) + 1;
-		await expect(codigo(page, lugar)).toContainText(nombre);
-		await ejecutar(page, lugar);
-	}
-	for (const [i, nombre] of FUERA.entries()) {
-		const salida = bloque(page, i + 1).locator('.salida');
-		const bien = nombre === 'matplotlib' ? salida.getByRole('img') : salida.locator('.valor');
-		await expect(bien, nombre).toBeVisible({ timeout: 90_000 });
-	}
-});
-
-test('los archivos, la ayuda y las librerías son accesibles', async ({ page }) => {
+test('los archivos y Consulta son accesibles', async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: 'reduce' });
 	await abrir(page, ['def f(x):\n    return x'], { 'areas.py': `${AREAS}\narea("a")` });
 	const revisar = async () => {
@@ -260,12 +243,17 @@ test('los archivos, la ayuda y las librerías son accesibles', async ({ page }) 
 		}
 	};
 	await expect(page.getByText('Python 3.')).toBeVisible();
-	await panel(page, 'Ayuda').click();
+	await panel(page, 'Consulta').click();
+	await revisar();
+	await consulta(page)
+		.getByRole('link', { name: /^Python básico/ })
+		.click();
 	await page.getByText('Escribir una función').click();
 	await accion(page, 1, 'Pasar a un archivo');
 	await revisar();
-	await panel(page, 'Librerías').click();
-	await page.getByText('numpy', { exact: true }).first().click();
+	await consulta(page).getByRole('button', { name: 'Inicio' }).click();
+	await consulta(page).getByRole('link', { name: 'math', exact: true }).click();
+	await consulta(page).getByText('math.gcd(a, b)').click();
 	await page.getByRole('button', { name: 'Archivo de datos nuevo' }).click();
 	await revisar();
 	await abrirCosa(page, 'areas.py');

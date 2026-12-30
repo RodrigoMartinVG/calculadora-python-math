@@ -6,6 +6,7 @@ export const bloque = (page: Page, lugar: number) =>
 export const codigo = (page: Page, lugar: number) =>
 	page.getByRole('textbox', { name: `Código del bloque ${lugar}`, exact: true });
 export const memoria = (page: Page) => page.getByRole('region', { name: 'Memoria' });
+export const consulta = (page: Page) => page.getByRole('region', { name: 'Consulta' });
 /** Un botón de los que cambian de panel: arriba o, en un teléfono, abajo. */
 export const panel = (page: Page, nombre: string) =>
 	page
@@ -36,6 +37,11 @@ export async function opcion(page: Page, nombre: string) {
 	await page.getByRole('menuitem', { name: nombre, exact: true }).click();
 }
 
+/** Abre uno de los formularios del menú «Crear». */
+export async function crear(page: Page, que: string) {
+	await page.getByRole('button', { name: 'Crear', exact: true }).click();
+	await page.getByRole('menuitem', { name: que, exact: true }).click();
+}
 export async function ejecutar(page: Page, lugar: number) {
 	await page.getByRole('button', { name: `Ejecutar el bloque ${lugar}`, exact: true }).click();
 }
