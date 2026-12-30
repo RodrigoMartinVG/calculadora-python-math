@@ -21,7 +21,13 @@ Va antes que lo que quedaba, porque todo lo que se construya después nace con e
     - [x] Las fichas: el código, el dibujo y las variables en tres paneles, y cada ejercicio en su pieza
     - [x] Aprender y la portada: el avance en azul, y un botón para seguir donde ibas
     - [x] Consulta: cada tema con su icono, los ejemplos como un bloque del laboratorio, y sus gráficas en claro y en oscuro
-- [ ] Entrega 17. **Cada acción en su sitio:** lo de la web arriba, lo del cuaderno en su cabecera y lo de un bloque en el bloque. Limpiar resultados, ejecutar hasta un bloque y ver qué está haciendo Python
+- [x] [Entrega 17](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/25). **Cada acción en su sitio**
+  - [x] Arriba, lo de toda la web: buscar desde cualquier página, y qué está haciendo Python y desde hace cuánto
+  - [x] En la cabecera del cuaderno: el nombre con doble clic, si está guardado y limpiar los resultados
+  - [x] En cada bloque: subir, bajar, duplicar y borrar a la vista, y «Ejecutar hasta aquí»
+  - [x] En el borde de cada bloque: + Código, + Nota y + Crear, para que se vea dónde va a caer
+  - [x] En el explorador: «•••» en cada fila, y soltar archivos encima
+  - [x] La memoria, solo para lo tuyo. Los algoritmos, en una franja al comienzo, por etapas
 - [ ] Entrega 18. **Resultados:** copiarlos, bajar las gráficas, fórmulas bien escritas, un `.csv` como tabla y bajar el cuaderno como `.ipynb`
 - [ ] Entrega 19. Los demás creadores y las otras ocho librerías
 
@@ -120,7 +126,7 @@ Cada una es un pull request que se publica terminado.
 | 14 | **Consulta** | La ayuda y las librerías por temas, con una página para cada cosa | Por revisar |
 | 15 | **Algoritmo y variantes** | El oficial a la vista en las 20 fichas, y «Variantes» en la etapa 1 | Por revisar |
 | 16 | **La estética nueva** | Niveles de fondo, iconos, código en colores y un solo botón principal, en toda la web | Por revisar |
-| 17 | **Cada acción en su sitio** | El laboratorio, con las acciones de la web, del cuaderno y del bloque separadas | En marcha |
+| 17 | **Cada acción en su sitio** | El laboratorio, con las acciones de la web, del cuaderno y del bloque separadas | Por revisar |
 | 18 | **Resultados** | Copiar, bajar gráficas, fórmulas, `.csv` como tabla y `.ipynb` | |
 | 19 | **Lo que falta del laboratorio** | Los demás creadores, ocho librerías y paso a paso de funciones propias | |
 | 20 | **En la práctica** | Cómo se resuelve con las librerías que usa todo el mundo, en las cinco fichas de la etapa 1 | |
