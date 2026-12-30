@@ -376,20 +376,22 @@ def resolver(filas, resultados):
 def comparar(importa, datos, llamadas, tamanos):
     """Si dos llamadas dan lo mismo, y lo que tardan con los tamaños que dé tiempo a probar.
 
-    Empieza por tamaños pequeños, y no pasa al siguiente si parece que va a tardar demasiado.
+    Empieza por tamaños pequeños y va doblando hasta llegar a cada uno. No pasa al siguiente si
+    parece que va a tardar demasiado.
     """
     azar = random.getstate()
     nombres, tiempos, probado = dict(ambiente), [], 0
-    pequenos = [2**k for k in range(2, 30) if 2**k < tamanos[0]]
+    doblando = {2**k for k in range(2, 60) if 2**k < tamanos[-1]}
     try:
         exec(importa, nombres)
-        for n in [*pequenos, *tamanos]:
+        for n in sorted({*doblando, *tamanos}):
             if tiempos and max(tiempos[-1][1:]) * (n / tiempos[-1][0]) ** 3 > MAX_VISTA:
                 break
             valor = eval(datos, nombres | {"n": n})
             dan, fila = [], [n]
             for llamada in llamadas:
-                suyos = nombres | {"n": n, "datos": deepcopy(valor)}
+                copia = list(valor) if isinstance(valor, list) else valor
+                suyos = nombres | {"n": n, "datos": copia}
                 antes = time.perf_counter()
                 dan.append(eval(llamada, suyos))
                 fila.append(time.perf_counter() - antes)

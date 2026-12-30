@@ -239,7 +239,8 @@ test('todo lo que se ofrece hacer con la memoria funciona', async ({ page }) => 
 			'Dónde aparece 4': '[0]',
 			'Sumas acumuladas': '[0, 4, 12, 13]',
 			'El mejor tramo': '13',
-			'Cuántos, mínimo': '(3, 1, 8, 4.333333333333333)'
+			'Cuántos, mínimo': '(3, 1, 8, 4.333333333333333)',
+			'Cuántas veces': 'Counter({4: 1, 8: 1, 1: 1})'
 		},
 		n: {
 			'Factores primos': '[2, 2, 3]',

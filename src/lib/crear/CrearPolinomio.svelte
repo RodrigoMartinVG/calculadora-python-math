@@ -6,7 +6,7 @@
 	import { conocidos } from './conocidos.svelte.ts';
 	import Creador from './Creador.svelte';
 	import Elegir from './Elegir.svelte';
-	import { cruces, desdeCeros, escribirFormula } from './polinomio.ts';
+	import { cerosCerca, cruces, desdeCeros, escribirFormula, tramoDe } from './polinomio.ts';
 	import { falloDe, importes, libre, repartir } from './python.ts';
 	import { leerNumero } from './racional.ts';
 	import { comoNumero } from './tablas.ts';
@@ -63,15 +63,15 @@
 				}
 	);
 
-	const [desde, hasta] = $derived.by((): [number | null, number | null] => {
-		if (tramo) return tramo;
-		const donde = modo === 'ceros' ? losCeros.map((c) => leerNumero(c)) : [];
-		const valores = donde.flatMap((c) => (c ? [Number(c.n) / Number(c.d)] : []));
-		if (!valores.length) return [-5, 5];
-		const [a, b] = [Math.min(...valores), Math.max(...valores)];
-		const lado = Math.max(1, Math.ceil((b - a) / 3));
-		return [Math.floor(a) - lado, Math.ceil(b) + lado];
-	});
+	const exactos = $derived(
+		losCeros.flatMap((uno) => {
+			const cero = leerNumero(uno);
+			return cero ? [Number(cero.n) / Number(cero.d)] : [];
+		})
+	);
+	const [desde, hasta] = $derived<[number | null, number | null]>(
+		tramo ?? tramoDe(modo === 'ceros' ? exactos : cerosCerca(coeficientes))
+	);
 	const dibujo = vista(() => {
 		if (!obra || desde === null || hasta === null || desde >= hasta) return null;
 		const [codigo, a, b] = [
@@ -83,8 +83,7 @@
 	});
 	const puntos = $derived(dibujo.dato?.puntos ?? []);
 	const pasa = $derived(cruces(puntos).map((x) => Number(x.toFixed(2))));
-	const juntos = (partes: (string | number)[]) =>
-		new Intl.ListFormat('es').format(partes.map((n) => n.toLocaleString('es')));
+	const juntos = new Intl.ListFormat('es');
 
 	function cambiarGrado(nuevo: number) {
 		if (nuevo < 0 || nuevo > GRADO) return;
@@ -156,7 +155,10 @@
 			<Curva curvas={[{ nombre, puntos }]} />
 			<p class="nota">
 				{#if pasa.length && pasa.length < 9}
-					Vale cero en {juntos(pasa)}{pasa.every(Number.isInteger) ? '' : ', más o menos'}.
+					Vale cero en
+					{#each juntos.formatToParts(pasa.map(String)) as { type, value }, i (i)}
+						{#if type === 'element'}<code>{value}</code>{:else}{value}{/if}
+					{/each}{modo === 'ceros' || pasa.every(Number.isInteger) ? '.' : ', más o menos.'}
 				{:else}
 					No se ve que valga cero en ningún punto de este trozo.
 				{/if}

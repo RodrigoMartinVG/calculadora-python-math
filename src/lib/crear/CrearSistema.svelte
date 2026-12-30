@@ -7,7 +7,7 @@
 	import Creador from './Creador.svelte';
 	import { escribirSistema, leerSistema } from './ecuaciones.ts';
 	import { libre, malNombre } from './python.ts';
-	import { leerNumero } from './racional.ts';
+	import { escribirNumero, leerNumero } from './racional.ts';
 	import { vista } from './vista.svelte.ts';
 
 	/** Varias ecuaciones escritas como en papel. En el código, una matriz y una lista. */
@@ -102,7 +102,9 @@
 				{#if dato.cuantas === 'una'}
 					Tiene una solución:
 					{#each dato.sistema.incognitas as letra, i (letra)}
-						{i ? ', ' : ''}<code>{letra} = {dato.valores[i]}</code>{/each}.
+						{i ? ', ' : ''}<code>
+							{letra} = {escribirNumero(leerNumero(dato.valores[i]!)!)}
+						</code>{/each}.
 				{:else if dato.cuantas === 'ninguna'}
 					No tiene solución: no hay números que cumplan todas a la vez.
 				{:else}

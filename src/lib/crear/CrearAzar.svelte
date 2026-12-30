@@ -225,7 +225,11 @@
 			<p class="nota">Salen <code>{primeros}</code></p>
 			{#if barras.length}
 				<Frecuencias {nombre} {barras} />
-				<p class="nota">Arriba, las veces que sale cada uno. La raya azul es lo que se espera.</p>
+				<p class="nota">
+					Arriba, {tipo === 'decimales' || tipo === 'campana'
+						? 'cuántos caen en cada tramo'
+						: 'las veces que sale cada uno'}. La raya azul es lo que se espera.
+				</p>
 			{/if}
 		{/if}
 	</div>

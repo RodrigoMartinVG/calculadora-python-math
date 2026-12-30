@@ -11,7 +11,7 @@ export interface Barra {
 
 /** Lo que se escribe entre comas: los números y los textos entre comillas, tal cual. */
 export const leerOpciones = (escrito: string) =>
-	(escrito.match(/"[^"]*"|'[^']*'|[^,]+/g) ?? [])
+	(escrito.match(/\s*"[^"]*"|\s*'[^']*'|[^,]+/g) ?? [])
 		.map((uno) => uno.trim())
 		.filter(Boolean)
 		.map((uno) => (/^(".*"|'.*')$/.test(uno) ? uno : (comoNumero(uno) ?? entreComillas(uno))));

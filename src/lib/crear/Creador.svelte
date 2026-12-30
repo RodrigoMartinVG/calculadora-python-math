@@ -10,7 +10,7 @@
 	interface Props {
 		titulo: string;
 		nombre?: string;
-		/** Lo que va a escribir, o null si todavía falta algo. */
+		/** Lo que va a escribir, o null si todavía falta algo. Sin nada mal, es que está vacío. */
 		obra: Omit<Obra, 'nombre'> | null;
 		/** Lo que falta o está mal. */
 		fallo?: string;
@@ -31,6 +31,15 @@
 	}: Props = $props();
 
 	const id = $props.id();
+	let ancho = $state(600);
+	/** Cuántas líneas ocupa el código, contando las que se parten por no caber. */
+	const lineas = $derived(
+		obra
+			? unir(obra)
+					.split('\n')
+					.reduce((suma, linea) => suma + Math.max(1, Math.ceil((linea.length * 8.5) / ancho)), 0)
+			: 0
+	);
 	const cuaderno = $derived(enCurso());
 	const editando = $derived(mesa.creando?.editar?.hallado.nombre);
 	const malo = $derived((nombre !== undefined && malNombre(nombre)) || fallo);
@@ -54,7 +63,7 @@
 	}
 </script>
 
-<form onsubmit={alTerminar} aria-labelledby={id} {@attach empezar}>
+<form onsubmit={alTerminar} aria-labelledby={id} bind:clientWidth={ancho} {@attach empezar}>
 	<div class="cabeza">
 		<h2 {id}>{titulo}</h2>
 		<button
@@ -83,7 +92,7 @@
 		{@render medidas?.()}
 	</div>
 	{@render children()}
-	<div class={['abajo', { fijo: !obra || unir(obra).split('\n').length < 9 }]}>
+	<div class={['abajo', { fijo: lineas < (ancho < 500 ? 5 : 9) }]}>
 		<div class="codigo" aria-live="polite">
 			{#if malo}
 				<p class="aviso">{malo}</p>
@@ -93,6 +102,8 @@
 							class={{ renglon: true, hueco: !linea }}>{@html linea + '\n'}</span
 						>{/each}</pre>
 				{#if aviso}<p class="nota">{aviso}</p>{/if}
+			{:else}
+				<p class="nota">Aquí irá saliendo el código.</p>
 			{/if}
 		</div>
 		<div class="fila">

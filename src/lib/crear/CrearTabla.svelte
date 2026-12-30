@@ -59,7 +59,7 @@
 		if (falta >= 0) return `Falta el nombre de la columna ${falta + 1}.`;
 		const repetido = nombres.find((n, j) => nombres.indexOf(n) < j);
 		if (repetido) return `Hay dos columnas que se llaman ${repetido}.`;
-		return llenas.length ? '' : 'Falta escribir los datos.';
+		return '';
 	});
 
 	const enPython = (fila: string[]) =>
@@ -70,7 +70,7 @@
 			)
 			.join(', ')}}`;
 	const obra = $derived.by(() => {
-		if (fallo) return null;
+		if (fallo || !llenas.length) return null;
 		const suyas = llenas.map(enPython);
 		const escrita = suyas.length > 1 ? `[\n    ${suyas.join(',\n    ')},\n]` : `[${suyas[0]}]`;
 		return {
@@ -345,6 +345,10 @@
 	}
 	.suyo .icono {
 		width: 1.5rem;
+	}
+	.nota button {
+		display: block;
+		margin-left: -0.75rem;
 	}
 	.nota {
 		margin: 0.5rem 0;

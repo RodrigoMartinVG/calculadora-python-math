@@ -167,6 +167,11 @@
 					<code>{escribirVecinos(dibujo, suyo.nombre)}</code>
 				{/if}
 			</p>
+		{:else}
+			<p class="nota">
+				En el diccionario, cada punto guarda sus vecinos. Al tocar uno se ve qué guarda y se le
+				puede cambiar el nombre.
+			</p>
 		{/if}
 	</div>
 	<div class="fila">

@@ -97,12 +97,17 @@
 		});
 	});
 	const dato = $derived(probado.dato);
+	/** El navegador no mide nada más corto que una décima de milisegundo. */
 	const enMs = (s: number) =>
-		(s * 1000).toLocaleString('es', { maximumFractionDigits: s < 0.01 ? 1 : 0 });
+		s < 0.0001
+			? '< 0,1'
+			: (s * 1000).toLocaleString('es', { maximumFractionDigits: s < 0.01 ? 1 : 0 });
 	/** Por cuánto se multiplica al pasar al tamaño siguiente, si se puede medir. */
 	const crece = (ahora: number, antes: number | undefined) =>
 		antes && antes >= 0.0005 ? `×${(ahora / antes).toFixed(1).replace('.', ',')}` : '';
-	const lento = $derived(Math.max(0, ...(dato?.tiempos?.at(-1)?.slice(1) ?? [])));
+	const todos = $derived(dato?.tiempos?.length === dato?.cuantos.length);
+	/** Con menos de un milisegundo, lo que se mide es más bien el ruido. */
+	const muyPoco = $derived(todos && Math.max(...(dato?.tiempos?.at(-1)?.slice(1) ?? [])) < 0.001);
 
 	const cambiar = (veces: number) =>
 		(escritos = cuantos.map((n) => Math.max(1, Math.round(n * veces))).join(', '));
@@ -172,13 +177,13 @@
 				Dan lo mismo hasta con <code>n = {cifras(dato.n)}</code>.
 				{#if !dato.tiempos?.length}
 					Más grande tarda demasiado para probarlo aquí: pon tamaños más pequeños.
-				{:else if lento < 0.001}
+				{:else if muyPoco}
 					Tardan muy poco para compararlas: pon tamaños más grandes.
 				{:else}
 					Así ha ido una prueba, en milisegundos:
 				{/if}
 			</p>
-			{#if dato.tiempos?.length && lento >= 0.001}
+			{#if dato.tiempos?.length && !muyPoco}
 				<table>
 					<thead>
 						<tr>
@@ -199,7 +204,7 @@
 					</tbody>
 				</table>
 				<p class="nota">
-					{#if dato.tiempos.length < dato.cuantos.length}
+					{#if !todos}
 						Los demás tamaños se miden al ejecutar el bloque.
 					{:else}
 						En gris, por cuánto se multiplica el tiempo al pasar de un tamaño al siguiente.

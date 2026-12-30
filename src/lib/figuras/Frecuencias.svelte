@@ -15,6 +15,10 @@
 	const y = $derived((veces: number) => M.arriba + (1 - veces / tope) * ALTO);
 	const paso = $derived(Math.min(56, caja / barras.length));
 	const hueco = $derived(paso > 12 ? 4 : 1);
+	/** El número va encima de la barra, o de la raya si la cruzaría. */
+	const encima = $derived((veces: number, esperado: number) =>
+		y(veces) - y(esperado) > 0 && y(veces) - y(esperado) < 16 ? y(esperado) - 4 : y(veces) - 4
+	);
 	/** Los nombres se ponen de varios en varios si no caben. */
 	const largo = $derived(Math.max(...barras.map(({ texto }) => texto.length)) * 7 + 6);
 	const cada = $derived(Math.max(1, Math.ceil(largo / paso)));
@@ -36,7 +40,7 @@
 			<rect {x} y={y(veces)} width={paso - hueco} height={y(0) - y(veces)} />
 			<path class="esperado" d="M{x - hueco / 2} {y(esperado)}h{paso}" />
 			{#if paso > 18}
-				<text x={x + (paso - hueco) / 2} y={y(Math.max(veces, 0)) - 4}>{veces}</text>
+				<text x={x + (paso - hueco) / 2} y={encima(veces, esperado)}>{veces}</text>
 			{/if}
 			{#if i % cada === 0}
 				<text class="valor" x={x + (paso - hueco) / 2} y={y(0) + 14}>{texto}</text>
