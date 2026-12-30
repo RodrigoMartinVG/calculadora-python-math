@@ -280,7 +280,7 @@ test('explica los errores y se recupera de un bucle infinito', async ({ page }) 
 	await probar('def vueltas_mcd(a, b)\n    return a', 'Línea 1. Faltan los dos puntos');
 	await probar('def vueltas_mcd(a, b):\n    if a = b:\n        return a', 'se escribe ==');
 	await probar('def vueltas(a, b):\n    return a', 'No encuentro la función vueltas_mcd');
-	await probar('def vueltas_mcd(a, b):\n    a = b', 'falta el return');
+	await probar('def vueltas_mcd(a, b):\n    a = b', 'None ¿Falta el return?');
 	// Falla solo cuando el bucle no da ninguna vuelta, y hay que decir en qué prueba.
 	await probar(
 		'def vueltas_mcd(a, b):\n    while b != 0:\n        v = 0\n        a, b = b, a % b\n    return v',

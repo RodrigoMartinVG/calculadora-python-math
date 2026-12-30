@@ -47,6 +47,18 @@ test('un problema se resuelve, se guarda y no se olvida @telefono', async ({ pag
 	await expect(page).toHaveTitle('Multiplicación campesina · A mano');
 });
 
+test('lo que da cada prueba se ve sin desplazarse @telefono', async ({ page }) => {
+	await page.goto('fichas/busqueda-binaria/resolver');
+	await comprobar(page);
+	await expect(page.locator('.veredicto')).toHaveText('Todavía no.');
+	const tabla = page.locator('.rueda');
+	await expect(tabla).toContainText('"pino"], "zorro")');
+	expect(await tabla.evaluate((caja) => caja.scrollWidth - caja.clientWidth)).toBe(0);
+	// Ese None lo devuelve `buscar_ordenada`: no falta ningún return.
+	await expect(tabla.getByText('None', { exact: true })).toHaveCount(4);
+	await expect(tabla).not.toContainText('¿Falta el return?');
+});
+
 test('la explicación también se lee al mirar la solución', async ({ page }) => {
 	await page.goto('fichas/raiz-cuadrada-entera/resolver');
 	await expect(editor(page, 'es_cuadrado')).toBeVisible();

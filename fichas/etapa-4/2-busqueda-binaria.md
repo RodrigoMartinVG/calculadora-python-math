@@ -51,9 +51,9 @@ pregunta: Con 15 números hacen falta 4 vueltas como mucho. ¿Y con 1000?
 respuesta: 10
 comprobar: vueltas buscar_ordenada(range(1000), 999)
 si 500: Eso sería descartar solo una mitad. En la vuelta siguiente se vuelve a partir.
-si 267: No crece en proporción. Con el doble de números no hace falta el doble de vueltas, sino una más.
-pista: ¿Cuántas veces puedes partir 1000 por la mitad hasta quedarte con uno? Cuenta: 1000, 500, 250…
-explicacion: Cada vuelta deja la mitad o menos: 1000, 500, 250, 125, 62, 31, 15, 7, 3, 1. Son 10 vueltas. Con el doble de números solo haría falta una más.
+si 9: Esas son las veces que se parte. Cuando queda uno solo, todavía hay que mirarlo.
+pista: Escribe cuántos quedan en cada vuelta: 1000, 500, 250… hasta 1. ¿Cuántos números has escrito?
+explicacion: Cada vuelta deja la mitad o menos: 1000, 500, 250, 125, 62, 31, 15, 7, 3, 1. Son 10 vueltas.
 ```
 
 ## Ejecutar
@@ -98,9 +98,10 @@ Por el del medio: {veces[5]}
 
 **Por qué termina.** El `+ 1` y el `- 1` sacan siempre al del medio. Así el tramo es más corto en cada vuelta, y acaba vacío aunque el valor no esté. Sin ellos, con dos posiciones se quedaría dando vueltas para siempre.
 
-**Cuánto cuesta.** Con un millón de números, 20 vueltas. Con dos millones, 21. Es la primera vez que los datos crecen y el trabajo apenas se entera: con diez veces más, tres o cuatro vueltas.
+**Cuánto cuesta.** Del 1 al 100, 7 intentos como mucho. Con un millón de números, 20 vueltas, y con dos millones, 21. Ya te pasó en la multiplicación campesina, al partir un número por la mitad. Ahora pasa con una lista: con diez veces más datos, tres o cuatro vueltas más.
 
 ```datos
+vueltas("buscar_ordenada(range(1, 101), 100)") = 7
 vueltas("buscar_ordenada(range(1000000), 999999)") = 20
 vueltas("buscar_ordenada(range(2000000), 1999999)") = 21
 ```
@@ -224,7 +225,7 @@ pista: En la primera vuelta mira el 41 y pregunta «¿es menor que 41?». Le dic
 explicacion: Da siempre todas las vueltas. A cambio, en cada una pregunta una cosa y no dos.
 ```
 
-En el peor caso son unas 20 preguntas por cada millón de números, en lugar de 40. Además, con repetidos da siempre el primero. Python la escribe así.
+Con un millón de números, en el peor caso, son unas 20 preguntas en lugar de 40. Además, con repetidos da siempre el primero. Python la escribe así.
 
 ### Abrir por donde toca
 
@@ -247,7 +248,7 @@ pista: Van de 10 en 10. Si la lista empieza en 10, ¿en qué posición tiene que
 explicacion: Los números van a pasos iguales, así que la cuenta da la posición exacta. Con un millón de números a pasos iguales, también es una.
 ```
 
-Ahora mira la tercera fila de la tabla. Con un 1000 al final, cree que los demás están muy juntos al principio, y tiene razón: avanza de uno en uno. Son 14 miradas contra 3. La oficial no mira **cuánto** valen los números, solo quién es mayor, y por eso nunca le va mal. Una idea que depende de cómo son los datos obliga a mirar los datos.
+Ahora mira la tercera fila de la tabla. El 1000 del final la engaña: al lado de él, el 14 parece estar pegado al comienzo, y prueba siempre la primera casilla que queda. Son 14 miradas contra 3. La oficial no mira **cuánto** valen los números, solo quién es mayor, y por eso nunca le va mal. Una idea que depende de cómo son los datos obliga a mirar los datos.
 
 ```datos
 veces(8, "buscar_a_ojo([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 1000], 14)") = 14
@@ -267,7 +268,7 @@ veces(5, "buscar_ordenada([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 1000],
 
 ## En la práctica
 
-Python la trae hecha, en una librería con nombre de tijera: *bisect*, partir en dos.
+Python la trae hecha, en una librería que se llama *bisect*: partir en dos.
 
 ### Lo que se usa
 
@@ -356,7 +357,7 @@ Con probar el 30 no te habrías enterado. Por eso se prueban siempre los mismos 
 
 ### Cuándo escribir la tuya
 
-Para buscar en una lista, nunca. Pero `bisect_left` busca **valores**, y la idea vale para mucho más: la versión de un programa que falla, o el camión más chico que hace un reparto. Cuando no hay ninguna lista delante, la escribes tú, y la haces en los dos últimos problemas.
+`bisect_left` busca un valor en una lista ordenada, y para eso no hace falta otra. Pero la idea vale para mucho más: la versión de un programa que falla, o el camión más chico que hace un reparto. Cuando no hay lista, o no está en orden, la escribes tú, como en los tres últimos problemas.
 
 ## Resolver
 
@@ -364,13 +365,13 @@ Cuatro problemas, de menos a más. No hacen falta para seguir.
 
 ### La página del diccionario
 
-Arriba de cada página de un diccionario pone la primera palabra que hay en ella. Escribe `pagina`, que recibe esas primeras palabras, en orden, y una palabra que quieres buscar. Devuelve en qué página está, contando desde la 0. Las palabras van en minúsculas y sin tildes, y ninguna que busques va antes que la primera.
+Arriba de cada página de un diccionario está escrita la primera palabra que hay en ella. Escribe `pagina`, que recibe esas primeras palabras, en orden, y una palabra que quieres buscar. Devuelve en qué página está, contando desde la 0. Las palabras van en minúsculas y sin tildes, y ninguna que busques va antes que la primera.
 
 ```problema
 clase: Usarlo
 casos: pagina(["abad", "casa", "luna", "pino"], "gato") = 1; pagina(["abad", "casa", "luna", "pino"], "luna") = 2; pagina(["abad", "casa", "luna", "pino"], "zorro") = 3; pagina(["abad", "casa", "luna", "pino"], "abad") = 0; pagina(["abad"], "mesa") = 0; pagina(["abad", "bota", "cien", "duna", "eco"], "dado") = 2
 pista: «gato» no encabeza ninguna página, y `buscar_ordenada` contesta `None`. ¿En qué posición iría, y en qué página está entonces?
-pista: Iría en la 2, así que está en la página de antes. Cuando el bucle termina sin encontrarlo, `hasta` se ha quedado justo ahí.
+pista: Iría en la 2, así que está en la página de antes. Copia aquí el bucle de `buscar_ordenada`: cuando termina sin encontrarlo, `hasta` se ha quedado justo ahí.
 ```
 
 ```empieza
@@ -401,7 +402,7 @@ Los turnos de una clínica van de menor a mayor, pero alguien pasó unos cuantos
 clase: Darle la vuelta
 casos: donde_empieza([40, 50, 60, 10, 20, 30]) = 3; donde_empieza([1, 2, 3]) = 0; donde_empieza([2, 3, 1]) = 2; donde_empieza([3, 1, 2]) = 1; donde_empieza([5]) = 0; donde_empieza([2, 1]) = 1; donde_empieza([7, 8, 9, 1, 2, 3, 4, 5, 6]) = 3
 pista: La lista son dos trozos en orden. Mira el del medio y el último: ¿qué te dice que el del medio sea mayor?
-pista: Que la caída está a su derecha, y el menor también. Si es menor que el último, el menor es él, o está a su izquierda: no lo descartes.
+pista: Que el salto de los grandes a los chicos está a su derecha, y el menor también. Si es menor que el último, el menor es él, o está a su izquierda: no lo descartes.
 ```
 
 ```empieza
@@ -506,4 +507,4 @@ def viajes_con(pesos, aguanta):
     return viajes
 ```
 
-Se combina con la raíz cuadrada entera. Aquí se busca una **respuesta**, y no un dato: se propone una, se comprueba si sirve y se descarta media. Comprobar es fácil y calcularla directamente no lo es. Cuando te pase eso, prueba con una búsqueda binaria.
+Se combina con la raíz cuadrada entera. Aquí se busca una **respuesta**, y no un dato: se propone una, se comprueba si sirve y se descarta la mitad. Comprobar es fácil y calcularla directamente no lo es. Cuando te pase eso, prueba con una búsqueda binaria.

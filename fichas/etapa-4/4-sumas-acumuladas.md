@@ -136,7 +136,7 @@ acumular_en_centimos
 `round()`: El entero más cercano: `round(28.99)` es `29`, y `int(28.99)` es `28`.
 ```
 
-Lo otro no se arregla cambiando una línea. Si los datos se corrigen a menudo, hace falta guardar los totales de otra manera, para que cada corrección toque solo unos pocos. Existe: se llama árbol de Fenwick, y junta esta ficha con la del cambio de base.
+Lo otro no se arregla cambiando una línea. Si los datos se corrigen a menudo, hace falta guardar los totales de otra manera, para que cada corrección toque solo unos pocos. A cambio, preguntar ya no es una sola resta, sino unas cuantas sumas. Existe: se llama árbol de Fenwick, y junta esta ficha con la del cambio de base.
 
 **Ya sabes** preparar los datos antes de preguntar. Es lo mismo que hacías al ordenar para buscar después: se paga una vez, y cada pregunta sale casi gratis.
 
@@ -189,7 +189,7 @@ En la primera ronda, cada casilla suma la que tiene justo antes. En la segunda, 
 ```variante
 funcion: acumular_por_rondas
 tipo: Otra idea
-mide: sumas = 4; sumas = 7
+mide: sumas = 4; sumas = 8
 datos: [4, 2, 7, 1, 3]; [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 iguales: True
 ```
@@ -207,7 +207,7 @@ explicacion: Saltos de 1, 2 y 4. Después de cada ronda, cada casilla ha juntado
 Hace más sumas: con cinco números, 11 en lugar de 5. ¿Para qué sirve entonces? Las de una misma ronda no dependen unas de otras: con mil manos se harían todas a la vez. Una tarjeta gráfica tiene miles. Con un millón de números, la oficial hace un millón de sumas en fila, y esta, 20 rondas. **Trabajar más y esperar menos** es a veces un buen trato.
 
 ```datos
-veces(7, "acumular_por_rondas([4, 2, 7, 1, 3])") = 11
+veces(8, "acumular_por_rondas([4, 2, 7, 1, 3])") = 11
 ```
 
 ### Cuál usar
@@ -217,7 +217,7 @@ veces(7, "acumular_por_rondas([4, 2, 7, 1, 3])") = 11
 | Vas a preguntar por muchos tramos | `acumular`, una vez |
 | Son precios, o cualquier cosa con decimales fijos | `acumular_en_centimos`, el arreglo de «Llevar al límite» |
 | Hay miles de sumas que se pueden hacer a la vez | La idea de `acumular_por_rondas` |
-| Quieres comprobar otra con la más sencilla | `acumular_desde_cero`, con listas cortas |
+| Quieres la más fácil de entender, y la lista es corta | `acumular_desde_cero` |
 | Solo quieres un tramo, y una vez | `sum(lista[desde:hasta])`, y ya está |
 | Es para un programa tuyo | `accumulate` o `cumsum`. Es lo que sigue, «En la práctica» |
 
@@ -315,7 +315,7 @@ Fuera de Python hay de todo. En una base de datos, `BETWEEN 1 AND 4` incluye el 
 
 ### Cuándo escribir la tuya
 
-Para sumar, casi nunca. La tuya hace falta cuando en cada paso pasa algo más que una suma. Por ejemplo, que el total no pueda bajar de 0. Es justo la ficha siguiente.
+Para sumar, casi nunca. Pero si la entiendes, la puedes cambiar: por ejemplo, para que el total no pueda bajar de 0. Es justo la ficha siguiente.
 
 ## Resolver
 
@@ -410,7 +410,7 @@ Es la idea al revés: antes se acumulaba para no recorrer el tramo al **leerlo**
 
 ### Los mejores días seguidos
 
-Tu teléfono apunta los pasos de cada día. Escribe `mejores_dias`, que recibe la lista de pasos y un número de días, y devuelve cuántos diste, como mucho, en esos días seguidos.
+Tu teléfono apunta los pasos de cada día. Escribe `mejores_dias`, que recibe la lista de pasos y cuántos días mirar. Con un 2, busca los dos días seguidos en los que más anduviste, y devuelve los pasos de los dos juntos.
 
 ```problema
 clase: Combinarlo

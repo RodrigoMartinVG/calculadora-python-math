@@ -383,7 +383,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 
 - **Sabrás explicar por qué** la parte izquierda está siempre ordenada.
 - **Se empieza por** seis cartas, que se pueden poner de 720 maneras: una sola es la buena.
-- **Python nuevo:** intercambiar `a, b = b, a`, copiar con `list()`. En los arreglos y las variantes, `.lower()`, `.replace()` e `.insert()`. En la práctica, `sorted()`, `.sort()` y `reverse=`.
+- **Python nuevo:** intercambiar dos casillas, copiar con `list()`. En los arreglos y las variantes, `.lower()`, `.replace()` e `.insert()`. En la práctica, `sorted()`, `.sort()` y `reverse=`.
 - **Dibujo:** casillas. *Pregunta:* ¿Hasta dónde retrocede este número?
 - **Cambiar:** ordenar de mayor a menor.
 - **Al límite:** Una lista al revés obliga a hacer todas las comparaciones. Y con palabras, las mayúsculas y las tildes se van a otro sitio.
@@ -417,7 +417,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 
 - **Sabrás explicar por qué** cuando lo acumulado es negativo conviene empezar de cero.
 - **Se empieza por** lo que ganó y perdió un puesto del mercado cada día: qué días seguidos fueron los mejores.
-- **Python nuevo:** `max` y `min`, medir con `time`. En la práctica, dar una función a `accumulate`, y `np.minimum.accumulate()`.
+- **Python nuevo:** `max(…, 0)`, para no bajar de cero. En la práctica, dar una función a `accumulate`, y `np.minimum.accumulate()`.
 - **Dibujo:** comparador. *Compara:* tres métodos para la misma pregunta mientras la lista crece.
 - **Cambiar:** devolver también dónde empieza y termina.
 - **Al límite:** Si todos son negativos responde 0, el tramo vacío. Si todos son positivos, la lista entera.

@@ -15,7 +15,7 @@ La forma torpe es sumar todos los tramos posibles. Con ocho días hay 36 tramos,
 
 **Si lo que llevas es negativo, suéltalo.** Pasa por los días una vez, sumando. Mientras el total no baje de 0, sigue. Si baja, empezar de cero mañana es mejor que arrastrarlo:
 
-| Día | Llevas | Lo mejor hasta ahora |
+| Ese día | Llevas | Lo mejor hasta ahora |
 |---|---|---|
 | 2 | 2 | 2 |
 | −5 | −3: suéltalo, 0 | 2 |
@@ -25,7 +25,7 @@ La forma torpe es sumar todos los tramos posibles. Con ocho días hay 36 tramos,
 
 **Ahora tú.** Sigue con los tres días que faltan. ¿Cuánto llevas al terminar, y cuál fue el mejor momento?
 
-La pregunta tiene historia. La hizo Ulf Grenander en 1977, que buscaba formas en imágenes, y encontró un método con una resta por tramo. Michael Shamos lo mejoró en una noche. Cuando lo contó en una charla, Jay Kadane, que estaba escuchando, encontró este en un minuto.
+La pregunta tiene historia. La hizo Ulf Grenander en 1977, que buscaba formas en imágenes, y encontró un método con una operación por tramo. Michael Shamos lo mejoró en una noche. Cuando lo contó en una charla, Jay Kadane, que estaba escuchando, encontró este en un minuto.
 
 ```datos
 8 * 9 // 2 = 36
@@ -119,10 +119,10 @@ Con diez veces más números, el primero trabaja unas mil veces más; el segundo
 ```
 
 ```python-nuevo
-`max()` con dos valores: Se queda con el mayor. `max(actual + x, 0)` es «esto, pero nunca menos que 0».
+Nunca menos que 0, `max(…, 0)`: Entre un número y el 0, se queda con el mayor. Si el número es negativo, sale 0.
 ```
 
-**Mídelo tú.** Este código compara dos de los métodos en el laboratorio. Cambia el 300 por 600 y mira por cuánto se multiplica cada tiempo.
+**Mídelo tú.** Este código compara dos de los métodos en el laboratorio, con 300 números cualquiera, unos positivos y otros negativos. La pasada única es tan corta que se repite mil veces, para que el reloj la note. Cambia el 300 por 600 y mira por cuánto se multiplica cada tiempo.
 
 ```laboratorio
 import time
@@ -140,13 +140,14 @@ for desde in range(len(datos)):
 print("Con los totales:", mejor, "en", time.perf_counter() - antes, "s")
 
 antes = time.perf_counter()
-mejor = mejor_tramo(datos)
-print("Una sola pasada:", mejor, "en", time.perf_counter() - antes, "s")
+for vez in range(1000):
+    mejor = mejor_tramo(datos)
+print("Una sola pasada, mil veces:", mejor, "en", time.perf_counter() - antes, "s")
 ```
 
 ## Cambiar
 
-Saber cuánto suma no alcanza: haz que diga **qué tramo es**. Tiene que devolver una lista con `desde` y `hasta`, contando como en `range`.
+Saber cuánto suma no alcanza: haz que diga **qué tramo es**. Tiene que devolver una lista con `desde` y `hasta`, contando como en `range`. La línea 5 está escrita aquí con un `if`, para que haya sitio donde apuntar algo más.
 
 ```cambiar
 funcion: cual_tramo
@@ -275,7 +276,7 @@ comprobar: veces 6 mejor_tramo_con_totales(range(20))
 si 110: Eso es el doble. Pero se duplican los comienzos y también los finales.
 si 220: Muy cerca. Es casi cuatro veces más.
 pista: Son 20 + 19 + 18… hasta 1. O 20 × 21 entre 2.
-explicacion: Casi cuatro veces más con el doble de números. Es el método que encontró Grenander.
+explicacion: Casi cuatro veces más con el doble de números. Trabaja lo mismo que el de Grenander.
 ```
 
 ### Restar el menor total
@@ -302,10 +303,6 @@ explicacion: Y el mejor tramo es 3 − (−3) = 6: el último total menos el men
 
 Una sola pasada, igual que la oficial, y sin la idea de soltar. Dos caminos distintos llegan al mismo sitio. Este se entiende mejor si vienes de los totales, y además se puede escribir con `numpy`.
 
-```python-nuevo
-`min()`: El menor de varios valores, como `max()` con el mayor.
-```
-
 ### Cuál usar
 
 | Si… | Usa |
@@ -314,12 +311,12 @@ Una sola pasada, igual que la oficial, y sin la idea de soltar. Dos caminos dist
 | Casi todos los números son positivos | `mejor_racha`, el arreglo de «Llevar al límite» |
 | Hay que elegir al menos uno | `mejor_tramo_con_alguno` |
 | Los datos están en un array de `numpy` | La idea de `mejor_tramo_con_el_menor` |
-| Quieres comprobar otra con la más sencilla | `mejor_tramo_probando_todos`, con listas cortas |
-| Ya tienes los totales, y son pocos | `mejor_tramo_con_totales` |
+| Quieres saber si una función tuya acierta | Compárala con `mejor_tramo_probando_todos`, con listas cortas |
+| Quieres entender de dónde sale la del menor total | `mejor_tramo_con_totales` |
 
 ## En la práctica
 
-Esta vez no hay ninguna función que lo haga. Ni Python ni `numpy` la traen: se arma con piezas que ya conoces.
+Esta vez no hay ninguna función que lo haga. Ni Python ni `numpy` la traen: se arma con piezas más chicas.
 
 ### Lo que se usa
 
@@ -342,7 +339,7 @@ list(accumulate([2, -5, 4, -1, 3, -6, 5, -2], seguir, initial=0))
 
 Son los valores de `actual`, uno detrás de otro. El mejor es el mayor: `max` de todo eso.
 
-Con `numpy` no sirve, porque cada paso depende del anterior y hay que ir de uno en uno. Se usa la idea del menor total, que son tres operaciones con la lista entera:
+Con `numpy` no sirve, porque cada paso depende del anterior y hay que ir de uno en uno. Se usa la idea del menor total, que son cuatro operaciones con la lista entera:
 
 ```python
 import numpy as np
@@ -474,7 +471,7 @@ Aquí un solo fallo lo borra todo. En `mejor_tramo`, un día malo solo resta, y 
 
 ### Un trozo de ADN
 
-El ADN se escribe con cuatro letras: A, C, G y T. En las zonas con muchas C y muchas G suele haber más genes. Para encontrarlas, cada C y cada G suma 1, y cada A y cada T resta 1. Escribe `zona_rica`, que recibe el ADN como texto y devuelve lo que suma el mejor tramo.
+El ADN se escribe con cuatro letras: A, C, G y T. En las zonas con muchas C y muchas G suele haber más genes. Para encontrarlas, cada C y cada G suma 1, y cada A y cada T resta 1. Escribe `zona_rica`, que recibe el ADN como texto y devuelve lo que suma el mejor tramo, o 0 si ninguno suma más.
 
 ```problema
 clase: Usarlo
@@ -539,11 +536,11 @@ def trabajos(pagos):
     return ayer
 ```
 
-En `mejor_tramo` se guardaba lo mejor que termina hoy. Aquí, lo mejor hasta hoy. Decidir qué se guarda es toda la dificultad: después, el código son dos sumas y un `max`.
+En `mejor_tramo` se guardaba lo mejor que termina hoy. Aquí, lo mejor hasta hoy. Decidir qué se guarda es toda la dificultad: después, el código es una suma y un `max`.
 
 ### El tablero redondo
 
-Un juego de mesa tiene las casillas en círculo, y en cada una ganas o pierdes fichas. Entras por donde quieras, avanzas casilla a casilla y sales cuando quieras, sin pasar dos veces por la misma. Escribe `en_circulo`, que recibe la lista y devuelve lo más que puedes ganar. Después de la última casilla viene la primera.
+Un juego de mesa tiene las casillas en círculo, y en cada una ganas o pierdes fichas. Entras por donde quieras, avanzas casilla a casilla y sales cuando quieras, sin pasar dos veces por la misma. También puedes no entrar, y te quedas en 0. Escribe `en_circulo`, que recibe la lista y devuelve lo más que puedes ganar. Después de la última casilla viene la primera.
 
 ```problema
 clase: Combinarlo

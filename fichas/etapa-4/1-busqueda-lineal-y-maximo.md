@@ -36,7 +36,7 @@ veces(6, "buscar_maximo([6, 3, 5, 9, 7, 9])") = 5
 
 ## Predecir
 
-La función no devuelve los grados, sino **la posición**: la hora. Con la posición se llega a los grados, `lista[3]`, pero al revés no.
+La función no devuelve los grados, sino **la posición**: la hora. Con la posición se llega a los grados, `lista[3]`. Con los grados habría que volver a buscar la hora.
 
 ```partes
 2-3: Si no hay nada, decirlo
@@ -96,9 +96,9 @@ fallo: No se compara con el de al lado, sino con el mejor: el {lista[mejor]}.
 
 **Por qué funciona.** Al empezar cada vuelta, `mejor` es la posición del mayor de los números que quedaron atrás. Es cierto al principio, porque atrás solo está el primero. Y cada vuelta lo mantiene cierto, porque compara el nuevo con el mejor de todos los anteriores. Al terminar, atrás están todos.
 
-Una frase que es verdad en todas las vueltas se llama **invariante**. Encontrarla es la mejor forma de entender un bucle.
+En la multiplicación campesina, el **invariante** era una cantidad que no cambiaba. También puede ser una frase como esta, que es verdad en todas las vueltas. Encontrarla es la mejor forma de entender un bucle.
 
-**Cuánto cuesta.** Una comparación por número, menos el primero. Con diez veces más números, diez veces más trabajo. No se puede hacer con menos: si dejas uno sin mirar, podría ser justo el mayor.
+**Cuánto cuesta.** Una comparación por número, menos el primero. Con diez veces más números, diez veces más trabajo. Y hay que mirarlos todos: si dejas uno, podría ser justo el mayor. Que tampoco basta con menos comparaciones se ve en «Variantes».
 
 ```lineas
 1: Define la función `buscar_maximo`, que recibe una lista.
@@ -191,7 +191,7 @@ buscar_maximo_con_huecos
 
 **Ya sabes** recorrer una lista recordando solo lo que hace falta. Vuelve en la última ficha de esta etapa, donde hay que recordar dos cosas a la vez.
 
-**Hoy** los programas que escriben texto, como los asistentes, dan una puntuación a cada trozo de palabra que podría venir después. La forma más simple de elegir es esta: la posición de la puntuación más alta. Es lo que hace `transformers`, una librería muy usada para esos programas, si no se le pide otra cosa.
+**Hoy** los programas que escriben texto, como los asistentes, dan una puntuación a cada trozo de palabra que podría venir después. La forma más simple de elegir es esta: la posición de la puntuación más alta. Es lo que hace `transformers`, una librería muy usada para esos programas, si ni tú ni el modelo piden otra cosa.
 
 ## Variantes
 
@@ -229,7 +229,7 @@ Como en un torneo: los números se enfrentan por parejas, y el mayor pasa a la r
 ```variante
 funcion: maximo_por_eliminatorias
 tipo: Otra idea
-mide: comparaciones = 6; comparaciones = 6
+mide: comparaciones = 6; comparaciones = 8
 datos: [6, 3, 5, 9, 7, 9]; [1, 2, 3, 4, 5, 6, 7, 8]; [8, 7, 6, 5, 4, 3, 2, 1]
 iguales: len(lista) > 0
 ```
@@ -237,7 +237,7 @@ iguales: len(lista) > 0
 ```predecir
 pregunta: Con 8 números, ¿cuántas comparaciones hace en total?
 respuesta: 7
-comprobar: veces 6 maximo_por_eliminatorias([3, 8, 1, 6, 2, 7, 5, 4])
+comprobar: veces 8 maximo_por_eliminatorias([3, 8, 1, 6, 2, 7, 5, 4])
 si 4: Esas son las de la primera ronda. Quedan cuatro ganadores.
 si 3: Esas son las rondas.
 si 8: Con ocho se eliminaría también al ganador.
@@ -263,7 +263,7 @@ veces(4, "maximo_por_eliminatorias(list(range(1000)))") = 10
 | Hay que comparar algo que se calcula | `buscar_maximo_segun`, el arreglo de «Llevar al límite» |
 | Pueden faltar datos | `buscar_maximo_con_huecos` |
 | Los datos están repartidos entre varios ordenadores | La idea de `maximo_por_eliminatorias` |
-| Quieres comprobar otra con la más sencilla | `maximo_comparando_todos`, con listas cortas |
+| Quieres la más fácil de entender, y la lista es corta | `maximo_comparando_todos` |
 | Es para un programa tuyo | `max`, o `np.argmax`. Es lo que sigue, «En la práctica» |
 
 ## En la práctica
@@ -357,7 +357,7 @@ Cambia `if lugar:` por `if lugar is not None:` y vuelve a ejecutarlo. Cuando una
 
 ### Cuándo escribir la tuya
 
-Para el mayor de una lista, nunca. Lo que te llevas es el recorrido. En cuanto haya que recordar algo más, como los dos mejores o cuántas veces cambió, no hay función hecha, y son cinco líneas.
+Para el mayor de una lista, nunca. Lo que te llevas es el recorrido. En cuanto hay que recordar algo más, como cuántas veces cambió el mejor, no hay función hecha, y son cinco líneas.
 
 ## Resolver
 
@@ -393,7 +393,7 @@ def mas_barato(precios):
     return mejor
 ```
 
-Apuntar «no queda» con un 0 es una trampa que alguien preparó hace tiempo: parece un precio, y muy bueno. Si los datos los guardas tú, usa `None` para lo que no hay.
+Apuntar «no queda» con un 0 es una trampa: parece un precio, y muy bueno. Si los datos los guardas tú, usa `None` para lo que no hay.
 
 ### Vistas al mar
 
@@ -426,17 +426,17 @@ def con_vistas(alturas):
     return cuantos
 ```
 
-Has contado cuántas veces cambia el mejor. En la oficial es la línea 7, la que predecías al principio: allí era un paso intermedio, y aquí es la respuesta.
+Has contado cuántas veces cambia el mejor. En la oficial es la línea 7, la que predecías al principio, y uno más: el primero, que siempre ve el mar. Allí era un paso intermedio, y aquí es la respuesta.
 
 ### La medalla de plata
 
-En una carrera se apuntan los puntos de cada participante, sin empates. Escribe `segundo`, que recibe la lista, con dos participantes o más, y devuelve los puntos de quien quedó segundo. Con una sola pasada.
+En un concurso se ganan y se pierden puntos, y al final no hay empates. Escribe `segundo`, que recibe los puntos de cada participante, dos o más, y devuelve los de quien quedó segundo. Con una sola pasada.
 
 ```problema
 clase: Darle la vuelta
 casos: segundo([3, 9, 7]) = 7; segundo([9, 3, 7]) = 7; segundo([1, 2]) = 1; segundo([2, 1]) = 1; segundo([5, 8, 6, 7]) = 7; segundo([-4, -2, -9]) = -4
 pista: Este código solo cambia la plata cuando alguien gana el oro. ¿Qué pasa con uno que supera a la plata y no al oro?
-pista: Haz que el nuevo entre por abajo: si supera a la plata, se la queda. Y si después la plata supera al oro, se intercambian.
+pista: Haz que el nuevo entre por abajo: si supera a la plata, se la queda. Y si después la plata supera al oro, se intercambian. Empieza las dos en `None`: si no, el primero ocupa los dos puestos.
 ```
 
 ```empieza
@@ -462,7 +462,7 @@ def segundo(puntos):
     return plata
 ```
 
-Con dos cosas que recordar, lo difícil es que ninguna se quede atrás. Con el truco de entrar por abajo y subir, los tres primeros serían otras dos líneas. En la ficha 4.3 se ordena una lista entera así.
+Con dos cosas que recordar, lo difícil es que ninguna se quede atrás. Entrar por abajo y subir vale también para los tres primeros, o para todos: así se ordena una lista entera en «Orden por inserción».
 
 ### La nota que más se repite
 

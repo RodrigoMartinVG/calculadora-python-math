@@ -109,7 +109,7 @@ sum(range(1000)) = 499500
 ```
 
 ```python-nuevo
-`a, b = b, a`: Intercambia dos valores a la vez. Sin esto haría falta una tercera variable para no perder uno. Vale también para dos casillas de una lista.
+Intercambiar dos casillas: Es el `a, b = b, a` de Euclides. Sirve igual con dos casillas de una lista.
 `list()`: Hace una lista nueva con los mismos elementos. Con `b = a` no se copia nada: serían dos nombres para la misma lista. Con un texto, da una lista con sus letras.
 ```
 
@@ -160,7 +160,7 @@ insercion(["uva", "Zorro", "árbol"]) = ["Zorro", "uva", "árbol"] | Falla si qu
 caso: insercion(list(range(1000, 0, -1)))
 pista: El 1 está en el último puesto y tiene que llegar al primero, de uno en uno. ¿Y si al principio los pasos fueran más largos?
 idea: Primero se compara cada número con el que está 500 puestos antes. Después con el de 250, con el de 125… hasta 1. El código es el mismo, con `salto` donde ponía 1. Los que estaban muy lejos cruzan la lista en pocos pasos, y cuando toca ir de uno en uno ya casi no queda nada que mover. Lo publicó Donald Shell en 1959.
-prueba: insercion_a_saltos(list(range(1000, 0, -1))) = list(range(1, 1001)); insercion_a_saltos([5, 2, 4, 6, 1, 3]) = [1, 2, 3, 4, 5, 6]; insercion_a_saltos([]) = []
+prueba: insercion_a_saltos(list(range(1000, 0, -1))) == list(range(1, 1001)) = True; insercion_a_saltos([5, 2, 4, 6, 1, 3]) = [1, 2, 3, 4, 5, 6]; insercion_a_saltos([]) = []
 cuesta: Dos números iguales pueden cambiar de orden entre sí, porque uno salta por encima del otro.
 ```
 
@@ -192,7 +192,7 @@ Con los saltos largos, los mil números al revés se ordenan con 4700 intercambi
 veces(8, "insercion_a_saltos(list(range(1000, 0, -1)))") = 4700
 ```
 
-**Ya sabes** poner una lista en orden, y decidir en qué orden. Desde aquí, «si estuviera ordenada…» es una frase que puedes terminar.
+**Ya sabes** poner una lista en orden, y decidir en qué orden. La búsqueda de la ficha anterior, que pedía una lista ordenada, ya la puedes usar con cualquiera.
 
 **Hoy** se usa la inserción dentro de otros métodos: con listas cortas es difícil ganarle. La usa Python por dentro, como verás en «En la práctica». Y bzip2, un programa para comprimir archivos que está en casi cualquier Linux, lleva dentro la de los saltos.
 
@@ -222,7 +222,9 @@ pista: Para el primer sitio compara con las otras 5. Para el segundo, con las 4 
 explicacion: 5 + 4 + 3 + 2 + 1. Hace siempre las mismas, venga como venga la lista.
 ```
 
-Mueve muy poco: un intercambio por sitio, como mucho. Conviene cuando mover sale caro y mirar es barato, como al ordenar cajas pesadas. En lo demás, la inserción aprovecha lo que ya viene en orden, y esta no.
+En la última fila, cinco de las 20 preguntas de la oficial son solo para ver si la carta ya llegó al principio.
+
+Esta mueve muy poco: un intercambio por sitio, como mucho. Conviene cuando mover sale caro y mirar es barato, como al ordenar cajas pesadas. En lo demás, la inserción aprovecha lo que ya viene en orden, y esta no.
 
 ### Encontrar el sitio por mitades
 
@@ -237,11 +239,11 @@ iguales: True
 ```
 
 ```predecir
-pregunta: Con `[6, 5, 4, 3, 2, 1]`, la oficial hace 20 preguntas. ¿Cuántas hace esta?
+pregunta: Con `[6, 5, 4, 3, 2, 1]`, la oficial hace 20 preguntas, 15 de ellas entre dos cartas. ¿Cuántas hace esta?
 respuesta: 11
 comprobar: veces 8 insercion_a_mitades([6, 5, 4, 3, 2, 1])
 si 5: Una por carta no alcanza: con varias en la mano hay que partir más de una vez.
-si 15: Eso sería preguntar a todas las de la mano. Al partir por la mitad, bastan unas pocas.
+si 15: Así pregunta la oficial, a todas las de la mano. Al partir por la mitad, bastan unas pocas.
 pista: Con una carta en la mano, 1 pregunta. Con dos o con tres, 2. Con cuatro o con cinco, 3. Súmalas.
 explicacion: 1 + 2 + 2 + 3 + 3. Cuando la mano crece al doble, colocar una carta cuesta una pregunta más.
 ```
@@ -269,15 +271,15 @@ Nadie escribe su propio orden. Se usa el de Python, que es de los mejores que ha
 
 ### Lo que se usa
 
-`sorted`, que recibe lo que sea y da una lista nueva:
+`sorted`, que recibe una lista, un texto o un `range`, y da una lista nueva:
 
 ```python
-palabras = ["uva", "Zorro", "árbol"]
+palabras = ["estrella", "sol", "luna"]
 sorted([5, 2, 4, 6, 1, 3]), sorted([5, 2, 4], reverse=True), sorted(palabras, key=len)
 ```
 
 ```salida
-([1, 2, 3, 4, 5, 6], [5, 4, 2], ['uva', 'Zorro', 'árbol'])
+([1, 2, 3, 4, 5, 6], [5, 4, 2], ['sol', 'luna', 'estrella'])
 ```
 
 Con `key` se le dice qué comparar. Es la clave de `insercion_alfabetica`, y aquí basta con escribir la función que la hace:
@@ -322,7 +324,7 @@ importa: import random
 prepara: lista = [random.randrange(1000000) for _ in range(n)]
 da: 100 a 5000
 al crecer: se dispara
-explicacion: Cientos de veces, y con más números, más. Una parte es que `sorted` no está escrito en Python. Pero lo que hace que la ventaja crezca es el método: con diez veces más números, a la tuya le cuesta cien veces más, y a `sorted`, unas trece.
+explicacion: Cientos de veces, y con más números, más. Una parte es que `sorted` no está escrito en Python. Pero lo que hace que la ventaja crezca es el método: con diez veces más números, la tuya hace cien veces más comparaciones, y `sorted`, unas trece.
 ```
 
 ### Qué límites quita
@@ -395,7 +397,7 @@ def por_largo(palabras):
     return lista
 ```
 
-Es `sorted(palabras, key=len)`. Ahora sabes qué hace con esa función: la usa en la comparación, y en ningún otro sitio.
+Es `sorted(palabras, key=len)`, con una diferencia. Tu código mide las palabras en cada comparación. `sorted` mide cada una una sola vez, al empezar, y compara esas medidas.
 
 ### Las mismas letras
 
@@ -420,9 +422,9 @@ def son_anagramas(una, otra):
 
 Ordenar no era lo que se pedía, pero deja las dos palabras en una forma que se puede comparar. Se usa mucho: cuando dos cosas son iguales salvo el orden, se ordenan y se mira si coinciden.
 
-### ¿Cuánto de desordenada?
+### ¿Cuánto desorden hay?
 
-Dos personas ordenan las mismas películas, de la que más les gusta a la que menos. La segunda escribe en qué puesto las puso la primera: `[1, 2, 3]` es que coinciden en todo. Escribe `desorden`, que recibe esa lista y devuelve en cuántas **parejas** de películas no están de acuerdo, o sea, cuántas veces hay un número con otro menor detrás.
+Pones tus películas en fila, de la que menos te gusta a la que más. Otra persona les pone nota, y apuntas sus notas en ese orden. Si opina como tú, van subiendo. Escribe `desorden`, que recibe las notas y devuelve cuántas **parejas** están al revés: una nota y, en cualquier sitio detrás, otra menor.
 
 ```problema
 clase: Darle la vuelta
@@ -489,4 +491,4 @@ def mas_parecidos(numeros):
     return [orden[mejor - 1], orden[mejor]]
 ```
 
-Ordenar pone juntos los que se parecen, y después basta con mirar a los vecinos. Se combina con el mejor hasta ahora, de la primera ficha.
+Ordenar pone juntos los que se parecen, y después basta con mirar a los vecinos. El resto es la primera ficha: recordar la mejor pareja hasta ahora.

@@ -667,10 +667,12 @@ def maximo_por_eliminatorias(lista):
     while len(quedan) > 1:
         pasan = []
         for k in range(1, len(quedan), 2):
-            if lista[quedan[k]] > lista[quedan[k - 1]]:
-                pasan.append(quedan[k])
+            uno = quedan[k - 1]
+            otro = quedan[k]
+            if lista[otro] > lista[uno]:
+                pasan.append(otro)
             else:
-                pasan.append(quedan[k - 1])
+                pasan.append(uno)
         if len(quedan) % 2 == 1:
             pasan.append(quedan[len(quedan) - 1])
         quedan = pasan
@@ -811,7 +813,8 @@ def acumular_por_rondas(lista):
     while salto < len(sumas):
         nuevas = sumas[:salto]
         for i in range(salto, len(sumas)):
-            nuevas.append(sumas[i - salto] + sumas[i])
+            antes = sumas[i - salto]
+            nuevas.append(antes + sumas[i])
         sumas = nuevas
         salto = salto * 2
     return sumas

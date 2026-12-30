@@ -1,6 +1,6 @@
 # Problemas mezclados
 
-Seis problemas de toda la etapa, sin decir de qué ficha sale cada uno. Todos se pueden resolver a lo bruto, y también sin repetir trabajo. Al resolver cada uno se dice de dónde venía.
+Seis problemas de toda la etapa, sin decir de qué ficha sale cada uno. Todos se pueden resolver con la forma torpe, y también sin repetir trabajo. Al resolver cada uno se dice de dónde venía.
 
 ### Comprar barato, vender caro
 
@@ -34,7 +34,7 @@ def mejor_venta(precios):
 
 ### El sueldo de en medio
 
-En una empresa hay cinco sueldos: 1100, 1200, 1300, 1500 y 20 000. La media es 5020, y no la cobra nadie. El de en medio, 1300, da mejor idea. Escribe `mediana`, que recibe los sueldos en cualquier orden y devuelve el que tiene tantos por debajo como por encima. Siempre habrá un número impar de sueldos.
+En una empresa hay cinco sueldos: 1100, 1200, 1300, 1500 y 20 000. La media es 5020, y no la cobra nadie. El de en medio, 1300, da mejor idea. Escribe `mediana`, que recibe los sueldos en cualquier orden y devuelve el que tiene tantos por debajo como por encima. Siempre habrá un número impar de sueldos. Si hay repetidos, es el que quedaría en el centro al ponerlos en fila.
 
 ```problema
 casos: mediana([1200, 1500, 20000, 1100, 1300]) = 1300; mediana([3, 1, 2]) = 2; mediana([10, 1, 10]) = 10; mediana([5]) = 5; mediana([9, 8, 7, 6, 5, 4, 3]) = 6

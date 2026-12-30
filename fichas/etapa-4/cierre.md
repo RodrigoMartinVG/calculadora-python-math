@@ -5,7 +5,7 @@ respuesta: [397, 603]
 
 En esta lista hay 2000 números, y solo dos de ellos suman 1000. ¿Cuáles son? Guárdalos en una lista, primero el menor.
 
-Comparar todos con todos son casi 2 millones de sumas. Encuéntralos con unas 22 000.
+Comparar todos con todos son casi 2 millones de sumas. Encuéntralos mirando la lista unas 20 000 veces.
 
 ```inicio
 numeros = []
@@ -15,7 +15,7 @@ for n in range(1, 2001):
 
 ## Pista
 
-Si uno de los dos es el 397, el otro solo puede ser 1000 − 397. No hay que probar parejas: para cada número, hay que **buscar** el que le falta. Y buscar es rápido si la lista está ordenada.
+Si uno de los dos fuera el 250, el otro solo podría ser el 750. No hay que probar parejas: para cada número, hay que **buscar** el que le falta. Y buscar es rápido si la lista está ordenada.
 
 ## Solución
 
@@ -32,7 +32,7 @@ for x in ordenados:
 
 ## Después
 
-Ordenar cuesta trabajo, pero se hace una vez. Después, cada búsqueda son 11 preguntas y no 2000. Preparar los datos antes de preguntar es lo mismo que hacían las sumas acumuladas.
+Ordenar cuesta trabajo, pero se hace una vez. Después, cada búsqueda son 11 miradas como mucho, y no 2000. El `x < 500` está para apuntar la pareja una sola vez, con el menor delante. Preparar los datos antes de preguntar es lo mismo que hacían las sumas acumuladas.
 
 Todavía se puede más: con la lista ordenada, un dedo en cada punta y un poco de cuidado, basta una sola pasada. ¿Qué dedo hay que mover si la suma se queda corta?
 
