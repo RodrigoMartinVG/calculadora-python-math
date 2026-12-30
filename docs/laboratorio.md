@@ -153,6 +153,8 @@ Es un depurador con una diferencia: primero se ejecuta todo y se graba, y despu�
 | Una función tuya, en la memoria | La función, con la última llamada que escribiste o con la que pongas |
 | Un archivo `.py` | El archivo entero, como al ejecutarlo, o una de sus funciones con la llamada que pongas |
 
+Si el bloque o el archivo define funciones, arriba se elige entre verlo entero o ver solo una.
+
 ### Moverse
 
 | Mando | Tecla | Qué hace |
@@ -174,6 +176,7 @@ Es un depurador con una diferencia: primero se ejecuta todo y se graba, y despu�
 - **Hecho** cuenta la línea que se acaba de ejecutar: qué cambió y de cuánto a cuánto, si una condición se cumple, qué dio una función.
 - **Ahora** es la línea que toca, la señalada en azul, con la cuenta que va a hacer Python: `lista[medio] < x` se lee `31 < 41`. Se puede contestar antes de pulsar «Siguiente».
 - En un `and` o un `or`, la cuenta llega hasta donde llega Python: con `j = 0`, `j > 0 and lista[j - 1] > x` se queda en `0 > 0`.
+- **Un error también se lee ahí.** Si el código lo atrapa con `except`, se ve dónde sigue. Si no, dónde se para y por qué.
 - **Lo que escribe** `print` se va juntando debajo, como en la salida del bloque.
 
 ### Inspeccionar
@@ -189,7 +192,7 @@ Es un depurador con una diferencia: primero se ejecuta todo y se graba, y despu�
 - **Tocar el número de una línea** pone una marca. «Hasta la marca» se para cada vez que se va a ejecutar.
 - **Una expresión vigilada también puede llevar marca.** Si es una condición, se para cuando pasa a cumplirse. Si no, cuando cambia.
 - **Tocar el código de una línea** lleva a la próxima vez que pasa por ella, sin dejar marca.
-- Las marcas y lo vigilado siguen ahí si cierras, corriges el código y lo vuelves a abrir. Se pierden al cerrar la página. Las marcas, también si el código cambia.
+- **Lo vigilado sigue ahí** si cierras, corriges el código y lo vuelves a abrir. Las marcas, mientras el código no cambie. Todo se pierde al cerrar la página.
 
 ### Lo que hay que saber
 

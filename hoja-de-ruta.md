@@ -73,15 +73,22 @@ Los límites **se resuelven en las veinte fichas**, dentro de «Llevar al límit
     - Unas veces seguía el bloque y otras solo una función, sin decirlo ni dejar elegir
     - La línea señalada es la que se va a ejecutar, y la frase contaba lo que pasó en la anterior. Parecía la misma
     - Lo que se imprime no se veía junto, y un objeto tuyo salía como `<Cuenta object at 0x…>`
-  - [ ] Cualquier bloque se puede seguir, entero y en su sitio, sin repetir el código debajo. Lo viste tú
-  - [ ] Entrar en una función tuya, pasarla por alto y salir de ella, también en las que se llaman a sí mismas
-  - [ ] «Hecho» y «Ahora»: lo que acaba de pasar y lo que toca, con su cuenta. `lista[medio] < x` se lee `31 < 41`
-  - [ ] Inspeccionar: todos los valores que tuvo una variable, y una expresión tuya en cada paso
-  - [ ] Marcar una línea o una condición, e ir de marca en marca
-  - [ ] Mandos nuevos: «Siguiente» es el botón principal, también en las fichas, y avanzar solo queda al lado. Lo pediste
-  - [ ] También desde un archivo `.py`, en «Funciones»: el archivo entero, o una de sus funciones. Lo pediste
+  - [x] Cualquier bloque se puede seguir, entero y en su sitio, sin repetir el código debajo. Lo viste tú
+  - [x] Entrar en una función tuya, pasarla por alto y salir de ella, también en las que se llaman a sí mismas
+  - [x] «Hecho» y «Ahora»: lo que acaba de pasar y lo que toca, con su cuenta. `lista[medio] < x` se lee `31 < 41`
+  - [x] Inspeccionar: todos los valores que tuvo una variable, y una expresión tuya en cada paso
+  - [x] Marcar una línea o una condición, e ir de marca en marca
+  - [x] Mandos nuevos: «Siguiente» es el botón principal, también en las fichas, y avanzar solo queda al lado. Lo pediste
+  - [x] También desde un archivo `.py`, en «Funciones»: el archivo entero, o una de sus funciones. Lo pediste
   - [ ] Todo comprobado en el navegador, con ratón, teclado y teléfono
 - [ ] Entrega 25. Que se pueda usar a solas: avance, repaso y un escalón antes de cada problema de cierre
+  - [ ] Avance y repaso
+  - [ ] Un escalón antes de cada problema de cierre
+  - [ ] **Buenas prácticas en los problemas, y no solo contadas en las fichas.** Lo pediste. Nada bloquea: se puede resolver y avanzar sin tocarlas. Salen al fallar o después de acertar, de una en una, y en la etapa 1 vienen casi hechas
+    - [ ] «Tu propio caso»: al comprobar, añadir uno, con lo que se le da a la función y lo que debería salir
+    - [ ] «Rómpelo»: una función que parece correcta, y hay que encontrar el dato que la hace fallar
+    - [ ] Del caso que falla, al paso a paso, con un botón. Hoy el paso a paso solo está en el laboratorio
+- [ ] Después de que pruebes esas tres, otras dos: «Primero en palabras», escribir qué vas a hacer antes de programarlo, y «¿Se puede leer mejor?», una sola mejora cuando ya funciona
 
 **Entregas 12 a 15, un laboratorio donde se encuentran las cosas** · Por revisar
 
@@ -172,7 +179,7 @@ Cada una es un pull request que se publica terminado.
 | 22 | **Etapa 3 completa** | Lo mismo en las cinco fichas de tablas: contexto, límites resueltos, variantes, «En la práctica», 20 problemas y seis mezclados | Por revisar |
 | 23 | **Etapa 4 completa** | Lo mismo en las cinco de buscar y ordenar, con 20 problemas y seis mezclados | Por revisar |
 | 24 | **Paso a paso, como un depurador** | Seguir cualquier bloque, entrar y salir de una función, la cuenta de cada condición, inspeccionar, parar donde se quiera y usarlo también en los archivos `.py` | En marcha |
-| 25 | **Usarla a solas** | Avance, repaso y un escalón antes del cierre | |
+| 25 | **Usarla a solas** | Avance, repaso, un escalón antes del cierre y buenas prácticas en los problemas: tu propio caso, romper un código y del fallo al paso a paso | |
 
 ## Los cuatro bloques
 
@@ -214,6 +221,7 @@ Lo que se decidió distinto de lo previsto, y por qué.
 
 | Fecha | Cambio | Motivo |
 |---|---|---|
+| 30 dic 2026 | A la entrega 25 se suman buenas prácticas dentro de los problemas. No entran escribir las pruebas antes que el código, los avisos de estilo, los tipos ni Git | Preguntaste cuáles ayudan a aprender sin ser una traba. Las fichas ya cuentan una cada una, pero en los problemas no se usaba ninguna. Las que se quedan fuera cortan cuando se está pensando el algoritmo, o piden programas más grandes |
 | 30 dic 2026 | A la entrega 24 se suman los mandos y el aspecto de «Ver paso a paso» | «Reproducir» es de vídeo: para entender un código, lo principal es avanzar tú |
 | 30 dic 2026 | La tabla que sale al comprobar un problema cabe siempre en pantalla, dentro de la entrega 23 | En el teléfono, una prueba larga tapaba lo que daba tu código y si estaba bien |
 | 30 dic 2026 | Una entrega nueva, la 24, para «Ver paso a paso». Que se pueda usar a solas pasa a ser la 25 | Preguntaste si no le falta lo básico de un depurador, como entrar en una función o pasarla por alto. Le falta. Va después de la etapa 4, que ya estaba empezada |
