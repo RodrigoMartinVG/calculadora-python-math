@@ -105,6 +105,6 @@ producto_escalar([3, 4, 5], [1, 2]) = IndexError | Falla y avisa. Es el mismo pr
 producto_escalar([0.1, 0.2], [3, 0]) = 0.30000000000000004 | Falla por muy poco. Debería dar 0,3. Es el error de los decimales que ya viste en Horner.
 ```
 
-**En la práctica.** Se usa la librería `numpy`, donde se escribe `u @ v` y va cientos de veces más rápido.
+**En la práctica.** Se usa la librería `numpy`, donde se escribe `u @ v` y, con listas largas, va decenas de veces más rápido.
 
 **Dónde vuelve.** Dentro de dos fichas: multiplicar matrices es hacer muchos productos escalares.

@@ -1,14 +1,15 @@
 # gmpy2
 
-resumen: Cuentas con enteros enormes, mucho más rápidas.
+resumen: Cuentas con enteros enormes, y preguntas sobre primos ya resueltas.
 pesa: 0,5 MB
 documentacion: https://gmpy2.readthedocs.io/
 
-Python ya maneja enteros de cualquier tamaño. Esta librería hace las mismas cuentas mucho más rápido cuando tienen miles de cifras, y trae hechas varias preguntas sobre números.
+Python ya maneja enteros de cualquier tamaño. Esta librería trae hechas varias preguntas sobre ellos, como cuál es el primo siguiente. En un ordenador también hace las cuentas mucho más rápido cuando tienen miles de cifras. **En esta web no:** dentro del navegador multiplica más despacio que Python.
 
 ## Cuándo usarla
 
-- **Sí**, con enteros de miles de cifras: criptografía, números primos enormes, muchas cifras de π.
+- **Sí**, para buscar primos enormes o hacer cuentas de criptografía, aquí y fuera.
+- **Sí**, para ir más rápido con enteros de miles de cifras, pero en un programa que se ejecute en tu ordenador.
 - **Con números de menos de cien cifras**, no compensa: los enteros de Python van igual de bien.
 - **Para factorizar o resolver**, mejor [sympy](libreria/sympy).
 

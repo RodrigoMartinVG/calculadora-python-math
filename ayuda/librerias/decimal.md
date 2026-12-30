@@ -10,7 +10,7 @@ El ordenador guarda los números en base 2, y ahí 0.1 no se puede escribir ente
 
 - **Sí**, para dinero, facturas y medidas en las que cada cifra cuenta.
 - **Para tercios, séptimos y repartos exactos**, mejor [fractions](libreria/fractions): en base 10 un tercio tampoco cabe.
-- **Para cuentas de ciencia o dibujos**, no hace falta: los decimales de siempre aciertan en unas quince cifras y van mucho más rápido.
+- **Para cuentas de ciencia o dibujos**, no hace falta: los decimales de siempre aciertan en unas quince cifras y van varias veces más rápido.
 
 ## Para empezar
 

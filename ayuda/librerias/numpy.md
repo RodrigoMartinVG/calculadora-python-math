@@ -1,6 +1,6 @@
 # numpy
 
-resumen: Cuentas con listas y matrices enteras, cientos de veces más rápidas.
+resumen: Cuentas con listas y matrices enteras de una vez, sin escribir bucles.
 pesa: 3 MB
 documentacion: https://numpy.org/doc/stable/
 corto: np

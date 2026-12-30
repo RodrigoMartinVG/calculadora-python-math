@@ -33,13 +33,15 @@ AYUDA = {
     >>> es_primo(91)
     False
 
-    Va probando divisores hasta la raíz. Con primos de más de 15 cifras tarda demasiado.""",
+    Va probando divisores hasta la raíz. Con primos de más de 15 cifras tarda demasiado.
+    Solo con enteros: de 2.5 dice que es primo, sin avisar.""",
     "raiz": """La raíz cuadrada, sin los decimales.
 
     >>> raiz(30)
     5
 
-    Es exacta con enteros de cualquier tamaño. Con un negativo da 0, que es falso.""",
+    Es exacta con enteros de cualquier tamaño. Con un negativo da 0, que es falso.
+    Con decimales no sirve: con 0.5 no termina nunca.""",
     "factorizar": """Los números primos que, multiplicados, dan n.
 
     >>> factorizar(140)

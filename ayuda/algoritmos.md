@@ -258,7 +258,7 @@ traza([[2, 1], [1, 3]]), traza(producto(A, A))
 recibe: dos matrices
 da: otra matriz
 
-Python no lo trae. En `numpy` es `A @ B`, cientos de veces más rápido con matrices grandes.
+Python no lo trae. En `numpy` es `A @ B`, decenas de veces más rápido con matrices grandes.
 
 ```python
 A = [[2, 1], [1, 3]]
