@@ -92,7 +92,7 @@ test('abre un archivo del equipo, y lo que escribe un programa aparece', async (
 	]);
 	const elegir = page.getByLabel('Abrir un archivo…');
 	await elegir.setInputFiles({ name: 'foto.png', mimeType: 'image/png', buffer: Buffer.from('a') });
-	await expect(page.getByRole('alert')).toContainText('El nombre tiene que acabar en');
+	await expect(page.getByRole('alert')).toContainText('no se puede abrir');
 	const buffer = Buffer.from('10\n20\n');
 	await elegir.setInputFiles({ name: 'ventas.txt', mimeType: 'text/plain', buffer });
 	await expect(contenido(page, 'ventas.txt')).toContainText('20');

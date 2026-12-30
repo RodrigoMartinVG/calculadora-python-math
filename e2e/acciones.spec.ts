@@ -228,7 +228,7 @@ test('un archivo se suelta encima y se abre', async ({ page }) => {
 		await expect(page.getByText('Suelta el archivo para abrirlo')).toHaveCount(0);
 	};
 	await soltar('foto.png', 'nada');
-	await expect(page.getByRole('alert')).toContainText('El nombre tiene que acabar en');
+	await expect(page.getByRole('alert')).toContainText('no se puede abrir');
 	await soltar('ventas.csv', 'dia,total\n1,20\n');
 	await expect(page.getByRole('heading', { level: 1, name: 'ventas.csv' })).toBeVisible();
 	await expect(page.getByLabel('Contenido de ventas.csv')).toContainText('dia,total');
