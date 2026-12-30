@@ -20,7 +20,7 @@ Lo hecho hasta ahora fue una demo. A partir de aquí se trabaja en la versión r
 
 - **El recorrido:** las 16 etapas a la vista, en cuatro bloques que dicen qué se podrá hacer, con lo hecho y lo que sigue. Nada está bloqueado.
 - **Cada etapa:** una pregunta de apertura y su presentación, sus fichas, seis problemas mezclados, un problema de cierre, la respuesta a la pregunta y un repaso. El repaso son tres preguntas de «Predecir» de etapas anteriores, para volver después de unas semanas.
-- **Cada ficha:** a mano, predecir, ejecutar, entender, cambiar, llevar al límite, variantes y resolver. El algoritmo oficial está siempre debajo del título. Los problemas del final son opcionales: no cuentan para dar la ficha por terminada, y se anotan aparte.
+- **Cada ficha:** a mano, predecir, ejecutar, entender, cambiar, llevar al límite, variantes, en la práctica y resolver. El algoritmo oficial está siempre debajo del título. Los problemas del final son opcionales: no cuentan para dar la ficha por terminada, y se anotan aparte.
 - **Las ramas:** los otros 189 algoritmos, con el mismo formato. Se abren al terminar un bloque, según apetezca. No tienen fecha.
 
 **Consulta.** Qué hay y cómo se usa, por temas. También en su documento.
@@ -39,6 +39,8 @@ Los números de entrega son los de la hoja de ruta.
 | Un dibujo distinto para cada ficha | 14 piezas compartidas | 1, y sigue por etapas |
 | Los dibujos se miran | Preguntan, dejan tocar, comparan o enseñan un fallo | 1 y 2 |
 | Un reto cambia lo que hace `mcd` sin cambiarle el nombre | Otro nombre si hace otra cosa | 2 |
+| De la versión profesional hay una línea en «Cuál usar» | Un paso propio en cada ficha: «En la práctica» | 20 |
+| Los límites se resuelven solo en la etapa 1 | En las 20 fichas | 21 a 23 |
 | Un solo Python para todo | Uno para las fichas y otro para el laboratorio | 6 |
 | Lo guardado no lleva número de formato | Lo lleva, y se convierte al cambiar | 5 |
 
@@ -53,9 +55,31 @@ Los números de entrega son los de la hoja de ruta.
 - [ ] Hay al menos un caso límite que falla. Explica por qué y cómo se resuelve.
 - [ ] Se ve cuál es el algoritmo oficial, y ningún otro código se llama igual.
 - [ ] Compara el oficial con dos o tres variantes, y dice cuándo conviene cada una.
+- [ ] Enseña cómo se resuelve en la práctica, ejecutado, y qué límites quita. Desde la entrega 20.
 - [ ] Trae cuatro problemas: usar la idea, darle la vuelta y combinarla con otras.
 - [ ] Se usa entera con el teclado, en un teléfono, en claro, en oscuro y sin animaciones.
 - [ ] El algoritmo funciona en el laboratorio.
+
+## En la práctica
+
+Es un paso nuevo de cada ficha, entre «Variantes» y «Resolver». Contesta a una pregunta: **si mañana necesitaras esto en un programa de verdad, ¿qué harías?** Va al final porque una librería solo se entiende, y solo se elige bien, cuando ya se sabe qué hace por dentro.
+
+| Parte | Qué hay |
+|---|---|
+| **Lo que se usa** | La función que usan los demás, con los números de la ficha. Se ejecuta ahí mismo |
+| **Qué hace distinto** | Si es la misma idea o es otra, y cuál. En dos o tres frases |
+| **Cuánto se gana** | La tuya y la de la librería, medidas con los mismos números, cada vez más grandes |
+| **Qué límites quita** | Los de «Llevar al límite», uno por uno: cuáles desaparecen, cuáles siguen y cuáles aparecen |
+| **Lo que rodea al algoritmo** | Una costumbre de los programas de verdad en cada ficha: comprobar lo que entra, escribir una prueba, medir antes de cambiar nada, decir qué recibe y qué da, leer la documentación |
+| **Cuándo escribir la tuya** | Cuándo basta la de la librería y cuándo no |
+
+Tres reglas:
+
+- **Solo librerías que funcionan en la web**, para que se puedan probar y llevar al laboratorio. Las que se citan sin poder probarlas, como una base de datos, se dicen en una frase.
+- **Python que todavía no se ha explicado va en un `python-nuevo`,** igual que en las variantes. Basta con saber leerlo.
+- **Si no hay librería, se dice.** Entonces este paso enseña a dejar bien hecha la propia.
+
+Se une a los límites porque muchas veces son lo mismo. `es_primo` no termina con un primo de 19 cifras y `sympy.isprime` contesta al momento: no es que corra más, es otro método.
 
 ## Buenas prácticas
 

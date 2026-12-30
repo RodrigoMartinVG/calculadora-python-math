@@ -23,9 +23,21 @@ Va antes que lo que quedaba, porque todo lo que se construya después nace con e
     - [x] Consulta: cada tema con su icono, los ejemplos como un bloque del laboratorio, y sus gráficas en claro y en oscuro
 - [ ] Entrega 17. **Cada acción en su sitio:** lo de la web arriba, lo del cuaderno en su cabecera y lo de un bloque en el bloque. Limpiar resultados, ejecutar hasta un bloque y ver qué está haciendo Python
 - [ ] Entrega 18. **Resultados:** copiarlos, bajar las gráficas, fórmulas bien escritas, un `.csv` como tabla y bajar el cuaderno como `.ipynb`
-- [ ] Entrega 19. Los demás creadores y las otras ocho librerías. *Antes era la 16*
-- [ ] Entregas 20 a 22. Las etapas 2, 3 y 4 completas, una por entrega. *Antes, 17 a 19*
-- [ ] Entrega 23. Que se pueda usar a solas: avance, repaso y un escalón antes de cada problema de cierre. *Antes, la 20*
+- [ ] Entrega 19. Los demás creadores y las otras ocho librerías
+
+**Después, las fichas: cómo se hace de verdad, y cómo se superan los límites**
+
+Pediste ver cómo se resuelve cada problema en la industria, con librerías o de otra manera. Será un paso nuevo de cada ficha, **«En la práctica»**, entre «Variantes» y «Resolver». Qué lleva está en [docs/plan.md](docs/plan.md#en-la-práctica), y qué librería toca en cada una, en [docs/recorrido.md](docs/recorrido.md).
+
+Los límites **ya se resuelven en las cinco fichas de la etapa 1**, dentro de «Llevar al límite». En las otras quince se ve el fallo y falta la solución.
+
+- [ ] Entrega 20. **«En la práctica», en la etapa 1**
+  - [ ] El paso nuevo: lo que se usa, qué hace distinto, cuánto se gana y qué límites quita
+  - [ ] Medir la tuya contra la de la librería, con números cada vez más grandes
+  - [ ] En cada ficha, una costumbre de los programas de verdad: comprobar lo que entra, escribir una prueba, medir, documentar
+  - [ ] Los límites de la etapa 1, repasados: cuáles quita la librería y cuáles no quita nadie
+- [ ] Entregas 21 a 23. **Las etapas 2, 3 y 4 completas**, una por entrega: contexto, límites resueltos, variantes, «En la práctica» y problemas
+- [ ] Entrega 24. Que se pueda usar a solas: avance, repaso y un escalón antes de cada problema de cierre
 
 **Entregas 12 a 15, un laboratorio donde se encuentran las cosas** · Por revisar
 
@@ -83,7 +95,7 @@ Cada una va en su pull request, encima de la anterior.
 
 ## Te toca a ti
 
-- **Ver el laboratorio con la estética nueva.** Si te convence, sigue por el resto de la web.
+- **Usar la web con la estética nueva**, y decir qué cambiarías.
 - **Decidir cuándo se publica.** Las entregas van una encima de otra y se unen en orden.
 
 ## Entregas del primer bloque
@@ -107,12 +119,13 @@ Cada una es un pull request que se publica terminado.
 | 13 | **Crear** | Matrices, funciones, listas y gráficas que se convierten en código | Por revisar |
 | 14 | **Consulta** | La ayuda y las librerías por temas, con una página para cada cosa | Por revisar |
 | 15 | **Algoritmo y variantes** | El oficial a la vista en las 20 fichas, y «Variantes» en la etapa 1 | Por revisar |
-| 16 | **La estética nueva** | Niveles de fondo, iconos, código en colores y un solo botón principal, en toda la web | En marcha |
-| 17 | **Cada acción en su sitio** | El laboratorio, con las acciones de la web, del cuaderno y del bloque separadas | |
+| 16 | **La estética nueva** | Niveles de fondo, iconos, código en colores y un solo botón principal, en toda la web | Por revisar |
+| 17 | **Cada acción en su sitio** | El laboratorio, con las acciones de la web, del cuaderno y del bloque separadas | En marcha |
 | 18 | **Resultados** | Copiar, bajar gráficas, fórmulas, `.csv` como tabla y `.ipynb` | |
 | 19 | **Lo que falta del laboratorio** | Los demás creadores, ocho librerías y paso a paso de funciones propias | |
-| 20 a 22 | **Etapas 2, 3 y 4 completas** | Contexto, límites, problemas y variantes, una etapa por entrega | |
-| 23 | **Usarla a solas** | Avance, repaso y un escalón antes del cierre | |
+| 20 | **En la práctica** | Cómo se resuelve con las librerías que usa todo el mundo, en las cinco fichas de la etapa 1 | |
+| 21 a 23 | **Etapas 2, 3 y 4 completas** | Contexto, límites resueltos, variantes, «En la práctica» y problemas, una etapa por entrega | |
+| 24 | **Usarla a solas** | Avance, repaso y un escalón antes del cierre | |
 
 ## Los cuatro bloques
 
@@ -154,6 +167,8 @@ Lo que se decidió distinto de lo previsto, y por qué.
 
 | Fecha | Cambio | Motivo |
 |---|---|---|
+| 30 dic 2026 | Un paso nuevo en cada ficha, «En la práctica», en la entrega 20. Las etapas 2 a 4 pasan a ser la 21, la 22 y la 23 | Quieres ver cómo se resuelve en la industria. Va después de la entrega 19, que trae las librerías que faltan, y antes de rehacer las etapas, para abrir cada ficha una sola vez |
+| 30 dic 2026 | La estética nueva, las acciones y los resultados van antes que lo que quedaba del laboratorio | La imagen que trajiste ordena mejor la pantalla, y así lo que venga ya nace con ese aspecto |
 | 30 dic 2026 | Cuatro entregas nuevas antes de las etapas 2 a 4: la mesa, Crear, Consulta y las variantes | Tras probarlo dijiste que cuesta encontrar las cosas, que falta crear objetos y que no se ve cuál es el algoritmo de cada ficha. Las etapas se rehacen una sola vez, ya con variantes |
 | 29 dic 2026 | El laboratorio va antes que las demás fichas, y cada etapa se rehace una sola vez, con contexto, límites resueltos y problemas a la vez | Lo que más echaste en falta tras la muestra. Hacerlo en tres pasadas sería abrir cada ficha tres veces |
 | 29 dic 2026 | Lo que se aprende en cada ficha se lee en la página de la etapa, y no al abrir la ficha | La ficha empieza mejor directamente por su problema, y «bucle» se explicaba tres veces |

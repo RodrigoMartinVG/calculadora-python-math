@@ -9,7 +9,9 @@ De cada ficha se dice:
 - **Dibujo.** La pieza que usa y qué pide: *pregunta*, deja *tocar*, *compara* o enseña un *fallo*.
 - **Cambiar.** El reto de esa ficha.
 - **Al límite.** El caso que la rompe o la sorprende.
+- **Se resuelve.** Cómo se supera ese límite, o por qué no se puede. Escrito en la etapa 1, y previsto en las 2 a 4.
 - **Variantes.** Otras formas de hacer lo mismo, para compararlas con la oficial. De momento, en la etapa 1.
+- **En la práctica.** Cómo lo resuelve quien programa a diario: con qué librería, y qué cambia. Previsto en las etapas 1 a 4.
 
 De cada etapa se dice qué pregunta la abre, cómo se presenta y qué se contesta al terminarla. De cada bloque, qué se sabrá hacer. Esos párrafos salen en la web tal como están aquí.
 
@@ -47,6 +49,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Al límite:** Un número negativo devuelve el signo cambiado; los decimales arrastran un error minúsculo.
 - **Se resuelve:** quitar el signo al entregar el resultado, y medir en una unidad más pequeña para no tener decimales.
 - **Variantes:** escrita más corta (`mcd_corto`) y restando en lugar de dividir (`mcd_restando`). La de Python, `math.gcd`.
+- **En la práctica:** `math.gcd`, que admite negativos y más de dos números. Ya está dentro de `Fraction`, que simplifica solo.
 - **Resolver:** cortar dos cuerdas (`trozo`), cortar tres (`trozo_de_tres`), la forma torpe (`mcd_torpe`) y dos autobuses que coinciden (`coinciden`).
 
 ### 1.2 Multiplicación campesina
@@ -60,6 +63,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Al límite:** Con 2,5 pierde la mitad que descarta `//`.
 - **Se resuelve:** cambiar el signo de los dos antes de empezar, y quitar la coma para ponerla al final.
 - **Variantes:** sumar una y otra vez (`multiplicar_sumando`) y poner delante el número más chico (`multiplicar_corto_primero`), que pierde los negativos. La de Python, `*`.
+- **En la práctica:** `*`. Con números de miles de cifras, Python cambia de método, y `gmpy2` va todavía más rápido.
 - **Resolver:** los autobuses sin bucle (`mcm`), cuántas filas se guardan (`filas_guardadas`), qué número va primero (`vueltas`) y un cuadrado sumando impares (`cuadrado`).
 
 ### 1.3 Potencia rápida
@@ -73,6 +77,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Al límite:** Un exponente negativo devuelve 1 sin avisar.
 - **Se resuelve:** dar la vuelta a la base, y negarse a contestar con `raise ValueError`.
 - **Variantes:** de una en una (`potencia_de_una_en_una`) y sin el último cuadrado, que no se usa (`potencia_sin_sobras`), que falla con exponente 0. La de Python, `**`.
+- **En la práctica:** `**`, y `pow(base, exp, m)` si solo hace falta el resto. Es la cuenta de cada conexión segura.
 - **Resolver:** un papel hasta la Luna (`dobleces`), los granos del ajedrez (`granos`), cuántos productos hace (`productos`) y la última cifra de una potencia enorme (`ultima_cifra`).
 
 ### 1.4 Primalidad por tanteo
@@ -86,6 +91,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Al límite:** Un primo de 19 cifras no termina en un tiempo razonable.
 - **Se resuelve:** otro método, que a veces se equivoca: `parece_primo`.
 - **Variantes:** probar todos los números (`es_primo_probando_todos`) y saltarse los pares (`es_primo_impares`). La de fuera, `sympy.isprime`.
+- **En la práctica:** `sympy.isprime`, que contesta al momento con cientos de cifras. Es el límite de esta ficha, resuelto.
 - **Resolver:** el primo que viene después (`siguiente_primo`), primos gemelos (`son_gemelos`), la sospecha de Goldbach (`goldbach`) y saltar en una rueda (`saltos_completos`).
 
 ### 1.5 Raíz cuadrada entera
@@ -99,6 +105,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Al límite:** Los negativos devuelven 0 sin avisar.
 - **Se resuelve:** negarse a contestar con un negativo.
 - **Variantes:** probar 1, 2, 3… (`raiz_de_uno_en_uno`) y el método de Herón (`raiz_heron`). La de Python, `math.isqrt`.
+- **En la práctica:** `math.isqrt`, exacta siempre, y por qué `int(math.sqrt(n))` falla con números largos.
 - **Resolver:** si sale un cuadrado justo (`es_cuadrado`), dos decimales sin decimales (`raiz_en_centesimas`), adivinar un número (`preguntas`) y una esquina recta (`diagonal`).
 
 
@@ -121,6 +128,8 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Dibujo:** la tabla que se hace en papel. *Pregunta:* ¿Qué queda por descomponer? ¿Puede salir un 4?
 - **Cambiar:** contar cuántas veces aparece un factor.
 - **Al límite:** Con un negativo no encuentra nada; con dos primos grandes no termina.
+- **Se resuelve:** quitar el signo antes de empezar. Lo de los dos primos grandes no lo quita nadie del todo: una librería llega más lejos, y en lo que sigue siendo imposible se apoya RSA (etapa 10).
+- **En la práctica:** `sympy.factorint`: dos primos de 15 cifras, en menos de un segundo. Con 300 cifras no puede nadie.
 
 ### 2.2 Divisores y números perfectos
 
@@ -131,6 +140,8 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Dibujo:** arcos sobre una recta. *Pregunta:* ¿Qué otro divisor sale gratis? *Compara:* probar hasta n, o solo hasta la raíz.
 - **Cambiar:** decir si un número es perfecto.
 - **Al límite:** Con n = 0 no encuentra ninguno, aunque todos lo dividen.
+- **Se resuelve:** negarse a contestar con 0, y parar en la raíz apuntando cada divisor con su pareja.
+- **En la práctica:** `sympy.divisors`, que los saca de los factores en lugar de ir probando.
 
 ### 2.3 Criba de Eratóstenes
 
@@ -141,6 +152,8 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Dibujo:** casillas. *Pregunta:* Señala el primer múltiplo de 5 que falta tachar.
 - **Cambiar:** contar primos sin guardarlos.
 - **Al límite:** Hasta mil millones la lista no cabe en la memoria.
+- **Se resuelve:** cribar por trozos: para cada uno basta con los primos hasta la raíz, y se olvida al terminar.
+- **En la práctica:** la misma criba con `numpy`, que tacha un salto entero de una vez, y `sympy.primerange`, que no guarda nada.
 
 ### 2.4 Cambio de base numérica
 
@@ -151,6 +164,8 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Dibujo:** casillas. *Pregunta:* ¿Qué cifra sale ahora, y a qué lado se coloca?
 - **Cambiar:** pasar de binario a decimal.
 - **Al límite:** El 0 devuelve un texto vacío.
+- **Se resuelve:** dar `"0"` antes de empezar, poner el signo aparte y decir qué bases valen.
+- **En la práctica:** `format(n, "b")`, `hex` y, para volver, `int("11010", 2)`.
 
 ### 2.5 Regla de Horner
 
@@ -161,6 +176,8 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Dibujo:** tabla y comparador. *Compara:* las multiplicaciones con Horner y sin él.
 - **Cambiar:** leer un texto en cualquier base.
 - **Al límite:** La lista vacía da 0; olvidar un coeficiente 0 cambia el polinomio.
+- **Se resuelve:** dar cada número con su exponente, y que los huecos los ponga el programa.
+- **En la práctica:** `Polynomial`, de `numpy`, que también suma, deriva y busca raíces. Recibe los coeficientes al revés.
 
 
 ## Etapa 3. Tablas
@@ -182,6 +199,8 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Dibujo:** tabla. *Pregunta:* ¿Qué número va en esta casilla?
 - **Cambiar:** dar solo una fila, sin guardar las demás.
 - **Al límite:** Con 0 filas devuelve una lista vacía.
+- **Se resuelve:** negarse con un número negativo, y dar una sola fila sin guardar las demás.
+- **En la práctica:** `math.comb`, que da una casilla sin calcular las demás.
 
 ### 3.2 Vectores
 
@@ -192,6 +211,8 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Dibujo:** plano. *Deja tocar:* Gira una flecha hasta que el producto valga 0.
 - **Cambiar:** la distancia al cuadrado entre dos puntos.
 - **Al límite:** Si las listas tienen distinto largo, falla o ignora datos según cuál va primero.
+- **Se resuelve:** comparar los largos antes de empezar, y negarse si no coinciden.
+- **En la práctica:** `u @ v`, en `numpy`, y `math.sumprod`. Las dos avisan si los largos no coinciden.
 
 ### 3.3 Suma, transpuesta y traza
 
@@ -202,6 +223,8 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Dibujo:** tabla. *Pregunta:* ¿A qué casilla va a parar esta?
 - **Cambiar:** sumar dos matrices.
 - **Al límite:** Una matriz con filas de distinto largo.
+- **Se resuelve:** comprobar que todas las filas miden lo mismo, y contestar algo con la matriz vacía.
+- **En la práctica:** `A.T`, en `numpy`. No copia nada: es la misma tabla, leída de otra forma.
 
 ### 3.4 Producto de matrices
 
@@ -212,6 +235,8 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Dibujo:** tabla. *Pregunta:* ¿Qué fila y qué columna forman esta casilla? Se contesta señalándolas.
 - **Cambiar:** multiplicar una matriz por un vector.
 - **Al límite:** Medidas que no encajan: el error aparece lejos de la causa.
+- **Se resuelve:** comprobar las medidas al entrar, con un mensaje que diga las dos.
+- **En la práctica:** `A @ B`, en `numpy`. Usa código que lleva décadas afinándose, y dice qué medidas no encajan.
 
 ### 3.5 Juego de la vida
 
@@ -222,6 +247,8 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Dibujo:** tabla. *Deja tocar:* Dibuja unas células, marca cuáles crees que viven y avanza.
 - **Cambiar:** cambiar las reglas, con el juego Semillas.
 - **Al límite:** Los bordes se conectan entre sí: una figura sale por un lado y entra por el otro.
+- **Se resuelve:** rodear el tablero de células muertas, y no contarse a una misma como vecina.
+- **En la práctica:** `convolve2d`, de `scipy`, que cuenta todas las vecinas a la vez. Con `boundary` se elige qué pasa en los bordes.
 
 
 ## Etapa 4. Buscar y ordenar
@@ -243,6 +270,8 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Dibujo:** casillas. *Pregunta:* ¿Cambia el mejor hasta ahora?
 - **Cambiar:** buscar la posición de un valor.
 - **Al límite:** La lista vacía no tiene máximo: devuelve `None`.
+- **Se resuelve:** decir con qué se compara: el largo de un texto, o el precio de un producto.
+- **En la práctica:** `max`, con `key` para decir qué se compara y `default` para la lista vacía.
 
 ### 4.2 Búsqueda binaria
 
@@ -253,6 +282,8 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Dibujo:** casillas. *Compara:* buscar uno a uno, o descartando la mitad.
 - **Cambiar:** encontrar dónde habría que insertar un valor.
 - **Al límite:** Si la lista no está ordenada, puede no encontrar lo que sí está.
+- **Se resuelve:** ordenar antes, y cuándo compensa. Seguir buscando a la izquierda para dar el primero de los repetidos.
+- **En la práctica:** `bisect_left`, que da el primero de los repetidos. Con millones de datos, el índice de una base de datos.
 
 ### 4.3 Orden por inserción
 
@@ -263,6 +294,8 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Dibujo:** casillas. *Pregunta:* ¿Hasta dónde retrocede este número?
 - **Cambiar:** ordenar de mayor a menor.
 - **Al límite:** Una lista al revés obliga a hacer todas las comparaciones.
+- **Se resuelve:** comparar sin mayúsculas ni tildes. La lista al revés no se arregla: pide otra idea, la de Mergesort (etapa 6).
+- **En la práctica:** `sorted`, con `key`. Aprovecha los trozos que ya venían en orden y usa la inserción en los cortos.
 
 ### 4.4 Sumas acumuladas
 
@@ -273,6 +306,8 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Dibujo:** casillas. *Deja tocar:* Estira un tramo y mira qué dos acumulados se restan.
 - **Cambiar:** sumar un tramo sin recorrerlo.
 - **Al límite:** Si cambia un dato, hay que rehacer todo lo que viene después.
+- **Se resuelve:** sumar en céntimos, sin decimales. Si los datos cambian a menudo, hace falta otra estructura.
+- **En la práctica:** `accumulate`, de `itertools`, y `cumsum`, en `numpy` y `pandas`.
 
 ### 4.5 Subarreglo máximo
 
@@ -283,6 +318,8 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Dibujo:** comparador. *Compara:* tres métodos para la misma pregunta mientras la lista crece.
 - **Cambiar:** devolver también dónde empieza y termina.
 - **Al límite:** Si todos son negativos responde 0, el tramo vacío.
+- **Se resuelve:** empezar por el primer número y no por 0, si hay que elegir al menos un día.
+- **En la práctica:** no la trae nadie. Se escribe, así que aquí toca lo que hace fiable un código propio: su prueba, su explicación y qué rechaza.
 
 
 # Bloque 2. Técnicas
