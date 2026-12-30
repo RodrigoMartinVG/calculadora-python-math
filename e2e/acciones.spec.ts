@@ -122,7 +122,7 @@ test('con el ratón, un bloque se mueve, se duplica y se borra', async ({ page }
 	await expect(todos(page)).toHaveCount(16);
 });
 
-test('lo que se añade cae en el borde que se pulsa', async ({ page }) => {
+test('lo que se añade cae en el borde que se pulsa', async ({ page, browserName }) => {
 	await abrir(page, ['a = 1', 'b = 2', 'c = 3']);
 	const visibles = page.locator('.entre.fijo');
 	const codigoEn = (donde: string) => page.getByRole('button', { name: `Añadir código ${donde}` });
@@ -152,6 +152,10 @@ test('lo que se añade cae en el borde que se pulsa', async ({ page }) => {
 
 	// Con el teclado: desde el bloque se llega a su borde, y se saltan los de los demás.
 	await codigo(page, 1).click();
+	await expect(codigoEn('debajo del bloque 1')).not.toHaveAttribute('tabindex');
+	await expect(codigoEn('debajo del bloque 2')).toHaveAttribute('tabindex', '-1');
+	// En un Mac, Safari se salta todos los botones si no se cambia en sus ajustes.
+	if (browserName === 'webkit') return;
 	await page.keyboard.press('Escape');
 	await page.keyboard.press('Tab');
 	await expect(page.getByRole('button', { name: 'Más acciones del bloque 1' })).toBeFocused();
