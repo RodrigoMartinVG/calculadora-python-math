@@ -124,6 +124,8 @@
 					]),
 					EditorView.contentAttributes.of(() => ({
 						'aria-label': etiqueta,
+						// Se puede entrar con el teclado igual, pero así consta: dentro hay algo que se desplaza.
+						tabindex: '0',
 						'aria-description': 'Para salir con el teclado, Escape y después Tab.'
 					})),
 					EditorView.updateListener.of((cambio) => {

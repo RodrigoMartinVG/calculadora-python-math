@@ -95,12 +95,16 @@
 		cambio: () =>
 			`El archivo de ${nombre} cambió después de importarla. Ejecuta otra vez su import.`
 	};
+	/** Cambia cada vez: si se pide otra cosa mientras tanto, lo de antes ya no se enseña. */
+	let turno = 0;
 	async function seguir(lo = llamada) {
+		const este = ++turno;
 		llamada = lo;
 		siguiendo = true;
 		fallo = null;
 		try {
 			const r = await cuaderno.seguir(lo, nombre, datos);
+			if (este !== turno) return;
 			seguido = null;
 			if ('no' in r) fallo = { explicacion: NO[r.no]() };
 			else if (!('pasos' in r)) fallo = sinLugar(r.error);
@@ -116,6 +120,7 @@
 				};
 			else fallo = { explicacion: `Esa línea no llega a entrar en ${nombre}.` };
 		} catch (error) {
+			if (este !== turno) return;
 			fallo = { explicacion: mensajeDe(error) };
 		}
 		siguiendo = false;
@@ -194,7 +199,7 @@
 					spellcheck="false"
 				/>
 			</label>
-			<button disabled={siguiendo || !llamada.trim()}>Seguir</button>
+			<button disabled={!llamada.trim()}>Seguir</button>
 			{#if pide}<p class="nota">Pide <code>{pide}</code>.</p>{/if}
 		</form>
 	{/if}
