@@ -166,7 +166,7 @@ Cada una es un pull request que se publica terminado.
 | 20 | **En la práctica** | Cómo se resuelve con las librerías que usa todo el mundo, en las cinco fichas de la etapa 1 | Por revisar |
 | 21 | **Etapa 2 completa** | Contexto, límites resueltos, variantes y «En la práctica» en las cinco fichas de listas, con 20 problemas y seis mezclados | Por revisar |
 | 22 | **Etapa 3 completa** | Lo mismo en las cinco fichas de tablas: contexto, límites resueltos, variantes, «En la práctica», 20 problemas y seis mezclados | Por revisar |
-| 23 | **Etapa 4 completa** | Lo mismo en las cinco de buscar y ordenar, con 20 problemas y seis mezclados | En marcha |
+| 23 | **Etapa 4 completa** | Lo mismo en las cinco de buscar y ordenar, con 20 problemas y seis mezclados | Por revisar |
 | 24 | **Paso a paso, como un depurador** | Seguir cualquier bloque, entrar y salir de una función, la cuenta de cada condición, inspeccionar, parar donde se quiera y usarlo también en los archivos `.py` | |
 | 25 | **Usarla a solas** | Avance, repaso y un escalón antes del cierre | |
 
@@ -221,6 +221,8 @@ Lo que se decidió distinto de lo previsto, y por qué.
 | 30 dic 2026 | Un paso nuevo en cada ficha, «En la práctica», en la entrega 20. Las etapas 2 a 4 pasan a ser la 21, la 22 y la 23 | Quieres ver cómo se resuelve en la industria. Va después de la entrega 19, que trae las librerías que faltan, y antes de rehacer las etapas, para abrir cada ficha una sola vez |
 | 30 dic 2026 | La estética nueva, las acciones y los resultados van antes que lo que quedaba del laboratorio | La imagen que trajiste ordena mejor la pantalla, y así lo que venga ya nace con ese aspecto |
 | 30 dic 2026 | Cuatro entregas nuevas antes de las etapas 2 a 4: la mesa, Crear, Consulta y las variantes | Tras probarlo dijiste que cuesta encontrar las cosas, que falta crear objetos y que no se ve cuál es el algoritmo de cada ficha. Las etapas se rehacen una sola vez, ya con variantes |
+| 30 dic 2026 | La tabla que sale al comprobar un problema cabe siempre en pantalla, dentro de la entrega 23 | En el teléfono, una prueba larga tapaba lo que daba tu código y si estaba bien |
+| 30 dic 2026 | A la entrega 24 se suman los mandos y el aspecto de «Ver paso a paso» | «Reproducir» es de vídeo: para entender un código, lo principal es avanzar tú |
 | 29 dic 2026 | El laboratorio va antes que las demás fichas, y cada etapa se rehace una sola vez, con contexto, límites resueltos y problemas a la vez | Lo que más echaste en falta tras la muestra. Hacerlo en tres pasadas sería abrir cada ficha tres veces |
 | 29 dic 2026 | Lo que se aprende en cada ficha se lee en la página de la etapa, y no al abrir la ficha | La ficha empieza mejor directamente por su problema, y «bucle» se explicaba tres veces |
 | 29 dic 2026 | Antes de la etapa 5 van cinco entregas para contar mejor | Falta contexto, en general y en cada paso. Es mejor arreglarlo con 20 fichas que con 91 |
