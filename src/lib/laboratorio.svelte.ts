@@ -37,11 +37,13 @@ class Mesa {
 	traer = $state('');
 	/** El nombre en el que está el cursor: `mcd` o `math.gcd`. */
 	palabra = $state('');
-	/** Lo último que se borró, y cómo devolverlo. */
-	borrado = $state.raw<{ texto: string; devolver: () => void } | null>(null);
+	/** Lo que acaba de pasar: algo que se borró, y cómo devolverlo, o algo que falló. */
+	aviso = $state.raw<{ texto: string; devolver?: () => void } | null>(null);
+	/** Está abierta la ventana para buscar. */
+	buscando = $state(false);
 	/** El bloque al que tiene que ir el cursor. */
 	enfocar = $state<number | null>(null);
-	/** El último bloque en el que estuvo el cursor. */
+	/** El último bloque en el que se escribió o se tocó algo. */
 	aqui = $state<number | null>(null);
 	/** Lo que se está creando con un formulario. */
 	creando = $state.raw<Creando | null>(null);
@@ -115,7 +117,7 @@ class Mesa {
 
 export const mesa = new Mesa();
 
-/** Debajo del bloque en el que se estaba escribiendo o, si no hay ninguno, al final. */
+/** El lugar de debajo del bloque en el que se está o, si no hay ninguno, el del final. */
 export function trasElCursor() {
 	const lugar = almacen.bloques.findIndex(({ id }) => id === mesa.aqui);
 	return lugar < 0 ? almacen.bloques.length : lugar + 1;
@@ -123,14 +125,14 @@ export function trasElCursor() {
 /** Pone un bloque en el cuaderno abierto y deja el cursor en él. */
 export function insertar(codigo = '', lugar?: number, nota = false) {
 	mesa.abrirCuaderno();
-	mesa.borrado = null;
+	mesa.aviso = null;
 	mesa.enfocar = almacen.insertar(codigo, lugar, nota);
 }
 /** Lleva código al cuaderno y lo enseña. Los archivos que necesite se crean si no están. */
 export function usar(codigo: string, archivos: Record<string, string> = {}) {
 	almacen.completarArchivos(archivos);
 	mesa.abrirCuaderno();
-	mesa.borrado = null;
+	mesa.aviso = null;
 	mesa.enfocar = almacen.llevar(codigo);
 }
 export function crear(que: Que, lugar = trasElCursor(), de?: string) {
@@ -146,7 +148,7 @@ export function editar(bloque: number, hallado: Hallado) {
 /** Añade un bloque ya ejecutado y deja el cursor en el siguiente. */
 export function poner(codigo: string, lugar = trasElCursor()) {
 	mesa.abrirCuaderno();
-	mesa.borrado = null;
+	mesa.aviso = null;
 	const anterior = almacen.bloques[lugar - 1];
 	// Si justo encima hay un bloque sin nada escrito, se usa ese.
 	if (anterior && !anterior.nota && !anterior.codigo.trim()) {

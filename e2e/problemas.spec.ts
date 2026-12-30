@@ -9,7 +9,8 @@ const editor = (page: Page, funcion: string) =>
 const problema = (page: Page, titulo: string) => page.locator('details', { hasText: titulo });
 const comprobar = (page: Page) => page.getByRole('button', { name: 'Comprobar' }).last().click();
 /** Hasta entonces la página puede no contestar todavía. */
-const python = (page: Page) => expect(page.getByRole('status').first()).toContainText('Python 3');
+const python = (page: Page) =>
+	expect(page.getByRole('status').first()).toContainText('Python listo');
 
 let errores: string[];
 test.beforeEach(({ page }) => {

@@ -139,6 +139,8 @@ class Sesion {
 	get ocupado() {
 		return this.#porHacer > 0;
 	}
+	/** Lo que se está ejecutando, un bloque o un archivo, y desde cuándo. */
+	ahora = $state.raw<{ clave: number | string; desde: number } | null>(null);
 
 	async encender() {
 		if (this.python.estado !== 'apagado') return;
@@ -173,6 +175,7 @@ class Sesion {
 			if (tanda !== this.#tanda || !(clave in this.resultados)) return false;
 			this.#usado = true;
 			this.resultados[clave] = { estado: 'ejecutando', codigo };
+			this.ahora = { clave, desde: Date.now() };
 			try {
 				const archivos = $state.snapshot(almacen.archivos);
 				const librerias = $state.snapshot(almacen.librerias);
@@ -191,7 +194,11 @@ class Sesion {
 				return false;
 			}
 		});
-		this.#cola = turno.finally(() => tanda === this.#tanda && this.#porHacer--);
+		this.#cola = turno.finally(() => {
+			if (tanda !== this.#tanda) return;
+			this.#porHacer--;
+			this.ahora = null;
+		});
 		return turno;
 	}
 	/** Si el bloque se borró mientras se ejecutaba, su resultado ya no se guarda. */
@@ -213,6 +220,7 @@ class Sesion {
 	#vaciar() {
 		this.#tanda++;
 		this.#porHacer = 0;
+		this.ahora = null;
 		if (!this.#usado) return; // ya está como recién encendido
 		this.#usado = false;
 		this.#ultimo = 0;
@@ -225,16 +233,27 @@ class Sesion {
 		);
 	}
 
-	/** Empieza de cero y ejecuta los bloques en orden, hasta el primero que falle. */
+	/** Empieza de cero y ejecuta estos bloques en orden, hasta el primero que falle. */
 	async ejecutarTodo(bloques: Trozo[]) {
 		this.#vaciar();
-		this.resultados = {};
+		for (const { id } of bloques) delete this.resultados[id];
+		// Lo que dieron los demás se queda a la vista, pero ya es de antes.
+		for (const resultado of Object.values(this.resultados)) resultado.viejo = true;
 		this.borrado = false;
 		for (const bloque of bloques) if (!bloque.nota && !(await this.ejecutar(bloque))) return;
 	}
 
 	olvidar(clave: number | string) {
 		delete this.resultados[clave];
+	}
+	/** Quita lo que dieron unos bloques. La memoria no se toca. */
+	limpiar(bloques: Trozo[]) {
+		for (const { id } of bloques) if (this.terminado(id)) this.olvidar(id);
+	}
+	/** Si un bloque tiene debajo algo que ya no va a cambiar. */
+	terminado(id: number) {
+		const estado = this.resultados[id]?.estado;
+		return estado === 'hecho' || estado === 'detenido';
 	}
 
 	/** Mientras se calcula algo no se puede preguntar nada: se contestaría tarde. */

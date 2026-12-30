@@ -1,17 +1,38 @@
 <script lang="ts">
+	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import { almacen } from '#lib/almacen.svelte.ts';
 	import { mesa } from '#lib/laboratorio.svelte.ts';
 	import { buscarEn } from '#lib/consulta/buscar.ts';
+	import { direccion } from '#lib/consulta/enlaces.ts';
 	import type { Entrada } from '#lib/server/consulta.ts';
 	import { encaja } from '#lib/texto.ts';
 	import Dialogo from './Dialogo.svelte';
 
-	/** Encuentra por su nombre cualquier cosa del laboratorio. */
-	interface Props {
+	/** Encuentra cualquier cosa por su nombre, desde cualquier página. */
+	let { alCerrar }: { alCerrar: () => void } = $props();
+
+	interface Contenido {
 		indice: Entrada[];
-		alCerrar: () => void;
+		fichas: { id: string; titulo: string; de: string }[];
 	}
-	let { indice, alCerrar }: Props = $props();
+	let contenido = $state.raw<Contenido>({ indice: [], fichas: [] });
+	/** Mientras llega se busca en lo tuyo, que ya está aquí. */
+	let estado = $state<'espera' | 'listo' | 'fallo'>('espera');
+	fetch(resolve('/buscar.json'))
+		.then((respuesta) => respuesta.json())
+		.then(
+			(traido) => ((contenido = traido), (estado = 'listo')),
+			() => (estado = 'fallo')
+		);
+
+	const enLaboratorio = $derived(page.route.id === '/laboratorio');
+	/** Lo del laboratorio se abre en él, y desde otra página hay que ir. */
+	function enLaMesa(abrir: () => void) {
+		abrir();
+		if (!enLaboratorio) goto(resolve('/laboratorio'));
+	}
 
 	const id = $props.id();
 	let busca = $state('');
@@ -22,24 +43,33 @@
 			id: `${id}`,
 			nombre,
 			que: 'Cuaderno',
-			ir: () => mesa.abrirCuaderno(id)
+			ir: () => enLaMesa(() => mesa.abrirCuaderno(id))
 		})),
 		...Object.keys(almacen.archivos).map((nombre) => ({
 			id: nombre,
 			nombre,
 			que: 'Archivo',
-			ir: () => mesa.abrirArchivo(nombre)
+			ir: () => enLaMesa(() => mesa.abrirArchivo(nombre))
 		}))
 	]);
-	/** Primero lo tuyo, y después lo de Consulta que más se parece. */
+	/** Primero lo tuyo, después las fichas y después lo de Consulta que más se parece. */
 	const halladas = $derived(
 		[
 			...tuyas.filter(({ nombre, que }) => encaja(busca, nombre, que)),
-			...buscarEn(indice, busca).map(({ texto, que, ruta }) => ({
+			...(busca.trim() ? contenido.fichas : [])
+				.filter(({ titulo, de }) => encaja(busca, titulo, de))
+				.map(({ id, titulo }) => ({
+					id: `ficha/${id}`,
+					nombre: titulo,
+					que: 'Ficha',
+					ir: () => goto(resolve('/fichas/[ficha]/[paso]', { ficha: id, paso: 'a-mano' }))
+				})),
+			...buscarEn(contenido.indice, busca).map(({ texto, que, ruta }) => ({
 				id: ruta,
 				nombre: texto,
 				que,
-				ir: () => mesa.consultar(ruta)
+				// En el laboratorio se abre al lado, sin dejar el cuaderno.
+				ir: () => (enLaboratorio ? mesa.consultar(ruta) : goto(direccion(ruta)))
 			}))
 		].slice(0, 12)
 	);
@@ -58,7 +88,7 @@
 	}
 </script>
 
-<Dialogo titulo="Buscar en el laboratorio" sinTitulo {alCerrar}>
+<Dialogo titulo="Buscar" sinTitulo {alCerrar}>
 	<!-- svelte-ignore a11y_autofocus -->
 	<input
 		type="text"
@@ -70,7 +100,7 @@
 		autocomplete="off"
 		spellcheck="false"
 		autofocus
-		placeholder="Un cuaderno, un archivo, mcd, numpy, ordenar…"
+		placeholder="Una ficha, un cuaderno, mcd, numpy, ordenar…"
 		bind:value={busca}
 		oninput={() => (elegida = 0)}
 		onkeydown={teclas}
@@ -90,7 +120,11 @@
 			</div>
 		{/each}
 	</div>
-	{#if !halladas.length}
+	{#if estado === 'fallo'}
+		<p class="aviso" role="alert">
+			Las fichas y Consulta no se pudieron traer. Revisa la conexión y vuelve a abrir la búsqueda.
+		</p>
+	{:else if estado === 'listo' && !halladas.length}
 		<p class="nota" role="status">No hay nada con «{busca}». Prueba con una palabra más corta.</p>
 	{/if}
 </Dialogo>

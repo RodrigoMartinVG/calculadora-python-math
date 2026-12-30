@@ -9,6 +9,7 @@
 	import { almacen, type Trozo } from '#lib/almacen.svelte.ts';
 	import { crear, insertar, mesa } from '#lib/laboratorio.svelte.ts';
 	import AbrirArchivo from './AbrirArchivo.svelte';
+	import MenuCrear from './MenuCrear.svelte';
 
 	/** Lo que ofrece un cuaderno vacío. */
 	let { paseo }: { paseo: Omit<Trozo, 'id'>[] } = $props();
@@ -71,9 +72,10 @@
 			</AbrirArchivo>
 		</li>
 	</ul>
-	<button type="button" class="vacio" onclick={() => insertar()}>
-		<Plus />Empezar con un bloque vacío
-	</button>
+	<div class="fila">
+		<button type="button" onclick={() => insertar()}><Plus />Empezar con un bloque vacío</button>
+		<MenuCrear lugar={0} texto="Crear otra cosa" />
+	</div>
 </section>
 
 <style>
@@ -127,7 +129,7 @@
 		font-size: 0.875rem;
 		color: var(--gris);
 	}
-	.vacio {
+	.fila > :global(button) {
 		background: var(--pieza);
 	}
 </style>

@@ -515,6 +515,15 @@ export const bloques = plan.map((bloque) => ({
 	}))
 }));
 export const etapas = bloques.flatMap((bloque) => bloque.etapas);
+/** Los algoritmos que trae `from algoritmos import *`, con el título de su etapa. */
+export const porEtapas = etapas
+	.map(({ titulo, fichas }) => ({
+		titulo,
+		algoritmos: funciones
+			.filter(({ id }) => fichas.some((ficha) => ficha.id === id))
+			.map(({ nombre }) => nombre)
+	}))
+	.filter(({ algoritmos }) => algoritmos.length);
 
 /** Las preguntas de «Predecir» de las etapas anteriores a una. */
 export const repasables = (etapa: number): Repasable[] =>

@@ -36,7 +36,7 @@ test('cada cuaderno tiene sus bloques y su memoria', async ({ page }) => {
 
 	await opcion(page, 'Cambiar el nombre');
 	await page.getByLabel('Nombre nuevo').fill('Cuaderno 2');
-	await page.getByRole('button', { name: 'Cambiar', exact: true }).click();
+	await page.keyboard.press('Enter');
 	await expect(page.getByRole('alert')).toContainText('Ya hay un cuaderno');
 	await page.getByLabel('Nombre nuevo').fill('Áreas');
 	await page.keyboard.press('Enter');
@@ -112,9 +112,9 @@ test('las notas se escriben, se leen y se bajan', async ({ page }) => {
 test('los bloques se mueven y se duplican, y dicen si cambiaron', async ({ page }) => {
 	await abrir(page, ['1', '2']);
 	const todos = page.locator('.cm-content');
-	await accion(page, 1, 'Mover abajo');
+	await accion(page, 1, 'Bajar');
 	await expect(todos).toHaveText(['2', '1']);
-	await accion(page, 2, 'Mover arriba');
+	await accion(page, 2, 'Subir');
 	await expect(todos).toHaveText(['1', '2']);
 	await accion(page, 1, 'Duplicar');
 	await expect(todos).toHaveText(['1', '1', '2']);
@@ -131,7 +131,7 @@ test('los bloques se mueven y se duplican, y dicen si cambiaron', async ({ page 
 	// Con el teclado: el menú se abre, se recorre y se cierra.
 	await page.getByRole('button', { name: 'Más acciones del bloque 3' }).focus();
 	await page.keyboard.press('Enter');
-	await expect(page.getByRole('menuitem', { name: 'Añadir código debajo' })).toBeFocused();
+	await expect(page.getByRole('menuitem', { name: 'Ejecutar hasta aquí' })).toBeFocused();
 	await page.keyboard.press('ArrowUp');
 	await expect(page.getByRole('menuitem', { name: 'Borrar' })).toBeFocused();
 	await page.keyboard.press('Escape');
@@ -228,7 +228,7 @@ test('la mesa es accesible @telefono', async ({ page, isMobile }) => {
 	await page.getByRole('button', { name: /^Buscar/ }).click();
 	await revisar();
 	await page.keyboard.press('Escape');
-	await page.getByRole('button', { name: 'Copia de todo' }).click();
+	await page.getByRole('button', { name: 'Copia de seguridad' }).click();
 	await revisar();
 	await page.keyboard.press('Escape');
 	await page.getByRole('button', { name: 'Cuaderno nuevo' }).click();

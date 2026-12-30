@@ -5,7 +5,6 @@
 	import List from '@lucide/svelte/icons/list';
 	import Play from '@lucide/svelte/icons/play';
 	import X from '@lucide/svelte/icons/x';
-	import type { Snippet } from 'svelte';
 	import { almacen, type Trozo } from '#lib/almacen.svelte.ts';
 	import { hallar } from '#lib/crear/leer.ts';
 	import { tipoYMedida } from '#lib/figuras/numeros.ts';
@@ -19,12 +18,10 @@
 		bloque: Trozo;
 		/** Su lugar en el cuaderno, empezando por 1. */
 		lugar: number;
-		/** Lo demás que se puede hacer con él. */
-		menu: Snippet;
 		pasando: boolean;
 		alCerrar: () => void;
 	}
-	let { bloque, lugar, menu, pasando, alCerrar }: Props = $props();
+	let { bloque, lugar, pasando, alCerrar }: Props = $props();
 
 	let editor = $state<ReturnType<typeof Editor>>();
 
@@ -108,16 +105,12 @@
 				etiqueta="Código del bloque {lugar}"
 				alCambiar={(codigo) => almacen.escribir(bloque.id, codigo)}
 				alEjecutar={ejecutar}
-				alEntrar={(escribir) => {
-					mesa.escribir = escribir;
-					mesa.aqui = bloque.id;
-				}}
+				alEntrar={(escribir) => (mesa.escribir = escribir)}
 				alMover={(palabra) => (mesa.palabra = palabra)}
 				{completar}
 			/>
 		{/await}
 	</div>
-	<div class="menu">{@render menu()}</div>
 	<div class="debajo">
 		{#if cambiado}
 			<p class="cambiado">Sin ejecutar: lo de debajo es del código de antes.</p>
@@ -185,7 +178,6 @@
 	}
 	/* El código y lo que da, en una sola pieza. */
 	.pieza {
-		position: relative;
 		transition: border-color 0.15s;
 	}
 	.pieza:focus-within,
@@ -194,14 +186,6 @@
 	}
 	.editor {
 		min-height: calc(var(--lineas) * var(--codigo) * 1.7 + 1rem);
-	}
-	.editor :global(.cm-content) {
-		padding-right: 2.75rem;
-	}
-	.menu {
-		position: absolute;
-		top: 0.3rem;
-		right: 0.3rem;
 	}
 	.debajo {
 		display: flex;
@@ -264,17 +248,6 @@
 		}
 		.orden {
 			padding: 0;
-		}
-		.menu {
-			top: -3.1rem;
-			right: 0;
-		}
-		.menu :global(button[popovertarget]) {
-			width: 2.75rem;
-			min-height: 2.75rem;
-		}
-		.editor :global(.cm-content) {
-			padding-right: 0;
 		}
 	}
 </style>

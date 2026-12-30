@@ -3,6 +3,7 @@
 	import { enCurso, type nuevoPython, type Resultado } from '#lib/python/cuaderno.svelte.ts';
 	import { explicarBloque } from '#lib/python/errores.ts';
 	import Matriz from './Matriz.svelte';
+	import Segundos from './Segundos.svelte';
 
 	interface Props {
 		resultado: Resultado | undefined;
@@ -40,6 +41,7 @@
 	{#if resultado?.estado === 'ejecutando'}
 		<p class="nota">
 			{suyo.estado === 'cargando' ? 'Preparando Python…' : suyo.aviso || 'Ejecutando…'}
+			{#if !python && enCurso().ahora}<Segundos desde={enCurso().ahora!.desde} />{/if}
 		</p>
 	{:else if resultado?.estado === 'espera'}
 		<p class="nota">En espera</p>

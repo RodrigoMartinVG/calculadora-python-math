@@ -4,21 +4,25 @@
 	import PanelLeftClose from '@lucide/svelte/icons/panel-left-close';
 	import Plus from '@lucide/svelte/icons/plus';
 	import Search from '@lucide/svelte/icons/search';
-	import { onMount } from 'svelte';
+	import type { Component } from 'svelte';
 	import { almacen } from '#lib/almacen.svelte.ts';
 	import { esCodigo } from '#lib/archivos.ts';
+	import type { Documento } from '#lib/documentos.ts';
 	import { mesa } from '#lib/laboratorio.svelte.ts';
 	import AbrirArchivo from './AbrirArchivo.svelte';
 	import Copia from './Copia.svelte';
 	import Dialogo from './Dialogo.svelte';
 	import { iconoDe } from './iconos.ts';
 	import NuevoArchivo from './NuevoArchivo.svelte';
+	import Opciones from './Opciones.svelte';
+	import Renombrar from './Renombrar.svelte';
 
 	/** Lo que hay guardado en el laboratorio, y cómo añadir más. */
-	let { alBuscar }: { alBuscar: () => void } = $props();
+	let { funciones }: { funciones: { nombre: string; codigo: string }[] } = $props();
 
 	let creando = $state<'.py' | '.csv' | null>(null);
 	let copiando = $state(false);
+	let renombrando = $state<Documento | null>(null);
 	const Cuaderno = iconoDe(null);
 
 	const nombres = $derived(Object.keys(almacen.archivos));
@@ -26,9 +30,27 @@
 		{ titulo: 'Funciones', suyos: nombres.filter(esCodigo), nuevo: '.py' as const },
 		{ titulo: 'Datos', suyos: nombres.filter((n) => !esCodigo(n)), nuevo: '.csv' as const }
 	]);
-	let enMac = $state(false);
-	onMount(() => (enMac = /Mac|iPhone|iPad/.test(navigator.userAgent)));
 </script>
+
+{#snippet fila(documento: Documento, nombre: string, Icono: Component, abrir: () => void)}
+	{const abierto = $derived(documento === (mesa.archivo ?? almacen.cuaderno.id))}
+	<li class={{ abierto }}>
+		{#if renombrando === documento}
+			<Renombrar {documento} {nombre} alCerrar={() => (renombrando = null)} />
+		{:else}
+			<button
+				type="button"
+				class={['abrir', { archivo: typeof documento === 'string' }]}
+				title={nombre}
+				aria-current={abierto ? 'page' : undefined}
+				onclick={abrir}
+			>
+				<Icono /><span>{nombre}</span>
+			</button>
+			<Opciones {documento} {nombre} {funciones} alRenombrar={() => (renombrando = documento)} />
+		{/if}
+	</li>
+{/snippet}
 
 <div class="cabeza">
 	<h2>Explorador</h2>
@@ -43,8 +65,9 @@
 	</button>
 </div>
 <div class="corre">
-	<button type="button" class="buscar" aria-keyshortcuts="Control+K Meta+K" onclick={alBuscar}>
-		<Search />Buscar <kbd class="etiqueta">{enMac ? '⌘ K' : 'Ctrl K'}</kbd>
+	<!-- Solo en un teléfono: en lo demás está en la barra de arriba. -->
+	<button type="button" class="buscar" onclick={() => (mesa.buscando = true)}>
+		<Search />Buscar
 	</button>
 
 	<nav aria-label="Explorador">
@@ -65,16 +88,7 @@
 		</div>
 		<ul>
 			{#each almacen.cuadernos as { id, nombre } (id)}
-				{const abierto = $derived(mesa.archivo === null && id === almacen.cuaderno.id)}
-				<li>
-					<button
-						type="button"
-						aria-current={abierto ? 'page' : undefined}
-						onclick={() => mesa.abrirCuaderno(id)}
-					>
-						<Cuaderno /><span>{nombre}</span>
-					</button>
-				</li>
+				{@render fila(id, nombre, Cuaderno, () => mesa.abrirCuaderno(id))}
 			{/each}
 		</ul>
 		{#each grupos as { titulo, suyos, nuevo } (titulo)}
@@ -96,17 +110,7 @@
 			{/if}
 			<ul>
 				{#each suyos as nombre (nombre)}
-					{const Icono = iconoDe(nombre)}
-					<li>
-						<button
-							type="button"
-							class="archivo"
-							aria-current={mesa.archivo === nombre ? 'page' : undefined}
-							onclick={() => mesa.abrirArchivo(nombre)}
-						>
-							<Icono /><span>{nombre}</span>
-						</button>
-					</li>
+					{@render fila(nombre, nombre, iconoDe(nombre), () => mesa.abrirArchivo(nombre))}
 				{:else}
 					{#if creando !== nuevo}
 						<li class="nada">
@@ -122,11 +126,11 @@
 </div>
 
 <div class="pie">
-	<AbrirArchivo><FolderOpen />Abrir uno de tu equipo</AbrirArchivo>
-	<button type="button" onclick={() => (copiando = true)}><Archive />Copia de todo</button>
+	<AbrirArchivo><FolderOpen />Abrir un archivo…</AbrirArchivo>
+	<button type="button" onclick={() => (copiando = true)}><Archive />Copia de seguridad</button>
 </div>
 {#if copiando}
-	<Dialogo titulo="Copia de todo" alCerrar={() => (copiando = false)}>
+	<Dialogo titulo="Copia de seguridad" alCerrar={() => (copiando = false)}>
 		<Copia sinTitulo />
 	</Dialogo>
 {/if}
@@ -158,14 +162,11 @@
 		justify-content: flex-start;
 		width: 100%;
 		min-height: 2.25rem;
-		padding: 0 0.4rem 0 0.6rem;
+		padding: 0 0.6rem;
 		font-size: 0.875rem;
 		font-weight: 400;
 		color: var(--gris);
 		background: var(--pieza);
-	}
-	kbd {
-		margin-left: auto;
 	}
 	.grupo {
 		display: flex;
@@ -186,7 +187,13 @@
 		padding: 0;
 		list-style: none;
 	}
-	li button,
+	li {
+		display: flex;
+		align-items: center;
+		border: 1px solid transparent;
+		border-radius: 6px;
+	}
+	.abrir,
 	.pie :global(label),
 	.pie button {
 		display: flex;
@@ -198,8 +205,12 @@
 		padding: 0 0.6rem;
 		font-size: 0.875rem;
 		font-weight: 400;
-		border: 1px solid transparent;
+		border: 0;
 		border-radius: 6px;
+	}
+	.abrir {
+		flex: 1;
+		min-width: 0;
 	}
 	li span {
 		overflow: hidden;
@@ -210,19 +221,32 @@
 	.pie :global(.lucide-icon) {
 		color: var(--gris);
 	}
-	li button:hover,
+	li:not(.nada):hover,
 	.pie :global(label:hover),
 	.pie button:hover {
 		background: var(--sutil);
-		border-color: transparent;
 	}
-	li button[aria-current] {
-		font-weight: 500;
+	.abierto.abierto {
 		background: var(--tinte);
 		border-color: color-mix(in srgb, var(--acento), transparent 65%);
 	}
+	.abierto .abrir {
+		font-weight: 500;
+	}
 	.corre :global(li button[aria-current] .lucide-icon) {
 		color: var(--acento);
+	}
+	/* «•••» sale al señalar su fila, y en la abierta está siempre. */
+	li > :global(.icono) {
+		width: 1.75rem;
+		min-height: 1.75rem;
+		margin-right: 0.2rem;
+	}
+	li:not(:hover, :focus-within, .abierto) > :global(.icono) {
+		opacity: 0;
+	}
+	li > :global(form) {
+		padding: 0;
 	}
 	.archivo {
 		font-family: var(--mono);
@@ -233,7 +257,7 @@
 		font-size: 0.8125rem;
 		color: var(--gris);
 	}
-	.corre :global(form) {
+	.corre :global(form[aria-label]) {
 		padding: 0 0.6rem;
 	}
 	.pie {
@@ -246,13 +270,25 @@
 			display: none;
 		}
 	}
-	@media (pointer: coarse) {
-		kbd {
+	@media (min-width: 34.01rem) {
+		.buscar {
 			display: none;
+		}
+	}
+	@media (hover: none) {
+		li:not(:hover, :focus-within, .abierto) > :global(.icono) {
+			opacity: 1;
+		}
+	}
+	@media (pointer: coarse) {
+		li > :global(.icono) {
+			width: 2.75rem;
+			margin: 0;
 		}
 		.buscar,
 		.grupo button,
-		li button,
+		li > :global(.icono),
+		.abrir,
 		.pie :global(label),
 		.pie button {
 			min-height: 2.75rem;

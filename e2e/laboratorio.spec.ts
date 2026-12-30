@@ -8,6 +8,7 @@ import {
 	bloque,
 	codigo,
 	consulta,
+	crear,
 	ejecutar,
 	memoria,
 	opcion,
@@ -139,11 +140,7 @@ test('los bloques se añaden, se borran y se guardan', async ({ page }) => {
 test('una matriz se escribe en una cuadrícula', async ({ page }) => {
 	await abrir(page, 'x = 1', 'y = 2');
 	await codigo(page, 1).click(); // se crea debajo de donde está el cursor
-	const crearMatriz = async () => {
-		await page.getByRole('button', { name: 'Crear', exact: true }).click();
-		await page.getByRole('menuitem', { name: 'Matriz' }).click();
-	};
-	await crearMatriz();
+	await crear(page, 'Matriz');
 	await page.getByRole('spinbutton', { name: 'Columnas' }).fill('3');
 	await page.getByRole('textbox', { name: 'Fila 0, columna 0' }).fill('1/2');
 	await page.getByRole('textbox', { name: 'Fila 1, columna 2' }).fill('hola');
@@ -156,7 +153,7 @@ test('una matriz se escribe en una cuadrícula', async ({ page }) => {
 	await expect(codigo(page, 2)).toHaveText('A = [[1/2, 0, 0], [0, 0, -3]]');
 	await expect(codigo(page, 3)).toBeFocused();
 	await expect(memoria(page).getByRole('button', { name: /^A list/ })).toBeVisible();
-	await crearMatriz();
+	await crear(page, 'Matriz');
 	await expect(page.getByRole('textbox', { name: 'Nombre' })).toHaveValue('B');
 });
 
@@ -191,7 +188,7 @@ test('el problema de una etapa se resuelve en el laboratorio', async ({ page }) 
 	await problema.getByRole('button', { name: 'Comprobar' }).click();
 	await expect(problema).toContainText('Todavía no hay ninguna variable que se llame respuesta');
 
-	await page.getByRole('button', { name: 'Añadir código', exact: true }).click();
+	await page.getByRole('button', { name: 'Añadir código al final' }).click();
 	await codigo(page, 2).fill('dos = producto(red, red)\nrespuesta = dos[0][4]');
 	await ejecutar(page, 1);
 	await ejecutar(page, 2);
@@ -293,8 +290,7 @@ test('el laboratorio es accesible', async ({ page }) => {
 	await page.reload();
 	await page.getByRole('button', { name: 'Ejecutar todo' }).click();
 	await expect(bloque(page, 3)).toContainText('se divide entre 0');
-	await page.getByRole('button', { name: 'Crear', exact: true }).click();
-	await page.getByRole('menuitem', { name: 'Matriz' }).click();
+	await crear(page, 'Matriz');
 	for (const nombre of [/^A list/, /^v list/]) {
 		await memoria(page).getByRole('button', { name: nombre }).click();
 		for (const colorScheme of ['light', 'dark'] as const) {

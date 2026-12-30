@@ -1,34 +1,46 @@
 <script lang="ts">
 	import ArrowDown from '@lucide/svelte/icons/arrow-down';
+	import ArrowDownToLine from '@lucide/svelte/icons/arrow-down-to-line';
 	import ArrowUp from '@lucide/svelte/icons/arrow-up';
 	import Code from '@lucide/svelte/icons/code';
 	import Copy from '@lucide/svelte/icons/copy';
+	import Eraser from '@lucide/svelte/icons/eraser';
 	import FileInput from '@lucide/svelte/icons/file-input';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import Plus from '@lucide/svelte/icons/plus';
 	import StickyNote from '@lucide/svelte/icons/sticky-note';
 	import Trash from '@lucide/svelte/icons/trash-2';
-	import Zap from '@lucide/svelte/icons/zap';
+	import { tick } from 'svelte';
 	import { almacen, type Trozo } from '#lib/almacen.svelte.ts';
 	import CrearFuncion from '#lib/crear/CrearFuncion.svelte';
 	import CrearGrafica from '#lib/crear/CrearGrafica.svelte';
 	import CrearLista from '#lib/crear/CrearLista.svelte';
 	import CrearMatriz from '#lib/crear/CrearMatriz.svelte';
 	import { hallar } from '#lib/crear/leer.ts';
-	import { crear, editar, insertar, mesa } from '#lib/laboratorio.svelte.ts';
+	import { editar, insertar, mesa, trasElCursor } from '#lib/laboratorio.svelte.ts';
 	import { enCurso } from '#lib/python/cuaderno.svelte.ts';
+	import { enMac } from '#lib/texto.ts';
+	import Algoritmos from './Algoritmos.svelte';
 	import BloqueCodigo from './BloqueCodigo.svelte';
 	import Empezar from './Empezar.svelte';
 	import Menu from './Menu.svelte';
+	import MenuCrear from './MenuCrear.svelte';
 	import Nota from './Nota.svelte';
 
 	/** Los bloques del cuaderno abierto. */
-	let { paseo }: { paseo: Omit<Trozo, 'id'>[] } = $props();
+	interface Props {
+		paseo: Omit<Trozo, 'id'>[];
+		/** Los algoritmos que ya vienen cargados. */
+		etapas: { titulo: string; algoritmos: string[] }[];
+	}
+	let { paseo, etapas }: Props = $props();
 
 	const cuaderno = $derived(enCurso());
 	const bloques = $derived(almacen.bloques);
 	/** Los bloques que están pasando sus funciones a un archivo. */
 	let pasando = $state<Record<number, boolean>>({});
+	/** Donde cae lo que se añade: debajo del bloque en el que se está. */
+	const aqui = $derived(trasElCursor());
 
 	/** Solo hay algo que pasar a un archivo si el bloque define una función o una clase. */
 	const define = ({ codigo, nota }: Trozo) => !nota && /^(async def|def|class|@)/m.test(codigo);
@@ -37,40 +49,78 @@
 		const { codigo, nota } = bloque;
 		almacen.quitar(bloque.id);
 		cuaderno.olvidar(bloque.id);
-		mesa.borrado = {
+		mesa.aviso = {
 			texto: nota ? 'Nota borrada.' : 'Bloque borrado.',
 			devolver: () => insertar(codigo, lugar, nota)
 		};
 	}
+	/** Lo cambia de sitio sin moverlo de la pantalla: así se puede pulsar otra vez. */
+	async function mover(bloque: Trozo, lugar: number, pasos: number) {
+		const seccion = document.getElementById(`bloque-${bloque.id}`);
+		const alto = () => seccion?.getBoundingClientRect().top ?? 0;
+		const antes = alto();
+		almacen.mover(lugar, pasos);
+		await tick();
+		seccion?.closest('.corre')?.scrollBy(0, alto() - antes);
+	}
+	const duplicar = (bloque: Trozo, lugar: number) =>
+		insertar(bloque.codigo, lugar + 1, bloque.nota);
+
+	/** Todo lo que se puede hacer con un bloque. Cuatro están también a la vista, para el ratón. */
 	const acciones = (bloque: Trozo, lugar: number) => [
 		...(bloque.nota ? [] : hallar(bloque.codigo)).map((hallado) => ({
 			texto: `Editar ${hallado.nombre} en su formulario`,
 			Icono: Pencil,
 			hacer: () => editar(bloque.id, hallado)
 		})),
-		{ texto: 'Añadir código debajo', Icono: Code, hacer: () => insertar('', lugar + 1) },
 		{
-			texto: 'Añadir una nota debajo',
-			Icono: StickyNote,
-			hacer: () => insertar('', lugar + 1, true)
-		},
-		{ texto: 'Mover arriba', Icono: ArrowUp, hacer: () => almacen.mover(lugar, -1), si: lugar > 0 },
-		{
-			texto: 'Mover abajo',
-			Icono: ArrowDown,
-			hacer: () => almacen.mover(lugar, 1),
-			si: lugar < bloques.length - 1
+			texto: 'Ejecutar hasta aquí',
+			Icono: ArrowDownToLine,
+			hacer: () => void cuaderno.ejecutarTodo($state.snapshot(bloques.slice(0, lugar + 1))),
+			si: !bloque.nota
 		},
 		{
-			texto: 'Duplicar',
-			Icono: Copy,
-			hacer: () => insertar(bloque.codigo, lugar + 1, bloque.nota)
+			texto: 'Limpiar su resultado',
+			Icono: Eraser,
+			hacer: () => cuaderno.limpiar([bloque]),
+			si: cuaderno.terminado(bloque.id)
 		},
 		{
 			texto: 'Pasar a un archivo',
 			Icono: FileInput,
 			hacer: () => (pasando[bloque.id] = true),
 			si: define(bloque)
+		},
+		{
+			texto: 'Añadir código debajo',
+			Icono: Code,
+			hacer: () => insertar('', lugar + 1),
+			corte: !bloque.nota
+		},
+		{
+			texto: 'Añadir una nota debajo',
+			Icono: StickyNote,
+			hacer: () => insertar('', lugar + 1, true)
+		},
+		{
+			texto: 'Subir',
+			Icono: ArrowUp,
+			hacer: () => void mover(bloque, lugar, -1),
+			si: lugar > 0,
+			corte: true
+		},
+		{
+			texto: 'Bajar',
+			Icono: ArrowDown,
+			hacer: () => void mover(bloque, lugar, 1),
+			si: lugar < bloques.length - 1,
+			corte: lugar === 0
+		},
+		{
+			texto: 'Duplicar',
+			Icono: Copy,
+			hacer: () => duplicar(bloque, lugar),
+			corte: bloques.length === 1
 		},
 		{ texto: 'Borrar', Icono: Trash, hacer: () => borrar(bloque, lugar), corte: true }
 	];
@@ -79,11 +129,26 @@
 	const alaVista = (id: number) => (seccion: HTMLElement) => {
 		if (mesa.enfocar === id) seccion.scrollIntoView({ block: 'nearest' });
 	};
+	/** El bloque en el que se está es el último en el que se hizo algo, con el ratón o el teclado. */
+	const estar = (id: number) => (seccion: HTMLElement) => {
+		const apuntar = () => (mesa.aqui = id);
+		seccion.addEventListener('focusin', apuntar);
+		seccion.addEventListener('click', apuntar);
+		return () => {
+			seccion.removeEventListener('focusin', apuntar);
+			seccion.removeEventListener('click', apuntar);
+		};
+	};
 	const CREADORES = {
 		matriz: CrearMatriz,
 		funcion: CrearFuncion,
 		lista: CrearLista,
 		grafica: CrearGrafica
+	};
+	const donde = (lugar: number) => {
+		if (lugar === bloques.length) return 'al final';
+		if (!lugar) return 'al principio';
+		return `debajo ${bloques[lugar - 1]?.nota ? 'de la nota' : 'del bloque'} ${lugar}`;
 	};
 </script>
 
@@ -99,22 +164,27 @@
 {/snippet}
 
 {#snippet entre(lugar: number)}
-	<!-- Un atajo para el ratón. Con el teclado o el dedo, lo mismo está en «•••». -->
-	<div class="entre" aria-hidden="true">
-		<button type="button" tabindex="-1" onclick={() => insertar('', lugar)}><Plus />Código</button>
-		<button type="button" tabindex="-1" onclick={() => insertar('', lugar, true)}>
+	<!-- Se ve donde se está y al final. En los demás huecos sale con el ratón, y el teclado los salta. -->
+	{const fijo = $derived(lugar === aqui || lugar === bloques.length)}
+	{const tabindex = $derived(fijo ? undefined : -1)}
+	<div class={['entre', { fijo }]}>
+		<button
+			type="button"
+			{tabindex}
+			aria-label="Añadir código {donde(lugar)}"
+			onclick={() => insertar('', lugar)}
+		>
+			<Plus />Código
+		</button>
+		<button
+			type="button"
+			{tabindex}
+			aria-label="Añadir una nota {donde(lugar)}"
+			onclick={() => insertar('', lugar, true)}
+		>
 			<Plus />Nota
 		</button>
-		<button type="button" tabindex="-1" onclick={() => crear('matriz', lugar)}>
-			<Plus />Matriz
-		</button>
-		<button type="button" tabindex="-1" onclick={() => crear('funcion', lugar)}>
-			<Plus />Función
-		</button>
-		<button type="button" tabindex="-1" onclick={() => crear('lista', lugar)}><Plus />Lista</button>
-		<button type="button" tabindex="-1" onclick={() => crear('grafica', lugar)}>
-			<Plus />Gráfica
-		</button>
+		<MenuCrear {lugar} {tabindex} etiqueta="Crear algo {donde(lugar)}" />
 	</div>
 {/snippet}
 
@@ -127,49 +197,93 @@
 {#if !bloques.length && !mesa.creando}
 	<Empezar {paseo} />
 {:else}
-	<p class="primera"><Zap /><code>from algoritmos import *</code></p>
+	<Algoritmos {etapas} />
 	{#each bloques as bloque, i (bloque.id)}
 		{#if mesa.creando?.lugar === i}{@render creador()}{:else}{@render entre(i)}{/if}
 		<section
 			id="bloque-{bloque.id}"
 			aria-label="{bloque.nota ? 'Nota' : 'Bloque'} {i + 1}"
 			{@attach alaVista(bloque.id)}
+			{@attach estar(bloque.id)}
 		>
-			{#snippet menu()}
-				<Menu
-					etiqueta="Más acciones {bloque.nota ? 'de la nota' : 'del bloque'} {i + 1}"
-					acciones={acciones(bloque, i)}
-				/>
-			{/snippet}
 			{#if bloque.nota}
-				<Nota {bloque} lugar={i + 1} {menu} />
+				<Nota {bloque} lugar={i + 1} />
 			{:else}
 				<BloqueCodigo
 					{bloque}
 					lugar={i + 1}
-					{menu}
 					pasando={!!pasando[bloque.id]}
 					alCerrar={() => (pasando[bloque.id] = false)}
 				/>
 			{/if}
+			<div class="mandos">
+				<!-- Un atajo para el ratón. Con el teclado o el dedo, lo mismo está en «•••». -->
+				<div class="atajos" aria-hidden="true">
+					<button
+						type="button"
+						class="icono"
+						tabindex="-1"
+						title="Subir"
+						disabled={i === 0}
+						onclick={() => mover(bloque, i, -1)}
+					>
+						<ArrowUp />
+					</button>
+					<button
+						type="button"
+						class="icono"
+						tabindex="-1"
+						title="Bajar"
+						disabled={i === bloques.length - 1}
+						onclick={() => mover(bloque, i, 1)}
+					>
+						<ArrowDown />
+					</button>
+					<button
+						type="button"
+						class="icono"
+						tabindex="-1"
+						title="Duplicar"
+						onclick={() => duplicar(bloque, i)}
+					>
+						<Copy />
+					</button>
+					<button
+						type="button"
+						class="icono"
+						tabindex="-1"
+						title="Borrar"
+						onclick={() => borrar(bloque, i)}
+					>
+						<Trash />
+					</button>
+				</div>
+				<Menu
+					etiqueta="Más acciones {bloque.nota ? 'de la nota' : 'del bloque'} {i + 1}"
+					acciones={acciones(bloque, i)}
+				/>
+			</div>
 		</section>
 	{/each}
-	{#if mesa.creando && mesa.creando.lugar >= bloques.length}{@render creador()}{/if}
-	<div class="fila pie">
-		<button type="button" onclick={() => insertar()}><Plus />Añadir código</button>
-		<button type="button" onclick={() => insertar('', undefined, true)}>
-			<Plus />Añadir una nota
-		</button>
-	</div>
+	{#if mesa.creando && mesa.creando.lugar >= bloques.length}
+		{@render creador()}
+	{:else}
+		{@render entre(bloques.length)}
+	{/if}
+	<p class="teclas">
+		<kbd class="etiqueta">Mayús ↵</kbd> ejecuta y sigue
+		<kbd class="etiqueta">{enMac() ? '⌘' : 'Ctrl'} ↵</kbd> ejecuta sin moverse
+	</p>
 {/if}
 
 <style>
 	section {
 		--lado-bloque: 3.5rem;
+		position: relative;
 		display: grid;
 		grid-template-columns: var(--lado-bloque) minmax(0, 1fr);
 		align-items: start;
-		scroll-margin: 1.5rem;
+		scroll-margin: 1.75rem;
 	}
 	.creador {
 		margin: 1rem 0;
@@ -178,30 +292,47 @@
 	.borrado {
 		margin: 0 0 1rem;
 	}
-	/* Lo primero que se ejecuta, sin que haya que escribirlo. */
-	.primera {
+	/* Encima del borde del bloque, para no tapar el código. */
+	.mandos {
+		position: absolute;
+		z-index: 1;
+		top: -1.2rem;
+		right: 0.5rem;
 		display: flex;
-		gap: 0.6rem;
-		align-items: center;
-		margin: 0;
-		padding: 0.35rem 0.85rem;
-		font-size: 0.8125rem;
-		color: var(--gris);
+		padding: 0.1rem;
 		background: var(--pieza);
-		border: 1px solid var(--linea);
-		border-radius: 8px;
+		border: 1px solid var(--tenue);
+		border-radius: 7px;
+		opacity: 0;
 	}
-	/* El hueco entre dos bloques: al pasar el ratón, se puede añadir uno ahí. */
+	section:is(:hover, :focus-within) > .mandos,
+	.mandos:has(:global(:popover-open)) {
+		opacity: 1;
+	}
+	.atajos {
+		display: flex;
+	}
+	.mandos :global(button.icono) {
+		width: 1.75rem;
+		min-height: 1.5rem;
+	}
+	.mandos :global(button.icono .lucide-icon) {
+		width: 0.875rem;
+		height: 0.875rem;
+	}
+	/* El borde de abajo de un bloque. Mide siempre lo mismo: al aparecer no mueve nada. */
 	.entre {
 		display: flex;
 		gap: 0.35rem;
 		align-items: center;
-		height: 1.5rem;
+		height: 2rem;
 		padding-left: 3.5rem;
-		overflow: hidden;
 		opacity: 0;
 	}
-	.entre:hover {
+	.entre:hover,
+	.entre.fijo,
+	.entre:has(:global(:popover-open)),
+	section:hover + .entre {
 		opacity: 1;
 	}
 	.entre::after {
@@ -210,48 +341,90 @@
 		background: var(--linea);
 		content: '';
 	}
-	.entre button {
+	.entre > :global(button) {
 		gap: 0.25rem;
-		min-height: 1.35rem;
+		min-height: 1.5rem;
 		padding: 0 0.5rem;
 		font-size: 0.75rem;
 		font-weight: 400;
 		color: var(--gris);
 		background: var(--pieza);
 	}
-	.entre button:hover {
+	.entre > :global(button:hover) {
 		color: var(--texto);
 	}
-	.entre :global(.lucide-icon) {
+	.entre > :global(button > .lucide-icon) {
 		width: 0.75rem;
 		height: 0.75rem;
 	}
-	.pie {
-		margin: 1rem 0 0 3.5rem;
+	.teclas {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem 0.4rem;
+		align-items: center;
+		margin: 0.75rem 0 0 3.5rem;
+		font-size: 0.75rem;
+		color: var(--gris);
 	}
-	.pie button {
-		min-height: 2.25rem;
-		padding: 0 0.75rem;
-		font-size: 0.875rem;
-		background: var(--pieza);
+	.teclas kbd + kbd {
+		margin-left: 0.75rem;
 	}
+	/* Con el dedo no hay nada que señalar: queda «•••», dentro del bloque. */
 	@media (hover: none) {
-		.entre {
-			height: 1.25rem;
-		}
-		.entre button {
+		.atajos,
+		.teclas {
 			display: none;
 		}
-		.pie button {
-			min-height: 2.75rem;
+		.mandos {
+			top: 0.3rem;
+			right: 0.3rem;
+			padding: 0;
+			background: none;
+			border: 0;
+			opacity: 1;
+		}
+		.mandos :global(button.icono) {
+			width: 2.25rem;
+			min-height: 2.25rem;
+		}
+		section :global(:is(.cm-content, .cuerpo)) {
+			padding-right: 2.75rem;
+		}
+		.entre {
+			height: 2.5rem;
+		}
+		.entre:not(.fijo) {
+			visibility: hidden;
+		}
+		.entre > :global(button) {
+			min-height: 2rem;
+			padding: 0 0.75rem;
+			font-size: 0.875rem;
 		}
 	}
+	/* En un teléfono el código necesita todo el ancho: lo de los lados va encima. */
 	@media (max-width: 34rem) {
 		section {
 			grid-template-columns: minmax(0, 1fr);
 		}
-		.pie {
+		.entre {
+			padding-left: 0;
+		}
+		.teclas {
 			margin-left: 0;
+		}
+	}
+	@media (max-width: 34rem) and (hover: none) {
+		.mandos {
+			top: 0;
+			right: 0;
+		}
+		.mandos :global(button.icono) {
+			width: 2.75rem;
+			min-height: 2.75rem;
+		}
+		section :global(:is(.cm-content, .cuerpo)) {
+			padding-right: 0;
 		}
 	}
 </style>

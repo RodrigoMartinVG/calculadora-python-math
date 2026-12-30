@@ -31,15 +31,22 @@ export async function accion(page: Page, lugar: number, nombre: string) {
 	await page.getByRole('button', { name: `Más acciones del bloque ${lugar}`, exact: true }).click();
 	await page.getByRole('menuitem', { name: nombre, exact: true }).click();
 }
-/** Una acción del menú «•••» de lo que está abierto. */
+/** Una acción del menú «•••» de lo que está abierto, en su cabecera. */
 export async function opcion(page: Page, nombre: string) {
-	await page.getByRole('button', { name: /^Opciones para/ }).click();
+	await page
+		.locator('.centro')
+		.getByRole('button', { name: /^Opciones para/ })
+		.click();
 	await page.getByRole('menuitem', { name: nombre, exact: true }).click();
 }
 
-/** Abre uno de los formularios del menú «Crear». */
+/** Abre uno de los formularios de «+ Crear», debajo del bloque en el que se está. */
 export async function crear(page: Page, que: string) {
-	await page.getByRole('button', { name: 'Crear', exact: true }).click();
+	await page
+		.locator('.fijo, .fila')
+		.getByRole('button', { name: /^Crear (algo|otra cosa)/ })
+		.first()
+		.click();
 	await page.getByRole('menuitem', { name: que, exact: true }).click();
 }
 export async function ejecutar(page: Page, lugar: number) {

@@ -119,7 +119,7 @@ test('desde la portada se llega a todos los pasos y Python sigue encendido @tele
 	}
 	await page.getByRole('link', { name: 'Multiplicación campesina →' }).click();
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Multiplicación campesina');
-	await expect(page.getByRole('status')).toContainText('Python 3');
+	await expect(page.getByRole('status')).toContainText('Python listo');
 	expect(motores).toBe(1);
 });
 
@@ -148,7 +148,8 @@ test('una etapa se presenta y contesta su pregunta', async ({ page }) => {
 test('el navegador usa el mismo Python que las pruebas', async ({ page }) => {
 	const esperado = readFileSync('.python-version', 'utf8').trim();
 	await page.goto('fichas/euclides/a-mano');
-	await expect(page.getByRole('status')).toContainText(`Python ${esperado}.`);
+	const estado = page.getByRole('banner').getByRole('status');
+	await expect(estado).toHaveAttribute('title', new RegExp(`^Python ${esperado}\\.`));
 });
 
 for (const [ficha, [resultado, vueltas]] of Object.entries(FICHAS)) {

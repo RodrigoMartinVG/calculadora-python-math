@@ -135,6 +135,8 @@ class Almacen {
 	#abierto = $state(false);
 	/** No queda sitio en el navegador, y lo último que se escribió no está guardado. */
 	lleno = $state(false);
+	/** Lo último que se escribió está guardado. */
+	guardado = $state(true);
 
 	/** Antes de abrirlo no se sabe qué hay: lo que depende de ello espera. */
 	get abierto() {
@@ -165,12 +167,14 @@ class Almacen {
 
 	#guardar() {
 		// Lo que guardó una versión más nueva de la web no se toca.
-		if (this.#datos.formato > FORMATO) return;
+		if (this.#datos.formato > FORMATO) return void (this.guardado = false);
 		try {
 			localStorage.setItem(CLAVE, JSON.stringify(this.#datos));
 			this.lleno = false;
+			this.guardado = true;
 		} catch (error) {
-			// Sin permiso para guardar no se dice nada: la web funciona igual hasta que se cierra.
+			this.guardado = false;
+			// Sin permiso para guardar no se avisa: la web funciona igual hasta que se cierra.
 			this.lleno = error instanceof DOMException && error.name === 'QuotaExceededError';
 		}
 	}
@@ -274,30 +278,36 @@ class Almacen {
 		this.cuaderno.bloques = bloques.map((bloque, i) => ({ ...bloque, id: i + 1 }));
 		this.renombrarCuaderno(this.nombreLibre(nombre));
 	}
-	/** Copia el cuaderno abierto, y abre la copia. */
-	duplicarCuaderno() {
-		const { nombre, bloques } = $state.snapshot(this.cuaderno);
+	/** Copia un cuaderno, y abre la copia. */
+	duplicarCuaderno(id: number) {
+		const { nombre, bloques } = $state.snapshot(this.#cual(id));
 		this.crearCuaderno();
 		this.cuaderno.bloques = bloques;
 		this.renombrarCuaderno(this.nombreLibre(nombre));
 	}
-	renombrarCuaderno(nombre: string) {
-		this.cuaderno.nombre = nombre;
+	renombrarCuaderno(nombre: string, id = this.cuaderno.id) {
+		this.#cual(id).nombre = nombre;
 		this.#guardar();
 	}
-	/** Quita el cuaderno abierto. Da cómo devolverlo. */
-	quitarCuaderno() {
+	#cual(id: number) {
+		return this.cuadernos.find((cuaderno) => cuaderno.id === id) ?? this.cuaderno;
+	}
+	/** Quita un cuaderno. Si era el abierto, se abre el de encima. Da cómo devolverlo. */
+	quitarCuaderno(id: number) {
 		const { cuadernos } = this.#datos;
-		const quitado = this.cuaderno;
+		const quitado = this.#cual(id);
+		const estabaAbierto = quitado === this.cuaderno;
 		const lugar = cuadernos.indexOf(quitado);
 		cuadernos.splice(lugar, 1);
-		if (cuadernos.length) this.abrirCuaderno(cuadernos[Math.max(0, lugar - 1)]!.id);
-		else this.crearCuaderno();
+		if (!cuadernos.length) this.crearCuaderno();
+		else if (estabaAbierto) this.abrirCuaderno(cuadernos[Math.max(0, lugar - 1)]!.id);
+		else this.#guardar();
 		return () => {
 			// Mientras tanto otro cuaderno pudo coger su número.
 			const id = cuadernos.some((c) => c.id === quitado.id) ? siguiente(cuadernos) : quitado.id;
 			cuadernos.splice(lugar, 0, { ...quitado, id });
-			this.abrirCuaderno(id);
+			if (estabaAbierto) this.abrirCuaderno(id);
+			else this.#guardar();
 		};
 	}
 

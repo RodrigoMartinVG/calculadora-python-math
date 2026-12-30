@@ -7,7 +7,6 @@
 
 	const cuaderno = $derived(enCurso());
 	const nombres = $derived(cuaderno.definido.nombres);
-	const algoritmos = $derived(cuaderno.definido.algoritmos);
 	/** Los algoritmos que se han vuelto a definir. */
 	const tapados = $derived(
 		nombres.map(({ nombre }) => nombre).filter((nombre) => nombre in cuaderno.ayuda)
@@ -21,7 +20,6 @@
 			y dura hasta que reinicies.
 		</p>
 	{:else}
-		<h2>Lo tuyo</h2>
 		<ul>
 			{#each nombres as uno (uno.nombre)}
 				{const { nombre, tipo, texto, forma } = $derived(uno)}
@@ -45,18 +43,6 @@
 			{/each}
 		</ul>
 	{/if}
-	{#if algoritmos.length}
-		<h2>Ya cargados</h2>
-		<ul class="algoritmos">
-			{#each algoritmos as nombre (nombre)}
-				<li>
-					<button type="button" onclick={() => mesa.consultar(`algoritmo/${nombre}`)}>
-						{nombre}
-					</button>
-				</li>
-			{/each}
-		</ul>
-	{/if}
 	{#if tapados.length}
 		<p class="nota">
 			Ahora son tuyos, y no los de la librería: <code>{tapados.join(', ')}</code>.
@@ -65,20 +51,10 @@
 </section>
 
 <style>
-	h2 {
-		margin: 0 0 0.35rem;
-		font-size: 0.75rem;
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
-		color: var(--gris);
-	}
 	ul {
 		margin: 0;
 		padding: 0;
 		list-style: none;
-	}
-	* + h2 {
-		margin-top: 1.75rem;
 	}
 	li {
 		border-bottom: 1px solid var(--linea);
@@ -112,30 +88,9 @@
 	.dentro {
 		padding: 0.25rem 0 1rem;
 	}
-	.algoritmos {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.4rem;
-	}
-	.algoritmos li {
-		border: 0;
-	}
-	.algoritmos button {
-		min-height: 1.75rem;
-		padding: 0 0.5rem;
-		background: var(--pieza);
-		border: 1px solid var(--linea);
-		border-radius: 5px;
-	}
-	.algoritmos button:hover {
-		border-color: var(--acento);
-	}
 	@media (pointer: coarse) {
 		li > button {
 			min-height: 2.75rem;
-		}
-		.algoritmos button {
-			min-height: 2.5rem;
 		}
 	}
 </style>

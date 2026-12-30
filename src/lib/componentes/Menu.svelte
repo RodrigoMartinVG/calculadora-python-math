@@ -17,21 +17,32 @@
 			si?: boolean;
 			/** Un ejemplo del código que sale. */
 			detalle?: string;
-			/** Empieza un grupo nuevo. */
+			/** Va detrás de una raya. */
 			corte?: boolean;
+			/** El nombre del grupo que empieza aquí. */
+			grupo?: string;
 		}[];
 		clase?: string;
+		tabindex?: number;
 	}
-	let { texto, Icono = Ellipsis, etiqueta, acciones, clase }: Props = $props();
+	let { texto, Icono = Ellipsis, etiqueta, acciones, clase, tabindex }: Props = $props();
 
 	const id = $props.id();
 	let boton: HTMLButtonElement;
 	let lista: HTMLDivElement;
+	/** Hay muchos menús en la página, y casi siempre están todos cerrados. */
+	let abierto = $state(false);
+
+	/** Dónde estaba el botón al abrir. */
+	let alto = 0;
+	const seFue = () => Math.abs(boton.getBoundingClientRect().top - alto) > 2;
 
 	/** Justo debajo del botón, o encima si no hay sitio. */
 	function colocar({ newState }: ToggleEvent) {
 		if (newState !== 'open') return;
+		abierto = true;
 		const { top, bottom, left, right } = boton.getBoundingClientRect();
+		alto = top;
 		const arriba = bottom > innerHeight * 0.6;
 		const derecha = left > innerWidth / 2;
 		Object.assign(lista.style, {
@@ -40,6 +51,11 @@
 			left: derecha ? 'auto' : `${left}px`,
 			right: derecha ? `${innerWidth - right}px` : 'auto'
 		});
+	}
+	/** Se vacía cuando ya está cerrado: antes, el navegador no sabría devolver el foco al botón. */
+	function alCambiar({ newState }: ToggleEvent) {
+		if (newState === 'open') opciones()[0]?.focus();
+		else abierto = false;
 	}
 	const opciones = () => [...lista.querySelectorAll('button')];
 	function mover(evento: KeyboardEvent) {
@@ -53,7 +69,8 @@
 	}
 </script>
 
-<svelte:window onscrollcapture={() => lista?.matches(':popover-open') && lista.hidePopover()} />
+<!-- La lista no se mueve con la página: si el botón cambia de sitio, se cierra. -->
+<svelte:window onscrollcapture={() => abierto && seFue() && lista.hidePopover()} />
 
 <button
 	type="button"
@@ -63,6 +80,7 @@
 	aria-haspopup="menu"
 	aria-label={etiqueta}
 	title={texto ? undefined : etiqueta}
+	{tabindex}
 >
 	<Icono />
 	{texto}
@@ -75,11 +93,12 @@
 	aria-label={etiqueta ?? texto}
 	bind:this={lista}
 	onbeforetoggle={colocar}
-	ontoggle={({ newState }) => newState === 'open' && opciones()[0]?.focus()}
+	ontoggle={alCambiar}
 	onkeydown={mover}
 >
-	{#each acciones.filter(({ si = true }) => si) as { texto, Icono, hacer, detalle, corte } (texto)}
+	{#each abierto ? acciones.filter(({ si = true }) => si) : [] as { texto, Icono, hacer, detalle, corte, grupo } (texto)}
 		{#if corte}<hr />{/if}
+		{#if grupo}<div class="grupo" aria-hidden="true">{grupo}</div>{/if}
 		<button
 			type="button"
 			role="menuitem"
@@ -124,6 +143,18 @@
 	hr {
 		margin: 0.35rem 0.75rem;
 		border: 0;
+		border-top: 1px solid var(--linea);
+	}
+	.grupo {
+		padding: 0.35rem 0.65rem 0.15rem;
+		font-size: 0.75rem;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--gris);
+	}
+	* + .grupo {
+		margin-top: 0.35rem;
+		padding-top: 0.6rem;
 		border-top: 1px solid var(--linea);
 	}
 	[role='menuitem'] :global(.lucide-icon) {

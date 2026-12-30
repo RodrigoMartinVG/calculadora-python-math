@@ -3,12 +3,12 @@
 	import FolderTree from '@lucide/svelte/icons/folder-tree';
 	import PanelRightClose from '@lucide/svelte/icons/panel-right-close';
 	import Target from '@lucide/svelte/icons/target';
+	import Upload from '@lucide/svelte/icons/upload';
 	import Variable from '@lucide/svelte/icons/variable';
 	import { onMount, untrack } from 'svelte';
 	import { almacen } from '#lib/almacen.svelte.ts';
 	import Archivo from '#lib/componentes/Archivo.svelte';
 	import Barra from '#lib/componentes/Barra.svelte';
-	import Buscar from '#lib/componentes/Buscar.svelte';
 	import Cosas from '#lib/componentes/Cosas.svelte';
 	import Cuaderno from '#lib/componentes/Cuaderno.svelte';
 	import { iconoDe } from '#lib/componentes/iconos.ts';
@@ -17,12 +17,12 @@
 	import Problema from '#lib/componentes/Problema.svelte';
 	import Teclas from '#lib/componentes/Teclas.svelte';
 	import Consulta from '#lib/consulta/Panel.svelte';
+	import { traerDelEquipo } from '#lib/documentos.ts';
 	import { mesa, type Panel } from '#lib/laboratorio.svelte.ts';
 	import { enCurso } from '#lib/python/cuaderno.svelte.ts';
 
 	let { data } = $props();
 
-	let buscando = $state(false);
 	/** Si el archivo abierto ya no está, se vuelve al cuaderno. */
 	const archivo = $derived(
 		mesa.archivo !== null && mesa.archivo in almacen.archivos ? mesa.archivo : null
@@ -49,23 +49,36 @@
 		untrack(() => cuaderno.encender());
 	});
 
-	function atajo(evento: KeyboardEvent) {
-		if (evento.key.toLowerCase() !== 'k' || !(evento.metaKey || evento.ctrlKey) || evento.altKey)
-			return;
+	/** Hay un archivo del equipo encima de la página, sin soltar. */
+	let encima = $state(false);
+	const conArchivos = (evento: DragEvent) => evento.dataTransfer?.types.includes('Files');
+	function alPasar(evento: DragEvent) {
+		if (!conArchivos(evento)) return;
+		evento.preventDefault();
+		encima = true;
+	}
+	async function alSoltar(evento: DragEvent) {
+		if (!conArchivos(evento)) return;
+		// Si no, el editor de un bloque escribiría dentro lo que hay en el archivo.
 		evento.preventDefault();
 		evento.stopPropagation();
-		buscando = true;
+		encima = false;
+		for (const archivo of [...evento.dataTransfer!.files]) await traerDelEquipo(archivo);
 	}
 </script>
 
-<svelte:window onkeydowncapture={atajo} />
+<svelte:window
+	ondragovercapture={alPasar}
+	ondropcapture={alSoltar}
+	ondragleave={({ relatedTarget }) => relatedTarget ?? (encima = false)}
+/>
 <svelte:head>
 	<title>{archivo ?? almacen.cuaderno.nombre} · Laboratorio</title>
 </svelte:head>
 
 <div class={['mesa', `ve-${mesa.zona}`, { 'sin-cosas': !mesa.cosas, 'sin-panel': !panel }]}>
 	<aside class="cosas" aria-label="Lo guardado">
-		<Cosas alBuscar={() => (buscando = true)} />
+		<Cosas funciones={data.funciones} />
 	</aside>
 
 	<div class="centro">
@@ -83,7 +96,7 @@
 				{/if}
 				<!-- El cuaderno se queda montado: así no se pierden ni el cursor ni el deshacer. -->
 				<div hidden={archivo !== null}>
-					{#key almacen.cuaderno.id}<Cuaderno paseo={data.paseo} />{/key}
+					{#key almacen.cuaderno.id}<Cuaderno paseo={data.paseo} etapas={data.etapas} />{/key}
 				</div>
 			{/if}
 		</div>
@@ -115,20 +128,26 @@
 		</div>
 	</aside>
 
-	{#if mesa.borrado}
-		<p class="borrado" role="status">
-			<span>{mesa.borrado.texto}</span>
-			<button
-				type="button"
-				onclick={() => {
-					mesa.borrado?.devolver();
-					mesa.borrado = null;
-				}}
-			>
-				Deshacer
-			</button>
-			<button type="button" class="discreto" onclick={() => (mesa.borrado = null)}>Cerrar</button>
+	{#if mesa.aviso}
+		{const { texto, devolver } = $derived(mesa.aviso)}
+		<p class="dicho" role={devolver ? 'status' : 'alert'}>
+			<span>{texto}</span>
+			{#if devolver}
+				<button
+					type="button"
+					onclick={() => {
+						devolver();
+						mesa.aviso = null;
+					}}
+				>
+					Deshacer
+				</button>
+			{/if}
+			<button type="button" class="discreto" onclick={() => (mesa.aviso = null)}>Cerrar</button>
 		</p>
+	{/if}
+	{#if encima}
+		<p class="soltar"><Upload />Suelta el archivo para abrirlo: .py, .csv, .txt o .json</p>
 	{/if}
 
 	<!-- En un teléfono, la barra y su título solo están en la zona del centro. -->
@@ -164,10 +183,6 @@
 	</nav>
 	{#if mesa.escribir}<Teclas />{/if}
 </div>
-
-{#if buscando}
-	<Buscar indice={data.indice} alCerrar={() => (buscando = false)} />
-{/if}
 
 <style>
 	.mesa {
@@ -239,7 +254,22 @@
 	.sin-cosas.sin-panel {
 		grid-template-columns: 0 minmax(0, 1fr) 0;
 	}
-	.borrado {
+	.soltar {
+		position: absolute;
+		z-index: 2;
+		inset: 0.5rem;
+		display: flex;
+		gap: 0.6rem;
+		align-items: center;
+		justify-content: center;
+		margin: 0;
+		font-weight: 500;
+		background: color-mix(in srgb, var(--tinte), transparent 12%);
+		border: 2px dashed var(--acento);
+		border-radius: 10px;
+		pointer-events: none;
+	}
+	.dicho {
 		position: absolute;
 		z-index: 1;
 		bottom: 1rem;
@@ -333,7 +363,7 @@
 			font-weight: 500;
 			border-color: var(--acento);
 		}
-		.borrado {
+		.dicho {
 			bottom: 4.5rem;
 		}
 	}

@@ -13,6 +13,9 @@ export function encaja(busca: string, ...textos: string[]) {
 		.every((palabra) => donde.includes(palabra));
 }
 
+/** En un Mac los atajos son con ⌘. Solo se sabe en el navegador. */
+export const enMac = () => /Mac|iPhone|iPad/.test(navigator.userAgent);
+
 /** Un título como dirección: «Contar cuántas veces» es «contar-cuantas-veces». */
 export const ancla = (texto: string) =>
 	plano(texto)

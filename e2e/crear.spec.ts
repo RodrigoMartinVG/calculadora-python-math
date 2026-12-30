@@ -143,7 +143,7 @@ test('una matriz: tamaño, tipos, pegar y volver a abrirla', async ({ page }) =>
 test('una función: la corrige, la dibuja y le pone mandos', async ({ page }) => {
 	await abrir(page, ['# mi nota\nz = 1']);
 	await codigo(page, 1).click();
-	await crear(page, 'Función');
+	await crear(page, 'Función matemática');
 	const formula = page.getByLabel('La fórmula');
 	const curva = formulario(page).getByRole('img');
 	await expect(curva).toHaveAccessibleName('Gráfica de f, entre -5 y 5: va de -3 a 22');
@@ -307,9 +307,9 @@ test('los formularios son accesibles', async ({ page }) => {
 	await memoria(page)
 		.getByRole('button', { name: /^v list/ })
 		.click();
-	for (const que of ['Matriz', 'Función', 'Lista', 'Gráfica']) {
+	for (const que of ['Matriz', 'Función matemática', 'Lista', 'Gráfica']) {
 		await crear(page, que);
-		if (que === 'Función') {
+		if (que === 'Función matemática') {
 			await page.getByLabel('La fórmula').fill('a*x + 2x');
 			await page.getByRole('button', { name: /^Cambiar por/ }).click();
 			await page.getByRole('button', { name: 'A trozos' }).click();
@@ -320,13 +320,14 @@ test('los formularios son accesibles', async ({ page }) => {
 			const { violations } = await new AxeBuilder({ page }).analyze();
 			expect(violations.map(({ id, nodes }) => [que, colorScheme, id, nodes[0]?.html])).toEqual([]);
 		}
+		await formulario(page).getByRole('button', { name: 'Cerrar' }).click();
 	}
 });
 
 test('en un teléfono se crea una función y se dibuja @telefono', async ({ page, isMobile }) => {
 	test.skip(!isMobile);
 	await abrir(page, ['']);
-	await crear(page, 'Función');
+	await crear(page, 'Función matemática');
 	await page.getByLabel('La fórmula').fill('x**3');
 	await expect(formulario(page).getByRole('img')).toHaveAccessibleName(/va de -125 a 125$/);
 	// El botón está a la vista sin tener que bajar.

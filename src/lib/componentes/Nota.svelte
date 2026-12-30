@@ -1,12 +1,11 @@
 <script lang="ts">
 	import Check from '@lucide/svelte/icons/check';
 	import Pencil from '@lucide/svelte/icons/pencil';
-	import type { Snippet } from 'svelte';
 	import { almacen, type Trozo } from '#lib/almacen.svelte.ts';
 	import { mesa } from '#lib/laboratorio.svelte.ts';
 
 	/** Una nota del cuaderno: se lee, y al tocarla se escribe. */
-	let { bloque, lugar, menu }: { bloque: Trozo; lugar: number; menu: Snippet } = $props();
+	let { bloque, lugar }: { bloque: Trozo; lugar: number } = $props();
 
 	// svelte-ignore state_referenced_locally
 	let escribiendo = $state(!bloque.codigo);
@@ -65,19 +64,11 @@
 			{/if}
 		</div>
 	{/if}
-	<div class="menu">{@render menu()}</div>
 </div>
 
 <style>
 	.cuerpo {
-		position: relative;
 		min-width: 0;
-		padding-right: 2.75rem;
-	}
-	.menu {
-		position: absolute;
-		top: 0;
-		right: 0.3rem;
 	}
 	textarea {
 		width: 100%;
@@ -118,15 +109,7 @@
 		.lado {
 			height: 2.75rem;
 		}
-		.cuerpo {
-			padding: 0;
-		}
-		.menu {
-			top: -2.75rem;
-			right: 0;
-		}
-		.lado button,
-		.menu :global(button[popovertarget]) {
+		.lado button {
 			width: 2.75rem;
 			min-height: 2.75rem;
 		}

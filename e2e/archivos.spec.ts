@@ -69,10 +69,10 @@ test('un archivo cambia de nombre, se borra y se recupera', async ({ page }) => 
 	await abrirCosa(page, 'areas.py');
 	await opcion(page, 'Cambiar el nombre');
 	await page.getByLabel('Nombre nuevo').fill('datos.csv');
-	await page.getByRole('button', { name: 'Cambiar', exact: true }).click();
+	await page.keyboard.press('Enter');
 	await expect(page.getByRole('alert')).toContainText('Ya hay un archivo');
 	await page.getByLabel('Nombre nuevo').fill('figuras');
-	await page.getByRole('button', { name: 'Cambiar', exact: true }).click();
+	await page.keyboard.press('Enter');
 	await expect(contenido(page, 'figuras.py')).toContainText('def area');
 	await expect(cosa(page, 'areas.py')).toHaveCount(0);
 
@@ -90,7 +90,7 @@ test('abre un archivo del equipo, y lo que escribe un programa aparece', async (
 	await abrir(page, [
 		'total = sum(int(n) for n in open("ventas.txt"))\nwith open("total.txt", "w") as f:\n    print("Son", total, file=f)'
 	]);
-	const elegir = page.getByLabel('Abrir uno de tu equipo');
+	const elegir = page.getByLabel('Abrir un archivo…');
 	await elegir.setInputFiles({ name: 'foto.png', mimeType: 'image/png', buffer: Buffer.from('a') });
 	await expect(page.getByRole('alert')).toContainText('El nombre tiene que acabar en');
 	const buffer = Buffer.from('10\n20\n');
@@ -148,7 +148,7 @@ test('el cuaderno se baja junto con los archivos que usa', async ({ page }) => {
 		'areas.py': AREAS,
 		'suelto.txt': 'nada'
 	});
-	await expect(page.getByText('Python 3.')).toBeVisible();
+	await expect(page.getByText('Python listo')).toBeVisible();
 	const descarga = page.waitForEvent('download');
 	await opcion(page, 'Bajar');
 	const zip = await descarga;
@@ -242,7 +242,7 @@ test('los archivos y Consulta son accesibles', async ({ page }) => {
 			expect(violations.map(({ id, nodes }) => [colorScheme, id, nodes[0]?.html])).toEqual([]);
 		}
 	};
-	await expect(page.getByText('Python 3.')).toBeVisible();
+	await expect(page.getByText('Python listo')).toBeVisible();
 	await panel(page, 'Consulta').click();
 	await revisar();
 	await consulta(page)
