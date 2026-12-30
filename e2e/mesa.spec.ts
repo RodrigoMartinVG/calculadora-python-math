@@ -196,9 +196,7 @@ test('en un teléfono se ve una zona cada vez @telefono', async ({ page, isMobil
 	await expect(cosa(page, 'areas.py')).toBeVisible();
 	await abrirCosa(page, 'Cuaderno 1');
 
-	await codigo(page, 1).click();
-	await page.keyboard.press('ControlOrMeta+a');
-	await page.keyboard.type('lista = ');
+	await codigo(page, 1).fill('lista = ');
 	const teclas = page.getByRole('group', { name: 'Teclas para escribir código' });
 	await teclas.getByText('[', { exact: true }).click();
 	await page.keyboard.type('3');
