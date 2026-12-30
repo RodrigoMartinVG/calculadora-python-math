@@ -6,7 +6,7 @@ Qué está hecho, qué se está haciendo y qué viene. Cambia a medida que se av
 
 ## Ahora
 
-**Un laboratorio donde se encuentran las cosas** · En marcha
+**Un laboratorio donde se encuentran las cosas** · Listo para que lo pruebes
 
 Probaste el laboratorio con archivos y la etapa 1 completa. Mejoró mucho, y quedaron tres cosas:
 
