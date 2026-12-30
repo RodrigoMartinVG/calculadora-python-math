@@ -19,7 +19,6 @@ export const load: PageServerLoad = ({ params }) => {
 		titulo: ficha.titulo,
 		algoritmo: ficha.algoritmo,
 		numero,
-		pasos: ficha.pasos.map(({ id }) => id),
 		bloques: paso.bloques,
 		oficial: oficial(ficha.algoritmo.funcion),
 		acompanan: ficha.acompanan.map(({ nombre }) => nombre),

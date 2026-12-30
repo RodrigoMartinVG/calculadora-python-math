@@ -285,12 +285,6 @@ function versiones({ id: ficha, pasos }: (typeof fichas)[number]) {
 	);
 }
 const variantesDe = new Map(fichas.map((ficha) => [ficha.algoritmo.funcion, versiones(ficha)]));
-/** Los algoritmos cuya ficha cuenta cómo se hace en la práctica. */
-const conPractica = new Set(
-	fichas
-		.filter(({ pasos }) => pasos.some(({ id }) => id === 'en-la-practica'))
-		.map(({ algoritmo }) => algoritmo.funcion)
-);
 
 export const algoritmos = funciones.map(({ nombre, id: ficha, titulo, codigo }) => {
 	const donde = `/ayuda/algoritmos.md, ${nombre}`;
@@ -308,7 +302,8 @@ export const algoritmos = funciones.map(({ nombre, id: ficha, titulo, codigo }) 
 		codigo,
 		lineas: resaltar(codigo),
 		variantes: variantesDe.get(nombre) ?? [],
-		practica: conPractica.has(nombre),
+		/** «En la práctica» habla del algoritmo de la ficha, y no de los que lo acompañan. */
+		practica: variantesDe.has(nombre),
 		python: ejemplo('En Python', partes.slice(1), donde),
 		tema: { id: tema.id, titulo: tema.titulo },
 		ficha,

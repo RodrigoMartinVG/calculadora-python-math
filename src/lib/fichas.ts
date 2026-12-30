@@ -1,7 +1,7 @@
 /** Los tipos y datos de las fichas que comparten el servidor y el navegador. */
 import type { Guion } from '#lib/python/python.svelte.ts';
 
-/** Los tres últimos solo están en las etapas que ya se han rehecho. */
+/** Los tienen todas las fichas, en este orden. */
 export const PASOS = [
 	{ id: 'a-mano', titulo: 'A mano' },
 	{ id: 'predecir', titulo: 'Predecir' },

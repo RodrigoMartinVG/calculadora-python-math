@@ -11,10 +11,9 @@
 
 	let { data } = $props();
 
-	const pasos = $derived(PASOS.filter(({ id }) => data.pasos.includes(id)));
-	const paso = $derived(pasos[data.numero] ?? PASOS[0]);
-	const anterior = $derived(pasos[data.numero - 1]);
-	const siguiente = $derived(pasos[data.numero + 1]);
+	const paso = $derived(PASOS[data.numero] ?? PASOS[0]);
+	const anterior = $derived(PASOS[data.numero - 1]);
+	const siguiente = $derived(PASOS[data.numero + 1]);
 	const enlace = (ficha: string, paso: string) =>
 		resolve('/fichas/[ficha]/[paso]', { ficha, paso });
 
@@ -37,7 +36,7 @@
 <Oficial oficial={data.oficial} acompanan={data.acompanan} lineas={data.algoritmo.lineas} />
 <nav aria-label="Pasos de la ficha">
 	<ol>
-		{#each pasos as { id, titulo }, i (id)}
+		{#each PASOS as { id, titulo }, i (id)}
 			<li>
 				<a href={enlace(data.id, id)} aria-current={i === data.numero ? 'step' : undefined}>
 					{titulo}

@@ -39,8 +39,8 @@ Los números de entrega son los de la hoja de ruta.
 | Un dibujo distinto para cada ficha | 14 piezas compartidas | 1, y sigue por etapas |
 | Los dibujos se miran | Preguntan, dejan tocar, comparan o enseñan un fallo | 1 y 2 |
 | Un reto cambia lo que hace `mcd` sin cambiarle el nombre | Otro nombre si hace otra cosa | 2 |
-| De la versión profesional hay una línea en «Cuál usar», menos en las etapas 1 a 3 | Un paso propio en cada ficha: «En la práctica» | 20 a 23 |
-| Los límites se resuelven solo en las etapas 1 a 3 | En las 20 fichas | 21 a 23 |
+| De la versión profesional hay una línea en «Cuál usar» | Un paso propio en cada ficha: «En la práctica» | 20 a 23 |
+| Se ve dónde falla cada algoritmo, y no cómo se arregla | En las 20 fichas | 21 a 23 |
 | Un solo Python para todo | Uno para las fichas y otro para el laboratorio | 6 |
 | Lo guardado no lleva número de formato | Lo lleva, y se convierte al cambiar | 5 |
 

@@ -5,7 +5,7 @@
 		funcion: string;
 		titulo: string;
 		resumen: string;
-		aprendes: string | null;
+		aprendes: string;
 		/** Por dónde se va en ella. */
 		estado: string;
 		href: string;
@@ -18,7 +18,7 @@
 	<div>
 		<h2>{titulo}</h2>
 		<p>{@html resumen}</p>
-		{#if aprendes}<p>Aprendes {@html aprendes}</p>{/if}
+		<p>Aprendes {@html aprendes}</p>
 		{#if estado}<p class="estado">{estado}</p>{/if}
 	</div>
 </a>

@@ -116,8 +116,8 @@ test('desde Consulta se llega a la ficha, y de la ficha a Consulta', async ({ pa
 	await expect(page).toHaveTitle('Algoritmo de Euclides · En la práctica');
 	await page.getByRole('main').getByRole('link', { name: 'fractions' }).click();
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('fractions');
-	// La etapa que no se ha rehecho no lo tiene, y no se ofrece.
-	await page.goto('consulta/algoritmo/insercion');
+	// La ficha habla de su algoritmo, y no de los que lo acompañan.
+	await page.goto('consulta/algoritmo/buscar');
 	await expect(page.getByRole('heading', { name: 'Lo que trae Python' })).toBeVisible();
 	await expect(page.getByRole('link', { name: 'Cuánto se gana' })).toHaveCount(0);
 });

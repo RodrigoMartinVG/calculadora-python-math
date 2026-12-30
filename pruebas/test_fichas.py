@@ -273,8 +273,6 @@ def test_los_casos_limite_son_ciertos(ficha):
 
 
 def test_los_limites_se_resuelven(ficha):
-    if not ficha.problemas:
-        pytest.skip("esta etapa no se ha rehecho todavía")
     fallan = [
         expresion
         for expresion, esperado, comentario in ficha.limites()
@@ -366,8 +364,6 @@ def test_una_variante_se_puede_medir(par):
 
 
 def test_el_paso_de_variantes_termina_diciendo_cual_usar(ficha):
-    if not ficha.problemas:
-        pytest.skip("esta etapa no se ha rehecho todavía")
     assert 2 <= len(ficha.variantes) <= 3
     assert ficha.cual.startswith("Cuál usar\n")
     nombradas = set(re.findall(r"^\|.+?\| [^`|]*`(\w+)`", ficha.cual, re.M))
@@ -388,8 +384,6 @@ def test_todas_las_variantes_se_ensenan():
 
 def test_en_la_practica_tiene_todas_sus_partes(ficha):
     """Lo que da cada librería, y cuánto gana, lo comprueba `npm run ejemplos`."""
-    if not ficha.problemas:
-        pytest.skip("esta etapa no se ha rehecho todavía")
     titulos = re.findall(r"^### ([^:\n]+)", ficha.practica, re.M)
     assert titulos == PARTES_DE_PRACTICA
     partes = [separar_bloques(parte) for parte in re.split(r"^### ", ficha.practica, flags=re.M)]
@@ -399,8 +393,6 @@ def test_en_la_practica_tiene_todas_sus_partes(ficha):
 
 
 def test_se_dice_que_pasa_con_cada_limite(ficha):
-    if not ficha.problemas:
-        pytest.skip("esta etapa no se ha rehecho todavía")
     fuentes = "\n\n\n".join([ficha.fuente, VARIANTES])
     antes = []
     for linea in dict(separar_bloques(ficha.practica))["destinos"].split("\n"):
@@ -431,8 +423,6 @@ def test_se_dice_que_pasa_con_cada_limite(ficha):
 
 
 def test_cada_ficha_trae_cuatro_problemas_de_menos_a_mas(ficha):
-    if not ficha.problemas:
-        pytest.skip("esta etapa no se ha rehecho todavía")
     orden = ["Usarlo", "Darle la vuelta", "Combinarlo"]
     clases = [orden.index(problema.datos["clase"]) for problema in ficha.problemas]
     assert len(clases) == 4 and clases == sorted(clases) and {*clases} == {0, 1, 2}

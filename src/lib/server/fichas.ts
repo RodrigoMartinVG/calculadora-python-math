@@ -91,8 +91,8 @@ export interface Ficha {
 	titulo: string;
 	resumen: string;
 	/** Lo que se aprende a programar con ella: completa «Aprendes…». */
-	aprendes: string | null;
-	/** Por qué conviene seguir con la siguiente. */
+	aprendes: string;
+	/** Por qué conviene seguir con la siguiente. La última de cada etapa no lo dice. */
 	siguiente: string | null;
 	algoritmo: Algoritmo;
 	/** Las otras funciones de la librería que promete el título. */
@@ -472,22 +472,17 @@ function leerFicha(ruta: string, contenido: string): Ficha {
 			return [seccion.slice(0, corte), seccion.slice(corte)];
 		})
 	);
-	const pasos = PASOS.flatMap(({ id, titulo }): Ficha['pasos'] => {
+	const pasos = PASOS.map(({ id, titulo }): Ficha['pasos'][number] => {
 		const seccion = porTitulo.get(titulo);
-		if (seccion === undefined) {
-			if (id === 'variantes' || id === 'en-la-practica' || id === 'resolver') return [];
-			throw new Error(`${ruta}: falta el paso «${titulo}»`);
-		}
+		if (seccion === undefined) throw new Error(`${ruta}: falta el paso «${titulo}»`);
 		if (id !== 'resolver') {
 			const bloques = leerPaso(seccion, algoritmo, ruta);
 			if (id === 'ejecutar') bloques.push({ tipo: 'ejecutar' });
-			return [{ id, bloques }];
+			return { id, bloques };
 		}
 		const [texto = '', ...suyos] = seccion.split(/^### /m);
 		const problemas = suyos.map((problema) => leerProblema(problema, ruta));
-		return [
-			{ id, bloques: [...leerPaso(texto, algoritmo, ruta), { tipo: 'problemas', problemas }] }
-		];
+		return { id, bloques: [...leerPaso(texto, algoritmo, ruta), { tipo: 'problemas', problemas }] };
 	});
 
 	return {
@@ -495,7 +490,7 @@ function leerFicha(ruta: string, contenido: string): Ficha {
 		etapa: Number(etapa),
 		titulo: (cabecera.split('\n')[0] ?? '').replace('# ', ''),
 		resumen: enLinea(datos.pedir('resumen')),
-		aprendes: datos.opcional('aprendes') && enLinea(datos.pedir('aprendes')),
+		aprendes: enLinea(datos.pedir('aprendes')),
 		siguiente: datos.opcional('siguiente') && enLinea(datos.pedir('siguiente')),
 		algoritmo,
 		acompanan: (datos.opcional('acompañan')?.split(', ') ?? []).map((nombre) => ({

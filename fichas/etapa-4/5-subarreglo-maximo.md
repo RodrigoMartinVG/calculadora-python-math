@@ -4,7 +4,6 @@ entradas: lista = [2, -5, 4, -1, 3, -6, 5, -2]
 columnas: x, actual, mejor
 resumen: Encuentra el tramo que más suma, y lo hace en una sola pasada.
 aprendes: a soltar lo que ya no sirve, y a ver cuánto cambia el trabajo según cómo pienses una misma pregunta.
-siguiente: Has terminado la etapa 4. Quedan los problemas mezclados y el de cierre, que junta ordenar y buscar.
 
 ## A mano
 

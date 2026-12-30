@@ -9,11 +9,13 @@ De cada ficha se dice:
 - **Dibujo.** La pieza que usa y qué pide: *pregunta*, deja *tocar*, *compara* o enseña un *fallo*.
 - **Cambiar.** El reto de esa ficha.
 - **Al límite.** El caso que la rompe o la sorprende.
-- **Se resuelve.** Cómo se supera ese límite, o por qué no se puede. Escrito en las etapas 1 a 3, y previsto en la 4.
-- **Variantes.** Otras formas de hacer lo mismo, para compararlas con la oficial. De momento, en las etapas 1 a 3.
-- **En la práctica.** Cómo lo resuelve quien programa a diario: con qué librería, y qué cambia. Escrito en las etapas 1 a 3, y previsto en la 4.
-- **Se mide.** Qué dos cosas se comparan, y qué se descubre. En las etapas 1 a 3.
-- **Una costumbre.** Lo que hace fiable un programa, además de su algoritmo. En las etapas 1 a 3.
+- **Se resuelve.** Cómo se supera ese límite, o por qué no se puede.
+- **Variantes.** Otras formas de hacer lo mismo, para compararlas con la oficial.
+- **En la práctica.** Cómo lo resuelve quien programa a diario: con qué librería, y qué cambia.
+- **Se mide.** Qué dos cosas se comparan, y qué se descubre.
+- **Una costumbre.** Lo que hace fiable un programa, además de su algoritmo.
+
+Las cinco últimas están escritas en el bloque 1. En los demás se deciden al llegar a cada etapa.
 
 De cada etapa se dice qué pregunta la abre, cómo se presenta y qué se contesta al terminarla. De cada bloque, qué se sabrá hacer. Esos párrafos salen en la web tal como están aquí.
 

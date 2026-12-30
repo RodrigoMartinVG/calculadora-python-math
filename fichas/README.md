@@ -26,7 +26,7 @@ Los demás códigos llevan otro nombre y una etiqueta que dice qué son: **Tu re
 
 ## Los nueve pasos
 
-Siempre estos títulos y en este orden. Lo que no es un bloque especial es texto normal. Los tres últimos faltan en las etapas que todavía no se han rehecho, y «Llevar al límite» va antes que ellos en todas.
+Siempre estos títulos y en este orden. Lo que no es un bloque especial es texto normal.
 
 | Paso | Bloques especiales |
 |---|---|

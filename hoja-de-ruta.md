@@ -41,9 +41,9 @@ Va antes que lo que quedaba, porque todo lo que se construya después nace con e
 
 **Después, las fichas: cómo se hace de verdad, y cómo se superan los límites**
 
-Pediste ver cómo se resuelve cada problema en la industria, con librerías o de otra manera. Es un paso nuevo de cada ficha, **«En la práctica»**, entre «Variantes» y «Resolver». Está en las etapas 1 a 3, y en la 4 llega al rehacerla. Qué lleva está en [docs/plan.md](docs/plan.md#en-la-práctica), y qué librería toca en cada una, en [docs/recorrido.md](docs/recorrido.md).
+Pediste ver cómo se resuelve cada problema en la industria, con librerías o de otra manera. Es un paso nuevo de cada ficha, **«En la práctica»**, entre «Variantes» y «Resolver». Está en las cuatro etapas del primer bloque. Qué lleva está en [docs/plan.md](docs/plan.md#en-la-práctica), y qué librería toca en cada una, en [docs/recorrido.md](docs/recorrido.md).
 
-Los límites **ya se resuelven en las quince fichas de las etapas 1 a 3**, dentro de «Llevar al límite». En las cinco de la etapa 4 se ve el fallo y falta la solución.
+Los límites **se resuelven en las veinte fichas**, dentro de «Llevar al límite».
 
 - [x] Entrega 20. [**«En la práctica», en la etapa 1**](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/30). Por revisar
   - [x] El paso nuevo: lo que se usa, qué hace distinto, cuánto se gana y qué límites quita
@@ -63,8 +63,8 @@ Los límites **ya se resuelven en las quince fichas de las etapas 1 a 3**, dentr
   - [x] Todo comprobado en el navegador, con ratón, teclado y teléfono. La lectura de principio a fin encontró 38 cosas, y están corregidas. La más seria: tres fichas decían «no termina» de cuentas que sí terminan, y que solo detiene la página
 - [ ] Entrega 23. **La etapa 4 completa**. En marcha
   - [x] Qué lleva cada ficha, en [docs/recorrido.md](docs/recorrido.md): con qué situación se abre, qué se resuelve, con qué se compara y qué se mide
-  - [ ] Las cinco fichas, con los nueve pasos: contexto, límites resueltos, variantes y «En la práctica» en cada una
-  - [ ] Veinte problemas, cuatro por ficha, y seis mezclados
+  - [x] Las cinco fichas, con los nueve pasos: contexto, límites resueltos, variantes y «En la práctica» en cada una. De los diez límites que fallaban o salían caros, nueve tienen arreglo aquí. El otro, corregir un dato ya sumado, pide una estructura que está en el temario
+  - [x] Veinte problemas, cuatro por ficha, y seis mezclados
   - [ ] Todo comprobado en el navegador y leído de principio a fin
 - [ ] Entrega 24. **«Ver paso a paso», más cerca de un depurador**
   - [ ] Primero, un repaso de toda la función: cuándo aparece, desde dónde se abre, qué enseña y qué le falta. De ahí sale la lista definitiva. Lo de abajo es lo que ya se sabe
