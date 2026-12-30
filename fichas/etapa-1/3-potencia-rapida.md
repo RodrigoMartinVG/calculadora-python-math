@@ -257,11 +257,116 @@ Un producto menos parece poco. Pero ese último cuadrado es el número más larg
 | Cada producto cuenta, y el exponente nunca es 0 | `potencia_sin_sobras` |
 | Solo te interesan las últimas cifras | La que escribirás en «Resolver», `ultima_cifra` |
 | Quieres comprobar otra con la más sencilla | `potencia_de_una_en_una`, con exponentes chicos |
-| Es para un programa tuyo | `3 ** 13` |
+| Es para un programa tuyo | `3 ** 13`. Se ve «En la práctica» |
 
 ```datos
 veces(5, "potencia(3, 13)") + veces(7, "potencia(3, 13)") = 7
 3 ** 16 = 43046721
+```
+
+## En la práctica
+
+Python tiene dos formas de elevar: el signo `**` y la función `pow`, que además sabe hacer otra cosa. Esa otra cosa es la que importa.
+
+### Lo que se usa
+
+```python
+3**13, pow(3, 13, 1000)
+```
+
+```salida
+(1594323, 323)
+```
+
+```python-nuevo
+`pow()`: Eleva un número y da solo el resto: `pow(3, 13, 1000)` es `323`, lo que sobra al dividir 3¹³ entre 1000. Son sus tres últimas cifras.
+```
+
+### Qué hace distinto
+
+`**` es la misma idea, pero lee el exponente desde el otro lado. Así no calcula ese último cuadrado que a la tuya le sobra.
+
+`pow` con tres números cambia algo más importante: después de cada producto se queda con el resto. Para saber las tres últimas cifras no hacen falta las demás, así que nunca maneja un número de más de seis cifras.
+
+### Cuánto se gana
+
+```ventaja
+pregunta: Con exponente 10 000, ¿cuánto más rápida será la de Python?
+una: potencia(7, n)
+otra: 7**n
+crece: exponente
+con: 10, 100, 1000, 10000
+hasta: 100000
+da: 1.5 a 10
+explicacion: Solo unas pocas veces, y es una buena noticia. Tu programa da 14 vueltas, y casi todo el tiempo se va en multiplicar números de miles de cifras. De eso ya se encargaba `*`, que es de Python. Buena parte de la diferencia es el cuadrado que sobra, el más largo de todos.
+```
+
+Ahora quédate solo con las tres últimas cifras. Se puede hacer al final, o después de cada producto.
+
+```ventaja
+pregunta: Con exponente 100 000, ¿cuánto más rápida será `pow`?
+una: potencia(7, n) % 1000
+otra: pow(7, n, 1000)
+crece: exponente
+con: 100, 1000, 10000, 100000
+hasta: 200000
+da: 2000 a 1000000
+al crecer: se dispara
+explicacion: Aquí la ventaja se dispara. `pow` no corre más: multiplica números de seis cifras como mucho, mientras la otra construye uno de 84 510 para tirarlo casi entero. Cambiar de método gana mucho más que ir más deprisa. En «Resolver» lo escribirás tú.
+```
+
+### Qué límites quita
+
+```destinos
+potencia(2, -1) = 1 → 2**-1 = 0.5 | Desaparece | Divide en lugar de multiplicar, igual que con el arreglo.
+potencia(4, 0.5) = 1 → 4**0.5 = 2.0 | Desaparece | Con un exponente decimal usa otro método, que sí sabe de raíces.
+2.0**2000 = OverflowError | Aparece | Un decimal no puede pasar de unas 300 cifras. Con enteros, `2**2000` no da ningún problema.
+```
+
+Y hay uno que no quita nadie: el resultado ocupa lo que ocupa. `7 ** 10 ** 100` no cabe en ningún ordenador, lo calcule quien lo calcule. Sus tres últimas cifras, en cambio, salen al momento: `pow(7, 10 ** 100, 1000)` es `1`, así que termina en 001.
+
+### Una costumbre: decir qué recibe y qué da
+
+Los dos fallos de `potencia` no avisaban. Quien la use no tiene por qué leer su código, así que hay que decírselo. Se escribe debajo del `def`, y `help` lo enseña.
+
+```python
+def ultimas(base, exp, cuantas):
+    """Las últimas cifras de una potencia, sin calcularla entera.
+
+    Los tres son enteros, y exp no puede ser negativo.
+    Por ejemplo, ultimas(3, 13, 2) da 23.
+    """
+    return pow(base, exp, 10**cuantas)
+
+
+help(ultimas)
+```
+
+```salida
+Help on function ultimas in module __main__:
+
+ultimas(base, exp, cuantas)
+    Las últimas cifras de una potencia, sin calcularla entera.
+
+    Los tres son enteros, y exp no puede ser negativo.
+    Por ejemplo, ultimas(3, 13, 2) da 23.
+
+```
+
+```python-nuevo
+`"""`: Un texto de varias líneas va entre tres comillas. Si es lo primero que hay en una función, es su explicación.
+`help()`: Enseña la explicación de una función.
+```
+
+Con tres cosas basta: qué da, qué admite y un ejemplo. Los algoritmos de la web también lo llevan. Pulsa «Probarlo aquí», cambia `help(ultimas)` por `help(potencia)` y ejecútalo: avisa de los dos fallos.
+
+### Cuándo escribir la tuya
+
+Para números, nunca. Sí cuando lo que se multiplica es otra cosa. En la etapa 9 elevarás una tabla entera con estas mismas líneas, y servirá para contar los caminos de una red.
+
+```datos
+vueltas("potencia(7, 10000)") = 14
+int(100000 * __import__("math").log10(7)) + 1 = 84510
 ```
 
 ## Resolver

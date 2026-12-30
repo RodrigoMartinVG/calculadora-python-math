@@ -170,10 +170,6 @@ cuesta: Alguna vez se equivoca. 341 es 11 × 31, y dice que sí: por eso se llam
 parece_primo
 ```
 
-```python-nuevo
-`pow()`: Eleva un número y da el resto, sin calcular la potencia entera: `pow(2, 10, 7)` es `2`, porque 2¹⁰ es 1024 y al dividirlo entre 7 sobran 2.
-```
-
 **Ya sabes** responder sí o no con `True` y `False`, y terminar en cuanto se conoce la respuesta. Y una pregunta que conviene hacerse siempre: ¿hasta dónde hace falta mirar?
 
 **Hoy**, muchas de las claves que protegen una compra, las de RSA, se hacen con dos primos de cientos de cifras. Encontrarlos es fácil. Averiguar cuáles son a partir de su producto, que es lo que haría este programa, no se sabe hacer en un tiempo razonable.
@@ -235,7 +231,7 @@ Aquí el ahorro es siempre el mismo, la mitad. No es como pararse en la raíz: c
 | Quieres comprobar otra con la definición | `es_primo_probando_todos`, con números chicos |
 | Vas a preguntar por muchos números | `es_primo_impares`: la mitad de trabajo |
 | El número tiene cientos de cifras | `parece_primo`, si una equivocación rara no importa |
-| Es para un programa tuyo | `isprime`, de la librería `sympy`. Está en Consulta |
+| Es para un programa tuyo | `isprime`, de la librería `sympy`. Se ve «En la práctica» |
 
 ```datos
 vueltas("es_primo(97)") = 8
@@ -243,6 +239,83 @@ vueltas("es_primo(91)") = 6
 vueltas("es_primo_probando_todos(91)") = 6
 vueltas("es_primo(1000003)") = 999
 ```
+
+## En la práctica
+
+En esta ficha es donde más cambia la respuesta. A tu algoritmo no le alcanza el tiempo con 19 cifras. El de la librería contesta con cientos.
+
+### Lo que se usa
+
+`isprime`, de [sympy](libreria/sympy), una librería de matemáticas. No viene con Python: aquí se descarga sola la primera vez, y pesa 5 MB.
+
+```python
+from sympy import isprime
+
+isprime(2147483647), isprime(2305843009213693951), isprime(341)
+```
+
+```salida
+(True, True, False)
+```
+
+```python-nuevo
+`from sympy import isprime`: Trae solo esa función de la librería. Después se escribe sin nada delante: `isprime(7)`.
+```
+
+### Qué hace distinto
+
+No busca divisores. Primero descarta lo fácil, mirando si lo divide alguno de los primos más chicos. Después hace una pregunta como la de `parece_primo`, pero más exigente. Y no se fía de una sola: la repite con otros números o, si el tuyo es muy largo, añade otra distinta. Un compuesto puede engañar a una. Engañarlas a todas es mucho más difícil.
+
+### Cuánto se gana
+
+```ventaja
+pregunta: Con un primo de 12 cifras, ¿cuánto más rápida será `isprime`?
+una: es_primo(p)
+otra: isprime(p)
+crece: cifras
+con: 2, 6, 9, 12
+hasta: 13
+importa: from sympy import isprime, prevprime
+prepara: p = prevprime(10**n)
+da: 300 a 30000
+al crecer: se dispara
+explicacion: Con dos cifras las dos tardan más o menos lo mismo, y con doce la diferencia es de miles. Por cada dos cifras más, la tuya da diez veces más vueltas, y a `isprime` apenas le cambia el trabajo. No corre más: hace otra cosa.
+```
+
+### Qué límites quita
+
+```destinos
+es_primo(2305843009213693951) = LIMITE → isprime(2305843009213693951) = True | Desaparece | El primo de 19 cifras, al momento.
+parece_primo(341) = True → isprime(341) = False | Desaparece | Este número engañaba al arreglo. Aquí no llega ni a la segunda parte: lo divide el 11, uno de los primos que se miran al comienzo.
+es_primo(2.5) = True → isprime(2.5) = ValueError | Avisa | Este no salía en «Llevar al límite». Con un decimal siempre sobra algo al dividir, y la tuya dice que es primo.
+isprime(2**521 - 1) = True | Sigue | Es primo, y tiene 157 cifras. Pero con más de 20, `isprime` ya no lo demuestra. Nadie ha encontrado un número que la engañe, y se cree que alguno habrá.
+```
+
+### Una costumbre: leer la documentación
+
+Una librería se elige por lo que promete, y eso está escrito en su documentación. No hace falta leerla entera. Se buscan tres cosas:
+
+| Qué se busca | En la de `isprime` |
+|---|---|
+| Qué admite | Solo enteros. Rechaza `7.0`, aunque valga lo mismo que 7 |
+| Qué promete | Por debajo de 2⁶⁴, unas 20 cifras, la respuesta es segura |
+| Qué no promete | De ahí en adelante podría equivocarse, aunque no se conoce ningún caso |
+
+Está en inglés, como casi todas: [isprime, en la documentación de sympy](https://docs.sympy.org/latest/modules/ntheory.html#sympy.ntheory.primetest.isprime). Lo que dice se puede comprobar:
+
+```python
+from sympy import isprime
+
+isprime(7.0)
+```
+
+```salida
+ValueError: 7.0 is not an integer
+```
+
+### Cuándo escribir la tuya
+
+Con pocos números, y de menos de seis cifras, `es_primo` basta y no hay que descargar nada. Para algo que proteja dinero o secretos, nunca la tuya: ahí un fallo no se nota, y alguien lo estará buscando.
 
 ## Resolver
 

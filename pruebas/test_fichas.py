@@ -11,7 +11,15 @@ import pytest
 
 RAIZ = Path(__file__).parent.parent
 PASOS = ["A mano", "Predecir", "Ejecutar", "Entender", "Cambiar", "Llevar al límite"]
-PASOS_NUEVOS = [*PASOS, "Variantes", "Resolver"]
+PASOS_NUEVOS = [*PASOS, "Variantes", "En la práctica", "Resolver"]
+PARTES_DE_PRACTICA = [
+    "Lo que se usa",
+    "Qué hace distinto",
+    "Cuánto se gana",
+    "Qué límites quita",
+    "Una costumbre",
+    "Cuándo escribir la tuya",
+]
 MODULOS = sorted((RAIZ / "algoritmos").glob("etapa_*.py"))
 VARIANTES = (RAIZ / "algoritmos" / "variantes.py").read_text()
 TIPOS = ["Punto de partida", "Escrita de otra forma", "Otra idea", "Para casos difíciles"]
@@ -78,6 +86,7 @@ class Ficha:
         # La última parte de «Variantes» es la tabla que dice cuál usar.
         *variantes, self.cual = re.split(r"^### ", pasos.pop("Variantes", ""), flags=re.M)
         self.variantes = [Variante(texto) for texto in variantes[1:]]
+        self.practica = pasos.pop("En la práctica", "")
         self.bloques = dict(separar_bloques("\n".join(pasos.values())))
         modulo = RAIZ / "algoritmos" / f"{ruta.parent.name.replace('-', '_')}.py"
         con = self.datos["con"].split(", ") if "con" in self.datos else []
@@ -342,6 +351,42 @@ def test_todas_las_variantes_se_ensenan():
         bloques = separar_bloques(ruta.read_text())
         ensenadas |= {contenido for lenguaje, contenido in bloques if lenguaje == "arreglado"}
     assert ensenadas == {*re.findall(r"^def (\w+)", VARIANTES, re.M)}
+
+
+def test_en_la_practica_tiene_todas_sus_partes(ficha):
+    """Lo que da cada librería, y cuánto gana, lo comprueba `npm run ejemplos`."""
+    if not ficha.problemas:
+        pytest.skip("esta etapa no se ha rehecho todavía")
+    titulos = re.findall(r"^### ([^:\n]+)", ficha.practica, re.M)
+    assert titulos == PARTES_DE_PRACTICA
+    partes = [separar_bloques(parte) for parte in re.split(r"^### ", ficha.practica, flags=re.M)]
+    lenguajes = [{lenguaje for lenguaje, _ in parte} for parte in partes]
+    assert "python" in lenguajes[1] and "ventaja" in lenguajes[3] and "destinos" in lenguajes[4]
+    assert lenguajes[5] & {"python", "ventaja"}
+
+
+def test_se_dice_que_pasa_con_cada_limite(ficha):
+    if not ficha.problemas:
+        pytest.skip("esta etapa no se ha rehecho todavía")
+    fuentes = "\n\n\n".join([ficha.fuente, VARIANTES])
+    antes = []
+    for linea in dict(separar_bloques(ficha.practica))["destinos"].split("\n"):
+        casos, tipo, comentario = linea.split(" | ")
+        *previo, ahora = casos.split(" → ")
+        assert tipo in ("Desaparece", "Avisa", "Sigue", "Aparece") and comentario
+        # Avisar es dar un error en lugar de un número falso.
+        assert (tipo == "Avisa") == (ahora.endswith("Error") and bool(previo)), linea
+        assert bool(previo) == (tipo in ("Desaparece", "Avisa")), linea
+        for caso in previo:
+            expresion, daba = caso.rsplit(" = ", 1)
+            antes.append(expresion)
+            e = motor.Ejecucion(motor.extraer(fuentes, expresion.split("(")[0]), expresion)
+            if daba == "LIMITE":
+                assert e.detenido, expresion
+            else:
+                assert repr(e.valor) == daba, expresion
+    fallan = {datos["caso"] for datos, _ in ficha.arreglos()}
+    assert fallan <= {*antes}
 
 
 def test_cada_ficha_trae_cuatro_problemas_de_menos_a_mas(ficha):

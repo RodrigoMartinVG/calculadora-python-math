@@ -240,7 +240,7 @@ Para el número de 41 cifras son 71 vueltas, en lugar de 133. A cambio, en cada 
 | El número puede ser negativo | `raiz_segura`, que se niega a contestar |
 | El número es enorme y quieres pocas vueltas | `raiz_heron` |
 | Quieres comprobar otra con la más sencilla | `raiz_de_uno_en_uno`, con números chicos |
-| Es para un programa tuyo | `math.isqrt(30)`. Por dentro usa una idea parecida a la de Herón |
+| Es para un programa tuyo | `math.isqrt(30)`, que usa una idea parecida a la de Herón. Se ve «En la práctica» |
 
 ```datos
 vueltas("raiz_heron(10 ** 40)") = 71
@@ -248,6 +248,92 @@ vueltas("raiz(10 ** 40)") = 133
 vueltas("raiz(10000)") = 14
 vueltas("raiz(30)") = 5
 vueltas("raiz_de_uno_en_uno(30)") = 5
+```
+
+## En la práctica
+
+Python trae dos raíces, y es muy fácil elegir la que no toca.
+
+### Lo que se usa
+
+```python
+import math
+
+math.isqrt(30), math.sqrt(30)
+```
+
+```salida
+(5, 5.477225575051661)
+```
+
+```python-nuevo
+`math.isqrt()`: La raíz entera, como la tuya.
+`math.sqrt()`: La raíz con sus decimales.
+```
+
+Parece que con `sqrt` bastaría quitar los decimales. Más abajo verás por qué no.
+
+### Qué hace distinto
+
+`isqrt` usa la idea de Herón con un truco: empieza mirando solo las primeras cifras de `n`, y en cada vuelta mira el doble. Así casi todas las cuentas son con números cortos. Con el número de 41 cifras le bastan 7 vueltas. Tu algoritmo da 133, y el de Herón, 71.
+
+### Cuánto se gana
+
+```ventaja
+pregunta: Con un número de 3000 cifras, ¿cuánto más rápida será `math.isqrt`?
+una: raiz(m)
+otra: math.isqrt(m)
+crece: cifras
+con: 10, 100, 1000, 3000
+hasta: 4000
+importa: import math
+importa: import random
+prepara: m = random.randrange(10 ** (n - 1), 10**n)
+da: 1000 a 50000
+al crecer: se dispara
+explicacion: Miles de veces, y con números más largos serían más. En Euclides la ventaja casi se detenía, porque el método era el mismo. Aquí es otro, y cuanto más largo es el número, más trabajo se ahorra.
+```
+
+### Qué límites quita
+
+```destinos
+raiz(-4) = 0 → math.isqrt(-4) = ValueError | Avisa | Se niega a contestar, igual que con el arreglo.
+raiz(0.5) = LIMITE → math.isqrt(0.5) = TypeError | Avisa | Este no salía en «Llevar al límite». Con 0,5 el punto medio es siempre 0, la trampa no se cierra y tu programa no termina nunca.
+int(math.sqrt(4503599761588224)) = 67108865 | Aparece | Se pasa por uno: la raíz entera es 67108864. Los decimales solo guardan unas 16 cifras, y este es el primer número en el que no alcanzan. Con `math.isqrt` no pasa.
+```
+
+```python-nuevo
+`int()`: Quita los decimales: `int(5.9)` es `5`.
+```
+
+### Una costumbre: comprobar lo que entra
+
+No hay que comprobarlo todo. Con un texto, como `raiz("30")`, Python ya se queja solo. Lo peligroso es lo que pasa sin avisar: con −4 sale un número falso, y con 0,5 no sale nada. Tampoco avisa `es_primo`, que da por primo el 2,5.
+
+```python
+def raiz_comprobada(n):
+    if n % 1 != 0:
+        raise ValueError("tiene que ser un número entero")
+    if n < 0:
+        raise ValueError("un número negativo no tiene raíz")
+    return raiz(n)
+
+
+raiz_comprobada(0.5)
+```
+
+```salida
+ValueError: tiene que ser un número entero
+```
+
+Se comprueba una sola vez, donde el dato entra en el programa: al leer un archivo o lo que alguien escribe. El resto del código ya puede fiarse. Pulsa «Probarlo aquí», cambia `raiz_comprobada(0.5)` por `raiz_comprobada(30)` y ejecútalo: con un número bueno no se nota nada.
+
+### Cuándo escribir la tuya
+
+Para la raíz cuadrada, nunca. La búsqueda sí la escribirás muchas veces, porque sirve para cualquier pregunta de «me paso» o «no me paso». La raíz cúbica entera de «Cambiar», por ejemplo, no la trae Python: `math.cbrt` la da con decimales.
+
+```datos
+int(__import__("math").log2(__import__("math").log2(10 ** 40))) = 7
 ```
 
 ## Resolver

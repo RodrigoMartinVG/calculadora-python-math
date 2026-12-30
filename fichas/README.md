@@ -24,9 +24,9 @@ Cada ficha tiene uno, y se ve debajo del título en todos los pasos. Es el que s
 
 Los demás códigos llevan otro nombre y una etiqueta que dice qué son: **Tu reto**, **Una solución**, **Arreglo** o **Variante**. Los arreglos y las variantes están en `algoritmos/variantes.py`, y en el laboratorio se traen con `from algoritmos.variantes import mcd_restando`.
 
-## Los ocho pasos
+## Los nueve pasos
 
-Siempre estos títulos y en este orden. Lo que no es un bloque especial es texto normal. Los dos últimos faltan en las etapas que todavía no se han rehecho, y «Llevar al límite» va antes que ellos en todas.
+Siempre estos títulos y en este orden. Lo que no es un bloque especial es texto normal. Los tres últimos faltan en las etapas que todavía no se han rehecho, y «Llevar al límite» va antes que ellos en todas.
 
 | Paso | Bloques especiales |
 |---|---|
@@ -37,6 +37,7 @@ Siempre estos títulos y en este orden. Lo que no es un bloque especial es texto
 | `## Cambiar` | `cambiar`, `inicio` (opcional), `solucion` |
 | `## Llevar al límite` | `limite`, y por cada caso que falla `arreglo` y `arreglado` |
 | `## Variantes` | Dos o tres, cada una con su `variante` y su `predecir`. Se explican abajo |
+| `## En la práctica` | Seis partes fijas, con `python`, `salida`, `ventaja` y `destinos`. Se explican abajo |
 | `## Resolver` | Cuatro problemas. Se explican abajo |
 
 - **`dibujo`**: el nombre de un dibujo de `src/lib/figuras/` que acompaña lo que se hace en papel, como `suelo`. La lista está en `Bloques.svelte`.
@@ -120,9 +121,53 @@ Qué se aprende al compararlas.
 - **`datos`** son los números con los que empieza la tabla. Quien la usa puede añadir los suyos.
 - **`iguales`** dice con qué datos dan lo mismo las dos. Las pruebas lo comprueban con cientos de ellos.
 
-El paso termina con una tabla: qué tienes delante y cuál conviene. Ahí entran los arreglos, la que trae Python y las que se escriben en «Resolver».
+El paso termina con una tabla: qué tienes delante y cuál conviene. Ahí entran los arreglos, la que trae Python, que se ve en el paso siguiente, y las que se escriben en «Resolver».
 
 Una variante solo usa Python ya explicado. Si necesita algo más, va en un `python-nuevo` y basta con saber leerlo.
+
+## En la práctica
+
+Cómo lo resuelve quien programa a diario. Va después de «Variantes»: solo se aprecia lo que hace una librería cuando se ha hecho a mano. Siempre tiene estas seis partes, con `###` y en este orden:
+
+| Parte | Qué lleva |
+|---|---|
+| `### Lo que se usa` | De dónde sale, un ejemplo en `python` y su `python-nuevo` |
+| `### Qué hace distinto` | Si es el mismo método o es otro, y por qué se nota |
+| `### Cuánto se gana` | Una `ventaja`: se apuesta y se mide en el ordenador de quien lee |
+| `### Qué límites quita` | `destinos`: qué pasa ahora con cada caso que fallaba |
+| `### Una costumbre: …` | Algo que se hace en los programas de verdad, distinto en cada ficha, y hecho aquí |
+| `### Cuándo escribir la tuya` | Sin exagerar: muchas veces, nunca. Y para qué sirve entonces haberla entendido |
+
+- **`python`**: un ejemplo que se puede cambiar y ejecutar en la página. Detrás va `salida`, con lo que da. Si falla a propósito, la salida acaba con el error: `ValueError: 7.0 is not an integer`. La salida la escribe `npm run ejemplos -- --escribir fichas/etapa-1`.
+- «Cambia `esto` por `esto otro`», en el texto, se refiere al ejemplo de encima. Se comprueba: si en ese párrafo se nombra un error, tiene que dar ese error, y si no, ninguno.
+- **`destinos`**: un caso por línea, `lo que daba → lo que da | tipo | comentario`:
+
+```
+mcd(48, -18) = -6 → math.gcd(48, -18) = 6 | Desaparece | Nunca lleva signo.
+2.0**2000 = OverflowError | Aparece | Un decimal no puede pasar de unas 300 cifras.
+```
+
+Los tipos son cuatro. `Desaparece`: ahora da lo correcto. `Avisa`: sigue sin poder, pero da un error en lugar de un número falso. `Sigue`: tampoco lo quita la librería. `Aparece`: es nuevo, y la tuya no lo tenía. Están todos los casos de «Llevar al límite» que tienen arreglo. `LIMITE` a la izquierda es que no terminaba.
+
+- **`ventaja`**: dos llamadas que dan lo mismo, medidas con datos cada vez más grandes.
+
+```
+pregunta: Con números de 3000 cifras, ¿cuánto más rápida será `math.gcd`?
+una: mcd(a, b)
+otra: math.gcd(a, b)
+crece: cifras
+con: 10, 100, 1000, 3000
+hasta: 5000
+importa: import math
+prepara: a = random.randrange(10 ** (n - 1), 10**n)
+da: 10 a 200
+al crecer: se detiene
+explicacion: …
+```
+
+La pregunta es sobre el último de `con`. `prepara` son las líneas que hacen los datos con `n`, y no se cuentan en el tiempo. `hasta` es lo más grande que se puede pedir sin que la espera moleste. `da` es entre cuántas veces tiene que quedar, y `al crecer`, qué pasa con la ventaja: `se detiene`, `se dispara` o `pierde siempre`. Las dos últimas líneas no se ven: son lo que afirma la explicación, y lo comprueba `npm run ejemplos`. El margen de `da` es ancho porque cada ordenador es distinto; por eso el texto habla de «decenas» o «miles», y no de un número exacto.
+
+No se escribe que algo es rápido sin haberlo medido aquí. `gmpy2` gana en un ordenador y pierde dentro del navegador.
 
 ## Los problemas
 

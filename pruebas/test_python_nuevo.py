@@ -32,10 +32,14 @@ PALABRAS = {
     ast.For: "for",
     ast.List: "[]",
     ast.Raise: "raise",
+    ast.Assert: "assert",
+    ast.Import: "import",
+    ast.ImportFrom: "from … import",
 }
 # Lo que se entiende sin explicarlo: nombres, números, sumar y restar.
 SIN_EXPLICAR = (ast.Module, ast.arguments, ast.arg, ast.expr_context, ast.Name, ast.Expr)
 SIN_EXPLICAR += (
+    ast.alias,
     ast.Tuple,
     ast.BinOp,
     ast.UnaryOp,
@@ -52,6 +56,12 @@ def usa(codigo):
     cosas = set()
     arbol = ast.parse(codigo)
     avisos = [x for r in ast.walk(arbol) if isinstance(r, ast.Raise) for x in ast.walk(r)]
+    librerias = {x.name for r in ast.walk(arbol) if isinstance(r, ast.Import) for x in r.names}
+    explicaciones = [
+        f.body[0].value
+        for f in ast.walk(arbol)
+        if isinstance(f, ast.FunctionDef) and ast.get_docstring(f)
+    ]
     for nodo in ast.walk(arbol):
         tipo = type(nodo)
         if tipo in SIMBOLOS | PALABRAS:
@@ -80,14 +90,18 @@ def usa(codigo):
                 cosas.add(str(nodo.value))
             case ast.Constant(value=str()) if nodo in avisos:
                 pass  # el mensaje de un error se explica con `raise`
+            case ast.Constant(value=str()) if nodo in explicaciones:
+                cosas.add('"""')
             case ast.Constant(value=str()):
                 cosas.add('""')
-            case ast.Constant(value=int()):
+            case ast.Constant(value=int() | float()):
                 pass
             case ast.Call(func=ast.Name(id="range"), args=[_, _, _]):
                 cosas |= {"range", "`range` con salto"}
             case ast.Call(func=ast.Name(id=nombre)):
                 cosas.add(nombre)
+            case ast.Attribute(value=ast.Name(id=libreria), attr=nombre) if libreria in librerias:
+                cosas.add(f"{libreria}.{nombre}")
             case ast.Attribute(attr=nombre):
                 cosas.add(f".{nombre}()")
             case ast.Call(func=ast.Attribute()):
@@ -119,6 +133,12 @@ def explica(ficha):
     for cosa in [*cosas]:
         if error := re.match(r"raise (\w+)", cosa):
             cosas |= {"raise", error[1]}
+        if traida := re.match(r"from \w+ import (\w+)", cosa):
+            cosas |= {"from … import", traida[1]}
+        if re.match(r"assert \w+ == \w+", cosa):
+            cosas |= {"assert", "=="}
+        if re.match(r"import \w+", cosa):
+            cosas.add("import")
     return cosas
 
 
@@ -133,6 +153,7 @@ def test_solo_usa_lo_ya_explicado(lugar):
     codigos += [codigo for _, codigo in ficha.arreglos()]
     codigos += [variante.fuente for variante in ficha.variantes]
     codigos += [codigo for p in ficha.problemas for codigo in (p.inicio, p.solucion)]
+    codigos += [x for lenguaje, x in separar_bloques(ficha.practica) if lenguaje == "python"]
     assert set().union(*map(usa, codigos)) - explicado - funciones(ficha.contenido) == set()
 
 

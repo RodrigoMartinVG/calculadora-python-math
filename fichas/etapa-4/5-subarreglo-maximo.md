@@ -91,8 +91,6 @@ Con diez veces más números, el primero trabaja unas mil veces más; el segundo
 
 ```python-nuevo
 `max()`: Da el mayor de varios valores: `max(3, 8)` es `8`. Con una lista, el mayor de la lista.
-`import`: Trae una librería: herramientas que vienen con Python, pero no están cargadas. Se escribe una vez, al comienzo.
-`time.perf_counter()`: Da la hora en segundos, con mucha precisión. Se mira antes y después de un cálculo, y la resta es lo que tardó.
 ```
 
 **Mídelo tú.** Este código compara dos de los métodos en el laboratorio. Cambia el 300 por 600 y mira por cuánto se multiplica cada tiempo.

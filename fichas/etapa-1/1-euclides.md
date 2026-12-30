@@ -279,12 +279,101 @@ explicacion: Las mismas que la original. Son menos líneas, pero el mismo trabaj
 | Puede haber algún número negativo | `mcd_con_negativos`, el arreglo de «Llevar al límite» |
 | Quieres ver qué hace `%` por dentro | `mcd_restando` |
 | Quieres comprobar otro método con uno que no puede fallar | `mcd_torpe`, que escribirás en «Resolver» |
-| Es para un programa tuyo | `math.gcd(48, 18)`, el de Python: es el más rápido y admite negativos |
+| Es para un programa tuyo | `math.gcd(48, 18)`, el de Python. Es lo que sigue, «En la práctica» |
 
 ```datos
 veces(4, "mcd_restando(1000, 1)") = 1000
 vueltas("mcd(1000, 1)") = 1
 ```
+
+## En la práctica
+
+Si mañana un programa tuyo tiene que simplificar fracciones, no hace falta que escribas `mcd`: Python ya lo trae. La diferencia es que ahora sabes qué hace por dentro.
+
+### Lo que se usa
+
+`math.gcd`, de la librería `math`, que viene con Python. El nombre son las siglas en inglés de «máximo común divisor».
+
+```python
+import math
+
+math.gcd(48, 18), math.gcd(48, -18), math.gcd(48, 18, 27)
+```
+
+```salida
+(6, 6, 3)
+```
+
+```python-nuevo
+`import math`: Trae una librería: herramientas que vienen con Python, pero no están cargadas. Se escribe una vez, al comienzo.
+`math.gcd()`: La función `gcd` de la librería `math`. Delante del punto va de dónde sale. Admite más de dos números.
+```
+
+Muchas veces ni la verás. Las fracciones de Python, que están en [fractions](libreria/fractions), la llaman solas para simplificarse. Lo demás que trae [math](libreria/math) está en Consulta.
+
+### Qué hace distinto
+
+Es el mismo método, con dos cambios. Está escrita en C, un lenguaje que se traduce entero a órdenes del procesador antes de empezar. Y cuando los números son muy largos no hace cada división completa: le bastan las primeras cifras para adelantar varias de golpe. Ese truco es de Derrick Lehmer, de 1938.
+
+### Cuánto se gana
+
+```ventaja
+pregunta: Con números de 3000 cifras, ¿cuánto más rápida será `math.gcd`?
+una: mcd(a, b)
+otra: math.gcd(a, b)
+crece: cifras
+con: 10, 100, 1000, 3000
+hasta: 5000
+importa: import math
+importa: import random
+prepara: a = random.randrange(10 ** (n - 1), 10**n)
+prepara: b = random.randrange(10 ** (n - 1), 10**n)
+da: 10 a 200
+al crecer: se detiene
+explicacion: La ventaja crece al comienzo y después casi se detiene, en unas decenas de veces. Es lo que pasa cuando el método es el mismo y solo cambia quién lo ejecuta. Si la llamas una vez, no lo notarás. Si la llamas un millón de veces, sí.
+```
+
+### Qué límites quita
+
+Los dos casos que fallaban en «Llevar al límite», ahora con `math.gcd`.
+
+```destinos
+mcd(48, -18) = -6 → math.gcd(48, -18) = 6 | Desaparece | Nunca lleva signo, igual que con el arreglo.
+mcd(0.3, 0.1) = 2.7755575615628914e-17 → math.gcd(0.3, 0.1) = TypeError | Avisa | Tampoco sabe de decimales, pero se niega a contestar en lugar de dar un número falso. Se resuelve igual que antes: midiendo en décimas.
+```
+
+### Una costumbre: escribir una prueba
+
+Tres ejemplos a mano no demuestran gran cosa. Una **prueba** es un programa que comprueba otro. Aquí la librería viene muy bien, porque dice qué tendría que dar tu función con todos los números que quieras.
+
+```python
+import math
+import random
+
+desde = 1
+bien = 0
+while bien != 1000:
+    a = random.randint(desde, 1000000)
+    b = random.randint(desde, 1000000)
+    assert mcd(a, b) == math.gcd(a, b), (a, b)
+    bien = bien + 1
+bien
+```
+
+```salida
+1000
+```
+
+```python-nuevo
+`random.randint()`: Un número entero al azar entre dos, contando los dos. `random.randint(1, 6)` hace de dado.
+`assert a == b`: Comprueba que los dos son iguales. Si lo son, no pasa nada. Si no, detiene el programa con un `AssertionError`. Detrás de una coma se pone lo que quieras ver si falla.
+```
+
+Las mil parejas han salido bien. Pulsa «Probarlo aquí», cambia `desde = 1` por `desde = -1000000` y ejecútalo otra vez. Se detiene con un `AssertionError`, y enseña la pareja que falla. Repítelo unas cuantas veces y compara las parejas: el segundo número siempre es negativo. Una prueba vale sobre todo por los casos raros, y ayuda a ver qué tienen en común.
+
+### Cuándo escribir la tuya
+
+Para números enteros, nunca: `math.gcd` hace lo mismo, más deprisa y sin el fallo del signo. El método sí te hará falta si lo que divides no son números. Dos polinomios también tienen un máximo común divisor, y se busca así: dividiendo y quedándose con el resto.
 
 ## Resolver
 

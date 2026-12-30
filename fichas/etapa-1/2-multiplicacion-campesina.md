@@ -247,11 +247,103 @@ Pasa a menudo: un cambio que ahorra trabajo rompe un caso que antes salía bien.
 | Puede haber algún número negativo | `multiplicar_con_signo`, la que escribiste en «Cambiar» |
 | Los dos son positivos y el primero es enorme | `multiplicar_corto_primero` |
 | Quieres comprobar otra con la más sencilla | `multiplicar_sumando`, con números chicos |
-| Es para un programa tuyo | `13 * 24`. El procesador ya sabe multiplicar |
+| Es para un programa tuyo | `13 * 24`. Qué hay detrás de ese signo se ve «En la práctica» |
 
 ```datos
 vueltas("multiplicar(1000, 7)") = 10
 vueltas("multiplicar_sumando(1000, 7)") = 1000
+```
+
+## En la práctica
+
+Para multiplicar dos números nadie escribe un bucle: se pone `*`. Pero detrás de ese signo hay más de un método, y uno se parece mucho al tuyo.
+
+### Lo que se usa
+
+```python
+13 * 24, -3 * 5, 2.5 * 4
+```
+
+```salida
+(312, -15, 10.0)
+```
+
+### Qué hace distinto
+
+Con números corrientes, `*` es una orden del procesador. Sus circuitos hacen casi lo mismo que tú: doblan un número y suman las filas que tocan. Pero preparan todas las filas a la vez, y no una en cada vuelta.
+
+Los números largos no caben en esa orden. Python los parte en trozos de unas nueve cifras y los multiplica como en papel. Y desde unas 630 cifras cambia de método: parte cada número por la mitad, y con tres multiplicaciones más chicas consigue lo que en papel pide cuatro. Se le ocurrió en 1960 a Anatoli Karatsuba, cuando era estudiante.
+
+### Cuánto se gana
+
+```ventaja
+pregunta: Con números de 3000 cifras, ¿cuánto más rápida será la de Python?
+una: multiplicar(a, b)
+otra: a * b
+crece: cifras
+con: 10, 100, 1000, 3000
+hasta: 5000
+importa: import random
+prepara: a = random.randrange(10 ** (n - 1), 10**n)
+prepara: b = random.randrange(10 ** (n - 1), 10**n)
+da: 100 a 3000
+explicacion: Cientos de veces, y la culpa no es de la idea. Con 3000 cifras son unas 10 000 vueltas, y en cada una Python lee tus líneas, crea varios números enormes y tira los de antes.
+```
+
+### Qué límites quita
+
+```destinos
+multiplicar(-3, 5) = 0 → -3 * 5 = -15 | Desaparece | El signo no pasa por el bucle, igual que con el arreglo.
+multiplicar(2.5, 4) = 8 → 2.5 * 4 = 10.0 | Desaparece | Para los decimales hay otra orden del procesador, hecha para ellos.
+0.1 * 3 = 0.30000000000000004 | Aparece | Los decimales se guardan con un error minúsculo, y al multiplicar puede asomar. Por eso el dinero se cuenta en centavos enteros, o con la librería `decimal`.
+```
+
+### Una costumbre: medir antes de cambiar nada
+
+[gmpy2](libreria/gmpy2) es una librería para números enormes. En un ordenador multiplica dos números de 10 000 cifras unas diez veces más rápido que Python. ¿Merece la pena usarla en esta página? Con los tiempos, la intuición falla mucho. Se mide.
+
+```ventaja
+pregunta: Con números de 10 000 cifras, ¿cuánto más rápida será aquí la de `gmpy2`?
+una: a * b
+otra: x * y
+crece: cifras
+con: 10, 100, 1000, 10000
+hasta: 50000
+importa: import random
+importa: from gmpy2 import mpz
+prepara: a = random.randrange(10 ** (n - 1), 10**n)
+prepara: b = random.randrange(10 ** (n - 1), 10**n)
+prepara: x, y = mpz(a), mpz(b)
+da: 0.05 a 0.7
+al crecer: pierde siempre
+explicacion: Aquí pierde siempre. Esta página se ejecuta dentro del navegador, y ahí no puede dar las órdenes al procesador que la hacen tan rápida. En tu ordenador, fuera del navegador, ganaría. Se mide donde se va a usar y con los datos que va a haber.
+```
+
+En un programa tuyo se mide mirando el reloj antes y después:
+
+```python
+import time
+
+antes = time.perf_counter()
+veces = 0
+while veces < 1000:
+    multiplicar(1234567, 7654321)
+    veces = veces + 1
+time.perf_counter() - antes
+```
+
+```python-nuevo
+`time.perf_counter()`: Un reloj muy preciso, en segundos. Lo que marca no importa: importa la resta entre dos miradas.
+```
+
+Una sola multiplicación es demasiado corta para el reloj, y por eso aquí se hacen mil. Ejecútalo varias veces: nunca da lo mismo, porque el ordenador también está haciendo otras cosas.
+
+### Cuándo escribir la tuya
+
+Para números, nunca. Pero hay cosas que se pueden sumar y no tienen un `*`. En la firma de «Llevar al límite» hay que sumar un punto de una curva consigo mismo un número enorme de veces, y se hace doblando y sumando. Es este algoritmo, con otra suma.
+
+```datos
+round(vueltas("multiplicar(10 ** 2999, 1)"), -3) = 10000
 ```
 
 ## Resolver
