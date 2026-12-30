@@ -80,7 +80,7 @@ test('desde la portada se llega a todos los pasos y Python sigue encendido @tele
 	await page.getByRole('link', { name: 'Repetir y decidir' }).click();
 	await expect(page.locator('main li')).toHaveCount(5);
 	await page.getByRole('link', { name: 'Algoritmo de Euclides' }).click();
-	const pasos = ['Predecir', 'Ejecutar', 'Entender', 'Cambiar', 'Llevar al límite'];
+	const pasos = ['Predecir', 'Ejecutar', 'Entender', 'Cambiar', 'Llevar al límite', 'Resolver'];
 	for (const paso of pasos) {
 		await page.getByRole('link', { name: `${paso} →` }).click();
 		await expect(page).toHaveTitle(`Algoritmo de Euclides · ${paso}`);
