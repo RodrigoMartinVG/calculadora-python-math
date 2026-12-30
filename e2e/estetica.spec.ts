@@ -77,6 +77,38 @@ test('hay un solo botón azul @telefono', async ({ page }) => {
 	await expect(azules).toHaveText(['Añadir al cuaderno']);
 });
 
+test('fuera del laboratorio también hay un solo botón azul', async ({ page }) => {
+	const azules = page.locator('main .principal:visible');
+	await page.goto('');
+	await expect(azules).toHaveText(['Empezar por Algoritmo de Euclides']);
+	await page.goto('aprender');
+	await expect(azules).toHaveText(['Empezar por Algoritmo de Euclides']);
+	await page.goto('fichas/euclides/ejecutar');
+	await expect(azules).toHaveText(['Reproducir']);
+	// Con un dato mal escrito no hay dibujo, y lo principal es volver a ejecutar.
+	await page.getByRole('textbox', { name: 'a', exact: true }).fill('hola');
+	await page.getByRole('button', { name: 'Ejecutar', exact: true }).click();
+	await expect(page.getByRole('alert')).toBeVisible();
+	await expect(azules).toHaveText(['Ejecutar']);
+	for (const paso of ['predecir', 'cambiar', 'resolver']) {
+		await page.goto(`fichas/euclides/${paso}`);
+		await expect(azules).toHaveText(['Comprobar']);
+	}
+});
+
+test('las gráficas de los ejemplos son las del tema puesto', async ({ page }) => {
+	await page.emulateMedia({ colorScheme: 'dark' });
+	await page.goto('consulta/libreria/matplotlib');
+	const grafica = page.locator('.responde').first().getByRole('img');
+	await expect(grafica).toHaveCount(1);
+	await expect(grafica).toHaveAttribute('src', /-oscuro\.png$/);
+	await page.getByRole('button', { name: 'Tema claro' }).click();
+	await expect(grafica).toHaveCount(1);
+	await expect(grafica).not.toHaveAttribute('src', /-oscuro/);
+	const ancho = () => grafica.evaluate((imagen: HTMLImageElement) => imagen.naturalWidth);
+	await expect.poll(ancho).toBeGreaterThan(100);
+});
+
 for (const colorScheme of ['light', 'dark'] as const)
 	test(`el laboratorio se lee bien con el tema ${colorScheme}`, async ({ page }) => {
 		await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });

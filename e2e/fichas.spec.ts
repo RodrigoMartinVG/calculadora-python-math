@@ -62,10 +62,32 @@ async function revisar(page: Page) {
 	}
 }
 
+/** Lo que se sale de su panel en cada tamaño de pantalla. */
+async function fuera(page: Page) {
+	const tamano = page.viewportSize()!;
+	const salen: string[] = [];
+	for (const width of [320, 700, 1000, 1280]) {
+		await page.setViewportSize({ width, height: 800 });
+		salen.push(
+			...(await page.locator('.lienzo').evaluate((panel) => {
+				const borde = panel.getBoundingClientRect().right;
+				return [...panel.querySelectorAll('*')]
+					.filter((cosa) => cosa.getBoundingClientRect().right > borde && !cosa.closest('.rueda'))
+					.map((cosa) => `${innerWidth}: ${cosa.outerHTML.slice(0, 80)}`);
+			}))
+		);
+	}
+	await page.setViewportSize(tamano);
+	return salen;
+}
+
 let errores: string[];
 test.beforeEach(({ page }) => {
 	errores = [];
-	page.on('pageerror', (error) => errores.push(String(error)));
+	page.on('pageerror', ({ message }) => {
+		// Al cambiar el tamaño, WebKit avisa de que termina en el fotograma siguiente. No es un fallo.
+		if (!message.startsWith('ResizeObserver loop')) errores.push(message);
+	});
 });
 test.afterEach(() => expect(errores).toEqual([]));
 
@@ -146,7 +168,10 @@ for (const [ficha, [resultado, vueltas]] of Object.entries(FICHAS)) {
 			await expect(page.getByText(`${i + 1} de ${ultimo + 1}`)).toBeVisible();
 			await expect(frase).not.toContainText(/línea|undefined|null|NaN/);
 			expect(await page.locator('.escena').innerHTML()).not.toMatch(/undefined|NaN|Infinity/);
-			if (i === Math.min(5, ultimo)) await revisar(page);
+			if (i === Math.min(5, ultimo)) {
+				await revisar(page);
+				expect(await fuera(page)).toEqual([]);
+			}
 		}
 		await expect(frase).toContainText(`Devuelve ${resultado?.split(' = ')[1]}.`);
 
