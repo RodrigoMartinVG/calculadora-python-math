@@ -13,6 +13,7 @@ SIMBOLOS = {
     ast.LtE: "<=",
     ast.Gt: ">",
     ast.GtE: ">=",
+    ast.Mult: "*",
     ast.Mod: "%",
     ast.FloorDiv: "//",
     ast.Pow: "**",
@@ -32,7 +33,7 @@ PALABRAS = {
     ast.List: "[]",
     ast.Raise: "raise",
 }
-# Lo que se entiende sin explicarlo: nombres, números, sumar, restar y multiplicar.
+# Lo que se entiende sin explicarlo: nombres, números, sumar y restar.
 SIN_EXPLICAR = (ast.Module, ast.arguments, ast.arg, ast.expr_context, ast.Name, ast.Expr)
 SIN_EXPLICAR += (
     ast.Tuple,
@@ -42,7 +43,6 @@ SIN_EXPLICAR += (
     ast.Compare,
     ast.Add,
     ast.Sub,
-    ast.Mult,
     ast.USub,
 )
 

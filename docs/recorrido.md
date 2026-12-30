@@ -52,7 +52,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 `multiplicar(a, b)`
 
 - **Sabrás explicar por qué** basta con sumar las filas impares.
-- **Python nuevo:** `if`, `==`, `//`, `>`, `<`.
+- **Python nuevo:** `*`, `if`, `==`, `//`, `>`, `<`.
 - **Dibujo:** barras. *Pregunta:* ¿Esta fila se suma o se salta?
 - **Cambiar:** admitir negativos.
 - **Al límite:** Con 2,5 pierde la mitad que descarta `//`.
