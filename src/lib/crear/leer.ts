@@ -3,7 +3,8 @@
  * funciones. Solo mira lo escrito. No guarda nada aparte, y lo que no reconoce no lo toca.
  */
 import { parser } from '@lezer/python';
-import type { SyntaxNode } from '@lezer/common';
+
+type SyntaxNode = ReturnType<typeof parser.parse>['topNode'];
 
 /** Una lista que se cuenta: `[n**2 for n in range(1, 11) if n % 2 == 0]`. */
 export interface Cuenta {
