@@ -14,17 +14,18 @@ Ocupa la ventana entera, sin título ni presentación. Cada zona contesta una pr
 | **Centro** | ¿Qué estoy haciendo? | El cuaderno o el archivo abierto |
 | **Derecha** | ¿Qué hay, y qué es esto? | Un panel cada vez: la memoria, [Consulta](consulta.md) o el problema que se está resolviendo |
 
-- **Arriba, una barra que no se mueve.** El nombre de lo que está abierto con sus opciones, y Crear, Ejecutar todo, Detener y Reiniciar.
-- **Los dos lados se pliegan**, y la web recuerda cómo quedaron.
+- **Cada zona tiene su cabecera, que no se mueve.** La del centro, el nombre de lo que está abierto con sus opciones, y Ejecutar todo, Detener, Reiniciar y Crear. La de la derecha, sus pestañas.
+- **Los dos lados se pliegan** desde su cabecera, y se vuelven a abrir desde la del centro. La web recuerda cómo quedaron.
 - **Un cuaderno y un archivo son documentos iguales.** Se abren desde la misma lista y en el mismo sitio.
-- **Cada botón lleva su nombre.** Solo el de ejecutar un bloque es un dibujo, porque es el mismo en todas partes.
+- **Un solo botón azul: Ejecutar todo.** Qué botones llevan icono y cuáles nombre, en [estetica.md](estetica.md).
 
 **Un cuaderno** son bloques, uno debajo de otro, de dos clases: código y notas. Se puede tener varios, y **cada uno tiene su propia memoria**: una `x` de uno no existe en otro.
 
 - **Un bloque de código** muestra debajo, pegado a él, lo que imprime y el valor de su última línea. A la izquierda lleva el botón de ejecutar, el orden en que se ejecutó y lo que tardó. El orden es la forma de saber de dónde sale un valor cuando se ejecutan salteados.
-- **Si se cambia después de ejecutarlo**, dice «Sin ejecutar»: lo de debajo es del código anterior.
+- **Si se cambia después de ejecutarlo**, dice «Sin ejecutar», en ámbar: lo de debajo es del código anterior.
 - **Una nota** es texto, con el formato de las fichas: `**negrita**`, listas y enlaces.
-- **Lo demás está en «Más»:** añadir debajo, mover arriba o abajo, duplicar, pasar a un archivo y borrar.
+- **El código y lo que da son una sola pieza.** Junto al valor, una etiqueta dice de qué tipo es: `float`, `list 2 × 2`.
+- **Lo demás está en «•••»:** añadir debajo, mover arriba o abajo, duplicar, pasar a un archivo y borrar.
 
 **Un cuaderno vacío pregunta qué quieres hacer** y ofrece por dónde empezar. Una de las opciones es un paseo: un cuaderno con notas que explica el laboratorio usándolo. Está en `ayuda/paseo.md`.
 
@@ -165,7 +166,10 @@ Recálculo automático, notación propia, órdenes que no son de Python, como `%
 | Entrega 12 | La mesa de trabajo: tres zonas, varios cuadernos con su memoria, notas, mover bloques, buscar, el cuaderno vacío y el teléfono |
 | Entrega 13 | Crear: matrices, funciones, listas y gráficas que se convierten en código, y qué hacer con cada objeto de la memoria |
 | Entrega 14 | [Consulta](consulta.md) a la derecha: por temas, con una página para cada cosa, y siguiendo al cursor. Cada `plt.show()` enseña su gráfica |
-| Entrega 16 | Los demás creadores: tablas de datos, redes, polinomios, sistemas, azar y comparar. «Ver paso a paso» también para funciones propias |
+| Entrega 16 | La estética nueva: piezas, iconos, código en colores y las cabeceras de cada zona |
+| Entrega 17 | Cada acción en su sitio: lo de la web arriba, lo del cuaderno en su cabecera y lo de un bloque en el bloque |
+| Entrega 18 | Resultados: copiar, bajar gráficas, fórmulas de `sympy`, un `.csv` como tabla y `.ipynb` |
+| Entrega 19 | Los demás creadores: tablas de datos, redes, polinomios, sistemas, azar y comparar. «Ver paso a paso» también para funciones propias |
 | Etapas 5 a 8 | Dibujar redes, diccionarios y objetos |
 | Etapas 13 a 16 | Simulaciones animadas y sonido |
 

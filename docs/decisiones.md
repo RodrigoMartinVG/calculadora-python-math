@@ -23,6 +23,8 @@
 | **El panel del laboratorio pide las páginas de Consulta con `preloadData`** | Es de SvelteKit. Son las mismas páginas que se ven enteras: no hay dos versiones, y cada una se descarga al abrirla. |
 | **Un módulo propio para dibujar con `matplotlib`** | `_dibujar.py`. matplotlib deja elegir quién enseña sus gráficas, y así cada `plt.show()` enseña la suya, como en otros cuadernos. Con el que trae, dos seguidas salían una encima de otra. |
 | **Letra Geist, servida por la propia web** | Distingue bien `0` de `O` y `1` de `l`, y tiene la misma versión para texto y para código. Es libre y así no se pide nada a Google. |
+| **Iconos de Lucide, con `@lucide/svelte`** | Son libres, de línea fina y hay uno para cada cosa. Solo se descargan los que se usan. La versión está fija en la 1.96.0 porque la 1.97.0 se publicó sin los archivos que dice traer. |
+| **`matplotlib` con los colores de la pantalla** | Se cambian con `rcParams`, que es lo que trae matplotlib para eso. El código no cambia, y al ejecutarlo en otro sitio sale la misma gráfica con los colores de allí. |
 | **Dibujos en SVG con Svelte, sin librería** | Cada algoritmo necesita el suyo, y se mueve con los pasos que anota Python. Una librería de gráficos no los trae hechos. |
 | **axe para la accesibilidad** | Encuentra solo los fallos de contraste, nombres y teclado que se escapan a la vista. Se usa en las pruebas y no se publica con la web. |
 | **El avance vive en el navegador** | Sin cuentas ni base de datos. Va todo en una sola clave de `localStorage`, con un número de formato para poder cambiarlo. Pasarlo a otro dispositivo será exportar e importar un archivo. |
