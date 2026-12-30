@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { DE_CREAR } from '#lib/consulta/rutas.ts';
 	import Curva from '#lib/figuras/Curva.svelte';
 	import { mesa } from '#lib/laboratorio.svelte.ts';
 	import { enCurso } from '#lib/python/cuaderno.svelte.ts';
@@ -109,7 +110,7 @@
 	bind:nombre
 	{obra}
 	{fallo}
-	ayuda="función"
+	ayuda={DE_CREAR.funcion}
 >
 	<Elegir
 		titulo="Fórmula"

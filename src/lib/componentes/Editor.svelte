@@ -15,7 +15,12 @@
 		indentWithTab
 	} from '@codemirror/commands';
 	import { python } from '@codemirror/lang-python';
-	import { bracketMatching, indentUnit, syntaxHighlighting } from '@codemirror/language';
+	import {
+		bracketMatching,
+		indentUnit,
+		syntaxHighlighting,
+		syntaxTree
+	} from '@codemirror/language';
 	import { EditorState, Prec } from '@codemirror/state';
 	import { EditorView, keymap, lineNumbers } from '@codemirror/view';
 	import { classHighlighter } from '@lezer/highlight';
@@ -33,6 +38,8 @@
 		plano?: boolean;
 		/** Al entrar el cursor da cómo escribir en él desde fuera, y al salir, null. */
 		alEntrar?: (escribir: ((texto: string) => void) | null) => void;
+		/** El nombre en el que está el cursor, como `math.gcd`. En un texto o un comentario, nada. */
+		alMover?: (palabra: string) => void;
 	}
 	let {
 		codigo,
@@ -41,7 +48,8 @@
 		alEjecutar,
 		completar,
 		plano = false,
-		alEntrar
+		alEntrar,
+		alMover
 	}: Props = $props();
 
 	let caja: HTMLDivElement;
@@ -70,6 +78,16 @@
 		if (!vista) return;
 		if (texto === '\t') indentMore(vista);
 		else vista.dispatch(vista.state.replaceSelection(texto));
+	}
+
+	/** `math.gcd` con el cursor en `gcd`, y `math` con el cursor en `math`. */
+	function palabraEn(estado: EditorState) {
+		const { head } = estado.selection.main;
+		if (/String|Comment/.test(syntaxTree(estado).resolveInner(head, -1).name)) return '';
+		const { text, from } = estado.doc.lineAt(head);
+		const antes = /[\w.]*$/.exec(text.slice(0, head - from))?.[0] ?? '';
+		const despues = /^\w*/.exec(text.slice(head - from))?.[0] ?? '';
+		return antes + despues;
 	}
 
 	onMount(() => {
@@ -110,6 +128,8 @@
 					EditorView.updateListener.of((cambio) => {
 						if (cambio.docChanged) alCambiar(cambio.state.doc.toString());
 						if (cambio.focusChanged) alEntrar?.(cambio.view.hasFocus ? escribir : null);
+						if (cambio.view.hasFocus && (cambio.selectionSet || cambio.focusChanged))
+							alMover?.(palabraEn(cambio.state));
 					})
 				]
 			})

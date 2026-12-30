@@ -8,8 +8,8 @@
 
 	function probar() {
 		insertar('mcd(48, 18)');
-		mesa.panel = 'ayuda';
-		mesa.busca = 'mcd';
+		mesa.consultar('algoritmo/mcd');
+		mesa.zona = 'centro';
 	}
 	const OPCIONES = [
 		{

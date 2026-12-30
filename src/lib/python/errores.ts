@@ -1,3 +1,4 @@
+import { DE_ERRORES } from '#lib/consulta/rutas.ts';
 import { cifras } from '#lib/figuras/numeros.ts';
 import type { ErrorBloque } from './cuaderno.svelte.ts';
 import type { Forma, Resumen } from './python.svelte.ts';
@@ -19,7 +20,7 @@ const AYUDAS: Record<string, string> = {
 	AssertionError: 'Un assert esperaba algo que no se cumple.',
 	EOFError: 'Aquí no se puede preguntar con input. Escribe el valor en el código.',
 	OSError: 'Aquí no se puede preguntar con input. Escribe el valor en el código.',
-	FileNotFoundError: 'No hay ningún archivo con ese nombre. Mira tus archivos, en las pestañas.',
+	FileNotFoundError: 'No hay ningún archivo con ese nombre. Mira tus archivos, en «Tus cosas».',
 	TypeError: 'En esa línea se mezclan datos que no se pueden operar juntos, o faltan datos.'
 };
 
@@ -61,16 +62,6 @@ export function explicar(r: Resumen, funcion: string): string {
 	return [...partes, `Python dice: ${original}`].filter(Boolean).join(' ');
 }
 
-/** Lo que se busca en la ayuda para entender cada error. */
-const TEMAS: Record<string, string> = {
-	IndexError: 'posición',
-	KeyError: 'diccionario',
-	ZeroDivisionError: 'dato que no sirve',
-	UnboundLocalError: 'función',
-	AssertionError: 'comprobar',
-	FileNotFoundError: 'archivo'
-};
-
 /** Lo mismo para el laboratorio, donde el fallo puede estar en otro bloque o en un archivo. */
 export function explicarBloque(
 	{ tipo, mensaje, linea, bloque, archivo, dentro }: ErrorBloque,
@@ -93,7 +84,8 @@ export function explicarBloque(
 			.filter(Boolean)
 			.join(' '),
 		original: [tipo, mensaje].filter(Boolean).join(': '),
-		tema: TEMAS[tipo] ?? '',
+		/** La página de Consulta que lo explica. */
+		tema: DE_ERRORES[tipo] ?? '',
 		/** La librería que falta, si es eso. */
 		falta: tipo === 'ModuleNotFoundError' ? (/named '(\w+)/.exec(mensaje)?.[1] ?? '') : ''
 	};

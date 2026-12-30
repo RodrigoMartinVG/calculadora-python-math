@@ -12,7 +12,7 @@
 		obra: Omit<Obra, 'nombre'> | null;
 		/** Lo que falta o está mal. */
 		fallo?: string;
-		/** Lo que hay que buscar en la ayuda para escribirlo a mano. */
+		/** La página de Consulta que dice cómo se escribe a mano. */
 		ayuda: string;
 		/** Lo que va junto al nombre, como el tamaño. */
 		medidas?: Snippet;
@@ -89,7 +89,7 @@
 			<button class="principal" disabled={!obra || !!malo}>
 				{editando ? 'Cambiar el código' : 'Añadir al cuaderno'}
 			</button>
-			<button type="button" class="discreto" onclick={() => mesa.buscar(ayuda)}>
+			<button type="button" class="discreto" onclick={() => mesa.consultar(ayuda)}>
 				Cómo se escribe a mano
 			</button>
 		</div>

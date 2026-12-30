@@ -352,6 +352,11 @@ class Almacen {
 		else this.#datos.archivos[nombre] = contenido;
 		this.#guardar();
 	}
+	/** Crea los archivos que falten. Los que ya están no se tocan. */
+	completarArchivos(archivos: Archivos) {
+		for (const [nombre, contenido] of Object.entries(archivos))
+			if (!(nombre in this.archivos)) this.guardarArchivo(nombre, contenido);
+	}
 	renombrarArchivo(antes: string, ahora: string) {
 		this.#datos.archivos = Object.fromEntries(
 			Object.entries(this.#datos.archivos).map(([n, contenido]) => [

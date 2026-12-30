@@ -4,7 +4,7 @@ import { hallar, type Hallado } from './crear/leer.ts';
 import { conImportes, unir, type Obra } from './crear/python.ts';
 import { enCurso } from './python/cuaderno.svelte.ts';
 
-export type Panel = 'problema' | 'memoria' | 'ayuda' | 'librerias';
+export type Panel = 'problema' | 'memoria' | 'consulta';
 
 export type Que = 'matriz' | 'funcion' | 'lista' | 'grafica';
 interface Creando {
@@ -27,9 +27,16 @@ class Mesa {
 	panel = $state<Panel | null>('memoria');
 	/** En un teléfono solo cabe una zona. */
 	zona = $state<'cosas' | 'centro' | 'panel'>('centro');
-	/** Lo que se busca en la ayuda, y la librería que se quiere traer. */
+	/** La página de Consulta que se ve, con lo que hay que abrir en ella. Vacía es la portada. */
+	ruta = $state('');
+	/** Si se queda en esa página aunque el cursor pase por otra cosa. */
+	fijado = $state(false);
+	#antes: string[] = [];
+	/** Lo que se busca en Consulta, y la librería que se quiere traer. */
 	busca = $state('');
 	traer = $state('');
+	/** El nombre en el que está el cursor: `mcd` o `math.gcd`. */
+	palabra = $state('');
 	/** Lo último que se borró, y cómo devolverlo. */
 	borrado = $state.raw<{ texto: string; devolver: () => void } | null>(null);
 	/** El bloque al que tiene que ir el cursor. */
@@ -46,17 +53,18 @@ class Mesa {
 	/** Deja los lados como estaban la última vez. */
 	recordar() {
 		try {
-			const { cosas, panel } = JSON.parse(localStorage.getItem(CLAVE) ?? '{}');
+			const { cosas, panel, ruta } = JSON.parse(localStorage.getItem(CLAVE) ?? '{}');
 			if (typeof cosas === 'boolean') this.cosas = cosas;
-			if (panel === null || ['problema', 'memoria', 'ayuda', 'librerias'].includes(panel))
-				this.panel = panel;
+			if (panel === null || ['problema', 'memoria', 'consulta'].includes(panel)) this.panel = panel;
+			if (typeof ruta === 'string' && !this.ruta) ((this.ruta = ruta), (this.fijado = !!ruta));
 		} catch {
 			// sin permiso para guardar: los dos lados abiertos
 		}
 	}
 	#apuntar() {
 		try {
-			localStorage.setItem(CLAVE, JSON.stringify({ cosas: this.cosas, panel: this.panel }));
+			const { cosas, panel, ruta } = this;
+			localStorage.setItem(CLAVE, JSON.stringify({ cosas, panel, ruta }));
 		} catch {
 			// sin permiso para guardar
 		}
@@ -72,13 +80,22 @@ class Mesa {
 		this.zona = panel ? 'panel' : 'centro';
 		this.#apuntar();
 	}
-	buscar(texto: string) {
-		this.busca = texto;
-		this.ver('ayuda');
+	/** Enseña una página de Consulta. La que se elige se queda; la del cursor, hasta que se mueva. */
+	consultar(ruta: string, fijar = true) {
+		if (ruta !== this.ruta) this.#antes.push(this.ruta);
+		this.ruta = ruta;
+		this.fijado = fijar && ruta !== '';
+		if (fijar) this.ver('consulta');
+		else this.#apuntar();
+	}
+	volver() {
+		this.ruta = this.#antes.pop() ?? '';
+		this.fijado = this.ruta !== '';
+		this.#apuntar();
 	}
 	pedirLibreria(nombre: string) {
 		this.traer = nombre;
-		this.ver('librerias');
+		this.consultar('traer');
 	}
 
 	abrirArchivo(nombre: string) {
@@ -111,8 +128,7 @@ export function insertar(codigo = '', lugar?: number, nota = false) {
 }
 /** Lleva código al cuaderno y lo enseña. Los archivos que necesite se crean si no están. */
 export function usar(codigo: string, archivos: Record<string, string> = {}) {
-	for (const [nombre, contenido] of Object.entries(archivos))
-		if (!(nombre in almacen.archivos)) almacen.guardarArchivo(nombre, contenido);
+	almacen.completarArchivos(archivos);
 	mesa.abrirCuaderno();
 	mesa.borrado = null;
 	mesa.enfocar = almacen.llevar(codigo);

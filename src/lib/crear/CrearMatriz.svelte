@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { DE_CREAR } from '#lib/consulta/rutas.ts';
 	import Colores from '#lib/figuras/Colores.svelte';
 	import Movimiento from '#lib/figuras/Movimiento.svelte';
 	import { matriz } from '#lib/figuras/numeros.ts';
@@ -193,7 +194,7 @@
 	bind:nombre
 	{obra}
 	{fallo}
-	ayuda="matriz"
+	ayuda={DE_CREAR.matriz}
 >
 	{#snippet medidas()}
 		<label>

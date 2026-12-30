@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { mesa } from '#lib/laboratorio.svelte.ts';
-	import { enCurso, type Resultado } from '#lib/python/cuaderno.svelte.ts';
+	import { enCurso, type nuevoPython, type Resultado } from '#lib/python/cuaderno.svelte.ts';
 	import { explicarBloque } from '#lib/python/errores.ts';
 	import Matriz from './Matriz.svelte';
 
@@ -10,10 +10,12 @@
 		de: string;
 		/** Lo que se dice cuando termina bien y sin imprimir nada. */
 		nada?: string;
+		/** El Python que lo ejecuta, si no es el del cuaderno abierto. */
+		python?: ReturnType<typeof nuevoPython>;
 	}
-	let { resultado, de, nada = '' }: Props = $props();
+	let { resultado, de, nada = '', python }: Props = $props();
 
-	const cuaderno = $derived(enCurso());
+	const suyo = $derived(python ?? enCurso().python);
 	const TOPE = 1500;
 	let entera = $state(false);
 	$effect(() => {
@@ -37,9 +39,7 @@
 <div class="salida" aria-live="polite">
 	{#if resultado?.estado === 'ejecutando'}
 		<p class="nota">
-			{cuaderno.python.estado === 'cargando'
-				? 'Preparando Python…'
-				: cuaderno.python.aviso || 'Ejecutando…'}
+			{suyo.estado === 'cargando' ? 'Preparando Python…' : suyo.aviso || 'Ejecutando…'}
 		</p>
 	{:else if resultado?.estado === 'espera'}
 		<p class="nota">En espera</p>
@@ -55,12 +55,14 @@
 		{#if error}
 			<p class="aviso">{error.explicacion}</p>
 			<pre class="original">{error.original}</pre>
-			{#if error.falta}
+			{#if python}
+				<!-- Fuera del laboratorio no hay a dónde ir. -->
+			{:else if error.falta}
 				<button type="button" onclick={() => mesa.pedirLibreria(error.falta)}>
-					Buscar {error.falta} en las librerías
+					Traer {error.falta}
 				</button>
 			{:else if error.tema}
-				<button type="button" onclick={() => mesa.buscar(error.tema)}>Ver la ayuda</button>
+				<button type="button" onclick={() => mesa.consultar(error.tema)}>Ver la ayuda</button>
 			{/if}
 		{:else if resultado.valor}
 			<pre class="valor">{cortar(resultado.valor)}</pre>

@@ -1,60 +1,50 @@
 <script lang="ts">
 	import { almacen } from '#lib/almacen.svelte.ts';
 	import { mesa } from '#lib/laboratorio.svelte.ts';
-	import type { Receta } from '#lib/server/ayuda.ts';
+	import { buscarEn } from '#lib/consulta/buscar.ts';
+	import type { Entrada } from '#lib/server/consulta.ts';
 	import { encaja } from '#lib/texto.ts';
 	import Dialogo from './Dialogo.svelte';
 
 	/** Encuentra por su nombre cualquier cosa del laboratorio. */
 	interface Props {
-		funciones: { nombre: string; titulo: string }[];
-		recetas: Receta[];
-		librerias: Receta[];
+		indice: Entrada[];
 		alCerrar: () => void;
 	}
-	let { funciones, recetas, librerias, alCerrar }: Props = $props();
+	let { indice, alCerrar }: Props = $props();
 
 	const id = $props.id();
 	let busca = $state('');
 	let elegida = $state(0);
 
-	const cosas = $derived([
+	const tuyas = $derived([
 		...almacen.cuadernos.map(({ id, nombre }) => ({
+			id: `${id}`,
 			nombre,
 			que: 'Cuaderno',
-			mas: '',
 			ir: () => mesa.abrirCuaderno(id)
 		})),
 		...Object.keys(almacen.archivos).map((nombre) => ({
+			id: nombre,
 			nombre,
 			que: 'Archivo',
-			mas: '',
 			ir: () => mesa.abrirArchivo(nombre)
-		})),
-		...funciones.map(({ nombre, titulo }) => ({
-			nombre,
-			que: 'Algoritmo',
-			mas: titulo,
-			ir: () => mesa.buscar(nombre)
-		})),
-		...librerias.map(({ titulo }) => ({
-			nombre: titulo,
-			que: 'Librería',
-			mas: '',
-			ir: () => mesa.pedirLibreria(titulo)
-		})),
-		...recetas.map(({ titulo }) => ({
-			nombre: titulo,
-			que: 'Cómo se hace',
-			mas: '',
-			ir: () => mesa.buscar(titulo)
 		}))
 	]);
+	/** Primero lo tuyo, y después lo de Consulta que más se parece. */
 	const halladas = $derived(
-		cosas.filter(({ nombre, que, mas }) => encaja(busca, nombre, que, mas)).slice(0, 12)
+		[
+			...tuyas.filter(({ nombre, que }) => encaja(busca, nombre, que)),
+			...buscarEn(indice, busca).map(({ texto, que, ruta }) => ({
+				id: ruta,
+				nombre: texto,
+				que,
+				ir: () => mesa.consultar(ruta)
+			}))
+		].slice(0, 12)
 	);
 
-	function abrir(cosa: (typeof cosas)[number] | undefined) {
+	function abrir(cosa: (typeof halladas)[number] | undefined) {
 		if (!cosa) return;
 		alCerrar();
 		cosa.ir();
@@ -86,7 +76,7 @@
 		onkeydown={teclas}
 	/>
 	<div id="{id}-lista" role="listbox" aria-label="Resultados">
-		{#each halladas as cosa, i (cosa.que + cosa.nombre)}
+		{#each halladas as cosa, i (cosa.id)}
 			<!-- Las teclas las recibe el cuadro de texto. -->
 			<!-- svelte-ignore a11y_click_events_have_key_events -->
 			<div

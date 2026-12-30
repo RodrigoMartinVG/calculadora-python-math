@@ -104,11 +104,14 @@ type Ordenes = {
 
 const NADA: Definido = { nombres: [], algoritmos: [] };
 
-class Sesion {
-	// Sin límite de tiempo: se detiene a mano.
-	python = new Conexion<Ordenes>(
+/** Un Python de los que ejecutan cuadernos. Sin límite de tiempo: se detiene a mano. */
+export const nuevoPython = () =>
+	new Conexion<Ordenes>(
 		() => new Worker(new URL('./trabajadorCuaderno.ts', import.meta.url), { type: 'module' })
 	);
+
+class Sesion {
+	python = nuevoPython();
 	/** Lo que dio cada bloque, por su número, y cada archivo, por su nombre. */
 	resultados = $state<Record<number | string, Resultado>>({});
 	/** Lo que dice help() de cada algoritmo. */

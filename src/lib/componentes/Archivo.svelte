@@ -32,6 +32,7 @@
 				alCambiar={(nuevo) => almacen.guardarArchivo(nombre, nuevo)}
 				alEjecutar={codigo ? () => cuaderno.ejecutarArchivo(nombre) : undefined}
 				alEntrar={(escribir) => (mesa.escribir = escribir)}
+				alMover={(palabra) => (mesa.palabra = codigo ? palabra : '')}
 				completar={codigo ? completar : undefined}
 			/>
 		{/await}

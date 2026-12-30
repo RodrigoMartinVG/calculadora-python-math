@@ -2,15 +2,14 @@
 	import { onMount, untrack } from 'svelte';
 	import { almacen } from '#lib/almacen.svelte.ts';
 	import Archivo from '#lib/componentes/Archivo.svelte';
-	import Ayuda from '#lib/componentes/Ayuda.svelte';
 	import Barra from '#lib/componentes/Barra.svelte';
 	import Buscar from '#lib/componentes/Buscar.svelte';
 	import Cosas from '#lib/componentes/Cosas.svelte';
 	import Cuaderno from '#lib/componentes/Cuaderno.svelte';
-	import Librerias from '#lib/componentes/Librerias.svelte';
 	import Memoria from '#lib/componentes/Memoria.svelte';
 	import Problema from '#lib/componentes/Problema.svelte';
 	import Teclas from '#lib/componentes/Teclas.svelte';
+	import Consulta from '#lib/consulta/Panel.svelte';
 	import { mesa, type Panel } from '#lib/laboratorio.svelte.ts';
 	import { enCurso } from '#lib/python/cuaderno.svelte.ts';
 
@@ -26,8 +25,7 @@
 	const paneles = $derived<{ id: Panel; texto: string }[]>([
 		...(problema ? [{ id: 'problema' as const, texto: 'Problema' }] : []),
 		{ id: 'memoria', texto: 'Memoria' },
-		{ id: 'ayuda', texto: 'Ayuda' },
-		{ id: 'librerias', texto: 'Librerías' }
+		{ id: 'consulta', texto: 'Consulta' }
 	]);
 
 	onMount(() => {
@@ -80,15 +78,13 @@
 		{/if}
 	</div>
 
-	<aside class="panel" aria-label="Consulta">
+	<aside class="panel" aria-label="A la derecha">
 		{#if panel === 'problema' && problema}
 			{#key problema.etapa}<Problema cierre={problema} />{/key}
 		{:else if panel === 'memoria'}
 			<Memoria />
-		{:else if panel === 'ayuda'}
-			<Ayuda funciones={data.funciones} recetas={data.recetas} terminos={data.terminos} />
-		{:else if panel === 'librerias'}
-			<Librerias librerias={data.librerias} />
+		{:else if panel === 'consulta'}
+			<Consulta indice={data.indice} />
 		{/if}
 	</aside>
 
@@ -139,12 +135,7 @@
 </div>
 
 {#if buscando}
-	<Buscar
-		funciones={data.funciones}
-		recetas={data.recetas}
-		librerias={data.librerias}
-		alCerrar={() => (buscando = false)}
-	/>
+	<Buscar indice={data.indice} alCerrar={() => (buscando = false)} />
 {/if}
 
 <style>

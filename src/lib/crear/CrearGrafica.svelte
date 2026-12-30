@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { DE_CREAR } from '#lib/consulta/rutas.ts';
 	import Barras from '#lib/figuras/Barras.svelte';
 	import Curva from '#lib/figuras/Curva.svelte';
 	import { lista } from '#lib/figuras/numeros.ts';
@@ -139,7 +140,7 @@
 	);
 </script>
 
-<Creador titulo="Crear una gráfica" {obra} {fallo} ayuda="gráfica">
+<Creador titulo="Crear una gráfica" {obra} {fallo} ayuda={DE_CREAR.grafica}>
 	{#if funciones.length + listas.length}
 		<div class="atajos" role="group" aria-label="Qué dibujar">
 			<span>Qué dibujar</span>

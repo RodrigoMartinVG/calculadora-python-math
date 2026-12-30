@@ -91,6 +91,7 @@
 					mesa.escribir = escribir;
 					mesa.aqui = bloque.id;
 				}}
+				alMover={(palabra) => (mesa.palabra = palabra)}
 				{completar}
 			/>
 		{/await}

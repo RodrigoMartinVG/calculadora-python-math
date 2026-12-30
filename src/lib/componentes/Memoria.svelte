@@ -49,7 +49,9 @@
 		<ul class="algoritmos">
 			{#each algoritmos as nombre (nombre)}
 				<li>
-					<button type="button" onclick={() => mesa.buscar(nombre)}>{nombre}</button>
+					<button type="button" onclick={() => mesa.consultar(`algoritmo/${nombre}`)}>
+						{nombre}
+					</button>
 				</li>
 			{/each}
 		</ul>

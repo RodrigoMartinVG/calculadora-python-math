@@ -1,4 +1,4 @@
-import { librerias, paseo, recetas, terminos } from '#lib/server/ayuda.ts';
+import { indice, paseo } from '#lib/server/consulta.ts';
 import { cierres, funciones } from '#lib/server/fichas.ts';
 
-export const load = () => ({ cierres, funciones, recetas, librerias, terminos, paseo });
+export const load = () => ({ cierres, funciones, indice, paseo });

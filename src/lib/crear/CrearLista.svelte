@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { DE_CREAR } from '#lib/consulta/rutas.ts';
 	import Barras from '#lib/figuras/Barras.svelte';
 	import { cifras, lista } from '#lib/figuras/numeros.ts';
 	import { mesa } from '#lib/laboratorio.svelte.ts';
@@ -112,7 +113,7 @@
 	bind:nombre
 	{obra}
 	{fallo}
-	ayuda="lista"
+	ayuda={DE_CREAR.lista}
 >
 	<Elegir titulo="Tipo" {opciones} valor={elegido} />
 	{#if modo === 'mano'}

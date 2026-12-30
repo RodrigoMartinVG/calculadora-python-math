@@ -7,13 +7,15 @@
 	import { onMount } from 'svelte';
 	import { almacen } from '#lib/almacen.svelte.ts';
 	import { enCurso } from '#lib/python/cuaderno.svelte.ts';
+	import { aparte } from '#lib/python/aparte.svelte.ts';
 	import { python as deFichas } from '#lib/python/python.svelte.ts';
 
 	let { children } = $props();
 
 	const enAprender = $derived(/^\/(aprender|fichas)/.test(page.route.id ?? ''));
 	const enLaboratorio = $derived(page.route.id === '/laboratorio');
-	const python = $derived(enLaboratorio ? enCurso().python : deFichas);
+	const enConsulta = $derived(page.route.id?.startsWith('/consulta') ?? false);
+	const python = $derived(enLaboratorio ? enCurso().python : enConsulta ? aparte : deFichas);
 	onMount(() => almacen.abrir());
 </script>
 
@@ -24,6 +26,7 @@
 			<a class="inicio" href={resolve('/')}>Algoritmos</a>
 			<a href={resolve('/aprender')} class={{ aqui: enAprender }}>Aprender</a>
 			<a href={resolve('/laboratorio')} class={{ aqui: enLaboratorio }}>Laboratorio</a>
+			<a href={resolve('/consulta')} class={{ aqui: enConsulta }}>Consulta</a>
 		</nav>
 		<span role="status">
 			{#if python.estado === 'cargando'}
@@ -73,8 +76,14 @@
 		color: var(--gris);
 		font-size: 0.9375rem;
 	}
-	/* En un teléfono no cabe junto a los enlaces. Lo que se ejecuta ya dice cómo va. */
+	/* En un teléfono, los enlaces ocupan todo el ancho. Lo que se ejecuta ya dice cómo va Python. */
 	@media (max-width: 34rem) {
+		nav {
+			flex: 1;
+			gap: 0.5rem;
+			justify-content: space-between;
+			font-size: clamp(0.8125rem, 4vw, 1rem);
+		}
 		span {
 			position: absolute;
 			clip-path: inset(50%);
