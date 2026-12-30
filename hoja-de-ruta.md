@@ -35,7 +35,7 @@ Va antes que lo que quedaba, porque todo lo que se construya después nace con e
   - [x] Un `.csv` visto como tabla, con las líneas para leerlo
   - [x] Jupyter: bajar un cuaderno como `.ipynb`, con sus resultados, y abrir los de otros
 - [ ] Entrega 19. **Lo que falta del laboratorio**, en tres partes. En marcha
-  - [ ] Las otras ocho librerías, enteras: `decimal`, `statistics`, `collections`, `bisect`, `networkx`, `scipy`, `pandas` y `gmpy2`
+  - [x] [Las otras ocho librerías](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/27), enteras: `decimal`, `statistics`, `collections`, `bisect`, `networkx`, `scipy`, `pandas` y `gmpy2`
   - [ ] Ver paso a paso las funciones que escribes tú, con la línea por la que va y lo que cambia
   - [ ] Los demás creadores: tablas de datos, redes, polinomios, sistemas de ecuaciones, azar y comparar dos funciones
 
