@@ -41,7 +41,7 @@ def test_un_archivo_usa_otro(ejecutar):
 
 
 def test_un_archivo_puede_llamarse_como_uno_de_dentro(ejecutar):
-    for nombre in ("motor", "cuaderno", "pasar", "carpeta", "colores"):
+    for nombre in ("motor", "cuaderno", "pasar", "pasos", "carpeta", "colores"):
         r = ejecutar(f"import {nombre}\n{nombre}.x", {f"{nombre}.py": "x = 5\n"})
         assert r["valor"] == "5"
 

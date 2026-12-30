@@ -9,6 +9,7 @@ import carpeta
 import colores
 import motor
 import pasar
+import pasos
 import pytest
 import vistas
 
@@ -26,7 +27,8 @@ def pedir():
     carpeta.poner({})  # olvida los archivos que se importaron
     # Un archivo propio puede llamarse como uno de estos, y entonces los tapa.
     sys.modules |= {
-        modulo.__name__: modulo for modulo in (carpeta, colores, cuaderno, motor, pasar, vistas)
+        modulo.__name__: modulo
+        for modulo in (carpeta, colores, cuaderno, motor, pasar, pasos, vistas)
     }
     os.chdir(AQUI)
     sys.path[:] = rutas

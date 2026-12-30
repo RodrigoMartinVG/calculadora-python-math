@@ -13,18 +13,21 @@ import json
 import keyword
 import math
 import os
+import random
 import re
 import sys
 import time
 import traceback
 import zipfile
-from contextlib import redirect_stderr, redirect_stdout
+from contextlib import contextmanager, redirect_stderr, redirect_stdout
+from copy import deepcopy
 from importlib import metadata
 from pathlib import Path
 
 import carpeta
 import colores
 import pasar
+import pasos
 from motor import forma, texto
 from vistas import vista
 
@@ -32,6 +35,7 @@ import algoritmos
 
 INICIO = "from algoritmos import *"
 MAX_SALIDA = 100_000  # caracteres que se guardan de lo que imprime un bloque
+LIBRERIA = os.path.dirname(os.path.abspath(algoritmos.__file__))
 
 # matplotlib dibuja sin abrir una ventana, y cada gráfica se enseña debajo de su bloque.
 os.environ["MPLBACKEND"] = "module://_dibujar"
@@ -40,6 +44,7 @@ sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
 ambiente = {"__name__": "__main__"}
 con_asterisco = set()
+escritos = {}  # el código de cada bloque ejecutado, para poder seguir sus funciones
 exec(INICIO, ambiente)
 
 carpeta.abrir()
@@ -57,6 +62,7 @@ def ejecutar(codigo, numero, archivos, oscuro=False):
     """Ejecuta un bloque. Si su última línea es una expresión, también da su valor."""
     carpeta.poner(archivos)
     colores.vestir(oscuro)
+    escritos[f"<bloque {numero}>"] = codigo
     return correr(codigo, f"<bloque {numero}>", ambiente, numero)
 
 
@@ -76,12 +82,9 @@ def correr(codigo, origen, nombres, numero):
             arbol = ast.parse(codigo, origen)
             if nombres is ambiente:
                 con_asterisco.update(enteras(arbol))
-            ultima = None
-            if numero and arbol.body and isinstance(arbol.body[-1], ast.Expr):
-                ultima = ast.Expression(arbol.body.pop().value)
-            exec(compile(arbol, origen, "exec"), nombres)
-            if ultima:
-                valor = eval(compile(ultima, origen, "eval"), nombres)
+            partes = partir(arbol, origen) if numero else [compile(arbol, origen, "exec")]
+            for parte in partes:
+                valor = eval(parte, nombres)
             escrito = None if valor is None else escribir(valor)
             visto = escrito and vista(valor, escrito)
         except BaseException as fallo:  # también exit(), que apagaría Python
@@ -100,6 +103,14 @@ def correr(codigo, origen, nombres, numero):
         "archivos": carpeta.tomar(),
         **definido(),
     }
+
+
+def partir(arbol, origen):
+    """Un código listo para ejecutar. Si acaba en una expresión va aparte, porque da un valor."""
+    ultima = []
+    if arbol.body and isinstance(arbol.body[-1], ast.Expr):
+        ultima = [compile(ast.Expression(arbol.body.pop().value), origen, "eval")]
+    return [compile(arbol, origen, "exec"), *ultima]
 
 
 def graficas():
@@ -176,8 +187,14 @@ def traido(nombre):
     return None
 
 
+def es_propio(origen):
+    """Si un código es de un bloque, de un archivo propio o de los algoritmos."""
+    return origen in escritos or os.path.dirname(origen) in (carpeta.CARPETA, LIBRERIA)
+
+
 def describir(nombre, valor):
-    if inspect.isfunction(valor):
+    funcion = pasos.funcion_de(valor)
+    if funcion:
         escrito = f"{nombre}{inspect.signature(valor)}"
     elif inspect.ismodule(valor):
         escrito = "una librería"
@@ -191,7 +208,102 @@ def describir(nombre, valor):
         "tipo": type(valor).__name__,
         "texto": escrito[:5000],
         "forma": forma(valor),
+        "propia": bool(funcion) and es_propio(funcion.__code__.co_filename),
     }
+
+
+def seguir(codigo, nombre, archivos):
+    """Un código, paso a paso: la llamada a una función o, sin nombre, el bloque entero."""
+    carpeta.poner(archivos)
+    origen = "<bloque suelto>"
+    try:
+        arbol = ast.parse(codigo, origen)
+        partes = partir(ast.parse(codigo, origen), origen)
+    except SyntaxError as fallo:
+        return {"error": explicar(fallo, None)}
+    salida = Salida()
+    if nombre:
+        funcion = pasos.funcion_de(ambiente.get(nombre))
+        if not funcion:
+            return {"no": "falta"}
+        suya = funcion.__code__
+        fuente = escritos.get(suya.co_filename)
+        if fuente is None:
+            fuente = Path(suya.co_filename).read_text(encoding="utf-8")
+        hallada = pasos.buscar(fuente, suya.co_filename, suya)
+        if not hallada:
+            return {"no": "cambio"}
+        nodo, primera = hallada
+        visto = pasos.recorte(fuente, nodo, primera)
+        s = pasos.Seguimiento(nodo, fuente, [suya], es_propio, salida, primera)
+        if hasattr(ambiente[nombre], "cache_clear"):
+            ambiente[nombre].cache_clear()  # con todo ya guardado, no entraría en la función
+    else:
+        visto = codigo
+        s = pasos.Seguimiento(
+            arbol, codigo, partes, lambda de: de == origen or es_propio(de), salida, suelto=True
+        )
+    with sin_tocar(arbol, nombre), redirect_stdout(salida), redirect_stderr(salida):
+        valor, fallo = pasos.correr(s, *(lambda p=parte: eval(p, ambiente) for parte in partes))
+        if not nombre and not fallo:
+            s.terminar(ambiente, valor)
+        resultado = None if fallo else pasos.breve(valor)
+    detenido = isinstance(fallo, pasos.Basta)
+    return {
+        **s.resumen(),
+        "codigo": visto,
+        "resultado": resultado,
+        "perezosa": inspect.isgenerator(valor),
+        "detenido": detenido,
+        "error": explicar(fallo, None) if fallo and not detenido else None,
+    }
+
+
+@contextmanager
+def sin_tocar(arbol, nombre):
+    """Lo que pase dentro no deja nada: ni en la memoria, ni en los archivos, ni en el azar."""
+    memoria, archivos, azar = dict(ambiente), dict(carpeta.puestos), random.getstate()
+    ambiente.update(copiar(alcance(arbol, nombre)))
+    try:
+        yield
+    finally:
+        ambiente.clear()
+        ambiente.update(memoria)
+        random.setstate(azar)
+        graficas()
+        carpeta.tomar()
+        carpeta.poner(archivos)
+
+
+def alcance(arbol, nombre):
+    """Los datos de la memoria a los que puede llegar un código, también por sus funciones."""
+    pendientes = {n.id for n in ast.walk(arbol) if isinstance(n, ast.Name)} | {nombre}
+    vistos, datos_suyos = set(), {}
+    while pendientes:
+        uno = pendientes.pop()
+        if uno in vistos or uno not in ambiente:
+            continue
+        vistos.add(uno)
+        valor = ambiente[uno]
+        if funcion := pasos.funcion_de(valor):
+            pendientes.update(funcion.__code__.co_names)
+        elif not (callable(valor) or inspect.ismodule(valor)):
+            datos_suyos[uno] = valor
+    return datos_suyos
+
+
+def copiar(valores):
+    """Una copia de todo a la vez: si dos nombres son la misma lista, lo siguen siendo."""
+    try:
+        return deepcopy(valores)
+    except Exception:  # algo no se puede copiar, como un archivo abierto: lo demás, sí
+        copias = {}
+        for nombre, valor in valores.items():
+            try:
+                copias[nombre] = deepcopy(valor)
+            except Exception:
+                pass
+        return copias
 
 
 def mirar(antes, expresion):
@@ -336,6 +448,7 @@ ORDENES = {
     "comprobar": comprobar,
     "mirar": mirar,
     "curva": curva,
+    "seguir": seguir,
     "svg": svg,
     "separar": separar,
     "pasar_a": pasar_a,
