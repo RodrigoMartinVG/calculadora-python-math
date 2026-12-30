@@ -150,7 +150,7 @@
 		overflow: visible;
 	}
 	rect {
-		fill: var(--fondo);
+		fill: var(--papel);
 		stroke: var(--tenue);
 	}
 	.vacia {
@@ -202,7 +202,7 @@
 		height: 13px;
 		border: 2px solid var(--acento);
 		border-radius: 50%;
-		background: var(--fondo);
+		background: var(--papel);
 	}
 	p {
 		min-height: 4.8em;

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Check from '@lucide/svelte/icons/check';
 	import { onMount } from 'svelte';
 	import { almacen } from '#lib/almacen.svelte.ts';
 	import type { Problema } from '#lib/fichas.ts';
@@ -27,7 +28,9 @@
 	<details class="problema" bind:open={abiertos[problema.funcion]}>
 		<summary>
 			<h2>{problema.titulo}</h2>
-			<span>{resuelto ? 'Resuelto' : (problema.clase ?? '')}</span>
+			<span class={{ resuelto }}>
+				{#if resuelto}<Check />Resuelto{:else}{problema.clase ?? ''}{/if}
+			</span>
 		</summary>
 		{@html problema.enunciado}
 		{#if abiertos[problema.funcion]}
@@ -50,7 +53,6 @@
 
 <style>
 	.problema {
-		padding: 1rem 0;
 		border-top: 1px solid var(--linea);
 	}
 	.problema:first-of-type {
@@ -64,7 +66,10 @@
 		padding-bottom: 2.5rem;
 	}
 	.problema > summary {
-		cursor: pointer;
+		padding: 1rem 0.5rem;
+	}
+	.problema:not([open]) > summary:hover {
+		background: var(--sutil);
 	}
 	h2 {
 		display: inline;
@@ -73,7 +78,14 @@
 		letter-spacing: -0.01em;
 	}
 	span {
+		display: inline-flex;
+		gap: 0.35rem;
+		align-items: center;
 		margin-left: 0.75rem;
+		font-size: 0.875rem;
 		color: var(--gris);
+	}
+	.resuelto {
+		color: var(--bien);
 	}
 </style>

@@ -294,7 +294,7 @@
 	.centro {
 		text-anchor: middle;
 		paint-order: stroke;
-		stroke: var(--fondo);
+		stroke: var(--papel);
 		stroke-width: 10px;
 	}
 	.antes {

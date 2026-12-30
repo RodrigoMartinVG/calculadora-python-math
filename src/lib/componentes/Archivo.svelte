@@ -23,7 +23,10 @@
 </script>
 
 <section aria-label="Archivo {nombre}">
-	<div class="editor" style:min-height="{Math.max(8, contenido.split('\n').length) * 1.6 + 1.1}rem">
+	<div
+		class="pieza editor"
+		style:min-height="{Math.max(8, contenido.split('\n').length) * 1.6 + 1.1}rem"
+	>
 		{#await Promise.all( [import('./Editor.svelte'), import('#lib/completar.ts')] ) then [{ default: Editor }, { completar }]}
 			<Editor
 				codigo={contenido}
@@ -59,12 +62,6 @@
 	}
 	.editor :global(.cm-editor) {
 		min-height: 14rem;
-		border-color: var(--linea);
-		border-radius: 8px;
-	}
-	.editor :global(.cm-editor.cm-focused) {
-		border-color: var(--acento);
-		outline: 0;
 	}
 	.uso {
 		margin-top: 2rem;

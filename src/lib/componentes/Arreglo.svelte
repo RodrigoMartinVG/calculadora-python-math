@@ -50,11 +50,11 @@
 	<details>
 		<summary>Ver cómo se resuelve</summary>
 		<p>{@html arreglo.idea}</p>
-		{#if arreglo.lineas.length}<Codigo
-				titulo="Arreglo"
-				lineas={arreglo.lineas}
-				marcadas={arreglo.nuevas}
-			/>{/if}
+		{#if arreglo.lineas.length}
+			<div class="codigo">
+				<Codigo titulo="Arreglo" lineas={arreglo.lineas} marcadas={arreglo.nuevas} suelto />
+			</div>
+		{/if}
 		<button type="button" disabled={ocupado} onclick={probar}>Probarlo</button>
 		<div aria-live="polite">
 			{#if ocupado}<p>Ejecutando…</p>{/if}
@@ -77,8 +77,12 @@
 	details details {
 		margin-top: 0.5rem;
 	}
+	.codigo {
+		margin: 0.75rem 0;
+		background: var(--pieza);
+		border-radius: 6px;
+	}
 	summary {
-		cursor: pointer;
 		color: var(--gris);
 	}
 	p {

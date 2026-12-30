@@ -111,7 +111,7 @@
 		font: 0.6875rem var(--mono);
 		fill: var(--gris);
 		paint-order: stroke;
-		stroke: var(--fondo);
+		stroke: var(--papel);
 		stroke-width: 3px;
 	}
 </style>

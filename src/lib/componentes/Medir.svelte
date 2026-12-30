@@ -79,54 +79,58 @@
 		</button>
 	</div>
 {:else}
-	<div class="rueda">
-		<table>
-			<caption class="oculto">El trabajo de las dos con los mismos datos</caption>
-			<thead>
-				<tr>
-					<th scope="col">Con</th>
-					{#each metodos as { mide }, i (i)}
-						<th scope="col"><span>{NOMBRES[i]}</span><br />{mide}</th>
-					{/each}
-					<th scope="col">Dan</th>
-				</tr>
-			</thead>
-			<tbody>
-				{#each filas as { datos, medidas } (datos)}
-					{const mayor = $derived(Math.max(1, ...medidas.map(({ cuenta }) => cuenta)))}
-					{const [una, otra] = $derived(medidas)}
+	<div class="pieza">
+		<div class="rueda">
+			<table>
+				<caption class="oculto">El trabajo de las dos con los mismos datos</caption>
+				<thead>
 					<tr>
-						<td><code>{datos}</code></td>
-						{#each medidas as { cuenta, detenido }, i (i)}
-							<td class={{ propia: i === 0 }}>
-								{detenido ? 'más de ' : ''}{cifras(cuenta)}
-								<i style:--parte={cuenta / mayor}></i>
-							</td>
+						<th scope="col">Con</th>
+						{#each metodos as { mide }, i (i)}
+							<th scope="col"><span>{NOMBRES[i]}</span><br />{mide}</th>
 						{/each}
-						<td>
-							{#if una && otra && una.resultado !== null && una.resultado === otra.resultado}
-								<code>{dice(una)}</code>
-							{:else}
-								{#each medidas as medida, i (i)}
-									<div>{NOMBRES[i]}: {dice(medida)}</div>
-								{/each}
-							{/if}
-						</td>
+						<th scope="col">Dan</th>
 					</tr>
-				{/each}
-			</tbody>
-		</table>
+				</thead>
+				<tbody>
+					{#each filas as { datos, medidas } (datos)}
+						{const mayor = $derived(Math.max(1, ...medidas.map(({ cuenta }) => cuenta)))}
+						{const [una, otra] = $derived(medidas)}
+						<tr>
+							<td><code>{datos}</code></td>
+							{#each medidas as { cuenta, detenido }, i (i)}
+								<td class={{ propia: i === 0 }}>
+									{detenido ? 'más de ' : ''}{cifras(cuenta)}
+									<i style:--parte={cuenta / mayor}></i>
+								</td>
+							{/each}
+							<td>
+								{#if una && otra && una.resultado !== null && una.resultado === otra.resultado}
+									<code>{dice(una)}</code>
+								{:else}
+									{#each medidas as medida, i (i)}
+										<div>{NOMBRES[i]}: {dice(medida)}</div>
+									{/each}
+								{/if}
+							</td>
+						</tr>
+					{/each}
+				</tbody>
+			</table>
+		</div>
+		<form class="fila responde" onsubmit={medirOtros}>
+			{#each variante.entradas as { nombre }, i (nombre)}
+				<label>
+					<code>{nombre}</code>
+					<input bind:value={valores[i]} size="9" autocomplete="off" spellcheck="false" />
+				</label>
+			{/each}
+			<button disabled={ocupado}>
+				Medir con {variante.entradas.length > 1 ? 'estos' : 'este'}
+			</button>
+			<button type="button" class="discreto" onclick={llevar}>Llevar las dos al laboratorio</button>
+		</form>
 	</div>
-	<form class="fila" onsubmit={medirOtros}>
-		{#each variante.entradas as { nombre }, i (nombre)}
-			<label>
-				<code>{nombre}</code>
-				<input bind:value={valores[i]} size="9" autocomplete="off" spellcheck="false" />
-			</label>
-		{/each}
-		<button disabled={ocupado}>Medir con {variante.entradas.length > 1 ? 'estos' : 'este'}</button>
-		<button type="button" class="discreto" onclick={llevar}>Llevar las dos al laboratorio</button>
-	</form>
 {/if}
 <div aria-live="polite">
 	{#if ocupado}<p class="nota">Ejecutando…</p>{/if}
@@ -143,14 +147,24 @@
 		align-items: center;
 		gap: 0.5rem;
 	}
+	.pieza {
+		margin: 1rem 0 1.5rem;
+	}
 	form {
-		margin-bottom: 1.5rem;
+		gap: 0.5rem 1rem;
 	}
 	form .discreto {
+		margin-left: auto;
 		padding-inline: 0;
 	}
 	.rueda {
-		margin-top: 1.75rem;
+		margin: 0;
+	}
+	:is(th, td):first-child {
+		padding-left: 1rem;
+	}
+	tr:last-child td {
+		border: 0;
 	}
 	th span {
 		color: var(--texto);

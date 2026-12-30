@@ -186,10 +186,6 @@
 	/* El código y lo que da, en una sola pieza. */
 	.pieza {
 		position: relative;
-		min-width: 0;
-		background: var(--pieza);
-		border: 1px solid var(--linea);
-		border-radius: 8px;
 		transition: border-color 0.15s;
 	}
 	.pieza:focus-within,
@@ -198,16 +194,6 @@
 	}
 	.editor {
 		min-height: calc(var(--lineas) * var(--codigo) * 1.7 + 1rem);
-	}
-	.editor :global(.cm-editor) {
-		border: 0;
-		border-radius: 8px;
-	}
-	.editor :global(.cm-editor.cm-focused) {
-		outline: 0;
-	}
-	.editor :global(.cm-gutters) {
-		border-radius: 8px;
 	}
 	.editor :global(.cm-content) {
 		padding-right: 2.75rem;

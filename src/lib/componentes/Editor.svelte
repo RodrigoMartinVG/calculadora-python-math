@@ -155,13 +155,11 @@
 
 <style>
 	div :global(.cm-editor) {
-		border: 1px solid var(--tenue);
-		border-radius: 6px;
-		background: var(--pieza);
 		font-size: var(--codigo, 0.9375rem);
 	}
+	/* Su borde y su foco los pone la pieza en la que está. */
 	div :global(.cm-editor.cm-focused) {
-		outline: 2px solid var(--acento);
+		outline: 0;
 	}
 	div :global(.cm-scroller) {
 		font-family: var(--mono);
@@ -171,8 +169,11 @@
 	div :global(.cm-gutters) {
 		background: var(--pieza); /* tapa el código al desplazarlo */
 		border: 0;
-		border-radius: 6px;
+		border-radius: 8px;
 		color: var(--gris);
+	}
+	div :global(.cm-lineNumbers .cm-gutterElement) {
+		padding: 0 0.6rem 0 0.75rem;
 	}
 	div :global(.cm-content) {
 		caret-color: var(--texto);

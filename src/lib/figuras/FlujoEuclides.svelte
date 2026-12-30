@@ -124,7 +124,7 @@
 	}
 	circle,
 	rect {
-		fill: var(--fondo);
+		fill: var(--papel);
 		stroke: var(--tenue);
 		stroke-width: 1.25;
 	}
@@ -139,7 +139,7 @@
 	}
 	.rotulo {
 		paint-order: stroke;
-		stroke: var(--fondo);
+		stroke: var(--papel);
 		stroke-width: 8px;
 	}
 	.solo {

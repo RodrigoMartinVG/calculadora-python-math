@@ -5,15 +5,15 @@ La de un buen programa de trabajo: precisa, compacta y ordenada. Se ve qué es c
 ## Reglas
 
 1. **Cuatro niveles de fondo.** De más hundido a más cercano: los lados y la barra, el centro, una pieza y su resultado. Los separan el tono y un borde fino. Sin sombras ni degradados.
-2. **Lo que va junto es una sola pieza.** Un bloque de código y lo que da son una pieza con dos partes, no dos cosas sueltas.
-3. **Un botón azul por pantalla,** el que hace lo principal. Los demás llevan borde, o nada.
+2. **Lo que va junto es una sola pieza.** Puede tener tres partes: una cabecera con su nombre, el contenido y, abajo, lo que contesta. Un código y lo que da son una pieza, no dos cosas sueltas. Una pieza no va dentro de otra.
+3. **Un botón azul por pantalla,** el que hace lo principal. Si una página tiene varios ejercicios, uno en cada ejercicio. Los demás llevan borde, o nada.
 4. **Cada color significa algo.** Están en la tabla de abajo, y ninguno se usa de adorno.
 5. **Icono y nombre.** Un icono va solo cuando se entiende en cualquier programa: ejecutar, añadir, cerrar, plegar y «•••». Aun así dice su nombre al pasar el ratón y a quien no ve la pantalla.
-6. **Solo se subrayan los enlaces dentro de un texto.** Un botón se reconoce por su borde, su icono o su sitio.
+6. **Solo se subrayan los enlaces dentro de un texto.** Un botón se reconoce por su borde, su icono o su sitio. La fila de una lista, porque su fondo cambia al señalarla.
 7. **Un dibujo enseña algo concreto o no está.** Antes de hacerlo se escribe qué se sabrá explicar después de usarlo, y pide algo a quien lo usa. Cómo, en `docs/plan.md`.
 8. **El dibujo sale de la ejecución.** En «Ejecutar» se mueve con los valores que anota Python en cada paso. Solo los esquemas pequeños de la portada son fijos, con el ejemplo de cada ficha.
 9. **Código, dibujo y variables, a la vista a la vez.** Se entiende al ver los tres cambiar juntos.
-10. **Lo que se lee no va en cajas.** El texto de una ficha sigue suelto, en una columna estrecha.
+10. **Lo que se lee no va en cajas.** El texto de una ficha sigue suelto, en una columna estrecha. En una pieza va lo que se usa: un código, un dibujo, una pregunta o una lista de cosas que se abren.
 
 ## Colores
 
@@ -25,6 +25,7 @@ Están en `src/lib/estilo.css`, cada uno con su versión clara y oscura. No se e
 | `--fondo` | El centro, y la página |
 | `--pieza` | Un bloque, un panel, un menú |
 | `--resultado` | La parte de una pieza que contesta |
+| `--papel` | Lo que hay debajo de un dibujo, para tapar con ello. Cada pieza pone el suyo |
 | `--linea` | Bordes y separaciones |
 | `--tenue` | Bordes de lo que se escribe, y trazos de un dibujo que ya pasaron |
 | `--sutil` | Al señalar con el ratón |
@@ -40,6 +41,17 @@ Están en `src/lib/estilo.css`, cada uno con su versión clara y oscura. No se e
 El acento también marca el elemento activo al usar el teclado.
 
 **En el código**, tres colores más: `--palabra` para las palabras de Python, `--numero` para los números, `True`, `False` y `None`, y `--cadena` para los textos. Los comentarios van en gris. Son los mismos en las fichas, en Consulta y en el laboratorio. Ninguno es azul: en una ficha, el azul marca la línea que se está ejecutando.
+
+## Cada pantalla
+
+| Pantalla | Cómo se reparte |
+|---|---|
+| Barra de arriba | Dónde estás, enmarcado en azul. A la derecha, cómo va Python y el tema |
+| Portada | El suelo de baldosas en una pieza, con su control abajo. Cada puerta, otra pieza |
+| Aprender | Las etapas en listas, una por bloque. El avance, en azul |
+| Fichas | El algoritmo oficial en una franja bajo el título. En «Ejecutar», el código, el dibujo y las variables en tres paneles. Lo que dice el dibujo y sus mandos, en la franja de abajo |
+| Laboratorio | Tres zonas con su cabecera, en [laboratorio.md](laboratorio.md) |
+| Consulta | Cada tema en una pieza con su icono. Un ejemplo es como un bloque del laboratorio: el código arriba y lo que da abajo |
 
 ## Letra
 

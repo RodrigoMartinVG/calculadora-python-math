@@ -1,4 +1,5 @@
 <script lang="ts">
+	import FlaskConical from '@lucide/svelte/icons/flask-conical';
 	import type { Component } from 'svelte';
 	import type { Algoritmo, Bloque } from '#lib/fichas.ts';
 	import { llevarAlLaboratorio } from '#lib/llevar.ts';
@@ -31,7 +32,7 @@
 		<div class="lectura">{@html bloque.html}</div>
 	{:else if bloque.tipo === 'dibujo'}
 		{const Dibujo = $derived(DIBUJOS[bloque.nombre])}
-		<div class="lectura dibujo"><Dibujo /></div>
+		<div class="lectura pieza dibujo"><Dibujo /></div>
 	{:else if bloque.tipo === 'predecir'}
 		<div class="lectura">
 			<CodigoTocable {algoritmo} />
@@ -51,10 +52,11 @@
 		<div class="lectura"><Cambiar {id} {algoritmo} {bloque} /></div>
 	{:else if bloque.tipo === 'laboratorio'}
 		<div class="lectura">
-			<Codigo lineas={bloque.lineas} />
-			<button type="button" onclick={() => llevarAlLaboratorio(bloque.codigo)}>
-				Abrir en el laboratorio
-			</button>
+			<Codigo lineas={bloque.lineas}>
+				<button type="button" onclick={() => llevarAlLaboratorio(bloque.codigo)}>
+					<FlaskConical />Abrir en el laboratorio
+				</button>
+			</Codigo>
 		</div>
 	{:else if bloque.tipo === 'limite'}
 		<div class="lectura"><Limites {algoritmo} casos={bloque.casos} /></div>
@@ -64,6 +66,10 @@
 {/each}
 
 <style>
+	.dibujo {
+		margin-top: 1.5rem;
+		padding: 1.25rem;
+	}
 	.lectura > :global(h2) {
 		margin: 3.5rem 0 0.75rem;
 		font-size: 1.5rem;

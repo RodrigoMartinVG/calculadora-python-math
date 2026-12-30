@@ -78,12 +78,12 @@
 
 <style>
 	nav {
-		margin: 1.25rem 0 2.5rem;
+		margin: 1.25rem 0 2rem;
 	}
 	ol {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0 1.75rem;
+		gap: 0 0.25rem;
 		margin: 0;
 		padding: 0;
 		list-style: none;
@@ -91,17 +91,18 @@
 	}
 	nav a {
 		display: block;
-		padding: 0.6rem 0;
+		padding: 0.6rem 0.75rem;
 		margin-bottom: -1px;
 		color: var(--gris);
 		text-decoration: none;
-		border-bottom: 1px solid transparent;
+		border-bottom: 2px solid transparent;
 	}
 	nav a:hover {
 		color: var(--texto);
 	}
 	nav a[aria-current] {
-		color: var(--texto);
-		border-color: var(--texto);
+		font-weight: 500;
+		color: var(--acento);
+		border-color: var(--acento);
 	}
 </style>

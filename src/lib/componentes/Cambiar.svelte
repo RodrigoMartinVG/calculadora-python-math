@@ -12,9 +12,9 @@
 	let { id, algoritmo, bloque }: Props = $props();
 </script>
 
-<p class="nota">Tu reto</p>
 <Reto
 	clave={id}
+	titulo="Tu reto"
 	etiqueta="Tu código"
 	inicio={bloque.inicio}
 	antes={algoritmo.funcion}

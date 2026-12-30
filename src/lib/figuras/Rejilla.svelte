@@ -136,7 +136,7 @@
 	.viva {
 		background: var(--texto);
 		border-color: var(--texto);
-		color: var(--fondo);
+		color: var(--papel);
 	}
 	.resultado {
 		background: var(--acento);

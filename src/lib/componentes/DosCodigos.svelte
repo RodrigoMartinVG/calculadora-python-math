@@ -16,14 +16,15 @@
 <style>
 	.dos {
 		display: grid;
-		gap: 0 3rem;
+		gap: 1rem;
+		margin-top: 1.25rem;
 	}
 	.dos > div {
 		min-width: 0;
 	}
 	@media (min-width: 52rem) {
 		.dos {
-			grid-template-columns: repeat(2, minmax(0, 28rem));
+			grid-template-columns: repeat(2, minmax(0, 1fr));
 		}
 	}
 </style>

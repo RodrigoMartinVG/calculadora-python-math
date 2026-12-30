@@ -38,7 +38,7 @@
 	{/if}
 {/snippet}
 
-<ul>
+<ul class="pieza filas">
 	{#each casos as { expresion, comentario, arreglo } (expresion)}
 		<li>
 			<div class="fila">
@@ -52,30 +52,36 @@
 					Ejecutar
 				</button>
 			</div>
-			<div aria-live="polite">{@render salida(estados[expresion], comentario)}</div>
-			{#if arreglo && estados[expresion]}
-				<Arreglo {arreglo} {expresion} fuente={algoritmo.fuente} />
-			{/if}
+			<div class={{ responde: estados[expresion] }}>
+				<div aria-live="polite">{@render salida(estados[expresion], comentario)}</div>
+				{#if arreglo && estados[expresion]}
+					<Arreglo {arreglo} {expresion} fuente={algoritmo.fuente} />
+				{/if}
+			</div>
 		</li>
 	{/each}
 </ul>
 
 <style>
 	ul {
-		list-style: none;
-		margin: 1rem 0;
-		padding: 0;
+		margin: 1.5rem 0;
 	}
-	li {
-		padding: 0.9rem 0;
-		border-top: 1px solid var(--linea);
+	.fila {
+		padding: 0.75rem 1rem;
 	}
 	.fila code {
 		flex: 1;
 		min-width: 0;
 		overflow-wrap: anywhere;
 	}
+	.responde {
+		border-radius: 0;
+	}
 	p {
 		margin: 0.4rem 0 0;
+	}
+	.resultado {
+		margin: 0;
+		font-size: 1rem;
 	}
 </style>

@@ -3,11 +3,13 @@
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import Pause from '@lucide/svelte/icons/pause';
 	import Play from '@lucide/svelte/icons/play';
+	import Shapes from '@lucide/svelte/icons/shapes';
+	import Table from '@lucide/svelte/icons/table';
+	import Variable from '@lucide/svelte/icons/variable';
 	import type { Algoritmo } from '#lib/fichas.ts';
 	import { figuras } from '#lib/figuras/figuras.ts';
 	import FlujoEuclides from '#lib/figuras/FlujoEuclides.svelte';
-	import { cifras, resumir } from '#lib/figuras/numeros.ts';
-	import { explicar } from '#lib/python/errores.ts';
+	import { resumir } from '#lib/figuras/numeros.ts';
 	import type { Recorrido } from '#lib/python/python.svelte.ts';
 	import Codigo from './Codigo.svelte';
 	import Comparador from './Comparador.svelte';
@@ -42,20 +44,6 @@
 				paso <= actual && (numero !== null || columnas.some((columna) => columna in valores))
 		)
 	);
-	const vueltas = $derived.by(() => {
-		const { total_vueltas: fuera, total_dentro: dentro } = recorrido;
-		const cuenta = `${cifras(fuera)} ${fuera === 1 ? 'vuelta' : 'vueltas'}`;
-		return dentro === null ? cuenta : `${cuenta}, más ${cifras(dentro)} del bucle de dentro`;
-	});
-
-	/** Con datos largos, los nombres de las entradas dicen más que sus valores. */
-	const cuenta = $derived.by(() => {
-		const { expresion, resultado } = recorrido;
-		if (expresion.length <= 60) return `${expresion} = ${resultado}`;
-		const nombres = algoritmo.entradas.map(({ nombre }) => nombre).join(', ');
-		return `${algoritmo.funcion}(${nombres}) = ${resumir(resultado ?? '')}`;
-	});
-
 	const figura = $derived(figuras[algoritmo.funcion]);
 	const cabe = $derived(recorrido.resultado !== null && !!figura?.cabe(recorrido));
 	/** El esquema de Euclides solo admite valores que quepan en sus cajas. */
@@ -139,189 +127,208 @@
 	</td>
 {/snippet}
 
-<p class="resultado">
-	{#if recorrido.resultado === null}
-		{explicar(recorrido, algoritmo.funcion)}
-	{:else}
-		<code>{cuenta}</code> en {vueltas}
-	{/if}
-</p>
-
 {#if paso}
 	<div class="mesa">
-		<Codigo titulo="El algoritmo" lineas={algoritmo.lineas} activa={paso.linea} />
-		<div class="escena">
-			{#if figura && cabe}
-				<div class="dibujo">
-					<figura.componente
-						{recorrido}
-						{actual}
-						dicha={dicha?.valor}
-						alElegir={abierta ? contestar : undefined}
-						{alCambiar}
-					/>
-				</div>
-			{:else if figura}
-				<p class="nota">{figura.aviso}</p>
-			{/if}
-			{#if algoritmo.comparar && metodos}
-				<Comparador mide={algoritmo.comparar.mide} filas={metodos} maximo={masTrabajo} />
-			{/if}
-			<div class={{ conversa: cabe && algoritmo.guion.pregunta }}>
-				<p class="frase" aria-live="polite">
-					{#if pregunta && abierta}
-						{pregunta.frase}
-					{:else if pregunta && dicha}
-						{dicha.vista ? '' : 'Eso es. '}{pregunta.contesta[dicha.valor]}
-					{:else if paso.devuelve !== undefined}
-						{paso.frase ?? `Devuelve ${resumir(paso.devuelve, 60)}.`}
-					{:else}
-						{paso.frase ?? `Está por ejecutar la línea ${paso.linea}.`}
-					{/if}
-				</p>
-				{#if pregunta && abierta}
-					<div class="fila">
-						{#each botones as valor (valor)}
-							<button
-								type="button"
-								class={{ elegido: dicha?.valor === valor }}
-								onclick={() => contestar(valor)}
-							>
-								{valor === 'None' ? 'Ninguno' : valor}
-							</button>
-						{/each}
-						<button
-							type="button"
-							class="discreto"
-							onclick={() => contestar(pregunta.respuesta, true)}
-						>
-							No lo sé
-						</button>
-						<p class="replica" aria-live="polite">{dicha ? pregunta.contesta[dicha.valor] : ''}</p>
+		<div class="codigo">
+			<Codigo titulo="El algoritmo" lineas={algoritmo.lineas} activa={paso.linea} />
+		</div>
+		<div class="pieza escena">
+			<p class="cabecera"><Shapes />{cabe ? 'El dibujo' : 'Paso a paso'}</p>
+			<div class="lienzo">
+				{#if figura && cabe}
+					<div class="dibujo">
+						<figura.componente
+							{recorrido}
+							{actual}
+							dicha={dicha?.valor}
+							alElegir={abierta ? contestar : undefined}
+							{alCambiar}
+						/>
 					</div>
+				{:else if figura}
+					<p class="nota">{figura.aviso}</p>
+				{/if}
+				{#if algoritmo.comparar && metodos}
+					<Comparador mide={algoritmo.comparar.mide} filas={metodos} maximo={masTrabajo} />
 				{/if}
 			</div>
-			<div class="mandos">
-				<button
-					type="button"
-					class="icono"
-					aria-label="Anterior"
-					disabled={actual === 0}
-					onclick={() => mover(-1)}
-				>
-					<ChevronLeft />
-				</button>
-				<button type="button" class="principal" bind:this={reproductor} onclick={reproducir}>
-					{#if andando}<Pause class="lleno" />{:else}<Play class="lleno" />{/if}
-					{andando ? 'Pausar' : 'Reproducir'}
-				</button>
-				<button
-					type="button"
-					class="icono"
-					aria-label="Siguiente"
-					disabled={actual === ultimo}
-					onclick={() => mover(1)}
-				>
-					<ChevronRight />
-				</button>
-				<input
-					type="range"
-					min="0"
-					max={ultimo}
-					bind:value={actual}
-					oninput={() => (andando = false)}
-					aria-label="Paso"
-					style:--lleno="{(actual / (ultimo || 1)) * 100}%"
-				/>
-				<span>{actual + 1} de {recorrido.pasos.length}</span>
+			<div class="responde">
+				<div class={{ conversa: cabe && algoritmo.guion.pregunta }}>
+					<p class="frase" aria-live="polite">
+						{#if pregunta && abierta}
+							{pregunta.frase}
+						{:else if pregunta && dicha}
+							{dicha.vista ? '' : 'Eso es. '}{pregunta.contesta[dicha.valor]}
+						{:else if paso.devuelve !== undefined}
+							{paso.frase ?? `Devuelve ${resumir(paso.devuelve, 60)}.`}
+						{:else}
+							{paso.frase ?? `Está por ejecutar la línea ${paso.linea}.`}
+						{/if}
+					</p>
+					{#if pregunta && abierta}
+						<div class="fila">
+							{#each botones as valor (valor)}
+								<button
+									type="button"
+									class={{ elegido: dicha?.valor === valor }}
+									onclick={() => contestar(valor)}
+								>
+									{valor === 'None' ? 'Ninguno' : valor}
+								</button>
+							{/each}
+							<button
+								type="button"
+								class="discreto"
+								onclick={() => contestar(pregunta.respuesta, true)}
+							>
+								No lo sé
+							</button>
+							<p class="replica" aria-live="polite">
+								{dicha ? pregunta.contesta[dicha.valor] : ''}
+							</p>
+						</div>
+					{/if}
+				</div>
+				<div class="mandos">
+					<button
+						type="button"
+						class="icono"
+						aria-label="Anterior"
+						disabled={actual === 0}
+						onclick={() => mover(-1)}
+					>
+						<ChevronLeft />
+					</button>
+					<button type="button" class="principal" bind:this={reproductor} onclick={reproducir}>
+						{#if andando}<Pause class="lleno" />{:else}<Play class="lleno" />{/if}
+						{andando ? 'Pausar' : 'Reproducir'}
+					</button>
+					<button
+						type="button"
+						class="icono"
+						aria-label="Siguiente"
+						disabled={actual === ultimo}
+						onclick={() => mover(1)}
+					>
+						<ChevronRight />
+					</button>
+					<input
+						type="range"
+						min="0"
+						max={ultimo}
+						bind:value={actual}
+						oninput={() => (andando = false)}
+						aria-label="Paso"
+						style:--lleno="{(actual / (ultimo || 1)) * 100}%"
+					/>
+					<span>{actual + 1} de {recorrido.pasos.length}</span>
+				</div>
+				{#if recorrido.total_pasos > recorrido.pasos.length}
+					<p class="nota">Aquí se ven solo los primeros {recorrido.pasos.length} pasos.</p>
+				{/if}
 			</div>
-			{#if recorrido.total_pasos > recorrido.pasos.length}
-				<p class="nota">Aquí se ven solo los primeros {recorrido.pasos.length} pasos.</p>
-			{/if}
 		</div>
-		<div class="variables">
-			{#if conFlujo}
-				<FlujoEuclides {recorrido} {actual} />
-			{:else}
-				<Variables variables={paso.variables} {previas} />
-			{/if}
+		<div class="pieza">
+			<p class="cabecera"><Variable />Variables</p>
+			<div class="variables">
+				{#if conFlujo}
+					<FlujoEuclides {recorrido} {actual} />
+				{:else}
+					<Variables variables={paso.variables} {previas} />
+				{/if}
+			</div>
 		</div>
 	</div>
 
-	<h2 id="vueltas">Vuelta por vuelta</h2>
-	<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-	<div class="rueda" bind:this={rueda} tabindex="0" role="region" aria-labelledby="vueltas">
-		<table>
-			<thead>
-				<tr>
-					<th>Vuelta</th>
-					{#each [...columnas, ...nuevas] as columna (columna)}
-						<th><code>{columna}</code></th>
-					{/each}
-					{#if extra}<th><code>{extra}</code></th>{/if}
-					{#if conDentro}<th>Vueltas de dentro</th>{/if}
-				</tr>
-			</thead>
-			<tbody>
-				{#each visibles as vuelta, i (vuelta.paso)}
-					<tr class={{ activa: i === visibles.length - 1 }}>
-						<td>{vuelta.numero ?? 'fin'}</td>
-						{#each columnas as columna (columna)}
-							{@render celda(vuelta.valores[columna])}
+	<div class="pieza tabla">
+		<h2 id="vueltas" class="cabecera"><Table />Vuelta por vuelta</h2>
+		<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+		<div class="rueda" bind:this={rueda} tabindex="0" role="region" aria-labelledby="vueltas">
+			<table>
+				<thead>
+					<tr>
+						<th>Vuelta</th>
+						{#each [...columnas, ...nuevas] as columna (columna)}
+							<th><code>{columna}</code></th>
 						{/each}
-						{#each nuevas as columna (columna)}
-							{@render celda(
-								vuelta.cierre !== null && vuelta.cierre <= actual
-									? vuelta.nuevas[columna]
-									: undefined
-							)}
-						{/each}
-						{#if extra}<td>{vuelta.extra ?? ''}</td>{/if}
-						{#if conDentro}
-							{@render celda(
-								vuelta.cierre !== null && vuelta.cierre <= actual ? `${vuelta.dentro}` : undefined,
-								true
-							)}
-						{/if}
+						{#if extra}<th><code>{extra}</code></th>{/if}
+						{#if conDentro}<th>Vueltas de dentro</th>{/if}
 					</tr>
-				{/each}
-			</tbody>
-		</table>
+				</thead>
+				<tbody>
+					{#each visibles as vuelta, i (vuelta.paso)}
+						<tr class={{ activa: i === visibles.length - 1 }}>
+							<td>{vuelta.numero ?? 'fin'}</td>
+							{#each columnas as columna (columna)}
+								{@render celda(vuelta.valores[columna])}
+							{/each}
+							{#each nuevas as columna (columna)}
+								{@render celda(
+									vuelta.cierre !== null && vuelta.cierre <= actual
+										? vuelta.nuevas[columna]
+										: undefined
+								)}
+							{/each}
+							{#if extra}<td>{vuelta.extra ?? ''}</td>{/if}
+							{#if conDentro}
+								{@render celda(
+									vuelta.cierre !== null && vuelta.cierre <= actual
+										? `${vuelta.dentro}`
+										: undefined,
+									true
+								)}
+							{/if}
+						</tr>
+					{/each}
+				</tbody>
+			</table>
+		</div>
 	</div>
 {/if}
 
 <style>
-	.resultado {
-		margin: 1.25rem 0 2.5rem;
-	}
 	.mesa {
 		display: grid;
+		margin-top: 1rem;
 		grid-template-columns: fit-content(min(42rem, 63%)) minmax(0, 1fr);
 		grid-template-rows: auto 1fr;
-		gap: 2rem 3.5rem;
-		align-items: start;
+		gap: 1rem;
 	}
-	.mesa > :global(.codigo) {
-		margin: 0;
+	.codigo {
 		min-width: 23rem;
 	}
 	/* El ancho de la columna lo decide el código, no los valores, que cambian a cada paso. */
 	.variables {
+		padding: 1rem;
 		contain: inline-size;
 	}
 	.escena {
+		display: flex;
+		flex-direction: column;
 		grid-column: 2;
 		grid-row: 1 / 3;
+	}
+	/* Los dibujos se ajustan al hueco que les queda, sin contar los márgenes. */
+	.lienzo,
+	.responde {
 		container-type: inline-size;
 	}
+	/* El dibujo, en medio de lo que le queda. */
+	.lienzo {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		justify-content: center;
+		padding: 1.25rem;
+	}
 	.frase {
-		margin: 1.5rem 0 1.25rem;
+		margin: 0 0 1rem;
 		font-size: 1.125rem;
 		min-height: 1.6em;
 	}
 	/* Sitio para la pregunta y sus botones, para que los mandos no salten. */
 	.conversa {
-		min-height: 9.5rem;
+		min-height: 8.5rem;
 		padding-bottom: 1rem;
 	}
 	.elegido {
@@ -338,9 +345,9 @@
 		align-items: center;
 		gap: 0.5rem;
 	}
-	.icono {
+	.mandos .icono {
 		width: 2.75rem;
-		padding: 0;
+		min-height: 2.75rem;
 	}
 	.mandos .principal {
 		min-width: 8.5rem;
@@ -354,15 +361,31 @@
 		flex: 1 1 11rem;
 		margin: 0 1rem;
 	}
+	.tabla {
+		margin-top: 1rem;
+		overflow: clip;
+	}
 	.rueda {
 		max-height: 26rem;
+		margin: 0;
 	}
 	table {
 		width: 100%;
 		font: 0.9375rem/1.5 var(--mono);
 	}
+	th {
+		position: sticky;
+		top: 0;
+		background: var(--pieza);
+	}
 	th code {
 		font-size: inherit;
+	}
+	:is(th, td):first-child {
+		padding-left: 1rem;
+	}
+	tr:last-child td {
+		border: 0;
 	}
 	td {
 		white-space: nowrap;
@@ -387,7 +410,7 @@
 		.mesa {
 			grid-template-columns: minmax(0, 1fr);
 		}
-		.mesa > :global(.codigo) {
+		.codigo {
 			min-width: 0;
 		}
 		.escena {
@@ -398,7 +421,7 @@
 		}
 	}
 	/* La frase reserva dos líneas y, si no cabe todo en una fila, la barra baja con su cuenta. */
-	@container (max-width: 34rem) {
+	@container (max-width: 32rem) {
 		.frase {
 			min-height: 3.2em;
 		}

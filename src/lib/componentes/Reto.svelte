@@ -1,4 +1,5 @@
 <script lang="ts">
+	import SquarePen from '@lucide/svelte/icons/square-pen';
 	import { onMount, type Snippet } from 'svelte';
 	import { almacen } from '#lib/almacen.svelte.ts';
 	import { losQueUsa } from '#lib/archivos.ts';
@@ -13,6 +14,8 @@
 		/** Con qué nombre se guarda lo que se escribe. */
 		clave: string;
 		etiqueta: string;
+		/** Lo que se lee en su cabecera. */
+		titulo?: string;
 		inicio: string;
 		/** Cómo se llamaba antes la función. Lo guardado con ese nombre se conserva. */
 		antes?: string;
@@ -29,6 +32,7 @@
 	let {
 		clave,
 		etiqueta,
+		titulo = '',
 		inicio,
 		antes = '',
 		casos,
@@ -87,56 +91,63 @@
 	}
 </script>
 
-<!-- El editor pesa bastante: se descarga solo aquí. -->
-<div class="editor" style:min-height="{inicio.split('\n').length * 1.7 + 1.5}rem">
-	{#await import('./Editor.svelte') then { default: Editor }}
-		<Editor {codigo} {etiqueta} alCambiar={cambiar} alEjecutar={comprobar} />
-	{/await}
-</div>
-<div class="fila">
-	<button type="button" class="principal" disabled={ocupado} onclick={comprobar}>Comprobar</button>
-	<button type="button" class="discreto" onclick={volver}>Volver al código inicial</button>
-</div>
+<div class="pieza">
+	{#if titulo}<p class="cabecera"><SquarePen />{titulo}</p>{/if}
+	<!-- El editor pesa bastante: se descarga solo aquí. -->
+	<div class="editor" style:min-height="{inicio.split('\n').length * 1.7 + 1.5}rem">
+		{#await import('./Editor.svelte') then { default: Editor }}
+			<Editor {codigo} {etiqueta} alCambiar={cambiar} alEjecutar={comprobar} />
+		{/await}
+	</div>
+	<div class="fila mandos">
+		<button type="button" class="principal" disabled={ocupado} onclick={comprobar}>
+			Comprobar
+		</button>
+		<button type="button" class="discreto" onclick={volver}>Volver al código inicial</button>
+	</div>
 
-<div class="salida" aria-live="polite">
-	{#if ocupado}
-		<p>Ejecutando…</p>
-	{:else if fallo}
-		<p class="aviso">{fallo}</p>
-	{:else if probados.length}
-		<p class="veredicto">
-			{#if cortado}
-				<!-- Si otras pruebas sí dieron algo, se dice en cuál falla. -->
-				{probados.some((caso) => caso.resultado !== null) ? `Con ${cortado.expresion} falla.` : ''}
-				{explicar(cortado, cortado.expresion.split('(')[0] ?? '')}
-			{:else if probados.every((caso) => caso.bien)}
-				Funciona en todos los casos.
-			{:else}
-				Todavía no.
-			{/if}
-		</p>
-		<div class="rueda">
-			<table>
-				<thead>
-					<tr><th>Prueba</th><th>Debe dar</th><th>Da</th><th></th></tr>
-				</thead>
-				<tbody>
-					{#each probados as caso (caso.expresion)}
-						<tr>
-							<td><code>{caso.expresion}</code></td>
-							<td>{caso.esperado}</td>
-							<td>
-								{caso.resultado === 'None' && caso.esperado !== 'None'
-									? 'nada: falta el return'
-									: (caso.resultado ?? '—')}
-							</td>
-							<td class={{ aviso: !caso.bien }}>{caso.bien ? 'bien' : 'mal'}</td>
-						</tr>
-					{/each}
-				</tbody>
-			</table>
-		</div>
-	{/if}
+	<div class={['salida', { responde: ocupado || fallo || probados.length }]} aria-live="polite">
+		{#if ocupado}
+			<p>Ejecutando…</p>
+		{:else if fallo}
+			<p class="aviso">{fallo}</p>
+		{:else if probados.length}
+			<p class="veredicto">
+				{#if cortado}
+					<!-- Si otras pruebas sí dieron algo, se dice en cuál falla. -->
+					{probados.some((caso) => caso.resultado !== null)
+						? `Con ${cortado.expresion} falla.`
+						: ''}
+					{explicar(cortado, cortado.expresion.split('(')[0] ?? '')}
+				{:else if probados.every((caso) => caso.bien)}
+					Funciona en todos los casos.
+				{:else}
+					Todavía no.
+				{/if}
+			</p>
+			<div class="rueda">
+				<table>
+					<thead>
+						<tr><th>Prueba</th><th>Debe dar</th><th>Da</th><th></th></tr>
+					</thead>
+					<tbody>
+						{#each probados as caso (caso.expresion)}
+							<tr>
+								<td><code>{caso.expresion}</code></td>
+								<td>{caso.esperado}</td>
+								<td>
+									{caso.resultado === 'None' && caso.esperado !== 'None'
+										? 'nada: falta el return'
+										: (caso.resultado ?? '—')}
+								</td>
+								<td class={{ aviso: !caso.bien }}>{caso.bien ? 'bien' : 'mal'}</td>
+							</tr>
+						{/each}
+					</tbody>
+				</table>
+			</div>
+		{/if}
+	</div>
 </div>
 
 {#each pistas as pista, i (i)}
@@ -162,8 +173,18 @@
 {/if}
 
 <style>
-	.editor {
-		margin: 1rem 0 0.8rem;
+	.pieza {
+		margin: 1rem 0;
+	}
+	.mandos {
+		padding: 0.75rem 1rem;
+		border-top: 1px solid var(--linea);
+	}
+	.rueda {
+		margin: 0.75rem 0 0;
+	}
+	tr:last-child td {
+		border: 0;
 	}
 	.llevar {
 		margin-top: 1.5rem;
@@ -172,7 +193,6 @@
 		margin-top: 1rem;
 	}
 	summary {
-		cursor: pointer;
 		color: var(--gris);
 	}
 </style>

@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Code from '@lucide/svelte/icons/code';
+	import type { Snippet } from 'svelte';
 	import type { Parte } from '#lib/fichas.ts';
 
 	interface Props {
@@ -12,8 +14,21 @@
 		alTocar?: (linea: number) => void;
 		/** El nombre de cada trozo, que se escribe al lado. */
 		partes?: Parte[];
+		/** Dentro de otra pieza, sin su borde. */
+		suelto?: boolean;
+		/** Lo que contesta, debajo. */
+		children?: Snippet;
 	}
-	let { lineas, titulo = '', activa = null, marcadas = [], alTocar, partes = [] }: Props = $props();
+	let {
+		lineas,
+		titulo = '',
+		activa = null,
+		marcadas = [],
+		alTocar,
+		partes = [],
+		suelto = false,
+		children
+	}: Props = $props();
 
 	/** Lo que ocupa la línea más larga, para que los nombres de las partes queden alineados. */
 	const largo = $derived(
@@ -32,47 +47,45 @@
 	{#if parte}<span class="parte">{n === parte.desde ? parte.nombre : ''}</span>{/if}
 {/snippet}
 
-{#if titulo}<p class="titulo" aria-hidden="true">{titulo}</p>{/if}
-<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-<div
-	class="codigo"
-	role="group"
-	style:--largo={largo}
-	aria-label={titulo || 'Código'}
-	tabindex={desborda && !alTocar ? 0 : undefined}
-	bind:this={caja}
-	bind:clientWidth={ancho}
->
-	{#each lineas as html, i (i)}
-		{#if alTocar}
-			<button
-				type="button"
-				class={['linea', { activa: activa === i + 1 }]}
-				aria-pressed={activa === i + 1}
-				onclick={() => alTocar(i + 1)}
-			>
-				{@render linea(html, i + 1)}
-			</button>
-		{:else}
-			<div class={['linea', { activa: activa === i + 1 || marcadas.includes(i + 1) }]}>
-				{@render linea(html, i + 1)}
-			</div>
-		{/if}
-	{/each}
+<div class={{ pieza: !suelto }}>
+	{#if titulo}<p class="cabecera" aria-hidden="true"><Code />{titulo}</p>{/if}
+	<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+	<div
+		class="codigo"
+		role="group"
+		style:--largo={largo}
+		aria-label={titulo || 'Código'}
+		tabindex={desborda && !alTocar ? 0 : undefined}
+		bind:this={caja}
+		bind:clientWidth={ancho}
+	>
+		{#each lineas as html, i (i)}
+			{#if alTocar}
+				<button
+					type="button"
+					class={['linea', { activa: activa === i + 1 }]}
+					aria-pressed={activa === i + 1}
+					onclick={() => alTocar(i + 1)}
+				>
+					{@render linea(html, i + 1)}
+				</button>
+			{:else}
+				<div class={['linea', { activa: activa === i + 1 || marcadas.includes(i + 1) }]}>
+					{@render linea(html, i + 1)}
+				</div>
+			{/if}
+		{/each}
+	</div>
+	{#if children}<div class="responde">{@render children()}</div>{/if}
 </div>
 
 <style>
+	.pieza:not(:first-child) {
+		margin-top: 1.25rem;
+	}
 	.codigo {
-		margin: 1.25rem 0 0.5rem;
+		padding: 0.5rem 0;
 		overflow-x: auto;
-	}
-	.titulo {
-		margin: 1.25rem 0 0;
-		font-size: 0.9375rem;
-		color: var(--gris);
-	}
-	.titulo + .codigo {
-		margin-top: 0.35rem;
 	}
 	.linea {
 		display: flex;
@@ -82,8 +95,7 @@
 		min-width: 100%;
 		min-height: 0;
 		padding: 0 0.75rem 0 0;
-		line-height: 2.1;
-		border-radius: 5px;
+		line-height: 2;
 		transition: background 0.25s;
 	}
 	button.linea {
@@ -107,10 +119,10 @@
 	.parte {
 		margin-left: 2rem;
 		padding-left: 0.75rem;
-		font: 0.9375rem/2.1 var(--letra);
+		font: 0.9375rem/2 var(--letra);
 		text-align: left;
 		color: var(--gris);
-		border-left: 2px solid var(--tenue);
+		border-left: 1px solid var(--tenue);
 	}
 	@media (max-width: 34rem) {
 		.linea {
@@ -121,7 +133,8 @@
 			padding: 0 0.75rem 0 0.25rem;
 		}
 		.parte {
-			margin-left: 0.5rem;
+			margin-left: 0.25rem;
+			padding: 0 0.5rem;
 			font-size: 0.875rem;
 		}
 	}

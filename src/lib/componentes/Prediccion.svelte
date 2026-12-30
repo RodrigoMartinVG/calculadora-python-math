@@ -52,23 +52,25 @@
 	}
 </script>
 
-<section>
-	<label for={id}>{@html bloque.pregunta}</label>
-	<form class="fila" onsubmit={comprobar}>
-		<input
-			{id}
-			bind:this={campo}
-			bind:value={respuesta}
-			inputmode="numeric"
-			autocomplete="off"
-			size="6"
-		/>
-		<button class="principal" disabled={ocupado}>Comprobar</button>
-		<button type="button" class="discreto" disabled={ocupado} onclick={() => revelar('')}>
-			No lo sé
-		</button>
+<section class="pieza">
+	<form onsubmit={comprobar}>
+		<label for={id}>{@html bloque.pregunta}</label>
+		<div class="fila">
+			<input
+				{id}
+				bind:this={campo}
+				bind:value={respuesta}
+				inputmode="numeric"
+				autocomplete="off"
+				size="6"
+			/>
+			<button class="principal" disabled={ocupado}>Comprobar</button>
+			<button type="button" class="discreto" disabled={ocupado} onclick={() => revelar('')}>
+				No lo sé
+			</button>
+		</div>
 	</form>
-	<div class="salida" aria-live="polite">
+	<div class={['salida', { responde: ocupado || fallo || veredicto }]} aria-live="polite">
 		{#if ocupado}
 			<p>Ejecutando…</p>
 		{:else if fallo}
@@ -82,14 +84,15 @@
 
 <style>
 	section {
-		margin-top: 2.5rem;
-		padding-top: 1.75rem;
-		border-top: 1px solid var(--linea);
+		margin-top: 1.5rem;
+	}
+	form {
+		padding: 1rem;
 	}
 	label {
 		display: block;
-		margin-bottom: 1rem;
-		font-size: 1.125rem;
+		margin-bottom: 0.85rem;
+		font-size: 1.0625rem;
 		font-weight: 500;
 	}
 </style>
