@@ -149,7 +149,7 @@ caso: producto_escalar([0.1, 0.2, 0.3], [1, 1, 1])
 pista: El ordenador guarda unas 16 cifras de cada decimal. Al sumar, las que no caben se pierden. ¿Se puede saber cuánto se ha perdido?
 idea: Se mira cuánto ha crecido el total de verdad, y se compara con lo que querías añadir. La diferencia es lo perdido. Se guarda, y se suma con el número siguiente.
 prueba: producto_escalar_sin_perder([0.1, 0.2, 0.3], [1, 1, 1]) = 0.6; producto_escalar_sin_perder([0.1] * 1000, [1] * 1000) = 100.0; producto_escalar_sin_perder([4, 2], [1, 3]) = 10
-cuesta: Cuatro cuentas más por vuelta. Y solo arregla las sumas: 0.1 × 3 ya da 0.30000000000000004 al multiplicar, y eso no lo recupera.
+cuesta: Tres cuentas más por vuelta. Y solo arregla las sumas: 0.1 × 3 ya da 0.30000000000000004 al multiplicar, porque el 0.1 no se guarda exacto, y eso no lo recupera.
 ```
 
 ```arreglado
@@ -158,7 +158,7 @@ producto_escalar_sin_perder
 
 **Ya sabes** recorrer dos listas a la vez y resumirlas en un número. Vuelve dentro de dos fichas: multiplicar matrices es hacer muchos productos escalares.
 
-**Hoy** así se busca por parecido. pgvector, que añade esa búsqueda a la base de datos PostgreSQL, guarda cada texto o cada foto como una lista de números, y tiene un signo solo para esta cuenta: `<#>`. Cuanto mayor es el producto, más se parecen.
+**Hoy** así se busca por parecido. pgvector, que añade esa búsqueda a la base de datos PostgreSQL, guarda cada texto o cada foto como una lista de números, y tiene un signo solo para esta cuenta: `<#>`. La da con el signo cambiado, para que lo más parecido salga primero.
 
 ## Variantes
 
@@ -194,7 +194,7 @@ Con `strict=True`, si una lista se acaba antes que la otra, da un error. Es el a
 
 ### Medir solo distancias
 
-Un albañil comprueba una esquina sin medir ángulos. Marca 3 metros en una pared y 4 en la otra. Si entre las dos marcas hay 5, es recta, porque 9 + 16 = 25. Si hay menos, la esquina es más cerrada; si hay más, más abierta. Esa diferencia **es** el producto escalar, dos veces.
+Un albañil comprueba una esquina sin medir ángulos. Marca 3 metros en una pared y 4 en la otra. Si entre las dos marcas hay 5, es recta, porque 9 + 16 = 25. Si hay menos, la esquina es más cerrada; si hay más, más abierta. Eleva al cuadrado lo que midas y réstaselo a 25. Lo que queda **es** el doble del producto escalar, y por eso el código termina dividiendo entre 2.
 
 ```variante
 funcion: producto_con_distancias
@@ -214,7 +214,9 @@ pista: En la primera posición, 3 − 0. En la segunda, 0 − 4. Cada una se mul
 explicacion: 9 + 16 = 25. Los dos largos al cuadrado también son 9 y 16. Al restar queda 0: la esquina es recta.
 ```
 
-Multiplica el triple, así que no se usa para ir más rápido. Se usa cuando solo puedes medir distancias. Y deja ver por qué el producto habla de ángulos: cuanto más juntas están las dos puntas, mayor es.
+Multiplica el triple, así que no se usa para ir más rápido. Lo que sirve es su última línea, cuando solo puedes medir distancias. Y deja ver por qué el producto habla de ángulos: si las flechas no cambian de largo, cuanto más juntas están las puntas, mayor es.
+
+Divide con `//` porque, con enteros, esa resta siempre es par. Con decimales hay que poner `/`.
 
 ### Cuál usar
 
@@ -224,7 +226,7 @@ Multiplica el triple, así que no se usa para ir más rápido. Se usa cuando sol
 | Las listas llegan de fuera, y pueden no medir lo mismo | `producto_escalar_seguro`, o `zip` con `strict=True` |
 | La escribes en un programa tuyo | La forma de `producto_escalar_emparejando` |
 | Son muchos decimales y tienen que cuadrar | `producto_escalar_sin_perder`, el arreglo de «Llevar al límite», o `math.sumprod` |
-| Solo sabes distancias | `producto_con_distancias` |
+| Solo sabes distancias | `producto_con_distancias`, su última línea |
 | Son listas de miles de números | `u @ v`, de `numpy`. Es lo que sigue, «En la práctica» |
 
 ## En la práctica
@@ -320,7 +322,7 @@ total
 Los precios están en otro orden, y da igual. Si faltara uno, daría un `KeyError` con su nombre. Las listas a secas se dejan para cuando el lugar significa algo, como este y norte, o para el momento de hacer la cuenta.
 
 ```python-nuevo
-Un diccionario escrito a mano: En `{"pan": 3}`, delante de los dos puntos va el nombre, y detrás, su valor. Con `compra["pan"]` se lee ese valor, y `for cosa in compra` va dando los nombres. Construirás uno por dentro en la etapa 7.
+Un diccionario escrito a mano: En `{"pan": 3}`, delante de los dos puntos va el nombre, y detrás, su valor. Con `compra["pan"]` se lee ese valor, y `for cosa in compra` va dando los nombres. Los usarás mucho en la etapa 7, y en la 11 construirás uno por dentro.
 ```
 
 ### Cuándo escribir la tuya
@@ -377,7 +379,7 @@ def codigo_valido(cifras):
     return producto_escalar(cifras, pesos) % 10 == 0
 ```
 
-Si todas valieran lo mismo, cambiar dos cifras de sitio no se notaría. Con el 1 y el 3 casi siempre se nota. Se escapa cuando las dos están juntas y se llevan 5, como un 1 y un 6: la suma cambia en 10, y sigue acabando igual.
+Si todas valieran lo mismo, cambiar de sitio dos cifras vecinas no se notaría. Con el 1 y el 3 casi siempre se nota. Se escapa cuando las dos se llevan 5, como un 1 y un 6: la suma cambia en 10, y sigue acabando igual.
 
 ### ¿Es recta la esquina?
 
@@ -410,7 +412,7 @@ El último caso tiene tres números por punto: es una pared que sube. El código
 
 ### ¿Quién tiene tus gustos?
 
-Tú y otras personas habéis puntuado las mismas películas, de −5 a 5. Escribe `quien_se_parece`, que recibe tus notas y una tabla con las de los demás, una fila por persona, y devuelve la posición de quien más se parece a ti. Si hay empate, la primera.
+Tú y otras personas habéis puntuado las mismas películas, de −5 a 5. Escribe `quien_se_parece`, que recibe tus notas y una tabla con las de los demás, una fila por persona, y devuelve la posición de quien más se parece a ti. Coincidir en una película que os encanta, o que odiáis, cuenta más que en una que os da igual. Llevaros la contraria resta. Si hay empate, la primera.
 
 ```problema
 clase: Combinarlo
@@ -437,4 +439,4 @@ def quien_se_parece(mias, demas):
     return mejor
 ```
 
-Es la idea de muchos programas que recomiendan. Tiene una trampa: quien pone siempre 5 y −5 gana con facilidad, porque sus números son grandes. Para evitarlo se divide entre los largos de las dos listas, y queda solo la dirección.
+Es la idea de muchos programas que recomiendan. Tiene una trampa: quien pone siempre 5 y −5 gana con facilidad, porque sus números son grandes. Para evitarlo se divide entre lo que miden las dos flechas, y queda solo la dirección.

@@ -51,8 +51,8 @@
 					{#if antes}
 						<p class="nota">
 							<code><PorFilas texto={antes.expresion} /></code>
-							{#if antes.daba === 'LIMITE'}no terminaba{:else if antes.daba === 'MEMORIA'}no cabía
-								en la memoria{:else}daba <code><PorFilas texto={antes.daba} /></code>{/if}
+							{#if antes.daba === 'LIMITE'}no llegaba al final{:else if antes.daba === 'MEMORIA'}no
+								cabía en la memoria{:else}daba <code><PorFilas texto={antes.daba} /></code>{/if}
 						</p>
 					{/if}
 				</div>

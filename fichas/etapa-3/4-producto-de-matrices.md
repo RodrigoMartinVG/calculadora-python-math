@@ -96,7 +96,7 @@ fallo: Con la {dicha} sale otra casilla: la ({dicha[5]}, {dicha[-1]}).
 
 **Por qué las medidas tienen que encajar.** El producto escalar empareja números uno a uno. Las filas de `a` necesitan tantos números como tienen las columnas de `b`. En la compra es evidente: si la lista tiene dos productos, hacen falta dos precios.
 
-**Por qué el orden importa.** `producto(a, b)` cruza las filas de `a` con las columnas de `b`. Al darlas vuelta se cruzan otras filas con otras columnas, y sale otra cosa. A veces ni siquiera se puede. Con los números, 3 × 5 y 5 × 3 dan lo mismo; con las matrices, casi nunca.
+**Por qué el orden importa.** `producto(a, b)` cruza las filas de `a` con las columnas de `b`. Si cambias el orden, se cruzan otras filas con otras columnas, y sale otra cosa. A veces ni siquiera se puede. Con los números, 3 × 5 y 5 × 3 dan lo mismo; con las matrices, casi nunca.
 
 **Cuánto cuesta.** Un producto escalar por casilla. Con dos matrices de 100 por 100 son 10 000 casillas, y cada una pide 100 multiplicaciones: un millón en total. Con el doble de filas y de columnas, ocho veces más.
 
@@ -156,7 +156,7 @@ Hay dos cosas que mirar antes de multiplicar: si las medidas encajan, y cuánto 
 producto([[1, 1], [0, 1]], [[1, 0], [1, 1]]) = [[2, 1], [1, 1]] | Correcto. Guárdalo para compararlo con el siguiente.
 producto([[1, 0], [1, 1]], [[1, 1], [0, 1]]) = [[1, 1], [1, 2]] | Correcto. Son las mismas dos matrices al revés, y el resultado es otro.
 producto([[1], [2]], [[3, 4], [5, 6]]) = [[3, 4], [6, 8]] | Falla sin avisar. Es de 2 por 1 y de 2 por 2: no encajan, y la segunda fila de `b` se ignora. En otros casos sí hay un error, pero salta dentro de `producto_escalar`, lejos de la causa.
-producto(producto([[1]] * 800, [[1] * 800]), [[1]] * 800) = LIMITE | No termina. Son tres matrices muy estrechas. Las dos primeras dan una de 800 por 800, y el resultado solo tiene 800 números.
+producto(producto([[1]] * 800, [[1] * 800]), [[1]] * 800) = LIMITE | La página se detiene antes. Son tres matrices muy estrechas. Las dos primeras dan una de 800 por 800, y el resultado solo tiene 800 números.
 ```
 
 ```arreglo
@@ -190,7 +190,7 @@ Empezando por la izquierda son 1 280 000 multiplicaciones. Por la derecha, 160
 
 **Ya sabes** armar un algoritmo con otros. Este lo vas a usar en el problema de cierre de la etapa, y vuelve en la potencia de matrices (etapa 9).
 
-**Hoy** hay una matriz detrás de cada cosa que gira en una pantalla. Si en una página web pides girar algo un cuarto de vuelta, con `rotate(90deg)`, el navegador lo guarda como `matrix(0, 1, -1, 0, 0, 0)`. Los cuatro primeros números son la matriz que giró la flecha en el reto, leída por columnas. Y las tarjetas gráficas están hechas para multiplicar por matrices muchos puntos a la vez.
+**Hoy** hay una matriz detrás de cada cosa que gira en una pantalla. Si en una página web pides girar algo un cuarto de vuelta, con `rotate(90deg)`, el navegador lo guarda como `matrix(0, 1, -1, 0, 0, 0)`. Los cuatro primeros números son la matriz que giró la flecha en el reto, leída por columnas. En la pantalla gira hacia el otro lado, porque ahí el segundo número se cuenta hacia abajo. Y las tarjetas gráficas están hechas para multiplicar por matrices muchos puntos a la vez.
 
 ## Variantes
 
@@ -203,7 +203,7 @@ Así sale en los libros. No llama a nadie: la fila, la columna y la suma están 
 ```variante
 funcion: producto_con_tres_bucles
 tipo: Escrita de otra forma
-mide: casillas = 7; multiplicaciones = 8
+mide: productos escalares = 7; multiplicaciones = 8
 datos: [[2, 1], [1, 3]], [[3, 4], [5, 2]]; [[1, 2, 3]], [[4], [5], [6]]
 iguales: len(a[0]) == len(b)
 ```
@@ -217,7 +217,7 @@ pista: Son tres bucles, uno dentro de otro, y cada uno da 3 vueltas.
 explicacion: 3 × 3 × 3. Con 6 por 6 serían 216, ocho veces más. La oficial multiplica las mismas veces, pero el tercer bucle está dentro de `producto_escalar`, y no se ve.
 ```
 
-Gana en que se ve lo que cuesta. Pierde en que hay que leer tres índices a la vez, y es muy fácil cruzarlos. Con piezas, cada una se puede probar por su cuenta.
+En la tabla, cada producto escalar de la oficial esconde varias multiplicaciones: el trabajo es el mismo. Gana en que se ve lo que cuesta. Pierde en que hay que leer tres índices a la vez, y es muy fácil cruzarlos. Con piezas, cada una se puede probar por su cuenta.
 
 ### Mezclar filas enteras
 
@@ -226,7 +226,7 @@ La fila de Ana se puede sacar de otra manera. Compra 2 panes: son 2 veces la fil
 ```variante
 funcion: producto_por_filas
 tipo: Otra idea
-mide: casillas = 7; multiplicaciones = 8
+mide: productos escalares = 7; multiplicaciones = 8
 datos: [[2, 1], [1, 3]], [[3, 4], [5, 2]]; [[0, 2], [3, 0]], [[1, 1], [1, 1]]
 iguales: len(a[0]) == len(b)
 ```
@@ -241,7 +241,7 @@ pista: Con un 0 no se compra nada, y esa fila de precios no hace falta ni mirarl
 explicacion: Los dos ceros se saltan. Quedan dos números, y cada uno multiplica una fila de dos. La oficial multiplica 8 veces, también por 0.
 ```
 
-Con una tabla llena no ahorra nada. Pero muchas tablas de verdad están casi vacías: en una red de mil personas, cada una conoce a unas pocas, y lo demás son ceros.
+La oficial hace 4 productos escalares, y cada uno son 2 multiplicaciones: 8. Con una tabla llena, esta también hace 8, y no ahorra nada. Pero muchas tablas de verdad están casi vacías: en una red de mil personas, cada una conoce a unas pocas, y lo demás son ceros.
 
 ### Cuál usar
 
@@ -255,7 +255,7 @@ Con una tabla llena no ahorra nada. Pero muchas tablas de verdad están casi vac
 
 ## En la práctica
 
-Es una de las cuentas más repetidas del mundo, y hay programas dedicados solo a hacerla deprisa.
+Hay programas dedicados solo a hacer esta cuenta deprisa.
 
 ### Lo que se usa
 
@@ -314,7 +314,7 @@ prepara: a = [[random.randrange(100) for _ in range(n)] for _ in range(n)]
 prepara: A = np.array(a)
 da: 20 a 500
 al crecer: se detiene
-explicacion: Decenas de veces, y desde muy pronto. Después ya no crece: los dos hacen un millón de multiplicaciones, y uno tarda siempre lo mismo más en cada una. Con 2 por 2 están casi igual.
+explicacion: Decenas de veces, y desde muy pronto. Después ya no crece: los dos hacen un millón de multiplicaciones, y en cada una la tuya tarda unas cuantas veces más, siempre las mismas. Con 2 por 2 están casi igual.
 ```
 
 ### Qué límites quita
@@ -413,7 +413,7 @@ Multiplicar un número por 1 lo deja igual. ¿Hay una matriz que haga lo mismo? 
 clase: Darle la vuelta
 casos: identidad(2) = [[1, 0], [0, 1]]; identidad(1) = [[1]]; identidad(4) = [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]]; identidad(3) = [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
 pista: En la compra, ¿qué tendría que pedir cada persona para que su fila fuera igual que una fila de precios?
-pista: Uno de un solo producto y nada de los demás. La persona 0 pide el producto 0, la 1, el 1… Son ceros, con un 1 en la diagonal.
+pista: Uno de un solo producto y nada de los demás. La persona 0 pide solo el producto 0. La persona 1, solo el producto 1. Son ceros, con un 1 en la diagonal.
 ```
 
 ```empieza

@@ -74,7 +74,7 @@ def mejor_bajada(puertas):
     return mejor[0]
 ```
 
-**Venía del triángulo de Pascal.** Allí se sumaban los dos números de al lado; aquí se elige el mejor. Con 20 filas hay 524 288 bajadas, y salen 210 sumas. Empezar por el final para no arrepentirse después es una idea que vuelve muchas veces.
+**Venía del triángulo de Pascal.** Allí se sumaban los dos de arriba; aquí se elige el mejor de los dos de abajo. Con 20 filas hay 524 288 bajadas, y salen 210 sumas. Empezar por el final para no arrepentirse después es una idea que vuelve muchas veces.
 
 ```datos
 2**19 = 524288
@@ -83,7 +83,7 @@ sum(range(1, 21)) = 210
 
 ### En blanco y negro
 
-En una foto en color, cada punto son tres números: cuánto rojo, cuánto verde y cuánto azul. Para pasarla a gris no se hace la media, porque el verde se ve mucho más que el azul. Se toman 299 partes de rojo, 587 de verde y 114 de azul, de cada 1000. Escribe `a_grises`, que recibe la foto, una tabla de puntos, y devuelve la tabla de grises, sin decimales.
+En una foto en color, cada punto son tres números: cuánto rojo, cuánto verde y cuánto azul. Para pasarla a gris no se hace la media, porque el verde se ve mucho más que el azul. Se toman 299 partes de rojo, 587 de verde y 114 de azul, de cada 1000. Escribe `a_grises`, que recibe la foto, una tabla de puntos, y devuelve la tabla de grises. Los decimales se quitan, sin redondear.
 
 ```problema
 casos: a_grises([[[255, 255, 255], [0, 0, 0]]]) = [[255, 0]]; a_grises([[[255, 0, 0], [0, 255, 0], [0, 0, 255]]]) = [[76, 149, 29]]; a_grises([[[100, 50, 20]], [[10, 20, 30]]]) = [[61], [18]]; a_grises([[[158, 63, 42], [43, 20, 249]]]) = [[89, 52]]
@@ -113,7 +113,7 @@ def a_grises(foto):
     return grises
 ```
 
-**Venía de los vectores.** Una media es un producto escalar en el que todos pesan lo mismo. Aquí cada color pesa lo suyo. Son los pesos que usa Pillow, la librería de imágenes más usada de Python.
+**Venía de los vectores.** Una media es un producto escalar en el que todos pesan lo mismo. Aquí cada color pesa lo suyo. Son los pesos que usa Pillow, la librería que tiene el filtro de difuminar. Pillow, además, redondea.
 
 ### Un mes en la pared
 
@@ -144,7 +144,7 @@ def calendario(primero, dias):
     return semanas
 ```
 
-**Venía de una variante de la transpuesta**, la que preparaba la tabla y dejaba cada número en su sitio. Los dos índices salen de una sola división: el resultado es la fila, y lo que sobra, la columna. Así guarda `numpy` sus tablas, con todos los números seguidos.
+**Venía de una variante de la transpuesta**, la que preparaba la tabla y dejaba cada número en su sitio. Los dos índices salen de una sola división: el resultado es la fila, y lo que sobra, la columna. El `+ 6` del principio redondea hacia arriba: una semana a medias también necesita su fila. Así guarda `numpy` sus tablas, con todos los números seguidos.
 
 ### El robot obediente
 

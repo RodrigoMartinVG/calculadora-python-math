@@ -147,7 +147,7 @@ def fila_pascal(n):
     return fila
 ```
 
-Hace las mismas sumas, pero solo recuerda dos filas a la vez. Decidir qué guardar y qué olvidar es media programación.
+Hace las mismas sumas, pero solo recuerda dos filas a la vez.
 
 ## Llevar al límite
 
@@ -157,7 +157,7 @@ En los dos que fallan, el problema está en lo que se pide: algo que no existe, 
 pascal(1) = [[1]] | Correcto. Una tabla con una sola fila, y esa fila con un solo número.
 pascal(0) = [] | Correcto. Sin filas, la tabla queda vacía.
 pascal(-3) = [] | Falla sin avisar. No existe una tabla de −3 filas, y el programa responde como si nada.
-pascal(2000) = LIMITE | No termina. Son casi dos millones de sumas, con números de cientos de cifras. Si solo quieres la última fila, sobran las demás.
+pascal(2000) = LIMITE | La página se detiene antes de acabar. Son casi dos millones de sumas, con números de cientos de cifras. Si solo quieres la última fila, sobran las demás.
 ```
 
 ```arreglo
@@ -185,7 +185,7 @@ fila_sola
 
 **Ya sabes** guardar una tabla y llenarla con lo que ya tiene escrito. Es la idea con la que se comparan dos textos: vuelve en la subsecuencia común y en la distancia de edición (etapa 7).
 
-**Hoy** estos números están en las fotos. Para achicar una sin que se vea rota, OpenCV, una librería de imágenes, primero la suaviza: mezcla cada punto con sus vecinos, y les da de peso 1, 4, 6, 4 y 1. Es la fila 4. El del centro pesa más, igual que la bola cae más veces en el centro.
+**Hoy** estos números están en las fotos. OpenCV, una librería de imágenes, tiene una función que deja una foto en la mitad: `pyrDown`. Para que no se vea rota, antes la suaviza. Mezcla cada punto con sus vecinos, y les da de peso 1, 4, 6, 4 y 1. Es la fila 4. El del centro pesa más, igual que la bola cae más veces en el centro.
 
 ## Variantes
 
@@ -208,12 +208,12 @@ pregunta: Con `pascal_camino_a_camino(5)`, ¿cuántos caminos sigue en total, co
 respuesta: 31
 comprobar: veces 11 pascal_camino_a_camino(5)
 si 16: Esos son solo los de la fila 4. Las de arriba también tienen los suyos.
-si 32: Es uno menos. La fila 0 tiene un solo camino: no moverse.
+si 32: Casi. Las filas tienen 1, 2, 4, 8 y 16 caminos. Súmalos: se quedan a uno del 32.
 pista: Con cada clavo hay el doble de caminos. La fila 0 tiene 1, la fila 1 tiene 2, la 2 tiene 4…
 explicacion: 1 + 2 + 4 + 8 + 16. La oficial llena las mismas cinco filas con 6 sumas. Y con cada fila que añades, esta trabaja el doble.
 ```
 
-Con 12 filas ya son 4095 caminos contra 55 sumas. Sirve para comprobar que el triángulo cuenta lo que dice, no para usarla.
+Con 12 filas ya son 4095 caminos contra 55 sumas. No es para usarla. Sirve para comprobar que el triángulo cuenta lo que dice.
 
 ### Un cero a cada lado
 
@@ -237,7 +237,7 @@ pista: Cada vuelta guarda una fila y prepara la que viene, puntas incluidas: 2 s
 explicacion: 2 + 3 + 4 + 5. Suma también en las puntas, y prepara una fila que nadie va a usar. A cambio, el bucle de dentro no tiene ninguna excepción.
 ```
 
-Hace más sumas, y aun así mucha gente la prefiere: con menos excepciones hay menos sitios donde equivocarse. Rodear una tabla de ceros es un truco que volverás a usar en el juego de la vida.
+Hace más sumas, pero con menos excepciones hay menos sitios donde equivocarse. Rodear una tabla de ceros es un truco que volverás a usar en el juego de la vida.
 
 ### Cuál usar
 
@@ -422,7 +422,7 @@ def caminos_con_obras(plano):
     return arriba[ancho]
 ```
 
-Una sola condición, y cuenta en cualquier ciudad. Aquí `math.comb` no puede ayudarte: solo sabe de tableros enteros. Una idea sencilla que se deja cambiar vale más que una fórmula.
+Una sola condición, y cuenta en cualquier ciudad. Aquí `math.comb` no puede ayudarte: solo sabe de tableros enteros.
 
 ### Lo que suman los dados
 
@@ -459,4 +459,4 @@ def sumas_de_dados(dados, total):
     return maneras[total]
 ```
 
-Es el triángulo de Pascal de una moneda con seis caras. Con cuatro dados hay 6 × 6 × 6 × 6 = 1296 tiradas, y en 146 sale 14, el total que más se repite. Lo del centro siempre tiene más caminos.
+Es el triángulo de Pascal con seis caminos en cada clavo, en lugar de dos. Con cuatro dados hay 6 × 6 × 6 × 6 = 1296 tiradas, y en 146 sale 14, el total que más se repite. Lo del centro siempre tiene más caminos.

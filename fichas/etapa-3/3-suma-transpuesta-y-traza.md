@@ -3,7 +3,7 @@ funcion: transpuesta
 acompañan: sumar, traza
 entradas: a = [[1, 2, 3], [4, 5, 6]]
 columnas: j, fila
-resumen: Gira una tabla para que sus filas pasen a ser columnas, y enseña a recorrerla en cualquier orden.
+resumen: Le da la vuelta a una tabla para que sus filas pasen a ser columnas, y enseña a recorrerla en cualquier orden.
 aprendes: a recorrer una tabla con dos bucles, por filas o por columnas, y a saber cuándo conviene darle la vuelta.
 siguiente: Ya puedes tener a mano las filas de una tabla y las columnas de otra. Falta cruzarlas.
 
@@ -28,7 +28,7 @@ La forma torpe es ir a buscarlos cada vez, saltando de fila en fila. Si quieres 
 | Partida 1 | 2 | 5 |
 | Partida 2 | 3 | 6 |
 
-Son 6 viajes en total. Ahora cada partida es una lista, y todo lo que sabes hacer con una lista sirve para ella.
+Son 6 viajes saltando de fila en fila, y ya no hay que saltar más. Ahora cada partida es una lista, y todo lo que sabes hacer con una lista sirve para ella.
 
 Una tabla de números se llama **matriz**. Esta tiene 2 filas y 3 columnas, y se dice que es de 2 por 3. La que sale al darle la vuelta es su **transpuesta**.
 
@@ -177,7 +177,7 @@ transpuesta_segura
 
 **Ya sabes** recorrer una tabla en el orden que quieras, y darle la vuelta. En la ficha siguiente sirve para tener a mano las columnas de una matriz.
 
-**Hoy** muchas tablas enormes se guardan ya giradas. Apache Parquet, un formato muy usado para guardar datos, va por columnas: primero una entera, después la siguiente. Así, para sumar una sola no hay que leer las demás.
+**Hoy** muchas tablas enormes se guardan ya con la vuelta dada. Apache Parquet, un formato muy usado para guardar datos, las parte en bloques de filas, y dentro de cada uno guarda juntos los números de cada columna. Así, para sumar una sola no hay que leer las demás.
 
 ## Variantes
 
@@ -201,11 +201,11 @@ respuesta: 3
 comprobar: vueltas transpuesta_corta([[1, 2, 3], [4, 5, 6]])
 si 2: Esas son las filas. `zip` toma un número de cada una en cada vuelta.
 si 6: Esas son las casillas. `zip` da la columna entera de una vez.
-pista: En la primera vuelta, `columna` es (1, 4). ¿Cuántas más quedan?
+pista: En la primera vuelta, `columna` es (1, 4), y en la segunda, (2, 5). ¿Cuántas hay en total?
 explicacion: Una por columna, como el bucle de fuera de la oficial. Las casillas también se copian de una en una, pero no lo ves: lo hace Python por dentro.
 ```
 
-`zip` da cada columna como una tupla, con paréntesis, y `list` la pasa a lista. Además, con `strict=True` avisa si una fila mide distinto, y con una tabla vacía da otra vacía. Resuelve los dos límites sin una sola comprobación escrita por ti.
+`zip` da cada columna entre paréntesis, como las parejas de la regla de Horner, y `list` la pasa a lista. Además, con `strict=True` avisa si una fila mide distinto, y con una tabla vacía da otra vacía. Resuelve los dos límites sin una sola comprobación escrita por ti.
 
 ```python-nuevo
 `zip(*a)`: El asterisco reparte la lista: es como escribir `zip(a[0], a[1])`, con tantas filas como haya.
@@ -227,13 +227,13 @@ iguales: True
 pregunta: Con una matriz de 2 filas y 5 columnas, ¿cuántas filas de ceros prepara?
 respuesta: 5
 comprobar: veces 4 transpuesta_colocando([[1, 2, 3, 4, 5], [6, 7, 8, 9, 10]])
-si 2: Esas son las filas de la vieja. La nueva está girada.
+si 2: Esas son las filas de la vieja. La nueva tiene las filas y las columnas cambiadas.
 si 10: Esas son las casillas. Cada fila de ceros se prepara de una vez.
 pista: ¿Cuántas filas va a tener la tabla nueva?
 explicacion: La nueva es de 5 por 2: cinco filas, y cada una con dos ceros esperando su número.
 ```
 
-Las copias son las mismas. Conviene cuando la tabla llega poco a poco, fila a fila, como al leer un archivo. Con la primera fila ya puedes colocar sus números, sin tener las demás.
+Las copias son las mismas. La idea conviene cuando la tabla llega fila a fila, como al leer un archivo, y sabes cuántas van a ser. Con la primera ya puedes colocar sus números, sin tener las demás.
 
 ### Cuál usar
 
@@ -241,7 +241,7 @@ Las copias son las mismas. Conviene cuando la tabla llega poco a poco, fila a fi
 |---|---|
 | Quieres ver qué va a cada sitio | `transpuesta` |
 | La escribes en un programa tuyo | La forma de `transpuesta_corta` |
-| La tabla llega fila a fila | `transpuesta_colocando` |
+| La tabla llega fila a fila | La idea de `transpuesta_colocando` |
 | Las filas pueden no medir lo mismo | `transpuesta_revisada`, el arreglo de «Llevar al límite» |
 | Además, la tabla puede llegar vacía | `transpuesta_segura` |
 | Son miles de filas | `.T`, de `numpy`. Es lo que sigue, «En la práctica» |
@@ -286,6 +286,7 @@ Con listas normales, `A + A` hace otra cosa: pone las filas de una detrás de la
 ```python-nuevo
 `.T`: La transpuesta de un array. No lleva paréntesis.
 `.trace()`: La suma de su diagonal.
+`.tolist()`: Pasa un array a una lista normal.
 ```
 
 ### Qué hace distinto

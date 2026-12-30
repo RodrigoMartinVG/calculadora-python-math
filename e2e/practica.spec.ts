@@ -63,7 +63,7 @@ test('cada límite se ejecuta y dice qué pasa con él @telefono', async ({ page
 	await abrirPractica(page, 'raiz-cuadrada-entera');
 	const limite = (caso: string) =>
 		page.getByRole('listitem').filter({ has: page.getByText(caso, { exact: true }) });
-	await expect(limite('math.isqrt(0.5)')).toContainText('raiz(0.5) no terminaba');
+	await expect(limite('math.isqrt(0.5)')).toContainText('raiz(0.5) no llegaba al final');
 	await expect(page.getByText('El límite sigue, pero ahora avisa')).toHaveCount(0);
 	await limite('math.isqrt(0.5)').getByRole('button').click();
 	await expect(limite('math.isqrt(0.5)')).toContainText('TypeError');

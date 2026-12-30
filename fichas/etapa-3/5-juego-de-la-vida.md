@@ -127,7 +127,7 @@ veces(5, "vida([[0] * 5] * 5)") = 225
 11: Prepara la fila nueva.
 12: Recorre las columnas.
 13: Cuenta las vecinas vivas, con la función de arriba.
-14: Vive si tiene 3 vecinas, o si tiene 2 y ya estaba viva.
+14: Vive si tiene 3 vecinas vivas, o si tiene 2 y ya estaba viva.
 15: Anota que vive.
 16: Si no…
 17: …anota que muere, o que sigue muerta.
@@ -142,7 +142,7 @@ veces(5, "vida([[0] * 5] * 5)") = 225
 
 ## Cambiar
 
-Con otra regla sale otro juego. En **Semillas**, una casilla vive solo si estaba muerta y tiene exactamente 2 vecinas. Todas las vivas mueren. Puedes usar `vecinos`.
+Con otra regla sale otro juego. En **Semillas**, una casilla vive solo si estaba muerta y tiene exactamente 2 vecinas vivas. Todas las vivas mueren. Puedes usar `vecinos`.
 
 ```cambiar
 funcion: semillas
@@ -190,7 +190,7 @@ Hay dos cosas que se notan al cambiar el tamaño del tablero: qué pasa en los b
 vida([]) = [] | Correcto. Un tablero sin filas sigue sin filas.
 vida([[0, 0, 0, 0, 0], [1, 0, 0, 0, 0], [1, 0, 0, 0, 0], [1, 0, 0, 0, 0], [0, 0, 0, 0, 0]]) = [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [1, 1, 0, 0, 1], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0]] | Correcto. La fila de tres está pegada al borde, y al acostarse asoma por el otro lado.
 vida([[1, 1, 1], [0, 0, 0], [0, 0, 0]]) = [[1, 1, 1], [1, 1, 1], [1, 1, 1]] | Falla si el tablero se acaba en los bordes. Aquí la fila de abajo toca con la de arriba, y todas son vecinas de todas.
-vida([[0] * 240] * 240) = LIMITE | No termina. Es un tablero vacío de 240 por 240: 518 400 lecturas para saber que no pasa nada.
+vida([[0] * 240] * 240) = LIMITE | La página se detiene antes. Es un tablero vacío de 240 por 240: 518 400 lecturas para saber que no pasa nada.
 ```
 
 ```arreglo
@@ -253,7 +253,7 @@ pista: Hay 25 casillas. ¿Cuántas parejas hay en la lista `alrededor`?
 explicacion: 25 × 8. La oficial lee 225, porque también lee la del centro para después quitarla.
 ```
 
-La ventaja no son esas 25 lecturas. Es que **la regla está escrita como un dato**. Si solo cuentan las de los lados, se quitan cuatro parejas. Si fuera un caballo de ajedrez, se cambian las ocho. El resto del código no se entera.
+La ventaja no son esas 25 lecturas. Es que **la regla está escrita como un dato**. Si las de las esquinas no contaran, se quitarían cuatro parejas. Si fuera un caballo de ajedrez, se cambiarían las ocho. El resto del código no se entera.
 
 ### Correr el tablero entero
 
@@ -271,7 +271,7 @@ iguales: True
 pregunta: Para sumar hacia los lados, le da la vuelta a la tabla y vuelve a sumar filas. ¿Cuántas veces ejecuta `transpuesta`?
 respuesta: 2
 comprobar: veces 8 vida_por_sumas([[0, 1, 1, 0], [0, 1, 1, 0], [0, 0, 0, 0], [0, 0, 0, 0]])
-si 1: Con una sola, el tablero se quedaría girado.
+si 1: Con una sola, las filas se quedarían en el sitio de las columnas.
 si 4: Esas son las veces que se suma. La vuelta se da después de cada dos sumas.
 pista: Al terminar, cada número tiene que estar en su sitio.
 explicacion: La primera pone las columnas como filas, para poder sumarlas. La segunda lo devuelve a su sitio.
@@ -325,13 +325,14 @@ array([[0, 0, 0, 0, 0],
        [0, 0, 0, 0, 0]])
 ```
 
-Las tres líneas son las tres ideas que ya conoces: un cuadro de unos, sumar lo que cae debajo y quitar el centro, y la regla.
+Las tres líneas de la función son tres ideas que ya conoces: un cuadro de unos, sumar lo que cae debajo y quitar el centro, y la regla.
 
 ```python-nuevo
 `from scipy.signal import convolve2d`: Pasa un cuadro por encima de todas las casillas. En cada una multiplica lo que coincide y lo suma: un producto escalar por casilla.
 `mode="same"`: Que el resultado mida lo mismo que el tablero.
 `boundary="wrap"`: Que los bordes se toquen. Con `"fill"`, fuera del tablero todo son ceros.
 `|` y `&`: Son `or` y `and` para arrays: comparan todas las casillas a la vez. Cada condición va entre paréntesis.
+`np.zeros()`: Como `np.ones`, pero con ceros.
 `.astype()`: Cambia el tipo de todas las casillas. Con `int`, los `True` y `False` pasan a ser unos y ceros.
 ```
 
@@ -365,7 +366,7 @@ explicacion: Con 3 por 3 están más o menos igual: prepararse cuesta lo mismo q
 ### Qué límites quita
 
 ```destinos
-vida([[1, 1, 1], [0, 0, 0], [0, 0, 0]]) = [[1, 1, 1], [1, 1, 1], [1, 1, 1]] → convolve2d([[1, 1, 1], [0, 0, 0], [0, 0, 0]], [[1, 1, 1]] * 3, mode="same", boundary="fill").tolist() = [[2, 3, 2], [2, 3, 2], [0, 0, 0]] | Desaparece | Qué pasa en los bordes se elige con una palabra. Aquí se ve lo que suma cada cuadro, con el centro: ya nadie cuenta dos veces.
+vida([[1, 1, 1], [0, 0, 0], [0, 0, 0]]) = [[1, 1, 1], [1, 1, 1], [1, 1, 1]] → convolve2d([[1, 1, 1], [0, 0, 0], [0, 0, 0]], [[1, 1, 1]] * 3, mode="same", boundary="fill").tolist() = [[2, 3, 2], [2, 3, 2], [0, 0, 0]] | Desaparece | Qué pasa en los bordes se elige con una palabra. Aquí se ve lo que suma cada cuadro, con el centro: la fila de abajo ya no cuenta a la de arriba.
 vida([[0] * 240] * 240) = LIMITE → int(vida_rapida(np.zeros((240, 240), dtype=int)).sum()) = 0 | Desaparece | También mira todas las casillas, pero tarda milésimas de segundo.
 ```
 
@@ -453,7 +454,7 @@ La misma cuenta que decide si una célula vive te dice dónde no pisar. Solo ha 
 
 ### Difuminar una foto
 
-Una foto en gris es una tabla: 0 es negro, y cuanto más grande el número, más claro el punto. Para difuminarla, cada punto pasa a ser la media de su cuadro de 3 por 3, contando el suyo. Escribe `difuminar`, que recibe la foto y devuelve la difuminada, sin decimales. Los bordes se tocan, como en `vida`.
+Una foto en gris es una tabla: 0 es negro, y cuanto más grande el número, más claro el punto. Para difuminarla, cada punto pasa a ser la media de su cuadro de 3 por 3, contando el suyo. Escribe `difuminar`, que recibe la foto y devuelve la difuminada. Los decimales se quitan, sin redondear. Los bordes se tocan, como en `vida`.
 
 ```problema
 clase: Usarlo
@@ -484,7 +485,7 @@ def difuminar(foto):
     return nueva
 ```
 
-En Pillow, la librería de imágenes más usada de Python, este filtro se llama `BoxBlur`. Con los pesos de la fila 4 de Pascal en lugar de unos, el difuminado queda más suave. Una función que hace una sola cosa, como `vecinos`, acaba sirviendo para lo que no pensabas.
+En Pillow, una librería de imágenes muy usada, este filtro se llama `BoxBlur`. Con los pesos de la fila 4 de Pascal en lugar de unos, el difuminado queda más suave. Una función que hace una sola cosa, como `vecinos`, acaba sirviendo para lo que no pensabas.
 
 ### ¿Cada cuánto se repite?
 
@@ -554,4 +555,4 @@ def historia(fila, pasos):
     return tabla
 ```
 
-Prueba en el laboratorio con una fila de 63 ceros y un 1 en el centro, y dibuja 31 pasos. Salen triángulos dentro de triángulos: son los impares del triángulo de Pascal. La primera ficha de la etapa y la última dibujan lo mismo.
+Prueba en el laboratorio con una fila de 63 casillas, todas a 0 menos la del centro, y dibuja 31 pasos. Salen triángulos dentro de triángulos: son los impares del triángulo de Pascal. La primera ficha de la etapa y la última dibujan lo mismo.

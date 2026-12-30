@@ -248,7 +248,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Python nuevo:** listas de listas, dos índices `a[i][j]`. En la práctica, `math.comb()`.
 - **Dibujo:** tabla. *Pregunta:* ¿Qué número va en esta casilla?
 - **Cambiar:** dar solo una fila, sin guardar las demás.
-- **Al límite:** Con un número negativo de filas da una tabla vacía; con 2000 no termina.
+- **Al límite:** Con un número negativo de filas da una tabla vacía; con 2000, la página se detiene antes de acabar.
 - **Se resuelve:** negarse con un número negativo. Y si solo hace falta una fila, sacarla sin las demás: cada número sale del que tiene a su izquierda, multiplicando y dividiendo.
 - **Variantes:** seguir los caminos de uno en uno (`pascal_camino_a_camino`), que se duplican en cada fila, y rodear cada fila de ceros (`pascal_con_ceros`), que quita los casos especiales y vuelve en el juego de la vida.
 - **En la práctica:** `math.comb`, que da una casilla sin calcular las demás.
@@ -299,7 +299,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Python nuevo:** una función que usa otras. En los arreglos, `f"…"`. En la práctica, `.shape`.
 - **Dibujo:** tabla. *Pregunta:* ¿Qué fila y qué columna forman esta casilla? Se contesta señalándolas.
 - **Cambiar:** multiplicar una matriz por un vector.
-- **Al límite:** Medidas que no encajan: a veces falla lejos de la causa, y a veces calla. Y con tres matrices, según qué se multiplique antes, termina o no.
+- **Al límite:** Medidas que no encajan: a veces falla lejos de la causa, y a veces calla. Y con tres matrices, según qué se multiplique antes, se llega al final o la página se detiene.
 - **Se resuelve:** comprobar las medidas al entrar, con un mensaje que diga las dos. Y mover los paréntesis, que no cambia el resultado y sí el trabajo.
 - **Variantes:** con los tres bucles a la vista (`producto_con_tres_bucles`), que es como sale en los libros, y mezclando filas enteras (`producto_por_filas`), que se salta los ceros.
 - **En la práctica:** `A @ B`, en `numpy`, que dice qué medidas no encajan. Y `multi_dot`, que elige los paréntesis.
@@ -316,7 +316,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Python nuevo:** `or`, `and`. En las variantes, `lista[1:]`. En la práctica, `|`, `&` y `.astype()`.
 - **Dibujo:** tabla. *Deja tocar:* Dibuja unas células, marca cuáles crees que viven y avanza.
 - **Cambiar:** cambiar las reglas, con el juego Semillas.
-- **Al límite:** Los bordes se conectan entre sí: una figura sale por un lado y entra por el otro, y en un tablero chico se cuenta dos veces a la misma. Con un tablero grande y vacío no termina.
+- **Al límite:** Los bordes se conectan entre sí: una figura sale por un lado y entra por el otro, y en un tablero chico, todas son vecinas de todas. Con un tablero grande y vacío, la página se detiene antes de acabar.
 - **Se resuelve:** rodear el tablero de células muertas. Y que sean las vivas las que avisen a sus vecinas, y no cada casilla la que pregunte.
 - **Variantes:** nombrar a las ocho vecinas (`vida_con_ocho_vecinas`), y sumar tableros enteros corridos (`vida_por_sumas`), con las funciones de las otras fichas.
 - **En la práctica:** `convolve2d`, de `scipy`, que cuenta todas las vecinas a la vez. Con `boundary` se elige qué pasa en los bordes.
