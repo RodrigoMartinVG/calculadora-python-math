@@ -26,32 +26,29 @@
 <style>
 	a {
 		display: grid;
-		grid-template-columns: 10rem minmax(0, 1fr);
-		gap: 2.5rem;
+		grid-template-columns: 9rem minmax(0, 1fr);
+		gap: 2rem;
 		align-items: center;
-		padding: 1.75rem 0;
-		text-decoration: none;
+		padding: 1.25rem 1.5rem;
 	}
 	h2 {
-		font-size: 1.125rem;
-		letter-spacing: -0.01em;
 		margin: 0;
-	}
-	a:hover h2 {
-		text-decoration: underline;
-		text-decoration-thickness: 1px;
+		font-size: 1.0625rem;
+		letter-spacing: -0.01em;
 	}
 	p {
 		margin: 0.25rem 0 0;
 		color: var(--gris);
 	}
 	.estado {
-		color: var(--texto);
+		font-size: 0.875rem;
+		color: var(--acento);
 	}
 	@media (max-width: 34rem) {
 		a {
-			grid-template-columns: 7rem minmax(0, 1fr);
-			gap: 1.5rem;
+			grid-template-columns: 5.5rem minmax(0, 1fr);
+			gap: 1rem;
+			padding: 1rem;
 		}
 	}
 </style>

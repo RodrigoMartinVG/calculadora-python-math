@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Grid2x2 from '@lucide/svelte/icons/grid-2x2';
 	import { resolve } from '$app/paths';
 	import Suelo from '#lib/figuras/Suelo.svelte';
 
@@ -21,34 +22,36 @@
 	});
 </script>
 
-<div class="prueba">
-	<Suelo baldosa={lado} />
-	<label class="fila">
-		Lado de la baldosa
-		<input
-			type="range"
-			min="1"
-			max="18"
-			bind:value={lado}
-			style:--lleno="{((lado - 1) / 17) * 100}%"
-		/>
-		<output>{lado}</output>
-	</label>
-	<p aria-live="polite">
-		{frase}
-		{#if lado === 6}
-			<a href={resolve('/fichas/[ficha]/[paso]', { ficha: 'euclides', paso: 'a-mano' })}>
-				Ver el atajo
-			</a>
-		{/if}
-	</p>
+<div class="pieza">
+	<p class="cabecera"><Grid2x2 />Un suelo de 48 por 18</p>
+	<div class="suelo"><Suelo baldosa={lado} /></div>
+	<div class="responde">
+		<label class="fila">
+			Lado de la baldosa
+			<input
+				type="range"
+				min="1"
+				max="18"
+				bind:value={lado}
+				style:--lleno="{((lado - 1) / 17) * 100}%"
+			/>
+			<output>{lado}</output>
+		</label>
+		<p aria-live="polite">
+			{frase}
+			{#if lado === 6}
+				<a href={resolve('/fichas/[ficha]/[paso]', { ficha: 'euclides', paso: 'a-mano' })}>
+					Ver el atajo
+				</a>
+			{/if}
+		</p>
+	</div>
 </div>
 
 <style>
 	label {
 		flex-wrap: nowrap;
 		gap: 1rem;
-		margin-top: 0.75rem;
 	}
 	input {
 		flex: 1;
@@ -57,7 +60,10 @@
 		width: 1.5rem;
 		font: 500 1.125rem var(--mono);
 	}
-	p {
+	.suelo {
+		padding: 1.25rem;
+	}
+	.responde p {
 		/* Dos renglones siempre, para que nada salte al mover la barra. */
 		min-height: 3.2rem;
 		margin: 0.25rem 0 0;

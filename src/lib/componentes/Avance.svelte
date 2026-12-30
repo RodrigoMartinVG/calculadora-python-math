@@ -27,16 +27,16 @@
 	i {
 		width: 13px;
 		height: 13px;
-		border: 1px solid var(--gris);
+		border: 1px solid var(--tenue);
 		border-radius: 3px;
 	}
 	.empezada {
-		background: linear-gradient(135deg, var(--texto) 50%, transparent 50%);
-		border-color: var(--texto);
+		background: linear-gradient(135deg, var(--acento) 50%, transparent 50%);
+		border-color: var(--acento);
 	}
 	.resuelta {
-		background: var(--texto);
-		border-color: var(--texto);
+		background: var(--acento);
+		border-color: var(--acento);
 	}
 	.falta {
 		border-color: var(--linea);

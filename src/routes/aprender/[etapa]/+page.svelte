@@ -32,7 +32,7 @@
 <p class="pregunta">{@html etapa.pregunta}</p>
 {#if etapa.presentacion}<p class="lectura">{@html etapa.presentacion}</p>{/if}
 
-<ol>
+<ol class="pieza filas">
 	{#each etapa.fichas as { id, titulo, resumen, aprendes, funcion, problemas } (id)}
 		<li>
 			<FilaFicha
@@ -110,15 +110,8 @@
 	}
 	summary {
 		font-weight: 500;
-		cursor: pointer;
 	}
 	ol {
-		list-style: none;
-		margin: 2.5rem 0 0;
-		padding: 0;
-		border-bottom: 1px solid var(--linea);
-	}
-	li {
-		border-top: 1px solid var(--linea);
+		margin-top: 2rem;
 	}
 </style>

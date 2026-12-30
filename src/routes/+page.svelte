@@ -1,4 +1,6 @@
 <script lang="ts">
+	import FlaskConical from '@lucide/svelte/icons/flask-conical';
+	import GraduationCap from '@lucide/svelte/icons/graduation-cap';
 	import { resolve } from '$app/paths';
 	import { almacen } from '#lib/almacen.svelte.ts';
 	import Baldosas from '#lib/componentes/Baldosas.svelte';
@@ -23,6 +25,7 @@
 <p class="lema">
 	Aprende a programar con los algoritmos de las matemáticas, y úsalos para calcular.
 </p>
+<p class="seguir"><Seguir fichas={data.fichas} /></p>
 
 <section class="idea">
 	<div>
@@ -45,38 +48,33 @@
 </section>
 
 <div class="puertas">
-	<section>
-		<a class="puerta" href={resolve('/aprender')}>
-			<div class="muestra">
-				{#if ficha}{#key ficha.id}<EsquemaVivo funcion={ficha.funcion} />{/key}{/if}
+	<a class="pieza puerta" href={resolve('/aprender')}>
+		<div class="muestra">
+			{#if ficha}{#key ficha.id}<EsquemaVivo funcion={ficha.funcion} />{/key}{/if}
+		</div>
+		<h2><GraduationCap />Aprender</h2>
+		<p>
+			{data.fichas.length} algoritmos en orden, desde cero, y más en camino. Cada uno se puede dejar a
+			medias y seguir otro día.
+		</p>
+	</a>
+	<a class="pieza puerta" href={resolve('/laboratorio')}>
+		<div class="muestra">
+			<div class="cuaderno" aria-hidden="true">
+				<span>[1]</span><code>A = [[2, 1], [1, 3]]</code>
+				<span>[2]</span><code>producto(A, A)</code>
+				<Matriz texto="[[5, 5], [5, 10]]" />
 			</div>
-			<h2>Aprender</h2>
-			<p>
-				{data.fichas.length} algoritmos en orden, desde cero, y más en camino. Cada uno se puede dejar
-				a medias y seguir otro día.
-			</p>
-		</a>
-		<p class="seguir"><Seguir fichas={data.fichas} /></p>
-	</section>
-	<section>
-		<a class="puerta" href={resolve('/laboratorio')}>
-			<div class="muestra">
-				<div class="cuaderno" aria-hidden="true">
-					<span>[1]</span><code>A = [[2, 1], [1, 3]]</code>
-					<span>[2]</span><code>producto(A, A)</code>
-					<Matriz texto="[[5, 5], [5, 10]]" />
-				</div>
-			</div>
-			<h2>Laboratorio</h2>
-			<p>Un lugar para escribir tus propios cálculos en Python, con los algoritmos ya cargados.</p>
-		</a>
-	</section>
+		</div>
+		<h2><FlaskConical />Laboratorio</h2>
+		<p>Un lugar para escribir tus propios cálculos en Python, con los algoritmos ya cargados.</p>
+	</a>
 </div>
 
 <style>
 	h1 {
-		margin-top: clamp(1rem, 6vh, 4rem);
-		font-size: clamp(2.5rem, 7vw, 4rem);
+		margin-top: clamp(0.5rem, 4vh, 3rem);
+		font-size: clamp(2.5rem, 6vw, 3.5rem);
 		letter-spacing: -0.035em;
 	}
 	.lema {
@@ -89,7 +87,7 @@
 	.idea {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
-		gap: 2rem 4rem;
+		gap: 2rem 3rem;
 		align-items: center;
 		margin-top: clamp(2rem, 6vh, 4rem);
 	}
@@ -99,12 +97,15 @@
 	.puertas {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
-		gap: 3rem 4rem;
-		margin-top: clamp(2.5rem, 8vh, 5rem);
+		gap: 1rem;
+		margin-top: clamp(2rem, 6vh, 4rem);
 	}
 	.puerta {
-		display: block;
 		text-decoration: none;
+		transition: border-color 0.2s;
+	}
+	.puerta:hover {
+		border-color: var(--acento);
 	}
 	.muestra {
 		display: grid;
@@ -112,11 +113,11 @@
 		justify-items: center;
 		grid-template-columns: minmax(0, 24rem);
 		justify-content: center;
-		height: 15rem;
+		height: 13rem;
 		padding: 0 1.5rem;
-		border: 1px solid var(--linea);
-		border-radius: 8px;
-		transition: border-color 0.2s;
+		background: var(--resultado);
+		border-bottom: 1px solid var(--linea);
+		border-radius: 7px 7px 0 0;
 	}
 	.cuaderno {
 		display: grid;
@@ -131,18 +132,23 @@
 		grid-column: 2;
 		color: var(--acento);
 	}
-	.puerta:hover .muestra {
-		border-color: var(--gris);
-	}
 	h2 {
-		margin: 1.5rem 0 0.35rem;
-		font-size: 1.5rem;
+		display: flex;
+		gap: 0.6rem;
+		align-items: center;
+		margin: 1.25rem 1.25rem 0.35rem;
+		font-size: 1.25rem;
+	}
+	h2 > :global(.lucide-icon) {
+		width: 1.25rem;
+		height: 1.25rem;
+		color: var(--acento);
 	}
 	.puerta p {
-		margin: 0;
+		margin: 0 1.25rem 1.25rem;
 		color: var(--gris);
 	}
 	.seguir {
-		margin: 1rem 0 0;
+		margin: 1.5rem 0 0;
 	}
 </style>

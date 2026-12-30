@@ -14,12 +14,12 @@
 	Cuatro bloques, y en cada uno cuatro etapas que empiezan con una pregunta. El orden importa,
 	porque cada etapa usa lo de las anteriores, pero nada está bloqueado.
 </p>
-<p><Seguir fichas={data.fichas} /></p>
+<p class="seguir"><Seguir fichas={data.fichas} /></p>
 
 {#each data.bloques as { titulo, podras, etapas } (titulo)}
 	<h2>{titulo}</h2>
 	<p class="lectura"><b>Al terminar podrás</b> {@html podras}</p>
-	<ol>
+	<ol class="pieza filas">
 		{#each etapas as { numero, titulo, pregunta, temas, fichas } (numero)}
 			<li>
 				{#if fichas.length}
@@ -54,30 +54,26 @@
 	p {
 		margin: 1rem 0 0;
 	}
+	.seguir {
+		margin-top: 1.5rem;
+	}
 	h2 {
-		margin: 4rem 0 0;
+		margin: 3.5rem 0 0;
 		font-size: 1.5rem;
 	}
 	h2 + p {
 		margin-top: 0.35rem;
 	}
 	ol {
-		margin: 1.5rem 0 0;
-		padding: 0;
-		list-style: none;
-		border-bottom: 1px solid var(--linea);
-	}
-	li {
-		border-top: 1px solid var(--linea);
+		margin-top: 1.25rem;
 	}
 	a,
 	div {
 		display: grid;
-		grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+		grid-template-columns: 1.75rem minmax(0, 1fr) auto;
 		gap: 0.25rem 1rem;
-		align-items: baseline;
-		padding: 1.25rem 0;
-		text-decoration: none;
+		align-items: center;
+		padding: 1rem 1.25rem;
 	}
 	div {
 		color: var(--gris);
@@ -85,39 +81,49 @@
 	.numero {
 		width: auto;
 		padding: 0;
+		font: 500 1rem var(--mono);
+		text-align: center;
+	}
+	a .numero {
+		color: var(--acento);
 	}
 	strong {
 		display: block;
-		font-size: 1.25rem;
-		font-weight: 500;
+		font-size: 1.0625rem;
+		font-weight: 600;
 		letter-spacing: -0.01em;
 	}
-	a:hover strong {
-		text-decoration: underline;
-		text-decoration-thickness: 1px;
+	a span:not(.numero) {
+		color: var(--gris);
+	}
+	a strong {
+		color: var(--texto);
 	}
 	details {
-		margin: -0.75rem 0 1rem 3.5rem;
+		margin: -0.5rem 1.25rem 1rem 4rem;
 		font-size: 0.875rem;
 		color: var(--gris);
 	}
 	details p {
 		margin: 0.25rem 0 0;
 	}
-	summary {
-		cursor: pointer;
-	}
 	@media (max-width: 34rem) {
-		details {
-			margin-left: 2.75rem;
-		}
 		a,
 		div {
-			grid-template-columns: 1.75rem minmax(0, 1fr);
+			grid-template-columns: 1.25rem minmax(0, 1fr);
+			gap: 0.25rem 0.75rem;
+			padding: 1rem;
+		}
+		.numero {
+			align-self: start;
+			line-height: 1.6;
 		}
 		a > :global(:last-child) {
 			grid-column: 2;
 			margin-top: 0.35rem;
+		}
+		details {
+			margin: -0.5rem 1rem 1rem 3rem;
 		}
 	}
 </style>
