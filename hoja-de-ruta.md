@@ -36,7 +36,7 @@ Va antes que lo que quedaba, porque todo lo que se construya después nace con e
   - [x] Jupyter: bajar un cuaderno como `.ipynb`, con sus resultados, y abrir los de otros
 - [ ] Entrega 19. **Lo que falta del laboratorio**, en tres partes. En marcha
   - [x] [Las otras ocho librerías](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/27), enteras: `decimal`, `statistics`, `collections`, `bisect`, `networkx`, `scipy`, `pandas` y `gmpy2`
-  - [ ] Ver paso a paso las funciones que escribes tú, con la línea por la que va y lo que cambia
+  - [ ] Ver paso a paso lo que escribes tú, una función o un bucle suelto, con la línea por la que va y lo que cambia. En marcha
   - [ ] Los demás creadores: tablas de datos, redes, polinomios, sistemas de ecuaciones, azar y comparar dos funciones
 
 **Después, las fichas: cómo se hace de verdad, y cómo se superan los límites**
@@ -181,6 +181,7 @@ Lo que se decidió distinto de lo previsto, y por qué.
 
 | Fecha | Cambio | Motivo |
 |---|---|---|
+| 30 dic 2026 | «Ver paso a paso» sirve también para un bucle suelto y para los algoritmos de la librería, y no solo para tus funciones | Un bucle se escribe antes que una función, y es donde más falta hace. Y el paso de un bloque a su algoritmo estaba prometido y no existía |
 | 30 dic 2026 | La entrega 19 se hace en tres partes, y cada una se prueba por separado: librerías, paso a paso y creadores | Son tres cosas distintas. Las librerías van primero porque «En la práctica» y los creadores enlazan con ellas |
 | 30 dic 2026 | Las fórmulas se dibujan con una librería pequeña, Temml, y no solo con el navegador. La entrega 18 también abre cuadernos de Jupyter | Al probar 40 fórmulas, sin ella fallaban nueve. Y los cuadernos de otros traen fórmulas en sus notas: con esto se ven |
 | 30 dic 2026 | Un paso nuevo en cada ficha, «En la práctica», en la entrega 20. Las etapas 2 a 4 pasan a ser la 21, la 22 y la 23 | Quieres ver cómo se resuelve en la industria. Va después de la entrega 19, que trae las librerías que faltan, y antes de rehacer las etapas, para abrir cada ficha una sola vez |

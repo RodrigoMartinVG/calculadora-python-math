@@ -109,8 +109,28 @@ En la fórmula de una función:
 | Una función de una variable | Su valor en un punto, tabla de valores, dibujarla, dónde vale cero, pendiente y área |
 | Una lista de números | Ordenar, dónde está el mayor, sumas acumuladas, mejor tramo, resumen y dibujarla |
 | Un número entero | Factores, divisores, si es primo y cómo se escribe en base 2 |
+| Una función tuya | [Verla paso a paso](#ver-paso-a-paso) |
 
-**Ver paso a paso una función tuya** · _entrega 19_. Se elige en la memoria y se le dan sus datos. Debajo se ve su código con la línea por la que va, cuánto vale cada variable y qué acaba de cambiar, igual que en las fichas. No tiene dibujo propio, porque nadie puede saber qué significa cada número; pero una lista o una matriz se dibujan como tales. Solo se siguen sus líneas: lo que llama por dentro cuenta como un paso.
+## Ver paso a paso
+
+Sigue un código línea a línea, como en las fichas, pero con lo tuyo. Se abre desde tres sitios:
+
+| Desde | Qué sigue |
+|---|---|
+| Una función tuya, en la memoria | La función, con la última llamada que escribiste o con la que pongas |
+| Un bloque que acaba llamando a una función tuya o a un algoritmo | Esa llamada |
+| Un bloque con un `for`, un `while` o un `if` sueltos | El bloque |
+
+Se ve el código con la línea por la que va, lo que vale cada variable y, en una frase, qué acaba de pasar: qué cambió y de cuánto a cuánto, si una condición se cumple, qué se escribió o qué devuelve.
+
+- **Los datos son una llamada de Python normal**, como `mediana([3, 1, 2])`. Puede usar lo que haya en la memoria.
+- **No deja nada cambiado.** Trabaja con una copia de tus datos, y al terminar la memoria y los archivos están como antes.
+- **El dibujo sale del código.** Una lista se dibuja en casillas, y si el código usa `lista[i]`, debajo se ve dónde está `i`. En una matriz se marca la casilla `A[i][j]`. No dice más, porque nadie puede saber qué significa cada número.
+- **Se sigue una sola función.** Las demás a las que llama cuentan como un paso. Si se llama a sí misma sí se entra, y encima del código se ve la fila de llamadas: `factorial(3) › factorial(2)`.
+- **Tocar una línea** lleva a la próxima vez que pasa por ella.
+- **Vuelta por vuelta** es la tabla de lo que valía cada variable al empezar cada vuelta del bucle.
+- **Se para solo.** Guarda los primeros 2000 pasos y se detiene a los cinco segundos, así que también sirve para ver por qué un bucle no termina.
+- **Un algoritmo de la librería** enlaza además con su ficha, que tiene su propio dibujo y sus preguntas.
 
 ## Los algoritmos
 
@@ -151,7 +171,7 @@ Están en [Consulta](consulta.md), una sección de la web que también se abre a
 | Resolver, y los problemas mezclados | Lo mismo que en «Cambiar». Además, tu código puede importar tus archivos: `from mis_funciones import mcm` |
 | El problema de cierre de una etapa | Se resuelve en el laboratorio. El enunciado queda a la derecha, junto al código, y se comprueba lo que se guarde en la variable `respuesta` |
 | Un algoritmo, en Consulta | **Cómo funciona, en su ficha** |
-| Un bloque con una sola llamada a un algoritmo | **Ver paso a paso**: abre «Ejecutar» con esos números y su dibujo |
+| Un bloque que acaba llamando a un algoritmo | **Ver paso a paso**, ahí mismo y con tus datos. Desde él se va a su ficha |
 
 Tres reglas para que no se estorben:
 
