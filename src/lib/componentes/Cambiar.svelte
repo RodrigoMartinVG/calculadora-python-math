@@ -73,6 +73,8 @@
 	{:else if casos.length}
 		<p class="veredicto">
 			{#if cortado}
+				<!-- Si otras pruebas sí dieron algo, se dice en cuál falla. -->
+				{casos.some((caso) => caso.resultado !== null) ? `Con ${cortado.expresion} falla.` : ''}
 				{explicar(cortado, cortado.expresion.split('(')[0] ?? '')}
 			{:else if casos.every((caso) => caso.bien)}
 				Funciona en todos los casos.

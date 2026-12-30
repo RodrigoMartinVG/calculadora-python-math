@@ -38,7 +38,10 @@ test('el avance se ve en el recorrido y en la etapa', async ({ page }) => {
 	await expect(page.getByRole('img', { name: '1 de 5 fichas resueltas' })).toHaveCount(1);
 	await expect(page.locator('.resuelta')).toHaveCount(1);
 	await expect(page.locator('.empezada')).toHaveCount(1);
-	await expect(page.getByText('En preparación: Raíz por el método de Herón')).toBeVisible();
+	const temas = page.getByText('Raíz por el método de Herón');
+	await expect(temas).toBeHidden();
+	await page.getByText('En preparación').first().click();
+	await expect(temas).toBeVisible();
 	await page.getByRole('link', { name: 'Repetir y decidir' }).click();
 	await expect(page.locator('main li').nth(0)).toContainText('Reto resuelto');
 	await expect(page.locator('main li').nth(1)).toContainText('Vas por Ejecutar');

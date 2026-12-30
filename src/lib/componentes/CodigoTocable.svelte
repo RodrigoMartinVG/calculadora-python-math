@@ -6,7 +6,12 @@
 	let tocada = $state<number | null>(null);
 </script>
 
-<Codigo lineas={algoritmo.lineas} activa={tocada} alTocar={(n) => (tocada = n)} />
+<Codigo
+	lineas={algoritmo.lineas}
+	partes={algoritmo.partes}
+	activa={tocada}
+	alTocar={(n) => (tocada = n)}
+/>
 <p class="nota" aria-live="polite">
 	{#if tocada}
 		<b>Línea {tocada}.</b>

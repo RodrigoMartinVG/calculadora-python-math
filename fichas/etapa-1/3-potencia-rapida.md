@@ -3,6 +3,7 @@ funcion: potencia
 entradas: base = 3, exp = 13
 invariante: total * base ** exp
 resumen: Eleva un número a una potencia con muy pocas multiplicaciones.
+aprendes: a aprovechar un programa que ya tienes, cambiando las sumas por multiplicaciones.
 
 ## A mano
 

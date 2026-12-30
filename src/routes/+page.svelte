@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { almacen } from '#lib/almacen.svelte.ts';
+	import Baldosas from '#lib/componentes/Baldosas.svelte';
 	import EsquemaVivo from '#lib/componentes/EsquemaVivo.svelte';
 	import Matriz from '#lib/componentes/Matriz.svelte';
 	import Seguir from '#lib/componentes/Seguir.svelte';
@@ -23,6 +24,26 @@
 	Aprende a programar con los algoritmos de las matemáticas, y úsalos para calcular.
 </p>
 
+<section class="idea">
+	<div>
+		<p>
+			Un suelo mide 48 por 18 y quieres cubrirlo con baldosas cuadradas, todas iguales y sin cortar
+			ninguna. <strong>¿Cuál es la más grande que sirve?</strong>
+		</p>
+		<p>
+			Puedes probarlas una por una, de la de 18 hacia abajo: aciertas en el intento 13. O usar un
+			atajo que Euclides describió hace más de dos mil años y que llega en 3 pasos. Las dos formas
+			son <strong>algoritmos</strong>: instrucciones tan claras que las puede seguir un ordenador.
+		</p>
+		<p>
+			Aquí cada algoritmo lo haces primero en papel, después lo ves funcionar y al final lo cambias.
+			No hace falta saber programar: basta con sumar, multiplicar y dividir. Los programas se
+			escriben en Python, un lenguaje de programación, y no hay que instalar nada.
+		</p>
+	</div>
+	<Baldosas />
+</section>
+
 <div class="puertas">
 	<section>
 		<a class="puerta" href={resolve('/aprender')}>
@@ -31,8 +52,8 @@
 			</div>
 			<h2>Aprender</h2>
 			<p>
-				Cada algoritmo se hace a mano, se predice, se ve funcionar paso a paso, se cambia y se lleva
-				al límite.
+				{data.fichas.length} algoritmos en orden, desde cero, y más en camino. Cada uno se puede dejar
+				a medias y seguir otro día.
 			</p>
 		</a>
 		<p class="seguir"><Seguir fichas={data.fichas} /></p>
@@ -47,7 +68,7 @@
 				</div>
 			</div>
 			<h2>Laboratorio</h2>
-			<p>Python tal como viene, con los algoritmos ya cargados, para calcular y probar ideas.</p>
+			<p>Un lugar para escribir tus propios cálculos en Python, con los algoritmos ya cargados.</p>
 		</a>
 	</section>
 </div>
@@ -64,6 +85,16 @@
 		font-size: 1.25rem;
 		line-height: 1.5;
 		text-wrap: balance;
+	}
+	.idea {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+		gap: 2rem 4rem;
+		align-items: center;
+		margin-top: clamp(2rem, 6vh, 4rem);
+	}
+	.idea p {
+		margin: 0 0 1rem;
 	}
 	.puertas {
 		display: grid;

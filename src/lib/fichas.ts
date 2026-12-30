@@ -32,6 +32,13 @@ export interface Cierre {
 	solucion: string[];
 }
 
+/** Un trozo del código con nombre propio: «¿Queda algo?». */
+export interface Parte {
+	desde: number;
+	hasta: number;
+	nombre: string;
+}
+
 export interface Algoritmo {
 	funcion: string;
 	/** El código en Python, tal como se ejecuta. */
@@ -40,6 +47,7 @@ export interface Algoritmo {
 	lineas: string[];
 	/** Qué hace cada línea (HTML). Las que están en blanco no llevan. */
 	explicaciones: (string | undefined)[];
+	partes: Parte[];
 	entradas: { nombre: string; valor: string }[];
 	guion: Guion;
 	/** Los métodos que se comparan, y qué se cuenta de cada uno. */
@@ -59,7 +67,17 @@ export interface Repasable {
 
 export type Bloque =
 	| { tipo: 'texto'; html: string }
-	| { tipo: 'predecir'; pregunta: string; comprobar: string; explicacion: string }
+	| {
+			tipo: 'predecir';
+			pregunta: string;
+			comprobar: string;
+			explicacion: string;
+			/** Con pista, la primera vez que se falla se puede volver a intentar. */
+			pista: string | null;
+			/** Una pista para cada error típico, por lo que se contestó. */
+			errores: Record<string, string>;
+	  }
+	| { tipo: 'dibujo'; nombre: string }
 	| { tipo: 'ejecutar' }
 	| { tipo: 'lineas' }
 	| { tipo: 'python-nuevo'; terminos: { termino: string; significado: string }[] }

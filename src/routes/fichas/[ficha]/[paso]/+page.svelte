@@ -48,6 +48,13 @@
 	<Bloques id={data.id} algoritmo={data.algoritmo} bloques={data.bloques} />
 {/key}
 
+{#if !siguiente && data.siguiente?.motivo}
+	<p class="lectura">
+		<strong>Siguiente: {data.siguiente.titulo}.</strong>
+		{@html data.siguiente.motivo}
+	</p>
+{/if}
+
 <Pie>
 	{#if anterior}
 		<a href={enlace(data.id, anterior.id)}>← {anterior.titulo}</a>
@@ -60,7 +67,7 @@
 	{#if siguiente}
 		<a class="sigue" href={enlace(data.id, siguiente.id)}>{siguiente.titulo} →</a>
 	{:else if data.siguiente}
-		<a class="sigue" href={enlace(data.siguiente, 'a-mano')}>Siguiente ficha →</a>
+		<a class="sigue" href={enlace(data.siguiente.id, 'a-mano')}>{data.siguiente.titulo} →</a>
 	{:else}
 		<a class="sigue" href={resolve('/aprender/[etapa]', etapa)}>Volver a la etapa {data.etapa} →</a>
 	{/if}

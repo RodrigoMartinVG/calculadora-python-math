@@ -3,6 +3,7 @@ funcion: multiplicar
 entradas: a = 13, b = 24
 invariante: total + a * b
 resumen: Multiplica sin saber las tablas: solo hay que doblar, partir por la mitad y sumar.
+aprendes: a decidir dentro de un bucle: qué vueltas cuentan y cuáles no.
 
 ## A mano
 
@@ -59,7 +60,7 @@ respuesta: {"Se suma" if a % 2 == 1 else "Se salta"}
 comprobar: {"Se suma" if linea == 5 else "Se salta"}
 acierto si a % 2 == 1: {a} es impar. Al partirlo por la mitad se perdería un {b}, y por eso se guarda antes.
 acierto: {a} es par. {a} × {b} es lo mismo que {a // 2} × {2 * b}: no se pierde nada.
-fallo si a % 2 == 1: {a} es impar: su mitad no es exacta, y ese {b} que sobra hay que guardarlo.
+fallo si a % 2 == 1: {a} es impar: al hacer parejas de {b} queda un {b} suelto. Se guarda ahora o se pierde.
 fallo: {a} es par: se parte justo por la mitad y no sobra ningún {b}.
 ```
 
@@ -121,10 +122,10 @@ def multiplicar(a, b):
 ```limite
 multiplicar(1000000, 3) = 3000000 | 20 vueltas, en lugar de sumar 3 un millón de veces.
 multiplicar(3, 1000000) = 3000000 | El mismo resultado en 2 vueltas. Conviene poner primero el número más chico.
-multiplicar(-3, 5) = 0 | Falla. Es el caso que arreglas en el paso anterior.
+multiplicar(-3, 5) = 0 | Falla, porque aquí se usa la función original. La que arreglaste en «Cambiar» da -15.
 multiplicar(2.5, 4) = 8 | Falla. Debería ser 10. Al partir 2,5 por la mitad se pierde medio 4 y nadie lo guarda: el algoritmo solo sabe guardar enteros.
 ```
 
 **En la práctica.** Para multiplicar números normales usarás `*`. Con números enormes, Python cambia a otro método llamado Karatsuba, que también parte el problema en trozos.
 
-**Dónde vuelve.** En la ficha siguiente. Cambiando tres cosas, este mismo código calcula potencias.
+**Dónde vuelve.** En la ficha siguiente. Con multiplicaciones donde hay sumas, este mismo código calcula potencias.

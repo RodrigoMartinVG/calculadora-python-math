@@ -19,6 +19,9 @@ export const load: PageServerLoad = ({ params }) => {
 		algoritmo: ficha.algoritmo,
 		numero,
 		bloques: ficha.pasos[numero] ?? [],
-		siguiente: siguiente?.etapa === ficha.etapa ? siguiente.id : null
+		siguiente:
+			siguiente?.etapa === ficha.etapa
+				? { id: siguiente.id, titulo: siguiente.titulo, motivo: ficha.siguiente }
+				: null
 	};
 };

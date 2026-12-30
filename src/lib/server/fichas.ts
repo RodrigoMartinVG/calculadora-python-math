@@ -23,31 +23,48 @@ const recorrido = Object.values(
 	import.meta.glob<string>('/docs/recorrido.md', { query: '?raw', import: 'default', eager: true })
 ).join();
 
-/** Las etapas del recorrido, con los temas de todas sus fichas, escritas o no. */
+const enLinea = (texto: string) => marked.parseInline(texto, { async: false });
+
+/** Un párrafo del recorrido que empieza con su nombre en negrita: «**Presentación.** …». */
+const parrafo = (texto: string, nombre: string) =>
+	enLinea(new RegExp(`^\\*\\*${nombre}\\.?\\*\\* (.+)$`, 'm').exec(texto)?.[1] ?? '');
+
+/** Los bloques del recorrido y sus etapas, con los temas de todas las fichas, escritas o no. */
 const plan = recorrido
-	.split(/^## Etapa /m)
+	.split(/^# Bloque \d+\. /m)
 	.slice(1)
-	.map((texto) => {
-		const [, numero = '', titulo = ''] = /^(\d+)\. (.+)/.exec(texto) ?? [];
-		return {
-			numero: Number(numero),
-			titulo,
-			pregunta: /^\*\*Pregunta de apertura\.\*\* (.+)$/m.exec(texto)?.[1] ?? '',
-			temas: [...texto.matchAll(/^### [\d.]+ (.+)$/gm)].map(([, tema = '']) => tema)
-		};
-	});
+	.map((texto) => ({
+		titulo: texto.split('\n')[0] ?? '',
+		podras: parrafo(texto, 'Al terminar podrás'),
+		etapas: texto
+			.split(/^## Etapa /m)
+			.slice(1)
+			.map((etapa) => {
+				const [, numero = '', titulo = ''] = /^(\d+)\. (.+)/.exec(etapa) ?? [];
+				return {
+					numero: Number(numero),
+					titulo,
+					pregunta: parrafo(etapa, 'Pregunta de apertura'),
+					presentacion: parrafo(etapa, 'Presentación'),
+					respuesta: parrafo(etapa, 'Respuesta'),
+					temas: [...etapa.matchAll(/^### [\d.]+ (.+)$/gm)].map(([, tema = '']) => tema)
+				};
+			})
+	}));
 
 export interface Ficha {
 	id: string;
 	etapa: number;
 	titulo: string;
 	resumen: string;
+	/** Lo que se aprende a programar con ella: completa «Aprendes…». */
+	aprendes: string | null;
+	/** Por qué conviene seguir con la siguiente. */
+	siguiente: string | null;
 	algoritmo: Algoritmo;
 	/** Los bloques de cada paso, en el orden de PASOS. */
 	pasos: Bloque[][];
 }
-
-const enLinea = (texto: string) => marked.parseInline(texto, { async: false });
 
 /** Convierte líneas «clave: valor» en un diccionario que protesta si falta algo. */
 function campos(bloque: string, donde: string) {
@@ -103,10 +120,19 @@ function leerPaso(texto: string, algoritmo: Algoritmo, donde: string): Bloque[] 
 					tipo: 'predecir',
 					pregunta: enLinea(c.pedir('pregunta')),
 					comprobar: c.pedir('comprobar'),
-					explicacion: enLinea(c.pedir('explicacion'))
+					explicacion: enLinea(c.pedir('explicacion')),
+					pista: c.opcional('pista') && enLinea(c.pedir('pista')),
+					errores: Object.fromEntries(
+						c.pares
+							.filter(([clave]) => clave.startsWith('si '))
+							.map(([clave, texto]) => [clave.slice(3), enLinea(texto)])
+					)
 				});
 				break;
 			}
+			case 'dibujo':
+				destino.push({ tipo: 'dibujo', nombre: contenido });
+				break;
 			case 'lineas':
 				destino.push({ tipo: 'lineas' });
 				break;
@@ -135,6 +161,7 @@ function leerPaso(texto: string, algoritmo: Algoritmo, donde: string): Bloque[] 
 			}
 			case 'inicio':
 			case 'solucion': // ya forman parte de «cambiar»
+			case 'partes':
 			case 'frases':
 			case 'pregunta':
 			case 'comparar': // van en el algoritmo
@@ -199,6 +226,10 @@ function leerFicha(ruta: string, contenido: string): Ficha {
 			const explicacion = explicadas.opcional(`${i + 1}`);
 			return explicacion === null ? undefined : enLinea(explicacion);
 		}),
+		partes: campos(bloque('partes') ?? '', ruta).pares.map(([lineas, nombre]) => {
+			const [desde = 0, hasta = desde] = lineas.split('-').map(Number);
+			return { desde, hasta, nombre };
+		}),
 		entradas: datos
 			.pedir('entradas')
 			.split(/, (?=\w+ = )/)
@@ -230,6 +261,8 @@ function leerFicha(ruta: string, contenido: string): Ficha {
 		etapa: Number(etapa),
 		titulo: (cabecera.split('\n')[0] ?? '').replace('# ', ''),
 		resumen: enLinea(datos.pedir('resumen')),
+		aprendes: datos.opcional('aprendes') && enLinea(datos.pedir('aprendes')),
+		siguiente: datos.opcional('siguiente') && enLinea(datos.pedir('siguiente')),
 		algoritmo,
 		pasos
 	};
@@ -239,10 +272,11 @@ export const fichas: Ficha[] = Object.entries(archivos)
 	.sort(([a], [b]) => a.localeCompare(b, 'es', { numeric: true }))
 	.map(([ruta, contenido]) => leerFicha(ruta, contenido));
 
-export const breves = fichas.map(({ id, titulo, resumen, algoritmo }) => ({
+export const breves = fichas.map(({ id, titulo, resumen, aprendes, algoritmo }) => ({
 	id,
 	titulo,
 	resumen,
+	aprendes,
 	funcion: algoritmo.funcion
 }));
 
@@ -288,10 +322,14 @@ export const cierres = Object.entries(archivosCierre).map(([ruta, contenido]) =>
 	leerCierre(ruta, contenido)
 );
 
-export const etapas = plan.map((etapa) => ({
-	...etapa,
-	fichas: breves.filter((_, i) => fichas[i]?.etapa === etapa.numero)
+export const bloques = plan.map((bloque) => ({
+	...bloque,
+	etapas: bloque.etapas.map((etapa) => ({
+		...etapa,
+		fichas: breves.filter((_, i) => fichas[i]?.etapa === etapa.numero)
+	}))
 }));
+export const etapas = bloques.flatMap((bloque) => bloque.etapas);
 
 /** Las preguntas de «Predecir» de las etapas anteriores a una. */
 export const repasables = (etapa: number): Repasable[] =>

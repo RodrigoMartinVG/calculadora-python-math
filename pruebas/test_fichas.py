@@ -80,6 +80,27 @@ def test_la_prediccion_es_correcta(ficha):
     assert str(motor.medir(ficha.fuente, prediccion["comprobar"])) == prediccion["respuesta"]
 
 
+def test_las_pistas_son_para_quien_falla(ficha):
+    bloque = ficha.bloques["predecir"]
+    errores = re.findall(r"^si (.+?): .+$", bloque, re.M)
+    assert campos(bloque)["respuesta"] not in errores
+    assert "pista" in campos(bloque) or not errores
+
+
+def test_las_partes_nombran_el_codigo_en_orden(ficha):
+    if "partes" not in ficha.bloques:
+        pytest.skip("esta ficha no nombra las partes")
+    partes = re.findall(r"^(\d+)(?:-(\d+))?: .+$", ficha.bloques["partes"], re.M)
+    lineas = [n for desde, hasta in partes for n in range(int(desde), int(hasta or desde) + 1)]
+    assert len(partes) == ficha.bloques["partes"].count("\n") + 1
+    assert lineas == sorted(set(lineas)) and lineas[-1] <= ficha.fuente.count("\n") + 1
+
+
+def test_dice_que_se_aprende(ficha):
+    if "aprendes" in ficha.datos:
+        assert ficha.datos["aprendes"].startswith("a ")
+
+
 def test_el_ejemplo_funciona_y_el_invariante_no_cambia(ficha):
     e = motor.Ejecucion(ficha.fuente, ficha.ejemplo, **ficha.guion)
     assert e.error is None and not e.detenido
@@ -94,6 +115,8 @@ def test_cada_paso_tiene_su_frase(ficha):
     for expresion in [ficha.ejemplo, *limites]:
         for paso in motor.Ejecucion(ficha.fuente, expresion, **ficha.guion).pasos:
             assert "devuelve" in paso or paso["frase"], (expresion, paso["linea"])
+            if "devuelve" in paso and paso["frase"]:
+                assert paso["frase"].startswith(f"Devuelve {paso['devuelve']}.")
 
 
 def test_las_preguntas_se_contestan_con_lo_que_pasa_despues(ficha):

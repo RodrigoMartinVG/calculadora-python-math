@@ -22,15 +22,17 @@
 
 <p class="etapa"><a href={resolve('/aprender')}>Aprender</a> · Etapa {etapa.numero}</p>
 <h1>{etapa.titulo}</h1>
-<p class="pregunta">{etapa.pregunta}</p>
+<p class="pregunta">{@html etapa.pregunta}</p>
+{#if etapa.presentacion}<p class="lectura">{@html etapa.presentacion}</p>{/if}
 
 <ol>
-	{#each etapa.fichas as { id, titulo, resumen, funcion } (id)}
+	{#each etapa.fichas as { id, titulo, resumen, aprendes, funcion } (id)}
 		<li>
 			<FilaFicha
 				{funcion}
 				{titulo}
 				{resumen}
+				{aprendes}
 				estado={estado(id)}
 				href={resolve('/fichas/[ficha]/[paso]', { ficha: id, paso: 'a-mano' })}
 			/>
@@ -40,6 +42,13 @@
 
 {#if data.cierre}
 	<div class="lectura"><Cierre cierre={data.cierre} /></div>
+{/if}
+
+{#if etapa.respuesta}
+	<details class="lectura">
+		<summary>Al terminar: {@html etapa.pregunta}</summary>
+		<p>{@html etapa.respuesta}</p>
+	</details>
 {/if}
 
 {#if data.repaso.length}
@@ -69,6 +78,13 @@
 	.pregunta {
 		margin: 0.75rem 0 0;
 		font-size: 1.25rem;
+	}
+	details {
+		margin-top: 3rem;
+	}
+	summary {
+		font-weight: 500;
+		cursor: pointer;
 	}
 	ol {
 		list-style: none;

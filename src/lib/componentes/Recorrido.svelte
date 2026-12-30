@@ -170,7 +170,7 @@
 					{:else if pregunta && dicha}
 						{dicha.vista ? '' : 'Eso es. '}{pregunta.contesta[dicha.valor]}
 					{:else if paso.devuelve !== undefined}
-						Devuelve {resumir(paso.devuelve, 60)}.
+						{paso.frase ?? `Devuelve ${resumir(paso.devuelve, 60)}.`}
 					{:else}
 						{paso.frase ?? `Está por ejecutar la línea ${paso.linea}.`}
 					{/if}

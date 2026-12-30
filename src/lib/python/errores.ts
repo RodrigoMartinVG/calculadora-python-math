@@ -6,7 +6,8 @@ const AYUDAS: Record<string, string> = {
 	IndentationError: 'Revisa los espacios al comienzo de esa línea: indican qué está dentro de qué.',
 	TabError: 'En esa línea se mezclan tabuladores y espacios. Usa solo espacios.',
 	NameError: 'Usas un nombre que no existe. Mira si está bien escrito.',
-	UnboundLocalError: 'Usas una variable antes de darle un primer valor.',
+	UnboundLocalError:
+		'Se usa una variable que todavía no tiene valor: la línea que se lo da no llegó a ejecutarse.',
 	IndexError: 'En esa línea se pide una casilla que la lista no tiene.',
 	AttributeError: 'Ese dato no tiene lo que le pides. Mira si está bien escrito.',
 	MemoryError: 'No hay memoria para guardar tantos datos.',

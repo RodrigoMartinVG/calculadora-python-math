@@ -212,6 +212,7 @@ class Ejecucion:
             variables = {**variables, "inicio": self.inicio, "veces": self.veces}
             if evento == "return":
                 paso["devuelve"] = texto(dato)
+                paso["frase"] = elegir(self.frases.get("fin", []), variables)
             else:
                 paso["frase"] = elegir(self.frases.get(str(linea), []), variables)
                 paso["pregunta"] = self.preguntar(linea, variables)

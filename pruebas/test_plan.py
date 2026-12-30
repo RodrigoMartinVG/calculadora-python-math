@@ -53,6 +53,17 @@ def test_cada_ficha_esta_completa(ficha):
     assert re.search(r"\*(Pregunta|Deja tocar|Compara|Enseña el fallo):\*", ficha)
 
 
+def test_cada_bloque_dice_que_se_podra_hacer():
+    bloques = re.split(r"^# Bloque \d\. ", RECORRIDO, flags=re.M)[1:]
+    hoja = (RAIZ / "hoja-de-ruta.md").read_text()
+    assert len(bloques) == 4
+    for bloque in bloques:
+        assert bloque.count("**Al terminar podrás** ") == 1
+        etapas = re.findall(r"^## Etapa (\d+)\.", bloque, re.M)
+        titulo = bloque.split("\n")[0]
+        assert re.search(rf"\*\*\d\. {titulo}\*\* \| {etapas[0]} a {etapas[-1]} \|", hoja), titulo
+
+
 def test_las_cuentas_son_ciertas():
     total, camino, etapas = len(AREAS), len(CAMINO), CAMINO[-1][0]
     assert f"**{total} algoritmos en 16 áreas**" in TEMARIO

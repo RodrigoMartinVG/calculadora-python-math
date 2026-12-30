@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Component } from 'svelte';
 	import type { Algoritmo, Bloque } from '#lib/fichas.ts';
 	import { llevarAlLaboratorio } from '#lib/llevar.ts';
 	import Cambiar from './Cambiar.svelte';
@@ -9,6 +10,7 @@
 	import Limites from './Limites.svelte';
 	import Prediccion from './Prediccion.svelte';
 	import PythonNuevo from './PythonNuevo.svelte';
+	import Suelo from '#lib/figuras/Suelo.svelte';
 
 	interface Props {
 		id: string;
@@ -16,11 +18,17 @@
 		bloques: Bloque[];
 	}
 	let { id, algoritmo, bloques }: Props = $props();
+
+	/** Los dibujos de «A mano», por el nombre que les da la ficha. */
+	const DIBUJOS: Record<string, Component> = { suelo: Suelo };
 </script>
 
 {#each bloques as bloque, i (i)}
 	{#if bloque.tipo === 'texto'}
 		<div class="lectura">{@html bloque.html}</div>
+	{:else if bloque.tipo === 'dibujo'}
+		{const Dibujo = $derived(DIBUJOS[bloque.nombre])}
+		<div class="lectura dibujo"><Dibujo /></div>
 	{:else if bloque.tipo === 'predecir'}
 		<div class="lectura">
 			<CodigoTocable {algoritmo} />

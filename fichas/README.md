@@ -12,7 +12,9 @@ entradas: a = 48, b = 18. También listas, [3, 1, 2], y matrices, [[1, 2], [3, 4
 invariante: expresión que no cambia de una vuelta a otra (opcional)
 observar: expresión que interesa ver en cada vuelta (opcional)
 columnas: variables que salen en la tabla de vueltas; sin esto, todas (opcional)
-resumen: una frase para la portada
+resumen: qué hace el algoritmo, en una frase
+aprendes: lo que se aprende a programar; completa «Aprendes…», en la página de la etapa, y empieza por «a»
+siguiente: por qué conviene seguir con la ficha que viene después
 ```
 
 ## Los seis pasos
@@ -21,14 +23,16 @@ Siempre estos títulos y en este orden. Lo que no es un bloque especial es texto
 
 | Paso | Bloques especiales |
 |---|---|
-| `## A mano` | |
-| `## Predecir` | `predecir` |
+| `## A mano` | `dibujo` |
+| `## Predecir` | `partes`, `predecir` |
 | `## Ejecutar` | `frases`, y si hacen falta `pregunta` y `comparar`. El ejecutor se añade solo |
 | `## Entender` | `lineas`, `python-nuevo` |
 | `## Cambiar` | `cambiar`, `inicio` (opcional), `solucion` |
 | `## Llevar al límite` | `limite` |
 
-- **`predecir`**: `pregunta`, `respuesta`, `comprobar` y `explicacion`. `comprobar` puede ser `vueltas f(1)`, `veces 5 f(1)` (cuántas veces se ejecuta la línea 5) o `ultimo d f(1)` (último valor de `d`).
+- **`dibujo`**: el nombre de un dibujo de `src/lib/figuras/` que acompaña lo que se hace en papel, como `suelo`. La lista está en `Bloques.svelte`.
+- **`partes`**: el nombre de cada trozo del código, con sus líneas: `4-5: Seguir con la tira`. Dice para qué sirve, con las palabras de «A mano», y no qué hace cada línea.
+- **`predecir`**: `pregunta`, `respuesta`, `comprobar` y `explicacion`. `comprobar` puede ser `vueltas f(1)`, `veces 5 f(1)` (cuántas veces se ejecuta la línea 5) o `ultimo d f(1)` (último valor de `d`). Con `pista`, la primera vez que se falla no se da la respuesta: se puede volver a intentar. `si 3: …` es la pista para quien contesta 3, y contesta a ese error concreto.
 - **`frases`**: qué está por hacer cada línea, con los valores del momento. Se explica abajo.
 - **`pregunta`**: lo que el dibujo pregunta antes de seguir. Se explica abajo.
 - **`comparar`**: el trabajo de cada método. Se explica abajo.
@@ -49,6 +53,8 @@ Una frase por línea, con expresiones de Python entre llaves. Si hay varias para
 5 si tachado[p]: El {p} está tachado: no es primo.
 5: El {p} está sin tachar. Es primo.
 ```
+
+Con `fin` en lugar del número de línea se dice lo último, cuando la función devuelve su resultado. Empieza por «Devuelve…» y contesta la pregunta de «A mano».
 
 La pregunta se escribe igual. Sale cuando se llega a esa línea y se cumple su condición. `dicha` es lo que se contestó, y `None` es el botón «Ninguno»:
 
@@ -95,6 +101,20 @@ Cada etapa termina con uno, en `cierre.md`. Se resuelve en el laboratorio. En la
 - **Enunciado.** Si hay datos que dar, van en un bloque `inicio`, que se lleva al laboratorio.
 - **Pista** y **Solución**, que se abren al tocarlas. La solución va en un bloque `solucion`, y las pruebas la ejecutan.
 - **Después**, que aparece al acertar: qué se acaba de descubrir.
+
+## Cómo contar cada una
+
+La ficha de Euclides es el modelo. El contexto ayuda si es la propia idea del algoritmo, y estorba si es un adorno.
+
+1. **La situación es el dibujo.** El problema con el que se abre es el mismo que después se ve moverse.
+2. **Primero la forma torpe, con su cuenta.** Así se entiende qué ahorra la idea.
+3. **El motivo va al principio**, y no al final. Nada de «¿sabías que…?».
+4. **La historia entra si explica algo del algoritmo**, en una o dos frases y con su fuente comprobada.
+5. **El uso de hoy se puede comprobar.** Nombra un programa o una norma: «se usa en muchas áreas» no vale.
+6. **Se termina volviendo al comienzo.** La última frase del dibujo contesta la primera pregunta.
+7. **Por cada texto que entra, sale otro.** Se quita antes lo que no enseña nada, como un «Por qué termina» que es evidente.
+
+El último paso cierra con «Ya sabes…», quién lo usa hoy y, desde la cabecera, por qué seguir con la siguiente.
 
 ## Cómo escribirlas
 

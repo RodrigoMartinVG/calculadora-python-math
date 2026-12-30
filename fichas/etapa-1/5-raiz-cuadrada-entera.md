@@ -2,7 +2,8 @@
 funcion: raiz
 entradas: n = 30
 invariante: bajo * bajo <= n < alto * alto
-resumen: Encuentra el número más grande cuyo cuadrado no se pasa de otro.
+resumen: Encuentra la raíz cuadrada de un número, sin los decimales.
+aprendes: a buscar un número descartando la mitad cada vez.
 
 ## A mano
 

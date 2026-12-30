@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tick } from 'svelte';
 	import type { Bloque } from '#lib/fichas.ts';
 	import { mensajeDe } from '#lib/python/errores.ts';
 	import { python } from '#lib/python/python.svelte.ts';
@@ -15,13 +16,25 @@
 	let ocupado = $state(false);
 	let veredicto = $state('');
 	let fallo = $state('');
+	/** Lo que se dice al fallar la primera vez, antes de dar la respuesta. */
+	let pista = $state('');
+	let intentos = 0;
 	let campo: HTMLInputElement;
 
 	async function revelar(dicho: string) {
 		ocupado = true;
-		veredicto = fallo = '';
+		veredicto = fallo = pista = '';
 		try {
 			const real = await python.pedir('medir', fuente, bloque.comprobar);
+			const ayuda = bloque.errores[dicho] ?? bloque.pista;
+			if (dicho && dicho !== real && ayuda && intentos++ === 0) {
+				veredicto = `No es ${dicho}. Prueba otra vez.`;
+				pista = ayuda;
+				ocupado = false;
+				await tick();
+				campo.select();
+				return;
+			}
 			alContestar?.();
 			if (!dicho) veredicto = `Es ${real}.`;
 			else veredicto = dicho === real ? `Sí, es ${real}.` : `Es ${real}. Tú dijiste ${dicho}.`;
@@ -62,7 +75,7 @@
 			<p class="aviso">{fallo}</p>
 		{:else if veredicto}
 			<p class="veredicto">{veredicto}</p>
-			<p>{@html bloque.explicacion}</p>
+			<p>{@html pista || bloque.explicacion}</p>
 		{/if}
 	</div>
 </section>

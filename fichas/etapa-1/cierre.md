@@ -3,7 +3,7 @@ respuesta: 168
 
 ## Enunciado
 
-¿Cuántos números primos hay entre 1 y 1000? En el laboratorio ya tienes `es_primo`: solo falta preguntarle por cada número y llevar la cuenta.
+¿Cuántos números primos hay entre 1 y 1000? Contarlos es tu primer programa entero. En el laboratorio ya tienes `es_primo`, la función de la cuarta ficha: falta preguntarle por cada número y llevar la cuenta.
 
 ## Pista
 

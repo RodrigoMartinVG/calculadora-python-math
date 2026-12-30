@@ -87,10 +87,32 @@ test('desde la portada se llega a todos los pasos y Python sigue encendido @tele
 		const ancho = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 		expect(ancho, `${paso} se sale de la pantalla`).toBeLessThanOrEqual(0);
 	}
-	await page.getByRole('link', { name: 'Siguiente ficha →' }).click();
+	await page.getByRole('link', { name: 'Multiplicación campesina →' }).click();
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Multiplicación campesina');
 	await expect(page.getByRole('status')).toContainText('Python 3');
 	expect(motores).toBe(1);
+});
+
+test('en la portada se prueban baldosas hasta dar con la que sirve @telefono', async ({ page }) => {
+	await page.goto('./');
+	const lado = page.getByRole('slider', { name: 'Lado de la baldosa' });
+	await expect(page.getByText('Con 18 no sirve: sobran 12 a lo largo.')).toBeVisible();
+	await lado.press('ArrowLeft');
+	await expect(page.getByText('sobran 14 a lo largo y 1 a lo alto')).toBeVisible();
+	await lado.fill('3');
+	await expect(page.getByText('hay una más grande que también sirve')).toBeVisible();
+	await lado.fill('6');
+	await page.getByRole('link', { name: 'Ver el atajo' }).click();
+	await expect(page).toHaveTitle('Algoritmo de Euclides · A mano');
+});
+
+test('una etapa se presenta y contesta su pregunta', async ({ page }) => {
+	await page.goto('aprender/1');
+	await expect(page.getByText('hay siempre una forma torpe')).toBeVisible();
+	const respuesta = page.getByText('Encontrando una razón para no avanzar de uno en uno');
+	await expect(respuesta).toBeHidden();
+	await page.getByText('Al terminar: ¿Cómo se resuelve').click();
+	await expect(respuesta).toBeVisible();
 });
 
 test('el navegador usa el mismo Python que las pruebas', async ({ page }) => {
@@ -118,7 +140,7 @@ for (const [ficha, [resultado, vueltas]] of Object.entries(FICHAS)) {
 			expect(await page.locator('.escena').innerHTML()).not.toMatch(/undefined|NaN|Infinity/);
 			if (i === Math.min(5, ultimo)) await revisar(page);
 		}
-		await expect(frase).toHaveText(`Devuelve ${resultado?.split(' = ')[1]}.`);
+		await expect(frase).toContainText(`Devuelve ${resultado?.split(' = ')[1]}.`);
 
 		await page.getByRole('link', { name: 'Cambiar', exact: true }).click();
 		await expect(editor(page)).toBeVisible();
@@ -148,7 +170,13 @@ test('predecir compara con lo que da Python', async ({ page }) => {
 	await expect(page.getByText('Línea 3.')).toBeVisible();
 	await page.getByRole('textbox').fill('3');
 	await comprobar(page);
-	await expect(page.locator('.veredicto')).toHaveText('Es 4. Tú dijiste 3.');
+	// El primer fallo trae una pista para ese error, y el segundo, la respuesta.
+	await expect(page.locator('.veredicto')).toHaveText('No es 3. Prueba otra vez.');
+	await expect(page.getByText('Son 3 con 48 y 18')).toBeVisible();
+	await expect(page.getByRole('textbox')).toBeFocused();
+	await page.keyboard.type('5');
+	await comprobar(page);
+	await expect(page.locator('.veredicto')).toHaveText('Es 4. Tú dijiste 5.');
 	await page.getByRole('textbox').fill('4');
 	await comprobar(page);
 	await expect(page.locator('.veredicto')).toHaveText('Sí, es 4.');
@@ -166,7 +194,9 @@ test('se avanza paso a paso con números propios @telefono', async ({ page }) =>
 	await expect(page.locator('.frase')).toContainText('¿Cuántos cuadrados de lado 8');
 	await expect(filas).toHaveText([/^\s*1\s*20\s*8\s*$/]);
 	await page.getByRole('slider', { name: 'Paso' }).press('End');
-	await expect(page.getByText('Devuelve 4.')).toBeVisible();
+	await expect(page.locator('.frase')).toHaveText(
+		'Devuelve 4. La baldosa de 4 cubre todo el suelo: 5 a lo largo y 2 a lo alto. Fueron 2 vueltas, en lugar de 5 intentos.'
+	);
 	await expect(filas).toHaveCount(3);
 
 	const a = page.getByRole('textbox', { name: 'a', exact: true });
@@ -192,7 +222,9 @@ test('se reproduce solo hasta el final, y avisa si no puede dibujar', async ({ p
 	await expect(page.locator('.frase')).toContainText('¿Cuántos cuadrados'); // se detiene a preguntar
 	await page.getByRole('button', { name: 'Reproducir' }).click();
 	await expect(page.getByText('7 de 7')).toBeVisible();
-	await expect(page.locator('.frase')).toHaveText('Devuelve 7.');
+	await expect(page.locator('.frase')).toHaveText(
+		'Devuelve 7. El suelo es cuadrado, y una sola baldosa de 7 lo cubre.'
+	);
 	await expect(page.getByRole('button', { name: 'Reproducir' })).toBeVisible();
 
 	await probar('2.5', '1');
@@ -211,6 +243,11 @@ test('explica los errores y se recupera de un bucle infinito', async ({ page }) 
 	await probar('def vueltas_mcd(a, b):\n    if a = b:\n        return a', 'se escribe ==');
 	await probar('def vueltas(a, b):\n    return a', 'No encuentro la función vueltas_mcd');
 	await probar('def vueltas_mcd(a, b):\n    a = b', 'falta el return');
+	// Falla solo cuando el bucle no da ninguna vuelta, y hay que decir en qué prueba.
+	await probar(
+		'def vueltas_mcd(a, b):\n    while b != 0:\n        v = 0\n        a, b = b, a % b\n    return v',
+		'Con vueltas_mcd(5, 0) falla. Línea 5. Se usa una variable que todavía no tiene valor'
+	);
 	await probar(
 		'def vueltas_mcd(a, b):\n    while b != 0:\n        a = a',
 		'un bucle que nunca termina'

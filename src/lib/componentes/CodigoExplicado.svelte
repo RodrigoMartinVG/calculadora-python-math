@@ -6,8 +6,8 @@
 	const largo = $derived(Math.max(...algoritmo.fuente.split('\n').map((linea) => linea.length)));
 </script>
 
-<section>
-	<h2>Línea por línea</h2>
+<details>
+	<summary>Línea por línea</summary>
 	{#each algoritmo.lineas as html, i (i)}
 		<div class="par" style:--largo={largo}>
 			<div class="linea">
@@ -16,9 +16,17 @@
 			<p>{@html algoritmo.explicaciones[i] ?? ''}</p>
 		</div>
 	{/each}
-</section>
+</details>
 
 <style>
+	details {
+		margin-top: 2rem;
+	}
+	summary {
+		padding: 0.5rem 0;
+		font-weight: 600;
+		cursor: pointer;
+	}
 	.par {
 		display: grid;
 		/* Lo que ocupa la línea más larga, con su número. */

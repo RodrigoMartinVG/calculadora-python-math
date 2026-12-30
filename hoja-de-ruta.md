@@ -6,13 +6,18 @@ Qué está hecho, qué se está haciendo y qué viene. Cambia a medida que se av
 
 ## Ahora
 
-**Contar mejor** · En curso
+**Contar mejor** · La muestra está lista para que la pruebes
 
 La web explica bien cómo funciona cada algoritmo y casi nunca por qué importa, de dónde sale ni a dónde lleva. Lo dijiste al ver el primer bloque, y lo confirmó recorrerlo con siete perfiles distintos: quien empieza de cero, quien enseña, quien ya programa, quien solo quiere calcular, quien entra con el teléfono…
 
-- [x] Entrega 8. Corregir los errores que salieron: números con punto que Python lee como decimales, retos que aceptaban soluciones a medias, frases que no eran ciertas, y las gráficas y la cuadrícula del laboratorio
-- [ ] Entrega 9. Una muestra entera: portada, presentación de la etapa 1 y Euclides contado de nuevo. La pruebas tú antes de seguir
-- [ ] Entrega 10. Lo mismo en las otras 19 fichas y las etapas 2, 3 y 4
+- [x] [Entrega 8](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/15). Corregir los errores que salieron: números con punto que Python lee como decimales, retos que aceptaban soluciones a medias, frases que no eran ciertas, y las gráficas y la cuadrícula del laboratorio
+- [x] Entrega 9. Una muestra entera. La pruebas tú antes de seguir
+  - [x] Portada con un problema que se puede tocar
+  - [x] El recorrido en cuatro bloques, y qué podrás hacer al terminar cada uno
+  - [x] La etapa 1 se presenta y contesta su pregunta
+  - [x] Euclides con el guion nuevo, que queda escrito en [fichas/README.md](fichas/README.md)
+  - [x] Volver a pasarla por dos de los perfiles: quien empieza de cero y quien edita divulgación. Euclides se entiende y da ganas de seguir; al lado, las fichas de antes y las etapas 2 a 4 parecen a medio hacer
+- [ ] Entrega 10. Lo mismo en las otras 19 fichas y las etapas 2, 3 y 4. Empieza por la multiplicación campesina, que es la que peor abre
 - [ ] Entrega 11. El laboratorio dice para qué sirve cada algoritmo y se puede empezar por una pregunta
 - [ ] Entrega 12. Que se pueda usar a solas: avance, repaso, un escalón antes de cada problema de cierre, y el teléfono
 
@@ -29,7 +34,7 @@ Cada una va en su pull request, encima de la anterior.
 
 ## Te toca a ti
 
-- **Probar la muestra** de la entrega 9 cuando esté, sobre todo la ficha de Euclides. Es el modelo de las demás.
+- **Probar la muestra** de la entrega 9: la portada, la etapa 1 y sobre todo la ficha de Euclides, que es el modelo de las demás. La entrega 10 espera a lo que digas.
 - **Decidir cuándo se publica.** Las entregas van una encima de otra y se unen en orden.
 
 ## Entregas del primer bloque
@@ -46,7 +51,7 @@ Cada una es un pull request que se publica terminado.
 | 6 | **Laboratorio** | La primera parte, y los cierres de las etapas 1 a 3 | Por revisar |
 | 7 | **Etapa 4** | Cinco fichas, su cierre, medir tiempos y la copia de seguridad | Por revisar |
 | 8 | **Correcciones** | Los errores encontrados al recorrer la web, y una prueba que estropea cada solución para que ningún reto acepte una a medias | Por revisar |
-| 9 | **Muestra** | Portada, etapa 1 y Euclides con contexto | En curso |
+| 9 | **Muestra** | Portada, etapa 1 y Euclides con contexto | Por revisar |
 | 10 | **Contexto en el resto** | Las otras 19 fichas y las etapas 2 a 4 | |
 | 11 | **Laboratorio con contexto** | Para qué sirve cada algoritmo, empezar por una pregunta, del resultado a su dibujo | |
 | 12 | **Usarla a solas** | Avance, repaso, escalón antes del cierre, teléfono | |
@@ -91,6 +96,7 @@ Lo que se decidió distinto de lo previsto, y por qué.
 
 | Fecha | Cambio | Motivo |
 |---|---|---|
+| 29 dic 2026 | Lo que se aprende en cada ficha se lee en la página de la etapa, y no al abrir la ficha | La ficha empieza mejor directamente por su problema, y «bucle» se explicaba tres veces |
 | 29 dic 2026 | Antes de la etapa 5 van cinco entregas para contar mejor | Falta contexto, en general y en cada paso. Es mejor arreglarlo con 20 fichas que con 91 |
 | 29 dic 2026 | Las gráficas de `matplotlib` funcionan ya, y no en la etapa 5 | Se podían importar y fallaban después de descargar 13 MB |
 | 29 dic 2026 | Tus comentarios se recogen al final de cada bloque, y no etapa por etapa | Lo pediste: con las cuatro etapas y el laboratorio delante se puede juzgar el conjunto |

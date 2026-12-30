@@ -17,7 +17,7 @@ Escribe los números del 2 al 30 y ve en orden:
 | 3 | No: es primo | Tachas 6, 9, 12, 15… El 6 y el 12 ya lo estaban |
 | 4 | Sí | Nada. Sus múltiplos ya los tachó el 2 |
 
-Sigue tú con el 5 y el 7, y fíjate en cuál es **el primer número nuevo** que tacha cada uno. Al terminar tienen que quedarte 10 números sin tachar.
+Sigue tú con el 5 y el 7, y fíjate en qué números nuevos tacha cada uno. **Uno de los dos no tacha ninguno**: ¿cuál, y por qué? Al terminar tienen que quedarte 10 números sin tachar.
 
 ## Predecir
 

@@ -1,11 +1,20 @@
 <script lang="ts">
+	import type { Parte } from '#lib/fichas.ts';
+
 	interface Props {
 		/** HTML de cada línea, ya coloreado. */
 		lineas: string[];
 		activa?: number | null;
 		alTocar?: (linea: number) => void;
+		/** El nombre de cada trozo, que se escribe al lado. */
+		partes?: Parte[];
 	}
-	let { lineas, activa = null, alTocar }: Props = $props();
+	let { lineas, activa = null, alTocar, partes = [] }: Props = $props();
+
+	/** Lo que ocupa la línea más larga, para que los nombres de las partes queden alineados. */
+	const largo = $derived(
+		Math.max(...lineas.map((html) => html.replace(/<[^>]+>/g, '').replace(/&\w+;/g, '.').length))
+	);
 
 	// Si no cabe a lo ancho, también hay que poder desplazarlo con el teclado.
 	let caja = $state<HTMLDivElement>();
@@ -13,10 +22,17 @@
 	const desborda = $derived(ancho > 0 && !!caja && caja.scrollWidth > ancho);
 </script>
 
+{#snippet linea(html: string, n: number)}
+	{const parte = $derived(partes.find(({ desde, hasta }) => desde <= n && n <= hasta))}
+	<span class="numero" aria-hidden="true">{n}</span><code>{@html html}</code>
+	{#if parte}<span class="parte">{n === parte.desde ? parte.nombre : ''}</span>{/if}
+{/snippet}
+
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 <div
 	class="codigo"
 	role="group"
+	style:--largo={largo}
 	aria-label="Código"
 	tabindex={desborda && !alTocar ? 0 : undefined}
 	bind:this={caja}
@@ -30,11 +46,11 @@
 				aria-pressed={activa === i + 1}
 				onclick={() => alTocar(i + 1)}
 			>
-				<span class="numero" aria-hidden="true">{i + 1}</span><code>{@html html}</code>
+				{@render linea(html, i + 1)}
 			</button>
 		{:else}
 			<div class={['linea', { activa: activa === i + 1 }]}>
-				<span class="numero" aria-hidden="true">{i + 1}</span><code>{@html html}</code>
+				{@render linea(html, i + 1)}
 			</div>
 		{/if}
 	{/each}
@@ -70,6 +86,31 @@
 	.linea.activa,
 	button.linea.activa {
 		background: var(--tinte);
+	}
+	code {
+		min-width: calc(var(--largo) * 1ch);
+		text-align: left;
+	}
+	.parte {
+		margin-left: 2rem;
+		padding-left: 0.75rem;
+		font: 0.9375rem/2.1 var(--letra);
+		text-align: left;
+		color: var(--gris);
+		border-left: 2px solid var(--tenue);
+	}
+	@media (max-width: 34rem) {
+		.linea {
+			padding-right: 0;
+		}
+		.numero {
+			width: 2rem;
+			padding: 0 0.75rem 0 0.25rem;
+		}
+		.parte {
+			margin-left: 0.5rem;
+			font-size: 0.875rem;
+		}
 	}
 	.activa .numero {
 		color: var(--acento);

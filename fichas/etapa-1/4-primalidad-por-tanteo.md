@@ -3,6 +3,7 @@ funcion: es_primo
 entradas: n = 91
 observar: n % d
 resumen: Decide si un número es primo buscando algún divisor.
+aprendes: a contestar sí o no, y a parar en cuanto se sabe la respuesta.
 
 ## A mano
 

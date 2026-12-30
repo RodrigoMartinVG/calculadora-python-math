@@ -10,12 +10,22 @@ De cada ficha se dice:
 - **Cambiar.** El reto de esa ficha.
 - **Al límite.** El caso que la rompe o la sorprende.
 
+De cada etapa se dice qué pregunta la abre, cómo se presenta y qué se contesta al terminarla. De cada bloque, qué se sabrá hacer. Esos párrafos salen en la web tal como están aquí.
+
 Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, casillas, comparador, tabla, plano, gráfica, llamadas, nodos, reloj, histograma y mapa.
 
+
+# Bloque 1. Lo básico
+
+**Al terminar podrás** escribir un programa desde cero, y saber por qué uno tarda mil veces más que otro.
 
 ## Etapa 1. Repetir y decidir
 
 **Pregunta de apertura.** ¿Cómo se resuelve con pocas cuentas algo que parece pedir muchas?
+
+**Presentación.** En estas cinco fichas hay siempre una forma torpe, que avanza de uno en uno, y una idea que se salta casi todo el trabajo. Para escribir esa idea bastan dos órdenes: repetir y decidir. Al final escribirás tu primer programa entero.
+
+**Respuesta.** Encontrando una razón para no avanzar de uno en uno. Euclides cambia el suelo por la tira que sobra, que tiene la misma respuesta. La multiplicación campesina, la potencia rápida y la raíz parten un número por la mitad en cada vuelta, y por eso con un millón les bastan 20 vueltas. La primalidad se detiene en la raíz, porque más allá los divisores se repiten.
 
 **Problema de cierre.** Contar cuántos primos hay hasta 1000, usando `es_primo` dentro de un bucle. Son 168.
 
@@ -256,6 +266,10 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Cambiar:** devolver también dónde empieza y termina.
 - **Al límite:** Si todos son negativos responde 0, el tramo vacío.
 
+
+# Bloque 2. Técnicas
+
+**Al terminar podrás** resolver ecuaciones para las que no hay fórmula, y partir un problema en otros más chicos.
 
 ## Etapa 5. Acercarse
 
@@ -530,6 +544,10 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Cambiar:** decir si una relación es de orden.
 - **Al límite:** Si la relación no es transitiva, los grupos se pisan y el resultado engaña.
 
+
+# Bloque 3. Herramientas
+
+**Al terminar podrás** cifrar un mensaje, romper el cifrado y encontrar el camino más corto.
 
 ## Etapa 9. Transformar
 
@@ -824,6 +842,10 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Cambiar:** devolver el camino.
 - **Al límite:** Los pesos negativos dan distancias equivocadas sin avisar.
 
+
+# Bloque 4. Simular y analizar
+
+**Al terminar podrás** hacer que un programa derive fórmulas, imite el azar y descomponga un sonido.
 
 ## Etapa 13. Símbolos y árboles
 

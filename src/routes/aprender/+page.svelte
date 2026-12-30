@@ -11,44 +11,58 @@
 
 <h1>Aprender</h1>
 <p class="lectura">
-	Dieciséis etapas, cada una con su pregunta. El orden importa, porque cada etapa usa lo de las
-	anteriores, pero nada está bloqueado.
+	Cuatro bloques, y en cada uno cuatro etapas que empiezan con una pregunta. El orden importa,
+	porque cada etapa usa lo de las anteriores, pero nada está bloqueado.
 </p>
 <p><Seguir fichas={data.fichas} /></p>
 
-<ol>
-	{#each data.etapas as { numero, titulo, pregunta, temas, fichas } (numero)}
-		<li>
-			{#if fichas.length}
-				<a href={resolve('/aprender/[etapa]', { etapa: `${numero}` })}>
-					<span class="numero">{numero}</span>
-					<span>
-						<strong>{titulo}</strong>
-						{pregunta}
-					</span>
-					<Avance {fichas} total={temas.length} />
-				</a>
-			{:else}
-				<div>
-					<span class="numero">{numero}</span>
-					<span>
-						<strong>{titulo}</strong>
-						{pregunta}
-						<small>En preparación: {temas.join(', ')}.</small>
-					</span>
-				</div>
-			{/if}
-		</li>
-	{/each}
-</ol>
+{#each data.bloques as { titulo, podras, etapas } (titulo)}
+	<h2>{titulo}</h2>
+	<p class="lectura"><b>Al terminar podrás</b> {@html podras}</p>
+	<ol>
+		{#each etapas as { numero, titulo, pregunta, temas, fichas } (numero)}
+			<li>
+				{#if fichas.length}
+					<a href={resolve('/aprender/[etapa]', { etapa: `${numero}` })}>
+						<span class="numero">{numero}</span>
+						<span>
+							<strong>{titulo}</strong>
+							{@html pregunta}
+						</span>
+						<Avance {fichas} total={temas.length} />
+					</a>
+				{:else}
+					<div>
+						<span class="numero">{numero}</span>
+						<span>
+							<strong>{titulo}</strong>
+							{@html pregunta}
+						</span>
+					</div>
+					<details>
+						<summary>En preparación: {temas.length} temas</summary>
+						<p>{temas.join(', ')}.</p>
+					</details>
+				{/if}
+			</li>
+		{/each}
+	</ol>
+{/each}
 <Copia />
 
 <style>
 	p {
 		margin: 1rem 0 0;
 	}
+	h2 {
+		margin: 4rem 0 0;
+		font-size: 1.5rem;
+	}
+	h2 + p {
+		margin-top: 0.35rem;
+	}
 	ol {
-		margin: 3rem 0 0;
+		margin: 1.5rem 0 0;
 		padding: 0;
 		list-style: none;
 		border-bottom: 1px solid var(--linea);
@@ -82,12 +96,21 @@
 		text-decoration: underline;
 		text-decoration-thickness: 1px;
 	}
-	small {
-		display: block;
-		margin-top: 0.35rem;
+	details {
+		margin: -0.75rem 0 1rem 3.5rem;
 		font-size: 0.875rem;
+		color: var(--gris);
+	}
+	details p {
+		margin: 0.25rem 0 0;
+	}
+	summary {
+		cursor: pointer;
 	}
 	@media (max-width: 34rem) {
+		details {
+			margin-left: 2.75rem;
+		}
 		a,
 		div {
 			grid-template-columns: 1.75rem minmax(0, 1fr);

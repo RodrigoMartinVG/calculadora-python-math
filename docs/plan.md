@@ -13,12 +13,12 @@ Lo hecho hasta ahora fue una demo. A partir de aquí se trabaja en la versión r
 
 ## Qué incluye el producto
 
-**Portada.** Dos entradas, Aprender y Laboratorio, y por dónde ibas.
+**Portada.** Un problema que se puede tocar y que explica qué es un algoritmo, dos entradas, Aprender y Laboratorio, y por dónde ibas.
 
 **Aprender.**
 
-- **El recorrido:** las 16 etapas a la vista, con lo hecho y lo que sigue. Nada está bloqueado.
-- **Cada etapa:** una pregunta de apertura, sus fichas, un problema de cierre y un repaso. El repaso son tres preguntas de «Predecir» de etapas anteriores, para volver después de unas semanas.
+- **El recorrido:** las 16 etapas a la vista, en cuatro bloques que dicen qué se podrá hacer, con lo hecho y lo que sigue. Nada está bloqueado.
+- **Cada etapa:** una pregunta de apertura y su presentación, sus fichas, un problema de cierre, la respuesta a la pregunta y un repaso. El repaso son tres preguntas de «Predecir» de etapas anteriores, para volver después de unas semanas.
 - **Cada ficha:** a mano, predecir, ejecutar, entender, cambiar y llevar al límite.
 - **Las ramas:** los otros 189 algoritmos, con el mismo formato. Se abren al terminar un bloque, según apetezca. No tienen fecha.
 
@@ -42,6 +42,8 @@ Los números de entrega son los de la hoja de ruta.
 ## Cuándo está terminada una ficha
 
 - [ ] Enseña la idea que dice el recorrido, y el dibujo ayuda a explicarla.
+- [ ] Empieza por una situación, y la última frase del dibujo la contesta. Las reglas están en [fichas/README.md](../fichas/README.md).
+- [ ] Dice qué se aprende y por qué seguir con la siguiente.
 - [ ] Todo lo que afirma se ejecuta en una prueba.
 - [ ] No usa Python que no se haya explicado antes.
 - [ ] El dibujo pide algo, y cada paso tiene su frase.
