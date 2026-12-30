@@ -317,15 +317,35 @@ def copiar(valores):
         return copias
 
 
+@contextmanager
+def sin_quedarse():
+    """Para lo que lleve demasiado tiempo: un bucle sin fin dejaría Python ocupado para siempre."""
+    tope, lineas = time.monotonic() + pasos.MAX_SEGUNDOS, 0
+
+    def vigilar(marco, evento, dato):
+        nonlocal lineas
+        lineas += 1
+        if lineas % 128 == 0 and time.monotonic() > tope:
+            raise pasos.Basta
+        return vigilar
+
+    sys.settrace(vigilar)
+    try:
+        yield
+    finally:
+        sys.settrace(None)
+
+
 def mirar(antes, expresion):
     """Lo que daría una expresión, sin que quede nada definido en el cuaderno."""
     azar = random.getstate()
     try:
         nombres = dict(ambiente)
         exec(antes, nombres)
-        valor = eval(expresion, nombres)
+        with sin_quedarse():
+            valor = eval(expresion, nombres)
         return {"valor": escribir(valor), "forma": forma(valor), "error": None}
-    except Exception as fallo:
+    except (Exception, pasos.Basta) as fallo:
         return {"valor": None, "forma": None, "error": explicar(fallo, None)}
     finally:
         random.setstate(azar)
@@ -340,15 +360,19 @@ def curva(codigo, nombre, desde, hasta, tramos):
     except Exception as fallo:
         return {"puntos": [], "error": explicar(fallo, None)}
     puntos, error = [], None
-    for k in range(tramos + 1):
-        x = desde + (hasta - desde) * k / tramos
-        x = int(x) if x == int(x) else x  # hay funciones que solo admiten enteros
-        try:
-            y = float(funcion(x))
-            puntos.append([x, y if math.isfinite(y) else None])
-        except Exception as fallo:  # no existe ahí, como 1/x en 0
-            puntos.append([x, None])
-            error = error or explicar(fallo, None)
+    try:
+        with sin_quedarse():
+            for k in range(tramos + 1):
+                x = desde + (hasta - desde) * k / tramos
+                x = int(x) if x == int(x) else x  # hay funciones que solo admiten enteros
+                try:
+                    y = float(funcion(x))
+                    puntos.append([x, y if math.isfinite(y) else None])
+                except Exception as fallo:  # no existe ahí, como 1/x en 0
+                    puntos.append([x, None])
+                    error = error or explicar(fallo, None)
+    except pasos.Basta as fallo:
+        return {"puntos": [], "error": explicar(fallo, None)}
     vale = any(y is not None for _, y in puntos)
     return {"puntos": puntos, "error": None if vale else error}
 
@@ -381,25 +405,33 @@ def comparar(importa, datos, llamadas, tamanos):
     """
     azar = random.getstate()
     nombres, tiempos, probado = dict(ambiente), [], 0
-    doblando = {2**k for k in range(2, 60) if 2**k < tamanos[-1]}
+    todos = sorted({*tamanos, *(2**k for k in range(2, 60) if 2**k < tamanos[-1])})
+
+    def probar(n):
+        valor = eval(datos, nombres | {"n": n})
+        dan, fila = [], [n]
+        for llamada in llamadas:
+            copia = list(valor) if isinstance(valor, list) else valor
+            suyos = nombres | {"n": n, "datos": copia}
+            antes = time.perf_counter()
+            dan.append(eval(llamada, suyos))
+            fila.append(time.perf_counter() - antes)
+        return dan, fila
+
     try:
         exec(importa, nombres)
-        for n in sorted({*doblando, *tamanos}):
+        # Vigilar el tiempo lo alarga: el primero va dos veces, y se mide la segunda.
+        with sin_quedarse():
+            probar(todos[0])
+        for n in todos:
             if tiempos and max(tiempos[-1][1:]) * (n / tiempos[-1][0]) ** 3 > MAX_VISTA:
                 break
-            valor = eval(datos, nombres | {"n": n})
-            dan, fila = [], [n]
-            for llamada in llamadas:
-                copia = list(valor) if isinstance(valor, list) else valor
-                suyos = nombres | {"n": n, "datos": copia}
-                antes = time.perf_counter()
-                dan.append(eval(llamada, suyos))
-                fila.append(time.perf_counter() - antes)
+            dan, fila = probar(n)
             tiempos.append(fila)
             probado = n
             if not iguales(*dan):
                 return {"distintos": [texto(uno)[:200] for uno in dan], "n": n}
-    except Exception as fallo:
+    except (Exception, pasos.Basta) as fallo:
         return {"error": explicar(fallo, None)}
     finally:
         random.setstate(azar)

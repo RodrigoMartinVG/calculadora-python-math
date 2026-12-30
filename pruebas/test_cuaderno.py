@@ -1,5 +1,7 @@
 """El laboratorio: bloques que se ejecutan uno detrás de otro en un mismo Python."""
 
+import sys
+
 import cuaderno
 
 
@@ -150,6 +152,18 @@ def test_comparar_se_para_antes_de_tardar_demasiado(pedir, ejecutar):
     ejecutar("def lenta(n):\n    return 1 if n < 2 else lenta(n - 1) + lenta(n - 2)")
     r = pedir("comparar", "", "n", ["lenta(n)", "lenta(n)"], [200, 400])
     assert r["tiempos"] == [] and 8 <= r["n"] <= 32
+
+
+def test_lo_que_no_termina_se_para(pedir, ejecutar, monkeypatch):
+    monkeypatch.setattr("pasos.MAX_SEGUNDOS", 0.2)
+    ejecutar("def eterna(x):\n    while True:\n        x += 1")
+    assert pedir("mirar", "", "[eterna(n) for n in range(3)]")["error"]["tipo"] == "Basta"
+    curva = pedir("curva", "def f(x):\n    return eterna(x)", "f", 0, 1, 2)
+    assert curva["puntos"] == [] and curva["error"]["tipo"] == "Basta"
+    r = pedir("comparar", "", "n", ["abs(n)", "eterna(n)"], [100])
+    assert r["error"]["tipo"] == "Basta"
+    assert sys.gettrace() is None
+    assert ejecutar("1 + 1")["valor"] == "2"
 
 
 def test_una_curva(pedir, ejecutar):

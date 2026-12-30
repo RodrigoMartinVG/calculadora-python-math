@@ -163,7 +163,11 @@
 	<div class="vista" aria-live="polite">
 		{#if dato?.error}
 			<p class="nota">
-				Con esos datos no funcionan: <code>{dato.error.tipo}: {dato.error.mensaje}</code>
+				{#if dato.error.tipo === 'Basta'}
+					Con esos datos alguna no termina, ni con <code>n = 4</code>. Quizá tiene un bucle sin fin.
+				{:else}
+					Con esos datos no funcionan: <code>{dato.error.tipo}: {dato.error.mensaje}</code>
+				{/if}
 			</p>
 		{:else if dato?.distintos}
 			<p class="aviso">Ojo, no dan lo mismo. Con <code>n = {dato.n}</code>:</p>

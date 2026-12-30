@@ -8,7 +8,7 @@
 	import { nombresDe } from './leer.ts';
 	import Elegir from './Elegir.svelte';
 	import Formula from './Formula.svelte';
-	import { falloDe, importes, libre, malNombre, sinDefinir, unir } from './python.ts';
+	import { falloDe, importes, libre, malNombre, sinDefinir, sinVista, unir } from './python.ts';
 	import { vista } from './vista.svelte.ts';
 
 	/** Una función de una variable, con una fórmula o con una distinta en cada trozo. */
@@ -193,9 +193,7 @@
 			<Curva curvas={[{ nombre, puntos }]} />
 		{:else if problema}
 			<p class="nota">
-				{problema.tipo === 'NameError'
-					? 'Para ver la curva, ejecuta antes el bloque que define lo que usa.'
-					: `${nombre} no da ningún número entre ${desde} y ${hasta}.`}
+				{sinVista(problema.tipo, `${nombre} no da ningún número entre ${desde} y ${hasta}.`)}
 			</p>
 		{:else}
 			<p class="nota espera">Aquí se dibuja la curva.</p>

@@ -10,7 +10,7 @@
 	import Creador from './Creador.svelte';
 	import Elegir from './Elegir.svelte';
 	import Formula from './Formula.svelte';
-	import { falloDe, importes, libre, repartir } from './python.ts';
+	import { falloDe, importes, libre, repartir, sinVista } from './python.ts';
 	import { vista } from './vista.svelte.ts';
 
 	/** Una matriz: casilla a casilla, o cada una según su fila y su columna. */
@@ -238,7 +238,9 @@
 				{#if sirve && filas <= 12 && columnas <= 12}
 					<Matriz {texto} />
 				{:else if calculada.dato?.error}
-					<p class="aviso">Con esa fórmula no salen números.</p>
+					<p class="aviso">
+						{sinVista(calculada.dato.error.tipo, 'Con esa fórmula no salen números.')}
+					</p>
 				{/if}
 				{#if texto && filas <= TOPE && columnas <= ANCHO}
 					<button type="button" class="discreto pasar" onclick={pasarAMano}>

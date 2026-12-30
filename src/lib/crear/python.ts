@@ -29,6 +29,12 @@ export function malNombre(nombre: string) {
 		return 'El nombre lleva letras y números, sin espacios, y empieza por una letra.';
 	return PALABRAS.includes(nombre) ? `Python ya usa la palabra ${nombre}. Pon otro nombre.` : '';
 }
+/** Por qué no se ve lo que daría un código, según el error con el que falla. */
+export const sinVista = (tipo: string, otro: string) =>
+	({
+		NameError: 'Para verlo, ejecuta antes el bloque que define lo que usa.',
+		Basta: 'Tarda demasiado para verlo aquí. Quizá tiene un bucle que no termina.'
+	})[tipo] ?? otro;
 export const libre = (candidatos: string[], usados: string[]) =>
 	candidatos.find((nombre) => !usados.includes(nombre)) ?? `${candidatos[0]}_2`;
 

@@ -7,7 +7,7 @@
 	import Creador from './Creador.svelte';
 	import Elegir from './Elegir.svelte';
 	import { cerosCerca, cruces, desdeCeros, escribirFormula, tramoDe } from './polinomio.ts';
-	import { falloDe, importes, libre, repartir } from './python.ts';
+	import { falloDe, importes, libre, repartir, sinVista } from './python.ts';
 	import { leerNumero } from './racional.ts';
 	import { comoNumero } from './tablas.ts';
 	import { vista } from './vista.svelte.ts';
@@ -164,7 +164,9 @@
 				{/if}
 			</p>
 		{:else if dibujo.dato?.error}
-			<p class="nota">Para ver la curva, ejecuta antes el bloque que define lo que usa.</p>
+			<p class="nota">
+				{sinVista(dibujo.dato.error.tipo, 'Con esos números no sale ninguna curva.')}
+			</p>
 		{/if}
 		<div class="fila">
 			<label>

@@ -121,6 +121,7 @@ En la fórmula de una función:
 - **Una red no guarda dónde estaba cada punto**, porque el diccionario tampoco. Al volver a abrirla se colocan en círculo.
 - **Datos al azar usa una semilla**, y así salen siempre los mismos. Se puede quitar.
 - **Una comparación da a las dos la misma lista, en copias**: si una la ordena, la otra no se la encuentra ya ordenada.
+- **Lo que se prueba mientras se rellena un formulario se para a los cinco segundos**, y dice que quizá hay un bucle que no termina. La comparación, además, no pasa a un tamaño que vaya a tardar más de medio segundo: ese se mide al ejecutar el bloque.
 
 ### Qué hacer con algo que ya existe
 
@@ -130,9 +131,9 @@ Al elegir un nombre en la memoria salen sus operaciones, y cada una añade un bl
 |---|---|
 | Una matriz | Trasponer, multiplicar, sumar, aplicarla a un vector, resolver el sistema, determinante e inversa |
 | Una función de una variable | Su valor en un punto, tabla de valores, dibujarla, dónde vale cero, pendiente y área |
-| Una lista de números | Ordenar, dónde está el mayor, sumas acumuladas, mejor tramo, resumen y dibujarla |
+| Una lista de números | Ordenar, dónde está el mayor, sumas acumuladas, mejor tramo, resumen, cuántas veces sale cada uno y dibujarla |
 | Un polinomio | Su valor en un punto, convertirlo en función, derivarlo y dónde vale cero |
-| Una tabla de datos | Una columna, sumarla, ordenar por ella, agrupar, contar y pasarla a `pandas` |
+| Una tabla de datos | Una columna, sumarla, ordenar por ella, agrupar, contar y pasarla a `pandas`. También si viene de un `.csv` o ya es de `pandas` |
 | Una red | Los vecinos de un punto, cuántas uniones tiene cada uno, hasta dónde se llega, el camino más corto y dibujarla |
 | Un número entero | Factores, divisores, si es primo y cómo se escribe en base 2 |
 | Una función tuya | [Verla paso a paso](#ver-paso-a-paso) |

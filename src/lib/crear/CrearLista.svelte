@@ -9,7 +9,7 @@
 	import Elegir from './Elegir.svelte';
 	import Formula from './Formula.svelte';
 	import { hallar } from './leer.ts';
-	import { falloDe, importes, libre, repartir } from './python.ts';
+	import { falloDe, importes, libre, repartir, sinVista } from './python.ts';
 	import { vista } from './vista.svelte.ts';
 
 	/** Una lista escrita a mano, o los valores de una fórmula entre dos números. */
@@ -139,9 +139,7 @@
 			<p class="nota">Son {cifras(cuantos)} números: demasiados para dibujarlos aquí.</p>
 		{:else if calculada.dato?.error}
 			<p class="nota">
-				{calculada.dato.error.tipo === 'NameError'
-					? 'Para ver los números, ejecuta antes el bloque que define lo que usa.'
-					: 'Con esa fórmula no salen números.'}
+				{sinVista(calculada.dato.error.tipo, 'Con esa fórmula no salen números.')}
 			</p>
 		{:else if numeros.length && numeros.every(Number.isFinite)}
 			<p class="nota">{cifras(numeros.length)} números: <code>{primeros}</code></p>
