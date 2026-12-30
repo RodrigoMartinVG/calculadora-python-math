@@ -30,6 +30,7 @@
 | **El `.csv` se lee en la web, sin Python** | Se ve al momento, aunque Python no haya terminado de cargar. Son pocas líneas, y una prueba compara lo que leen con el módulo `csv`. |
 | **Dibujos en SVG con Svelte, sin librería** | Cada algoritmo necesita el suyo, y se mueve con los pasos que anota Python. Una librería de gráficos no los trae hechos. |
 | **axe para la accesibilidad** | Encuentra solo los fallos de contraste, nombres y teclado que se escapan a la vista. Se usa en las pruebas y no se publica con la web. |
+| **Los tiempos se miden en el momento** | «Cuánto se gana» no trae números escritos: mide con `timeit`, que viene con Python, en el ordenador de quien lee. Escritos serían falsos en otro ordenador, y dentro del navegador cambian: ahí `gmpy2` pierde. Lo que afirma el texto, como «decenas de veces», se comprueba con márgenes anchos. |
 | **El avance vive en el navegador** | Sin cuentas ni base de datos. Va todo en una sola clave de `localStorage`, con un número de formato para poder cambiarlo. Pasarlo a otro dispositivo será exportar e importar un archivo. |
 | **Repositorio público** | Con el plan gratuito, publicar la web y proteger `main` solo es posible así. |
 
