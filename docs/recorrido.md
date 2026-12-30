@@ -303,9 +303,9 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Se resuelve:** comprobar las medidas al entrar, con un mensaje que diga las dos. Y mover los paréntesis, que no cambia el resultado y sí el trabajo.
 - **Variantes:** con los tres bucles a la vista (`producto_con_tres_bucles`), que es como sale en los libros, y mezclando filas enteras (`producto_por_filas`), que se salta los ceros.
 - **En la práctica:** `A @ B`, en `numpy`, que dice qué medidas no encajan. Y `multi_dot`, que elige los paréntesis.
-- **Se mide:** `producto` y `@`. La ventaja se dispara.
+- **Se mide:** `producto` y `@`. La ventaja crece hasta unas cien veces, y ahí se detiene.
 - **Una costumbre:** escribir las medidas al lado de cada matriz.
-- **Resolver:** los ingredientes de varios pedidos (`ingredientes`), girar una figura (`girar_figura`), la matriz que no cambia nada (`identidad`) y el orden que menos trabaja (`menos_productos`).
+- **Resolver:** los ingredientes de un pedido (`ingredientes`), girar una figura (`girar_figura`), la matriz que no cambia nada (`identidad`) y el orden que menos trabaja (`menos_productos`).
 
 ### 3.5 Juego de la vida
 
@@ -320,9 +320,9 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Se resuelve:** rodear el tablero de células muertas. Y que sean las vivas las que avisen a sus vecinas, y no cada casilla la que pregunte.
 - **Variantes:** nombrar a las ocho vecinas (`vida_con_ocho_vecinas`), y sumar tableros enteros corridos (`vida_por_sumas`), con las funciones de las otras fichas.
 - **En la práctica:** `convolve2d`, de `scipy`, que cuenta todas las vecinas a la vez. Con `boundary` se elige qué pasa en los bordes.
-- **Se mide:** `vida` y la de `scipy`. Con tableros chicos gana la tuya.
+- **Se mide:** `vida` y la de `scipy`. Con un tablero de 3 por 3 van igual, y con uno de 100 por 100 gana por decenas de veces.
 - **Una costumbre:** dibujar los datos para verlos.
-- **Resolver:** difuminar una foto (`difuminar`), los números del buscaminas (`buscaminas`), cada cuánto se repite una figura (`cada_cuanto`) y cuánto tarda en arder un bosque (`pasos_hasta_arder`).
+- **Resolver:** difuminar una foto (`difuminar`), los números del buscaminas (`buscaminas`), cada cuánto se repite una figura (`cada_cuanto`) y una vida en una sola fila, que dibuja los impares del triángulo de Pascal (`historia`).
 
 
 ## Etapa 4. Buscar y ordenar

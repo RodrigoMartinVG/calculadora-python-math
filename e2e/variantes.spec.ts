@@ -95,6 +95,24 @@ test('si una no termina, se dice', async ({ page }) => {
 	await expect(fila(page, '1000000000000000')).toContainText('más de');
 });
 
+test('una tabla se parte entre filas, y deja ver lo que se mide @telefono', async ({ page }) => {
+	await page.goto('fichas/juego-de-la-vida/variantes');
+	await page.getByRole('button', { name: 'Medir las dos' }).first().click();
+	const medida = fila(page, '[[0, 1, 1, 0], [0, 1, 1, 0], [0, 0, 0, 0], [0, 0, 0, 0]]');
+	await expect(medida).toContainText(/144\s+128\s+4 filas de 4/);
+	await expect(medida.getByText('128')).toBeInViewport();
+	for (const renglon of await medida.locator('.datos span').all()) {
+		const { width, height } = (await renglon.boundingBox())!;
+		expect(width).toBeGreaterThan(height * 3); // entera, en un solo renglón
+	}
+	// El tablero se puede cambiar: aquí, uno donde todas viven.
+	await page.getByRole('textbox', { name: 'tablero' }).first().fill('[[1, 1], [1, 1]]');
+	await page.getByRole('button', { name: 'Medir con este' }).first().click();
+	await expect(fila(page, '[[1, 1], [1, 1]]')).toContainText(/36\s+32\s+\[\[0, 0\], \[0, 0\]\]/);
+	const sobra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+	expect(sobra).toBeLessThanOrEqual(0);
+});
+
 test('las variantes están en Consulta', async ({ page }) => {
 	await page.goto('consulta');
 	await page.getByRole('searchbox', { name: 'Buscar en Consulta' }).fill('mcd_restando');

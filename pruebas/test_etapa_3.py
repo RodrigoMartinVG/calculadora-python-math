@@ -2,6 +2,7 @@
 
 import math
 import random
+from fractions import Fraction
 
 from algoritmos.etapa_3 import (
     pascal,
@@ -12,6 +13,13 @@ from algoritmos.etapa_3 import (
     traza,
     vecinos,
     vida,
+)
+from algoritmos.variantes import (
+    fila_sola,
+    producto_escalar_sin_perder,
+    producto_por_filas,
+    vida_con_borde,
+    vida_repartiendo,
 )
 
 azar = random.Random(3)
@@ -91,3 +99,60 @@ def test_el_planeador_camina():
         despues = vida(despues)
     corrido = [[tablero[(i - 1) % 8][(j - 1) % 8] for j in range(8)] for i in range(8)]
     assert despues == corrido
+
+
+def test_una_fila_de_pascal_sin_las_demas():
+    for n in range(60):
+        assert fila_sola(n) == pascal(n + 1)[n]
+
+
+def test_la_suma_que_no_pierde_decimales():
+    """Frente a la cuenta exacta, con fracciones. La de Python también cuida el producto."""
+    perdido, perdido_sin_cuidado = 0, 0
+    for _ in range(200):
+        u, v = ([azar.uniform(-1, 1) for _ in range(500)] for _ in "uv")
+        exacta = sum(Fraction(a) * Fraction(b) for a, b in zip(u, v, strict=True))
+        assert math.sumprod(u, v) == float(exacta)
+        perdido += abs(producto_escalar_sin_perder(u, v) - exacta)
+        perdido_sin_cuidado += abs(producto_escalar(u, v) - exacta)
+    assert perdido * 5 < perdido_sin_cuidado
+
+
+def test_un_codigo_de_barras_descubre_casi_todos_los_cambios_de_sitio():
+    """Dos cifras seguidas cambiadas se notan, salvo si se llevan 5."""
+    pesos = [1, 3] * 6 + [1]
+    for _ in range(300):
+        cifras = [azar.randrange(10) for _ in range(12)]
+        cifras.append(-producto_escalar(cifras, pesos[:12]) % 10)
+        assert producto_escalar(cifras, pesos) % 10 == 0
+        for i in range(12):
+            otras = [*cifras]
+            otras[i], otras[i + 1] = otras[i + 1], otras[i]
+            se_nota = producto_escalar(otras, pesos) % 10 != 0
+            assert se_nota == (abs(cifras[i] - cifras[i + 1]) not in (0, 5))
+
+
+def test_por_filas_se_salta_los_ceros():
+    for _ in range(100):
+        [m, n, p] = [azar.randint(1, 6) for _ in range(3)]
+        a, b = matriz(m, n, -1, 1), matriz(n, p)
+        assert producto_por_filas(a, b) == producto(a, b)
+
+
+def test_la_vida_con_borde_y_la_que_reparte():
+    for _ in range(100):
+        alto, ancho = azar.randint(1, 8), azar.randint(1, 8)
+        tablero = matriz(alto, ancho, 0, 1)
+        assert vida_repartiendo(tablero) == vida(tablero)
+        # Con dos filas y dos columnas vacías alrededor, los bordes no llegan a tocarse.
+        vacia = [0] * (ancho + 4)
+        grande = [vacia, vacia, *([0, 0, *fila, 0, 0] for fila in tablero), vacia, vacia]
+        assert vida_con_borde(tablero) == [fila[2:-2] for fila in vida(grande)[2:-2]]
+
+
+def test_la_red_del_cierre():
+    red = [[0, 1, 1, 0, 0], [1, 0, 1, 1, 0], [1, 1, 0, 0, 1], [0, 1, 0, 0, 1], [0, 0, 1, 1, 0]]
+    caminos = red
+    for _ in range(5):  # cinco multiplicaciones para llegar a 32 pasos
+        caminos = producto(caminos, caminos)
+    assert 650_000_000_000 < caminos[0][4] < 660_000_000_000

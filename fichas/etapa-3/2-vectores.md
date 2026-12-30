@@ -269,7 +269,7 @@ math.sumprod([4, 2], [1, 3])
 
 ### Qué hace distinto
 
-Es la misma cuenta. `numpy` guarda los números juntos y todos del mismo tipo, así que puede multiplicarlos de un tirón, sin que Python mire uno por uno qué son. `math.sumprod` va por otro lado: con decimales lleva aparte lo que se pierde al sumar, como el segundo arreglo.
+Es la misma cuenta. `numpy` guarda los números juntos y todos del mismo tipo, así que puede multiplicarlos de un tirón, sin que Python mire uno por uno qué son. `math.sumprod` va por otro lado: con decimales lleva aparte lo que se pierde al sumar, como el segundo arreglo, y además lo que se pierde al multiplicar.
 
 ### Cuánto se gana
 

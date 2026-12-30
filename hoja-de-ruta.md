@@ -41,9 +41,9 @@ Va antes que lo que quedaba, porque todo lo que se construya después nace con e
 
 **Después, las fichas: cómo se hace de verdad, y cómo se superan los límites**
 
-Pediste ver cómo se resuelve cada problema en la industria, con librerías o de otra manera. Es un paso nuevo de cada ficha, **«En la práctica»**, entre «Variantes» y «Resolver». Está en las etapas 1 y 2, y en las otras dos llega al rehacerlas. Qué lleva está en [docs/plan.md](docs/plan.md#en-la-práctica), y qué librería toca en cada una, en [docs/recorrido.md](docs/recorrido.md).
+Pediste ver cómo se resuelve cada problema en la industria, con librerías o de otra manera. Es un paso nuevo de cada ficha, **«En la práctica»**, entre «Variantes» y «Resolver». Está en las etapas 1 a 3, y en la 4 llega al rehacerla. Qué lleva está en [docs/plan.md](docs/plan.md#en-la-práctica), y qué librería toca en cada una, en [docs/recorrido.md](docs/recorrido.md).
 
-Los límites **ya se resuelven en las fichas de la etapa 1 y de la 2**, dentro de «Llevar al límite». En las otras diez se ve el fallo y falta la solución.
+Los límites **ya se resuelven en las quince fichas de las etapas 1 a 3**, dentro de «Llevar al límite». En las cinco de la etapa 4 se ve el fallo y falta la solución.
 
 - [x] Entrega 20. [**«En la práctica», en la etapa 1**](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/30). Por revisar
   - [x] El paso nuevo: lo que se usa, qué hace distinto, cuánto se gana y qué límites quita
@@ -58,7 +58,8 @@ Los límites **ya se resuelven en las fichas de la etapa 1 y de la 2**, dentro d
 - [ ] Entrega 22. **La etapa 3 completa**. En marcha
   - [x] Qué lleva cada ficha, en [docs/recorrido.md](docs/recorrido.md): con qué situación se abre, qué se resuelve, con qué se compara y qué se mide
   - [x] Las cinco fichas, con los nueve pasos: contexto, límites resueltos, dos variantes y «En la práctica» en cada una
-  - [ ] Veinte problemas, cuatro por ficha, y seis mezclados
+  - [x] Veinte problemas, cuatro por ficha, y seis mezclados
+  - [x] Las tablas se leen mejor en toda la web: se parten entre filas, y en el teléfono no tapan los números. No estaba previsto, y hacía falta al medir y probar con matrices
   - [ ] Todo comprobado en el navegador, con ratón, teclado y teléfono
 - [ ] Entrega 23. **La etapa 4 completa**, con lo mismo
 - [ ] Entrega 24. Que se pueda usar a solas: avance, repaso y un escalón antes de cada problema de cierre

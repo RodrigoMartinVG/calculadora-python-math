@@ -462,7 +462,7 @@ test('en el juego de la vida se dibuja, se apuesta y se avanza @telefono', async
 	await nuevo.getByRole('button', { name: 'Fila 1, columna 2:' }).click();
 	await nuevo.getByRole('button', { name: 'Fila 2, columna 1:' }).click();
 	await page.getByRole('slider', { name: 'Paso' }).press('End');
-	await expect(frase).toHaveText('Devuelve 5 filas de 5.');
+	await expect(frase).toHaveText('Devuelve 5 filas de 5. Nacimientos: 2. Muertes: 2.');
 	await expect(
 		page.getByText('Acertaste 1 de las 3 que viven, y marcaste 1 de más.')
 	).toBeVisible();
