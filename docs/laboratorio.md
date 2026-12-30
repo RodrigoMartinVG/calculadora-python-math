@@ -81,6 +81,12 @@ Los errores se explican con las mismas palabras que en las fichas, dicen en qué
 | **Una función matemática** | Se escribe la fórmula y se ve la curva. Puede tener varios trozos | `def f(x):` y debajo `return x**2 - 3` |
 | **Una lista** | A mano, pegando o por fórmula: desde, hasta, de cuánto en cuánto y solo los que cumplen algo | `[n**2 for n in range(1, 11)]` |
 | **Una gráfica** | Se elige qué dibujar de lo que hay en la memoria | Las líneas de `matplotlib` |
+| **Una tabla de datos** · _entrega 19_ | Columnas con nombre, a mano o pegando una hoja de cálculo | `ventas = [{"día": "lunes", "kilos": 3}, …]` |
+| **Una red** · _entrega 19_ | Se ponen puntos y se unen con el ratón. Las líneas pueden tener sentido y peso | `red = {"A": ["B", "C"], "B": ["A"], …}` |
+| **Un polinomio** · _entrega 19_ | Por sus coeficientes o por dónde vale cero, con su curva | `p = [1, -3, 2]`, como lo pide `evaluar` |
+| **Un sistema de ecuaciones** · _entrega 19_ | Se escriben las ecuaciones como en papel: `2x + y = 5` | `A = [[2, 1], [1, 3]]` y `b = [5, 10]` |
+| **Datos al azar** · _entrega 19_ | Dados, monedas, números entre dos límites o una campana, y cuántas veces | `random.seed(1)` y `[random.randint(1, 6) for _ in range(100)]` |
+| **Una comparación** · _entrega 19_ | Dos funciones que hacen lo mismo y con qué tamaños medirlas | Un bucle con `time.perf_counter()` y su gráfica |
 | **Un trozo de Python** | Función con pasos, `for`, `while` e `if` | Un ejemplo que funciona, para cambiarlo |
 
 Cuatro reglas:
@@ -103,6 +109,8 @@ En la fórmula de una función:
 | Una función de una variable | Su valor en un punto, tabla de valores, dibujarla, dónde vale cero, pendiente y área |
 | Una lista de números | Ordenar, dónde está el mayor, sumas acumuladas, mejor tramo, resumen y dibujarla |
 | Un número entero | Factores, divisores, si es primo y cómo se escribe en base 2 |
+
+**Ver paso a paso una función tuya** · _entrega 19_. Se elige en la memoria y se le dan sus datos. Debajo se ve su código con la línea por la que va, cuánto vale cada variable y qué acaba de cambiar, igual que en las fichas. No tiene dibujo propio, porque nadie puede saber qué significa cada número; pero una lista o una matriz se dibujan como tales. Solo se siguen sus líneas: lo que llama por dentro cuenta como un paso.
 
 ## Los algoritmos
 
@@ -213,7 +221,7 @@ Recálculo automático, notación propia, órdenes que no son de Python, como `%
 | Entrega 16 | La estética nueva: piezas, iconos, código en colores y las cabeceras de cada zona |
 | Entrega 17 | Cada acción en su sitio: lo de la web arriba, lo del cuaderno en su cabecera y lo de un bloque en el bloque |
 | Entrega 18 | Resultados: copiar, bajar gráficas, fórmulas de `sympy` y en las notas, tablas, un `.csv` como tabla, y bajar y abrir `.ipynb` |
-| Entrega 19 | Los demás creadores: tablas de datos, redes, polinomios, sistemas, azar y comparar. «Ver paso a paso» también para funciones propias |
+| Entrega 19 | En tres partes: las ocho librerías que faltan en Consulta, «Ver paso a paso» para funciones propias, y los demás creadores: tablas de datos, redes, polinomios, sistemas, azar y comparar |
 | Etapas 5 a 8 | Dibujar redes, diccionarios y objetos |
 | Etapas 13 a 16 | Simulaciones animadas y sonido |
 

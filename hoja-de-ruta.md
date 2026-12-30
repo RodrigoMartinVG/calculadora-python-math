@@ -34,7 +34,10 @@ Va antes que lo que quedaba, porque todo lo que se construya después nace con e
   - [x] Tablas: las de `numpy`, las de `pandas` y las listas que salen de leer un `.csv`
   - [x] Un `.csv` visto como tabla, con las líneas para leerlo
   - [x] Jupyter: bajar un cuaderno como `.ipynb`, con sus resultados, y abrir los de otros
-- [ ] Entrega 19. Los demás creadores y las otras ocho librerías
+- [ ] Entrega 19. **Lo que falta del laboratorio**, en tres partes. En marcha
+  - [ ] Las otras ocho librerías, enteras: `decimal`, `statistics`, `collections`, `bisect`, `networkx`, `scipy`, `pandas` y `gmpy2`
+  - [ ] Ver paso a paso las funciones que escribes tú, con la línea por la que va y lo que cambia
+  - [ ] Los demás creadores: tablas de datos, redes, polinomios, sistemas de ecuaciones, azar y comparar dos funciones
 
 **Después, las fichas: cómo se hace de verdad, y cómo se superan los límites**
 
@@ -133,7 +136,7 @@ Cada una es un pull request que se publica terminado.
 | 16 | **La estética nueva** | Niveles de fondo, iconos, código en colores y un solo botón principal, en toda la web | Por revisar |
 | 17 | **Cada acción en su sitio** | El laboratorio, con las acciones de la web, del cuaderno y del bloque separadas | Por revisar |
 | 18 | **Resultados** | Copiar, bajar gráficas, fórmulas, `.csv` como tabla y `.ipynb` | Por revisar |
-| 19 | **Lo que falta del laboratorio** | Los demás creadores, ocho librerías y paso a paso de funciones propias | |
+| 19 | **Lo que falta del laboratorio** | Ocho librerías, paso a paso de funciones propias y los demás creadores | En marcha |
 | 20 | **En la práctica** | Cómo se resuelve con las librerías que usa todo el mundo, en las cinco fichas de la etapa 1 | |
 | 21 a 23 | **Etapas 2, 3 y 4 completas** | Contexto, límites resueltos, variantes, «En la práctica» y problemas, una etapa por entrega | |
 | 24 | **Usarla a solas** | Avance, repaso y un escalón antes del cierre | |
@@ -178,6 +181,7 @@ Lo que se decidió distinto de lo previsto, y por qué.
 
 | Fecha | Cambio | Motivo |
 |---|---|---|
+| 30 dic 2026 | La entrega 19 se hace en tres partes, y cada una se prueba por separado: librerías, paso a paso y creadores | Son tres cosas distintas. Las librerías van primero porque «En la práctica» y los creadores enlazan con ellas |
 | 30 dic 2026 | Las fórmulas se dibujan con una librería pequeña, Temml, y no solo con el navegador. La entrega 18 también abre cuadernos de Jupyter | Al probar 40 fórmulas, sin ella fallaban nueve. Y los cuadernos de otros traen fórmulas en sus notas: con esto se ven |
 | 30 dic 2026 | Un paso nuevo en cada ficha, «En la práctica», en la entrega 20. Las etapas 2 a 4 pasan a ser la 21, la 22 y la 23 | Quieres ver cómo se resuelve en la industria. Va después de la entrega 19, que trae las librerías que faltan, y antes de rehacer las etapas, para abrir cada ficha una sola vez |
 | 30 dic 2026 | La estética nueva, las acciones y los resultados van antes que lo que quedaba del laboratorio | La imagen que trajiste ordena mejor la pantalla, y así lo que venga ya nace con ese aspecto |

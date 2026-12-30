@@ -77,4 +77,4 @@ Un enlace a otra página se escribe `[numpy](libreria/numpy)`, `[mcd](algoritmo/
 |---|---|
 | 14 | Los temas, los 21 algoritmos que había y siete librerías enteras: `math`, `fractions`, `random`, `itertools`, `numpy`, `sympy` y `matplotlib` |
 | 15 | Las variantes, en la página de cada algoritmo, y cuatro algoritmos más: `es_perfecto`, `sumar`, `traza` y `buscar` |
-| 16 | Enteras también `decimal`, `statistics`, `collections`, `bisect`, `networkx`, `scipy`, `pandas` y `gmpy2`. Hasta entonces dicen qué son y traen un ejemplo |
+| 19 | Enteras también `decimal`, `statistics`, `collections`, `bisect`, `networkx`, `scipy`, `pandas` y `gmpy2`. Hasta entonces decían qué son y traían un ejemplo |
