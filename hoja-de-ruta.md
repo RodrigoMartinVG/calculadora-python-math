@@ -16,7 +16,7 @@ Lo une una idea: que lo que escribas en una ficha se quede en **tu propia librer
   - [x] Archivos propios, para importar o ejecutar enteros
   - [x] Librerías: las que hay, para qué sirven y traer otras
   - [x] Ayuda en español, recetas y autocompletado
-- [x] Entrega 11. La etapa 1 completa. La pruebas tú antes de seguir
+- [x] [Entrega 11](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/18). La etapa 1 completa. La pruebas tú antes de seguir
   - [x] Las cinco fichas con el guion nuevo: situación, forma torpe, atajo y uso de hoy
   - [x] Cada caso límite que falla se resuelve: primero una pista, y después el código con lo nuevo marcado
   - [x] «Resolver», un paso más con cuatro problemas por ficha, y seis mezclados en la página de la etapa
