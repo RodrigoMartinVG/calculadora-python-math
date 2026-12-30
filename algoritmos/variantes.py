@@ -9,6 +9,7 @@ from .ayuda import DE_VARIANTES
 from .etapa_1 import potencia, raiz
 from .etapa_2 import criba
 from .etapa_3 import producto_escalar, sumar, transpuesta, vecinos
+from .etapa_4 import acumular, insercion
 
 
 def mcd_corto(a, b):
@@ -648,6 +649,230 @@ def vida_repartiendo(tablero):
                 fila.append(0)
         nuevo.append(fila)
     return nuevo
+
+
+def maximo_comparando_todos(lista):
+    for i in range(len(lista)):
+        superado = False
+        for x in lista:
+            if x > lista[i]:
+                superado = True
+        if not superado:
+            return i
+    return None
+
+
+def maximo_por_eliminatorias(lista):
+    quedan = list(range(len(lista)))
+    while len(quedan) > 1:
+        pasan = []
+        for k in range(1, len(quedan), 2):
+            if lista[quedan[k]] > lista[quedan[k - 1]]:
+                pasan.append(quedan[k])
+            else:
+                pasan.append(quedan[k - 1])
+        if len(quedan) % 2 == 1:
+            pasan.append(quedan[len(quedan) - 1])
+        quedan = pasan
+    return quedan[0]
+
+
+def buscar_maximo_segun(lista, medida):
+    if len(lista) == 0:
+        return None
+    mejor = 0
+    for i in range(1, len(lista)):
+        if medida(lista[i]) > medida(lista[mejor]):
+            mejor = i
+    return mejor
+
+
+def buscar_maximo_con_huecos(lista):
+    mejor = None
+    for i in range(len(lista)):
+        if lista[i] is not None:
+            if mejor is None or lista[i] > lista[mejor]:
+                mejor = i
+    return mejor
+
+
+def buscar_con_una_pregunta(lista, x):
+    desde = 0
+    hasta = len(lista)
+    while desde < hasta:
+        medio = (desde + hasta) // 2
+        if lista[medio] < x:
+            desde = medio + 1
+        else:
+            hasta = medio
+    if desde < len(lista) and lista[desde] == x:
+        return desde
+    return None
+
+
+def buscar_a_ojo(lista, x):
+    desde = 0
+    hasta = len(lista) - 1
+    while desde <= hasta and lista[desde] <= x and x <= lista[hasta]:
+        if lista[desde] == lista[hasta]:
+            return desde
+        parte = (x - lista[desde]) * (hasta - desde)
+        lugar = desde + parte // (lista[hasta] - lista[desde])
+        if lista[lugar] == x:
+            return lugar
+        elif lista[lugar] < x:
+            desde = lugar + 1
+        else:
+            hasta = lugar - 1
+    return None
+
+
+def buscar_la_primera(lista, x):
+    desde = 0
+    hasta = len(lista) - 1
+    lugar = None
+    while desde <= hasta:
+        medio = (desde + hasta) // 2
+        if lista[medio] == x:
+            lugar = medio
+            hasta = medio - 1
+        elif lista[medio] < x:
+            desde = medio + 1
+        else:
+            hasta = medio - 1
+    return lugar
+
+
+def seleccion(lista):
+    lista = list(lista)
+    for i in range(len(lista) - 1):
+        menor = i
+        for j in range(i + 1, len(lista)):
+            if lista[j] < lista[menor]:
+                menor = j
+        lista[i], lista[menor] = lista[menor], lista[i]
+    return lista
+
+
+def insercion_a_mitades(lista):
+    mano = []
+    for carta in lista:
+        desde = 0
+        hasta = len(mano)
+        while desde < hasta:
+            medio = (desde + hasta) // 2
+            if mano[medio] <= carta:
+                desde = medio + 1
+            else:
+                hasta = medio
+        mano.insert(desde, carta)
+    return mano
+
+
+def insercion_a_saltos(lista):
+    lista = list(lista)
+    salto = len(lista) // 2
+    while salto > 0:
+        for i in range(salto, len(lista)):
+            j = i
+            while j >= salto and lista[j - salto] > lista[j]:
+                lista[j - salto], lista[j] = lista[j], lista[j - salto]
+                j = j - salto
+        salto = salto // 2
+    return lista
+
+
+def insercion_alfabetica(palabras):
+    parejas = []
+    for palabra in palabras:
+        clave = palabra.lower().replace("ñ", "n~")
+        for cambio in ["áa", "ée", "íi", "óo", "úu", "üu"]:
+            clave = clave.replace(cambio[0], cambio[1])
+        parejas.append([clave, palabra])
+    lista = []
+    for clave, palabra in insercion(parejas):
+        lista.append(palabra)
+    return lista
+
+
+def acumular_desde_cero(lista):
+    sumas = []
+    for hasta in range(len(lista) + 1):
+        total = 0
+        for i in range(hasta):
+            total += lista[i]
+        sumas.append(total)
+    return sumas
+
+
+def acumular_por_rondas(lista):
+    sumas = [0] + lista
+    salto = 1
+    while salto < len(sumas):
+        nuevas = sumas[:salto]
+        for i in range(salto, len(sumas)):
+            nuevas.append(sumas[i - salto] + sumas[i])
+        sumas = nuevas
+        salto = salto * 2
+    return sumas
+
+
+def acumular_en_centimos(precios):
+    sumas = [0]
+    for x in precios:
+        sumas.append(sumas[-1] + round(x * 100))
+    return sumas
+
+
+def mejor_tramo_probando_todos(lista):
+    mejor = 0
+    for desde in range(len(lista)):
+        for hasta in range(desde, len(lista)):
+            total = 0
+            for i in range(desde, hasta + 1):
+                total += lista[i]
+            mejor = max(mejor, total)
+    return mejor
+
+
+def mejor_tramo_con_totales(lista):
+    sumas = acumular(lista)
+    mejor = 0
+    for desde in range(len(sumas)):
+        for hasta in range(desde + 1, len(sumas)):
+            mejor = max(mejor, sumas[hasta] - sumas[desde])
+    return mejor
+
+
+def mejor_tramo_con_el_menor(lista):
+    menor = 0
+    total = 0
+    mejor = 0
+    for x in lista:
+        total += x
+        mejor = max(mejor, total - menor)
+        menor = min(menor, total)
+    return mejor
+
+
+def mejor_tramo_con_alguno(lista):
+    if len(lista) == 0:
+        raise ValueError("hace falta al menos un número")
+    mejor = lista[0]
+    actual = lista[0]
+    for x in lista[1:]:
+        actual = max(actual + x, x)
+        mejor = max(mejor, actual)
+    return mejor
+
+
+def mejor_racha(lista, normal):
+    mejor = 0
+    actual = 0
+    for x in lista:
+        actual = max(actual + x - normal, 0)
+        mejor = max(mejor, actual)
+    return mejor
 
 
 __all__ = list(DE_VARIANTES)

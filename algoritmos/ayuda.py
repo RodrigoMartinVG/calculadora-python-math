@@ -505,4 +505,120 @@ DE_VARIANTES = {
     [[0, 1, 1, 0], [0, 1, 1, 0], [0, 0, 0, 0], [0, 0, 0, 0]]
 
     Da lo mismo que vida. Conviene en tableros grandes y casi vacíos.""",
+    "maximo_comparando_todos": """La posición del mayor, comparando cada número con todos los demás.
+
+    >>> maximo_comparando_todos([6, 3, 9])
+    2
+
+    Para ver qué ahorra recordar el mejor. Con el doble de números, cuatro veces más trabajo.""",
+    "maximo_por_eliminatorias": """La posición del mayor, por parejas y por rondas: un torneo.
+
+    >>> maximo_por_eliminatorias([6, 3, 9])
+    2
+
+    Hace las mismas comparaciones que buscar_maximo. Con una lista vacía da un IndexError.""",
+    "buscar_maximo_segun": """La posición del mayor, midiendo cada uno con una función.
+
+    >>> buscar_maximo_segun(["sol", "estrella", "luna"], len)
+    1
+    >>> buscar_maximo_segun(["9", "10"], int)
+    1
+
+    La función va sin paréntesis. Si hay empate, da el primero.""",
+    "buscar_maximo_con_huecos": """La posición del mayor, sin contar los None.
+
+    >>> buscar_maximo_con_huecos([3, None, 5])
+    2
+
+    Si no hay ningún número, da None.""",
+    "buscar_con_una_pregunta": """En qué posición está x en una lista ordenada, o None.
+
+    >>> buscar_con_una_pregunta([10, 20, 20, 30], 20)
+    1
+
+    Solo pregunta si es menor, como bisect_left. Si hay varios iguales, da el primero.""",
+    "buscar_a_ojo": """En qué posición está x en una lista ordenada, calculando por dónde caerá.
+
+    >>> buscar_a_ojo([10, 20, 30, 40], 30)
+    2
+
+    Muy rápida si los números van a pasos parecidos, y muy lenta si no. Solo con enteros.""",
+    "buscar_la_primera": """En qué posición está el primer x de una lista ordenada, o None.
+
+    >>> buscar_la_primera([4, 4, 4, 7], 4)
+    0
+
+    Como buscar_ordenada, para cuando hay repetidos. Siempre da todas las vueltas.""",
+    "seleccion": """Una lista nueva y ordenada, buscando cada vez el menor de los que quedan.
+
+    >>> seleccion([5, 2, 4])
+    [2, 4, 5]
+
+    Mueve muy poco, y compara siempre todo, aunque la lista ya venga ordenada.""",
+    "insercion_a_mitades": """Una lista nueva y ordenada, buscando cada sitio por mitades.
+
+    >>> insercion_a_mitades([5, 2, 4])
+    [2, 4, 5]
+
+    Compara mucho menos que insercion. Es lo que hace sorted con los trozos cortos.""",
+    "insercion_a_saltos": """Una lista nueva y ordenada, con saltos cada vez más cortos.
+
+    >>> insercion_a_saltos([5, 2, 4])
+    [2, 4, 5]
+
+    Aguanta listas largas y al revés. A cambio, los empates pueden cambiar de orden.""",
+    "insercion_alfabetica": """Una lista nueva de palabras, en el orden de un diccionario español.
+
+    >>> insercion_alfabetica(["uva", "Zorro", "árbol"])
+    ['árbol', 'uva', 'Zorro']
+
+    No distingue mayúsculas ni tildes, y pone la ñ detrás de la n.""",
+    "acumular_desde_cero": """Lo que llevan sumado los números, sumando cada vez desde el primero.
+
+    >>> acumular_desde_cero([4, 2, 7])
+    [0, 4, 6, 13]
+
+    Para ver qué ahorra acumular. Con el doble de números, cuatro veces más sumas.""",
+    "acumular_por_rondas": """Lo que llevan sumado los números, en unas pocas rondas.
+
+    >>> acumular_por_rondas([4, 2, 7])
+    [0, 4, 6, 13]
+
+    Hace más sumas, y las de una ronda no dependen unas de otras: se pueden hacer a la vez.""",
+    "acumular_en_centimos": """Lo que llevan sumado unos precios, en céntimos y sin error.
+
+    >>> acumular_en_centimos([0.1, 0.2, 0.3])
+    [0, 10, 30, 60]
+
+    Para enseñar un total se divide entre 100, al final.""",
+    "mejor_tramo_probando_todos": """La mayor suma de números seguidos, probando todos los tramos.
+
+    >>> mejor_tramo_probando_todos([2, -5, 4, -1, 3])
+    6
+
+    Para comprobar otra con listas cortas. Con el doble de números, ocho veces más sumas.""",
+    "mejor_tramo_con_totales": """La mayor suma de números seguidos, con una resta por tramo.
+
+    >>> mejor_tramo_con_totales([2, -5, 4, -1, 3])
+    6
+
+    Usa acumular. Con el doble de números, cuatro veces más restas.""",
+    "mejor_tramo_con_el_menor": """La mayor suma de números seguidos, restando el menor total.
+
+    >>> mejor_tramo_con_el_menor([2, -5, 4, -1, 3])
+    6
+
+    Una sola pasada, como mejor_tramo. Es la que mejor se escribe con numpy.""",
+    "mejor_tramo_con_alguno": """La mayor suma de números seguidos, eligiendo al menos uno.
+
+    >>> mejor_tramo_con_alguno([-3, -1, -2])
+    -1
+
+    Con una lista vacía da un ValueError.""",
+    "mejor_racha": """Cuánto se pasa de lo normal la mejor racha de una lista.
+
+    >>> mejor_racha([12, 9, 15, 20, 18, 7], 13)
+    14
+
+    A cada número le resta lo normal, y busca el mejor tramo de lo que queda.""",
 }
