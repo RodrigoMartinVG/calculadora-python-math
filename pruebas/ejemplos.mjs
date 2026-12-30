@@ -28,7 +28,7 @@ const python = await loadPyodide();
 python.FS.mkdir('algoritmos');
 for (const archivo of readdirSync('algoritmos').filter((nombre) => nombre.endsWith('.py')))
 	python.FS.writeFile(`algoritmos/${archivo}`, readFileSync(`algoritmos/${archivo}`, 'utf8'));
-for (const modulo of ['carpeta', 'colores', 'pasar', 'motor', '_dibujar', 'cuaderno'])
+for (const modulo of ['carpeta', 'colores', 'pasar', 'motor', 'vistas', '_dibujar', 'cuaderno'])
 	python.FS.writeFile(`${modulo}.py`, readFileSync(`src/lib/python/${modulo}.py`, 'utf8'));
 const { atender } = python.pyimport('cuaderno');
 
@@ -82,8 +82,8 @@ for (const ruta of RUTAS) {
 			mkdirSync('static/graficas', { recursive: true });
 			const oscuras = await ejecutar(codigo, archivos, true);
 			nombres.forEach((nombre, i) => {
-				guardar(nombre, r.graficas[i]);
-				guardar(enOscuro(nombre), oscuras.graficas[i]);
+				guardar(nombre, r.graficas[i].png);
+				guardar(enOscuro(nombre), oscuras.graficas[i].png);
 			});
 		}
 

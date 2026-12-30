@@ -9,7 +9,8 @@
 	import { hallar } from '#lib/crear/leer.ts';
 	import { tipoYMedida } from '#lib/figuras/numeros.ts';
 	import { editar, insertar, mesa } from '#lib/laboratorio.svelte.ts';
-	import { enCurso } from '#lib/python/cuaderno.svelte.ts';
+	import { enCurso, loQueSeCopia } from '#lib/python/cuaderno.svelte.ts';
+	import Copiar from './Copiar.svelte';
 	import type Editor from './Editor.svelte';
 	import PasarArchivo from './PasarArchivo.svelte';
 	import Salida from './Salida.svelte';
@@ -46,11 +47,15 @@
 		funcion: { donde: 'con su curva', Icono: ChartSpline },
 		lista: { donde: 'en su formulario', Icono: List }
 	};
-	const tipo = $derived(
-		resultado?.valor && resultado.tipo && !resultado.error
-			? tipoYMedida(resultado.tipo, resultado.forma, resultado.valor)
-			: ''
-	);
+	const tipo = $derived.by(() => {
+		if (!resultado?.valor || !resultado.tipo || resultado.error) return '';
+		const { tipo, forma, valor, vista } = resultado;
+		if (vista && 'matriz' in vista)
+			return `${tipo} ${vista.matriz.length} × ${vista.matriz[0]?.length}`;
+		if (vista && 'tabla' in vista) return `${tipo} ${vista.tabla.medida.join(' × ')}`;
+		return tipoYMedida(tipo, forma, valor);
+	});
+	const copiable = $derived(loQueSeCopia(resultado));
 	const mal = $derived(!!(resultado?.error || resultado?.fallo));
 
 	/** Lo que tardó, con las cifras que importan: 3 ms, 0,25 s o 12,4 s. */
@@ -116,7 +121,7 @@
 			<p class="cambiado">Sin ejecutar: lo de debajo es del código de antes.</p>
 		{/if}
 		<Salida {resultado} de="del bloque {lugar}" />
-		{#if tipo || hallados.length}
+		{#if tipo || copiable || hallados.length}
 			<div class="datos">
 				{#if hallados.length && mesa.creando?.editar?.bloque !== bloque.id}
 					{#each hallados as hallado (hallado.principio)}
@@ -126,6 +131,12 @@
 							{donde}
 						</button>
 					{/each}
+				{/if}
+				{#if copiable}
+					<Copiar
+						que="{copiable.que} del bloque {lugar}"
+						copiar={() => navigator.clipboard.writeText(copiable.texto)}
+					/>
 				{/if}
 				{#if tipo}<span class="etiqueta">{tipo}</span>{/if}
 			</div>

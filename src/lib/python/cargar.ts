@@ -7,6 +7,7 @@ import cuaderno from './cuaderno.py?raw';
 import dibujar from './_dibujar.py?raw';
 import motor from './motor.py?raw';
 import pasar from './pasar.py?raw';
+import vistas from './vistas.py?raw';
 
 const algoritmos = import.meta.glob<string>('/algoritmos/*.py', {
 	query: '?raw',
@@ -29,6 +30,7 @@ async function encender(modulo: string) {
 	python.FS.writeFile('colores.py', colores);
 	python.FS.writeFile('pasar.py', pasar);
 	python.FS.writeFile('motor.py', motor);
+	python.FS.writeFile('vistas.py', vistas);
 	python.FS.writeFile('_dibujar.py', dibujar);
 	python.FS.writeFile('cuaderno.py', cuaderno);
 	return { python, atender: python.pyimport(modulo).atender as Atender };

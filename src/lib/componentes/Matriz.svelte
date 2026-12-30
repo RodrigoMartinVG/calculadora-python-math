@@ -1,10 +1,9 @@
 <script lang="ts">
 	import { matriz } from '#lib/figuras/numeros.ts';
 
-	/** Una matriz de Python, dibujada con sus corchetes. */
-	let { texto }: { texto: string } = $props();
+	/** Una matriz, dibujada con sus corchetes: por filas, o como la escribe Python. */
+	let { texto, filas = matriz(texto) }: { texto?: string; filas?: string[][] } = $props();
 
-	const filas = $derived(matriz(texto));
 	const ancho = $derived(Math.max(...filas.map((fila) => fila.length)));
 </script>
 

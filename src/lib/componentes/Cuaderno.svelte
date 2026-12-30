@@ -3,7 +3,7 @@
 	import ArrowDownToLine from '@lucide/svelte/icons/arrow-down-to-line';
 	import ArrowUp from '@lucide/svelte/icons/arrow-up';
 	import Code from '@lucide/svelte/icons/code';
-	import Copy from '@lucide/svelte/icons/copy';
+	import CopyPlus from '@lucide/svelte/icons/copy-plus';
 	import Eraser from '@lucide/svelte/icons/eraser';
 	import FileInput from '@lucide/svelte/icons/file-input';
 	import Pencil from '@lucide/svelte/icons/pencil';
@@ -118,7 +118,7 @@
 		},
 		{
 			texto: 'Duplicar',
-			Icono: Copy,
+			Icono: CopyPlus,
 			hacer: () => duplicar(bloque, lugar),
 			corte: bloques.length === 1
 		},
@@ -246,7 +246,7 @@
 						title="Duplicar"
 						onclick={() => duplicar(bloque, i)}
 					>
-						<Copy />
+						<CopyPlus />
 					</button>
 					<button
 						type="button"

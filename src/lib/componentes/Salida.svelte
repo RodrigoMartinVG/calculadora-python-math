@@ -2,8 +2,11 @@
 	import { mesa } from '#lib/laboratorio.svelte.ts';
 	import { enCurso, type nuevoPython, type Resultado } from '#lib/python/cuaderno.svelte.ts';
 	import { explicarBloque } from '#lib/python/errores.ts';
+	import Formula from './Formula.svelte';
+	import Grafica from './Grafica.svelte';
 	import Matriz from './Matriz.svelte';
 	import Segundos from './Segundos.svelte';
+	import Tabla from './Tabla.svelte';
 
 	interface Props {
 		resultado: Resultado | undefined;
@@ -17,7 +20,9 @@
 	let { resultado, de, nada = '', python }: Props = $props();
 
 	const suyo = $derived(python ?? enCurso().python);
-	const TOPE = 1500;
+	const vista = $derived(resultado?.vista);
+	/** Encima de una tabla, el texto de Python solo hace falta para ver su principio. */
+	const tope = $derived(vista && 'tabla' in vista ? 200 : 1500);
 	let entera = $state(false);
 	$effect(() => {
 		if (resultado?.estado === 'ejecutando') entera = false;
@@ -26,10 +31,11 @@
 	const error = $derived(
 		resultado?.error ? explicarBloque(resultado.error, resultado.numero ?? null) : null
 	);
-	const larga = $derived(
-		[resultado?.salida, resultado?.valor].some((texto) => (texto?.length ?? 0) > TOPE)
-	);
-	const cortar = (texto: string) => (entera ? texto : texto.slice(0, TOPE));
+	/** El texto de una tabla de pandas ya es un dibujo de la tabla: con ella delante, sobra. */
+	const valor = $derived(resultado?.tipo === 'DataFrame' && vista ? '' : (resultado?.valor ?? ''));
+	const larga = $derived((resultado?.salida?.length ?? 0) > 1500 || valor.length > tope);
+	const cortar = (texto: string, hasta = 1500) =>
+		entera || texto.length <= hasta ? texto : `${texto.slice(0, hasta)}…`;
 	const escritos = $derived(
 		Object.entries(resultado?.archivos ?? {}).flatMap(([n, contenido]) =>
 			contenido === null ? [] : [n]
@@ -52,7 +58,11 @@
 	{:else if resultado}
 		{#if resultado.salida}<pre>{cortar(resultado.salida)}</pre>{/if}
 		{#each resultado.graficas as grafica, i (i)}
-			<img src="data:image/png;base64,{grafica}" alt="Gráfica {i + 1} {de}" />
+			<Grafica
+				{...grafica}
+				nombre="Gráfica {i + 1} {de}"
+				pedirSvg={resultado.viejo ? null : (clave) => suyo.pedir('svg', clave)}
+			/>
 		{/each}
 		{#if error}
 			<p class="aviso">{error.explicacion}</p>
@@ -67,8 +77,16 @@
 				<button type="button" onclick={() => mesa.consultar(error.tema)}>Ver la ayuda</button>
 			{/if}
 		{:else if resultado.valor}
-			<pre class="valor">{cortar(resultado.valor)}</pre>
-			{#if resultado.forma === 'matriz' && !larga}<Matriz texto={resultado.valor} />{/if}
+			{#if valor}<pre class="valor">{cortar(valor, tope)}</pre>{/if}
+			{#if vista && 'formula' in vista}
+				<Formula latex={vista.formula} />
+			{:else if vista && 'matriz' in vista}
+				<Matriz filas={vista.matriz} />
+			{:else if vista && 'tabla' in vista}
+				<Tabla {...vista.tabla} nombre={de} />
+			{:else if resultado.forma === 'matriz' && !larga}
+				<Matriz texto={resultado.valor} />
+			{/if}
 		{:else if nada && !resultado.salida && !resultado.graficas?.length}
 			<p class="nota">{nada}</p>
 		{/if}
@@ -86,10 +104,6 @@
 </div>
 
 <style>
-	img {
-		display: block;
-		max-width: min(100%, 36rem);
-	}
 	.salida > :global(* + *) {
 		margin-top: 0.6rem;
 	}
@@ -109,13 +123,13 @@
 		font-size: 0.8125rem;
 		color: var(--gris);
 	}
-	button {
+	.salida > button {
 		min-height: 2.25rem;
 		padding: 0 0.75rem;
 		font-size: 0.875rem;
 	}
 	@media (pointer: coarse) {
-		button {
+		.salida > button {
 			min-height: 2.75rem;
 		}
 	}

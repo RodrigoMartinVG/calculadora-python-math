@@ -6,7 +6,11 @@
 	import Valor from './Valor.svelte';
 
 	const cuaderno = $derived(enCurso());
-	const nombres = $derived(cuaderno.definido.nombres);
+	const nombres = $derived(cuaderno.definido.nombres.filter(({ traido }) => !traido));
+	/** Las librerías de las que se trajo todo, con `import *`. */
+	const enteras = $derived([
+		...new Set(cuaderno.definido.nombres.flatMap(({ traido }) => traido ?? []))
+	]);
 	/** Los algoritmos que se han vuelto a definir. */
 	const tapados = $derived(
 		nombres.map(({ nombre }) => nombre).filter((nombre) => nombre in cuaderno.ayuda)
@@ -42,6 +46,11 @@
 				</li>
 			{/each}
 		</ul>
+	{/if}
+	{#if enteras.length}
+		<p class="nota">
+			Y todo lo de <code>{enteras.join(', ')}</code>, que trajo <code>import *</code>.
+		</p>
 	{/if}
 	{#if tapados.length}
 		<p class="nota">

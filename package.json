@@ -41,6 +41,7 @@
 		"pyodide": "^314.0.8",
 		"svelte": "^5.63.0",
 		"svelte-check": "^4.8.2",
+		"temml": "^0.14.1",
 		"typescript": "^6.0.3",
 		"vite": "^8.4.6"
 	}

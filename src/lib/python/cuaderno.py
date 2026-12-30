@@ -20,11 +20,13 @@ import traceback
 import zipfile
 from contextlib import redirect_stderr, redirect_stdout
 from importlib import metadata
+from pathlib import Path
 
 import carpeta
 import colores
 import pasar
 from motor import forma, texto
+from vistas import vista
 
 import algoritmos
 
@@ -37,6 +39,7 @@ os.environ["MPLBACKEND"] = "module://_dibujar"
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
 ambiente = {"__name__": "__main__"}
+con_asterisco = set()
 exec(INICIO, ambiente)
 
 carpeta.abrir()
@@ -66,11 +69,13 @@ def ejecutar_archivo(nombre, archivos, oscuro=False):
 
 
 def correr(codigo, origen, nombres, numero):
-    salida, valor, error = Salida(), None, None
+    salida, valor, error, visto = Salida(), None, None, None
     antes = time.perf_counter()
     with redirect_stdout(salida), redirect_stderr(salida):
         try:
             arbol = ast.parse(codigo, origen)
+            if nombres is ambiente:
+                con_asterisco.update(enteras(arbol))
             ultima = None
             if numero and arbol.body and isinstance(arbol.body[-1], ast.Expr):
                 ultima = ast.Expression(arbol.body.pop().value)
@@ -78,6 +83,7 @@ def correr(codigo, origen, nombres, numero):
             if ultima:
                 valor = eval(compile(ultima, origen, "eval"), nombres)
             escrito = None if valor is None else escribir(valor)
+            visto = escrito and vista(valor, escrito)
         except BaseException as fallo:  # también exit(), que apagaría Python
             escrito, error = None, explicar(fallo, numero)
         dibujos = graficas()
@@ -87,6 +93,7 @@ def correr(codigo, origen, nombres, numero):
         "valor": escrito,
         "tipo": type(valor).__name__,
         "forma": forma(valor),
+        "vista": visto,
         "graficas": dibujos,
         "error": error,
         "segundos": segundos,
@@ -102,6 +109,15 @@ def graficas():
     import _dibujar
 
     return _dibujar.tomar()
+
+
+def svg(clave):
+    """Una gráfica ya enseñada, como SVG. Si ya no está en la memoria, nada."""
+    if "matplotlib.pyplot" not in sys.modules:
+        return None
+    import _dibujar
+
+    return _dibujar.svg(clave)
 
 
 def escribir(valor):
@@ -137,9 +153,27 @@ def definido():
     nombres = [nombre for nombre in ambiente if not nombre.startswith("_")]
     intactos = [n for n in algoritmos.__all__ if ambiente.get(n) is getattr(algoritmos, n)]
     return {
-        "nombres": [describir(n, ambiente[n]) for n in nombres if n not in intactos],
+        "nombres": [
+            describir(n, ambiente[n]) | {"traido": traido(n)} for n in nombres if n not in intactos
+        ],
         "algoritmos": intactos,
     }
+
+
+def enteras(arbol):
+    """Las librerías de las que un código trae todo, con `from … import *`."""
+    traen = (paso for paso in ast.walk(arbol) if isinstance(paso, ast.ImportFrom) and paso.module)
+    return {paso.module for paso in traen if paso.names[0].name == "*"}
+
+
+def traido(nombre):
+    """De qué librería vino con `import *`. Son cientos, y no los definió quien escribe."""
+    for libreria in con_asterisco:
+        modulo = sys.modules.get(libreria)
+        suyo = os.path.dirname(getattr(modulo, "__file__", None) or "") == carpeta.CARPETA
+        if not suyo and getattr(modulo, nombre, modulo) is ambiente[nombre]:
+            return libreria
+    return None
 
 
 def describir(nombre, valor):
@@ -274,17 +308,22 @@ def traida(nombre):
     }
 
 
+def libreria():
+    """El código de los algoritmos, archivo por archivo."""
+    carpeta_suya = Path(algoritmos.__file__).parent
+    return {
+        f"algoritmos/{ruta.name}": ruta.read_text(encoding="utf-8")
+        for ruta in sorted(carpeta_suya.glob("*.py"))
+    }
+
+
 def empaquetar(codigo, archivos):
     """El cuaderno con los archivos que usa y los algoritmos, en un .zip escrito en base 64."""
     junto = io.BytesIO()
-    libreria = os.path.dirname(algoritmos.__file__)
     with zipfile.ZipFile(junto, "w", zipfile.ZIP_DEFLATED) as zip:
         zip.writestr("cuaderno.py", codigo)
-        for nombre, contenido in archivos.items():
+        for nombre, contenido in (archivos | libreria()).items():
             zip.writestr(nombre, contenido)
-        for nombre in sorted(os.listdir(libreria)):
-            if nombre.endswith(".py"):
-                zip.write(os.path.join(libreria, nombre), f"algoritmos/{nombre}")
     return base64.b64encode(junto.getvalue()).decode()
 
 
@@ -297,9 +336,11 @@ ORDENES = {
     "comprobar": comprobar,
     "mirar": mirar,
     "curva": curva,
+    "svg": svg,
     "separar": separar,
     "pasar_a": pasar_a,
     "traida": traida,
+    "libreria": libreria,
     "empaquetar": empaquetar,
 }
 

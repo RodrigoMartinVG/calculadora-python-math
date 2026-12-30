@@ -162,27 +162,7 @@
 	}
 	/* Los que rellenan algo de golpe. */
 	form :global(.atajos) {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.35rem;
 		margin: 0.6rem 0;
-	}
-	form :global(.atajos button) {
-		min-height: 2.25rem;
-		padding: 0 0.7rem;
-		font-size: 0.875rem;
-		font-weight: 400;
-	}
-	form :global(.atajos button[aria-pressed='true']) {
-		border-color: var(--acento);
-		background: var(--tinte);
-		font-weight: 500;
-	}
-	form :global(.atajos span) {
-		align-self: center;
-		margin-right: 0.35rem;
-		font-size: 0.875rem;
-		color: var(--gris);
 	}
 	form :global(.vista) {
 		margin: 1rem 0;

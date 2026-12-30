@@ -12,7 +12,7 @@
 
 	/** Las líneas de matplotlib que dibujan algo de la memoria. */
 	const cuaderno = $derived(enCurso());
-	const nombres = $derived(cuaderno.definido.nombres);
+	const nombres = $derived(cuaderno.definido.nombres.filter(({ traido }) => !traido));
 	const funciones = $derived(nombres.filter(deUnaVariable).map((n) => n.nombre));
 	const listas = $derived(
 		nombres.filter(({ forma, texto }) => forma === 'lista' && texto !== '[]').map((n) => n.nombre)

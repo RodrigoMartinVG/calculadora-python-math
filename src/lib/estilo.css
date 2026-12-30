@@ -410,6 +410,29 @@ input[type='range']::-moz-range-thumb {
 .salida p {
 	margin: 0 0 0.4rem;
 }
+/* Una fila de botones de los que se elige uno. */
+.atajos {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.35rem;
+}
+.atajos button {
+	min-height: 2.25rem;
+	padding: 0 0.7rem;
+	font-size: 0.875rem;
+	font-weight: 400;
+}
+.atajos button[aria-pressed='true'] {
+	border-color: var(--acento);
+	background: var(--tinte);
+	font-weight: 500;
+}
+.atajos span {
+	align-self: center;
+	margin-right: 0.35rem;
+	font-size: 0.875rem;
+	color: var(--gris);
+}
 .rueda {
 	overflow: auto;
 	margin: 1.25rem 0;

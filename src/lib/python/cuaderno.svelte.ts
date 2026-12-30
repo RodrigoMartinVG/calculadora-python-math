@@ -17,11 +17,29 @@ export interface Nombre {
 	tipo: string;
 	texto: string;
 	forma: Forma | null;
+	/** De qué librería vino, si fue con `import *`. */
+	traido?: string | null;
 }
 interface Definido {
 	nombres: Nombre[];
 	/** Los algoritmos que siguen siendo los de la librería. */
 	algoritmos: string[];
+}
+export interface Tabla {
+	columnas: { nombre: string; numero: boolean }[];
+	filas: string[][];
+	/** El nombre de cada fila, si lo tiene. */
+	indice: string[] | null;
+	/** Cuántas filas y columnas hay: si son muchas, no se traen todas. */
+	medida: [filas: number, columnas: number];
+}
+/** Una fórmula en LaTeX, las filas de una matriz o una tabla. */
+export type Vista = { formula: string } | { matriz: string[][] } | { tabla: Tabla };
+export interface Grafica {
+	/** Para pedirla después como SVG. */
+	clave: string;
+	/** La imagen, en base 64. */
+	png: string;
 }
 interface Salida extends Definido {
 	salida: string;
@@ -29,8 +47,10 @@ interface Salida extends Definido {
 	/** El de ese valor: `int`, `list`… */
 	tipo: string;
 	forma: Forma | null;
-	/** Las que dibujó con matplotlib: imágenes PNG en base 64. */
-	graficas: string[];
+	/** Cómo se ve mejor que con su texto. */
+	vista: Vista | null;
+	/** Las que dibujó con matplotlib. */
+	graficas: Grafica[];
 	error: ErrorBloque | null;
 	/** Lo que tardó. */
 	segundos: number;
@@ -47,6 +67,19 @@ export interface Resultado extends Partial<Omit<Salida, keyof Definido>> {
 	viejo?: boolean;
 	/** Lo que impidió ejecutarlo, si no fue un error del código. */
 	fallo?: string;
+}
+
+/** Lo más útil de lo que dio: por qué falló, su valor o, si no lo tiene, lo que imprimió. */
+export function loQueSeCopia({ error, valor, salida, graficas }: Partial<Resultado> = {}) {
+	// `[<Line2D object at 0x…>]` o `Text(0.5, 1.0, 'Título')`: con la gráfica delante, sobra.
+	const propio = valor && !(graficas?.length && /^([[(]*<|Text\()/.test(valor));
+	const [que, texto] = error
+		? ['el error', [error.tipo, error.mensaje].filter(Boolean).join(': ')]
+		: propio
+			? ['el valor', valor]
+			: ['lo que imprimió', salida ?? ''];
+	// Python no manda más de esto: copiarlo a medias sería peor que no copiarlo.
+	return texto && texto.length < 100_000 ? { que, texto } : null;
 }
 
 /** Los valores de una función a lo largo de un intervalo. Donde no existe, null. */
@@ -97,6 +130,7 @@ type Ordenes = {
 		argumentos: [codigo: string, nombre: string, contenido: string];
 		salida: Pasado;
 	};
+	libreria: { argumentos: []; salida: Archivos };
 	empaquetar: { argumentos: [codigo: string, archivos: Archivos]; salida: string };
 	mirar: {
 		argumentos: [antes: string, expresion: string];
@@ -106,6 +140,7 @@ type Ordenes = {
 		argumentos: [codigo: string, nombre: string, desde: number, hasta: number, tramos: number];
 		salida: Curva;
 	};
+	svg: { argumentos: [clave: string]; salida: string | null };
 	comprobar: { argumentos: [esperada: string]; salida: { valor: string | null; bien: boolean } };
 };
 
@@ -284,6 +319,8 @@ const encendidos: Record<number, Sesion> = {};
 
 /** El Python del cuaderno abierto. */
 export const enCurso = () => (encendidos[almacen.cuaderno.id] ??= new Sesion());
+/** Lo que dio cada bloque de un cuaderno, esté abierto o no. */
+export const resultadosDe = (id: number) => encendidos[id]?.resultados ?? {};
 
 /** Apaga el Python de un cuaderno que ya no está, o el de todos. */
 export function apagar(id?: number) {

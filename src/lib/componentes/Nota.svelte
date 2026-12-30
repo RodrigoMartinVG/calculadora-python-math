@@ -48,7 +48,7 @@
 		<textarea
 			bind:this={caja}
 			aria-label="Texto de la nota {lugar}"
-			placeholder="Escribe una nota. Con **dos asteriscos** queda en negrita, y con - al principio, una lista."
+			placeholder="Escribe una nota. Con **dos asteriscos** queda en negrita; con - al principio, una lista; y entre dólares, una fórmula: $x^2$."
 			rows={Math.max(3, bloque.codigo.split('\n').length + 1)}
 			value={bloque.codigo}
 			oninput={({ currentTarget }) => almacen.escribir(bloque.id, currentTarget.value)}
@@ -58,7 +58,9 @@
 		<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 		<div class="texto" ondblclick={editar}>
 			{#if bloque.codigo.trim()}
-				{#await import('#lib/notas.ts') then { comoHtml }}{@html comoHtml(bloque.codigo)}{/await}
+				{#await import('#lib/notas.ts').then(({ comoHtml }) => comoHtml(bloque.codigo)) then html}
+					{@html html}
+				{/await}
 			{:else}
 				<p class="nota">Nota vacía</p>
 			{/if}
