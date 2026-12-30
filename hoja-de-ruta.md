@@ -41,16 +41,21 @@ Va antes que lo que quedaba, porque todo lo que se construya después nace con e
 
 **Después, las fichas: cómo se hace de verdad, y cómo se superan los límites**
 
-Pediste ver cómo se resuelve cada problema en la industria, con librerías o de otra manera. Es un paso nuevo de cada ficha, **«En la práctica»**, entre «Variantes» y «Resolver». Ya está en la etapa 1, y en las demás llega al rehacerlas. Qué lleva está en [docs/plan.md](docs/plan.md#en-la-práctica), y qué librería toca en cada una, en [docs/recorrido.md](docs/recorrido.md).
+Pediste ver cómo se resuelve cada problema en la industria, con librerías o de otra manera. Es un paso nuevo de cada ficha, **«En la práctica»**, entre «Variantes» y «Resolver». Está en las etapas 1 y 2, y en las otras dos llega al rehacerlas. Qué lleva está en [docs/plan.md](docs/plan.md#en-la-práctica), y qué librería toca en cada una, en [docs/recorrido.md](docs/recorrido.md).
 
-Los límites **ya se resuelven en las cinco fichas de la etapa 1**, dentro de «Llevar al límite». En las otras quince se ve el fallo y falta la solución.
+Los límites **ya se resuelven en las fichas de la etapa 1 y de la 2**, dentro de «Llevar al límite». En las otras diez se ve el fallo y falta la solución.
 
 - [x] Entrega 20. [**«En la práctica», en la etapa 1**](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/30). Por revisar
   - [x] El paso nuevo: lo que se usa, qué hace distinto, cuánto se gana y qué límites quita
   - [x] Medir la tuya contra la de la librería, con números cada vez más grandes. Primero apuestas, y después se mide en tu ordenador
   - [x] En cada ficha, una costumbre de los programas de verdad: escribir una prueba, medir, documentar, leer la documentación y comprobar lo que entra
   - [x] Los límites de la etapa 1, repasados: cuáles quita la librería, cuáles solo avisan, cuáles no quita nadie y cuáles aparecen. Salieron dos que no se conocían: `raiz(0.5)` no termina nunca y `es_primo(2.5)` dice que sí
-- [ ] Entregas 21 a 23. **Las etapas 2, 3 y 4 completas**, una por entrega: contexto, límites resueltos, variantes, «En la práctica» y problemas
+- [ ] Entrega 21. **La etapa 2 completa**. En marcha
+  - [x] Qué lleva cada ficha, en [docs/recorrido.md](docs/recorrido.md): con qué situación se abre, qué se resuelve, con qué se compara y qué se mide
+  - [x] Las cinco fichas, con los nueve pasos: contexto, límites resueltos, dos variantes y «En la práctica» en cada una
+  - [x] Veinte problemas, cuatro por ficha, y seis mezclados
+  - [ ] Todo comprobado en el navegador, con ratón, teclado y teléfono
+- [ ] Entregas 22 y 23. **Las etapas 3 y 4 completas**, una por entrega, con lo mismo
 - [ ] Entrega 24. Que se pueda usar a solas: avance, repaso y un escalón antes de cada problema de cierre
 
 **Entregas 12 a 15, un laboratorio donde se encuentran las cosas** · Por revisar
@@ -138,7 +143,8 @@ Cada una es un pull request que se publica terminado.
 | 18 | **Resultados** | Copiar, bajar gráficas, fórmulas, `.csv` como tabla y `.ipynb` | Por revisar |
 | 19 | **Lo que falta del laboratorio** | Ocho librerías, paso a paso de funciones propias y los demás creadores | Por revisar |
 | 20 | **En la práctica** | Cómo se resuelve con las librerías que usa todo el mundo, en las cinco fichas de la etapa 1 | Por revisar |
-| 21 a 23 | **Etapas 2, 3 y 4 completas** | Contexto, límites resueltos, variantes, «En la práctica» y problemas, una etapa por entrega | |
+| 21 | **Etapa 2 completa** | Contexto, límites resueltos, variantes y «En la práctica» en las cinco fichas de listas, con 20 problemas y seis mezclados | En marcha |
+| 22 y 23 | **Etapas 3 y 4 completas** | Lo mismo, una etapa por entrega | |
 | 24 | **Usarla a solas** | Avance, repaso y un escalón antes del cierre | |
 
 ## Los cuatro bloques

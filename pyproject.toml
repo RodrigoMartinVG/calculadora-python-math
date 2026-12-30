@@ -22,3 +22,7 @@ extend-exclude = ["*.md"] # el contenido se cuida a mano
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+# El código se escribe para leerlo: `for vez in range(3)` se entiende antes que `for _ in range(3)`.
+"algoritmos/*.py" = ["B007"]

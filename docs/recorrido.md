@@ -9,11 +9,11 @@ De cada ficha se dice:
 - **Dibujo.** La pieza que usa y qué pide: *pregunta*, deja *tocar*, *compara* o enseña un *fallo*.
 - **Cambiar.** El reto de esa ficha.
 - **Al límite.** El caso que la rompe o la sorprende.
-- **Se resuelve.** Cómo se supera ese límite, o por qué no se puede. Escrito en la etapa 1, y previsto en las 2 a 4.
-- **Variantes.** Otras formas de hacer lo mismo, para compararlas con la oficial. De momento, en la etapa 1.
-- **En la práctica.** Cómo lo resuelve quien programa a diario: con qué librería, y qué cambia. Escrito en la etapa 1, y previsto en las 2 a 4.
-- **Se mide.** Qué dos cosas se comparan, y qué se descubre. En la etapa 1.
-- **Una costumbre.** Lo que hace fiable un programa, además de su algoritmo. En la etapa 1.
+- **Se resuelve.** Cómo se supera ese límite, o por qué no se puede. Escrito en las etapas 1 y 2, y previsto en la 3 y la 4.
+- **Variantes.** Otras formas de hacer lo mismo, para compararlas con la oficial. De momento, en las etapas 1 y 2.
+- **En la práctica.** Cómo lo resuelve quien programa a diario: con qué librería, y qué cambia. Escrito en las etapas 1 y 2, y previsto en la 3 y la 4.
+- **Se mide.** Qué dos cosas se comparan, y qué se descubre. En las etapas 1 y 2.
+- **Una costumbre.** Lo que hace fiable un programa, además de su algoritmo. En las etapas 1 y 2.
 
 De cada etapa se dice qué pregunta la abre, cómo se presenta y qué se contesta al terminarla. De cada bloque, qué se sabrá hacer. Esos párrafos salen en la web tal como están aquí.
 
@@ -125,6 +125,12 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 
 **Pregunta de apertura.** ¿Cómo se guardan muchos resultados, y cómo se aprovechan para no repetir trabajo?
 
+**Presentación.** Hasta aquí cada función daba una sola respuesta. En estas cinco fichas dan muchas: todas las piezas de un número, todos sus divisores, todos los primos hasta un tope. Para guardarlas hacen falta las listas, y otra clase de bucle que las recorre. Y al guardarlas aparece algo mejor: lo que ya está apuntado no hay que volver a calcularlo.
+
+**Respuesta.** Con una lista, que guarda muchos valores con un solo nombre, y cada ficha la aprovecha a su manera. Al factorizar, un divisor que ya se sacó no vuelve a hacer falta. Cada divisor trae apuntada su pareja, y basta con buscar la mitad fácil. La criba tacha en una lista y no pregunta dos veces por el mismo número. Al cambiar de base, lo que sobra en cada vuelta es una cifra, y se guarda. Y Horner descubre que a veces no hace falta guardar nada más que el total.
+
+**Problemas mezclados.** El número que mejor se reparte (`el_mas_repartible`), los días sin camión (`dias_sin_camion`), las cifras que dan un producto (`cifras_que_dan`), la letra del documento (`letra_dni`), una deuda que crece (`meses_para_pagar`) y primos hechos de unos (`primos_de_unos`).
+
 **Problema de cierre.** Encontrar los números perfectos hasta 10 000 sin que tarde. Son 6, 28, 496 y 8128.
 
 **El laboratorio gana.** Factorizar, listar primos, cambiar de base y evaluar polinomios. Las listas se escriben y se guardan con nombre.
@@ -136,60 +142,85 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 `factorizar(n)`
 
 - **Sabrás explicar por qué** los factores que aparecen siempre son primos, aunque nadie lo compruebe.
-- **Python nuevo:** listas `[]`, `append`.
+- **Se empieza por** un campamento de 140 personas que se reparte en grupos, y cada grupo en otros, hasta que no se puede más.
+- **Python nuevo:** listas `[]`, `append`. En la práctica, leer un diccionario y dar un dato con su nombre.
 - **Dibujo:** la tabla que se hace en papel. *Pregunta:* ¿Qué queda por descomponer? ¿Puede salir un 4?
 - **Cambiar:** contar cuántas veces aparece un factor.
 - **Al límite:** Con un negativo no encuentra nada; con dos primos grandes no termina.
-- **Se resuelve:** quitar el signo antes de empezar. Lo de los dos primos grandes no lo quita nadie del todo: una librería llega más lejos, y en lo que sigue siendo imposible se apoya RSA (etapa 10).
-- **En la práctica:** `sympy.factorint`: dos primos de 15 cifras, en menos de un segundo. Con 300 cifras no puede nadie.
+- **Se resuelve:** apuntar un −1 y seguir sin signo. Y si los dos primos se parecen, empezar a buscar por la raíz. Lo de dos primos grandes cualesquiera no lo quita nadie del todo: en eso se apoya RSA (etapa 10).
+- **Variantes:** no parar en la raíz (`factorizar_sin_parar`) y un bucle dentro de otro (`factorizar_de_golpe`), que es como sale en los libros.
+- **En la práctica:** `sympy.factorint`: dos primos de 15 cifras, en más o menos un segundo. Con 300 cifras no puede nadie.
+- **Se mide:** `factorizar` y `factorint`, con dos primos cada vez más largos. La ventaja se dispara.
+- **Una costumbre:** poner un tope a un trabajo que puede no terminar, y decir hasta dónde se llegó.
+- **Resolver:** la pieza más grande (`pieza_mas_grande`), si un decimal se acaba (`se_acaba`), cajas de baldosas para un cuadrado (`cajas`) y en cuántos ceros acaba un producto (`ceros_finales`).
 
 ### 2.2 Divisores y números perfectos
 
 `divisores(n)`
 
 - **Sabrás explicar por qué** los divisores van de a pares.
-- **Python nuevo:** `for`, `range`.
+- **Se empieza por** un huerto de 28 plantas en filas iguales: de cuántas maneras se puede.
+- **Python nuevo:** `for`, `range`. En los arreglos, unir listas con `+` y `len()`. En la práctica, `print()` y `sum()`.
 - **Dibujo:** arcos sobre una recta. *Pregunta:* ¿Qué otro divisor sale gratis? *Compara:* probar hasta n, o solo hasta la raíz.
 - **Cambiar:** decir si un número es perfecto.
-- **Al límite:** Con n = 0 no encuentra ninguno, aunque todos lo dividen.
+- **Al límite:** Con n = 0 no encuentra ninguno, aunque todos lo dividen; con diez millones no termina.
 - **Se resuelve:** negarse a contestar con 0, y parar en la raíz apuntando cada divisor con su pareja.
-- **En la práctica:** `sympy.divisors`, que los saca de los factores en lugar de ir probando.
+- **Variantes:** con `while` (`divisores_con_while`), para ver qué hace `for` solo, y parar en la mitad (`divisores_hasta_la_mitad`), que es la mitad de trabajo y no otra clase de método.
+- **En la práctica:** `sympy.divisors`, que los construye con los factores en lugar de ir probando. Con 0 tampoco avisa.
+- **Se mide:** `divisores` y `divisors`. La ventaja se dispara.
+- **Una costumbre:** devolver el resultado en lugar de escribirlo en la pantalla.
+- **Resolver:** huertos sin contar los girados (`huertos`), las taquillas que quedan abiertas (`queda_abierta`), bolsas iguales (`bolsas`) y números amigos (`son_amigos`).
 
 ### 2.3 Criba de Eratóstenes
 
 `criba(n)`
 
 - **Sabrás explicar por qué** al tachar los múltiplos de 5 se empieza en el 25.
-- **Python nuevo:** índices `lista[i]`, repetir una lista con `*`, `range` con salto, bucles anidados, `not`.
+- **Se empieza por** los primos hasta 30, que preguntando de uno en uno obligan a empezar de cero cada vez.
+- **Python nuevo:** índices `lista[i]`, repetir una lista con `*`, `range` con salto, bucles anidados, `not`. En los arreglos, recorrer una lista con `for`. En la práctica, leer un tramo `[9::3]`.
 - **Dibujo:** casillas. *Pregunta:* Señala el primer múltiplo de 5 que falta tachar.
 - **Cambiar:** contar primos sin guardarlos.
 - **Al límite:** Hasta mil millones la lista no cabe en la memoria.
 - **Se resuelve:** cribar por trozos: para cada uno basta con los primos hasta la raíz, y se olvida al terminar.
-- **En la práctica:** la misma criba con `numpy`, que tacha un salto entero de una vez, y `sympy.primerange`, que no guarda nada.
+- **Variantes:** preguntar a cada número (`criba_preguntando`), que no gasta memoria y sí muchísimo tiempo, y tachar primero y recoger después (`criba_en_dos_partes`), que es la que se pasa a `numpy`.
+- **En la práctica:** la misma criba con `numpy`, que tacha un salto entero de una vez. Y `sympy.primerange`, que no prepara una casilla por número y llega a números enormes.
+- **Se mide:** `criba` y la de `numpy`: decenas de veces. `primerange` no se mide: recuerda primos de otras cuentas, y tarda más o menos según lo que se haya hecho antes.
+- **Una costumbre:** calcular cuánta memoria hace falta antes de pedirla.
+- **Resolver:** la suma de los primos (`suma_de_primos`), el hueco más largo (`mayor_hueco`), quién tacha a cada número (`quien_tacha`) y cuántas parejas suman un par (`parejas_de_primos`).
 
 ### 2.4 Cambio de base numérica
 
 `a_base(n, base)`
 
 - **Sabrás explicar por qué** las cifras salen al revés.
-- **Python nuevo:** textos `""`, unir textos con `+`, pedir una letra.
+- **Se empieza por** una balanza con pesas de 1, 2, 4, 8 y 16 gramos: cuáles hacen falta para pesar 26.
+- **Python nuevo:** textos `""`, unir textos con `+`, pedir una letra. En las variantes, `divmod()`. En la práctica, `format()` e `int()` con base.
 - **Dibujo:** casillas. *Pregunta:* ¿Qué cifra sale ahora, y a qué lado se coloca?
 - **Cambiar:** pasar de binario a decimal.
-- **Al límite:** El 0 devuelve un texto vacío.
+- **Al límite:** El 0 y los negativos devuelven un texto vacío; más allá de la base 16 faltan cifras.
 - **Se resuelve:** dar `"0"` antes de empezar, poner el signo aparte y decir qué bases valen.
+- **Variantes:** empezar por la pesa más grande (`a_base_desde_la_izquierda`), que acierta con el 0, y con una sola división por cifra (`a_base_corta`).
 - **En la práctica:** `format(n, "b")`, `hex` y, para volver, `int("11010", 2)`.
+- **Se mide:** `a_base` y `format`. En binario, la de Python no divide: lee lo que ya está guardado así.
+- **Una costumbre:** ir y volver. Si al deshacer no sale lo del comienzo, algo falla, y así aparece solo el fallo del 0.
+- **Resolver:** cuántas pesas hacen falta (`pesas`), un color de la web (`color`), las columnas de una hoja de cálculo (`columna`) y capicúas en dos bases (`doble_capicua`).
 
 ### 2.5 Regla de Horner
 
 `evaluar(coeficientes, x)`
 
 - **Sabrás explicar por qué** leer un número cifra a cifra y evaluar un polinomio son la misma cuenta.
-- **Python nuevo:** recorrer una lista con `for`, `.index()`.
+- **Se empieza por** un estanque con plantas que se triplican cada mes, y cada mes se sacan o se ponen algunas.
+- **Python nuevo:** recorrer una lista con `for`, `.index()`. En los arreglos, parejas `(2, 2)`. En las variantes, `reversed()`.
 - **Dibujo:** tabla y comparador. *Compara:* las multiplicaciones con Horner y sin él.
 - **Cambiar:** leer un texto en cualquier base.
-- **Al límite:** La lista vacía da 0; olvidar un coeficiente 0 cambia el polinomio.
-- **Se resuelve:** dar cada número con su exponente, y que los huecos los ponga el programa.
-- **En la práctica:** `Polynomial`, de `numpy`, que también suma, deriva y busca raíces. Recibe los coeficientes al revés.
+- **Al límite:** Olvidar un coeficiente 0 cambia el polinomio; con decimales, lo que debería dar 0 da casi 0.
+- **Se resuelve:** dar cada número con su exponente, y preguntar si está muy cerca de 0 en lugar de si es 0.
+- **Variantes:** cada potencia por separado (`evaluar_por_separado`) y empezando por el final (`evaluar_desde_el_final`).
+- **En la práctica:** `Polynomial`, de `numpy`, que calcula muchos puntos a la vez y recibe los coeficientes al revés. Y `sympy`, que los escribe como en un libro y no redondea.
+- **Se mide:** `evaluar` y `Polynomial`, con cada vez más puntos. Con uno solo gana la tuya.
+- **Una costumbre:** comparar decimales con un margen.
+- **Resolver:** pasar a segundos (`en_segundos`), la casilla de una palabra (`huella`), el mes con más plantas (`record`) y dónde da cero (`donde_da_cero`).
 
 
 ## Etapa 3. Tablas

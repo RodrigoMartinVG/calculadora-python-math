@@ -276,4 +276,119 @@ DE_VARIANTES = {
     5
 
     La misma que raiz. Con −4 da un ValueError en lugar de un 0 falso.""",
+    "factorizar_sin_parar": """Los primos que forman un número, probando hasta que no quede nada.
+
+    >>> factorizar_sin_parar(140)
+    [2, 2, 5, 7]
+
+    Es más corta que factorizar. Con un primo da una vuelta por cada número hasta llegar a él.""",
+    "factorizar_de_golpe": """Los primos que forman un número, con un bucle dentro de otro.
+
+    >>> factorizar_de_golpe(140)
+    [2, 2, 5, 7]
+
+    Es como se encuentra en muchos libros. Cuesta más o menos lo mismo que factorizar.""",
+    "factorizar_con_signo": """Los primos que forman un entero, con un −1 delante si es negativo.
+
+    >>> factorizar_con_signo(-12)
+    [-1, 2, 2, 3]
+
+    Al multiplicar la lista vuelve a salir el número, también con negativos.""",
+    "factores_cercanos": """Dos factores de un número impar, empezando a buscar por su raíz.
+
+    >>> factores_cercanos(1000036000099)
+    [1000003, 1000033]
+
+    Muy rápida si los dos se parecen, y muy lenta si no. Con un primo da el 1 y él mismo. Con un
+    par puede no terminar nunca.""",
+    "divisores_con_while": """Los divisores de un número, con while en lugar de for.
+
+    >>> divisores_con_while(28)
+    [1, 2, 4, 7, 14, 28]
+
+    Hace el mismo trabajo que divisores. Sirve para ver qué hace for por su cuenta.""",
+    "divisores_hasta_la_mitad": """Los divisores de un número, probando solo hasta su mitad.
+
+    >>> divisores_hasta_la_mitad(28)
+    [1, 2, 4, 7, 14, 28]
+
+    La mitad de pruebas que divisores. Para números grandes, mejor divisores_en_parejas.""",
+    "divisores_segura": """Los divisores de un número, que se niega si no es mayor que 0.
+
+    >>> divisores_segura(28)
+    [1, 2, 4, 7, 14, 28]
+
+    Con 0 da un ValueError: a 0 lo dividen todos los números, y no caben en una lista.""",
+    "divisores_en_parejas": """Los divisores de un número, probando solo hasta su raíz.
+
+    >>> divisores_en_parejas(28)
+    [1, 2, 4, 7, 14, 28]
+
+    Apunta cada divisor con su pareja. Para diez millones le bastan 3162 pruebas.""",
+    "criba_preguntando": """Los primos hasta n, preguntando a cada número y sin guardar nada.
+
+    >>> criba_preguntando(20)
+    [2, 3, 5, 7, 11, 13, 17, 19]
+
+    No gasta memoria, y es muchísimo más lenta que criba.""",
+    "criba_en_dos_partes": """Los primos hasta n: primero se tacha y después se recogen.
+
+    >>> criba_en_dos_partes(20)
+    [2, 3, 5, 7, 11, 13, 17, 19]
+
+    Tacha lo mismo que criba. Es la forma que se suele pasar a numpy.""",
+    "primos_entre": """Los primos que hay entre dos números, sin guardar los anteriores.
+
+    >>> primos_entre(1000000000, 1000000030)
+    [1000000007, 1000000009, 1000000021]
+
+    Para llegar lejos sin quedarse sin memoria. El primer número tiene que ser 2 o más.""",
+    "a_base_desde_la_izquierda": """Un número en otra base, empezando por la cifra que más vale.
+
+    >>> a_base_desde_la_izquierda(26, 2)
+    '11010'
+
+    Da el doble de vueltas que a_base. A cambio, el 0 le sale bien.""",
+    "a_base_corta": """Un número en otra base, con una sola división por cifra.
+
+    >>> a_base_corta(26, 2)
+    '11010'
+
+    Como la escribiría quien programa a diario. Con un negativo no termina nunca.""",
+    "a_base_con_cero": """Un número en otra base, también si es el 0.
+
+    >>> a_base_con_cero(0, 2)
+    '0'
+
+    La misma que a_base, con el 0 contestado antes de empezar.""",
+    "a_base_con_signo": """Un número en otra base, también si es el 0 o es negativo.
+
+    >>> a_base_con_signo(-5, 2)
+    '-101'
+
+    El signo se guarda aparte y se pone al final, delante de las cifras.""",
+    "a_base_segura": """Un número en otra base, que se niega si la base no está entre 2 y 16.
+
+    >>> a_base_segura(-255, 16)
+    '-FF'
+
+    Admite el 0 y los negativos. Con base 40 da un ValueError que explica por qué no puede.""",
+    "evaluar_por_separado": """Lo que vale un polinomio en x, calculando aparte cada potencia.
+
+    >>> evaluar_por_separado([2, -5, 4, -1], 3)
+    20
+
+    Con 20 coeficientes multiplica 190 veces, y evaluar, 20.""",
+    "evaluar_desde_el_final": """Lo que vale un polinomio en x, empezando por el que va suelto.
+
+    >>> evaluar_desde_el_final([2, -5, 4, -1], 3)
+    20
+
+    El doble de multiplicaciones que evaluar. Conviene si los datos llegan en ese orden.""",
+    "evaluar_con_exponentes": """Lo que vale un polinomio dado con parejas: coeficiente y exponente.
+
+    >>> evaluar_con_exponentes([(2, 2), (1, 0)], 10)
+    201
+
+    No hay huecos que olvidar. Compensa cuando casi todos los coeficientes son 0.""",
 }
