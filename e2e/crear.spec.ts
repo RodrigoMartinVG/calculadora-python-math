@@ -80,7 +80,7 @@ const escrito = (page: Page) => formulario(page).locator('pre');
 const terminar = (page: Page) =>
 	page.getByRole('button', { name: /^(Añadir al cuaderno|Cambiar el código)$/ }).click();
 
-test('una matriz: tamaño, tipos, pegar y volver a abrirla', async ({ page, context }) => {
+test('una matriz: tamaño, tipos, pegar y volver a abrirla', async ({ page }) => {
 	await abrir(page, ['']);
 	await crear(page, 'Matriz');
 	const casilla = (i: number, j: number) => page.getByLabel(`Fila ${i}, columna ${j}`);
@@ -108,10 +108,12 @@ test('una matriz: tamaño, tipos, pegar y volver a abrirla', async ({ page, cont
 	await expect(casilla(2, 0)).toHaveValue('7');
 	await expect(escrito(page)).toHaveText('A = [[5, 0, 7], [0, 0, 0], [7, 0, 0]]');
 
-	await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-	await page.evaluate(() => navigator.clipboard.writeText('1,5\t2\n3\t4\n5\t6'));
-	await casilla(0, 0).click();
-	await page.keyboard.press('ControlOrMeta+v');
+	// Sin el portapapeles de verdad: Safari no deja que una prueba lo escriba.
+	await casilla(0, 0).evaluate((donde) => {
+		const clipboardData = new DataTransfer();
+		clipboardData.setData('text/plain', '1,5\t2\n3\t4\n5\t6');
+		donde.dispatchEvent(new ClipboardEvent('paste', { clipboardData, bubbles: true }));
+	});
 	await expect(escrito(page)).toHaveText('A = [[1.5, 2], [3, 4], [5, 6]]');
 
 	// Por fórmula, los números los calcula Python.
