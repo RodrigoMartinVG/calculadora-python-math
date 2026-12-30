@@ -124,7 +124,7 @@
 				<input bind:value={valores[i]} size="9" autocomplete="off" spellcheck="false" />
 			</label>
 		{/each}
-		<button disabled={ocupado}>Medir con estos</button>
+		<button disabled={ocupado}>Medir con {variante.entradas.length > 1 ? 'estos' : 'este'}</button>
 		<button type="button" class="discreto" onclick={llevar}>Llevar las dos al laboratorio</button>
 	</form>
 {/if}
@@ -145,6 +145,9 @@
 	}
 	form {
 		margin-bottom: 1.5rem;
+	}
+	form .discreto {
+		padding-inline: 0;
 	}
 	.rueda {
 		margin-top: 1.75rem;

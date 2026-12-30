@@ -15,7 +15,7 @@ test('se entra por un tema, y cada cosa tiene su página @telefono', async ({ pa
 	// Un algoritmo: su código, un ejemplo, lo que trae Python y su ficha.
 	await page.getByRole('link', { name: /^mcd\(a, b\)/ }).click();
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('mcd(a, b)');
-	await expect(page.getByText('resto = a % b')).toBeVisible();
+	await expect(page.getByText('resto = a % b').first()).toBeVisible();
 	await expect(page.getByText('(6, 6, -6, 6)')).toBeVisible();
 	await page.goBack();
 
