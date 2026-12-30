@@ -68,13 +68,14 @@ Es un paso nuevo de cada ficha, entre «Variantes» y «Resolver». Contesta a u
 |---|---|
 | **Lo que se usa** | La función que usan los demás, con los números de la ficha. Se ejecuta ahí mismo |
 | **Qué hace distinto** | Si es la misma idea o es otra, y cuál. En dos o tres frases |
-| **Cuánto se gana** | La tuya y la de la librería, medidas con los mismos números, cada vez más grandes |
-| **Qué límites quita** | Los de «Llevar al límite», uno por uno: cuáles desaparecen, cuáles siguen y cuáles aparecen |
-| **Lo que rodea al algoritmo** | Una costumbre de los programas de verdad en cada ficha: comprobar lo que entra, escribir una prueba, medir antes de cambiar nada, decir qué recibe y qué da, leer la documentación |
+| **Cuánto se gana** | La tuya y la de la librería, medidas con los mismos números, cada vez más grandes. Primero se apuesta |
+| **Qué límites quita** | Los de «Llevar al límite», uno por uno: cuál desaparece, cuál sigue pero ahora avisa, cuál no quita nadie y cuál aparece |
+| **Una costumbre** | Una de los programas de verdad en cada ficha: comprobar lo que entra, escribir una prueba, medir antes de cambiar nada, decir qué recibe y qué da, leer la documentación |
 | **Cuándo escribir la tuya** | Cuándo basta la de la librería y cuándo no |
 
-Tres reglas:
+Cuatro reglas:
 
+- **Se mide en el ordenador de quien lee.** El texto no promete tiempos, sino lo que no cambia de un ordenador a otro: si la ventaja se queda igual o crece. El Python de la web comprueba cada afirmación.
 - **Solo librerías que funcionan en la web**, para que se puedan probar y llevar al laboratorio. Las que se citan sin poder probarlas, como una base de datos, se dicen en una frase.
 - **Python que todavía no se ha explicado va en un `python-nuevo`,** igual que en las variantes. Basta con saber leerlo.
 - **Si no hay librería, se dice.** Entonces este paso enseña a dejar bien hecha la propia.

@@ -11,7 +11,9 @@ De cada ficha se dice:
 - **Al límite.** El caso que la rompe o la sorprende.
 - **Se resuelve.** Cómo se supera ese límite, o por qué no se puede. Escrito en la etapa 1, y previsto en las 2 a 4.
 - **Variantes.** Otras formas de hacer lo mismo, para compararlas con la oficial. De momento, en la etapa 1.
-- **En la práctica.** Cómo lo resuelve quien programa a diario: con qué librería, y qué cambia. Previsto en las etapas 1 a 4.
+- **En la práctica.** Cómo lo resuelve quien programa a diario: con qué librería, y qué cambia. Escrito en la etapa 1, y previsto en las 2 a 4.
+- **Se mide.** Qué dos cosas se comparan, y qué se descubre. En la etapa 1.
+- **Una costumbre.** Lo que hace fiable un programa, además de su algoritmo. En la etapa 1.
 
 De cada etapa se dice qué pregunta la abre, cómo se presenta y qué se contesta al terminarla. De cada bloque, qué se sabrá hacer. Esos párrafos salen en la web tal como están aquí.
 
@@ -43,13 +45,15 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 `mcd(a, b)`
 
 - **Sabrás explicar por qué** cambiar los dos números por el menor y el resto no altera sus divisores comunes.
-- **Python nuevo:** `def`, `=`, `while`, `!=`, `%`, `return`. En los arreglos, `abs()` y `/`.
+- **Python nuevo:** `def`, `=`, `while`, `!=`, `%`, `return`. En los arreglos, `abs()` y `/`. En la práctica, `import`, `assert` y el azar.
 - **Dibujo:** cuadrados. *Pregunta:* ¿Cuántos cuadrados caben, y cuánto sobra?
 - **Cambiar:** contar las vueltas, con otro nombre: `vueltas_mcd`.
 - **Al límite:** Un número negativo devuelve el signo cambiado; los decimales arrastran un error minúsculo.
 - **Se resuelve:** quitar el signo al entregar el resultado, y medir en una unidad más pequeña para no tener decimales.
 - **Variantes:** escrita más corta (`mcd_corto`) y restando en lugar de dividir (`mcd_restando`). La de Python, `math.gcd`.
 - **En la práctica:** `math.gcd`, que admite negativos y más de dos números. Ya está dentro de `Fraction`, que simplifica solo.
+- **Se mide:** `mcd` y `math.gcd`, con números cada vez más largos. Es el mismo método, y la ventaja se estanca.
+- **Una costumbre:** escribir una prueba. La librería dice qué tendría que dar la tuya.
 - **Resolver:** cortar dos cuerdas (`trozo`), cortar tres (`trozo_de_tres`), la forma torpe (`mcd_torpe`) y dos autobuses que coinciden (`coinciden`).
 
 ### 1.2 Multiplicación campesina
@@ -63,7 +67,9 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Al límite:** Con 2,5 pierde la mitad que descarta `//`.
 - **Se resuelve:** cambiar el signo de los dos antes de empezar, y quitar la coma para ponerla al final.
 - **Variantes:** sumar una y otra vez (`multiplicar_sumando`) y poner delante el número más chico (`multiplicar_corto_primero`), que pierde los negativos. La de Python, `*`.
-- **En la práctica:** `*`. Con números de miles de cifras, Python cambia de método, y `gmpy2` va todavía más rápido.
+- **En la práctica:** `*`, que con números cortos es una orden del procesador y con los de cientos de cifras cambia de método.
+- **Se mide:** `multiplicar` y `*`. Después, `*` y `gmpy2`, que gana en un ordenador y pierde en el navegador.
+- **Una costumbre:** medir antes de cambiar nada, y donde se va a usar.
 - **Resolver:** los autobuses sin bucle (`mcm`), cuántas filas se guardan (`filas_guardadas`), qué número va primero (`vueltas`) y un cuadrado sumando impares (`cuadrado`).
 
 ### 1.3 Potencia rápida
@@ -71,13 +77,15 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 `potencia(base, exp)`
 
 - **Sabrás explicar por qué** elevar a 13 no pide 12 multiplicaciones.
-- **Python nuevo:** `**`. En los arreglos, `raise`.
+- **Python nuevo:** `**`. En los arreglos, `raise`. En la práctica, `pow()`, `help()` y los textos entre tres comillas.
 - **Dibujo:** barras. *Compara:* multiplicar una y otra vez, o ir elevando al cuadrado.
 - **Cambiar:** convertir la multiplicación en potencia con tres cambios.
 - **Al límite:** Un exponente negativo devuelve 1 sin avisar.
 - **Se resuelve:** dar la vuelta a la base, y negarse a contestar con `raise ValueError`.
 - **Variantes:** de una en una (`potencia_de_una_en_una`) y sin el último cuadrado, que no se usa (`potencia_sin_sobras`), que falla con exponente 0. La de Python, `**`.
 - **En la práctica:** `**`, y `pow(base, exp, m)` si solo hace falta el resto. Es la cuenta de cada conexión segura.
+- **Se mide:** `potencia` y `**`, que se parecen mucho. Después, quedarse con el resto al final o en cada paso, que es otro mundo.
+- **Una costumbre:** decir qué recibe y qué da, para que lo enseñe `help`.
 - **Resolver:** un papel hasta la Luna (`dobleces`), los granos del ajedrez (`granos`), cuántos productos hace (`productos`) y la última cifra de una potencia enorme (`ultima_cifra`).
 
 ### 1.4 Primalidad por tanteo
@@ -85,13 +93,15 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 `es_primo(n)`
 
 - **Sabrás explicar por qué** no hace falta probar más allá de la raíz.
-- **Python nuevo:** `True`, `False`, `<=`. En los arreglos, `pow()`.
+- **Python nuevo:** `True`, `False`, `<=`. En la práctica, `from … import`.
 - **Dibujo:** puntos. *Deja tocar:* Cambia el alto del rectángulo: al pasar la raíz, las parejas de divisores se repiten del revés.
 - **Cambiar:** devolver el divisor más chico.
 - **Al límite:** Un primo de 19 cifras no termina en un tiempo razonable.
 - **Se resuelve:** otro método, que a veces se equivoca: `parece_primo`.
 - **Variantes:** probar todos los números (`es_primo_probando_todos`) y saltarse los pares (`es_primo_impares`). La de fuera, `sympy.isprime`.
 - **En la práctica:** `sympy.isprime`, que contesta al momento con cientos de cifras. Es el límite de esta ficha, resuelto.
+- **Se mide:** `es_primo` e `isprime`, con primos cada vez más largos. Con dos cifras gana la tuya, y con doce pierde por miles.
+- **Una costumbre:** leer la documentación, y saber qué promete y qué no.
 - **Resolver:** el primo que viene después (`siguiente_primo`), primos gemelos (`son_gemelos`), la sospecha de Goldbach (`goldbach`) y saltar en una rueda (`saltos_completos`).
 
 ### 1.5 Raíz cuadrada entera
@@ -106,6 +116,8 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Se resuelve:** negarse a contestar con un negativo.
 - **Variantes:** probar 1, 2, 3… (`raiz_de_uno_en_uno`) y el método de Herón (`raiz_heron`). La de Python, `math.isqrt`.
 - **En la práctica:** `math.isqrt`, exacta siempre, y por qué `int(math.sqrt(n))` falla con números largos.
+- **Se mide:** `raiz` y `math.isqrt`. Es otro método, y la ventaja crece sin parar.
+- **Una costumbre:** comprobar lo que entra. `raiz(0.5)` no termina nunca y `es_primo(2.5)` dice que sí, y ninguna avisa.
 - **Resolver:** si sale un cuadrado justo (`es_cuadrado`), dos decimales sin decimales (`raiz_en_centesimas`), adivinar un número (`preguntas`) y una esquina recta (`diagonal`).
 
 
