@@ -70,15 +70,10 @@ export function bajar(nombre: string, contenido: BlobPart, tipo = 'text/plain') 
 	URL.revokeObjectURL(url);
 }
 
-/**
- * El cuaderno como un archivo de Python que funciona solo: delante van los algoritmos que usa.
- * Las marcas `# %%` separan los bloques, y muchos editores los ejecutan de uno en uno.
- */
-export function comoPython(
-	nombre: string,
-	bloques: Trozo[],
-	algoritmos: { nombre: string; codigo: string }[]
-) {
+export type Algoritmo = { nombre: string; codigo: string };
+
+/** El código de los algoritmos que usa un cuaderno, y de los que usan ellos. */
+export function losAlgoritmosQueUsa(bloques: Trozo[], algoritmos: Algoritmo[]) {
 	const usados = new Set<string>();
 	const buscar = (codigo: string) => {
 		for (const algoritmo of algoritmos) {
@@ -88,9 +83,15 @@ export function comoPython(
 		}
 	};
 	bloques.forEach(({ codigo, nota }) => nota || buscar(codigo));
-	const suyos = algoritmos.filter(({ nombre }) => usados.has(nombre)).map(({ codigo }) => codigo);
-	return unir(nombre, suyos, bloques);
+	return algoritmos.filter(({ nombre }) => usados.has(nombre)).map(({ codigo }) => codigo);
 }
+
+/**
+ * El cuaderno como un archivo de Python que funciona solo: delante van los algoritmos que usa.
+ * Las marcas `# %%` separan los bloques, y muchos editores los ejecutan de uno en uno.
+ */
+export const comoPython = (nombre: string, bloques: Trozo[], algoritmos: Algoritmo[]) =>
+	unir(nombre, losAlgoritmosQueUsa(bloques, algoritmos), bloques);
 
 /** El cuaderno que va junto a sus archivos: los algoritmos se importan, como en el laboratorio. */
 export const conArchivos = (nombre: string, bloques: Trozo[]) =>

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { traerDelEquipo } from '#lib/documentos.ts';
+	import { ABRE, traerDelEquipo } from '#lib/documentos.ts';
 
 	/** Elige un archivo del equipo, lo guarda en el laboratorio y lo abre. */
 	let { children }: { children: Snippet } = $props();
@@ -16,7 +16,7 @@
 	<input
 		type="file"
 		class="oculto"
-		accept=".py,.txt,.csv,.json"
+		accept={ABRE.join()}
 		onchange={({ currentTarget }) => abrir(currentTarget)}
 	/>
 	{@render children()}

@@ -17,7 +17,7 @@
 	import Problema from '#lib/componentes/Problema.svelte';
 	import Teclas from '#lib/componentes/Teclas.svelte';
 	import Consulta from '#lib/consulta/Panel.svelte';
-	import { traerDelEquipo } from '#lib/documentos.ts';
+	import { ABRE, traerDelEquipo } from '#lib/documentos.ts';
 	import { mesa, type Panel } from '#lib/laboratorio.svelte.ts';
 	import { enCurso } from '#lib/python/cuaderno.svelte.ts';
 
@@ -147,7 +147,7 @@
 		</p>
 	{/if}
 	{#if encima}
-		<p class="soltar"><Upload />Suelta el archivo para abrirlo: .py, .csv, .txt o .json</p>
+		<p class="soltar"><Upload />Suelta el archivo para abrirlo: {ABRE.join(', ')}</p>
 	{/if}
 
 	<!-- En un teléfono, la barra y su título solo están en la zona del centro. -->
