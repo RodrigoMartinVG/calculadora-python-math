@@ -175,7 +175,10 @@ for (const [ficha, [resultado, vueltas]] of Object.entries(FICHAS)) {
 				expect(await fuera(page)).toEqual([]);
 			}
 		}
-		await expect(frase).toContainText(`Devuelve ${resultado?.split(' = ')[1]}.`);
+		// De una tabla se dice cuántas filas tiene: entera está debajo del dibujo.
+		const da = resultado?.split(' = ')[1] ?? '';
+		const dicho = da.startsWith('[[') ? `${JSON.parse(da).length} filas` : `${da}.`;
+		await expect(frase).toContainText(`Devuelve ${dicho}`);
 
 		await page.getByRole('link', { name: 'Cambiar', exact: true }).click();
 		await expect(editor(page)).toBeVisible();

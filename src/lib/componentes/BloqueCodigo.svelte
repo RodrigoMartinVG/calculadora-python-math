@@ -161,6 +161,7 @@
 						type="button"
 						class="discreto"
 						aria-label="Ver paso a paso el bloque {lugar}"
+						title="Avanza línea a línea, hacia delante y hacia atrás, y mira cómo cambia cada variable"
 						onclick={verPasos}
 					>
 						<Footprints />Ver paso a paso
