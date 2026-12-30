@@ -167,9 +167,11 @@ idea: El código no se toca. Los decimales de un ordenador tienen un número fij
 prueba: abs(evaluar([1, 0, -2], 1.4142135623730951)) < 0.000001 = True; abs(evaluar([1, 0, -2], 1.41)) < 0.000001 = False
 ```
 
-**Ya sabes** recorrer una lista y resumirla en un solo número. Vuelve al construir tus propios polinomios (etapa 8), y el error de los decimales se explica en la 5.
+**Ya sabes** recorrer una lista y resumirla en un solo número. Esta cuenta vuelve al construir tus propios polinomios (etapa 8), y el error de los decimales se explica en la 5.
 
-**Hoy** hay un polinomio detrás de cada seno que calcula un programa. musl, una de las bibliotecas básicas de Linux, usa uno de seis coeficientes, y lo evalúa así: cada paso, metido dentro del siguiente. Y cuando Python lee `int("1984")`, hace esta misma cuenta con x = 10.
+**Hoy** hay polinomios detrás de muchas teclas de una calculadora. musl, una de las bibliotecas básicas de Linux, calcula el arcoseno, que es pasar de un seno a su ángulo, con dos polinomios. Uno tiene seis coeficientes, y los dos se evalúan así: cada paso, metido dentro del siguiente. Y cuando Python lee `int("1984")`, hace esta misma cuenta con x = 10.
+
+Es la última ficha de la etapa 2. Guardar lo que ya sabes ahorra trabajo: la criba lo guarda en una lista, y Horner, en una sola variable.
 
 ## Variantes
 
@@ -221,6 +223,7 @@ Se usa cuando los datos llegan en ese orden. Es lo que hacías en `a_decimal`: d
 
 ```python-nuevo
 `reversed()`: Recorre una lista desde el final. No la cambia.
+`range` con un solo número: Empieza en 0. `range(3)` da 0, 1 y 2, y sirve para repetir algo 3 veces.
 ```
 
 ### Cuál usar
@@ -240,7 +243,7 @@ veces(6, "evaluar_por_separado([1] * 10, 2)") = 45
 
 ## En la práctica
 
-Casi nunca se evalúa un polinomio en un solo punto. Para dibujar una curva hacen falta cientos.
+Muchas veces no basta con un solo punto. Para dibujar una curva hacen falta cientos.
 
 ### Lo que se usa
 
@@ -257,7 +260,7 @@ p(3), p([0, 1, 2, 3])
 (np.float64(20.0), array([-1.,  0.,  3., 20.]))
 ```
 
-`np.float64(20.0)` es 20: `numpy` trabaja siempre con decimales, y lo dice.
+`np.float64(20.0)` es 20: `Polynomial` trabaja siempre con decimales, y lo dice.
 
 Los coeficientes van **al revés** que en tu código: primero el que va suelto. Si se te olvida no hay ningún error, sale otro número.
 
@@ -311,7 +314,7 @@ explicacion: Con un solo punto gana la tuya, y por mucho: a `numpy` le cuesta m�
 ```destinos
 evaluar([2, 1], 10) = 21 → (2 * symbols("x")**2 + 1).subs(symbols("x"), 10) = 201 | Desaparece | Con `sympy` se escribe la fórmula entera, y no hay ningún 0 que olvidar. Con `Polynomial` sí: también recibe una lista.
 evaluar([1, 0, -2], 1.4142135623730951) = 4.440892098500626e-16 → (symbols("x")**2 - 2).subs(symbols("x"), sqrt(2)) = 0 | Desaparece | `sqrt(2)` se queda escrita así, sin redondear. Al elevarla al cuadrado da 2 justo.
-int(Polynomial([1, 1])(9007199254740992)) = 9007199254740992 | Aparece | Es x + 1, y tendría que acabar en 3. `numpy` trabaja con decimales, y a partir de 16 cifras se pierden las últimas. La tuya no pierde ninguna.
+int(Polynomial([1, 1])(9007199254740992)) = 9007199254740992 | Aparece | Es x + 1, y tendría que acabar en 3. `Polynomial` trabaja con decimales, y a partir de 16 cifras se pierden las últimas. La tuya no pierde ninguna.
 ```
 
 ### Una costumbre: comparar decimales con un margen
@@ -338,7 +341,7 @@ El margen lo eliges tú, y depende de para qué sea. Para un plano en metros, un
 
 ### Cuándo escribir la tuya
 
-Siempre que sea un solo punto, o números enteros que tengan que salir exactos. Son cuatro líneas, y con enteros no se equivoca nunca. Para dibujar, o con miles de datos, `numpy`.
+Siempre que sea un solo punto, o números enteros que tengan que salir exactos. Son cinco líneas, y con enteros no se equivoca nunca. Para dibujar, o con miles de datos, `numpy`.
 
 ## Resolver
 
@@ -346,13 +349,13 @@ Cuatro problemas, de menos a más. No hacen falta para seguir.
 
 ### Todo a segundos
 
-2 horas, 15 minutos y 30 segundos son 8130 segundos. Escribe `en_segundos`. Se puede hacer con dos multiplicaciones, o con una sola línea si usas `evaluar`.
+2 horas, 15 minutos y 30 segundos son 8130 segundos. Escribe `en_segundos`, que recibe las horas, los minutos y los segundos, y devuelve cuántos segundos son en total.
 
 ```problema
 clase: Usarlo
 casos: en_segundos(2, 15, 30) = 8130; en_segundos(0, 0, 59) = 59; en_segundos(1, 0, 0) = 3600; en_segundos(24, 0, 0) = 86400; en_segundos(0, 1, 5) = 65
 pista: Las horas se multiplican por 60 para pasarlas a minutos, y luego otra vez por 60. ¿A qué te suena?
-pista: Son tres «cifras» de un número en base 60.
+pista: Son tres «cifras» de un número en base 60. Con `evaluar` sale en una línea.
 ```
 
 ```empieza
@@ -365,11 +368,11 @@ def en_segundos(horas, minutos, segundos):
     return evaluar([horas, minutos, segundos], 60)
 ```
 
-La hora es un número escrito en base 60. La costumbre viene de Babilonia, de hace unos 4000 años, y se quedó porque el 60 se reparte de muchas maneras.
+La hora es un número escrito en base 60. La costumbre viene de Babilonia, de hace unos 4000 años, y es cómoda: el 60 se reparte de muchas maneras.
 
 ### ¿En qué casilla está?
 
-Un programa guarda palabras en casillas numeradas, y quiere saber en cuál está cada una **sin mirar las demás**. Para eso convierte la palabra en un número. Sumar las letras no sirve: «hola» y «halo» acabarían en la misma. Con la regla de Horner y x = 31, el orden sí cuenta. Escribe `huella`, que recibe los códigos de las letras y cuántas casillas hay. La casilla es lo que sobra al dividir.
+Un programa guarda palabras en casillas numeradas, y quiere saber en cuál está cada una **sin mirar las demás**. Para eso convierte la palabra en un número. Para el ordenador cada letra ya tiene uno, su código: la h es 104 y la a, 97. Sumarlos no sirve: «hola» y «halo» acabarían en la misma. Con la regla de Horner y x = 31, el orden sí cuenta. Escribe `huella`, que recibe los códigos de las letras y cuántas casillas hay, y devuelve la casilla: lo que sobra al dividir.
 
 ```problema
 clase: Usarlo
@@ -394,11 +397,11 @@ def huella(codigos, casillas):
     return total
 ```
 
-Quitando lo que sobra en cada vuelta, el número nunca crece. Es el truco de las últimas cifras de una potencia. Java usa justo este 31 con todos sus textos, y así funcionan por dentro los diccionarios de Python, que construirás en la etapa 7.
+Quedándose solo con lo que sobra en cada vuelta, el número nunca llega a ser grande. Es el truco de las últimas cifras de una potencia. Java usa justo este 31 con todos sus textos, y así funcionan por dentro los diccionarios de Python, que construirás en la etapa 7.
 
 ### El mes con más plantas
 
-En el estanque quedan 20 al final, pero no siempre se acaba en lo más alto. Escribe `record`, que recibe lo mismo que `evaluar` y dice cuántas plantas hubo **como máximo** al terminar algún mes.
+En el estanque quedan 20 al final, pero no siempre se acaba en lo más alto. Escribe `record`, que recibe lo mismo que `evaluar` y devuelve cuántas plantas hubo **como máximo**, contando también las del comienzo.
 
 ```problema
 clase: Darle la vuelta
@@ -428,11 +431,11 @@ def record(cambios, x):
     return mayor
 ```
 
-Es la ventaja de llevar todo junto: por el camino pasas por todos los meses. Siguiendo a cada grupo por separado solo sabrías el final.
+Es la ventaja de llevar todo junto: por el camino ves todos los meses. Siguiendo a cada grupo por separado solo sabrías el final.
 
 ### ¿Dónde da cero?
 
-El polinomio x² − 5x + 6 da 0 cuando x es 2, y también cuando es 3. Escribe `donde_da_cero`, que recibe los coeficientes y prueba todos los enteros desde `-hasta` a `hasta`.
+El polinomio x² − 5x + 6 da 0 cuando x es 2, y también cuando es 3. Escribe `donde_da_cero`, que recibe los coeficientes y hasta dónde buscar, y devuelve una lista con los enteros, desde `-hasta` a `hasta`, en los que da 0.
 
 ```problema
 clase: Combinarlo
@@ -459,6 +462,4 @@ def donde_da_cero(coeficientes, hasta):
     return ceros
 ```
 
-Fíjate en que 2 y 3 dividen al 6. No es casualidad: si un entero hace que dé 0, siempre divide al último coeficiente. Así que en lugar de probarlos todos, basta con probar sus `divisores`, y los mismos con signo menos.
-
-Es la última ficha de la etapa 2. Una lista guarda resultados, y lo guardado ahorra trabajo: la criba no repite preguntas, y Horner no repite potencias.
+Fíjate en que 2 y 3 dividen al 6. No es casualidad: con coeficientes enteros, y si el último no es 0, todo entero que hace que dé 0 divide a ese último. Así que en lugar de probarlos todos, basta con los `divisores` de ese número sin su signo, y los mismos con signo menos.

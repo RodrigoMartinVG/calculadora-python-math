@@ -15,13 +15,13 @@ La forma torpe es probar combinaciones, y hay 32. Es mejor hacerse **siempre la 
 
 Las demás pesan 2 o más, siempre pares. Así que puedes contar de 2 en 2: 26 g son 13 grupos de 2. ¿Hace falta la de 2? Es otra vez la misma pregunta, con un número más chico:
 
-| Hay que juntar | En grupos de | Sobra | ¿Esa pesa? |
-|---|---|---|---|
-| 26 | 1 | 0 | No |
-| 13 | 2 | 1 | Sí, la de 2 |
-| 6 | 4 | 0 | No |
-| 3 | 8 | 1 | Sí, la de 8 |
-| 1 | 16 | 1 | Sí, la de 16 |
+| Quedan | Al hacer parejas, sobra | ¿Hace falta esa pesa? |
+|---|---|---|
+| 26 de 1 g | 0 | No |
+| 13 de 2 g | 1 | Sí, la de 2 |
+| 6 de 4 g | 0 | No |
+| 3 de 8 g | 1 | Sí, la de 8 |
+| 1 de 16 g | 1 | Sí, la de 16 |
 
 16 + 8 + 2 = 26. En cinco preguntas, y no en 32 pruebas.
 
@@ -61,7 +61,7 @@ explicacion: Una por cada mitad: 1000, 500, 250, 125, 62, 31, 15, 7, 3 y 1. Son 
 
 Encima de cada casilla está lo que vale. Antes de colocar cada cifra te pregunta cuál es y de qué lado va.
 
-Después prueba con 255 y base 16, donde faltan cifras y se usan letras: la A vale 10 y la F, 15.
+Después prueba con 255 y base 16, que se llama **hexadecimal**. Faltan cifras, y se usan letras: la A vale 10 y la F, 15.
 
 ```frases
 2: Se prepara un texto vacío. Aquí se irán juntando las cifras.
@@ -169,7 +169,7 @@ a_base(100, 40) = IndexError | Falla, y al menos avisa. Sobran 20, y el texto de
 
 ```arreglo
 caso: a_base(0, 2)
-pista: El 0 es el único número que se escribe con una cifra que no sale del bucle.
+pista: ¿Cuántas vueltas da el bucle con el 0? ¿Y cuántas cifras tiene el 0?
 idea: Se contesta antes de empezar. `return` termina la función, así que lo de abajo ni se lee.
 prueba: a_base_con_cero(0, 2) = '0'; a_base_con_cero(26, 2) = '11010'
 ```
@@ -200,7 +200,7 @@ prueba: a_base_segura(100, 40) = ValueError; a_base_segura(5, 1) = ValueError; a
 a_base_segura
 ```
 
-**Ya sabes** armar un texto pieza a pieza, y convertir un problema en el mismo problema más chico. Vuelve en el punto flotante (etapa 5), donde verás por qué 0,1 no se puede escribir exacto con unos y ceros.
+**Ya sabes** armar un texto pieza a pieza, y convertir un problema en el mismo problema más chico. El binario vuelve en el punto flotante (etapa 5), donde verás por qué 0,1 no se puede escribir exacto con unos y ceros.
 
 **Hoy** los colores de las páginas web se escriben así. `#FF8000` es un naranja: FF de rojo, 80 de verde y 00 de azul. En base 16, dos cifras llegan justo hasta 255, que es lo que cabe en un byte.
 
@@ -256,7 +256,7 @@ pista: Son las mismas cinco vueltas. ¿Cuántas veces se divide en cada una?
 explicacion: La mitad. La condición también es más corta: `while n` es lo mismo que `while n != 0`.
 ```
 
-Pero con un negativo no termina nunca: −1 entre 2, hacia abajo, vuelve a dar −1. La oficial al menos no empezaba. Más corto no quiere decir más seguro.
+Pero con un negativo no termina nunca. −1 entre 2 es −0,5, y Python baja siempre al entero de abajo: otra vez −1. La oficial al menos no empezaba. Más corto no quiere decir más seguro.
 
 ```python-nuevo
 `divmod()`: Da a la vez el resultado de dividir y lo que sobra: `divmod(26, 16)` es `(1, 10)`.
@@ -329,7 +329,7 @@ np.base_repr(100, 20), np.base_repr(35, 36)
 
 En binario, `format` **no divide**. El ordenador ya guarda todos los números con unos y ceros, así que las cifras están ahí: solo hay que leerlas. En hexadecimal las lee de cuatro en cuatro, porque 16 es 2 × 2 × 2 × 2, y cada cifra son justo cuatro unos o ceros: la F es 1111. Por eso se usa tanto: es binario, escrito cuatro veces más corto.
 
-Tu algoritmo hace una división por cifra. Y cuando el número es muy largo, cada división también es larga.
+Tu algoritmo hace dos divisiones por cifra. Y cuando el número es muy largo, cada división también es larga.
 
 ```datos
 a_base(15, 2) = "1111"
@@ -356,7 +356,7 @@ explicacion: Cientos de veces, y sigue creciendo. Con el doble de cifras, la tuy
 ```destinos
 a_base(0, 2) = '' → format(0, "b") = '0' | Desaparece | Con el 0 también escribe su cifra.
 a_base(-5, 2) = '' → format(-5, "b") = '-101' | Desaparece | El signo delante, igual que tu arreglo.
-a_base(100, 40) = IndexError → np.base_repr(100, 40) = ValueError | Sigue | Nadie tiene 40 cifras. La diferencia es que el error dice qué bases valen.
+a_base(100, 40) = IndexError → np.base_repr(100, 40) = ValueError | Sigue | A `numpy` se le acaban las letras en la base 36. La diferencia es que su error lo dice claro.
 str(10 ** 5000) = ValueError | Aparece | Pasar un número a base 10 no es solo leerlo, y con millones de cifras puede bloquear un ordenador. Desde 2022, Python se niega a partir de 4300 cifras, para que nadie lo aproveche en un ataque. En binario no hay tope.
 ```
 
@@ -373,7 +373,7 @@ for n in range(1000):
 ValueError: invalid literal for int() with base 2: ''
 ```
 
-Se detiene en el primero, el 0: `int` no sabe leer un texto vacío. El fallo que viste en «Llevar al límite» aparece solo, sin que a nadie se le ocurra probarlo. Con el arreglo, los mil vuelven igual:
+`range` con un solo número empieza en 0. Y ahí mismo se detiene: `int` no sabe leer un texto vacío. El fallo que viste en «Llevar al límite» aparece solo, sin que a nadie se le ocurra probarlo. Con el arreglo, los mil vuelven igual:
 
 ```python
 from algoritmos.variantes import a_base_con_cero
@@ -392,7 +392,7 @@ Se usa con todo lo que tiene vuelta: comprimir y descomprimir, guardar y abrir, 
 
 ### Cuándo escribir la tuya
 
-Para bases de verdad, casi nunca. Pero la misma idea sirve cuando las «cifras» son otra cosa: las columnas de una hoja de cálculo, que son letras, o el tiempo, que va de 60 en 60. Para eso no hay función hecha, y es lo que vas a hacer ahora.
+Para bases de verdad, casi nunca. Pero la misma idea sirve cuando las «cifras» son otra cosa: las columnas de una hoja de cálculo, que son letras, o el tiempo, que va de 60 en 60. Para eso `format` no sirve. Las columnas las harás ahora, y el tiempo vuelve en la ficha siguiente.
 
 ## Resolver
 
@@ -400,7 +400,7 @@ Cuatro problemas, de menos a más. No hacen falta para seguir.
 
 ### ¿Cuántas pesas?
 
-Con pesas de 1, 2, 4, 8, 16… y una sola de cada, 26 g necesitan tres: 16, 8 y 2. Escribe `pesas`, que dice cuántas hacen falta para cualquier peso.
+Con pesas de 1, 2, 4, 8, 16… y una sola de cada, 26 g necesitan tres: 16, 8 y 2. Escribe `pesas`, que recibe un peso en gramos y devuelve cuántas hacen falta.
 
 ```problema
 clase: Usarlo
@@ -427,11 +427,11 @@ def pesas(n):
     return cuantas
 ```
 
-También es cuántos huecos se sumaban en la multiplicación campesina. Python lo trae hecho, `(26).bit_count()`, porque los ordenadores lo necesitan a menudo: por ejemplo, para contar en cuántas cosas se diferencian dos datos.
+También es cuántas filas se guardaban en la multiplicación campesina. Python lo trae hecho, `(26).bit_count()`, porque los ordenadores lo necesitan a menudo: por ejemplo, para saber en cuántos unos y ceros se diferencian dos datos.
 
 ### Un color de la web
 
-Un color son tres números de 0 a 255: rojo, verde y azul. En una página se escriben juntos, con dos cifras hexadecimales cada uno y `#` delante: 255, 128 y 0 es `"#FF8000"`. Escribe `color`.
+Un color son tres números de 0 a 255: rojo, verde y azul. En una página se escriben juntos, con dos cifras hexadecimales cada uno y `#` delante: 255, 128 y 0 es `"#FF8000"`. Escribe `color`, que recibe los tres números y devuelve ese texto.
 
 ```problema
 clase: Usarlo
@@ -463,12 +463,12 @@ Sin el 0 de delante, 9, 16 y 171 darían `"#910AB"`, y nadie sabría dónde acab
 
 ### Las columnas de una hoja de cálculo
 
-Las columnas se llaman A, B, C… hasta la Z. Después vienen AA, AB, AC… hasta ZZ, y luego AAA. ¿Cómo se llama la columna 703? Escribe `columna`.
+Las columnas se llaman A, B, C… hasta la Z. Después vienen AA, AB, AC… hasta ZZ, y luego AAA. ¿Cómo se llama la columna 703? Escribe `columna`, que recibe el número y devuelve el nombre.
 
 ```problema
 clase: Darle la vuelta
 casos: columna(1) = "A"; columna(26) = "Z"; columna(27) = "AA"; columna(703) = "AAA"; columna(52) = "AZ"; columna(16384) = "XFD"
-pista: Parece base 26, pero no hay ninguna letra que valga 0. Prueba el código como está con 26: ¿qué letra saca, y cuál debería?
+pista: Parece base 26, pero no hay ninguna letra que valga 0. Prueba el código como está con 26: ¿qué saca, y qué debería sacar?
 pista: Quita 1 antes de dividir. Así la A pasa a ser la casilla 0 y la Z, la 25. Y hay que hacerlo en cada vuelta, no solo al principio.
 ```
 

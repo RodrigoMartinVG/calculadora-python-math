@@ -78,7 +78,9 @@
 								ficha: variante.ficha,
 								paso: variante.paso
 							})}
-							aria-label="{variante.nombre}, en su ficha"
+							aria-label="{variante.paso === 'variantes'
+								? 'Compararla con la oficial'
+								: 'Qué arregla'}, en su ficha: {variante.nombre}"
 						>
 							{variante.paso === 'variantes' ? 'Compararla con la oficial' : 'Qué arregla'}, en su
 							ficha

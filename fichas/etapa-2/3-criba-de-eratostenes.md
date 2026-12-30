@@ -29,7 +29,7 @@ sum(vueltas(f"es_primo({k})") for k in range(2, 31)) = 45
 
 ## Predecir
 
-Por primera vez hay un bucle dentro de otro: el de la línea 7 se recorre entero en cada vuelta del de la línea 4. Pero solo cuando `p` no está tachado.
+Ya has leído algún bucle dentro de otro, y aquí es el centro del algoritmo: el de la línea 7 se recorre entero en cada vuelta del de la línea 4. Pero solo cuando `p` no está tachado.
 
 ```partes
 2: Preparar dónde apuntar los primos
@@ -180,7 +180,7 @@ caso: criba(1000000000)
 pista: Quieres los primos que hay entre 1 000 000 000 y 1 000 000 100. ¿Hace falta tener delante los anteriores? ¿Qué primos pueden tachar algo ahí?
 idea: Se criba por trozos. Un número que no es primo tiene siempre un divisor que no pasa de su raíz, y la raíz de mil millones es 31 622. Con los primos hasta ahí, que caben de sobra, se tacha en cualquier trozo. Al terminar uno se olvida, y se pasa al siguiente.
 prueba: primos_entre(1000000000, 1000000100) = [1000000007, 1000000009, 1000000021, 1000000033, 1000000087, 1000000093, 1000000097]; primos_entre(2, 30) = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29]
-cuesta: Hay que calcular dónde empieza cada primo dentro del trozo. Es la línea 6: redondea hacia arriba hasta el siguiente múltiplo.
+cuesta: Hay que calcular dónde empieza cada primo dentro del trozo. Es la línea 6: redondea hacia arriba hasta el siguiente múltiplo. Y el primer número tiene que ser 2 o más: el 1 lo daría por primo.
 ```
 
 ```arreglado
@@ -193,7 +193,7 @@ primos_entre
 
 **Ya sabes** cambiar una lista por dentro y meter un bucle en otro. Y un trato que vas a ver muchas veces: gastar memoria para no repetir trabajo. Es la idea de toda la etapa 7.
 
-**Hoy**, para proteger una conexión, un programa necesita primos de cientos de cifras. Prueba números al azar, y antes de la prueba lenta descarta los que divide algún primo chico. OpenSSL, que usan muchísimos servidores, lleva escrita una tabla con los primeros 2048 primos para eso.
+**Hoy**, para crear una clave RSA, un programa necesita dos primos de cientos de cifras. Prueba números al azar, y antes de la prueba lenta descarta los que divide algún primo chico. OpenSSL, que usan muchísimos servidores, lleva escrita una tabla con los primeros 2048 primos para eso.
 
 ```datos
 raiz(1000000000) = 31622
@@ -206,7 +206,7 @@ La oficial recoge los primos mientras tacha. Compárala con la que no tacha nada
 
 ### Preguntar a cada número
 
-La forma torpe del comienzo. No guarda ninguna casilla: a cada número le busca su primer divisor. Si resulta ser él mismo, es primo.
+Más torpe todavía que la forma del comienzo, porque ni siquiera para en la raíz. No guarda ninguna casilla: a cada número le busca su primer divisor. Si resulta ser él mismo, es primo.
 
 ```variante
 funcion: criba_preguntando
@@ -310,7 +310,7 @@ list(primerange(1000000000000000000, 1000000000000000100))
 
 ```python-nuevo
 `import numpy as np`: Trae `numpy` y le pone un nombre más corto. Casi todo el mundo usa ese.
-`np.ones()`: Una lista de `numpy` llena de unos. Se llama arreglo.
+`np.ones()`: Una lista de `numpy` llena de unos. A estas listas se las llama arrays.
 `dtype=bool`: Que cada casilla guarde solo `True` o `False`. Con `np.ones`, empiezan todas en `True`.
 `libre[9:31:3]`: Un tramo de casillas, con las mismas reglas que `range`: desde la 9, sin llegar a la 31, de 3 en 3. Con `= False` se cambian todas a la vez.
 `np.flatnonzero()`: En qué casillas hay algo que no es `False`.
@@ -343,14 +343,14 @@ importa:             libre[p * p : n + 1 : p] = False
 importa:     return np.flatnonzero(libre)
 da: 12 a 400
 al crecer: se dispara
-explicacion: Decenas de veces, con el mismo método. Lo que se ahorra es que Python lea la línea de tachar una y otra vez. Con números chicos no compensa: preparar el arreglo cuesta más que tachar.
+explicacion: Decenas de veces, con el mismo método. Lo que se ahorra es que Python lea la línea de tachar una y otra vez. Con números chicos no compensa: preparar el array cuesta más que tachar.
 ```
 
 ### Qué límites quita
 
 ```destinos
-criba(1000000000) = MEMORIA → list(primerange(1000000000, 1000000100)) = [1000000007, 1000000009, 1000000021, 1000000033, 1000000087, 1000000093, 1000000097] | Desaparece | No guarda mil millones de casillas: empieza a mirar donde le dices.
-np.ones(-4, dtype=bool) = ValueError | Aparece | Con −5, la tuya da una lista vacía. `numpy` se niega a hacer un arreglo de −4 casillas, y la criba se detiene con un error.
+criba(1000000000) = MEMORIA → list(primerange(1000000000, 1000000100)) = [1000000007, 1000000009, 1000000021, 1000000033, 1000000087, 1000000093, 1000000097] | Desaparece | Si solo quieres los de un trozo, empieza a mirar donde le dices. Todos juntos son unos 50 millones de primos, y habría que ir por partes.
+np.ones(-4, dtype=bool) = ValueError | Aparece | Con −5, la tuya da una lista vacía. `numpy` se niega a hacer un array de −4 casillas, y la criba se detiene con un error.
 ```
 
 ### Una costumbre: mirar la memoria antes de pedirla
@@ -371,11 +371,11 @@ sys.getsizeof([False] * 1000000), np.ones(1000000, dtype=bool).nbytes
 
 Un millón de casillas de una lista son 4 millones de bytes en esta página. En un programa de ordenador serían 8. Con mil millones hacen falta 4000 millones, que es todo lo que puede usar una página web. No cabe, y no ha hecho falta probarlo.
 
-El arreglo de `numpy` gasta un solo byte por casilla, así que llega cuatro veces más lejos. Para seguir, la única salida es la de siempre: por trozos.
+El array de `numpy` gasta un solo byte por casilla, así que llega cuatro veces más lejos. Para seguir, la única salida es la de siempre: por trozos.
 
 ```python-nuevo
 `sys.getsizeof()`: Cuántos bytes de memoria ocupa algo. Un byte es lo que ocupa una letra.
-`.nbytes`: Lo mismo, para un arreglo de `numpy`.
+`.nbytes`: Lo mismo, para un array de `numpy`.
 ```
 
 ### Cuándo escribir la tuya
@@ -388,7 +388,7 @@ Cuatro problemas, de menos a más. No hacen falta para seguir.
 
 ### La suma de los primos
 
-Suma todos los primos hasta `n`. Hasta 10 son 2 + 3 + 5 + 7 = 17. Escribe `suma_de_primos`. Tienes `criba` disponible.
+Suma todos los primos hasta `n`. Hasta 10 son 2 + 3 + 5 + 7 = 17. Escribe `suma_de_primos`, que recibe `n` y devuelve la suma. Tienes `criba` disponible.
 
 ```problema
 clase: Usarlo
@@ -417,7 +417,7 @@ Es uno de los primeros retos de Project Euler, una web de problemas para program
 
 ### El hueco más largo
 
-Entre el 23 y el 29 no hay ningún primo: es un hueco de 6. Escribe `mayor_hueco`, que dice cuál es el más largo entre dos primos seguidos hasta `n`, que será 3 o más.
+Entre el 23 y el 29 no hay ningún primo: es un hueco de 6. Escribe `mayor_hueco`, que recibe un número `n`, de 3 o más, y devuelve cuánto mide el hueco más largo hasta `n`.
 
 ```problema
 clase: Darle la vuelta
@@ -451,7 +451,7 @@ Los hay tan largos como quieras. Si multiplicas todos los números del 1 al 100 
 
 ### Quién tacha a cada uno
 
-La criba tacha el 15, pero no guarda quién lo tachó. Haz que lo guarde: `quien_tacha` devuelve una lista donde la casilla 15 tiene un 3, el primero que llegó. Los que nadie tacha se quedan en 0.
+La criba tacha el 15, pero no guarda quién lo tachó. Haz que lo guarde: `quien_tacha` recibe hasta qué número tachar, y devuelve una lista donde la casilla 15 tiene un 3, el primero que llegó. Los que nadie tacha se quedan en 0.
 
 ```problema
 clase: Darle la vuelta
@@ -481,11 +481,11 @@ def quien_tacha(n):
     return quien
 ```
 
-Con esa lista se factoriza sin probar nada. La casilla 84 tiene un 2, y quedan 42. La 42 tiene un 2, y quedan 21. La 21 tiene un 3, y queda 7. La 7 tiene un 0: es primo, y se acabó. Si tienes que factorizar un millón de números, es la mejor manera.
+Con esa lista se factoriza sin probar nada. La casilla 84 tiene un 2, y quedan 42. La 42 tiene un 2, y quedan 21. La 21 tiene un 3, y queda 7. La 7 tiene un 0: es primo, y se acabó. Si tienes que factorizar todos los números hasta un millón, es mucho mejor que ir uno por uno.
 
 ### ¿De cuántas maneras?
 
-En la etapa 1 buscabas dos primos que sumaran un número par. El 10 los tiene de dos maneras: 3 + 7 y 5 + 5. Escribe `parejas_de_primos`, que dice cuántas hay. 3 + 7 y 7 + 3 son la misma.
+En la etapa 1 buscabas dos primos que sumaran un número par. El 10 los tiene de dos maneras: 3 + 7 y 5 + 5. Escribe `parejas_de_primos`, que recibe un número par y devuelve cuántas hay. 3 + 7 y 7 + 3 son la misma.
 
 ```problema
 clase: Combinarlo

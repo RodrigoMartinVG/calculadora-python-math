@@ -126,7 +126,14 @@ test('en el laboratorio sigue al cursor, y se puede fijar', async ({ page }) => 
 });
 
 test('Consulta es accesible', async ({ page }) => {
-	for (const ruta of ['', '/matrices', '/python', '/algoritmo/criba', '/libreria/matplotlib']) {
+	for (const ruta of [
+		'',
+		'/matrices',
+		'/python',
+		'/algoritmo/criba',
+		'/algoritmo/transpuesta',
+		'/libreria/matplotlib'
+	]) {
 		await page.goto(`consulta${ruta}`);
 		const plegados = page.locator('summary');
 		if (await plegados.count()) await plegados.first().click();

@@ -4,7 +4,7 @@ Seis problemas de toda la etapa, sin decir de qué ficha sale cada uno. Aquí ha
 
 ### Días sin camión
 
-Por tu calle pasa un camión cada 2 días, otro cada 3 y otro cada 5. Si se empieza a contar hoy, el primero pasa los días 2, 4, 6… ¿Cuántos días de los próximos 30 no pasa ninguno? Escribe `dias_sin_camion`, que recibe los días y una lista con cada cuánto pasa cada camión.
+Por tu calle pasa un camión cada 2 días, otro cada 3 y otro cada 5. Si se empieza a contar hoy, el primero pasa los días 2, 4, 6… ¿Cuántos días de los próximos 30 no pasa ninguno? Escribe `dias_sin_camion`, que recibe los días y una lista con cada cuánto pasa cada camión, y devuelve cuántos quedan libres.
 
 ```problema
 casos: dias_sin_camion(30, [2, 3, 5]) = 8; dias_sin_camion(10, [3, 4, 7]) = 4; dias_sin_camion(365, [7, 10, 30]) = 282; dias_sin_camion(5, []) = 5; dias_sin_camion(12, [1]) = 0
@@ -79,7 +79,7 @@ def cifras_que_dan(n):
 
 ### El que mejor se reparte
 
-Un minuto tiene 60 segundos y no 100. ¿Por qué? El 60 se reparte en partes iguales de 12 maneras, y el 100, solo de 9. Escribe `el_mas_repartible`, que busca el número que más divisores tiene, desde 1 hasta `n`. Si hay empate, el más chico.
+Un minuto tiene 60 segundos y no 100. ¿Por qué? El 60 se reparte en partes iguales de 12 maneras, y el 100, solo de 9. Escribe `el_mas_repartible`, que recibe hasta dónde buscar y devuelve el número que más divisores tiene, desde el 1. Si hay empate, el más chico.
 
 ```problema
 casos: el_mas_repartible(100) = 60; el_mas_repartible(10) = 6; el_mas_repartible(360) = 360; el_mas_repartible(1) = 1; el_mas_repartible(2) = 2
@@ -109,11 +109,11 @@ def el_mas_repartible(n):
     return mejor
 ```
 
-**Venía de los divisores**, con el mismo recuerdo que `record` y `mayor_hueco`. Los que salen te suenan: 12 meses, 24 horas, 60 minutos, 360 grados. Alguien, hace miles de años, buscó lo mismo que tú.
+**Venía de los divisores**, con el mismo recuerdo que `record` y `mayor_hueco`. Los que salen te suenan: 24 horas, 60 minutos, 360 grados. No se sabe seguro por qué se eligieron, pero que se repartan tan bien los hace muy cómodos.
 
 ### La letra del documento
 
-El documento de identidad español lleva una letra detrás del número, y sale del propio número. Se divide entre 23, y lo que sobra dice qué letra es: con 0, la T; con 1, la R; y así con todas las de `"TRWAGMYFPDXBNJZSQVHLCKE"`. Escribe `letra_dni`.
+El documento de identidad español lleva una letra detrás del número, y sale del propio número. Se divide entre 23, y lo que sobra dice qué letra es: con 0, la T; con 1, la R; y así con todas las de `"TRWAGMYFPDXBNJZSQVHLCKE"`. Escribe `letra_dni`, que recibe el número y devuelve su letra.
 
 ```problema
 casos: letra_dni(12345678) = "Z"; letra_dni(0) = "T"; letra_dni(1) = "R"; letra_dni(22) = "E"; letra_dni(23) = "T"
@@ -137,7 +137,7 @@ def letra_dni(numero):
 
 ### ¿Cuándo se acaba la deuda?
 
-Debes 1000 euros. Cada mes la deuda crece un 1 %, y después pagas 100. ¿En cuántos meses terminas? Escribe `meses_para_pagar`, con las dos cantidades en céntimos y olvidando lo que no llegue a un céntimo. Si con esa cuota no se acaba nunca, devuelve 0.
+Debes 1000 euros. Cada mes la deuda crece un 1 %, y después pagas 100. ¿En cuántos meses terminas? Escribe `meses_para_pagar`, que recibe la deuda y la cuota en céntimos, y olvida lo que no llegue a un céntimo. Si con esa cuota no se acaba nunca, devuelve 0.
 
 ```problema
 casos: meses_para_pagar(100000, 10000) = 11; meses_para_pagar(100000, 1000) = 0; meses_para_pagar(100000, 500) = 0; meses_para_pagar(100000, 2000) = 70; meses_para_pagar(10000, 10100) = 1; meses_para_pagar(10000, 10099) = 2
@@ -169,7 +169,7 @@ def meses_para_pagar(deuda, cuota):
 
 ### Primos hechos de unos
 
-7 en binario es 111, y 31 es 11111. Los dos son primos, y solo tienen unos. Escribe `primos_de_unos`, que da todos los que hay así hasta `n`, desde el 3.
+7 en binario es 111, y 31 es 11111. Los dos son primos, y solo tienen unos. Escribe `primos_de_unos`, que recibe hasta dónde buscar y devuelve una lista con todos los que hay así, desde el 3.
 
 ```problema
 casos: primos_de_unos(100) = [3, 7, 31]; primos_de_unos(2) = []; primos_de_unos(127) = [3, 7, 31, 127]; primos_de_unos(10000) = [3, 7, 31, 127, 8191]; primos_de_unos(1000000) = [3, 7, 31, 127, 8191, 131071, 524287]

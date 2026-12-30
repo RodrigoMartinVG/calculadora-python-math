@@ -9,7 +9,7 @@ siguiente: Otra lista, y un bucle que ya sabe cuántas vueltas va a dar.
 
 ## A mano
 
-En un campamento hay 140 personas. Las repartes en grupos iguales. Después, cada grupo en otros más chicos, también iguales, y sigues hasta que no se pueda más. ¿En cuántos pasos, como mucho?
+En un campamento hay 140 personas. Las repartes en grupos iguales. Después, cada grupo en otros más chicos, también iguales, y sigues hasta que en cada uno quede una sola persona. ¿En cuántos pasos, como mucho?
 
 Parece que depende de cómo empieces. Prueba con 10 grupos de 14. Los 10 se podían hacer en dos pasos, primero 2 y luego 5. Y cada 14 se reparte en 2 y en 7. Empieces por donde empieces, acabas con las mismas piezas: 2, 2, 5 y 7. No se pueden partir más, porque son **primos**.
 
@@ -80,7 +80,7 @@ Después prueba con 360 y con 97. Uno tiene seis piezas y el otro, una sola. ¿C
 11: El {n} es la última pieza.
 12: En la lista están todas las piezas.
 fin si inicio["n"] > 1 and len(factores) > 1: Devuelve {factores}. {inicio["n"]} personas se reparten en {len(factores)} pasos, y no se puede en más.
-fin si inicio["n"] > 1: Devuelve {factores}. {inicio["n"]} es primo: no se puede repartir en grupos iguales.
+fin si inicio["n"] > 1: Devuelve {factores}. {inicio["n"]} es primo: solo se puede repartir en {inicio["n"]} grupos de una persona.
 ```
 
 ```pregunta
@@ -103,7 +103,7 @@ fallo: Lo que se divide entre 4 también se divide entre 2, y de {n} ya se sacar
 
 **Por qué todas las piezas son primos.** El código no lo comprueba en ningún sitio, y sin embargo siempre se cumple. Cuando se llega a probar el 4, ya se sacaron todos los 2, así que el 4 no puede dividir a lo que queda. Con el 6 pasa lo mismo: ya no quedan ni 2 ni 3. Solo puede entrar en la lista un número al que no divide ninguno anterior, y eso es un primo.
 
-**Por qué no hace falta volver al 2.** Lo que queda es una parte de lo que había. Si un número ya no dividía al grande, tampoco divide a su parte. Por eso `d` nunca baja.
+**Por qué no hace falta volver al 2.** Lo que queda sale de dividir lo que había. Si el 2 dividiera a lo que queda, también habría dividido a lo de antes, y ya se vio que no. Por eso `d` nunca baja.
 
 **Por qué se añade lo que queda.** Cuando `d * d` se pasa de `n`, ningún número puede dividirlo: es el mismo motivo que en la ficha de primalidad. Lo que queda es un primo.
 
@@ -190,9 +190,9 @@ factorizar_con_signo
 ```arreglo
 caso: factorizar(1000036000099)
 pista: Los dos primos son casi iguales. ¿Por qué extremo conviene empezar a buscar: por el 2 o por la raíz?
-idea: Por la raíz. Entre dos números parecidos hay uno justo en medio, aquí 1 000 018, y los dos están a la misma distancia de él, que es 15. Su producto es el cuadrado del medio menos el cuadrado de la distancia. Así que se prueba un medio y se mira si lo que falta es un cuadrado justo. Aquí sale a la primera.
+idea: Por la raíz. Mira primero uno chico: 7 y 13 están los dos a 3 del 10, y 7 × 13 = 10 × 10 − 3 × 3. Así que se prueba un medio, se le resta el número a su cuadrado y se mira si sale un cuadrado justo: 100 − 91 = 9, que es 3 × 3. Con el número grande se empieza en 1 000 018, justo encima de la raíz, y sale a la primera: los dos primos están a 15 de ahí.
 prueba: factores_cercanos(1000036000099) = [1000003, 1000033]; factores_cercanos(91) = [7, 13]
-cuesta: Solo sirve con números impares, y solo va deprisa si los dos factores se parecen. Con uno de 6 cifras y otro de 10 tarda más que la oficial. Aun así importa. La idea es de Fermat, y las claves que protegen las compras por internet son el producto de dos primos enormes. La norma que dice cómo hacerlas obliga a que no estén cerca: si lo estuvieran, este programa las rompería.
+cuesta: Solo sirve con números impares, y solo va deprisa si los dos factores se parecen. Con uno de 6 cifras y otro de 10 tarda más que la oficial. Aun así importa. La idea es de Fermat, y muchas de las claves que protegen las compras por internet, las de RSA, son el producto de dos primos enormes. La norma que dice cómo hacerlas obliga a que no estén cerca: si lo estuvieran, este programa las rompería.
 ```
 
 ```arreglado
@@ -240,7 +240,7 @@ Así se encuentra en muchos libros. Cuando un divisor sirve, lo saca todas las v
 ```variante
 funcion: factorizar_de_golpe
 tipo: Escrita de otra forma
-mide: divisiones = 5; divisiones = 5
+mide: pruebas = 5; pruebas = 5
 datos: 140; 1024; 97
 iguales: True
 ```
@@ -250,10 +250,10 @@ pregunta: Con 1024, que son diez doses, la oficial da 9 vueltas. ¿Cuántas dar�
 respuesta: 1
 comprobar: vueltas factorizar_de_golpe(1024)
 pista: El bucle de dentro saca todos los doses seguidos. ¿Qué queda cuando termina?
-explicacion: Una sola. El de dentro saca los diez doses, queda 1 y ya no hay más que mirar. Pero no es menos trabajo: dentro de esa vuelta hay 11 divisiones.
+explicacion: Una sola. El de dentro saca los diez doses, queda 1 y ya no hay más que mirar. Pero no es menos trabajo: dentro de esa vuelta hay 11 pruebas, y la oficial hace 9.
 ```
 
-Si dentro de un bucle hay otro, contar las vueltas del de fuera no dice cuánto se trabaja. Hay que contar lo que más se repite, que aquí son las divisiones.
+Si dentro de un bucle hay otro, contar las vueltas del de fuera no dice cuánto se trabaja. Hay que contar lo que más se repite, que aquí es probar si se puede dividir.
 
 ### Cuál usar
 
@@ -275,7 +275,7 @@ vueltas("factorizar(1024)") = 9
 
 ## En la práctica
 
-Tu algoritmo se detiene con dos primos de siete cifras. El de la librería llega a los de quince. Y a partir de ahí, tampoco puede casi nadie.
+Tu algoritmo se detiene con dos primos de siete cifras. El de la librería llega a los de quince. Los programas hechos solo para esto llegan bastante más lejos, pero también tienen un final.
 
 ### Lo que se usa
 
@@ -324,7 +324,7 @@ explicacion: Con primos de dos cifras tardan más o menos lo mismo. Pero cada ci
 ```destinos
 factorizar(-12) = [] → factorint(-12, multiple=True) = [-1, 2, 2, 3] | Desaparece | Apunta el −1, igual que tu arreglo.
 factorizar(1000036000099) = LIMITE → factorint(1000036000099, multiple=True) = [1000003, 1000033] | Desaparece | Al momento, porque los dos primos se parecen.
-factorint(999999999999989 * 989999999999903) = {999999999999989: 1, 989999999999903: 1} | Sigue | Dos primos de 15 cifras, en más o menos un segundo. Pero el límite solo se ha ido más lejos. En 2020 se factorizó un número de 250 cifras, y hicieron falta miles de ordenadores durante meses. Los que protegen una compra tienen más de 600.
+factorint(999999999999989 * 989999999999903) = {999999999999989: 1, 989999999999903: 1} | Sigue | Dos primos de 15 cifras, en más o menos un segundo. Pero el límite solo se ha ido más lejos. En 2020 se factorizó un número de 250 cifras, e hicieron falta miles de ordenadores durante meses. Los de RSA tienen más de 600.
 ```
 
 ### Una costumbre: poner un tope
@@ -366,7 +366,7 @@ Cuatro problemas, de menos a más. No hacen falta para seguir: puedes dejarlos y
 
 ### La pieza más grande
 
-Un programa de sonido trabaja con trozos de 1000 muestras, de 1024 o de 1009. Lo que tarda depende sobre todo de la pieza más grande de ese número: cuanto más chica, mejor. Escribe `pieza_mas_grande`, que recibe un número mayor que 1 y devuelve el más grande de sus primos.
+Un sonido grabado es una lista de medidas, miles por segundo. Un programa las analiza en trozos de 1000, de 1024 o de 1009. Lo que tarda depende sobre todo de la pieza más grande de ese número: cuanto más chica, mejor. Escribe `pieza_mas_grande`, que recibe un número mayor que 1 y devuelve el más grande de sus primos.
 
 ```problema
 clase: Usarlo
@@ -397,7 +397,7 @@ def pieza_mas_grande(n):
     return n
 ```
 
-1009 es casi igual que 1024, y es el peor de los tres: es primo. Por eso `next_fast_len`, de `scipy`, prefiere añadir unos ceros al final de la grabación.
+1009 es casi igual que 1024, y es el peor de los tres: es primo. Por eso se añaden unos ceros al final de la grabación, hasta la longitud que dice `next_fast_len`, de `scipy`.
 
 ### ¿Se acaba el decimal?
 
@@ -430,7 +430,7 @@ def se_acaba(n):
 
 ### Cajas de baldosas
 
-Las baldosas vienen en cajas de 12. Quieres comprar las justas para hacer un cuadrado sin que sobre ninguna. Con 3 cajas son 36, un cuadrado de 6 por 6. ¿Y si vienen de 140 en 140? Escribe `cajas`, que dice cuántas hacen falta como mínimo.
+Las baldosas vienen en cajas de 12. Quieres comprar las justas para hacer un cuadrado sin que sobre ninguna. Con 3 cajas son 36, un cuadrado de 6 por 6. ¿Y si vienen de 140 en 140? Escribe `cajas`, que recibe cuántas baldosas trae cada caja y devuelve cuántas cajas hacen falta como mínimo.
 
 ```problema
 clase: Darle la vuelta
@@ -465,7 +465,7 @@ Lo que queda son las piezas sueltas, y a cada una le falta su pareja. Con 140 qu
 
 ### ¿En cuántos ceros acaba?
 
-1 × 2 × 3 × … × 10 da 3 628 800, que acaba en 2 ceros. Si sigues hasta 100 sale un número de 158 cifras. ¿En cuántos ceros acaba? Escribe `ceros_finales`, que recibe hasta dónde se multiplica.
+1 × 2 × 3 × … × 10 da 3 628 800, que acaba en 2 ceros. Si sigues hasta 100 sale un número de 158 cifras. ¿En cuántos ceros acaba? Escribe `ceros_finales`, que recibe hasta dónde se multiplica y devuelve cuántos ceros hay al final.
 
 ```problema
 clase: Combinarlo

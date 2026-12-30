@@ -52,7 +52,7 @@ comprobar: veces 5 divisores(36)
 si 36: Son 36 vueltas, pero a la línea 5 solo se llega cuando se cumple la 4.
 si 10: El 6 es pareja de sí mismo, y solo se apunta una vez.
 pista: Una por cada divisor. Son los que buscaste en papel.
-explicacion: Una por divisor: 1, 2, 3, 4, 6, 9, 12, 18 y 36. El bucle da 36 vueltas, pero solo en 9 hay algo que añadir. El 6 es su propia pareja, porque 6 × 6 = 36, y por eso son impares.
+explicacion: Una por divisor: 1, 2, 3, 4, 6, 9, 12, 18 y 36. El bucle da 36 vueltas, pero solo en 9 hay algo que añadir. El 6 es su propia pareja, porque 6 × 6 = 36, y por eso la cantidad es impar.
 ```
 
 ## Ejecutar
@@ -149,7 +149,7 @@ En los dos últimos el fallo es muy distinto: uno contesta algo falso y el otro 
 
 ```limite
 divisores(1) = [1] | Correcto. El 1 solo se divide a sí mismo.
-divisores(36) = [1, 2, 3, 4, 6, 9, 12, 18, 36] | Correcto. Son impares porque el 6 es pareja de sí mismo. Pasa con todos los cuadrados, y solo con ellos.
+divisores(36) = [1, 2, 3, 4, 6, 9, 12, 18, 36] | Correcto. Son nueve, una cantidad impar, porque el 6 es pareja de sí mismo. Pasa con todos los cuadrados, y solo con ellos.
 divisores(0) = [] | Falla. Dice que a 0 no lo divide nadie, y es justo al revés: lo dividen todos.
 divisores(10000000) = LIMITE | Falla. Son diez millones de pruebas. Parando en la raíz serían 3162.
 ```
@@ -183,7 +183,7 @@ Unir listas con `+`: Pone una a continuación de la otra: `[14] + [28]` es `[14,
 
 **Ya sabes** repetir con `for` cuando el número de vueltas se conoce antes de empezar. Y una idea que vuelve al cerrar la etapa: si cada respuesta trae otra, basta con buscar la mitad fácil.
 
-**Hoy** se eligen a propósito números con muchos divisores. Bootstrap, con la que están hechas muchas páginas web, reparte la pantalla en 12 columnas: así salen justas 2, 3, 4 o 6 partes.
+**Hoy** se eligen a propósito números con muchos divisores. Bootstrap, una librería con la que están hechas muchas páginas web, reparte la pantalla en 12 columnas: así salen justas 2, 3, 4 o 6 partes.
 
 ```datos
 raiz(10000000) = 3162
@@ -195,7 +195,7 @@ Con `for` y hasta el final es la forma más directa. Compárala con otras dos: u
 
 ### Lo mismo, con while
 
-`for` hace solo tres cosas que con `while` hay que escribir: empezar en 1, sumar 1 en cada vuelta y parar a tiempo.
+`for` se encarga de tres cosas que con `while` hay que escribir: empezar en 1, sumar 1 en cada vuelta y parar a tiempo.
 
 ```variante
 funcion: divisores_con_while
@@ -218,7 +218,7 @@ Por eso, si se sabe cuántas vueltas son, se usa `for`. Y si no se sabe, como en
 
 ### Parar en la mitad
 
-Con 15 filas de 28 plantas, a cada una le tocan menos de 2. Más allá de la mitad no puede haber ningún divisor, salvo el propio número.
+Si pones 28 plantas en 15 filas, a cada fila le tocan menos de 2. Más allá de la mitad no puede haber ningún divisor, salvo el propio número.
 
 ```variante
 funcion: divisores_hasta_la_mitad
@@ -279,7 +279,7 @@ divisors(28)
 
 ### Qué hace distinto
 
-No busca los divisores: los **construye** con las piezas del número. 28 es 2 × 2 × 7. Un divisor puede llevar ningún 2, uno o dos, y el 7 puede estar o no:
+No busca los divisores: los **construye** con las piezas del número. 28 es 2 × 2 × 7. Un divisor puede no llevar ningún 2, llevar uno o llevar los dos, y el 7 puede estar o no:
 
 | | Sin ningún 2 | Con un 2 | Con dos |
 |---|---|---|---|
@@ -366,7 +366,7 @@ Cuatro problemas, de menos a más. No hacen falta para seguir.
 
 ### Huertos de verdad distintos
 
-Un huerto de 4 filas de 7 y otro de 7 filas de 4 son el mismo, girado. Con 28 plantas hay seis números de filas posibles, pero solo tres huertos distintos. Escribe `huertos`, que dice cuántos hay.
+Un huerto de 4 filas de 7 y otro de 7 filas de 4 son el mismo, girado. Con 28 plantas hay seis números de filas posibles, pero solo tres huertos distintos. Escribe `huertos`, que recibe cuántas plantas hay y devuelve cuántos huertos distintos salen.
 
 ```problema
 clase: Usarlo
@@ -425,7 +425,7 @@ Queda abierta si la toca un número impar de personas. Y como los divisores van 
 
 ### Bolsas iguales
 
-Tienes 48 chocolates y 36 caramelos, y quieres hacer bolsas iguales sin que sobre nada. ¿Cuántas bolsas puedes hacer? Hay varias respuestas. Escribe `bolsas`, que las da todas en una lista.
+Tienes 48 chocolates y 36 caramelos, y quieres hacer bolsas iguales sin que sobre nada. ¿Cuántas bolsas puedes hacer? Hay varias respuestas. Escribe `bolsas`, que recibe los chocolates y los caramelos, y devuelve una lista con todas.
 
 ```problema
 clase: Combinarlo

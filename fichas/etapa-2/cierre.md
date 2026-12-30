@@ -3,7 +3,7 @@ respuesta: [6, 28, 496, 8128]
 
 ## Enunciado
 
-Un número es **perfecto** si es la suma de sus divisores, sin contarse a sí mismo: 6 = 1 + 2 + 3. Encuentra todos los que hay hasta 10 000 y guárdalos en una lista, de menor a mayor.
+Un número es **perfecto** si es la suma de sus divisores, sin contarse a sí mismo: 6 = 1 + 2 + 3. Encuentra todos los que hay hasta 10 000 y guárdalos en una lista, de menor a mayor. Empieza en el 2: el 1 no tiene más divisores que él mismo.
 
 Con `divisores` sale en pocas líneas, pero son 50 millones de pruebas y tarda. Haz que salga enseguida.
 
@@ -34,4 +34,4 @@ for n in range(2, 10001):
 
 ## Después
 
-Prueba a factorizarlos: `factorizar(8128)` da seis doses y un 127, que en binario son siete unos. Todos los perfectos pares tienen esa forma: varios doses, y uno de los primos hechos de unos de los problemas mezclados. El 3 da el 6, el 7 da el 28, el 31 da el 496 y el 127, el 8128. Euclides ya lo sabía. Con el siguiente, el 8191, se llega a 33 550 336 sin probar uno por uno: es 8191 × 4096.
+Prueba a factorizarlos: `factorizar(8128)` da seis doses y un 127, que en binario son siete unos. Todos los perfectos pares tienen esa forma: uno o varios doses, y uno de los primos hechos de unos de los problemas mezclados. El 3 da el 6, el 7 da el 28, el 31 da el 496 y el 127, el 8128. Euclides demostró que los números hechos así son perfectos. Que no hay ningún otro par lo demostró Euler, dos mil años después. Con el siguiente, el 8191, se llega a 33 550 336 sin probar uno por uno: es 8191 × 4096.
