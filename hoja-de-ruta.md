@@ -16,10 +16,10 @@ Probaste el laboratorio con archivos y la etapa 1 completa. Mejoró mucho, y que
 
 Antes de tocar nada se miró cómo se organizan otros diecisiete laboratorios. Cómo queda está en [docs/laboratorio.md](docs/laboratorio.md).
 
-- [ ] Entrega 12. **La mesa de trabajo**
-  - [ ] Tres zonas a ventana completa, barra fija y bloques con lo demás en un menú
-  - [ ] Varios cuadernos, cada uno con su memoria, notas y búsqueda
-  - [ ] El cuaderno vacío pregunta qué quieres hacer, y el teléfono
+- [x] Entrega 12. **La mesa de trabajo**
+  - [x] Tres zonas a ventana completa, barra fija y bloques con lo demás en un menú
+  - [x] Varios cuadernos, cada uno con su memoria, notas y búsqueda
+  - [x] El cuaderno vacío pregunta qué quieres hacer, y el teléfono
 - [ ] Entrega 13. **Crear:** matriz, función, lista y gráfica, y qué hacer con cada objeto
 - [ ] Entrega 14. **Consulta:** ocho temas, una página por algoritmo y las siete librerías que más se usan
 - [ ] Entrega 15. **El algoritmo oficial**, siempre a la vista, y «Variantes» en la etapa 1. **Aquí la pruebas**

@@ -219,7 +219,7 @@ test('trae una librería de PyPI, y la recuerda', async ({ page }) => {
 	await ejecutar(page, 1);
 	await expect(bloque(page, 1).locator('.valor')).toHaveText('True');
 
-	await panel(page, 'Librerías').click();
+	// El panel abierto también se recuerda.
 	await librerias.getByLabel('Nombre de la librería').fill('no-existe-esta-libreria-xyz');
 	await librerias.getByRole('button', { name: 'Traer', exact: true }).click();
 	await expect(page.getByRole('alert')).toContainText('No encuentro no-existe-esta-libreria-xyz');

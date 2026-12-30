@@ -8,7 +8,9 @@
 | **Toda afirmación se ejecuta** | Si una ficha dice «4 vueltas», `pruebas/test_fichas.py` lo comprueba. |
 | **La misma versión de Python en todas partes** | Los mensajes de error cambian de una a otra. Una prueba compara la del navegador con `.python-version`. |
 | **CodeMirror, donde se escribe código** | Colorea y sangra Python. Se descarga aparte, solo en «Cambiar» y en el laboratorio, porque pesa más que el resto de la web. |
-| **Un Python para las fichas y otro para el laboratorio** | Una ficha detiene los cálculos que tardan más de 10 segundos, y eso borraría lo que haya definido en el laboratorio. |
+| **Un Python para las fichas y otro para cada cuaderno** | Una ficha detiene los cálculos que tardan más de 10 segundos, y eso borraría lo que haya definido en el laboratorio. Dos cuadernos pueden usar los mismos nombres sin pisarse. El de cada uno se enciende al abrirlo. |
+| **`marked` también en el navegador** | Las notas del cuaderno se escriben en Markdown, como las fichas, que ya lo usaban al construir la web. Se descarga solo si hay una nota. |
+| **Menús y ventanas con lo que trae el navegador** | `popover` y `<dialog>` ya cierran con Escape, quedan encima de todo y devuelven el cursor a su sitio. No hace falta una librería de componentes. |
 | **El cuaderno es un archivo propio, `cuaderno.py`** | Usa solo lo que ya viene con Python, y se prueba sin navegador. |
 | **Los archivos propios son archivos de verdad** | Están en una carpeta de Pyodide donde Python busca al hacer `import`. Así `import`, `open` y `runpy` funcionan como en cualquier equipo, sin órdenes inventadas. Lo único que se añade: cuando un archivo cambia, el próximo `import` lo lee otra vez, sin tener que reiniciar. |
 | **Autocompletado con `@codemirror/autocomplete`** | Ya venía dentro del modo de Python de CodeMirror, así que no pesa más. Los nombres salen de lo que hay definido, no de una lista aparte. Se acepta con Tab y nunca con Intro, para que no escriba lo que no querías. |
