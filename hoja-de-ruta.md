@@ -60,7 +60,7 @@ Los límites **ya se resuelven en las quince fichas de las etapas 1 a 3**, dentr
   - [x] Las cinco fichas, con los nueve pasos: contexto, límites resueltos, dos variantes y «En la práctica» en cada una
   - [x] Veinte problemas, cuatro por ficha, y seis mezclados
   - [x] Las tablas se leen mejor en toda la web: se parten entre filas, y en el teléfono no tapan los números. No estaba previsto, y hacía falta al medir y probar con matrices
-  - [ ] Todo comprobado en el navegador, con ratón, teclado y teléfono
+  - [x] Todo comprobado en el navegador, con ratón, teclado y teléfono. La lectura de principio a fin encontró 38 cosas, y están corregidas. La más seria: tres fichas decían «no termina» de cuentas que sí terminan, y que solo detiene la página
 - [ ] Entrega 23. **La etapa 4 completa**, con lo mismo
 - [ ] Entrega 24. Que se pueda usar a solas: avance, repaso y un escalón antes de cada problema de cierre
 
@@ -194,6 +194,8 @@ Lo que se decidió distinto de lo previsto, y por qué.
 
 | Fecha | Cambio | Motivo |
 |---|---|---|
+| 30 dic 2026 | En el juego de la vida, el último problema es una vida en una sola fila, y no un bosque que arde | Dibuja los impares del triángulo de Pascal: la última ficha de la etapa enlaza con la primera |
+| 30 dic 2026 | Las tablas de Python se parten entre filas en toda la web, dentro de la entrega 22 | Al medir y probar con matrices, en el teléfono los datos tapaban los números |
 | 30 dic 2026 | En la criba no se mide `primerange`, de `sympy`, y el límite de un millón se quita | `primerange` recuerda los primos que ya buscó, y cada vez tarda distinto: una apuesta así engaña. Y el millón era un límite de la página, no de la criba. El que sí es suyo, la memoria, se resuelve |
 | 30 dic 2026 | «Ver paso a paso» sirve también para un bucle suelto y para los algoritmos de la librería, y no solo para tus funciones | Un bucle se escribe antes que una función, y es donde más falta hace. Y el paso de un bloque a su algoritmo estaba prometido y no existía |
 | 30 dic 2026 | La entrega 19 se hace en tres partes, y cada una se prueba por separado: librerías, paso a paso y creadores | Son tres cosas distintas. Las librerías van primero porque «En la práctica» y los creadores enlazan con ellas |

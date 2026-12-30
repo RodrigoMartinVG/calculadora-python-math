@@ -177,8 +177,12 @@
 	tr:last-child td {
 		border: 0;
 	}
+	th {
+		white-space: normal;
+	}
 	th span {
 		color: var(--texto);
+		white-space: nowrap;
 	}
 	td i {
 		display: block;

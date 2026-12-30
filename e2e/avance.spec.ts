@@ -83,7 +83,7 @@ test('el repaso trae lo que hace más tiempo que no se ve', async ({ page }) => 
 	};
 	await empezar(page, { ...EMPEZADO, fichas });
 	await page.goto('aprender/3');
-	const codigos = page.locator('summary');
+	const codigos = page.locator('summary', { hasText: 'Ver el código de' });
 	const orden = [/Regla de Horner/, /Euclides/, /Potencia rápida/];
 	await expect(codigos).toHaveText(orden);
 	await page.getByRole('button', { name: 'No lo sé' }).first().click();
