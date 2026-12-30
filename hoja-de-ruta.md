@@ -37,7 +37,7 @@ Va antes que lo que quedaba, porque todo lo que se construya después nace con e
 - [ ] Entrega 19. **Lo que falta del laboratorio**, en tres partes. En marcha
   - [x] [Las otras ocho librerías](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/27), enteras: `decimal`, `statistics`, `collections`, `bisect`, `networkx`, `scipy`, `pandas` y `gmpy2`
   - [x] [Ver paso a paso lo que escribes tú](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/28), una función o un bucle suelto, con la línea por la que va y lo que cambia
-  - [ ] Los demás creadores: tablas de datos, redes, polinomios, sistemas de ecuaciones, azar y comparar dos funciones
+  - [ ] Los demás creadores: tablas de datos, redes, polinomios, sistemas de ecuaciones, azar y comparar dos funciones. En marcha
 
 **Después, las fichas: cómo se hace de verdad, y cómo se superan los límites**
 

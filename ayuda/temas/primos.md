@@ -85,7 +85,7 @@ for d in range(1, raiz(n) + 1):
 
 ## Comprobar un primo enorme
 
-Probando divisores no se acabaría nunca. `sympy` usa otro método, que verás en la etapa 7.
+Probando divisores no se acabaría nunca. `sympy` usa otro método, que verás en la etapa 10.
 
 ```python
 from sympy import isprime

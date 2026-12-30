@@ -4,7 +4,7 @@ resumen: Cosas unidas entre sí, y cosas que cambian paso a paso.
 algoritmos: vida, vecinos
 librerias: networkx, random
 
-Una red son puntos y uniones: calles, amistades, páginas que se enlazan. Una simulación repite una regla muchas veces y mira qué pasa. Tus algoritmos de redes llegan en la etapa 7.
+Una red son puntos y uniones: calles, amistades, páginas que se enlazan. Una simulación repite una regla muchas veces y mira qué pasa. Tus algoritmos de redes llegan en la etapa 12.
 
 ## Apuntar una red en un diccionario
 

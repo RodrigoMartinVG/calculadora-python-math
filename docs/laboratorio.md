@@ -73,7 +73,7 @@ Los errores se explican con las mismas palabras que en las fichas, dicen en qué
 
 ## Crear
 
-**+ Crear**, en el borde de cada bloque, abre una lista con lo que se puede crear y el código que sale de cada cosa. Tiene dos grupos: «Objetos», con formulario, y «Trozos de Python», que se escriben tal cual para cambiarlos. Los formularios escriben Python por ti, y se ve cambiar mientras se tocan.
+**+ Crear**, en el borde de cada bloque, abre una lista con lo que se puede crear y el código que sale de cada cosa. Tiene cuatro grupos: «Datos», «Funciones y ecuaciones», «Ver y comparar» y «Trozos de Python», que se escriben tal cual para cambiarlos. Los formularios escriben Python por ti, y se ve cambiar mientras se tocan.
 
 | Se crea | Cómo | Qué escribe |
 |---|---|---|
@@ -81,33 +81,59 @@ Los errores se explican con las mismas palabras que en las fichas, dicen en qué
 | **Una función matemática** | Se escribe la fórmula y se ve la curva. Puede tener varios trozos | `def f(x):` y debajo `return x**2 - 3` |
 | **Una lista** | A mano, pegando o por fórmula: desde, hasta, de cuánto en cuánto y solo los que cumplen algo | `[n**2 for n in range(1, 11)]` |
 | **Una gráfica** | Se elige qué dibujar de lo que hay en la memoria | Las líneas de `matplotlib` |
-| **Una tabla de datos** · _entrega 19_ | Columnas con nombre, a mano o pegando una hoja de cálculo | `ventas = [{"día": "lunes", "kilos": 3}, …]` |
-| **Una red** · _entrega 19_ | Se ponen puntos y se unen con el ratón. Las líneas pueden tener sentido y peso | `red = {"A": ["B", "C"], "B": ["A"], …}` |
-| **Un polinomio** · _entrega 19_ | Por sus coeficientes o por dónde vale cero, con su curva | `p = [1, -3, 2]`, como lo pide `evaluar` |
-| **Un sistema de ecuaciones** · _entrega 19_ | Se escriben las ecuaciones como en papel: `2x + y = 5` | `A = [[2, 1], [1, 3]]` y `b = [5, 10]` |
-| **Datos al azar** · _entrega 19_ | Dados, monedas, números entre dos límites o una campana, y cuántas veces | `random.seed(1)` y `[random.randint(1, 6) for _ in range(100)]` |
-| **Una comparación** · _entrega 19_ | Dos funciones que hacen lo mismo y con qué tamaños medirlas | Un bucle con `time.perf_counter()` y su gráfica |
+| **Una tabla de datos** | Columnas con nombre, a mano o pegando una hoja de cálculo | `ventas = [{"día": "lunes", "kilos": 3}, …]` |
+| **Una red** | Se ponen puntos y se unen con el ratón. Las líneas pueden tener sentido y peso | `red = {"A": ["B", "C"], "B": ["A"], …}` |
+| **Datos al azar** | Dados, elegir entre varios, números entre dos límites, un sorteo o una campana, y cuántas veces | `random.seed(1)` y `[random.randint(1, 6) for _ in range(100)]` |
+| **Un polinomio** | Por sus coeficientes o por dónde vale cero, con su curva | `p = [1, -3, 2]`, como lo pide `evaluar` |
+| **Un sistema de ecuaciones** | Se escriben las ecuaciones como en papel: `2x + y = 5` | `A = [[2, 1], [1, 3]]` y `b = [5, 10]` |
+| **Una comparación** | Dos funciones que hacen lo mismo y con qué tamaños medirlas | Un bucle con `time.perf_counter()`, y una tabla o su gráfica |
 | **Un trozo de Python** | Función con pasos, `for`, `while` e `if` | Un ejemplo que funciona, para cambiarlo |
 
 Cuatro reglas:
 
 - **Sale Python normal, y nada más.** Al terminar queda un bloque como cualquier otro, ya ejecutado.
-- **Se vuelve a abrir leyendo el código**, sin guardar nada aparte. Una matriz, una lista o una función escritas a mano también se pueden abrir en su formulario.
+- **Se vuelve a abrir leyendo el código**, sin guardar nada aparte. Una matriz, una lista, una función, una tabla o una red escritas a mano también se pueden abrir en su formulario. Una gráfica y una comparación no: son pasos, no un objeto.
 - **Lo que no se reconoce no se toca.** Al editar cambia solo esa definición. Lo que hay alrededor se queda como está.
-- **Lo que se ve lo calcula tu Python**: la curva, los números de una fórmula y el movimiento del plano.
+- **Lo que se ve lo calcula tu Python**: la curva, los números de una fórmula, los dados, la solución de un sistema y los tiempos.
 
 En la fórmula de una función:
 
 - **Se escribe en Python**, con botones para lo que más cuesta recordar. Si se pone `2x`, `x^2` o `sen(x)`, dice cómo se escribe y lo cambia con un botón.
 - **Una letra de más se convierte en un mando.** Con `a*x**2` aparece uno para `a`, y la curva se mueve. En el código queda `a = 2`, encima de la función.
 
-**Qué hacer con algo que ya existe.** Al elegir un nombre en la memoria salen sus operaciones, y cada una añade un bloque con el código a la vista. Primero se usan los algoritmos del recorrido: trasponer escribe `transpuesta(A)`. Si todavía no está construido, como el determinante, se usa una librería y se dice en qué etapa se hará.
+### Qué enseña cada dibujo
+
+| En | Se ve | Sirve para |
+|---|---|---|
+| Una tabla de datos | Al entrar en una casilla, cómo se pide: `ventas[1]["kilos"]` | Saber que cada fila es un diccionario, y llegar a cualquier dato |
+| Una red | Al elegir un punto, sus vecinos en azul y su trozo del diccionario | Relacionar el dibujo con lo que recorre un algoritmo |
+| Datos al azar | Cuántas veces sale cada valor, con una raya en lo que se esperaba | Ver que con diez tiradas casi nada se parece a lo esperado, y con mil casi todo |
+| Un polinomio | La curva, y dónde cruza el cero | Relacionar los números de la lista con la forma |
+| Un sistema de ecuaciones | Con dos incógnitas, dos rectas y dónde se cruzan. Siempre, si hay una solución, ninguna o infinitas | Entender qué significa resolverlo |
+| Una comparación | Si las dos dan lo mismo y, con los primeros tamaños, cuánto tarda cada una | Elegir tamaños con los que se note la diferencia antes de medir de verdad |
+
+### Lo que no se ve a simple vista
+
+- **Un polinomio y un sistema llevan un comentario encima**, con la fórmula o las ecuaciones: `# Polinomio: x**2 - 3*x + 2`. Dice qué son esos números a quien lee el código, y por él se reconocen al volver a abrirlos. Sin comentario, son una lista y una matriz. Si el comentario y los números no coinciden, valen los números.
+- **En una tabla, cada columna es de números o de textos.** Si todo lo escrito son números, son números, y un botón los pasa a textos: un código postal no se suma. Una casilla vacía es `None`.
+- **En un polinomio dado por dónde vale cero**, los coeficientes salen exactos también con decimales.
+- **En un sistema**, las incógnitas van por orden alfabético, y puede haber letras y números a los dos lados. `x*y` o `x²` no valen, y lo dice.
+- **Una red no guarda dónde estaba cada punto**, porque el diccionario tampoco. Al volver a abrirla se colocan en círculo.
+- **Datos al azar usa una semilla**, y así salen siempre los mismos. Se puede quitar.
+- **Una comparación da a las dos la misma lista, en copias**: si una la ordena, la otra no se la encuentra ya ordenada.
+
+### Qué hacer con algo que ya existe
+
+Al elegir un nombre en la memoria salen sus operaciones, y cada una añade un bloque con el código a la vista. Primero se usan los algoritmos del recorrido: trasponer escribe `transpuesta(A)`. Si todavía no está construido, como el determinante, se usa una librería y se dice en qué etapa se hará.
 
 | Si es… | Ofrece |
 |---|---|
-| Una matriz | Trasponer, multiplicar, sumar, aplicarla a un vector, determinante e inversa |
+| Una matriz | Trasponer, multiplicar, sumar, aplicarla a un vector, resolver el sistema, determinante e inversa |
 | Una función de una variable | Su valor en un punto, tabla de valores, dibujarla, dónde vale cero, pendiente y área |
 | Una lista de números | Ordenar, dónde está el mayor, sumas acumuladas, mejor tramo, resumen y dibujarla |
+| Un polinomio | Su valor en un punto, convertirlo en función, derivarlo y dónde vale cero |
+| Una tabla de datos | Una columna, sumarla, ordenar por ella, agrupar, contar y pasarla a `pandas` |
+| Una red | Los vecinos de un punto, cuántas uniones tiene cada uno, hasta dónde se llega, el camino más corto y dibujarla |
 | Un número entero | Factores, divisores, si es primo y cómo se escribe en base 2 |
 | Una función tuya | [Verla paso a paso](#ver-paso-a-paso) |
 
