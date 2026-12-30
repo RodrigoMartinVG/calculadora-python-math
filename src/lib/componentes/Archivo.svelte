@@ -57,6 +57,15 @@
 	.editor {
 		margin-bottom: 1rem;
 	}
+	.editor :global(.cm-editor) {
+		min-height: 14rem;
+		border-color: var(--linea);
+		border-radius: 8px;
+	}
+	.editor :global(.cm-editor.cm-focused) {
+		border-color: var(--acento);
+		outline: 0;
+	}
 	.uso {
 		margin-top: 2rem;
 	}

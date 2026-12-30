@@ -4,7 +4,7 @@ import type { Paso } from '#lib/fichas.ts';
 import { RUTAS } from '#lib/consulta/rutas.ts';
 import { ancla } from '#lib/texto.ts';
 import { fichas, funciones } from './fichas.ts';
-import { resaltar } from './resaltar.ts';
+import { resaltar } from '#lib/resaltar.ts';
 
 const textos = import.meta.glob<string>(['/ayuda/**/*.md', '/algoritmos/ayuda.py'], {
 	query: '?raw',

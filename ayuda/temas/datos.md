@@ -88,7 +88,7 @@ print(dict(total))
 
 ## Guardar resultados en un archivo
 
-Con `"w"` se escribe desde cero, y con `"a"` se añade al final. El archivo aparece en «Tus cosas».
+Con `"w"` se escribe desde cero, y con `"a"` se añade al final. El archivo aparece en el explorador, a la izquierda.
 
 ```python
 with open("primos.txt", "w") as archivo:

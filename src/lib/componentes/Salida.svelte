@@ -86,32 +86,35 @@
 <style>
 	img {
 		display: block;
-		max-width: 100%;
-		margin: 0.75rem 0;
-		border-radius: 5px;
+		max-width: min(100%, 36rem);
 	}
-	.salida p {
-		margin: 0.75rem 0 0;
+	.salida > :global(* + *) {
+		margin-top: 0.6rem;
+	}
+	p {
+		margin: 0;
 	}
 	pre {
-		margin: 0.75rem 0 0;
-		font: 0.9375rem/1.6 var(--mono);
+		margin: 0;
+		font: var(--codigo, 0.9375rem) / 1.6 var(--mono);
 		white-space: pre-wrap;
 		overflow-wrap: anywhere;
 	}
 	.valor {
 		font-weight: 500;
-		color: var(--acento);
 	}
 	.original {
-		margin-top: 0.25rem;
-		font-size: 0.875rem;
+		font-size: 0.8125rem;
 		color: var(--gris);
 	}
-	.salida > :global(.rueda) {
-		margin-top: 0.75rem;
-	}
 	button {
-		margin-top: 0.75rem;
+		min-height: 2.25rem;
+		padding: 0 0.75rem;
+		font-size: 0.875rem;
+	}
+	@media (pointer: coarse) {
+		button {
+			min-height: 2.75rem;
+		}
 	}
 </style>

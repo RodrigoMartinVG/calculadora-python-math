@@ -1,4 +1,14 @@
 <script lang="ts">
+	import ArrowDown from '@lucide/svelte/icons/arrow-down';
+	import ArrowUp from '@lucide/svelte/icons/arrow-up';
+	import Code from '@lucide/svelte/icons/code';
+	import Copy from '@lucide/svelte/icons/copy';
+	import FileInput from '@lucide/svelte/icons/file-input';
+	import Pencil from '@lucide/svelte/icons/pencil';
+	import Plus from '@lucide/svelte/icons/plus';
+	import StickyNote from '@lucide/svelte/icons/sticky-note';
+	import Trash from '@lucide/svelte/icons/trash-2';
+	import Zap from '@lucide/svelte/icons/zap';
 	import { almacen, type Trozo } from '#lib/almacen.svelte.ts';
 	import CrearFuncion from '#lib/crear/CrearFuncion.svelte';
 	import CrearGrafica from '#lib/crear/CrearGrafica.svelte';
@@ -35,22 +45,34 @@
 	const acciones = (bloque: Trozo, lugar: number) => [
 		...(bloque.nota ? [] : hallar(bloque.codigo)).map((hallado) => ({
 			texto: `Editar ${hallado.nombre} en su formulario`,
+			Icono: Pencil,
 			hacer: () => editar(bloque.id, hallado)
 		})),
-		{ texto: 'Añadir código debajo', hacer: () => insertar('', lugar + 1) },
-		{ texto: 'Añadir una nota debajo', hacer: () => insertar('', lugar + 1, true) },
-		{ texto: 'Mover arriba', hacer: () => almacen.mover(lugar, -1), si: lugar > 0 },
-		{ texto: 'Mover abajo', hacer: () => almacen.mover(lugar, 1), si: lugar < bloques.length - 1 },
+		{ texto: 'Añadir código debajo', Icono: Code, hacer: () => insertar('', lugar + 1) },
+		{
+			texto: 'Añadir una nota debajo',
+			Icono: StickyNote,
+			hacer: () => insertar('', lugar + 1, true)
+		},
+		{ texto: 'Mover arriba', Icono: ArrowUp, hacer: () => almacen.mover(lugar, -1), si: lugar > 0 },
+		{
+			texto: 'Mover abajo',
+			Icono: ArrowDown,
+			hacer: () => almacen.mover(lugar, 1),
+			si: lugar < bloques.length - 1
+		},
 		{
 			texto: 'Duplicar',
+			Icono: Copy,
 			hacer: () => insertar(bloque.codigo, lugar + 1, bloque.nota)
 		},
 		{
 			texto: 'Pasar a un archivo',
+			Icono: FileInput,
 			hacer: () => (pasando[bloque.id] = true),
 			si: define(bloque)
 		},
-		{ texto: 'Borrar', hacer: () => borrar(bloque, lugar) }
+		{ texto: 'Borrar', Icono: Trash, hacer: () => borrar(bloque, lugar), corte: true }
 	];
 
 	/** Lo que se añade se ve, aunque quede fuera de la pantalla. */
@@ -77,14 +99,22 @@
 {/snippet}
 
 {#snippet entre(lugar: number)}
-	<!-- Un atajo para el ratón. Con el teclado o el dedo, lo mismo está en «Más». -->
+	<!-- Un atajo para el ratón. Con el teclado o el dedo, lo mismo está en «•••». -->
 	<div class="entre" aria-hidden="true">
-		<button type="button" tabindex="-1" onclick={() => insertar('', lugar)}>Código</button>
-		<button type="button" tabindex="-1" onclick={() => insertar('', lugar, true)}>Nota</button>
-		<button type="button" tabindex="-1" onclick={() => crear('matriz', lugar)}>Matriz</button>
-		<button type="button" tabindex="-1" onclick={() => crear('funcion', lugar)}>Función</button>
-		<button type="button" tabindex="-1" onclick={() => crear('lista', lugar)}>Lista</button>
-		<button type="button" tabindex="-1" onclick={() => crear('grafica', lugar)}>Gráfica</button>
+		<button type="button" tabindex="-1" onclick={() => insertar('', lugar)}><Plus />Código</button>
+		<button type="button" tabindex="-1" onclick={() => insertar('', lugar, true)}>
+			<Plus />Nota
+		</button>
+		<button type="button" tabindex="-1" onclick={() => crear('matriz', lugar)}>
+			<Plus />Matriz
+		</button>
+		<button type="button" tabindex="-1" onclick={() => crear('funcion', lugar)}>
+			<Plus />Función
+		</button>
+		<button type="button" tabindex="-1" onclick={() => crear('lista', lugar)}><Plus />Lista</button>
+		<button type="button" tabindex="-1" onclick={() => crear('grafica', lugar)}>
+			<Plus />Gráfica
+		</button>
 	</div>
 {/snippet}
 
@@ -97,7 +127,7 @@
 {#if !bloques.length && !mesa.creando}
 	<Empezar {paseo} />
 {:else}
-	<div class="primera"><code>from algoritmos import *</code></div>
+	<p class="primera"><Zap /><code>from algoritmos import *</code></p>
 	{#each bloques as bloque, i (bloque.id)}
 		{#if mesa.creando?.lugar === i}{@render creador()}{:else}{@render entre(i)}{/if}
 		<section
@@ -105,69 +135,70 @@
 			aria-label="{bloque.nota ? 'Nota' : 'Bloque'} {i + 1}"
 			{@attach alaVista(bloque.id)}
 		>
+			{#snippet menu()}
+				<Menu
+					etiqueta="Más acciones {bloque.nota ? 'de la nota' : 'del bloque'} {i + 1}"
+					acciones={acciones(bloque, i)}
+				/>
+			{/snippet}
 			{#if bloque.nota}
-				<Nota {bloque} lugar={i + 1} />
+				<Nota {bloque} lugar={i + 1} {menu} />
 			{:else}
 				<BloqueCodigo
 					{bloque}
 					lugar={i + 1}
+					{menu}
 					pasando={!!pasando[bloque.id]}
 					alCerrar={() => (pasando[bloque.id] = false)}
 				/>
 			{/if}
-			<div class="mas">
-				<Menu
-					texto="Más"
-					etiqueta="Más acciones {bloque.nota ? 'de la nota' : 'del bloque'} {i + 1}"
-					acciones={acciones(bloque, i)}
-				/>
-			</div>
 		</section>
 	{/each}
 	{#if mesa.creando && mesa.creando.lugar >= bloques.length}{@render creador()}{/if}
 	<div class="fila pie">
-		<button type="button" onclick={() => insertar()}>Añadir código</button>
-		<button type="button" class="discreto" onclick={() => insertar('', undefined, true)}>
-			Añadir una nota
+		<button type="button" onclick={() => insertar()}><Plus />Añadir código</button>
+		<button type="button" onclick={() => insertar('', undefined, true)}>
+			<Plus />Añadir una nota
 		</button>
 	</div>
 {/if}
 
 <style>
 	section {
-		--lado: 3.25rem;
+		--lado-bloque: 3.5rem;
 		display: grid;
-		grid-template-columns: var(--lado) minmax(0, 1fr) auto;
+		grid-template-columns: var(--lado-bloque) minmax(0, 1fr);
 		align-items: start;
 		scroll-margin: 1.5rem;
-	}
-	.mas {
-		margin-left: 0.25rem;
-	}
-	.mas :global(button[popovertarget]) {
-		min-height: 2.75rem;
-		padding: 0 0.5rem;
-		font-size: 0.875rem;
 	}
 	.creador {
 		margin: 1rem 0;
 		scroll-margin: 1.5rem;
 	}
 	.borrado {
-		margin: 0 0 1.25rem;
+		margin: 0 0 1rem;
 	}
+	/* Lo primero que se ejecuta, sin que haya que escribirlo. */
 	.primera {
-		padding: 0 0 0.25rem 4rem;
-		font-size: 0.875rem;
+		display: flex;
+		gap: 0.6rem;
+		align-items: center;
+		margin: 0;
+		padding: 0.35rem 0.85rem;
+		font-size: 0.8125rem;
 		color: var(--gris);
+		background: var(--pieza);
+		border: 1px solid var(--linea);
+		border-radius: 8px;
 	}
 	/* El hueco entre dos bloques: al pasar el ratón, se puede añadir uno ahí. */
 	.entre {
 		display: flex;
-		gap: 0.5rem;
+		gap: 0.35rem;
 		align-items: center;
-		height: 1.75rem;
-		padding-left: 3.25rem;
+		height: 1.5rem;
+		padding-left: 3.5rem;
+		overflow: hidden;
 		opacity: 0;
 	}
 	.entre:hover {
@@ -180,32 +211,44 @@
 		content: '';
 	}
 	.entre button {
-		min-height: 1.5rem;
-		padding: 0 0.6rem;
-		font-size: 0.8125rem;
+		gap: 0.25rem;
+		min-height: 1.35rem;
+		padding: 0 0.5rem;
+		font-size: 0.75rem;
 		font-weight: 400;
+		color: var(--gris);
+		background: var(--pieza);
+	}
+	.entre button:hover {
+		color: var(--texto);
+	}
+	.entre :global(.lucide-icon) {
+		width: 0.75rem;
+		height: 0.75rem;
 	}
 	.pie {
-		margin: 1.5rem 0 0 3.25rem;
+		margin: 1rem 0 0 3.5rem;
+	}
+	.pie button {
+		min-height: 2.25rem;
+		padding: 0 0.75rem;
+		font-size: 0.875rem;
+		background: var(--pieza);
 	}
 	@media (hover: none) {
 		.entre {
 			height: 1.25rem;
-			visibility: hidden;
+		}
+		.entre button {
+			display: none;
+		}
+		.pie button {
+			min-height: 2.75rem;
 		}
 	}
 	@media (max-width: 34rem) {
 		section {
-			position: relative;
 			grid-template-columns: minmax(0, 1fr);
-		}
-		.mas {
-			position: absolute;
-			top: 0;
-			right: 0;
-		}
-		.primera {
-			padding-left: 0;
 		}
 		.pie {
 			margin-left: 0;

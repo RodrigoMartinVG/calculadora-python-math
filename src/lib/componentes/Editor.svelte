@@ -157,7 +157,8 @@
 	div :global(.cm-editor) {
 		border: 1px solid var(--tenue);
 		border-radius: 6px;
-		font-size: 0.9375rem;
+		background: var(--pieza);
+		font-size: var(--codigo, 0.9375rem);
 	}
 	div :global(.cm-editor.cm-focused) {
 		outline: 2px solid var(--acento);
@@ -168,7 +169,7 @@
 		padding: 0.5rem 0;
 	}
 	div :global(.cm-gutters) {
-		background: var(--fondo); /* tapa el código al desplazarlo */
+		background: var(--pieza); /* tapa el código al desplazarlo */
 		border: 0;
 		border-radius: 6px;
 		color: var(--gris);
@@ -178,7 +179,7 @@
 	}
 	div :global(.cm-tooltip.cm-tooltip-autocomplete) {
 		overflow: hidden;
-		background: var(--fondo);
+		background: var(--pieza);
 		border: 1px solid var(--tenue);
 		border-radius: 6px;
 	}

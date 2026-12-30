@@ -7,6 +7,13 @@
 	let { uno }: { uno: Nombre } = $props();
 
 	const cuaderno = $derived(enCurso());
+	/** El código en una línea, sin lo que importa ni lo que explica. */
+	const corto = (codigo: string) =>
+		codigo
+			.split('\n')
+			.filter((linea) => linea && !/^(from|import|#)/.test(linea))
+			.map((linea) => linea.trim())
+			.join(' ');
 	const todas = $derived(acciones(uno, cuaderno.definido.nombres));
 	const escrito = $derived(dondeSeDefine(uno.nombre));
 	const seDibuja = $derived(deUnaVariable(uno) || (uno.forma === 'lista' && uno.texto !== '[]'));
@@ -33,7 +40,7 @@
 			<li>
 				<button type="button" title={codigo} onclick={() => poner(codigo)}>
 					{texto}
-					<code>{codigo.includes('\n') ? codigo.split('\n').at(-1) : codigo}</code>
+					<code>{corto(codigo)}</code>
 					{#if etapa}<small>Lo construirás en la etapa {etapa}</small>{/if}
 				</button>
 			</li>
@@ -53,20 +60,19 @@
 	}
 	button {
 		display: block;
-		width: 100%;
+		width: calc(100% + 1rem);
 		min-height: 2.25rem;
-		padding: 0.35rem 0;
+		margin: 0 -0.5rem;
+		padding: 0.35rem 0.5rem;
 		font-size: 0.875rem;
 		font-weight: 400;
 		line-height: 1.5;
 		text-align: left;
 		border: 0;
-		border-radius: 0;
+		border-radius: 6px;
 	}
 	button:hover {
-		text-decoration: underline;
-		text-decoration-color: var(--tenue);
-		text-underline-offset: 0.2em;
+		background: var(--sutil);
 	}
 	code,
 	small {

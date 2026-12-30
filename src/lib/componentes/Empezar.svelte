@@ -1,4 +1,11 @@
 <script lang="ts">
+	import Calculator from '@lucide/svelte/icons/calculator';
+	import ChartSpline from '@lucide/svelte/icons/chart-spline';
+	import FolderOpen from '@lucide/svelte/icons/folder-open';
+	import Footprints from '@lucide/svelte/icons/footprints';
+	import Grid from '@lucide/svelte/icons/grid-3x3';
+	import Plus from '@lucide/svelte/icons/plus';
+	import Workflow from '@lucide/svelte/icons/workflow';
 	import { almacen, type Trozo } from '#lib/almacen.svelte.ts';
 	import { crear, insertar, mesa } from '#lib/laboratorio.svelte.ts';
 	import AbrirArchivo from './AbrirArchivo.svelte';
@@ -14,22 +21,31 @@
 	const OPCIONES = [
 		{
 			titulo: 'Hacer una cuenta',
+			Icono: Calculator,
 			texto: 'Escribirla y ver el resultado debajo.',
 			hacer: () => insertar('(17 + 5) * 3 / 2')
 		},
 		{
 			titulo: 'Escribir una matriz',
+			Icono: Grid,
 			texto: 'En una cuadrícula. El código se escribe solo.',
 			hacer: () => crear('matriz')
 		},
 		{
 			titulo: 'Dibujar una función',
+			Icono: ChartSpline,
 			texto: 'Escribes la fórmula y la curva sale mientras.',
 			hacer: () => crear('funcion')
 		},
-		{ titulo: 'Probar un algoritmo', texto: 'Los de las fichas ya están cargados.', hacer: probar },
+		{
+			titulo: 'Probar un algoritmo',
+			Icono: Workflow,
+			texto: 'Los de las fichas ya están cargados.',
+			hacer: probar
+		},
 		{
 			titulo: 'Dar un paseo',
+			Icono: Footprints,
 			texto: 'Un cuaderno que explica el laboratorio usándolo.',
 			hacer: () => almacen.llenarCuaderno('Un paseo por el laboratorio', paseo)
 		}
@@ -42,67 +58,76 @@
 		Es Python tal como viene. Escribes en bloques, y cada uno enseña debajo lo que da.
 	</p>
 	<ul>
-		{#each OPCIONES as { titulo, texto, hacer } (titulo)}
+		{#each OPCIONES as { titulo, Icono, texto, hacer } (titulo)}
 			<li>
-				<button type="button" onclick={hacer}><b>{titulo}</b><span>{texto}</span></button>
+				<button type="button" onclick={hacer}><Icono /><b>{titulo}</b><span>{texto}</span></button>
 			</li>
 		{/each}
 		<li>
 			<AbrirArchivo>
-				<b>Abrir unos datos</b><span>Un archivo .csv, .txt, .json o .py de tu equipo.</span>
+				<FolderOpen /><b>Abrir unos datos</b><span>
+					Un archivo .csv, .txt, .json o .py de tu equipo.
+				</span>
 			</AbrirArchivo>
 		</li>
 	</ul>
-	<button type="button" onclick={() => insertar()}>Empezar con un bloque vacío</button>
+	<button type="button" class="vacio" onclick={() => insertar()}>
+		<Plus />Empezar con un bloque vacío
+	</button>
 </section>
 
 <style>
 	section {
-		max-width: 42rem;
+		max-width: 44rem;
 	}
 	h2 {
 		margin: 0.5rem 0;
-		font-size: 1.5rem;
+		font-size: 1.375rem;
 	}
 	ul {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
-		gap: 0 2rem;
-		margin: 1.5rem 0;
+		gap: 0.75rem;
+		margin: 1.25rem 0;
 		padding: 0;
 		list-style: none;
-	}
-	li {
-		border-top: 1px solid var(--linea);
 	}
 	li button,
 	li :global(label) {
 		display: grid;
-		gap: 0.1rem;
-		justify-content: start;
-		justify-items: start;
-		min-height: 0;
-		line-height: 1.5;
+		grid-template-columns: 1.6rem minmax(0, 1fr);
+		align-content: start;
+		gap: 0 0.25rem;
+		align-items: center;
+		height: 100%;
 		width: 100%;
-		padding: 0.85rem 0;
-		text-align: left;
-		font-size: 1rem;
+		min-height: 0;
+		padding: 0.8rem 1rem;
+		font-size: 0.9375rem;
 		font-weight: 400;
-		border: 0;
-		border-radius: 0;
+		line-height: 1.5;
+		text-align: left;
+		background: var(--pieza);
+		border: 1px solid var(--linea);
+		border-radius: 8px;
 		cursor: pointer;
+	}
+	li button:hover,
+	li :global(label:hover) {
+		border-color: var(--acento);
+	}
+	li :global(.lucide-icon) {
+		color: var(--acento);
 	}
 	li b {
 		font-weight: 500;
 	}
 	li span {
-		font-size: 0.9375rem;
+		grid-column: 2;
+		font-size: 0.875rem;
 		color: var(--gris);
 	}
-	li button:hover b,
-	li :global(label:hover b) {
-		text-decoration: underline;
-		text-decoration-thickness: 1px;
-		text-underline-offset: 0.2em;
+	.vacio {
+		background: var(--pieza);
 	}
 </style>

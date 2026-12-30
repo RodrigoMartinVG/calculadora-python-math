@@ -1,4 +1,8 @@
 <script lang="ts">
+	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
+	import ChevronRight from '@lucide/svelte/icons/chevron-right';
+	import Pause from '@lucide/svelte/icons/pause';
+	import Play from '@lucide/svelte/icons/play';
 	import type { Algoritmo } from '#lib/fichas.ts';
 	import { figuras } from '#lib/figuras/figuras.ts';
 	import FlujoEuclides from '#lib/figuras/FlujoEuclides.svelte';
@@ -205,12 +209,10 @@
 					disabled={actual === 0}
 					onclick={() => mover(-1)}
 				>
-					<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 3v10l-6-5z" /></svg>
+					<ChevronLeft />
 				</button>
 				<button type="button" class="principal" bind:this={reproductor} onclick={reproducir}>
-					<svg viewBox="0 0 16 16" aria-hidden="true">
-						<path d={andando ? 'M4 3h3v10H4zM9 3h3v10H9z' : 'M4.5 2.5v11l9-5.5z'} />
-					</svg>
+					{#if andando}<Pause class="lleno" />{:else}<Play class="lleno" />{/if}
 					{andando ? 'Pausar' : 'Reproducir'}
 				</button>
 				<button
@@ -220,7 +222,7 @@
 					disabled={actual === ultimo}
 					onclick={() => mover(1)}
 				>
-					<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3v10l6-5z" /></svg>
+					<ChevronRight />
 				</button>
 				<input
 					type="range"

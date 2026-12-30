@@ -15,23 +15,23 @@ export const panel = (page: Page, nombre: string) =>
 /** Un cuaderno o un archivo, en la lista de la izquierda. */
 export const cosa = (page: Page, nombre: string) =>
 	page
-		.getByRole('navigation', { name: 'Tus cosas' })
+		.getByRole('navigation', { name: 'Explorador' })
 		.getByRole('button', { name: nombre, exact: true });
 /** Va a la lista, que en un teléfono no está a la vista. */
 export async function irACosas(page: Page) {
-	const zona = page.getByRole('navigation', { name: 'Zonas' }).getByText('Tus cosas');
+	const zona = page.getByRole('navigation', { name: 'Zonas' }).getByText('Explorador');
 	if (await zona.isVisible()) await zona.click();
 }
 export async function abrirCosa(page: Page, nombre: string) {
 	await irACosas(page);
 	await cosa(page, nombre).click();
 }
-/** Una acción del menú «Más» de un bloque. */
+/** Una acción del menú «•••» de un bloque. */
 export async function accion(page: Page, lugar: number, nombre: string) {
 	await page.getByRole('button', { name: `Más acciones del bloque ${lugar}`, exact: true }).click();
 	await page.getByRole('menuitem', { name: nombre, exact: true }).click();
 }
-/** Una acción del menú «Opciones» de lo que está abierto. */
+/** Una acción del menú «•••» de lo que está abierto. */
 export async function opcion(page: Page, nombre: string) {
 	await page.getByRole('button', { name: /^Opciones para/ }).click();
 	await page.getByRole('menuitem', { name: nombre, exact: true }).click();

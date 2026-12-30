@@ -1,4 +1,7 @@
 <script lang="ts">
+	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
+	import House from '@lucide/svelte/icons/house';
+	import Pin from '@lucide/svelte/icons/pin';
 	import { tick, untrack } from 'svelte';
 	import { preloadData } from '$app/navigation';
 	import { almacen } from '#lib/almacen.svelte.ts';
@@ -48,7 +51,7 @@
 			}
 			pagina = nueva;
 			await tick();
-			caja?.closest('aside')?.scrollTo(0, 0);
+			caja?.closest('.corre')?.scrollTo(0, 0);
 		}
 		if (caja && ancla) abrirAncla(caja, ancla);
 	}
@@ -90,8 +93,12 @@
 <section aria-label="Consulta" bind:this={caja} onclick={alPulsar}>
 	{#if mesa.ruta}
 		<div class="mandos">
-			<button type="button" class="discreto" onclick={() => mesa.volver()}>← Atrás</button>
-			<button type="button" class="discreto" onclick={() => mesa.consultar('')}>Inicio</button>
+			<button type="button" class="discreto" onclick={() => mesa.volver()}>
+				<ArrowLeft />Atrás
+			</button>
+			<button type="button" class="discreto" onclick={() => mesa.consultar('')}>
+				<House />Inicio
+			</button>
 			<button
 				type="button"
 				class="discreto fijar"
@@ -99,7 +106,7 @@
 				title="Fijada, no cambia al mover el cursor por el código"
 				onclick={() => (mesa.fijado = !mesa.fijado)}
 			>
-				{mesa.fijado ? 'Fijada' : 'Fijar'}
+				<Pin class={mesa.fijado ? 'lleno' : ''} />{mesa.fijado ? 'Fijada' : 'Fijar'}
 			</button>
 		</div>
 	{/if}
@@ -137,9 +144,10 @@
 		gap: 0.25rem;
 		margin: -1.25rem 0 0.75rem -0.5rem;
 		padding: 0.5rem 0;
-		background: var(--fondo);
+		background: var(--lado);
 	}
 	.mandos button {
+		gap: 0.35rem;
 		min-height: 2.25rem;
 		padding: 0 0.5rem;
 		font-size: 0.875rem;
@@ -148,10 +156,7 @@
 		margin-left: auto;
 	}
 	.fijar[aria-pressed='true'] {
-		color: var(--texto);
-		text-decoration: underline;
-		text-decoration-thickness: 2px;
-		text-underline-offset: 0.45em;
+		color: var(--acento);
 	}
 	.nota {
 		margin: 0 0 1rem;

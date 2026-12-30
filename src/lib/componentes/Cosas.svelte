@@ -1,4 +1,9 @@
 <script lang="ts">
+	import Archive from '@lucide/svelte/icons/archive';
+	import FolderOpen from '@lucide/svelte/icons/folder-open';
+	import PanelLeftClose from '@lucide/svelte/icons/panel-left-close';
+	import Plus from '@lucide/svelte/icons/plus';
+	import Search from '@lucide/svelte/icons/search';
 	import { onMount } from 'svelte';
 	import { almacen } from '#lib/almacen.svelte.ts';
 	import { esCodigo } from '#lib/archivos.ts';
@@ -6,6 +11,7 @@
 	import AbrirArchivo from './AbrirArchivo.svelte';
 	import Copia from './Copia.svelte';
 	import Dialogo from './Dialogo.svelte';
+	import { iconoDe } from './iconos.ts';
 	import NuevoArchivo from './NuevoArchivo.svelte';
 
 	/** Lo que hay guardado en el laboratorio, y cómo añadir más. */
@@ -13,6 +19,7 @@
 
 	let creando = $state<'.py' | '.csv' | null>(null);
 	let copiando = $state(false);
+	const Cuaderno = iconoDe(null);
 
 	const nombres = $derived(Object.keys(almacen.archivos));
 	const grupos = $derived([
@@ -23,81 +30,100 @@
 	onMount(() => (enMac = /Mac|iPhone|iPad/.test(navigator.userAgent)));
 </script>
 
-<button type="button" class="buscar" aria-keyshortcuts="Control+K Meta+K" onclick={alBuscar}>
-	Buscar <kbd>{enMac ? '⌘ K' : 'Ctrl K'}</kbd>
-</button>
+<div class="cabeza">
+	<h2>Explorador</h2>
+	<button
+		type="button"
+		class="icono"
+		aria-label="Plegar el explorador"
+		title="Plegar el explorador"
+		onclick={() => mesa.plegarCosas()}
+	>
+		<PanelLeftClose />
+	</button>
+</div>
+<div class="corre">
+	<button type="button" class="buscar" aria-keyshortcuts="Control+K Meta+K" onclick={alBuscar}>
+		<Search />Buscar <kbd class="etiqueta">{enMac ? '⌘ K' : 'Ctrl K'}</kbd>
+	</button>
 
-<nav aria-label="Tus cosas">
-	<div class="grupo">
-		<h2>Cuadernos</h2>
-		<button
-			type="button"
-			class="nuevo"
-			aria-label="Cuaderno nuevo"
-			onclick={() => {
-				almacen.crearCuaderno();
-				mesa.abrirCuaderno();
-			}}
-		>
-			Nuevo
-		</button>
-	</div>
-	<ul>
-		{#each almacen.cuadernos as { id, nombre } (id)}
-			{const abierto = $derived(mesa.archivo === null && id === almacen.cuaderno.id)}
-			<li>
-				<button
-					type="button"
-					aria-current={abierto ? 'page' : undefined}
-					onclick={() => mesa.abrirCuaderno(id)}
-				>
-					{nombre}
-				</button>
-			</li>
-		{/each}
-	</ul>
-	{#each grupos as { titulo, suyos, nuevo } (titulo)}
+	<nav aria-label="Explorador">
 		<div class="grupo">
-			<h2>{titulo}</h2>
+			<h3>Cuadernos</h3>
 			<button
 				type="button"
-				class="nuevo"
-				aria-label="Archivo de {titulo.toLowerCase()} nuevo"
-				aria-expanded={creando === nuevo}
-				onclick={() => (creando = creando === nuevo ? null : nuevo)}
+				class="icono"
+				aria-label="Cuaderno nuevo"
+				title="Cuaderno nuevo"
+				onclick={() => {
+					almacen.crearCuaderno();
+					mesa.abrirCuaderno();
+				}}
 			>
-				Nuevo
+				<Plus />
 			</button>
 		</div>
-		{#if creando === nuevo}
-			<NuevoArchivo extension={nuevo} alCerrar={() => (creando = null)} />
-		{/if}
 		<ul>
-			{#each suyos as nombre (nombre)}
+			{#each almacen.cuadernos as { id, nombre } (id)}
+				{const abierto = $derived(mesa.archivo === null && id === almacen.cuaderno.id)}
 				<li>
 					<button
 						type="button"
-						class="archivo"
-						aria-current={mesa.archivo === nombre ? 'page' : undefined}
-						onclick={() => mesa.abrirArchivo(nombre)}
+						aria-current={abierto ? 'page' : undefined}
+						onclick={() => mesa.abrirCuaderno(id)}
 					>
-						{nombre}
+						<Cuaderno /><span>{nombre}</span>
 					</button>
 				</li>
-			{:else}
-				{#if creando !== nuevo}
-					<li class="nada">
-						{nuevo === '.py' ? 'Las tuyas, para usarlas con import.' : 'Tablas y textos para leer.'}
-					</li>
-				{/if}
 			{/each}
 		</ul>
-	{/each}
-</nav>
+		{#each grupos as { titulo, suyos, nuevo } (titulo)}
+			<div class="grupo">
+				<h3>{titulo}</h3>
+				<button
+					type="button"
+					class="icono"
+					aria-label="Archivo de {titulo.toLowerCase()} nuevo"
+					title="Archivo de {titulo.toLowerCase()} nuevo"
+					aria-expanded={creando === nuevo}
+					onclick={() => (creando = creando === nuevo ? null : nuevo)}
+				>
+					<Plus />
+				</button>
+			</div>
+			{#if creando === nuevo}
+				<NuevoArchivo extension={nuevo} alCerrar={() => (creando = null)} />
+			{/if}
+			<ul>
+				{#each suyos as nombre (nombre)}
+					{const Icono = iconoDe(nombre)}
+					<li>
+						<button
+							type="button"
+							class="archivo"
+							aria-current={mesa.archivo === nombre ? 'page' : undefined}
+							onclick={() => mesa.abrirArchivo(nombre)}
+						>
+							<Icono /><span>{nombre}</span>
+						</button>
+					</li>
+				{:else}
+					{#if creando !== nuevo}
+						<li class="nada">
+							{nuevo === '.py'
+								? 'Las tuyas, para usarlas con import.'
+								: 'Tablas y textos para leer.'}
+						</li>
+					{/if}
+				{/each}
+			</ul>
+		{/each}
+	</nav>
+</div>
 
 <div class="pie">
-	<AbrirArchivo>Abrir uno de tu equipo</AbrirArchivo>
-	<button type="button" onclick={() => (copiando = true)}>Copia de todo</button>
+	<AbrirArchivo><FolderOpen />Abrir uno de tu equipo</AbrirArchivo>
+	<button type="button" onclick={() => (copiando = true)}><Archive />Copia de todo</button>
 </div>
 {#if copiando}
 	<Dialogo titulo="Copia de todo" alCerrar={() => (copiando = false)}>
@@ -106,104 +132,133 @@
 {/if}
 
 <style>
-	.buscar {
-		justify-content: space-between;
-		width: 100%;
-		padding: 0 0.75rem;
-		font-weight: 400;
-		color: var(--gris);
-	}
-	kbd {
-		font: 0.75rem var(--mono);
-	}
-	.grupo {
+	.cabeza {
 		display: flex;
-		align-items: baseline;
+		flex: none;
+		align-items: center;
 		justify-content: space-between;
-		margin: 1.5rem 0 0.25rem;
+		min-height: 3.25rem;
+		padding: 0 0.75rem 0 1rem;
+		border-bottom: 1px solid var(--linea);
 	}
 	h2 {
 		margin: 0;
+		font-size: 0.9375rem;
+		letter-spacing: 0;
+	}
+	.corre {
+		position: relative;
+		flex: 1;
+		min-height: 0;
+		padding: 0.85rem 0.6rem 1.5rem;
+		overflow: auto;
+		overscroll-behavior: contain;
+	}
+	.buscar {
+		justify-content: flex-start;
+		width: 100%;
+		min-height: 2.25rem;
+		padding: 0 0.4rem 0 0.6rem;
 		font-size: 0.875rem;
 		font-weight: 400;
-		letter-spacing: 0;
+		color: var(--gris);
+		background: var(--pieza);
+	}
+	kbd {
+		margin-left: auto;
+	}
+	.grupo {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		margin: 1rem 0 0.15rem;
+		padding-left: 0.6rem;
+	}
+	h3 {
+		margin: 0;
+		font-size: 0.75rem;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
 		color: var(--gris);
 	}
-	.nuevo {
-		min-height: 1.75rem;
-		padding: 0;
-		font-size: 0.875rem;
-		font-weight: 400;
-		border: 0;
-		text-decoration: underline;
-		text-decoration-color: var(--tenue);
-		text-underline-offset: 0.2em;
-	}
 	ul {
-		margin: 0 -0.6rem;
+		margin: 0;
 		padding: 0;
 		list-style: none;
 	}
-	li button {
-		display: block;
+	li button,
+	.pie :global(label),
+	.pie button {
+		display: flex;
+		gap: 0.6rem;
+		align-items: center;
+		justify-content: flex-start;
 		width: 100%;
-		min-height: 2.25rem;
+		min-height: 2.125rem;
 		padding: 0 0.6rem;
-		overflow: hidden;
+		font-size: 0.875rem;
 		font-weight: 400;
-		text-align: left;
+		border: 1px solid transparent;
+		border-radius: 6px;
+	}
+	li span {
+		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
-		border: 0;
 	}
-	li button:hover {
+	.corre :global(li .lucide-icon),
+	.pie :global(.lucide-icon) {
+		color: var(--gris);
+	}
+	li button:hover,
+	.pie :global(label:hover),
+	.pie button:hover {
 		background: var(--sutil);
+		border-color: transparent;
 	}
 	li button[aria-current] {
 		font-weight: 500;
 		background: var(--tinte);
+		border-color: color-mix(in srgb, var(--acento), transparent 65%);
+	}
+	.corre :global(li button[aria-current] .lucide-icon) {
+		color: var(--acento);
 	}
 	.archivo {
 		font-family: var(--mono);
 		font-size: 0.8125rem;
 	}
 	.nada {
-		padding: 0 0.6rem;
-		font-size: 0.875rem;
+		padding: 0.2rem 0.6rem;
+		font-size: 0.8125rem;
 		color: var(--gris);
 	}
+	.corre :global(form) {
+		padding: 0 0.6rem;
+	}
 	.pie {
-		display: grid;
-		gap: 0.25rem;
-		justify-items: start;
-		margin-top: 2rem;
-		padding-top: 0.75rem;
-		font-size: 0.9375rem;
+		flex: none;
+		padding: 0.6rem;
 		border-top: 1px solid var(--linea);
 	}
-	.pie :global(label),
-	.pie button {
-		display: flex;
-		align-items: center;
-		min-height: 2.25rem;
-		padding: 0;
-		font-weight: 400;
-		border: 0;
-	}
-	.pie :global(label:hover),
-	.pie button:hover {
-		text-decoration: underline;
-		text-underline-offset: 0.2em;
+	@media (max-width: 62rem) {
+		.cabeza {
+			display: none;
+		}
 	}
 	@media (pointer: coarse) {
 		kbd {
 			display: none;
 		}
+		.buscar,
+		.grupo button,
 		li button,
-		.nuevo,
 		.pie :global(label),
 		.pie button {
 			min-height: 2.75rem;
+		}
+		.grupo button {
+			width: 2.75rem;
 		}
 	}
 </style>

@@ -173,8 +173,8 @@ test('los lados se pliegan, y al volver siguen igual', async ({ page }) => {
 	await abrir(page, ['x = 1']);
 	const ancho = async () => (await page.locator('.cm-editor').boundingBox())!.width;
 	const antes = await ancho();
-	await page.getByRole('button', { name: 'Tus cosas' }).click();
-	await page.getByRole('button', { name: 'Ocultar' }).click();
+	await page.getByRole('button', { name: 'Plegar el explorador' }).click();
+	await page.getByRole('button', { name: 'Plegar el panel' }).click();
 	expect(await ancho()).toBeGreaterThan(antes * 1.4);
 	await page.reload();
 	await expect(codigo(page, 1)).toBeVisible();

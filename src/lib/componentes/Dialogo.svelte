@@ -40,7 +40,7 @@
 		margin-top: 12dvh;
 		padding: 0;
 		color: var(--texto);
-		background: var(--fondo);
+		background: var(--pieza);
 		border: 1px solid var(--tenue);
 		border-radius: 10px;
 	}

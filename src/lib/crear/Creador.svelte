@@ -1,7 +1,9 @@
 <script lang="ts">
+	import X from '@lucide/svelte/icons/x';
 	import type { Snippet } from 'svelte';
 	import { mesa, terminar } from '#lib/laboratorio.svelte.ts';
 	import { enCurso } from '#lib/python/cuaderno.svelte.ts';
+	import { resaltar } from '#lib/resaltar.ts';
 	import { malNombre, unir, type Obra } from './python.ts';
 
 	/** El marco de un creador: su nombre, el código que va escribiendo y los botones. */
@@ -55,7 +57,15 @@
 <form onsubmit={alTerminar} aria-labelledby={id} {@attach empezar}>
 	<div class="cabeza">
 		<h2 {id}>{titulo}</h2>
-		<button type="button" class="discreto" onclick={() => (mesa.creando = null)}>Cerrar</button>
+		<button
+			type="button"
+			class="icono"
+			aria-label="Cerrar"
+			title="Cerrar"
+			onclick={() => (mesa.creando = null)}
+		>
+			<X />
+		</button>
 	</div>
 	<div class="fila arriba">
 		{#if nombre !== undefined}
@@ -79,8 +89,8 @@
 				<p class="aviso">{malo}</p>
 			{:else if obra}
 				<p class="oculto">Se escribirá</p>
-				<pre>{#each unir(obra).split('\n') as linea, i (i)}<span class={{ hueco: !linea }}
-							>{linea + '\n'}</span
+				<pre>{#each resaltar(unir(obra)) as linea, i (i)}<span
+							class={{ renglon: true, hueco: !linea }}>{@html linea + '\n'}</span
 						>{/each}</pre>
 				{#if aviso}<p class="nota">{aviso}</p>{/if}
 			{/if}
@@ -99,6 +109,7 @@
 <style>
 	form {
 		padding: 0.75rem 1.25rem 0;
+		background: var(--pieza);
 		border: 1px solid var(--acento);
 		border-radius: 8px;
 	}
@@ -112,13 +123,13 @@
 		font-size: 1.0625rem;
 	}
 	.cabeza button {
-		padding: 0;
+		margin-right: -0.5rem;
 	}
 	.nombre {
 		width: 7rem;
 	}
 	/* El código y el botón están a la vista por largo que sea el formulario, si no lo tapan. */
-	pre span {
+	.renglon {
 		display: block;
 	}
 	/* Una línea en blanco ocupa menos, para que quepa todo. */
@@ -132,9 +143,9 @@
 	.abajo {
 		margin: 0 -1.25rem;
 		padding: 0.75rem 1.25rem 1rem;
-		background: var(--fondo);
+		background: var(--resultado);
 		border-top: 1px solid var(--linea);
-		border-radius: 0 0 8px 8px;
+		border-radius: 0 0 7px 7px;
 	}
 	form :global(label) {
 		display: inline-flex;
@@ -163,7 +174,8 @@
 		font-weight: 400;
 	}
 	form :global(.atajos button[aria-pressed='true']) {
-		border-color: var(--texto);
+		border-color: var(--acento);
+		background: var(--tinte);
 		font-weight: 500;
 	}
 	form :global(.atajos span) {
@@ -184,8 +196,7 @@
 	}
 	pre {
 		margin: 0;
-		font: 0.9375rem/1.45 var(--mono);
-		color: var(--acento);
+		font: var(--codigo, 0.9375rem) / 1.55 var(--mono);
 		white-space: pre-wrap;
 		overflow-wrap: anywhere;
 	}

@@ -37,7 +37,7 @@
 	class="teclas"
 	role="group"
 	aria-label="Teclas para escribir código"
-	style:bottom="max({tapado}px, 3.4rem)"
+	style:bottom="max({tapado}px, 3.6rem)"
 >
 	{#each TECLAS as [texto, nombre] (nombre)}
 		<!-- Al tocarla, el cursor sigue en el código. -->
@@ -66,7 +66,7 @@
 			gap: 0.25rem;
 			padding: 0.35rem 0.5rem;
 			overflow-x: auto;
-			background: var(--sutil);
+			background: var(--lado);
 			border-top: 1px solid var(--linea);
 		}
 	}
@@ -76,6 +76,6 @@
 		padding: 0 0.5rem;
 		font-family: var(--mono);
 		font-weight: 400;
-		background: var(--fondo);
+		background: var(--pieza);
 	}
 </style>

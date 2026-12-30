@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Component } from 'svelte';
 	import { almacen } from '#lib/almacen.svelte.ts';
 	import {
 		bajar,
@@ -21,9 +22,27 @@
 	import { TROZOS } from '#lib/crear/hacer.ts';
 	import { mensajeDe } from '#lib/python/errores.ts';
 	import { apagar, enCurso } from '#lib/python/cuaderno.svelte.ts';
+	import ChartSpline from '@lucide/svelte/icons/chart-spline';
+	import Code from '@lucide/svelte/icons/code';
+	import Copy from '@lucide/svelte/icons/copy';
+	import Download from '@lucide/svelte/icons/download';
+	import Grid from '@lucide/svelte/icons/grid-3x3';
+	import List from '@lucide/svelte/icons/list';
+	import PanelLeftOpen from '@lucide/svelte/icons/panel-left-open';
+	import Pencil from '@lucide/svelte/icons/pencil';
+	import Play from '@lucide/svelte/icons/play';
+	import Plus from '@lucide/svelte/icons/plus';
+	import RotateCw from '@lucide/svelte/icons/rotate-cw';
+	import Square from '@lucide/svelte/icons/square';
+	import SquareFunction from '@lucide/svelte/icons/square-function';
+	import StickyNote from '@lucide/svelte/icons/sticky-note';
+	import Trash from '@lucide/svelte/icons/trash-2';
+	import X from '@lucide/svelte/icons/x';
+	import { iconoDe } from './iconos.ts';
 	import Menu from './Menu.svelte';
+	import Paneles from './Paneles.svelte';
 
-	/** Lo que está abierto y lo que se puede hacer con ello. No se mueve al desplazar el cuaderno. */
+	/** La cabecera del centro: lo que está abierto y lo que se puede hacer con ello. */
 	interface Props {
 		funciones: { nombre: string; codigo: string }[];
 		/** El archivo abierto, o null si es el cuaderno. */
@@ -36,6 +55,8 @@
 	const cuaderno = $derived(enCurso());
 	const nombre = $derived(archivo ?? almacen.cuaderno.nombre);
 	const que = $derived(archivo === null ? 'el cuaderno' : 'el archivo');
+	const Icono = $derived(iconoDe(archivo));
+	const hayCodigo = $derived(almacen.abierto && almacen.bloques.some(({ nota }) => !nota));
 
 	let renombrando = $state(false);
 	let escrito = $state('');
@@ -115,24 +136,31 @@
 	const opciones = $derived([
 		{
 			texto: 'Cambiar el nombre',
+			Icono: Pencil,
 			hacer: () => ((escrito = nombre), (fallo = ''), (renombrando = true))
 		},
-		{ texto: 'Duplicar', hacer: () => almacen.duplicarCuaderno(), si: archivo === null },
-		{ texto: 'Bajar', hacer: bajarEste },
-		{ texto: 'Borrar', hacer: borrar }
+		{
+			texto: 'Duplicar',
+			Icono: Copy,
+			hacer: () => almacen.duplicarCuaderno(),
+			si: archivo === null
+		},
+		{ texto: 'Bajar', Icono: Download, hacer: bajarEste },
+		{ texto: 'Borrar', Icono: Trash, hacer: borrar, corte: true }
 	]);
 	const CREAR = [
-		{ texto: 'Código', hacer: () => insertar('', trasElCursor()) },
-		{ texto: 'Nota', hacer: () => insertar('', trasElCursor(), true) },
+		{ texto: 'Código', Icono: Code, hacer: () => insertar('', trasElCursor()) },
+		{ texto: 'Nota', Icono: StickyNote, hacer: () => insertar('', trasElCursor(), true) },
 		...(
 			[
-				['Matriz', 'matriz', '[[2, 1], [1, 3]]'],
-				['Función', 'funcion', 'def f(x)'],
-				['Lista', 'lista', '[3, 8, 1]'],
-				['Gráfica', 'grafica', 'plt.plot(…)']
-			] satisfies [string, Que, string][]
-		).map(([texto, que, detalle], i) => ({
+				['Matriz', Grid, 'matriz', '[[2, 1], [1, 3]]'],
+				['Función', SquareFunction, 'funcion', 'def f(x)'],
+				['Lista', List, 'lista', '[3, 8, 1]'],
+				['Gráfica', ChartSpline, 'grafica', 'plt.plot(…)']
+			] satisfies [string, Component, Que, string][]
+		).map(([texto, Icono, que, detalle], i) => ({
 			texto,
+			Icono,
 			detalle,
 			corte: i === 0,
 			hacer: () => crear(que)
@@ -147,15 +175,18 @@
 </script>
 
 <div class="barra">
-	<button
-		type="button"
-		class="discreto plegar"
-		aria-expanded={mesa.cosas}
-		onclick={() => mesa.plegarCosas()}
-	>
-		Tus cosas
-	</button>
-	<div class="abierto">
+	{#if !mesa.cosas}
+		<button
+			type="button"
+			class="icono abrir"
+			aria-label="Abrir el explorador"
+			title="Abrir el explorador"
+			onclick={() => mesa.plegarCosas()}
+		>
+			<PanelLeftOpen />
+		</button>
+	{/if}
+	<div class={{ abierto: true, renombrando }}>
 		{#if renombrando}
 			<form onsubmit={renombrar}>
 				<input
@@ -167,26 +198,33 @@
 					onkeydown={({ key }) => key === 'Escape' && (renombrando = false)}
 					{@attach (caja) => caja.select()}
 				/>
-				<button type="submit" class="principal">Cambiar</button>
-				<button type="button" class="discreto" onclick={() => (renombrando = false)}>
-					Cancelar
+				<button type="submit">Cambiar</button>
+				<button
+					type="button"
+					class="icono"
+					aria-label="Cancelar"
+					title="Cancelar"
+					onclick={() => (renombrando = false)}
+				>
+					<X />
 				</button>
 			</form>
 		{:else}
+			<Icono />
 			<h1 class={{ archivo: archivo !== null }}>{nombre}</h1>
-			<Menu texto="Opciones" etiqueta="Opciones para {que} {nombre}" acciones={opciones} />
+			<Menu etiqueta="Opciones para {que} {nombre}" acciones={opciones} />
 		{/if}
 	</div>
 	<div class="mandos">
 		{#if archivo === null}
-			<Menu texto="Crear" acciones={CREAR} clase="principal" />
 			<button
 				type="button"
+				class={{ principal: !mesa.creando }}
 				title="Empieza de cero y ejecuta los bloques en orden"
-				disabled={!almacen.abierto || cuaderno.python.estado === 'fallo'}
+				disabled={!hayCodigo || cuaderno.python.estado === 'fallo'}
 				onclick={() => cuaderno.ejecutarTodo($state.snapshot(almacen.bloques))}
 			>
-				Ejecutar todo
+				<Play class="lleno" />Ejecutar todo
 			</button>
 		{:else if esCodigo(archivo)}
 			<button
@@ -195,42 +233,30 @@
 				disabled={cuaderno.ocupado}
 				onclick={() => cuaderno.ejecutarArchivo(archivo)}
 			>
-				Ejecutar
+				<Play class="lleno" />Ejecutar
 			</button>
 		{/if}
 		<button
 			type="button"
-			class="detener"
+			class="corto"
+			title="Para lo que se está ejecutando, y vacía la memoria"
 			disabled={!cuaderno.ocupado}
 			onclick={() => cuaderno.reiniciar()}
 		>
-			Detener
+			<Square class="lleno" /><span>Detener</span>
 		</button>
 		<button
 			type="button"
-			class="reiniciar"
+			class="corto"
 			title="Vacía la memoria. Los bloques no se pierden"
 			disabled={cuaderno.ocupado}
 			onclick={() => cuaderno.reiniciar()}
 		>
-			Reiniciar
+			<RotateCw /><span>Reiniciar</span>
 		</button>
+		{#if archivo === null}<Menu texto="Crear" Icono={Plus} acciones={CREAR} clase="" />{/if}
 	</div>
-	<nav aria-label="Consultar">
-		{#each paneles as { id, texto } (id)}
-			<button
-				type="button"
-				class="discreto"
-				aria-pressed={panel === id}
-				onclick={() => mesa.ver(panel === id ? null : id)}
-			>
-				{texto}
-			</button>
-		{/each}
-		{#if panel}
-			<button type="button" class="discreto ocultar" onclick={() => mesa.ver(null)}>Ocultar</button>
-		{/if}
-	</nav>
+	{#if !panel}<div class="lados"><Paneles {paneles} {panel} plegado /></div>{/if}
 	{#if fallo}<p class="aviso" role="alert">{fallo}</p>{/if}
 </div>
 
@@ -244,35 +270,37 @@
 		padding: 0.35rem 1.25rem;
 		border-bottom: 1px solid var(--linea);
 	}
-	.barra :global(button:not([role='menuitem'])) {
-		min-height: 2.25rem;
+	.barra :global(button:not([role='menuitem'], .icono)) {
+		gap: 0.45rem;
+		min-height: 2.125rem;
 		padding: 0 0.75rem;
 		font-size: 0.875rem;
 	}
-	.barra :global(button.discreto) {
-		padding: 0 0.4rem;
+	.mandos > :global(button:not(.principal)) {
+		background: var(--pieza);
 	}
-	.plegar {
-		margin-left: -0.4rem;
-	}
-	.plegar[aria-expanded='true'],
-	nav button[aria-pressed='true'] {
-		color: var(--texto);
-		text-decoration: underline;
-		text-decoration-thickness: 2px;
-		text-underline-offset: 0.45em;
+	.abrir {
+		margin: 0 -0.5rem 0 -0.5rem;
 	}
 	.abierto,
 	form,
-	.mandos,
-	nav {
+	.mandos {
 		display: flex;
-		gap: 0.35rem;
+		gap: 0.4rem;
 		align-items: center;
 	}
 	.abierto {
 		flex: 1;
 		min-width: 8rem;
+		color: var(--gris);
+	}
+	/* Lo que necesita el formulario: si no cabe, los botones bajan de línea. */
+	.renombrando {
+		flex-basis: 17rem;
+	}
+	form {
+		flex: 1;
+		min-width: 0;
 	}
 	h1 {
 		overflow: hidden;
@@ -280,46 +308,64 @@
 		letter-spacing: 0;
 		text-overflow: ellipsis;
 		white-space: nowrap;
+		color: var(--texto);
 	}
 	h1.archivo {
 		font-family: var(--mono);
 		font-size: 0.9375rem;
 	}
 	form input {
-		width: 13rem;
-		min-height: 2.25rem;
+		flex: 1;
+		min-width: 0;
+		max-width: 16rem;
+		min-height: 2.125rem;
 		font-family: var(--letra);
-	}
-	nav {
-		margin-left: 0.5rem;
 	}
 	.aviso {
 		width: 100%;
 		margin: 0 0 0.35rem;
 	}
+	/* Sin sitio, se quedan en su icono. */
+	@container centro (max-width: 41rem) {
+		.barra .mandos .corto {
+			width: 2.125rem;
+			padding: 0;
+		}
+		.corto span {
+			position: absolute;
+			clip-path: inset(50%);
+		}
+	}
 	@media (max-width: 62rem) {
 		.barra {
-			padding: 0.25rem 1rem;
+			padding: 0.35rem 1rem;
 		}
 		/* Las zonas se cambian con los botones de abajo. */
-		.plegar,
-		nav {
+		.abrir,
+		.lados {
 			display: none;
 		}
 		.barra :global(button:not([role='menuitem'])) {
+			min-width: 2.75rem;
 			min-height: 2.75rem;
 		}
 	}
-	/* Solo cabe uno: el que sirve en ese momento. */
 	@media (max-width: 34rem) {
 		.abierto {
 			flex-basis: 100%;
 		}
 		.mandos {
 			width: 100%;
+			white-space: nowrap;
 		}
-		.mandos button:is(.detener, .reiniciar):disabled {
-			display: none;
+	}
+	@media (max-width: 24rem) {
+		.mandos {
+			flex-wrap: wrap;
+			gap: 0.25rem;
+		}
+		.mandos > :global(button:not(.corto)) {
+			padding: 0 0.6rem;
 		}
 	}
 </style>

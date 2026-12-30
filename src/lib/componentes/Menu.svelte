@@ -1,12 +1,18 @@
 <script lang="ts">
+	import Ellipsis from '@lucide/svelte/icons/ellipsis';
+	import type { Component } from 'svelte';
+
 	/** Un botón que abre una lista de acciones. */
 	interface Props {
-		texto: string;
+		/** Lo que pone el botón. Sin él, son tres puntos. */
+		texto?: string;
+		Icono?: Component;
 		/** Lo que oye quien no ve la pantalla, si el texto no basta. */
 		etiqueta?: string;
 		/** Las que no se pueden usar ahora no se enseñan. */
 		acciones: {
 			texto: string;
+			Icono?: Component;
 			hacer: () => void;
 			si?: boolean;
 			/** Un ejemplo del código que sale. */
@@ -16,7 +22,7 @@
 		}[];
 		clase?: string;
 	}
-	let { texto, etiqueta, acciones, clase = 'discreto' }: Props = $props();
+	let { texto, Icono = Ellipsis, etiqueta, acciones, clase }: Props = $props();
 
 	const id = $props.id();
 	let boton: HTMLButtonElement;
@@ -51,12 +57,14 @@
 
 <button
 	type="button"
-	class={clase}
+	class={clase ?? (texto ? 'discreto' : 'icono')}
 	bind:this={boton}
 	popovertarget={id}
 	aria-haspopup="menu"
 	aria-label={etiqueta}
+	title={texto ? undefined : etiqueta}
 >
+	<Icono />
 	{texto}
 </button>
 <div
@@ -70,7 +78,7 @@
 	ontoggle={({ newState }) => newState === 'open' && opciones()[0]?.focus()}
 	onkeydown={mover}
 >
-	{#each acciones.filter(({ si = true }) => si) as { texto, hacer, detalle, corte } (texto)}
+	{#each acciones.filter(({ si = true }) => si) as { texto, Icono, hacer, detalle, corte } (texto)}
 		{#if corte}<hr />{/if}
 		<button
 			type="button"
@@ -81,6 +89,7 @@
 				hacer();
 			}}
 		>
+			{#if Icono}<Icono />{/if}
 			{texto}
 			{#if detalle}<code aria-hidden="true">{detalle}</code>{/if}
 		</button>
@@ -96,7 +105,7 @@
 		padding: 0.35rem;
 		overflow: auto;
 		color: var(--texto);
-		background: var(--fondo);
+		background: var(--pieza);
 		border: 1px solid var(--tenue);
 		border-radius: 8px;
 	}
@@ -104,8 +113,9 @@
 		display: flex;
 		justify-content: flex-start;
 		width: 100%;
-		min-height: 2.5rem;
-		padding: 0 0.75rem;
+		min-height: 2.25rem;
+		padding: 0 0.65rem;
+		font-size: 0.875rem;
 		font-weight: 400;
 		text-align: left;
 		border: 0;
@@ -116,6 +126,9 @@
 		border: 0;
 		border-top: 1px solid var(--linea);
 	}
+	[role='menuitem'] :global(.lucide-icon) {
+		color: var(--gris);
+	}
 	code {
 		margin-left: auto;
 		padding-left: 1.5rem;
@@ -124,5 +137,10 @@
 	}
 	[role='menuitem']:is(:hover, :focus-visible) {
 		background: var(--sutil);
+	}
+	@media (pointer: coarse) {
+		[role='menuitem'] {
+			min-height: 2.75rem;
+		}
 	}
 </style>

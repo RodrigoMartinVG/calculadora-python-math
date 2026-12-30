@@ -1,4 +1,9 @@
 <script lang="ts">
+	import BookOpen from '@lucide/svelte/icons/book-open';
+	import FolderTree from '@lucide/svelte/icons/folder-tree';
+	import PanelRightClose from '@lucide/svelte/icons/panel-right-close';
+	import Target from '@lucide/svelte/icons/target';
+	import Variable from '@lucide/svelte/icons/variable';
 	import { onMount, untrack } from 'svelte';
 	import { almacen } from '#lib/almacen.svelte.ts';
 	import Archivo from '#lib/componentes/Archivo.svelte';
@@ -6,7 +11,9 @@
 	import Buscar from '#lib/componentes/Buscar.svelte';
 	import Cosas from '#lib/componentes/Cosas.svelte';
 	import Cuaderno from '#lib/componentes/Cuaderno.svelte';
+	import { iconoDe } from '#lib/componentes/iconos.ts';
 	import Memoria from '#lib/componentes/Memoria.svelte';
+	import Paneles from '#lib/componentes/Paneles.svelte';
 	import Problema from '#lib/componentes/Problema.svelte';
 	import Teclas from '#lib/componentes/Teclas.svelte';
 	import Consulta from '#lib/consulta/Panel.svelte';
@@ -27,6 +34,9 @@
 		{ id: 'memoria', texto: 'Memoria' },
 		{ id: 'consulta', texto: 'Consulta' }
 	]);
+
+	const ICONOS = { problema: Target, memoria: Variable, consulta: BookOpen };
+	const IconoCentro = $derived(iconoDe(archivo));
 
 	onMount(() => {
 		almacen.abrir();
@@ -54,38 +64,55 @@
 </svelte:head>
 
 <div class={['mesa', `ve-${mesa.zona}`, { 'sin-cosas': !mesa.cosas, 'sin-panel': !panel }]}>
-	<Barra funciones={data.funciones} {archivo} {paneles} {panel} />
-
 	<aside class="cosas" aria-label="Lo guardado">
 		<Cosas alBuscar={() => (buscando = true)} />
 	</aside>
 
 	<div class="centro">
-		{#if almacen.lleno}
-			<p class="aviso" role="alert">
-				No queda sitio en el navegador, y lo último que escribiste no está guardado. Baja una copia
-				y borra algún archivo grande.
-			</p>
-		{/if}
-		{#if almacen.abierto}
-			{#if archivo !== null}
-				{#key archivo}<Archivo nombre={archivo} />{/key}
+		<Barra funciones={data.funciones} {archivo} {paneles} {panel} />
+		<div class="corre">
+			{#if almacen.lleno}
+				<p class="aviso" role="alert">
+					No queda sitio en el navegador, y lo último que escribiste no está guardado. Baja una
+					copia y borra algún archivo grande.
+				</p>
 			{/if}
-			<!-- El cuaderno se queda montado: así no se pierden ni el cursor ni el deshacer. -->
-			<div hidden={archivo !== null}>
-				{#key almacen.cuaderno.id}<Cuaderno paseo={data.paseo} />{/key}
-			</div>
-		{/if}
+			{#if almacen.abierto}
+				{#if archivo !== null}
+					{#key archivo}<Archivo nombre={archivo} />{/key}
+				{/if}
+				<!-- El cuaderno se queda montado: así no se pierden ni el cursor ni el deshacer. -->
+				<div hidden={archivo !== null}>
+					{#key almacen.cuaderno.id}<Cuaderno paseo={data.paseo} />{/key}
+				</div>
+			{/if}
+		</div>
 	</div>
 
 	<aside class="panel" aria-label="A la derecha">
-		{#if panel === 'problema' && problema}
-			{#key problema.etapa}<Problema cierre={problema} />{/key}
-		{:else if panel === 'memoria'}
-			<Memoria />
-		{:else if panel === 'consulta'}
-			<Consulta indice={data.indice} />
+		{#if panel}
+			<div class="cabeza">
+				<Paneles {paneles} {panel} />
+				<button
+					type="button"
+					class="icono"
+					aria-label="Plegar el panel"
+					title="Plegar el panel"
+					onclick={() => mesa.ver(null)}
+				>
+					<PanelRightClose />
+				</button>
+			</div>
 		{/if}
+		<div class="corre">
+			{#if panel === 'problema' && problema}
+				{#key problema.etapa}<Problema cierre={problema} />{/key}
+			{:else if panel === 'memoria'}
+				<Memoria />
+			{:else if panel === 'consulta'}
+				<Consulta indice={data.indice} />
+			{/if}
+		</div>
 	</aside>
 
 	{#if mesa.borrado}
@@ -112,6 +139,7 @@
 			aria-pressed={mesa.zona === 'centro'}
 			onclick={() => (mesa.zona = 'centro')}
 		>
+			<IconoCentro />
 			{archivo === null ? 'Cuaderno' : 'Archivo'}
 		</button>
 		<button
@@ -119,14 +147,17 @@
 			aria-pressed={mesa.zona === 'cosas'}
 			onclick={() => (mesa.zona = 'cosas')}
 		>
-			Tus cosas
+			<FolderTree />
+			Explorador
 		</button>
 		{#each paneles as { id, texto } (id)}
+			{const Icono = $derived(ICONOS[id])}
 			<button
 				type="button"
 				aria-pressed={mesa.zona === 'panel' && panel === id}
 				onclick={() => mesa.ver(id)}
 			>
+				<Icono />
 				{texto}
 			</button>
 		{/each}
@@ -140,45 +171,70 @@
 
 <style>
 	.mesa {
+		/* Aquí importa ver varios bloques a la vez. */
+		--codigo: 0.875rem;
 		position: relative;
 		display: grid;
-		grid-template:
-			'barra barra barra' auto 'cosas centro panel' minmax(0, 1fr) /
-			13rem minmax(0, 1fr) 20rem;
+		grid-template: 'cosas centro panel' minmax(0, 1fr) / 14rem minmax(0, 1fr) 20rem;
 		height: 100%;
+		font-size: 0.9375rem;
 	}
-	.mesa > :global(.barra) {
-		grid-area: barra;
-	}
+	/* Cada zona tiene su cabecera fija, y lo demás corre por debajo. */
 	.cosas,
 	.centro,
 	.panel {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+		min-height: 0;
+	}
+	/* `relative`: sin él, lo que solo se oye se saldría por debajo y movería la página. */
+	.corre {
+		position: relative;
+		flex: 1;
+		min-height: 0;
 		overflow: auto;
 		overscroll-behavior: contain;
 	}
+	.cosas,
+	.panel {
+		background: var(--lado);
+	}
 	.cosas {
 		grid-area: cosas;
-		padding: 1rem 1.25rem 2rem;
 		border-right: 1px solid var(--linea);
 	}
 	.centro {
 		grid-area: centro;
+		container: centro / inline-size;
+	}
+	.centro > .corre {
 		--pie: 6rem; /* lo de abajo de un formulario se pega al borde */
 		padding: 1rem 1.25rem var(--pie);
 	}
-	.centro > :global(*) {
+	.centro > .corre > :global(*) {
 		max-width: 60rem;
 	}
 	.panel {
 		grid-area: panel;
-		padding: 1.25rem 1.25rem 2rem;
 		border-left: 1px solid var(--linea);
+	}
+	.panel > .corre {
+		padding: 1.25rem 1.25rem 2rem;
+	}
+	.cabeza {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		min-height: 3.25rem;
+		padding: 0 0.75rem 0 0.5rem;
+		border-bottom: 1px solid var(--linea);
 	}
 	.sin-cosas {
 		grid-template-columns: 0 minmax(0, 1fr) 20rem;
 	}
 	.sin-panel {
-		grid-template-columns: 13rem minmax(0, 1fr) 0;
+		grid-template-columns: 14rem minmax(0, 1fr) 0;
 	}
 	.sin-cosas.sin-panel {
 		grid-template-columns: 0 minmax(0, 1fr) 0;
@@ -195,7 +251,7 @@
 		max-width: calc(100% - 2rem);
 		margin: 0;
 		padding: 0.35rem 0.35rem 0.35rem 1rem;
-		background: var(--fondo);
+		background: var(--pieza);
 		border: 1px solid var(--tenue);
 		border-radius: 8px;
 		transform: translateX(-50%);
@@ -229,22 +285,25 @@
 	/* No caben las tres zonas: se ve una, y se elige abajo. */
 	@media (max-width: 62rem) {
 		.mesa.mesa {
-			grid-template: 'barra' auto 'zona' minmax(0, 1fr) 'abajo' auto / minmax(0, 1fr);
+			grid-template: 'zona' minmax(0, 1fr) 'abajo' auto / minmax(0, 1fr);
 		}
 		.cosas,
 		.centro,
 		.panel {
-			--pie: 1rem;
 			grid-area: zona;
-			padding: 1rem;
 			border: 0;
+		}
+		.centro > .corre,
+		.panel > .corre {
+			--pie: 1rem;
+			padding: 1rem;
+		}
+		.cabeza {
+			display: none;
 		}
 		.mesa:not(.ve-cosas) .cosas,
 		.mesa:not(.ve-centro) .centro,
 		.mesa:not(.ve-panel) .panel {
-			display: none;
-		}
-		.mesa:not(.ve-centro) > :global(.barra) {
 			display: none;
 		}
 		h1 {
@@ -253,11 +312,14 @@
 		.abajo {
 			grid-area: abajo;
 			display: flex;
+			background: var(--lado);
 			border-top: 1px solid var(--linea);
 		}
 		.abajo button {
 			flex: 1;
-			min-height: 3.25rem;
+			flex-direction: column;
+			gap: 0.15rem;
+			min-height: 3.5rem;
 			padding: 0;
 			font-size: 0.75rem;
 			font-weight: 400;
@@ -267,12 +329,12 @@
 			border-radius: 0;
 		}
 		.abajo button[aria-pressed='true'] {
-			color: var(--texto);
+			color: var(--acento);
 			font-weight: 500;
-			border-color: var(--texto);
+			border-color: var(--acento);
 		}
 		.borrado {
-			bottom: 4.25rem;
+			bottom: 4.5rem;
 		}
 	}
 </style>

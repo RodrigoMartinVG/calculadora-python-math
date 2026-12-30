@@ -37,7 +37,7 @@ A = [[2, 1], [1, 3]]
 producto(A, A)
 ```
 
-También puedes escribir **tus propias funciones**. Cuando una te guste, abre «Más», al lado del bloque, y pásala a un archivo: así la usas en cualquier cuaderno.
+También puedes escribir **tus propias funciones**. Cuando una te guste, abre «•••», en la esquina del bloque, y pásala a un archivo: así la usas en cualquier cuaderno.
 
 ```python
 def mcm(a, b):
@@ -46,4 +46,4 @@ def mcm(a, b):
 mcm(4, 6)
 ```
 
-Si algo se lía, **«Ejecutar todo»** vacía la memoria y empieza desde arriba. Este cuaderno es tuyo: cámbialo, o bórralo desde «Opciones».
+Si algo se lía, **«Ejecutar todo»** vacía la memoria y empieza desde arriba. Este cuaderno es tuyo: cámbialo, o bórralo desde «•••», junto a su nombre.

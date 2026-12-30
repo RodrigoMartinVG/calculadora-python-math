@@ -14,7 +14,7 @@ import {
 	type Repasable,
 	type Variante
 } from '#lib/fichas.ts';
-import { resaltar } from './resaltar.ts';
+import { resaltar } from '#lib/resaltar.ts';
 
 const archivos = import.meta.glob<string>('/fichas/etapa-*/[0-9]*.md', {
 	query: '?raw',

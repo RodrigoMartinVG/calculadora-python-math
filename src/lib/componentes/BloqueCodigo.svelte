@@ -1,6 +1,14 @@
 <script lang="ts">
+	import Check from '@lucide/svelte/icons/check';
+	import ChartSpline from '@lucide/svelte/icons/chart-spline';
+	import Grid from '@lucide/svelte/icons/grid-3x3';
+	import List from '@lucide/svelte/icons/list';
+	import Play from '@lucide/svelte/icons/play';
+	import X from '@lucide/svelte/icons/x';
+	import type { Snippet } from 'svelte';
 	import { almacen, type Trozo } from '#lib/almacen.svelte.ts';
 	import { hallar } from '#lib/crear/leer.ts';
+	import { tipoYMedida } from '#lib/figuras/numeros.ts';
 	import { editar, insertar, mesa } from '#lib/laboratorio.svelte.ts';
 	import { enCurso } from '#lib/python/cuaderno.svelte.ts';
 	import type Editor from './Editor.svelte';
@@ -11,10 +19,12 @@
 		bloque: Trozo;
 		/** Su lugar en el cuaderno, empezando por 1. */
 		lugar: number;
+		/** Lo demás que se puede hacer con él. */
+		menu: Snippet;
 		pasando: boolean;
 		alCerrar: () => void;
 	}
-	let { bloque, lugar, pasando, alCerrar }: Props = $props();
+	let { bloque, lugar, menu, pasando, alCerrar }: Props = $props();
 
 	let editor = $state<ReturnType<typeof Editor>>();
 
@@ -35,10 +45,16 @@
 	/** Lo que se puede volver a abrir en un formulario. */
 	const hallados = $derived(hallar(bloque.codigo).slice(0, 4));
 	const CON = {
-		matriz: 'en la cuadrícula',
-		funcion: 'con su curva',
-		lista: 'en su formulario'
+		matriz: { donde: 'en la cuadrícula', Icono: Grid },
+		funcion: { donde: 'con su curva', Icono: ChartSpline },
+		lista: { donde: 'en su formulario', Icono: List }
 	};
+	const tipo = $derived(
+		resultado?.valor && resultado.tipo && !resultado.error
+			? tipoYMedida(resultado.tipo, resultado.forma, resultado.valor)
+			: ''
+	);
+	const mal = $derived(!!(resultado?.error || resultado?.fallo));
 
 	/** Lo que tardó, con las cifras que importan: 3 ms, 0,25 s o 12,4 s. */
 	const tiempo = $derived.by(() => {
@@ -71,15 +87,20 @@
 		title="Ejecutar. También con Mayúsculas + Intro"
 		onclick={() => ejecutar()}
 	>
-		<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.5v11l9-5.5z" /></svg>
+		<Play class="lleno" />
 	</button>
 	<div class="orden" title="El orden en que se ejecutó">
 		<span class="oculto">Ejecutado en el lugar</span>[{orden}]
 	</div>
-	{#if tiempo}<div class="tiempo"><span class="oculto">Tardó</span> {tiempo}</div>{/if}
+	{#if tiempo}
+		<div class={['tiempo', { mal }]}>
+			{#if mal}<X />{:else}<Check />{/if}<span class="oculto">Tardó</span>
+			{tiempo}
+		</div>
+	{/if}
 </div>
-<div class="cuerpo">
-	<div class="editor" style:min-height="{bloque.codigo.split('\n').length * 1.6 + 1.1}rem">
+<div class={['pieza', { trabaja: resultado?.estado === 'ejecutando' }]}>
+	<div class="editor" style:--lineas={bloque.codigo.split('\n').length}>
 		{#await Promise.all( [import('./Editor.svelte'), import('#lib/completar.ts')] ) then [{ default: Editor }, { completar }]}
 			<Editor
 				bind:this={editor}
@@ -96,31 +117,47 @@
 			/>
 		{/await}
 	</div>
-	{#if hallados.length && mesa.creando?.editar?.bloque !== bloque.id}
-		<div class="editar">
-			{#each hallados as hallado (hallado.principio)}
-				<button type="button" class="discreto" onclick={() => editar(bloque.id, hallado)}>
-					Editar <code>{hallado.nombre}</code>
-					{CON[hallado.que]}
-				</button>
-			{/each}
-		</div>
-	{/if}
-	{#if cambiado}
-		<p class="nota cambiado">Sin ejecutar: lo de debajo es del código de antes.</p>
-	{/if}
+	<div class="menu">{@render menu()}</div>
 	<div class="debajo">
+		{#if cambiado}
+			<p class="cambiado">Sin ejecutar: lo de debajo es del código de antes.</p>
+		{/if}
 		<Salida {resultado} de="del bloque {lugar}" />
+		{#if tipo || hallados.length}
+			<div class="datos">
+				{#if hallados.length && mesa.creando?.editar?.bloque !== bloque.id}
+					{#each hallados as hallado (hallado.principio)}
+						{const { donde, Icono } = $derived(CON[hallado.que])}
+						<button type="button" class="discreto" onclick={() => editar(bloque.id, hallado)}>
+							<Icono />Editar <code>{hallado.nombre}</code>
+							{donde}
+						</button>
+					{/each}
+				{/if}
+				{#if tipo}<span class="etiqueta">{tipo}</span>{/if}
+			</div>
+		{/if}
 		{#if pasando}<PasarArchivo {bloque} {lugar} {alCerrar} />{/if}
 	</div>
 </div>
 
 <style>
+	.lado {
+		padding-top: 0.35rem;
+	}
 	.lado button {
-		width: 2.25rem;
-		min-height: 2.25rem;
-		margin-top: 0.2rem;
+		width: 2rem;
+		min-height: 2rem;
 		padding: 0;
+		background: var(--pieza);
+	}
+	.lado button :global(.lucide-icon) {
+		width: 0.8rem;
+		height: 0.8rem;
+	}
+	.lado button:hover {
+		color: var(--acento);
+		border-color: var(--acento);
 	}
 	.orden,
 	.tiempo {
@@ -132,26 +169,100 @@
 		padding-top: 0.15rem;
 	}
 	.tiempo {
+		display: flex;
+		gap: 0.2rem;
+		align-items: center;
 		font-size: 0.6875rem;
+		white-space: nowrap;
+	}
+	.tiempo :global(.lucide-icon) {
+		width: 0.75rem;
+		height: 0.75rem;
+		color: var(--bien);
+	}
+	.tiempo.mal :global(.lucide-icon) {
+		color: var(--mal);
+	}
+	/* El código y lo que da, en una sola pieza. */
+	.pieza {
+		position: relative;
+		min-width: 0;
+		background: var(--pieza);
+		border: 1px solid var(--linea);
+		border-radius: 8px;
+		transition: border-color 0.15s;
+	}
+	.pieza:focus-within,
+	.trabaja {
+		border-color: var(--acento);
+	}
+	.editor {
+		min-height: calc(var(--lineas) * var(--codigo) * 1.7 + 1rem);
+	}
+	.editor :global(.cm-editor) {
+		border: 0;
+		border-radius: 8px;
+	}
+	.editor :global(.cm-editor.cm-focused) {
+		outline: 0;
+	}
+	.editor :global(.cm-gutters) {
+		border-radius: 8px;
+	}
+	.editor :global(.cm-content) {
+		padding-right: 2.75rem;
+	}
+	.menu {
+		position: absolute;
+		top: 0.3rem;
+		right: 0.3rem;
 	}
 	.debajo {
-		padding: 0 0.75rem;
-	}
-	.editar {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0 1rem;
-		padding-left: 0.75rem;
+		padding: 0.6rem 0.75rem;
+		background: var(--resultado);
+		border-top: 1px solid var(--linea);
+		border-radius: 0 0 7px 7px;
 	}
-	.editar button {
-		gap: 0.3em;
-		min-height: 1.75rem;
+	/* Sin nada que decir, no ocupa. */
+	.debajo:not(:has(:global(.salida > *), .datos, .cambiado, :global(.pasar))) {
+		padding: 0;
+		border: 0;
+	}
+	.debajo > :global(.salida) {
+		flex: 1 1 12rem;
+		min-width: 0;
+	}
+	.debajo > :global(.pasar),
+	.cambiado {
+		flex-basis: 100%;
+	}
+	.cambiado {
+		margin: 0 0 0.35rem;
+		font-size: 0.8125rem;
+		color: var(--ojo);
+	}
+	.datos {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem 0.75rem;
+		align-items: center;
+		align-self: flex-start;
+		justify-content: flex-end;
+		margin-left: auto;
+	}
+	.datos button {
+		gap: 0.35em;
+		min-height: 1.5rem;
 		padding: 0;
 		font-size: 0.8125rem;
 	}
-	.cambiado {
-		margin: 0.35rem 0 0 0.75rem;
-		font-size: 0.875rem;
+	@media (pointer: coarse) {
+		.datos button {
+			min-height: 2.75rem;
+		}
 	}
 	/* En un teléfono el código necesita todo el ancho: el botón y el orden van encima. */
 	@media (max-width: 34rem) {
@@ -159,18 +270,25 @@
 			display: flex;
 			gap: 0.75rem;
 			align-items: center;
-			padding-bottom: 0.25rem;
+			padding: 0 0 0.35rem;
 		}
 		.lado button {
 			width: 2.75rem;
 			min-height: 2.75rem;
-			margin: 0;
 		}
 		.orden {
 			padding: 0;
 		}
-		.debajo {
-			padding: 0;
+		.menu {
+			top: -3.1rem;
+			right: 0;
+		}
+		.menu :global(button[popovertarget]) {
+			width: 2.75rem;
+			min-height: 2.75rem;
+		}
+		.editor :global(.cm-content) {
+			padding-right: 0;
 		}
 	}
 </style>
