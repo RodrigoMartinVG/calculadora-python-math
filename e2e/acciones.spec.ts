@@ -231,7 +231,7 @@ test('un archivo se suelta encima y se abre', async ({ page }) => {
 	await expect(page.getByRole('alert')).toContainText('no se puede abrir');
 	await soltar('ventas.csv', 'dia,total\n1,20\n');
 	await expect(page.getByRole('heading', { level: 1, name: 'ventas.csv' })).toBeVisible();
-	await expect(page.getByLabel('Contenido de ventas.csv')).toContainText('dia,total');
+	await expect(page.getByRole('region', { name: 'Tabla de ventas.csv' })).toContainText('total');
 	await cosa(page, 'Cuaderno 1').click();
 	await expect(codigo(page, 1)).toHaveText('x = 1'); // no se escribió dentro del bloque
 });
