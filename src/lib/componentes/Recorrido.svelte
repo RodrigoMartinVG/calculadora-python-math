@@ -1,8 +1,4 @@
 <script lang="ts">
-	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
-	import ChevronRight from '@lucide/svelte/icons/chevron-right';
-	import Pause from '@lucide/svelte/icons/pause';
-	import Play from '@lucide/svelte/icons/play';
 	import Shapes from '@lucide/svelte/icons/shapes';
 	import Table from '@lucide/svelte/icons/table';
 	import Variable from '@lucide/svelte/icons/variable';
@@ -13,6 +9,7 @@
 	import type { Recorrido } from '#lib/python/python.svelte.ts';
 	import Codigo from './Codigo.svelte';
 	import Comparador from './Comparador.svelte';
+	import Mandos from './Mandos.svelte';
 	import Variables from './Variables.svelte';
 
 	interface Props {
@@ -27,14 +24,12 @@
 
 	// Con otro recorrido se vuelve a empezar, pero el dibujo es el mismo y no pierde el foco.
 	let actual = $derived(alFinal ? recorrido.pasos.length - 1 : 0);
-	let andando = $state(false);
 	let rueda = $state<HTMLDivElement>();
 
 	const extra = $derived(algoritmo.guion.invariante ?? algoritmo.guion.observar);
 	const enTabla = (nombre: string) => algoritmo.columnas?.includes(nombre) ?? true;
 	const columnas = $derived(recorrido.columnas.filter(enTabla));
 	const nuevas = $derived(recorrido.nuevas.filter(enTabla));
-	const ultimo = $derived(recorrido.pasos.length - 1);
 	const paso = $derived(recorrido.pasos[actual]);
 	const previas = $derived(recorrido.pasos[actual - 1]?.variables);
 	/** La fila del final solo cuenta algo si le queda algún valor que enseñar. */
@@ -64,12 +59,12 @@
 	const botones = $derived(
 		Object.keys(pregunta?.contesta ?? {}).filter((valor) => !figura?.senala || valor === 'None')
 	);
-	let reproductor = $state<HTMLButtonElement>();
+	let mandos = $state<ReturnType<typeof Mandos>>();
 
 	function contestar(valor: string, vista = false) {
 		dichas[actual] = { valor, vista };
 		// Al acertar, el dibujo deja de admitir respuestas: el teclado sigue en el botón de avanzar.
-		if (!abierta) reproductor?.focus({ preventScroll: true });
+		if (!abierta) mandos?.enfocar();
 	}
 
 	const metodos = $derived(
@@ -91,28 +86,6 @@
 	);
 	const maximo = $derived(Math.max(1, ...medidas.filter(Number.isFinite)));
 	const parte = (valor: string) => Math.max(0, Number(valor) / maximo || 0);
-
-	// Los recorridos largos se reproducen más deprisa.
-	$effect(() => {
-		if (!andando) return;
-		const reloj = setInterval(
-			() => {
-				if (actual < ultimo) actual++;
-				if (actual === ultimo || abierta) andando = false;
-			},
-			Math.max(80, Math.min(1400, 45_000 / recorrido.pasos.length))
-		);
-		return () => clearInterval(reloj);
-	});
-
-	function reproducir() {
-		if (actual === ultimo) actual = 0;
-		andando = !andando;
-	}
-	function mover(cuanto: number) {
-		andando = false;
-		actual += cuanto;
-	}
 
 	// La tabla se llena al avanzar: que siempre se vea la última fila.
 	$effect(() => {
@@ -189,40 +162,7 @@
 						</div>
 					{/if}
 				</div>
-				<div class="mandos">
-					<button
-						type="button"
-						class="icono"
-						aria-label="Anterior"
-						disabled={actual === 0}
-						onclick={() => mover(-1)}
-					>
-						<ChevronLeft />
-					</button>
-					<button type="button" class="principal" bind:this={reproductor} onclick={reproducir}>
-						{#if andando}<Pause class="lleno" />{:else}<Play class="lleno" />{/if}
-						{andando ? 'Pausar' : 'Reproducir'}
-					</button>
-					<button
-						type="button"
-						class="icono"
-						aria-label="Siguiente"
-						disabled={actual === ultimo}
-						onclick={() => mover(1)}
-					>
-						<ChevronRight />
-					</button>
-					<input
-						type="range"
-						min="0"
-						max={ultimo}
-						bind:value={actual}
-						oninput={() => (andando = false)}
-						aria-label="Paso"
-						style:--lleno="{(actual / (ultimo || 1)) * 100}%"
-					/>
-					<span>{actual + 1} de {recorrido.pasos.length}</span>
-				</div>
+				<Mandos bind:this={mandos} bind:actual cuantos={recorrido.pasos.length} espera={abierta} />
 				{#if recorrido.total_pasos > recorrido.pasos.length}
 					<p class="nota">Aquí se ven solo los primeros {recorrido.pasos.length} pasos.</p>
 				{/if}
@@ -339,28 +279,6 @@
 		flex: 1 1 14rem;
 		margin: 0;
 	}
-	.mandos {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.5rem;
-	}
-	.mandos .icono {
-		width: 2.75rem;
-		min-height: 2.75rem;
-	}
-	.mandos .principal {
-		min-width: 8.5rem;
-	}
-	.mandos span {
-		color: var(--gris);
-		font-variant-numeric: tabular-nums;
-		white-space: nowrap;
-	}
-	input {
-		flex: 1 1 11rem;
-		margin: 0 1rem;
-	}
 	.tabla {
 		margin-top: 1rem;
 		overflow: clip;
@@ -420,14 +338,10 @@
 			min-height: 13rem;
 		}
 	}
-	/* La frase reserva dos líneas y, si no cabe todo en una fila, la barra baja con su cuenta. */
+	/* La frase reserva dos líneas. */
 	@container (max-width: 32rem) {
 		.frase {
 			min-height: 3.2em;
-		}
-		input {
-			flex-basis: 60%;
-			margin-left: 0;
 		}
 		.replica {
 			flex-basis: 100%;

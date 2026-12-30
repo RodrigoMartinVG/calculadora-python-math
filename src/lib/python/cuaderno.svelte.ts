@@ -3,6 +3,7 @@ import { almacen, type Archivos, type Libreria, type Trozo } from '#lib/almacen.
 import { Conexion } from './conexion.svelte.ts';
 import { explicarLibreria, mensajeDe } from './errores.ts';
 import type { ErrorPython, Forma } from './python.svelte.ts';
+import type { Seguimiento } from '#lib/pasos.ts';
 import { tema } from '#lib/tema.svelte.ts';
 
 export interface ErrorBloque extends ErrorPython {
@@ -19,6 +20,8 @@ export interface Nombre {
 	forma: Forma | null;
 	/** De qué librería vino, si fue con `import *`. */
 	traido?: string | null;
+	/** Es una función escrita aquí o en un archivo propio: se puede ver paso a paso. */
+	propia?: boolean;
 }
 interface Definido {
 	nombres: Nombre[];
@@ -139,6 +142,10 @@ type Ordenes = {
 	curva: {
 		argumentos: [codigo: string, nombre: string, desde: number, hasta: number, tramos: number];
 		salida: Curva;
+	};
+	seguir: {
+		argumentos: [codigo: string, nombre: string | null, archivos: Archivos, antes: string];
+		salida: Seguimiento;
 	};
 	svg: { argumentos: [clave: string]; salida: string | null };
 	comprobar: { argumentos: [esperada: string]; salida: { valor: string | null; bien: boolean } };
@@ -307,6 +314,18 @@ class Sesion {
 		} catch (error) {
 			return mensajeDe(error);
 		}
+	}
+
+	/**
+	 * Sigue paso a paso una llamada o un bloque, cuando termine lo que se esté ejecutando.
+	 * `antes` es lo que prepara sus datos.
+	 */
+	async seguir(codigo: string, nombre: string | null, antes = '') {
+		await this.#cola;
+		const archivos = $state.snapshot(almacen.archivos);
+		const librerias = $state.snapshot(almacen.librerias);
+		await this.python.pedir('preparar', `${antes}\n${codigo}`, archivos, librerias);
+		return this.python.pedir('seguir', codigo, nombre, archivos, antes);
 	}
 
 	comprobar(esperada: string) {

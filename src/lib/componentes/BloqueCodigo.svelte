@@ -1,14 +1,15 @@
 <script lang="ts">
 	import Check from '@lucide/svelte/icons/check';
 	import ChartSpline from '@lucide/svelte/icons/chart-spline';
+	import Footprints from '@lucide/svelte/icons/footprints';
 	import Grid from '@lucide/svelte/icons/grid-3x3';
 	import List from '@lucide/svelte/icons/list';
 	import Play from '@lucide/svelte/icons/play';
 	import X from '@lucide/svelte/icons/x';
 	import { almacen, type Trozo } from '#lib/almacen.svelte.ts';
-	import { hallar } from '#lib/crear/leer.ts';
+	import { hallar, queSeguir } from '#lib/crear/leer.ts';
 	import { tipoYMedida } from '#lib/figuras/numeros.ts';
-	import { editar, insertar, mesa } from '#lib/laboratorio.svelte.ts';
+	import { editar, insertar, mesa, seguir } from '#lib/laboratorio.svelte.ts';
 	import { enCurso, loQueSeCopia } from '#lib/python/cuaderno.svelte.ts';
 	import Copiar from './Copiar.svelte';
 	import type Editor from './Editor.svelte';
@@ -47,6 +48,20 @@
 		funcion: { donde: 'con su curva', Icono: ChartSpline },
 		lista: { donde: 'en su formulario', Icono: List }
 	};
+	/** Lo que se puede ver paso a paso: el bloque, o la función a la que llama. */
+	const seguible = $derived.by(() => {
+		const { nombres, algoritmos } = cuaderno.definido;
+		const propias = nombres.flatMap(({ nombre, propia }) => (propia ? nombre : []));
+		return queSeguir(bloque.codigo, [...propias, ...algoritmos]);
+	});
+	async function verPasos() {
+		if (!seguible) return;
+		const lo = seguible;
+		// Para seguir una función tiene que estar en la memoria, y tal como se lee ahora.
+		const alDia = resultado?.estado === 'hecho' && !resultado.viejo && !cambiado;
+		if (lo.nombre && !alDia && !(await cuaderno.ejecutar($state.snapshot(bloque)))) return;
+		seguir({ ...lo, lugar });
+	}
 	const tipo = $derived.by(() => {
 		if (!resultado?.valor || !resultado.tipo || resultado.error) return '';
 		const { tipo, forma, valor, vista } = resultado;
@@ -121,7 +136,7 @@
 			<p class="cambiado">Sin ejecutar: lo de debajo es del código de antes.</p>
 		{/if}
 		<Salida {resultado} de="del bloque {lugar}" />
-		{#if tipo || copiable || hallados.length}
+		{#if tipo || copiable || hallados.length || seguible}
 			<div class="datos">
 				{#if hallados.length && mesa.creando?.editar?.bloque !== bloque.id}
 					{#each hallados as hallado (hallado.principio)}
@@ -131,6 +146,16 @@
 							{donde}
 						</button>
 					{/each}
+				{/if}
+				{#if seguible}
+					<button
+						type="button"
+						class="discreto"
+						aria-label="Ver paso a paso el bloque {lugar}"
+						onclick={verPasos}
+					>
+						<Footprints />Ver paso a paso
+					</button>
 				{/if}
 				{#if copiable}
 					<Copiar

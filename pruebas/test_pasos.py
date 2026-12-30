@@ -42,7 +42,9 @@ def recorrer(r):
 
 
 def pruebas_de(r):
-    return [(p["prueba"]["condicion"], p["prueba"]["si"]) for p in r["pasos"] if p.get("prueba")]
+    """Cada condición y si se cumplió. En un `for`, su letra y si le quedaba algún valor."""
+    pruebas = (paso["prueba"] for paso in r["pasos"] if "prueba" in paso)
+    return [(p.get("condicion") or p["recorre"], p["si"]) for p in pruebas]
 
 
 def test_una_funcion_linea_a_linea(seguir):
@@ -56,13 +58,25 @@ def test_una_funcion_linea_a_linea(seguir):
     assert r["pasos"][3]["cambian"].keys() == {"total"}  # solo lo que cambia
     assert r["bucle"] == [3, 4]
     assert r["posiciones"] == {"xs": [["i"], []]}
-    assert pruebas_de(r) == [("", True), ("", True), ("", False)]
+    assert pruebas_de(r) == [("i", True), ("i", True), ("i", False)]
     assert r["pasos"][0]["cambian"]["xs"]["casillas"] == ["4", "6"]
 
 
 def test_los_datos_pueden_salir_de_la_memoria(seguir):
     r = seguir(MEDIA + "\nnotas = [1, 2, 3]", "media(notas) + 1", "media")
     assert r["resultado"] == "3.0"
+
+
+def test_los_datos_son_los_que_escribe_el_bloque_aunque_ya_cambiaran(seguir, pedir):
+    codigo = "def ordenar(lista):\n    lista.sort()\n    return lista\n"
+    datos = "print('no se ve')\nxs = [3, 1]"
+    seguir(f"{codigo}{datos}\nordenar(xs)", "ordenar(xs)", "ordenar")
+    r = pedir("seguir", "ordenar(xs)", "ordenar", {}, datos)
+    assert r["pasos"][0]["cambian"]["lista"]["texto"] == "[3, 1]"
+    assert "escribe" not in r["pasos"][0]
+    assert pedir("mirar", "", "xs")["valor"] == "[1, 3]"  # la memoria, como la dejó el bloque
+    fallo = pedir("seguir", "ordenar(xs)", "ordenar", {}, "xs = nada")["error"]
+    assert fallo["tipo"] == "NameError"
 
 
 def test_las_condiciones_dicen_si_se_cumplen(seguir):
@@ -195,7 +209,8 @@ def test_un_bloque_suelto(seguir):
     assert vistos[0][1] == {"datos": "[1, 2]"}
     assert vistos[-1][1] == {"datos": "[1, 2]", "total": "2", "n": "2"}
     assert (vistos[-1][0]["fin"], vistos[-1][0]["devuelve"]) == (True, "2")
-    assert pruebas_de(r) == [("", True), ("n > 1", False), ("", True), ("n > 1", True), ("", False)]
+    vueltas = [("n", True), ("n > 1", False), ("n", True), ("n > 1", True), ("n", False)]
+    assert pruebas_de(r) == vueltas
 
 
 def test_un_bloque_ya_ejecutado_no_empieza_con_los_valores_del_final(seguir):

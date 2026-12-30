@@ -102,11 +102,12 @@ def leer(nodo, fuente):
         if isinstance(hijo, (ast.If, *BUCLES)):
             primera = hijo.body[0]
             de_for = isinstance(hijo, ast.For)
-            condicion = "" if de_for else ast.get_source_segment(fuente, hijo.test)
+            condicion = ast.get_source_segment(fuente, hijo.target if de_for else hijo.test)
             # `if n == 0: return 1`, en una línea: si sale por ahí, es que se cumplía.
             sale = isinstance(primera, (ast.Return, ast.Raise))
             junta = primera.lineno == hijo.lineno
-            pruebas[hijo.lineno] = (" ".join(condicion.split()), primera.lineno, junta, sale)
+            clave = "recorre" if de_for else "condicion"
+            pruebas[hijo.lineno] = (clave, " ".join(condicion.split()), primera.lineno, junta, sale)
         if isinstance(hijo, BUCLES) and not bucle and hijo.body[0].lineno != hijo.lineno:
             bucle = (hijo.lineno, hijo.body[0].lineno)
         if isinstance(hijo, (ast.ListComp, ast.SetComp, ast.DictComp)):
@@ -275,14 +276,14 @@ class Seguimiento:
         """Si se cumplió la condición de la línea de antes. Se sabe por dónde siguió."""
         if antes not in self.pruebas:
             return None
-        condicion, primera, junta, sale = self.pruebas[antes]
+        clave, escrito, primera, junta, sale = self.pruebas[antes]
         if junta:
             if not sale:
                 return None
             si = acaba and linea == antes
         else:
             si = linea == primera and not (acaba and linea == antes)
-        return {"condicion": condicion, "si": si}
+        return {clave: escrito, "si": si}
 
     def resumen(self):
         relativa = [linea - self.primera + 1 for linea in self.bucle or []]

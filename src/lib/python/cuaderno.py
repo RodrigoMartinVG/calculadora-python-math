@@ -212,12 +212,15 @@ def describir(nombre, valor):
     }
 
 
-def seguir(codigo, nombre, archivos):
-    """Un código, paso a paso: la llamada a una función o, sin nombre, el bloque entero."""
+def seguir(codigo, nombre, archivos, antes=""):
+    """Un código, paso a paso: la llamada a una función o, sin nombre, el bloque entero.
+
+    `antes` prepara los datos de la llamada: los de la memoria pueden haber cambiado al usarlos.
+    """
     carpeta.poner(archivos)
     origen = "<bloque suelto>"
     try:
-        arbol = ast.parse(codigo, origen)
+        arbol, previo = ast.parse(codigo, origen), ast.parse(antes, origen)
         partes = partir(ast.parse(codigo, origen), origen)
     except SyntaxError as fallo:
         return {"error": explicar(fallo, None)}
@@ -236,14 +239,19 @@ def seguir(codigo, nombre, archivos):
         nodo, primera = hallada
         visto = pasos.recorte(fuente, nodo, primera)
         s = pasos.Seguimiento(nodo, fuente, [suya], es_propio, salida, primera)
-        if hasattr(ambiente[nombre], "cache_clear"):
-            ambiente[nombre].cache_clear()  # con todo ya guardado, no entraría en la función
     else:
         visto = codigo
         s = pasos.Seguimiento(
             arbol, codigo, partes, lambda de: de == origen or es_propio(de), salida, suelto=True
         )
-    with sin_tocar(arbol, nombre), redirect_stdout(salida), redirect_stderr(salida):
+    with sin_tocar([arbol, previo], nombre), redirect_stdout(salida), redirect_stderr(salida):
+        try:
+            with redirect_stdout(Salida()):
+                exec(compile(previo, origen, "exec"), ambiente)
+        except BaseException as fallo:
+            return {"error": explicar(fallo, None)}
+        if nombre and hasattr(ambiente[nombre], "cache_clear"):
+            ambiente[nombre].cache_clear()  # con todo ya guardado, no entraría en la función
         valor, fallo = pasos.correr(s, *(lambda p=parte: eval(p, ambiente) for parte in partes))
         if not nombre and not fallo:
             s.terminar(ambiente, valor)
@@ -260,10 +268,10 @@ def seguir(codigo, nombre, archivos):
 
 
 @contextmanager
-def sin_tocar(arbol, nombre):
+def sin_tocar(arboles, nombre):
     """Lo que pase dentro no deja nada: ni en la memoria, ni en los archivos, ni en el azar."""
     memoria, archivos, azar = dict(ambiente), dict(carpeta.puestos), random.getstate()
-    ambiente.update(copiar(alcance(arbol, nombre)))
+    ambiente.update(copiar(alcance(arboles, nombre)))
     try:
         yield
     finally:
@@ -275,9 +283,10 @@ def sin_tocar(arbol, nombre):
         carpeta.poner(archivos)
 
 
-def alcance(arbol, nombre):
+def alcance(arboles, nombre):
     """Los datos de la memoria a los que puede llegar un código, también por sus funciones."""
-    pendientes = {n.id for n in ast.walk(arbol) if isinstance(n, ast.Name)} | {nombre}
+    nodos = (nodo for arbol in arboles for nodo in ast.walk(arbol))
+    pendientes = {nodo.id for nodo in nodos if isinstance(nodo, ast.Name)} | {nombre}
     vistos, datos_suyos = set(), {}
     while pendientes:
         uno = pendientes.pop()

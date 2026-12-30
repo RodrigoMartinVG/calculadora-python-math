@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { crear, dondeSeDefine, editar, poner } from '#lib/laboratorio.svelte.ts';
+	import { crear, dondeSeDefine, editar, poner, seguirFuncion } from '#lib/laboratorio.svelte.ts';
 	import { enCurso, type Nombre } from '#lib/python/cuaderno.svelte.ts';
 	import { acciones, deUnaVariable } from './hacer.ts';
 
@@ -19,9 +19,14 @@
 	const seDibuja = $derived(deUnaVariable(uno) || (uno.forma === 'lista' && uno.texto !== '[]'));
 </script>
 
-{#if todas.length || escrito}
+{#if todas.length || escrito || uno.propia}
 	<h3>Qué hacer con {uno.nombre}</h3>
 	<ul>
+		{#if uno.propia}
+			<li>
+				<button type="button" onclick={() => seguirFuncion(uno.nombre)}>Ver paso a paso</button>
+			</li>
+		{/if}
 		{#if escrito}
 			<li>
 				<button type="button" onclick={() => editar(escrito.bloque, escrito.hallado)}>

@@ -123,7 +123,7 @@ Sigue un código línea a línea, como en las fichas, pero con lo tuyo. Se abre 
 
 Se ve el código con la línea por la que va, lo que vale cada variable y, en una frase, qué acaba de pasar: qué cambió y de cuánto a cuánto, si una condición se cumple, qué se escribió o qué devuelve.
 
-- **Los datos son una llamada de Python normal**, como `mediana([3, 1, 2])`. Puede usar lo que haya en la memoria.
+- **Los datos son una llamada de Python normal**, como `mediana([3, 1, 2])`. Puede usar lo que haya en la memoria. Lo que está escrito encima de la llamada, como `datos = [5, 2, 9]`, se prepara otra vez, así que una función que cambia su lista se ve desde el principio.
 - **No deja nada cambiado.** Trabaja con una copia de tus datos, y al terminar la memoria y los archivos están como antes.
 - **El dibujo sale del código.** Una lista se dibuja en casillas, y si el código usa `lista[i]`, debajo se ve dónde está `i`. En una matriz se marca la casilla `A[i][j]`. No dice más, porque nadie puede saber qué significa cada número.
 - **Se sigue una sola función.** Las demás a las que llama cuentan como un paso. Si se llama a sí misma sí se entra, y encima del código se ve la fila de llamadas: `factorial(3) › factorial(2)`.

@@ -26,14 +26,17 @@
 	import Menu from './Menu.svelte';
 	import MenuCrear from './MenuCrear.svelte';
 	import Nota from './Nota.svelte';
+	import PasoAPaso from './PasoAPaso.svelte';
 
 	/** Los bloques del cuaderno abierto. */
 	interface Props {
 		paseo: Omit<Trozo, 'id'>[];
 		/** Los algoritmos que ya vienen cargados. */
 		etapas: { titulo: string; algoritmos: string[] }[];
+		/** Los mismos, con la ficha de cada uno. */
+		funciones: { nombre: string; id: string }[];
 	}
-	let { paseo, etapas }: Props = $props();
+	let { paseo, etapas, funciones }: Props = $props();
 
 	const cuaderno = $derived(enCurso());
 	const bloques = $derived(almacen.bloques);
@@ -145,6 +148,8 @@
 		lista: CrearLista,
 		grafica: CrearGrafica
 	};
+	/** Dónde está abierto un formulario, o algo que se ve paso a paso. */
+	const puesto = $derived((mesa.creando ?? mesa.siguiendo)?.lugar);
 	const donde = (lugar: number) => {
 		if (lugar === bloques.length) return 'al final';
 		if (!lugar) return 'al principio';
@@ -152,12 +157,16 @@
 	};
 </script>
 
-{#snippet creador()}
-	{#key mesa.creando}
+{#snippet abierto()}
+	{#key mesa.creando ?? mesa.siguiendo}
 		{#if mesa.creando}
 			{const Formulario = CREADORES[mesa.creando.que]}
 			<div class="creador" {@attach (caja) => caja.scrollIntoView({ block: 'nearest' })}>
 				<Formulario />
+			</div>
+		{:else if mesa.siguiendo}
+			<div class="creador" {@attach (caja) => caja.scrollIntoView({ block: 'nearest' })}>
+				<PasoAPaso {funciones} />
 			</div>
 		{/if}
 	{/key}
@@ -194,12 +203,12 @@
 	</p>
 {/if}
 
-{#if !bloques.length && !mesa.creando}
+{#if !bloques.length && puesto === undefined}
 	<Empezar {paseo} />
 {:else}
 	<Algoritmos {etapas} />
 	{#each bloques as bloque, i (bloque.id)}
-		{#if mesa.creando?.lugar === i}{@render creador()}{:else}{@render entre(i)}{/if}
+		{#if puesto === i}{@render abierto()}{:else}{@render entre(i)}{/if}
 		<section
 			id="bloque-{bloque.id}"
 			aria-label="{bloque.nota ? 'Nota' : 'Bloque'} {i + 1}"
@@ -265,8 +274,8 @@
 			</div>
 		</section>
 	{/each}
-	{#if mesa.creando && mesa.creando.lugar >= bloques.length}
-		{@render creador()}
+	{#if puesto !== undefined && puesto >= bloques.length}
+		{@render abierto()}
 	{:else}
 		{@render entre(bloques.length)}
 	{/if}

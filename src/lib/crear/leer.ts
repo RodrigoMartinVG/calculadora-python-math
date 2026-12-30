@@ -121,6 +121,55 @@ export function hallar(codigo: string): Hallado[] {
 	return hallados;
 }
 
+/** Dentro de estos, los datos de una llamada son nombres que solo existen ahí. */
+const APARTE = /^(Lambda|.*Comprehension)Expression$/;
+
+/** Una llamada a una de esas funciones, tal como está escrita: `mediana([3, 1, 2])`. */
+function llamadaEn(nodo: SyntaxNode, codigo: string, funciones: string[]) {
+	let hallada: { nombre: string; codigo: string } | null = null;
+	nodo.cursor().iterate(({ name, node }) => {
+		if (hallada || APARTE.test(name)) return false;
+		const quien = name === 'CallExpression' ? node.firstChild : null;
+		const nombre = quien?.name === 'VariableName' ? codigo.slice(quien.from, quien.to) : '';
+		if (funciones.includes(nombre)) hallada = { nombre, codigo: codigo.slice(node.from, node.to) };
+	});
+	return hallada as { nombre: string; codigo: string } | null;
+}
+
+/** Lo que prepara los datos de una llamada: lo que hay encima, sin las funciones. */
+const deAntes = (nodos: SyntaxNode[], codigo: string) =>
+	nodos
+		.filter(({ name }) => !/^(Function|Class|Decorated)/.test(name))
+		.map(({ from, to }) => codigo.slice(from, to).trimEnd())
+		.join('\n');
+
+/** La última llamada que no está dentro de un bucle ni de otra función. */
+export function ultimaLlamada(codigo: string, funciones: string[]) {
+	const nodos = hijos(parser.parse(codigo).topNode);
+	for (const [i, nodo] of [...nodos.entries()].toReversed()) {
+		if (!/^(Expression|Assign)Statement$/.test(nodo.name) || conErrores(nodo)) continue;
+		const llamada = llamadaEn(nodo, codigo, funciones);
+		if (llamada) return { ...llamada, antes: deAntes(nodos.slice(0, i), codigo) };
+	}
+	return null;
+}
+
+/**
+ * Lo que merece verse paso a paso de un bloque: entero, si tiene un bucle o una condición, o la
+ * función a la que llama al final. Las que define él mismo también cuentan.
+ */
+export function queSeguir(codigo: string, funciones: string[]) {
+	const nodos = hijos(parser.parse(codigo).topNode);
+	if (nodos.some(conErrores)) return null;
+	if (nodos.some(({ name }) => /^(For|While|If)Statement$/.test(name)))
+		return { nombre: null, codigo, antes: '' };
+	const ultimo = nodos.at(-1);
+	if (!ultimo || !/^(Expression|Assign)Statement$/.test(ultimo.name)) return null;
+	const suyas = [...codigo.matchAll(/^def (\w+)/gm)].map(([, nombre]) => nombre!);
+	const llamada = llamadaEn(ultimo, codigo, [...funciones, ...suyas]);
+	return llamada && { ...llamada, antes: deAntes(nodos.slice(0, -1), codigo) };
+}
+
 type Texto = (nodo: SyntaxNode) => string;
 
 /** `np.array(…)` es la misma matriz, guardada de otra forma. */

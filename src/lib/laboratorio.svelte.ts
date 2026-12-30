@@ -1,6 +1,6 @@
 /** Qué se está viendo en el laboratorio. Lo que se escribe está en el almacén. */
 import { almacen } from './almacen.svelte.ts';
-import { hallar, type Hallado } from './crear/leer.ts';
+import { hallar, ultimaLlamada, type Hallado } from './crear/leer.ts';
 import { conImportes, unir, type Obra } from './crear/python.ts';
 import { enCurso } from './python/cuaderno.svelte.ts';
 
@@ -15,6 +15,16 @@ interface Creando {
 	editar?: { bloque: number; hallado: Hallado };
 	/** Con qué se empieza: el nombre de lo que se va a dibujar. */
 	de?: string;
+}
+interface Siguiendo {
+	/** La función que se sigue, o null si es un bloque suelto. */
+	nombre: string | null;
+	/** La llamada, si ya se sabe con qué datos, o el código del bloque. */
+	codigo: string;
+	/** Lo que prepara sus datos, tal como está escrito encima de la llamada. */
+	antes: string;
+	/** En qué lugar del cuaderno se ve. */
+	lugar: number;
 }
 
 const CLAVE = 'algoritmos-mesa';
@@ -47,6 +57,8 @@ class Mesa {
 	aqui = $state<number | null>(null);
 	/** Lo que se está creando con un formulario. */
 	creando = $state.raw<Creando | null>(null);
+	/** Lo que se está viendo paso a paso. */
+	siguiendo = $state.raw<Siguiendo | null>(null);
 	/** El nombre que está abierto en la memoria. */
 	mirado = $state<string | null>(null);
 	/** Escribe en el editor en el que está el cursor. */
@@ -109,6 +121,7 @@ class Mesa {
 		this.archivo = null;
 		this.zona = 'centro';
 		this.creando = null;
+		this.siguiendo = null;
 		if (id === almacen.cuaderno.id) return;
 		this.aqui = null;
 		almacen.abrirCuaderno(id);
@@ -144,6 +157,19 @@ export function editar(bloque: number, hallado: Hallado) {
 	mesa.abrirCuaderno();
 	const lugar = almacen.bloques.findIndex(({ id }) => id === bloque) + 1;
 	mesa.creando = { que: hallado.que, lugar, editar: { bloque, hallado } };
+}
+/** Enseña paso a paso una función o un bloque, en ese lugar del cuaderno. */
+export function seguir(lo: Siguiendo) {
+	mesa.abrirCuaderno();
+	mesa.siguiendo = lo;
+}
+/** Una función de la memoria, con la última llamada que se escribió en el cuaderno. */
+export function seguirFuncion(nombre: string) {
+	for (const [i, { codigo, nota }] of [...almacen.bloques.entries()].toReversed()) {
+		const llamada = nota ? null : ultimaLlamada(codigo, [nombre]);
+		if (llamada) return seguir({ ...llamada, lugar: i + 1 });
+	}
+	seguir({ nombre, codigo: '', antes: '', lugar: trasElCursor() });
 }
 /** Añade un bloque ya ejecutado y deja el cursor en el siguiente. */
 export function poner(codigo: string, lugar = trasElCursor()) {

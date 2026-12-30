@@ -96,7 +96,11 @@
 				{/if}
 				<!-- El cuaderno se queda montado: así no se pierden ni el cursor ni el deshacer. -->
 				<div hidden={archivo !== null}>
-					{#key almacen.cuaderno.id}<Cuaderno paseo={data.paseo} etapas={data.etapas} />{/key}
+					{#key almacen.cuaderno.id}<Cuaderno
+							paseo={data.paseo}
+							etapas={data.etapas}
+							funciones={data.funciones}
+						/>{/key}
 				</div>
 			{/if}
 		</div>
