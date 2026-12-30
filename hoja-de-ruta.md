@@ -2,28 +2,37 @@
 
 Qué está hecho, qué se está haciendo y qué viene. Cambia a medida que se avanza.
 
-**Última actualización:** 29 de diciembre de 2026
+**Última actualización:** 30 de diciembre de 2026
 
 ## Ahora
 
-**Un laboratorio completo y fichas con problemas** · Te toca probar
+**Un laboratorio donde se encuentran las cosas** · En marcha
 
-Probaste la muestra y la respuesta fue «sí y no»: Euclides se cuenta mejor, y todavía falta mucho. Al laboratorio, librerías, ayudas y poder escribir scripts y usarlos desde los bloques. A las fichas, problemas para resolver, y saber cómo se arreglan los límites de la última pestaña.
+Probaste el laboratorio con archivos y la etapa 1 completa. Mejoró mucho, y quedaron tres cosas:
 
-Lo une una idea: que lo que escribas en una ficha se quede en **tu propia librería**, y la uses en el laboratorio con un `import` normal. Cómo funciona está en [docs/laboratorio.md](docs/laboratorio.md).
+- **El laboratorio está raro.** Cuesta encontrar las cosas, y la ayuda y las librerías son una lista sin fin que cuenta poco. Estaba ordenado por cómo se fue construyendo, no por lo que se quiere hacer.
+- **Falta poder crear objetos que se conviertan en código:** matrices, funciones y muchos más.
+- **En las fichas no queda claro cuál es el algoritmo oficial** y cuáles son sus variantes.
 
-- [x] [Entrega 10](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/17). Laboratorio: archivos, librerías y ayuda. Va primero porque los problemas necesitan dónde guardar
-  - [x] Archivos propios, para importar o ejecutar enteros
-  - [x] Librerías: las que hay, para qué sirven y traer otras
-  - [x] Ayuda en español, recetas y autocompletado
-- [x] [Entrega 11](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/18). La etapa 1 completa. La pruebas tú antes de seguir
-  - [x] Las cinco fichas con el guion nuevo: situación, forma torpe, atajo y uso de hoy
-  - [x] Cada caso límite que falla se resuelve: primero una pista, y después el código con lo nuevo marcado
-  - [x] «Resolver», un paso más con cuatro problemas por ficha, y seis mezclados en la página de la etapa
-  - [x] Un problema resuelto se guarda en tus funciones, y los siguientes pueden usarlas
-- [ ] Entrega 12. Laboratorio: varios cuadernos, notas, preguntas para empezar y paso a paso de tus funciones
-- [ ] Entregas 13 a 15. Las etapas 2, 3 y 4 completas, una por entrega
-- [ ] Entrega 16. Que se pueda usar a solas: avance, repaso, un escalón antes de cada problema de cierre, y el teléfono
+Antes de tocar nada se miró cómo se organizan otros diecisiete laboratorios. Cómo queda está en [docs/laboratorio.md](docs/laboratorio.md).
+
+- [ ] Entrega 12. **La mesa de trabajo**
+  - [ ] Tres zonas a ventana completa, barra fija y bloques con lo demás en un menú
+  - [ ] Varios cuadernos, cada uno con su memoria, notas y búsqueda
+  - [ ] El cuaderno vacío pregunta qué quieres hacer, y el teléfono
+- [ ] Entrega 13. **Crear:** matriz, función, lista y gráfica, y qué hacer con cada objeto
+- [ ] Entrega 14. **Consulta:** ocho temas, una página por algoritmo y las siete librerías que más se usan
+- [ ] Entrega 15. **El algoritmo oficial**, siempre a la vista, y «Variantes» en la etapa 1. **Aquí la pruebas**
+- [ ] Entrega 16. Los demás creadores y las otras ocho librerías
+- [ ] Entregas 17 a 19. Las etapas 2, 3 y 4 completas, una por entrega
+- [ ] Entrega 20. Que se pueda usar a solas: avance, repaso y un escalón antes de cada problema de cierre
+
+**Entregas 10 y 11, archivos y problemas** · Las probaste el 30 de diciembre
+
+Lo une una idea: que lo que escribas en una ficha se quede en **tu propia librería**, y la uses en el laboratorio con un `import` normal.
+
+- [x] [Entrega 10](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/17). Laboratorio: archivos, librerías y ayuda
+- [x] [Entrega 11](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/18). La etapa 1 completa: contexto, límites que se resuelven y problemas
 
 **Entregas 8 y 9, contar mejor** · Por revisar
 
@@ -45,7 +54,7 @@ Cada una va en su pull request, encima de la anterior.
 
 ## Te toca a ti
 
-- **Probar el laboratorio y la etapa 1.** Lo que más hace falta saber es si los problemas tienen la dificultad justa, porque las etapas 2 a 4 se harán igual.
+- **Nada hasta la entrega 15.** Ahí se ve el laboratorio entero y la forma definitiva de una ficha.
 - **Decidir cuándo se publica.** Las entregas van una encima de otra y se unen en orden.
 
 ## Entregas del primer bloque
@@ -65,9 +74,13 @@ Cada una es un pull request que se publica terminado.
 | 9 | **Muestra** | Portada, etapa 1 y Euclides con contexto | Por revisar |
 | 10 | **Laboratorio: archivos, librerías y ayuda** | Scripts propios, librerías de fuera, ayuda en español, recetas y autocompletado | Por revisar |
 | 11 | **Etapa 1 completa** | Contexto, límites resueltos y 20 problemas, más seis mezclados | Por revisar |
-| 12 | **Laboratorio: cuadernos** | Varios, con notas, preguntas para empezar y paso a paso de funciones propias | |
-| 13 a 15 | **Etapas 2, 3 y 4 completas** | Lo mismo que la 11, una etapa por entrega | |
-| 16 | **Usarla a solas** | Avance, repaso, escalón antes del cierre, teléfono | |
+| 12 | **La mesa de trabajo** | Tres zonas, varios cuadernos, notas, búsqueda, el cuaderno vacío y el teléfono | En marcha |
+| 13 | **Crear** | Matrices, funciones, listas y gráficas que se convierten en código | |
+| 14 | **Consulta** | La ayuda y las librerías por temas, con una página para cada cosa | |
+| 15 | **Algoritmo y variantes** | El oficial a la vista en las 20 fichas, y «Variantes» en la etapa 1 | |
+| 16 | **Lo que falta del laboratorio** | Los demás creadores, ocho librerías y paso a paso de funciones propias | |
+| 17 a 19 | **Etapas 2, 3 y 4 completas** | Contexto, límites, problemas y variantes, una etapa por entrega | |
+| 20 | **Usarla a solas** | Avance, repaso y un escalón antes del cierre | |
 
 ## Los cuatro bloques
 
@@ -109,6 +122,7 @@ Lo que se decidió distinto de lo previsto, y por qué.
 
 | Fecha | Cambio | Motivo |
 |---|---|---|
+| 30 dic 2026 | Cuatro entregas nuevas antes de las etapas 2 a 4: la mesa, Crear, Consulta y las variantes | Tras probarlo dijiste que cuesta encontrar las cosas, que falta crear objetos y que no se ve cuál es el algoritmo de cada ficha. Las etapas se rehacen una sola vez, ya con variantes |
 | 29 dic 2026 | El laboratorio va antes que las demás fichas, y cada etapa se rehace una sola vez, con contexto, límites resueltos y problemas a la vez | Lo que más echaste en falta tras la muestra. Hacerlo en tres pasadas sería abrir cada ficha tres veces |
 | 29 dic 2026 | Lo que se aprende en cada ficha se lee en la página de la etapa, y no al abrir la ficha | La ficha empieza mejor directamente por su problema, y «bucle» se explicaba tres veces |
 | 29 dic 2026 | Antes de la etapa 5 van cinco entregas para contar mejor | Falta contexto, en general y en cada paso. Es mejor arreglarlo con 20 fichas que con 91 |

@@ -4,16 +4,35 @@ El sitio para calcular, probar ideas y guardar lo que construyes. Es Python tal 
 
 Lo une todo una idea: **tu propia librería**. Lo que escribes en una ficha o en un bloque se guarda en un archivo tuyo, y desde ahí se usa con un `import` normal.
 
-## La pantalla
+## La mesa de trabajo
 
-- **A la izquierda, lo que escribes.** El cuaderno y tus archivos, en pestañas.
-- **A la derecha, lo que consultas.** Lo que hay definido, la ayuda y las librerías.
+Ocupa la ventana entera, sin título ni presentación. Cada zona contesta una pregunta.
 
-**El cuaderno** son bloques de código, uno debajo de otro. Cada uno muestra debajo lo que imprime y el valor de su última línea. Al lado lleva un número, el orden en que se ejecutó, y lo que tardó. El orden es la forma de saber de dónde sale un valor cuando se ejecutan salteados.
+| Zona | Pregunta | Qué hay |
+|---|---|---|
+| **Izquierda** | ¿Qué tengo? | Los cuadernos, las funciones (`.py`) y los datos. Buscar, crear, abrir uno del equipo y la copia de todo |
+| **Centro** | ¿Qué estoy haciendo? | El cuaderno o el archivo abierto |
+| **Derecha** | ¿Qué hay, y qué es esto? | Un panel cada vez: la memoria, la ayuda, las librerías o el problema que se está resolviendo |
 
-**Lo que hay definido** es una lista con cada nombre, su tipo y un resumen de su valor. Se actualiza al ejecutar. Al elegir un nombre se ve su contenido dibujado.
+- **Arriba, una barra que no se mueve.** El nombre de lo que está abierto con sus opciones, y Crear, Ejecutar todo, Detener y Reiniciar.
+- **Los dos lados se pliegan**, y la web recuerda cómo quedaron.
+- **Un cuaderno y un archivo son documentos iguales.** Se abren desde la misma lista y en el mismo sitio.
+- **Cada botón lleva su nombre.** Solo el de ejecutar un bloque es un dibujo, porque es el mismo en todas partes.
 
-**Los mandos** son Ejecutar, Detener, y Reiniciar y ejecutar todo.
+**Un cuaderno** son bloques, uno debajo de otro, de dos clases: código y notas. Se puede tener varios, y **cada uno tiene su propia memoria**: una `x` de uno no existe en otro.
+
+- **Un bloque de código** muestra debajo, pegado a él, lo que imprime y el valor de su última línea. A la izquierda lleva el botón de ejecutar, el orden en que se ejecutó y lo que tardó. El orden es la forma de saber de dónde sale un valor cuando se ejecutan salteados.
+- **Si se cambia después de ejecutarlo**, dice «Sin ejecutar»: lo de debajo es del código anterior.
+- **Una nota** es texto, con el formato de las fichas: `**negrita**`, listas y enlaces.
+- **Lo demás está en «Más»:** añadir debajo, subir, bajar, duplicar, pasar a un archivo y borrar.
+
+**Un cuaderno vacío pregunta qué quieres hacer** y ofrece por dónde empezar. Una de las opciones es un paseo: un cuaderno con notas que explica el laboratorio usándolo. Está en `ayuda/paseo.md`.
+
+**La memoria** es una lista con cada nombre, su tipo y un resumen de su valor. Se llama así porque es lo que se pierde al reiniciar. Al elegir un nombre se ve su contenido dibujado. Debajo están los algoritmos que ya vienen cargados.
+
+**Buscar**, con Ctrl + K o ⌘ + K, encuentra cuadernos, archivos, algoritmos, recetas y librerías.
+
+**En un teléfono se ve una zona cada vez**, y se cambia con los botones de abajo. Al escribir código aparece encima del teclado una fila con lo que más cuesta encontrar: paréntesis, corchetes, dos puntos, igual y sangría.
 
 ## Qué pasa en cada caso
 
@@ -25,6 +44,7 @@ Es lo que hace cualquier cuaderno de Python. No se añade ninguna regla propia.
 | Se cambia un archivo que ya se importó | El cuaderno sigue con la versión de antes. Para actualizarla se vuelve a ejecutar su `import` |
 | Un bloque falla a la mitad | Queda hecho lo anterior al fallo |
 | Se borra un bloque o un archivo | Lo que definió sigue existiendo hasta reiniciar |
+| Se abre otro cuaderno | Tiene su propia memoria. La del anterior sigue ahí al volver, hasta que se cierra la página |
 | Se define una función llamada `mcd` | A partir de ahí `mcd` es la tuya. Los algoritmos que la usan por dentro siguen con la original |
 | Se tapa algo de Python, como `sum = 3` | Deja de funcionar `sum(…)`. Se recupera con `del sum` o reiniciando |
 | Dos nombres apuntan a la misma lista | Al cambiar una, cambia la otra |
@@ -46,7 +66,7 @@ Los errores se explican con las mismas palabras que en las fichas, dicen en qué
 - **Se usan de dos maneras.** Para coger lo que define, `from mis_funciones import mcm`. Para ejecutarlo entero, su botón «Ejecutar»; desde un bloque, `runpy.run_path("dados.py")`.
 - **Al ejecutarlo entero no ve lo que hay en el cuaderno**, y para enseñar algo tiene que usar `print`. Es lo que pasa en cualquier Python.
 - **Lo que un programa escribe con `open(…, "w")` aparece como un archivo más.**
-- **«Pasar a un archivo»** mueve las funciones de un bloque y deja en su lugar el `import`. Añade también los `import` que esas funciones necesiten, y avisa si usan algo que solo existe en el cuaderno.
+- **«Pasar a un archivo»**, en el menú de un bloque, mueve las funciones de un bloque y deja en su lugar el `import`. Añade también los `import` que esas funciones necesiten, y avisa si usan algo que solo existe en el cuaderno.
 - **No pueden llamarse como una librería.** `random.py` taparía la de verdad, y el error que sale después no hay quien lo entienda.
 
 ## Librerías
@@ -71,7 +91,7 @@ Un panel con las que se pueden usar: para qué sirven, cuánto pesan y un ejempl
 | Cambiar, ya resuelto | **Guardar en mis_funciones.py**: tu función pasa a tu librería. O **Llevar mi versión**: añade un bloque con tu código |
 | Llevar al límite, en un caso que falla | **Intentarlo en el laboratorio**: añade un bloque con el algoritmo y la llamada que falla |
 | Resolver, y los problemas mezclados | Lo mismo que en «Cambiar». Además, tu código puede importar tus archivos: `from mis_funciones import mcm` |
-| El problema de cierre de una etapa | Se resuelve en el laboratorio. El enunciado queda a la vista, y se comprueba lo que se guarde en la variable `respuesta` |
+| El problema de cierre de una etapa | Se resuelve en el laboratorio. El enunciado queda a la derecha, junto al código, y se comprueba lo que se guarde en la variable `respuesta` |
 | Un algoritmo, en la ayuda | **Ver su ficha** |
 | Un bloque con una sola llamada a un algoritmo | **Ver paso a paso**: abre «Ejecutar» con esos números y su dibujo |
 
@@ -91,7 +111,7 @@ Las matrices se pueden escribir en una cuadrícula. Lo que hace es escribir el c
 
 ## Límites reales
 
-- **Detener borra la memoria.** La única forma de parar un cálculo en esta web es apagar Python, porque GitHub Pages no permite la otra. Los bloques y los archivos no se pierden, y «Reiniciar y ejecutar todo» lo recupera.
+- **Detener borra la memoria**, igual que Reiniciar. La única forma de parar un cálculo en esta web es apagar Python, porque GitHub Pages no permite la otra. Los bloques y los archivos no se pierden, y «Ejecutar todo», que siempre empieza de cero, lo recupera.
 - **Al recargar la página pasa lo mismo:** los bloques siguen ahí, sin ejecutar.
 - **No hay límite de tiempo**, a diferencia de las fichas. Se detiene a mano.
 - **Las salidas muy largas se cortan**, con un botón para verlas enteras.
@@ -100,9 +120,9 @@ Las matrices se pueden escribir en una cuadrícula. Lo que hace es escribir el c
 
 ## Qué se guarda
 
-Los bloques, los archivos, las librerías que se trajeron, el código de los retos y el avance, en el navegador. Los valores no: se recalculan. Lo guardado lleva un número de formato, para que un cambio en la web no lo estropee.
+Los cuadernos, los archivos, las librerías que se trajeron, el código de los retos y el avance, en el navegador. Los valores no: se recalculan. Lo guardado lleva un número de formato, para que un cambio en la web no lo estropee.
 
-Se puede bajar un archivo con todo para tener una copia o pasarlo a otro dispositivo. El cuaderno también se baja aparte, y funciona en cualquier Python: como un solo `.py` con los algoritmos que usa o, si usa archivos tuyos, como un `.zip` con todo. Al abrir un archivo no se ejecuta nada hasta pulsar el botón.
+Se puede bajar un archivo con todo para tener una copia o pasarlo a otro dispositivo. Cada cuaderno también se baja aparte, y funciona en cualquier Python: como un solo `.py` con los algoritmos que usa o, si usa archivos tuyos, como un `.zip` con todo. Las notas van como comentarios. Al abrir un archivo no se ejecuta nada hasta pulsar el botón.
 
 ## Qué no va a tener
 
@@ -115,7 +135,10 @@ Recálculo automático, notación propia, órdenes que no son de Python, como `%
 | Entrega 6 | Cuaderno, lo que hay definido, detener y reiniciar, guardado, algoritmos, cuadrícula de matrices, enlaces con las fichas y los cierres de las etapas 1 a 3 |
 | Entrega 7 | Copia de seguridad en un archivo, bajar como `.py`, medir tiempos |
 | Entrega 10 | Archivos propios, librerías, ayuda y autocompletado |
-| Entrega 12 | Varios cuadernos con nombre, notas entre bloques, moverlos, preguntas para empezar, «Ver paso a paso» también para funciones propias |
+| Entrega 12 | La mesa de trabajo: tres zonas, varios cuadernos con su memoria, notas, mover bloques, buscar, el cuaderno vacío y el teléfono |
+| Entrega 13 | Crear: matrices, funciones, listas y gráficas que se convierten en código, y qué hacer con cada objeto de la memoria |
+| Entrega 14 | Consulta: la ayuda y las librerías por temas, con una página para cada una |
+| Entrega 16 | Los demás creadores: tablas de datos, redes, polinomios, sistemas, azar y comparar. «Ver paso a paso» también para funciones propias |
 | Etapas 5 a 8 | Dibujar redes, diccionarios y objetos |
 | Etapas 13 a 16 | Simulaciones animadas y sonido |
 
