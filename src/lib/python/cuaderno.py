@@ -42,6 +42,8 @@ exec(INICIO, ambiente)
 # Los archivos de quien escribe van en su propia carpeta, la primera donde Python busca.
 CARPETA = os.path.realpath(tempfile.mkdtemp())
 sys.path.insert(0, CARPETA)
+# Sin guardar nada ya preparado: un cambio rápido del mismo tamaño no se notaría.
+sys.dont_write_bytecode = True
 os.chdir(CARPETA)
 puestos = {}  # lo que la web sabe que hay en la carpeta
 

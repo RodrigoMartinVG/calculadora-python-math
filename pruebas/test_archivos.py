@@ -25,6 +25,13 @@ def test_un_bloque_importa_un_archivo(ejecutar):
     assert ejecutar("import areas", {})["error"]["tipo"] == "ModuleNotFoundError"
 
 
+def test_un_cambio_del_mismo_tamano_y_en_el_mismo_segundo_se_nota(ejecutar):
+    """Python solo compara el tamaño y la hora para saber si vale lo que tenía preparado."""
+    for n in range(1, 9):
+        r = ejecutar("from uno import x\nx", {"uno.py": f"x = {n}\n"})
+        assert r["valor"] == str(n)
+
+
 def test_un_archivo_usa_otro(ejecutar):
     cubos = "from areas import area\ndef cubo(lado):\n    return lado * area(lado)\n"
     archivos = {"areas.py": AREAS, "cubos.py": cubos}
