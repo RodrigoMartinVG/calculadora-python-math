@@ -55,7 +55,7 @@ Los límites **ya se resuelven en las quince fichas de las etapas 1 a 3**, dentr
   - [x] Las cinco fichas, con los nueve pasos: contexto, límites resueltos, dos variantes y «En la práctica» en cada una
   - [x] Veinte problemas, cuatro por ficha, y seis mezclados
   - [x] Todo comprobado en el navegador, con ratón, teclado y teléfono. Una lectura de principio a fin encontró treinta cosas que ninguna prueba ve, y están corregidas. La más seria: se atribuía a Euclides algo que demostró Euler
-- [ ] Entrega 22. **La etapa 3 completa**. En marcha
+- [x] Entrega 22. [**La etapa 3 completa**](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/32). Por revisar
   - [x] Qué lleva cada ficha, en [docs/recorrido.md](docs/recorrido.md): con qué situación se abre, qué se resuelve, con qué se compara y qué se mide
   - [x] Las cinco fichas, con los nueve pasos: contexto, límites resueltos, dos variantes y «En la práctica» en cada una
   - [x] Veinte problemas, cuatro por ficha, y seis mezclados
@@ -150,7 +150,7 @@ Cada una es un pull request que se publica terminado.
 | 19 | **Lo que falta del laboratorio** | Ocho librerías, paso a paso de funciones propias y los demás creadores | Por revisar |
 | 20 | **En la práctica** | Cómo se resuelve con las librerías que usa todo el mundo, en las cinco fichas de la etapa 1 | Por revisar |
 | 21 | **Etapa 2 completa** | Contexto, límites resueltos, variantes y «En la práctica» en las cinco fichas de listas, con 20 problemas y seis mezclados | Por revisar |
-| 22 | **Etapa 3 completa** | Lo mismo en las cinco fichas de tablas: contexto, límites resueltos, variantes, «En la práctica», 20 problemas y seis mezclados | En marcha |
+| 22 | **Etapa 3 completa** | Lo mismo en las cinco fichas de tablas: contexto, límites resueltos, variantes, «En la práctica», 20 problemas y seis mezclados | Por revisar |
 | 23 | **Etapa 4 completa** | Lo mismo en las cinco de buscar y ordenar | |
 | 24 | **Usarla a solas** | Avance, repaso y un escalón antes del cierre | |
 
