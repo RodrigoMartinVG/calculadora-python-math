@@ -28,12 +28,12 @@ Va antes que lo que quedaba, porque todo lo que se construya después nace con e
   - [x] En el borde de cada bloque: + Código, + Nota y + Crear, para que se vea dónde va a caer
   - [x] En el explorador: «•••» en cada fila, y soltar archivos encima
   - [x] La memoria, solo para lo tuyo. Los algoritmos, en una franja al comienzo, por etapas
-- [ ] Entrega 18. **Resultados.** En marcha
-  - [ ] Copiar un resultado o un error, y copiar o bajar una gráfica como PNG o SVG
-  - [ ] Las fórmulas de `sympy`, como en un libro. También en las notas
-  - [ ] Tablas: las de `numpy`, las de `pandas` y las listas que salen de leer un `.csv`
-  - [ ] Un `.csv` visto como tabla, con las líneas para leerlo
-  - [ ] Jupyter: bajar un cuaderno como `.ipynb`, con sus resultados, y abrir los de otros
+- [x] [Entrega 18](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/26). **Resultados**
+  - [x] Copiar un resultado o un error, y copiar o bajar una gráfica como PNG o SVG
+  - [x] Las fórmulas de `sympy`, como en un libro. También en las notas
+  - [x] Tablas: las de `numpy`, las de `pandas` y las listas que salen de leer un `.csv`
+  - [x] Un `.csv` visto como tabla, con las líneas para leerlo
+  - [x] Jupyter: bajar un cuaderno como `.ipynb`, con sus resultados, y abrir los de otros
 - [ ] Entrega 19. Los demás creadores y las otras ocho librerías
 
 **Después, las fichas: cómo se hace de verdad, y cómo se superan los límites**
@@ -132,7 +132,7 @@ Cada una es un pull request que se publica terminado.
 | 15 | **Algoritmo y variantes** | El oficial a la vista en las 20 fichas, y «Variantes» en la etapa 1 | Por revisar |
 | 16 | **La estética nueva** | Niveles de fondo, iconos, código en colores y un solo botón principal, en toda la web | Por revisar |
 | 17 | **Cada acción en su sitio** | El laboratorio, con las acciones de la web, del cuaderno y del bloque separadas | Por revisar |
-| 18 | **Resultados** | Copiar, bajar gráficas, fórmulas, `.csv` como tabla y `.ipynb` | En marcha |
+| 18 | **Resultados** | Copiar, bajar gráficas, fórmulas, `.csv` como tabla y `.ipynb` | Por revisar |
 | 19 | **Lo que falta del laboratorio** | Los demás creadores, ocho librerías y paso a paso de funciones propias | |
 | 20 | **En la práctica** | Cómo se resuelve con las librerías que usa todo el mundo, en las cinco fichas de la etapa 1 | |
 | 21 a 23 | **Etapas 2, 3 y 4 completas** | Contexto, límites resueltos, variantes, «En la práctica» y problemas, una etapa por entrega | |
