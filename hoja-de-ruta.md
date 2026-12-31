@@ -89,7 +89,7 @@ Los límites **se resuelven en las veinte fichas**, dentro de «Llevar al límit
   - [x] «No entendí esto» prometía ayuda y abría un formulario: dice lo que hace
   - [x] En el teléfono, «Ejecutar» empieza por el dibujo y sus botones, y el código va justo debajo
   - [x] Todo comprobado en Chrome, en Safari y en un teléfono simulado
-- [x] Entrega 25, segunda parte. **Buenas prácticas en los problemas**, y no solo contadas en las fichas. Lo pediste. Nada bloquea: se puede resolver y avanzar sin tocarlas. Van de una en una, y en la etapa 1 vienen casi hechas. Por revisar. Cómo es, en [docs/plan.md](docs/plan.md#buenas-prácticas-en-los-problemas)
+- [x] Entrega 25, segunda parte. [**Buenas prácticas en los problemas**](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/36), y no solo contadas en las fichas. Lo pediste. Nada bloquea: se puede resolver y avanzar sin tocarlas. Van de una en una, y en la etapa 1 vienen casi hechas. Por revisar. Cómo es, en [docs/plan.md](docs/plan.md#buenas-prácticas-en-los-problemas)
   - [x] «Tu propio caso»: añadir uno, con lo que se le da a la función y lo que debería salir
   - [x] Del caso que falla, al paso a paso, en la misma página y con tu código
   - [x] «Rómpelo», en las 20 fichas: una función que parece correcta, y hay que encontrar el dato que la hace fallar
