@@ -53,8 +53,9 @@ const fuenteVariantes = Object.values(
 	})
 ).join();
 /** Los arreglos y las variantes, que en la librería están aparte. */
-export const deVariantes = (funcion: string, donde: string) =>
-	extraerFunciones(fuenteVariantes, [funcion], donde);
+/** Una función de las variantes, o varias que van juntas, separadas por comas. */
+export const deVariantes = (funciones: string, donde: string) =>
+	extraerFunciones(fuenteVariantes, funciones.split(', '), donde);
 
 const recorrido = Object.values(
 	import.meta.glob<string>('/docs/recorrido.md', { query: '?raw', import: 'default', eager: true })
@@ -457,6 +458,7 @@ function leerPaso(texto: string, algoritmo: Algoritmo, donde: string): Bloque[] 
 						return {
 							expresion: caso.slice(0, caso.lastIndexOf(' = ')),
 							comentario: enLinea(comentario),
+							fuente: algoritmo.fuente,
 							arreglo: null
 						};
 					})
@@ -487,7 +489,7 @@ function leerPaso(texto: string, algoritmo: Algoritmo, donde: string): Bloque[] 
 			}
 			case 'arreglado': {
 				if (!arreglo) throw new Error(`${donde}: «arreglado» va después de «arreglo»`);
-				arreglo.funcion = contenido;
+				arreglo.funcion = contenido.split(', ')[0] ?? '';
 				arreglo.fuente = deVariantes(contenido, donde);
 				arreglo.lineas = resaltar(arreglo.fuente);
 				const nuevas = distintas(arreglo.fuente, algoritmo.fuente);
@@ -596,6 +598,18 @@ function leerFicha(ruta: string, contenido: string): Ficha {
 		};
 	});
 
+	const modulo = modulos[`/algoritmos/etapa_${etapa}.py`] ?? '';
+	const acompanantes = new Map(
+		acompanan.map((nombre) => [nombre, extraerFunciones(modulo, [nombre], ruta)])
+	);
+	for (const bloque of pasos.flatMap(({ bloques }) => bloques)) {
+		if (bloque.tipo !== 'limite') continue;
+		for (const caso of bloque.casos) {
+			const suya = acompanantes.get(/\w+(?=\()/.exec(caso.expresion)?.[0] ?? '');
+			if (suya) caso.fuente = suya;
+		}
+	}
+
 	return {
 		id,
 		etapa: Number(etapa),
@@ -623,7 +637,7 @@ function leerFicha(ruta: string, contenido: string): Ficha {
 		acompanan,
 		funciones: [...funciones, ...acompanan].map((nombre) => ({
 			nombre,
-			codigo: extraerFunciones(modulos[`/algoritmos/etapa_${etapa}.py`] ?? '', [nombre], ruta)
+			codigo: extraerFunciones(modulo, [nombre], ruta)
 		})),
 		pasos
 	};

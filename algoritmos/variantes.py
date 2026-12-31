@@ -7,6 +7,7 @@ Cada una se enseña en el paso «Variantes» de su ficha. Se traen por su nombre
 
 import math
 import random
+import secrets
 from fractions import Fraction
 
 from .ayuda import DE_VARIANTES
@@ -22,7 +23,7 @@ from .etapa_9 import determinante_rapido, identidad, inversa, potencia_matriz, r
 from .etapa_10 import (
     azar,
     delata,
-    desde_restos,
+    es_primo_probable,
     euclides_extendido,
     inverso,
     potencia_modular,
@@ -2323,14 +2324,38 @@ def es_primo_seguro(n):
     return True
 
 
+def crear_claves_probando(p, q):
+    n = p * q
+    vuelta = (p - 1) * (q - 1)
+    e = 3
+    while math.gcd(e, vuelta) != 1:
+        e += 2
+    d = 1
+    while e * d % vuelta != 1:
+        d += 1
+    return (n, e), (n, d)
+
+
+def crear_claves_estandar(p, q):
+    if p == q or not es_primo_probable(p) or not es_primo_probable(q):
+        raise ValueError("hacen falta dos primos distintos")
+    n = p * q
+    vuelta = math.lcm(p - 1, q - 1)
+    e = 65537
+    d = pow(e, -1, vuelta)
+    return (n, e), (n, d)
+
+
 def cifrar_por_trozos(mensaje, publica):
-    letras = mensaje.encode()
-    cabe = (publica[0].bit_length() - 1) // 8
     n, e = publica
-    return [
-        pow(int.from_bytes(b"\x01" + letras[i : i + cabe - 1]), e, n)
-        for i in range(0, len(letras), cabe - 1)
-    ]
+    letras = mensaje.encode()
+    cabe = (n.bit_length() - 1) // 8 - 1
+    trozos = []
+    for i in range(0, len(letras), cabe):
+        delante = bytes([secrets.randbelow(255) + 1])
+        numero = int.from_bytes(delante + letras[i : i + cabe])
+        trozos.append(pow(numero, e, n))
+    return trozos
 
 
 def descifrar_por_trozos(trozos, privada):
@@ -2338,20 +2363,9 @@ def descifrar_por_trozos(trozos, privada):
     letras = b""
     for trozo in trozos:
         numero = pow(trozo, d, n)
-        letras += numero.to_bytes((numero.bit_length() + 7) // 8)[1:]
+        largo = (numero.bit_length() + 7) // 8
+        letras += numero.to_bytes(largo)[1:]
     return letras.decode()
-
-
-def cifrar_letras(mensaje, publica):
-    n, e = publica
-    return [pow(ord(letra), e, n) for letra in mensaje]
-
-
-def descifrar_con_primos(cifrado, d, p, q):
-    con_p = pow(cifrado % p, d % (p - 1), p)
-    con_q = pow(cifrado % q, d % (q - 1), q)
-    numero = desde_restos([con_p, con_q], [p, q])
-    return numero.to_bytes((numero.bit_length() + 7) // 8).decode()
 
 
 __all__ = list(DE_VARIANTES)

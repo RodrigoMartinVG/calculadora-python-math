@@ -470,7 +470,7 @@ AYUDA = {
     >>> es_primo_probable(561)
     False
 
-    Si dice que no, es seguro. Si dice que sí, casi: se equivoca menos de una vez en un billón.""",
+    Si dice que no, es seguro. Si dice que sí, casi: el primero que la engaña tiene 15 cifras.""",
     "crear_claves": """Las dos claves de RSA: la que se da a todos y la que se guarda.
 
     >>> crear_claves(1000003, 1000033)
@@ -1762,12 +1762,25 @@ DE_VARIANTES = {
     True
 
     Usa trece testigos que nunca se equivocan juntos. Con más cifras da ValueError.""",
+    "crear_claves_probando": """Las dos claves de RSA, buscando la que abre uno por uno.
+
+    >>> crear_claves_probando(5, 11)
+    ((55, 3), (55, 27))
+
+    Con primos de cuatro cifras ya tarda demasiado. Úsala solo para ver por qué.""",
+    "crear_claves_estandar": """Las dos claves de RSA, como las crean los programas de verdad.
+
+    >>> crear_claves_estandar(1000003, 1000033)
+    ((1000036000099, 65537), (1000036000099, 149902609889))
+
+    Comprueba que los dos sean primos y distintos. Si no, da ValueError.""",
     "cifrar_por_trozos": """Cifra un mensaje de cualquier largo, partiéndolo en trozos que quepan.
 
     >>> trozos = cifrar_por_trozos("HOY A LAS SEIS", (1000036000099, 5))
     >>> len(trozos)
     5
 
+    Cada trozo lleva delante un byte al azar, y por eso da números distintos cada vez.
     Se lee con descifrar_por_trozos.""",
     "descifrar_por_trozos": """Lee un mensaje cifrado con cifrar_por_trozos.
 
@@ -1776,16 +1789,4 @@ DE_VARIANTES = {
     'HOY A LAS SEIS'
 
     Hace falta la clave privada.""",
-    "cifrar_letras": """Cifra cada letra por separado, como si fuera un mensaje entero.
-
-    >>> cifrar_letras("ANA", (3233, 17))
-    [2790, 3165, 2790]
-
-    No protege: la misma letra da siempre el mismo número, y se cuentan.""",
-    "descifrar_con_primos": """Lee un mensaje usando los dos primos por separado.
-
-    >>> descifrar_con_primos(647913377002, 200006800013, 1000003, 1000033)
-    'HOY'
-
-    Lo mismo que descifrar, y unas tres veces más rápido con claves de verdad.""",
 }

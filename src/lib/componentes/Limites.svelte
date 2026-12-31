@@ -16,10 +16,10 @@
 	/** Los que ya han contestado alguna vez: hasta entonces no se ofrece cómo resolverlo. */
 	let vistos = $state<Record<string, boolean>>({});
 
-	async function ejecutar(expresion: string) {
+	async function ejecutar({ expresion, fuente }: (typeof casos)[number]) {
 		estados[expresion] = 'ejecutando';
 		try {
-			const r = await python.pedir('una', algoritmo.fuente, expresion);
+			const r = await python.pedir('una', fuente, expresion);
 			estados[expresion] = {
 				texto: r.resultado ?? explicar(r, algoritmo.funcion),
 				esCodigo: r.resultado !== null
@@ -43,7 +43,8 @@
 {/snippet}
 
 <ul class="pieza filas">
-	{#each casos as { expresion, comentario, arreglo } (expresion)}
+	{#each casos as caso (caso.expresion)}
+		{@const { expresion, comentario, fuente, arreglo } = caso}
 		<li>
 			<div class="fila">
 				<code><PorFilas texto={expresion} /></code>
@@ -51,7 +52,7 @@
 					type="button"
 					aria-label="Ejecutar {expresion}"
 					disabled={estados[expresion] === 'ejecutando'}
-					onclick={() => ejecutar(expresion)}
+					onclick={() => ejecutar(caso)}
 				>
 					Ejecutar
 				</button>
@@ -59,7 +60,7 @@
 			<div class={{ responde: estados[expresion] }}>
 				<div aria-live="polite">{@render salida(estados[expresion], comentario)}</div>
 				{#if arreglo && vistos[expresion]}
-					<Arreglo {arreglo} {expresion} fuente={algoritmo.fuente} />
+					<Arreglo {arreglo} {expresion} {fuente} />
 				{/if}
 			</div>
 		</li>

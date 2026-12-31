@@ -297,6 +297,12 @@ export type Bloque =
 	| { tipo: 'laboratorio'; codigo: string; lineas: string[] }
 	| {
 			tipo: 'limite';
-			casos: { expresion: string; comentario: string; arreglo: Arreglo | null }[];
+			casos: {
+				expresion: string;
+				comentario: string;
+				/** El código de la función que nombra: la oficial, o una de las que la acompañan. */
+				fuente: string;
+				arreglo: Arreglo | null;
+			}[];
 	  }
 	| { tipo: 'problemas'; problemas: Problema[]; romper: Rompible | null };

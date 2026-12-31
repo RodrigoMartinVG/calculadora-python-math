@@ -8,7 +8,7 @@ Cada ficha es un archivo `etapa-N/M-nombre.md`. El algoritmo está en `algoritmo
 # Título
 funcion: nombre de la función en Python
 con: otras funciones que se enseñan encima, como `vecinos` (opcional)
-acompañan: otras de la librería que promete el título, como `traza` (opcional)
+acompañan: otras de la librería que promete el título, como `traza`. Un caso límite puede ser de una de ellas (opcional)
 entradas: a = 48, b = 18. También listas, [3, 1, 2], matrices, [[1, 2], [3, 4]], y funciones, lambda x: x - 3
 invariante: expresión que no cambia de una vuelta a otra (opcional)
 observar: expresión que interesa ver en cada vuelta (opcional)
@@ -55,7 +55,7 @@ Siempre estos títulos y en este orden. Lo que no es un bloque especial es texto
 - **`cambiar`**: `funcion`, `pista` y `casos`, separados por punto y coma: `f(1) = 2; f(2) = 4`.
 - **`limite`**: un caso por línea: `f(1) = 2 | comentario`. Con `LIMITE` como resultado se comprueba que el cálculo se detiene; con `MEMORIA`, que no cabe en la memoria del navegador, y con el nombre de un error, como `IndexError`, que falla con ese error.
 - **`arreglo`**: cómo se resuelve un caso límite que falla. Lleva `caso`, escrito igual que en `limite`; `pista`, para pensarlo antes; `idea`; `prueba`, con el mismo formato que `casos`, que puede esperar un error como `ValueError`; y `cuesta`, si se pierde algo a cambio.
-- **`arreglado`**: el nombre de la función con el arreglo puesto, que está en `algoritmos/variantes.py`. Va justo detrás. En la web se marcan las líneas nuevas. Si no hay que cambiar el programa, sino los datos, no se pone. Un `python-nuevo` detrás de un arreglo se enseña dentro de él.
+- **`arreglado`**: el nombre de la función con el arreglo puesto, que está en `algoritmos/variantes.py`. Va justo detrás. Si son dos que no se entienden una sin la otra, como cifrar y descifrar, las dos, separadas por una coma. En la web se marcan las líneas nuevas. Si no hay que cambiar el programa, sino los datos, no se pone. Un `python-nuevo` detrás de un arreglo se enseña dentro de él.
 - **`datos`**: de dónde sale cada número que se cuenta en el texto. No se ve en la web: solo lo leen las pruebas. `veces(8, "criba(1000)") = 1411` comprueba la cuenta y que el texto diga «1411». También vale `vueltas("es_primo(7)")`, y con las variantes. Con `= True` se comprueba algo que no es un número, como `8 * 60 / 2**9 < 1 = True`, y no se busca en el texto.
 
 - **`laboratorio`**: código que se enseña con un botón para abrirlo en el laboratorio. Las pruebas lo ejecutan.

@@ -157,6 +157,8 @@ def usa(codigo):
                 cosas.add('""')
             case ast.Constant(value=int() | float()):
                 pass
+            case ast.Constant(value=bytes()):
+                cosas.add('b""')
             case ast.Call(func=ast.Name(id="range"), args=[_, _, _]):
                 cosas |= {"range", "`range` con salto"}
             case ast.Call(func=ast.Name(id=nombre)):
@@ -221,6 +223,8 @@ def explica(ficha):
             cosas |= {"raise", error[1]}
         if traidas := re.match(r"from [\w.]+ import ([\w, ]+)", cosa):
             cosas |= {"from … import", *traidas[1].split(", ")}
+        if suyo := re.fullmatch(r"int(\.\w+\(\))", cosa):  # int.from_bytes()
+            cosas.add(suyo[1])
         if re.match(r"assert \w+ == \w+", cosa):
             cosas |= {"assert", "=="}
         if dentro := re.fullmatch(r"(\w+\.\w+)(\.\w+\(\))", cosa):  # np.linalg.multi_dot()

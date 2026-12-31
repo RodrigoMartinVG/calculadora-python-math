@@ -156,6 +156,8 @@ class Ficha:
         modulo = RAIZ / "algoritmos" / f"{ruta.parent.name.replace('-', '_')}.py"
         con = self.datos["con"].split(", ") if "con" in self.datos else []
         self.fuente = motor.extraer(modulo.read_text(), *con, self.datos["funcion"])
+        acompanan = [x for x in self.datos.get("acompañan", "").split(", ") if x]
+        self.suyas = {x: motor.extraer(modulo.read_text(), x) for x in acompanan}
         self.guion = {
             "invariante": self.datos.get("invariante"),
             "observar": self.datos.get("observar"),
@@ -173,6 +175,10 @@ class Ficha:
         self.llamada = self.datos.get("llamada", por_defecto)
         self.ejemplo = motor.llenar(con_huecos(self.llamada, self.nombres), self.valores)
 
+    def fuente_de(self, expresion):
+        """El código de la función que nombra un caso: la oficial, o una de las que la acompañan."""
+        return self.suyas.get(re.search(r"\w+(?=\()", expresion)[0], self.fuente)
+
     def limites(self):
         """Los casos límite: expresión, resultado esperado y comentario."""
         for linea in self.bloques["limite"].split("\n"):
@@ -186,7 +192,8 @@ class Ficha:
             if lenguaje == "arreglo":
                 arreglos.append((campos(contenido), self.fuente))
             elif lenguaje == "arreglado":
-                arreglos[-1] = (arreglos[-1][0], motor.extraer(VARIANTES, contenido))
+                fuente = motor.extraer(VARIANTES, *contenido.split(", "))
+                arreglos[-1] = (arreglos[-1][0], fuente)
         return arreglos
 
 
@@ -250,7 +257,10 @@ def test_el_ejemplo_funciona_y_el_invariante_no_cambia(ficha):
 def test_cada_paso_tiene_su_frase(ficha):
     limites = [e for e, esperado, _ in ficha.limites() if esperado != "MEMORIA"]
     for expresion in [ficha.ejemplo, *limites]:
-        e = motor.Ejecucion(ficha.fuente, expresion, **ficha.guion)
+        fuente = ficha.fuente_de(expresion)
+        if fuente != ficha.fuente:
+            continue  # las frases son de la oficial
+        e = motor.Ejecucion(fuente, expresion, **ficha.guion)
         for paso in e.pasos:
             assert "devuelve" in paso or paso["frase"], (expresion, paso["linea"])
             if "devuelve" in paso and e.error:
@@ -332,7 +342,7 @@ def test_los_casos_limite_son_ciertos(ficha):
     for expresion, esperado, comentario in ficha.limites():
         if esperado == "MEMORIA":
             continue  # depende de la memoria que da el navegador: se comprueba en e2e
-        e = motor.Ejecucion(ficha.fuente, expresion)
+        e = motor.Ejecucion(ficha.fuente_de(expresion), expresion)
         if esperado == "LIMITE":
             assert e.detenido, expresion
             continue
@@ -499,8 +509,8 @@ def test_el_paso_de_variantes_termina_diciendo_cual_usar(ficha):
     nombradas = set(re.findall(r"^\|.+?\| [^`|]*`(\w+)`", ficha.cual, re.M))
     assert ficha.datos["funcion"] in nombradas
     assert {variante.funcion for variante in ficha.variantes} <= nombradas
-    arreglos = [x for lenguaje, x in separar_bloques(ficha.contenido) if lenguaje == "arreglado"]
-    assert {*arreglos} <= nombradas
+    bloques = separar_bloques(ficha.contenido)
+    assert {x.split(", ")[0] for lenguaje, x in bloques if lenguaje == "arreglado"} <= nombradas
 
 
 def test_todas_las_variantes_se_ensenan():
@@ -508,7 +518,9 @@ def test_todas_las_variantes_se_ensenan():
     ensenadas = {variante.funcion for variante, _ in VARIANTES_Y_FICHAS}
     for ruta in RUTAS:
         bloques = separar_bloques(ruta.read_text())
-        ensenadas |= {contenido for lenguaje, contenido in bloques if lenguaje == "arreglado"}
+        for lenguaje, contenido in bloques:
+            if lenguaje == "arreglado":  # a veces son dos que van juntas
+                ensenadas |= {*contenido.split(", ")}
     assert ensenadas == {*re.findall(r"^(?:def|class) (\w+)", VARIANTES, re.M)}
 
 
@@ -539,13 +551,17 @@ def test_se_dice_que_pasa_con_cada_limite(ficha):
             if daba == "MEMORIA":
                 continue  # depende de la memoria que da el navegador: se comprueba en e2e
             nombre = expresion.split("(")[0]
-            if not re.search(
-                rf"^(def {re.escape(nombre)}\(|class {re.escape(nombre)}:)", fuentes, re.M
+            if (
+                not re.search(
+                    rf"^(def {re.escape(nombre)}\(|class {re.escape(nombre)}:)", fuentes, re.M
+                )
+                and nombre not in ficha.suyas
             ):  # una cuenta de Python, como `0.1 + 0.2 == 0.3`
                 assert repr(eval(expresion)) == daba, expresion
                 continue
             es_la_oficial = nombre == ficha.datos["funcion"]  # con las que se enseñan encima
-            fuente = ficha.fuente if es_la_oficial else motor.extraer(fuentes, nombre)
+            suya = ficha.suyas.get(nombre) or motor.extraer(fuentes, nombre)
+            fuente = ficha.fuente if es_la_oficial else suya
             e = motor.Ejecucion(fuente, expresion)
             if daba == "LIMITE":
                 assert e.detenido, expresion

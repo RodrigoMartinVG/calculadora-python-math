@@ -17,6 +17,11 @@ import algoritmos
 
 # Cambios que dan siempre lo mismo que la solución, o algo igual de bueno.
 IGUALES = {
+    # Los textos que caben en esa clave ocupan cuatro bytes, y ninguno empieza por un byte 1.
+    "rsa": {
+        "largo = (numero.bit_length() + 7) // 8 → largo = (numero.bit_length() + 6) // 8",
+        "largo = (numero.bit_length() + 7) // 8 → largo = (numero.bit_length() + 7) // 9",
+    },
     # Ni el 1 ni el último delatan a nadie, y no se conoce un número que solo descubra el 21.
     "miller-rabin": {
         "range(2, min(n - 1, 22)) → range(1, min(n - 1, 22))",
@@ -143,6 +148,9 @@ IGUALES_PROBLEMAS = {
     "descifrar_multiplicado": {"'A' <= letra <= 'Z' → 'A' < letra <= 'Z'"},
     "cuantos_se_deshacen": {"range(1, m) → range(0, m)"},
     # El 2 y su pareja mienten muy pocas veces, y con números que tienen cientos de mentirosos.
+    # Los códigos del 0 al 255 llegan a la «ÿ», y dos números siempre comparten el 1.
+    "leer_letras": {"range(256) → range(255)", "range(256) → range(257)"},
+    "abrir_con_otra": {"p == 1 → p <= 1"},
     "mentirosos": {"range(2, n - 1) → range(2, n - 2)", "range(2, n - 1) → range(3, n - 1)"},
     # El 1 da siempre 1, el 4 no engaña a nadie, y un resto que se puede deshacer nunca es 0.
     "enganosos": {
