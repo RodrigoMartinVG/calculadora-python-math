@@ -1,13 +1,14 @@
 """Los problemas con los que se cierra cada etapa: su solución da la respuesta que se espera."""
 
 import ast
+import math
 import re
 from pathlib import Path
 
 import pytest
 
 import algoritmos
-from algoritmos import divisores, es_primo, factorizar, producto
+from algoritmos import divisores, es_primo, factorizar, permutaciones, producto
 
 CIERRES = sorted(Path(__file__).parent.parent.glob("fichas/etapa-*/cierre.md"))
 
@@ -57,3 +58,28 @@ def test_lo_que_cuentan_los_caminos():
     assert red == [[int(j in unidos[i]) for j in range(5)] for i in range(5)]
     assert caminos(0, 4, 4) == 6
     assert producto(red, red)[0][3] == caminos(0, 3, 2) == 1
+
+
+def test_lo_que_cuentan_los_cuadrados_magicos():
+    texto = next(a for a in CIERRES if a.parent.name == "etapa-6").read_text()
+    ambiente = {"permutaciones": permutaciones}
+    exec(bloque(texto, "solucion"), ambiente)
+    magicos = ambiente["magicos"]
+    assert {c[4] for c in magicos} == {5}
+    giro, espejo = [6, 3, 0, 7, 4, 1, 8, 5, 2], [2, 1, 0, 5, 4, 3, 8, 7, 6]
+    iguales = [magicos[0]]
+    for c in iguales:  # girado o en un espejo, y otra vez
+        iguales += [d for d in ([c[i] for i in giro], [c[i] for i in espejo]) if d not in iguales]
+    assert sorted(iguales) == sorted(magicos)
+
+    def llamadas(faltan, puestos, recorta):
+        fila = puestos[-3:]
+        if recorta and puestos and len(puestos) % 3 == 0 and sum(fila) != 15:
+            return 1
+        if not recorta and len(faltan) == 1:
+            return 1
+        return 1 + sum(llamadas(faltan - {x}, [*puestos, x], recorta) for x in faltan)
+
+    todos = frozenset(range(1, 10))
+    assert 14_000 < llamadas(todos, [], True) < 15_000 and llamadas(todos, [], False) > 600_000
+    assert math.factorial(16) > 20 * 10**12  # los órdenes de un cuadrado de cuatro por cuatro

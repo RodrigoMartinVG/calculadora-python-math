@@ -184,4 +184,23 @@
 			font-size: 0.75rem;
 		}
 	}
+	/* En lo más estrecho, la cuenta baja a la línea de abajo. */
+	@container (max-width: 18rem) {
+		.fila {
+			grid-template-columns: 1fr auto;
+			row-gap: 0;
+		}
+		code {
+			align-self: end;
+		}
+		.cuenta {
+			grid-row: 2;
+			align-self: start;
+			min-height: 1.5rem;
+		}
+		svg {
+			grid-row: 1 / 3;
+			grid-column: 2;
+		}
+	}
 </style>

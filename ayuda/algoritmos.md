@@ -589,6 +589,7 @@ factorial(5), math.factorial(5), math.perm(8, 3), math.comb(5, 3)
 ```
 
 ```salida
+(120, 120, 336, 10)
 ```
 
 ## hanoi
@@ -603,6 +604,7 @@ hanoi(3, "A", "C", "B"), 2**3 - 1
 ```
 
 ```salida
+(['AC', 'AB', 'CB', 'AC', 'BA', 'BC', 'AC'], 7)
 ```
 
 ## permutaciones
@@ -619,6 +621,7 @@ permutaciones([1, 2, 3]), list(permutations([1, 2, 3], 2))
 ```
 
 ```salida
+([[1, 2, 3], [1, 3, 2], [2, 1, 3], [2, 3, 1], [3, 1, 2], [3, 2, 1]], [(1, 2), (1, 3), (2, 1), (2, 3), (3, 1), (3, 2)])
 ```
 
 ## subconjuntos
@@ -635,6 +638,7 @@ subconjuntos([1, 2, 5]), list(combinations([1, 2, 5], 2))
 ```
 
 ```salida
+([[], [5], [2], [2, 5], [1], [1, 5], [1, 2], [1, 2, 5]], [(1, 2), (1, 5), (2, 5)])
 ```
 
 ## determinante
@@ -651,4 +655,5 @@ determinante([[1, 2, 3], [4, 5, 6], [7, 8, 9]]), abs(numpy.linalg.det([[1, 2, 3]
 ```
 
 ```salida
+(0, np.True_)
 ```

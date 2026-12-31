@@ -196,6 +196,8 @@ for (const [ficha, titulo] of [
 	['busqueda-binaria', 'Un igual que sobraba'],
 	['biseccion', 'Si se pasa, hacia la izquierda'],
 	['derivada-numerica', 'Antes de salir no hay nada'],
+	['factorial-y-conteo', 'Tres pruebas que salen bien'],
+	['generar-permutaciones', 'Tres listas que salen bien'],
 	['regla-de-simpson', 'Todo cuadra']
 ] as const) {
 	test(`${ficha}: quien se rinde ve unos datos que la rompen @telefono`, async ({ page }) => {

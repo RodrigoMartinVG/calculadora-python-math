@@ -42,13 +42,13 @@ Las fichas nacen ya completas, con los nueve pasos y «Rómpelo». No habrá que
     - [x] Todo comprobado en Chrome, en Safari y en un teléfono simulado
 - [ ] Entrega 28. **La etapa 6, Recursión**: las cinco que faltan, los problemas mezclados y el cierre. En marcha
   - [x] Qué lleva cada una, en [docs/recorrido.md](docs/recorrido.md#61-factorial-y-conteo)
-  - [ ] Lo que la web tiene que aprender: letras como dato, y las llamadas como una pila, un árbol y una rejilla
-  - [ ] Factorial, que pasa a explicar la recursión. Mergesort deja de hacerlo
-  - [ ] Torres de Hanoi, con un juego que se puede tocar
-  - [ ] Permutaciones, con el árbol de todo lo que puede pasar
-  - [ ] Subconjuntos, con una rejilla que se copia a sí misma
-  - [ ] Determinante, con la tabla que se va tapando
-  - [ ] Seis problemas mezclados, y el cierre: los cuadrados mágicos
+  - [x] Lo que la web tiene que aprender: letras como dato, y las llamadas como una pila, un árbol y una rejilla
+  - [x] Factorial, que pasa a explicar la recursión. Mergesort deja de hacerlo
+  - [x] Torres de Hanoi, con un juego que se puede tocar
+  - [x] Permutaciones, con el árbol de todo lo que puede pasar
+  - [x] Subconjuntos, con una rejilla que se copia a sí misma
+  - [x] Determinante, con la tabla que se va tapando
+  - [x] Seis problemas mezclados, y el cierre: los cuadrados mágicos
   - [ ] Una lectura de principio a fin
   - [ ] Todo comprobado en Chrome, en Safari y en un teléfono simulado
 - [ ] Entrega 29. **La etapa 7, Recordar**: sus cinco fichas, los mezclados y el cierre. La web aprende a dibujar diccionarios, y llamadas que ya no se repiten

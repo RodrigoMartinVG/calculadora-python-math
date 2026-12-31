@@ -79,10 +79,10 @@ respuesta = len(magicos)
 
 ## Después
 
-Son 8, entre 362 880. Escribe `magicos` y míralos: todos tienen el 5 en el centro, y los ocho son el mismo, girado o en un espejo. Hace más de dos mil años que se conoce, en China, y ahora sabes que **no hay otro**. No porque nadie haya encontrado uno, sino porque los has mirado todos.
+Son 8, entre 362 880. Escribe `magicos` y míralos: todos tienen el 5 en el centro, y los ocho son el mismo, girado o en un espejo. En China se conoce desde hace casi dos mil años, y ahora sabes que **no hay otro**. No porque nadie haya encontrado uno, sino porque los has mirado todos.
 
 Eso es lo que da probar todas las posibilidades. No hace falta ninguna idea, y el resultado es seguro. Lo malo es que con cuatro por cuatro serían más de veinte billones de órdenes, y ya no se puede.
 
-O sí, recortando. Si los tres primeros no suman lo que toca, da igual cómo sigan: no abras esa rama. Escribiendo tú la recursión, con esa comprobación dentro, en el de tres por tres se miran unos pocos miles de ramas en lugar de medio millón. Así se encontraron los de cuatro, que son 7040.
+O sí, **recortando**. Si los tres primeros no suman 15, da igual cómo sigan: no abras esa rama. Escribiendo tú la recursión, con esa comprobación al acabar cada fila, el de tres por tres se queda en unas 15 000 llamadas, en lugar de más de 600 000. Los de cuatro por cuatro son 7040. La lista se publicó en 1693, y se había hecho a mano: nadie habría podido sin recortar.
 
 En esta etapa se preguntaba cómo se resuelve un problema usando el mismo problema, pero más chico. Mira lo que has hecho: una función de nueve líneas que no sabe nada de cuadrados, y otra que no sabe nada de órdenes. Ninguna de las dos es difícil.

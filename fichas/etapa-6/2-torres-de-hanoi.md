@@ -115,7 +115,7 @@ Prueba con 4 discos, y después con 5. Las llamadas abiertas crecen de una en un
 
 **Se dobla con cada disco.** El grande se mueve una vez. El siguiente, 2. El siguiente, 4. En total, uno menos que 2 multiplicado por sí mismo tantas veces como discos: 7, 15, 31…
 
-El juguete lo inventó Édouard Lucas, un matemático francés, y traía una leyenda: en un templo hay 64 discos de oro, unos monjes mueven uno por segundo, y cuando terminen se acabará el mundo. Con 64 son 18 446 744 073 709 551 615 movimientos. Más de 580 000 millones de años.
+El juguete lo inventó Édouard Lucas, un matemático francés, y traía una leyenda: en un templo hay 64 discos de oro, unos monjes los van pasando de un palo a otro, y cuando terminen se acabará el mundo. Son 18 446 744 073 709 551 615 movimientos. A uno por segundo, más de 580 000 millones de años.
 
 ```datos
 2**3 - 1 = 7
@@ -169,7 +169,7 @@ Fíjate en el `2 *`. Si escribes `cuantos_movimientos(n - 1) + 1 + cuantos_movim
 ```limite
 hanoi(0, "A", "C", "B") = [] | Correcto. Pasar una torre sin discos es no hacer nada.
 hanoi(2, "A", "A", "B") = ['AB', 'AA', 'BA'] | Falla. La torre ya está donde se pide. No había que mover nada, y pasa el disco grande de A a A.
-hanoi(64, "A", "C", "B") = LIMITE | No termina, ni aquí ni en el laboratorio. Aunque fuese rapidísimo, la lista no cabría en todos los ordenadores del mundo juntos.
+hanoi(64, "A", "C", "B") = LIMITE | No termina, ni aquí ni en el laboratorio. Aunque fuese rapidísimo, para guardar la lista harían falta más de cien millones de discos de un terabyte.
 ```
 
 ```arreglo

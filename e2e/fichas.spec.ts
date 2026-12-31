@@ -52,6 +52,23 @@ const FICHAS = {
 		'simpson(lambda x: 3.14 * (3 - 0.04 * x**2)**2, -5, 5, 4) = 226.3416666666667',
 		'en 3 vueltas'
 	],
+	'factorial-y-conteo': ['factorial(4) = 24', 'en 5 llamadas'],
+	'torres-de-hanoi': [
+		"hanoi(3, 'A', 'C', 'B') = ['AC', 'AB', 'CB', 'AC', 'BA', 'BC', 'AC']",
+		'en 15 llamadas'
+	],
+	'generar-permutaciones': [
+		'permutaciones([1, 2, 3]) = [[1, 2, 3], [1, 3, 2], [2, 1, 3], [2, 3, 1], [3, 1, 2], [3, 2, 1]]',
+		'en 10 llamadas'
+	],
+	'generar-subconjuntos': [
+		'subconjuntos([1, 2, 5]) = [[], [5], [2], [2, 5], [1], [1, 5], [1, 2], [1, 2, 5]]',
+		'en 4 llamadas'
+	],
+	'determinante-por-filas': [
+		'determinante([[2, 1, 1], [1, 3, 2], [1, 0, 4]]) = 19',
+		'en 10 llamadas'
+	],
 	mergesort: ['mergesort([6, 2, 7, 9, 3, 4, 1, 5]) = [1, 2, 3, 4, 5, 6, 7, 9]', 'en 15 llamadas'],
 	'subarreglo-maximo': ['mejor_tramo([2, -5, 4, -1, 3, -6, 5, -2]) = 6', 'en 8 vueltas'],
 	'juego-de-la-vida': ['vida(tablero) = 5 filas de 5', 'en 5 vueltas, más 25 del bucle de dentro']
@@ -200,7 +217,8 @@ for (const [ficha, [resultado, vueltas]] of Object.entries(FICHAS)) {
 		await page.getByRole('link', { name: 'Cambiar', exact: true }).click();
 		await expect(editor(page)).toBeVisible();
 		await comprobar(page);
-		await expect(page.locator('.veredicto')).toHaveText('Todavía no.');
+		// Sin tocar nada no sale. En alguna, porque lo que se pide es demasiado para hacerlo así.
+		await expect(page.locator('.veredicto')).toContainText(/Todavía no\.|falla\./);
 		await editor(page).fill(bloque(ficha, 'solucion'));
 		await comprobar(page);
 		await expect(page.locator('.veredicto')).toHaveText('Funciona en todos los casos.');
@@ -571,12 +589,78 @@ test('se siguen las llamadas de una función que se llama a sí misma @telefono'
 	expect(await llamadas.evaluate((tabla) => tabla.scrollTop)).toBeGreaterThan(0);
 });
 
-test('una etapa a medio publicar dice lo que falta', async ({ page }) => {
+test('una etapa entera no dice que falte nada', async ({ page }) => {
 	await page.goto('aprender/6');
-	await expect(page.locator('main li')).toHaveCount(1);
-	await expect(page.getByText('En preparación: Factorial y conteo, Torres de Hanoi')).toBeVisible();
-	await page.goto('aprender/4');
+	await expect(page.locator('main li')).toHaveCount(6);
 	await expect(page.getByText('En preparación')).toHaveCount(0);
+});
+
+test('las torres se pasan a mano, y se avisa de lo que no se puede @telefono', async ({ page }) => {
+	await page.goto('fichas/torres-de-hanoi/a-mano');
+	const palo = (nombre: string) => page.getByRole('button', { name: `Palo ${nombre}: ` });
+	const dice = page.getByRole('main').getByRole('status');
+	const deshacer = page.getByRole('button', { name: 'Deshacer' });
+	const mover = async (desde: string, hasta: string) => {
+		await palo(desde).click();
+		await palo(hasta).click();
+	};
+	await expect(dice).toHaveText('Toca un palo para coger su disco de arriba.');
+	await expect(deshacer).toBeDisabled();
+	await palo('B').click();
+	await expect(dice).toHaveText('En B no hay ningún disco.');
+	await mover('A', 'C');
+	await expect(palo('C')).toHaveAccessibleName('Palo C: discos 1');
+	await mover('A', 'C');
+	await expect(dice).toHaveText('El 2 no puede ir encima del 1.');
+	await palo('B').click(); // sigue en la mano: se puede dejar en otro sitio
+	await expect(dice).toHaveText('Van 2 movimientos.');
+	await deshacer.click();
+	await expect(palo('A')).toHaveAccessibleName('Palo A: discos 2, 3');
+	for (const [a, b] of ['AB', 'CB', 'AC', 'BA', 'BC', 'AC']) await mover(a!, b!);
+	await expect(dice).toHaveText('7 movimientos. No se puede en menos.');
+	await expect(palo('C')).toHaveAccessibleName('Palo C: discos 1, 2, 3');
+	await page.getByRole('button', { name: '4', exact: true }).click();
+	await expect(palo('A')).toHaveAccessibleName('Palo A: discos 1, 2, 3, 4');
+	await palo('A').focus();
+	await page.keyboard.press('Enter');
+	await expect(dice).toHaveText('Tienes el disco 1. Toca el palo al que va.');
+	await revisar(page);
+});
+
+test('cada dibujo de la recursión cambia de tamaño y cuenta otra vez @telefono', async ({
+	page
+}) => {
+	const paso = page.getByRole('slider', { name: 'Paso' });
+	const dado = page.locator('.resultado');
+	for (const [ficha, tamano, llamadas, dibujo] of [
+		['factorial-y-conteo', '5', '6 llamadas', 'factorial(5) devuelve 120. Esperan 0 llamadas.'],
+		['torres-de-hanoi', '5', '63 llamadas', 'Movimientos: 31. Llamadas abiertas: 1.'],
+		['generar-permutaciones', '4', '41 llamadas', 'Árbol de llamadas.'],
+		['generar-subconjuntos', '4', '5 llamadas', ': 16.'],
+		['determinante-por-filas', '4×4', '41 llamadas', 'Tabla de 4 por 4']
+	] as const) {
+		await page.goto(`fichas/${ficha}/ejecutar`);
+		await page.locator('.tamano').getByRole('button', { name: tamano, exact: true }).click();
+		await expect(dado).toContainText(llamadas);
+		await paso.press('End');
+		await expect(page.locator('.escena').getByRole('img').first()).toHaveAccessibleName(
+			new RegExp(dibujo.replace(/[().]/g, '\\$&'))
+		);
+		expect(await fuera(page)).toEqual([]);
+	}
+});
+
+test('un texto se escribe entre comillas, y si no, se dice', async ({ page }) => {
+	await page.goto('fichas/torres-de-hanoi/ejecutar');
+	const hasta = page.getByRole('textbox', { name: 'hasta', exact: true });
+	await expect(hasta).toHaveValue('"C"');
+	await hasta.fill('C');
+	await page.getByRole('button', { name: 'Ejecutar' }).click();
+	await expect(page.getByText('no es un texto. Escríbelo entre comillas, como "A".')).toBeVisible();
+	await hasta.fill('"Z"');
+	await page.getByRole('button', { name: 'Ejecutar' }).click();
+	await expect(page.locator('.resultado')).toContainText("hanoi(3, 'A', 'Z', 'B')");
+	await expect(page.locator('.dibujo')).toBeVisible();
 });
 
 test('un tramo se estira con el ratón y con el teclado @telefono', async ({ page }) => {

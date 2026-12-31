@@ -180,7 +180,7 @@ El caso base devuelve `[[]]`, y no `[]`. No es lo mismo: `[[]]` es «hay una man
 ```limite
 permutaciones([]) = [[]] | Correcto. Es el factorial de 0: hay una sola manera de no hacer nada.
 permutaciones([1, 1]) = [[1, 1], [1, 1]] | Falla, si los dos unos son la misma cosa. La función mira en qué posición está cada uno, y no cuánto vale.
-permutaciones([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])[0] = LIMITE | La página se detiene antes. En el laboratorio salen, pero son 3 628 800 listas, y con una o dos cosas más ya no caben en la memoria.
+permutaciones([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])[0] = LIMITE | La página se detiene antes. En el laboratorio salen, pero son 3 628 800 listas, y tardan unos segundos. Con dos cosas más ya no caben en la memoria.
 ```
 
 ```arreglo
