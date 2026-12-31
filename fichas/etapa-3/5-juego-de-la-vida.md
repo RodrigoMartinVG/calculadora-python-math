@@ -67,6 +67,14 @@ pista: Cuenta las vecinas de una de las cuatro. Después, las de una casilla peg
 explicacion: Las cuatro tienen 3 vecinas y siguen vivas. Fuera, ninguna llega a 3, y no nace nadie. El cuadro se queda igual para siempre.
 ```
 
+```repaso
+pregunta: En el juego de la vida, ¿cuántas células habrá vivas en el turno siguiente? `{tablero}`
+comprobar: veces 15 vida({tablero})
+con: [[0, 0, 0, 0, 0], [0, 1, 1, 0, 0], [0, 1, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0]]; [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 1, 1, 1, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0]]; [[0, 0, 0, 0, 0], [0, 0, 1, 0, 0], [0, 1, 1, 1, 0], [0, 0, 1, 0, 0], [0, 0, 0, 0, 0]]; [[0, 0, 0, 0, 0], [0, 1, 0, 1, 0], [0, 0, 0, 0, 0], [0, 1, 0, 1, 0], [0, 0, 0, 0, 0]]; [[0, 0, 0, 0, 0], [0, 0, 1, 1, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0]]; [[0, 0, 0, 0, 0], [0, 1, 1, 1, 0], [0, 1, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0]]
+pista: Una viva sigue con 2 o 3 vecinas. Donde no hay nadie, nace una con 3 justas.
+explicacion: Se cuentan las vecinas de cada casilla, siempre en la hoja vieja. Una viva sigue con 2 o 3, y donde no hay nadie nace una con 3 justas.
+```
+
 ## Ejecutar
 
 Antes de reproducir, marca en `nuevo` las casillas que crees que van a vivir. Al terminar, pulsa «Siguiente generación» varias veces: esta figura camina.

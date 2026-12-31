@@ -4,7 +4,6 @@
 	import Cierre from '#lib/componentes/Cierre.svelte';
 	import FilaFicha from '#lib/componentes/FilaFicha.svelte';
 	import Pie from '#lib/componentes/Pie.svelte';
-	import Repaso from '#lib/componentes/Repaso.svelte';
 	import { PASOS } from '#lib/fichas.ts';
 
 	let { data } = $props();
@@ -15,13 +14,16 @@
 		mezclados ? (almacen.avance(mezclados.id).problemas?.length ?? 0) : 0
 	);
 	function estado(id: string, problemas: number) {
-		const { paso, resuelta, problemas: hechos = [] } = almacen.avance(id);
-		if (resuelta)
-			return hechos.length
-				? `Reto resuelto · ${hechos.length} de ${problemas} problemas`
-				: 'Reto resuelto';
+		const { paso, leida, resuelta, problemas: hechos = [] } = almacen.avance(id);
+		if (!paso) return '';
 		const titulo = PASOS.find((otro) => otro.id === paso)?.titulo;
-		return titulo ? `Vas por ${titulo}` : '';
+		return [
+			leida ? 'Leída' : `Vas por ${titulo}`,
+			resuelta ? 'reto resuelto' : '',
+			hechos.length ? `${hechos.length} de ${problemas} problemas` : ''
+		]
+			.filter(Boolean)
+			.join(' · ');
 	}
 </script>
 
@@ -71,12 +73,6 @@
 		<summary>Al terminar: {@html etapa.pregunta}</summary>
 		<p>{@html etapa.respuesta}</p>
 	</details>
-{/if}
-
-{#if data.repaso.length}
-	<div class="lectura">
-		{#key etapa.numero}<Repaso fichas={data.repaso} />{/key}
-	</div>
 {/if}
 
 <Pie>

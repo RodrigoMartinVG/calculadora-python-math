@@ -60,6 +60,14 @@ pista: Ve partiendo 1000 por la mitad, sin decimales: 1000, 500, 250… ¿Cuánt
 explicacion: Cada vuelta parte el exponente por la mitad: 1000, 500, 250, 125, 62, 31, 15, 7, 3 y 1. Son 10 vueltas, frente a los 999 productos del camino largo.
 ```
 
+```repaso
+pregunta: ¿Cuántas vueltas da el bucle de `potencia({base}, {exp})`?
+comprobar: vueltas potencia({base}, {exp})
+con: 3, 20; 2, 64; 5, 100; 7, 31; 2, 500; 3, 8
+pista: Ve partiendo {exp} por la mitad, sin decimales, hasta llegar a 1. ¿Cuántos números has escrito?
+explicacion: Una por cada mitad del exponente, contando el propio {exp} y el 1 del final. La base no influye.
+```
+
 ## Ejecutar
 
 Debajo del dibujo se cuentan los productos de los dos caminos. Antes de cambiar `exp`, haz tu apuesta: ¿cuántos hará cada uno con 100? ¿Y con 1000?

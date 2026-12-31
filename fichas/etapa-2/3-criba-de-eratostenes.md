@@ -50,6 +50,14 @@ pista: El 2 tacha desde el 4, de 2 en 2. El 3 tacha desde el 9, de 3 en 3. ¿Y e
 explicacion: El 2 tacha cinco: 4, 6, 8, 10 y 12. El 3 empieza en 9 y tacha dos: 9 y 12. El 12 se tacha dos veces, y no pasa nada. El 5 empezaría en 25, que ya se pasa.
 ```
 
+```repaso
+pregunta: Al calcular `criba({n})`, ¿cuántas veces se tacha una casilla, contando las repetidas?
+comprobar: veces 8 criba({n})
+con: 16; 20; 10; 25; 15; 18; 28
+pista: El 2 tacha desde el 4, de 2 en 2. El 3, desde el 9, de 3 en 3. El 5 empieza en el 25.
+explicacion: Cada primo empieza a tachar en su cuadrado, y sigue de tanto en tanto como él vale. Los que tienen un cuadrado mayor que {n} no tachan nada.
+```
+
 ## Ejecutar
 
 El dibujo se detiene cuando aparece un primo y te pregunta qué va a pasar. Contesta tocando una casilla.

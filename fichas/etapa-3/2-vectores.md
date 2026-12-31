@@ -55,6 +55,14 @@ pista: Son tres parejas: 3 y 1, 0 y 50, 2 y 5.
 explicacion: 3 × 1 + 0 × 50 + 2 × 5 = 13. El 50 no influye, por grande que sea: de eso te llevas 0.
 ```
 
+```repaso
+pregunta: ¿Cuánto da `producto_escalar({u}, {v})`?
+comprobar: ultimo total producto_escalar({u}, {v})
+con: [2, 1, 4], [3, 10, 1]; [1, -1], [5, 5]; [0, 6, 1], [9, 2, 3]; [2, 2, 2], [1, 2, 3]; [3, 4], [3, 4]; [5, 0, 1], [2, 8, -4]
+pista: Multiplica los que están en el mismo sitio de cada lista, y suma los resultados.
+explicacion: Se multiplica cada pareja, los dos que están en el mismo sitio, y se suma todo. Si uno de los dos es 0, esa pareja no cuenta.
+```
+
 ## Ejecutar
 
 Al llegar al final aparece en azul la **sombra** de `v` sobre la línea de `u`: la parte del viento que va en tu dirección. Arrastra la punta de `v`, o muévela con las flechas del teclado, hasta que el producto dé 0. Hay varias posiciones.

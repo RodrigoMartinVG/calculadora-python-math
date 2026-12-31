@@ -54,6 +54,8 @@ export function explicar(r: Resumen, funcion: string): string {
 	}
 	if (!r.error) return '';
 	const { tipo, mensaje, linea } = r.error;
+	if (tipo === 'NameError' && mensaje.includes("'___'"))
+		return `Línea ${linea}. Queda un hueco ___ por rellenar.`;
 	if (tipo === 'NameError' && linea === null) {
 		return `No encuentro la función ${funcion}. Tiene que seguir llamándose así.`;
 	}

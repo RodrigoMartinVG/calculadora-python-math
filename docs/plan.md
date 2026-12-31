@@ -19,13 +19,52 @@ Lo hecho hasta ahora fue una demo. A partir de aquí se trabaja en la versión r
 **Aprender.**
 
 - **El recorrido:** las 16 etapas a la vista, en cuatro bloques que dicen qué se podrá hacer, con lo hecho y lo que sigue. Nada está bloqueado.
-- **Cada etapa:** una pregunta de apertura y su presentación, sus fichas, seis problemas mezclados, un problema de cierre, la respuesta a la pregunta y un repaso. El repaso son tres preguntas de «Predecir» de etapas anteriores, para volver después de unas semanas.
+- **Cada etapa:** una pregunta de apertura y su presentación, sus fichas, seis problemas mezclados, un problema de cierre con su escalón y la respuesta a la pregunta.
+- **El repaso:** en su propia página, tres preguntas cada vez, solo de lo que ya leíste y con otros números. Está explicado en [Usarla a solas](#usarla-a-solas).
 - **Cada ficha:** a mano, predecir, ejecutar, entender, cambiar, llevar al límite, variantes, en la práctica y resolver. El algoritmo oficial está siempre debajo del título. Los problemas del final son opcionales: no cuentan para dar la ficha por terminada, y se anotan aparte.
 - **Las ramas:** los otros 189 algoritmos, con el mismo formato. Se abren al terminar un bloque, según apetezca. No tienen fecha.
 
 **Consulta.** Qué hay y cómo se usa, por temas. También en su documento.
 
 **Laboratorio.** Está en su propio documento. Su idea central es tu propia librería: lo que se escribe en una ficha o en un bloque se guarda en un archivo tuyo y se usa con un `import`.
+
+## Usarla a solas
+
+Quien usa la web no tiene a nadie al lado. Tiene que poder saber sin preguntar por dónde iba, qué le toca hoy, si se acuerda de lo que hizo y cómo salir de un atasco.
+
+### Por dónde vas
+
+| Qué | Cómo |
+|---|---|
+| **Una ficha está leída** | Al abrir sus siete pasos de leer. «Cambiar» y «Resolver» no cuentan: se puede terminar una ficha sin escribir código |
+| **El reto y los problemas** | Se anotan aparte, y se ven en la página de la etapa |
+| **En la ficha** | Los pasos que ya abriste llevan una marca |
+| **Seguir** | Lleva a donde lo dejaste. Si esa ficha ya está leída, a la siguiente que te falta, y al acabar una etapa, a su problema de cierre. Una ficha que solo abriste para mirar no cambia por dónde vas |
+| **Lo primero que te falta** | Si te saltaste algo, se ofrece aparte |
+
+### El repaso
+
+- **Solo pregunta por lo que leíste**, o por fichas con el reto resuelto.
+- **Con otros números cada vez.** La pregunta se escribe con huecos, como `mcd({a}, {b})`, y cada ficha trae al menos seis juegos de datos. La respuesta la calcula Python, así que no se puede quedar vieja.
+- **Cada pregunta vuelve cuando toca.** La primera vez, a los 3 días. Si aciertas a la primera, tarda el doble que la anterior. Si no, vuelve al día siguiente.
+- **De tres en tres.** Si hoy no toca nada, lo dice, y dice cuándo.
+- **El código está plegado.** Primero se intenta recordar.
+
+### Un escalón antes del cierre
+
+El problema de cierre es el primer programa entero que se escribe en cada etapa, y pasar de cambiar una línea a escribirlo todo es un salto. Antes hay uno más corto, con la misma forma y **dos huecos** por rellenar, escritos `___`. No es la solución del cierre: es otra pregunta que se resuelve igual, o su mitad más difícil. Se puede saltar.
+
+### Buenas prácticas en los problemas
+
+Las fichas ya cuentan una costumbre cada una, en «En la práctica». Aquí se usan. Tres reglas: **nada bloquea**, salen cuando sirven y van de una en una. En la etapa 1 vienen casi hechas.
+
+| Qué | Cómo | Para qué |
+|---|---|---|
+| **Tu propio caso** | En cualquier reto o problema se añade uno: qué se le da a la función y qué debería salir. Primero se mira si eso es lo que pide el enunciado, y después, si tu código lo cumple. Se queda en la tabla con los demás | Saber qué hay que hacer antes de programarlo. En la etapa 1 los datos ya están puestos |
+| **Del fallo al paso a paso** | Al lado de cada caso que falla, las huellas lo abren ahí mismo, con tu código y esos datos | Ver dónde se tuerce, en lugar de probar cambios a ciegas |
+| **Rómpelo** | Una función que acierta en varios casos y tiene un fallo. Hay que encontrar un dato que lo saque a la luz | Pensar en los bordes: el vacío, el cero, los iguales, el último. En la etapa 1 se elige entre cuatro datos |
+
+Lo que se deja fuera a propósito: obligar a escribir las pruebas antes que el código y los avisos de estilo, que cortan cuando se está pensando el algoritmo; las pruebas automáticas, que llegan en la etapa 9; y los tipos y Git, que piden programas más grandes.
 
 ## De la demo a la versión real
 
@@ -57,6 +96,7 @@ Los números de entrega son los de la hoja de ruta.
 - [ ] Compara el oficial con dos o tres variantes, y dice cuándo conviene cada una.
 - [ ] Enseña cómo se resuelve en la práctica, ejecutado, y qué límites quita. Desde la entrega 20.
 - [ ] Trae cuatro problemas: usar la idea, darle la vuelta y combinarla con otras.
+- [ ] Trae una pregunta de repaso con seis juegos de datos, y una función para romper.
 - [ ] Se usa entera con el teclado, en un teléfono, en claro, en oscuro y sin animaciones.
 - [ ] El algoritmo funciona en el laboratorio.
 

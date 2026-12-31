@@ -9,8 +9,10 @@
 		/** La ficha de la que son, o `mezclados-1`. */
 		id: string;
 		problemas: Problema[];
+		/** Si empiezan todos cerrados. */
+		plegados?: boolean;
 	}
-	let { id, problemas }: Props = $props();
+	let { id, problemas, plegados = false }: Props = $props();
 
 	const resueltos = $derived(almacen.avance(id).problemas ?? []);
 	let abiertos = $state<Record<string, boolean>>({});
@@ -18,6 +20,7 @@
 	// Se empieza con el primero que falta a la vista.
 	onMount(() => {
 		almacen.abrir();
+		if (plegados) return;
 		const falta = problemas.find(({ funcion }) => !resueltos.includes(funcion));
 		if (falta) abiertos[falta.funcion] = true;
 	});

@@ -428,10 +428,26 @@ def test_cada_ficha_trae_cuatro_problemas_de_menos_a_mas(ficha):
     assert len(clases) == 4 and clases == sorted(clases) and {*clases} == {0, 1, 2}
 
 
+# El de los huecos, antes del problema con el que se cierra cada etapa.
+ESCALONES = [
+    leer_problemas(re.split(r"^## ", ruta.read_text(), flags=re.M)[2])[0]
+    for ruta in (RAIZ / "fichas").glob("etapa-*/cierre.md")
+]
 PROBLEMAS = [
     *(problema for ruta in RUTAS for problema in Ficha(ruta).problemas),
     *(problema for texto in MEZCLADOS.values() for problema in leer_problemas(texto)),
+    *ESCALONES,
 ]
+
+
+def test_cada_escalon_tiene_dos_huecos():
+    for problema in ESCALONES:
+        inicio, solucion = problema.inicio.split("\n"), problema.solucion.split("\n")
+        cambian = [(a, b) for a, b in zip(inicio, solucion, strict=True) if a != b]
+        assert problema.inicio.count("___") == 2
+        for con_hueco, entera in cambian:
+            antes, despues = con_hueco.split("___")
+            assert entera.startswith(antes) and entera.endswith(despues)
 
 
 @pytest.mark.parametrize("problema", PROBLEMAS, ids=lambda problema: problema.funcion)

@@ -7,7 +7,8 @@
 	interface Props {
 		bloque: Predecir;
 		fuente: string;
-		alContestar?: () => void;
+		/** Con `true` si se acertó a la primera. */
+		alContestar?: (acierto: boolean) => void;
 	}
 	let { bloque, fuente, alContestar }: Props = $props();
 	const id = $props.id();
@@ -35,7 +36,7 @@
 				campo.select();
 				return;
 			}
-			alContestar?.();
+			alContestar?.(dicho === real && !intentos);
 			if (!dicho) veredicto = `Es ${real}.`;
 			else veredicto = dicho === real ? `Sí, es ${real}.` : `Es ${real}. Tú dijiste ${dicho}.`;
 		} catch (error) {
@@ -94,5 +95,11 @@
 		margin-bottom: 0.85rem;
 		font-size: 1.0625rem;
 		font-weight: 500;
+	}
+	label :global(.filas) {
+		display: block;
+		margin-top: 0.75rem;
+		font-weight: 400;
+		white-space: pre;
 	}
 </style>

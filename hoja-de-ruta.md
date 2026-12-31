@@ -81,13 +81,19 @@ Los límites **se resuelven en las veinte fichas**, dentro de «Llevar al límit
   - [x] Mandos nuevos: «Siguiente» es el botón principal, también en las fichas, y avanzar solo queda al lado. Lo pediste
   - [x] También desde un archivo `.py`, en «Funciones»: el archivo entero, o una de sus funciones. Lo pediste
   - [x] Todo comprobado en Chrome, en Safari y en un teléfono simulado, con ratón y con teclado
-- [ ] Entrega 25. Que se pueda usar a solas: avance, repaso y un escalón antes de cada problema de cierre
-  - [ ] Avance y repaso
-  - [ ] Un escalón antes de cada problema de cierre
-  - [ ] **Buenas prácticas en los problemas, y no solo contadas en las fichas.** Lo pediste. Nada bloquea: se puede resolver y avanzar sin tocarlas. Salen al fallar o después de acertar, de una en una, y en la etapa 1 vienen casi hechas
-    - [ ] «Tu propio caso»: al comprobar, añadir uno, con lo que se le da a la función y lo que debería salir
-    - [ ] «Rómpelo»: una función que parece correcta, y hay que encontrar el dato que la hace fallar
-    - [ ] Del caso que falla, al paso a paso, con un botón. Hoy el paso a paso solo está en el laboratorio
+- [ ] Entrega 25, primera parte. **Usarla a solas: por dónde vas y qué repasar**. En marcha. Cómo es, en [docs/plan.md](docs/plan.md#usarla-a-solas)
+  - [x] Una ficha se puede terminar sin escribir código: leída por un lado, y el reto y los problemas por otro
+  - [x] «Seguir» lleva a lo que te falta, y no a la última ficha que abriste para mirar. Al acabar una etapa, lleva a su cierre
+  - [x] El repaso, en su página: solo de lo que leíste, con otros números cada vez, y cada pregunta vuelve cuando toca
+  - [x] Un escalón antes de cada problema de cierre: un programa más corto, con dos huecos
+  - [x] «No entendí esto» prometía ayuda y abría un formulario: dice lo que hace
+  - [x] En el teléfono, «Ejecutar» empieza por el dibujo y sus botones, y el código va justo debajo
+  - [ ] Todo comprobado en el navegador
+- [ ] Entrega 25, segunda parte. **Buenas prácticas en los problemas**, y no solo contadas en las fichas. Lo pediste. Nada bloquea: se puede resolver y avanzar sin tocarlas. Van de una en una, y en la etapa 1 vienen casi hechas
+  - [ ] «Tu propio caso»: añadir uno, con lo que se le da a la función y lo que debería salir
+  - [ ] Del caso que falla, al paso a paso, en la misma página. Hoy el paso a paso solo está en el laboratorio
+  - [ ] «Rómpelo», en las 20 fichas: una función que parece correcta, y hay que encontrar el dato que la hace fallar
+  - [ ] Todo comprobado en el navegador
 - [ ] Después de que pruebes esas tres, otras dos: «Primero en palabras», escribir qué vas a hacer antes de programarlo, y «¿Se puede leer mejor?», una sola mejora cuando ya funciona
 
 **Entregas 12 a 15, un laboratorio donde se encuentran las cosas** · Por revisar
@@ -179,7 +185,8 @@ Cada una es un pull request que se publica terminado.
 | 22 | **Etapa 3 completa** | Lo mismo en las cinco fichas de tablas: contexto, límites resueltos, variantes, «En la práctica», 20 problemas y seis mezclados | Por revisar |
 | 23 | **Etapa 4 completa** | Lo mismo en las cinco de buscar y ordenar, con 20 problemas y seis mezclados | Por revisar |
 | 24 | **Paso a paso, como un depurador** | Seguir cualquier bloque, entrar y salir de una función, la cuenta de cada condición, inspeccionar, parar donde se quiera y usarlo también en los archivos `.py` | Por revisar |
-| 25 | **Usarla a solas** | Avance, repaso, un escalón antes del cierre y buenas prácticas en los problemas: tu propio caso, romper un código y del fallo al paso a paso | |
+| 25, primera parte | **Usarla a solas** | Leída sin escribir código, seguir por lo que te falta, repaso con otros números y un escalón antes del cierre | En marcha |
+| 25, segunda parte | **Buenas prácticas en los problemas** | Tu propio caso, del fallo al paso a paso y romper un código | |
 
 ## Los cuatro bloques
 
@@ -221,6 +228,7 @@ Lo que se decidió distinto de lo previsto, y por qué.
 
 | Fecha | Cambio | Motivo |
 |---|---|---|
+| 30 dic 2026 | La entrega 25 va en dos partes, y el repaso pasa de las páginas de etapa a la suya | Son dos cosas distintas de probar. Y el repaso preguntaba lo mismo en cada etapa, también por fichas sin leer |
 | 30 dic 2026 | A la entrega 25 se suman buenas prácticas dentro de los problemas. No entran escribir las pruebas antes que el código, los avisos de estilo, los tipos ni Git | Preguntaste cuáles ayudan a aprender sin ser una traba. Las fichas ya cuentan una cada una, pero en los problemas no se usaba ninguna. Las que se quedan fuera cortan cuando se está pensando el algoritmo, o piden programas más grandes |
 | 30 dic 2026 | A la entrega 24 se suman los mandos y el aspecto de «Ver paso a paso» | «Reproducir» es de vídeo: para entender un código, lo principal es avanzar tú |
 | 30 dic 2026 | La tabla que sale al comprobar un problema cabe siempre en pantalla, dentro de la entrega 23 | En el teléfono, una prueba larga tapaba lo que daba tu código y si estaba bien |

@@ -56,6 +56,14 @@ pista: Empieza apuntado el 2. ¿Le gana el 4? ¿Y al 4, el 6?
 explicacion: Cada número supera a los anteriores, así que cambia en todas las vueltas. Con `[8, 6, 4, 2]` no cambiaría ninguna: el primero ya era el mayor.
 ```
 
+```repaso
+pregunta: Con la lista `{lista}`, ¿cuántas veces cambia `mejor` dentro del bucle de `buscar_maximo`?
+comprobar: veces 7 buscar_maximo({lista})
+con: [3, 1, 4, 1, 5, 9]; [9, 5, 4, 1]; [1, 2, 2, 3]; [5, 8, 8, 8]; [1, 3, 2, 5, 4, 7, 9]; [4, 6, 5, 7, 6]
+pista: Empieza apuntado el primero. Solo cambia cuando llega uno mayor que el apuntado, y no si es igual.
+explicacion: Cambia cada vez que llega uno mayor que todos los anteriores. Si es igual, se queda el que estaba.
+```
+
 ## Ejecutar
 
 La barra que más resalta es el mejor hasta ahora. El dibujo se detiene cuando un número supera al que tiene justo antes, y te pregunta si eso alcanza.

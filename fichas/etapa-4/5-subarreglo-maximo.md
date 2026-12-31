@@ -54,6 +54,14 @@ pista: Después del 3 y el −4 llevas −1. ¿Lo arrastras hasta el 5, o lo sue
 explicacion: Se suelta, y se empieza de cero en el 5. Luego 4 y 6. El tramo es 5, −1 y 2.
 ```
 
+```repaso
+pregunta: ¿Cuánto da `mejor_tramo({lista})`?
+comprobar: ultimo mejor mejor_tramo({lista})
+con: [4, -1, 2, -7, 3]; [-2, 1, -3, 4, -1, 3]; [1, -5, 6, -2, 4]; [-3, -1, -2]; [2, 3, -10, 4]; [3, -1, 3, -1, 3]
+pista: Ve sumando desde el primero. Si lo que llevas baja de 0, suéltalo y empieza de cero en el siguiente.
+explicacion: Se va sumando, y se apunta lo más que se ha llegado a llevar. Cuando lo que se lleva baja de 0 se suelta, porque a lo que viene solo le restaría.
+```
+
 ## Ejecutar
 
 Debajo se cuentan las sumas y restas que haría cada método. Al terminar, duplica la lista varias veces y mira qué le pasa a cada uno.

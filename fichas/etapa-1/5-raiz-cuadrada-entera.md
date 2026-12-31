@@ -57,6 +57,14 @@ pista: Se empieza con un millón de números posibles, y cada vuelta deja la mit
 explicacion: Son 20 otra vez. Los dos algoritmos parten algo por la mitad en cada vuelta: allí un número, aquí el tramo donde puede estar la respuesta.
 ```
 
+```repaso
+pregunta: ¿Cuántas vueltas da el bucle de `raiz({n})`?
+comprobar: vueltas raiz({n})
+con: 15; 63; 31; 255; 7; 1023; 127
+pista: Al comienzo, entre `bajo` y `alto` hay una distancia de {n} + 1. ¿Cuántas veces se puede partir por la mitad hasta que quede en 1?
+explicacion: Entre `bajo` y `alto` hay al comienzo una distancia de {n} + 1, y cada vuelta la deja en la mitad. Acaba cuando es 1.
+```
+
 ## Ejecutar
 
 En cada vuelta se prueba el número del medio, y tú decides con qué mitad quedarte.

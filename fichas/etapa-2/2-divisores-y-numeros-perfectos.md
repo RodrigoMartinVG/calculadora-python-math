@@ -55,6 +55,14 @@ pista: Una por cada divisor. Son los que buscaste en papel.
 explicacion: Una por divisor: 1, 2, 3, 4, 6, 9, 12, 18 y 36. El bucle da 36 vueltas, pero solo en 9 hay algo que añadir. El 6 es su propia pareja, porque 6 × 6 = 36, y por eso la cantidad es impar.
 ```
 
+```repaso
+pregunta: ¿Cuántas veces añade algo a su lista `divisores({n})`?
+comprobar: veces 5 divisores({n})
+con: 12; 16; 30; 17; 100; 48; 25
+pista: Búscalos por parejas: si un número divide a {n}, lo que sale al dividir también lo divide. La primera pareja es 1 y {n}.
+explicacion: Una por divisor. Van por parejas, como 1 y {n}. La cantidad solo es impar si {n} es un cuadrado, porque entonces hay un número que es su propia pareja.
+```
+
 ## Ejecutar
 
 Cada arco une un divisor con su pareja: el huerto y el mismo huerto girado. La raya del centro marca la raíz de `n`. Fíjate en qué queda a cada lado, y en cuánto trabajo se hace después de pasarla.

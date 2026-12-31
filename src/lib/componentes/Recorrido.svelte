@@ -331,8 +331,10 @@
 		.codigo {
 			min-width: 0;
 		}
+		/* Primero el dibujo y sus botones; el código, justo debajo. */
 		.escena {
 			grid-area: auto;
+			order: -1;
 		}
 		.conversa {
 			min-height: 13rem;

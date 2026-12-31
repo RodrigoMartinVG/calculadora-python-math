@@ -57,6 +57,14 @@ pista: Hazlo como en papel, empezando por 18 entre 48. Cada división es una vue
 explicacion: La primera vuelta divide 18 entre 48: cabe 0 veces y sobran 18. Eso solo intercambia los números, y desde ahí todo sigue como antes. El resultado es el mismo en cualquier orden: al revés solo cuesta una vuelta más.
 ```
 
+```repaso
+pregunta: ¿Cuántas vueltas da el bucle de `mcd({a}, {b})`?
+comprobar: vueltas mcd({a}, {b})
+con: 30, 12; 21, 13; 12, 30; 64, 48; 100, 7; 27, 45; 35, 14
+pista: Cada vuelta es una división. La primera, {a} entre {b}. La siguiente, {b} entre lo que sobró.
+explicacion: Cada vuelta hace una división, y se queda con el segundo número y lo que sobra. Acaba cuando no sobra nada. Si el primero es el menor, la primera vuelta solo los intercambia.
+```
+
 ## Ejecutar
 
 Aquí está el mismo suelo, y ahora los cuadrados los marca el programa. En cada vuelta te pregunta cuántos caben. Fíjate en qué línea del código hace cada cosa.

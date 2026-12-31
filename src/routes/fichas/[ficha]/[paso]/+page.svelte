@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Check from '@lucide/svelte/icons/check';
 	import { resolve } from '$app/paths';
 	import { onMount, untrack } from 'svelte';
 	import { almacen } from '#lib/almacen.svelte.ts';
@@ -18,6 +19,8 @@
 		resolve('/fichas/[ficha]/[paso]', { ficha, paso });
 
 	const etapa = $derived({ etapa: `${data.etapa}` });
+
+	const vistos = $derived(almacen.avance(data.id).vistos ?? []);
 
 	onMount(() => python.encender());
 	$effect(() => {
@@ -39,7 +42,7 @@
 		{#each PASOS as { id, titulo }, i (id)}
 			<li>
 				<a href={enlace(data.id, id)} aria-current={i === data.numero ? 'step' : undefined}>
-					{titulo}
+					{titulo}{#if i !== data.numero && vistos.includes(id)}<Check aria-label="visto" />{/if}
 				</a>
 			</li>
 		{/each}
@@ -64,7 +67,7 @@
 		<a href={resolve('/aprender/[etapa]', etapa)}>← Etapa {data.etapa}</a>
 	{/if}
 	<a class="duda" href={enlaceNoEntendi(data.titulo, paso.titulo)} target="_blank" rel="noopener">
-		No entendí esto
+		Avisar de que no se entiende
 	</a>
 	{#if siguiente}
 		<a class="sigue" href={enlace(data.id, siguiente.id)}>{siguiente.titulo} →</a>
@@ -98,6 +101,13 @@
 	}
 	nav a:hover {
 		color: var(--texto);
+	}
+	nav a > :global(.lucide-icon) {
+		width: 0.8rem;
+		height: 0.8rem;
+		margin-left: 0.3rem;
+		vertical-align: -0.05em;
+		color: var(--acento);
 	}
 	nav a[aria-current] {
 		font-weight: 500;

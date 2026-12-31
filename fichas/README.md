@@ -31,7 +31,7 @@ Siempre estos títulos y en este orden. Lo que no es un bloque especial es texto
 | Paso | Bloques especiales |
 |---|---|
 | `## A mano` | `dibujo` |
-| `## Predecir` | `partes`, `predecir` |
+| `## Predecir` | `partes`, `predecir`, `repaso` |
 | `## Ejecutar` | `frases`, y si hacen falta `pregunta` y `comparar`. El ejecutor se añade solo |
 | `## Entender` | `lineas`, `python-nuevo` |
 | `## Cambiar` | `cambiar`, `inicio` (opcional), `solucion` |
@@ -43,6 +43,7 @@ Siempre estos títulos y en este orden. Lo que no es un bloque especial es texto
 - **`dibujo`**: el nombre de un dibujo de `src/lib/figuras/` que acompaña lo que se hace en papel, como `suelo`. La lista está en `Bloques.svelte`.
 - **`partes`**: el nombre de cada trozo del código, con sus líneas: `4-5: Seguir con la tira`. Dice para qué sirve, con las palabras de «A mano», y no qué hace cada línea.
 - **`predecir`**: `pregunta`, `respuesta`, `comprobar` y `explicacion`. `comprobar` puede ser `vueltas f(1)`, `veces 5 f(1)` (cuántas veces se ejecuta la línea 5) o `ultimo d f(1)` (último valor de `d`). Con `pista`, la primera vez que se falla no se da la respuesta: se puede volver a intentar. `si 3: …` es la pista para quien contesta 3, y contesta a ese error concreto.
+- **`repaso`**: la pregunta que vuelve a los días, en la página de repaso. Lleva `pregunta`, `comprobar`, `con`, `pista` y `explicacion`. Donde van los datos se escribe el nombre de la entrada entre llaves: `mcd({a}, {b})`. `con` son los juegos de datos, separados por punto y coma: al menos seis, ninguno de los que ya salen en «Predecir», y con cuatro respuestas distintas o más. La explicación tiene que valer para todos. La respuesta no se escribe: la calcula Python.
 - **`frases`**: qué está por hacer cada línea, con los valores del momento. Se explica abajo.
 - **`pregunta`**: lo que el dibujo pregunta antes de seguir. Se explica abajo.
 - **`comparar`**: el trabajo de cada método. Se explica abajo.
@@ -217,9 +218,10 @@ Cómo deben ser está en `docs/estetica.md`.
 
 ## El problema de cierre
 
-Cada etapa termina con uno, en `cierre.md`. Se resuelve en el laboratorio. En la cabecera va `respuesta:`, lo que tiene que valer la variable del mismo nombre, y después cuatro partes:
+Cada etapa termina con uno, en `cierre.md`. Se resuelve en el laboratorio. En la cabecera va `respuesta:`, lo que tiene que valer la variable del mismo nombre, y después cinco partes:
 
 - **Enunciado.** Si hay datos que dar, van en un bloque `inicio`, que se lleva al laboratorio.
+- **Escalón.** Un problema más corto, para hacer antes, en el mismo formato que los de «Resolver» pero sin `clase`. `empieza` está casi entero, con dos huecos escritos `___`. No puede ser la solución del cierre: es otra pregunta con la misma forma, o su mitad más difícil.
 - **Pista** y **Solución**, que se abren al tocarlas. La solución va en un bloque `solucion`, y las pruebas la ejecutan.
 - **Después**, que aparece al acertar: qué se acaba de descubrir.
 

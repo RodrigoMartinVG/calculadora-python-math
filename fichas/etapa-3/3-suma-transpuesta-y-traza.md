@@ -56,6 +56,14 @@ pista: Mira la línea 3. `len(a[0])` es el largo de la primera fila. ¿Eso son l
 explicacion: Una por columna. Cada columna de la matriz da una fila de la nueva, que queda de 2 filas y 4 columnas.
 ```
 
+```repaso
+pregunta: ¿Cuántas filas tiene `transpuesta({a})`?
+comprobar: vueltas transpuesta({a})
+con: [[1, 2, 3], [4, 5, 6]]; [[1], [2], [3], [4]]; [[7, 8, 9, 1, 2]]; [[1, 2], [3, 4], [5, 6]]; [[1, 2, 3, 4], [5, 6, 7, 8]]; [[3, 1, 4, 1, 5, 9], [2, 6, 5, 3, 5, 8]]
+pista: Cada columna pasa a ser una fila.
+explicacion: Tantas como columnas tenía la matriz: cada columna da una fila de la nueva.
+```
+
 ## Ejecutar
 
 A la izquierda está la matriz, y a la derecha, la nueva. Cuando te pregunte, toca la casilla de la derecha donde va a ir el número señalado.

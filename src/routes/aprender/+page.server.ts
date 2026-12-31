@@ -1,3 +1,3 @@
-import { bloques, breves } from '#lib/server/fichas.ts';
+import { bloques, breves, cierresBreves } from '#lib/server/fichas.ts';
 
-export const load = () => ({ bloques, fichas: breves });
+export const load = () => ({ bloques, fichas: breves, cierres: cierresBreves });

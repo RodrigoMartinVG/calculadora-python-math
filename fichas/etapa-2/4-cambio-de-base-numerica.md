@@ -57,6 +57,14 @@ pista: Sale una cifra por vuelta. ¿Cuántas veces puedes partir 1000 por la mit
 explicacion: Una por cada mitad: 1000, 500, 250, 125, 62, 31, 15, 7, 3 y 1. Son las mismas mitades de la potencia rápida. Las filas impares, las que se usaban, son los unos del binario.
 ```
 
+```repaso
+pregunta: ¿Cuántas cifras tiene {n} escrito en base {base}?
+comprobar: vueltas a_base({n}, {base})
+con: 100, 2; 255, 16; 255, 2; 80, 3; 81, 3; 500, 8; 65, 2
+pista: Sale una cifra por vuelta. ¿Cuántas veces puedes dividir {n} entre {base}, sin contar lo que sobra, hasta llegar a 0?
+explicacion: Una por cada división entre {base} hasta llegar a 0. Cuanto mayor es la base, menos cifras hacen falta.
+```
+
 ## Ejecutar
 
 Encima de cada casilla está lo que vale. Antes de colocar cada cifra te pregunta cuál es y de qué lado va.

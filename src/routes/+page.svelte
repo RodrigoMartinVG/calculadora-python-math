@@ -10,7 +10,10 @@
 
 	let { data } = $props();
 
-	const ficha = $derived(almacen.siguiente(data.fichas) ?? data.fichas[0]);
+	const ficha = $derived.by(() => {
+		const sigue = almacen.siguiente(data.fichas, data.cierres);
+		return sigue && 'id' in sigue ? sigue : data.fichas[0];
+	});
 </script>
 
 <svelte:head>
@@ -25,7 +28,7 @@
 <p class="lema">
 	Aprende a programar con los algoritmos de las matemáticas, y úsalos para calcular.
 </p>
-<p class="seguir"><Seguir fichas={data.fichas} /></p>
+<Seguir fichas={data.fichas} cierres={data.cierres} />
 
 <section class="idea">
 	<div>
@@ -147,8 +150,5 @@
 	.puerta p {
 		margin: 0 1.25rem 1.25rem;
 		color: var(--gris);
-	}
-	.seguir {
-		margin: 1.5rem 0 0;
 	}
 </style>

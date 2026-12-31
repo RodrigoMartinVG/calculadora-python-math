@@ -13,6 +13,40 @@ for n in range(1, 2001):
     numeros.append(13 * n * n % 30011)
 ```
 
+## Escalón
+
+### Dos precios que suman 20
+
+Tienes un vale de 20 euros y quieres gastarlo entero en dos cosas. ¿Cuáles? Nada cuesta justo la mitad del vale. Para cada precio hay que buscar el que le falta. Rellena los dos huecos, escritos `___`.
+
+```problema
+casos: pareja([3, 8, 12, 5], 20) = [8, 12]; pareja([9, 2, 5, 11], 13) = [2, 11]; pareja([1, 2, 3], 10) = None; pareja([7, 1], 8) = [1, 7]
+pista: Si uno cuesta 8, el otro tiene que costar 12. ¿Cómo se escribe eso con `total` y `x`?
+pista: `buscar_ordenada` dice dónde está o, si no está, `None`. Acuérdate de que «en el lugar 0» también es estar.
+```
+
+```empieza
+def pareja(precios, total):
+    ordenados = sorted(precios)
+    for x in ordenados:
+        lugar = buscar_ordenada(ordenados, ___)
+        if ___:
+            return [x, total - x]
+    return None
+```
+
+```resuelto
+def pareja(precios, total):
+    ordenados = sorted(precios)
+    for x in ordenados:
+        lugar = buscar_ordenada(ordenados, total - x)
+        if lugar is not None:
+            return [x, total - x]
+    return None
+```
+
+No se ha probado ninguna pareja. Se pregunta por cada precio, y el otro ya se sabe cuál tiene que ser. Con cuatro precios da igual, pero en el problema de cierre hay 2000.
+
 ## Pista
 
 Si uno de los dos fuera el 250, el otro solo podría ser el 750. No hay que probar parejas: para cada número, hay que **buscar** el que le falta. Y buscar es rápido si la lista está ordenada.

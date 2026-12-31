@@ -14,7 +14,7 @@
 	Cuatro bloques, y en cada uno cuatro etapas que empiezan con una pregunta. El orden importa,
 	porque cada etapa usa lo de las anteriores, pero nada está bloqueado.
 </p>
-<p class="seguir"><Seguir fichas={data.fichas} /></p>
+<Seguir fichas={data.fichas} cierres={data.cierres} entero />
 
 {#each data.bloques as { titulo, podras, etapas } (titulo)}
 	<h2>{titulo}</h2>
@@ -53,9 +53,6 @@
 <style>
 	p {
 		margin: 1rem 0 0;
-	}
-	.seguir {
-		margin-top: 1.5rem;
 	}
 	h2 {
 		margin: 3.5rem 0 0;

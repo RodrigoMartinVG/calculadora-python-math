@@ -60,6 +60,14 @@ pista: La línea 7 hace una casilla del resultado. Hay una fila por persona, y u
 explicacion: Una por casilla del resultado, que tiene 3 filas y 4 columnas. El 2, que es igual en las dos matrices, desaparece.
 ```
 
+```repaso
+pregunta: ¿Cuántas casillas tiene `producto({a}, {b})`?
+comprobar: veces 7 producto({a}, {b})
+con: [[1, 2], [3, 4]], [[1, 0, 2], [0, 1, 3]]; [[1, 2, 3]], [[4], [5], [6]]; [[1], [2], [3]], [[4, 5, 6]]; [[1, 2], [3, 4], [5, 6]], [[7], [8]]; [[2, 0], [0, 2]], [[1, 2], [3, 4]]; [[1], [2]], [[3, 4, 5, 6, 7]]
+pista: Cuenta las filas de la primera y las columnas de la segunda.
+explicacion: Una por cada fila de la primera con cada columna de la segunda. El otro número, que tiene que ser igual en las dos, desaparece.
+```
+
 ## Ejecutar
 
 La matriz `b` está arriba, y `a`, a la izquierda. Así, cada casilla del resultado queda en el cruce de su fila y su columna. Cuando te pregunte, toca una fila de `a` y una columna de `b`.

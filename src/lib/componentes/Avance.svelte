@@ -4,17 +4,17 @@
 
 	let { fichas, total }: { fichas: FichaBreve[]; total: number } = $props();
 
-	// Un cuadrado por ficha: lleno si el reto está resuelto, a medias si se empezó.
+	// Un cuadrado por ficha: lleno si está leída, a medias si se empezó.
 	const marcas = $derived(
 		fichas.map(({ id }) => {
-			const { paso, resuelta } = almacen.avance(id);
-			return resuelta ? 'resuelta' : paso ? 'empezada' : '';
+			const { paso, leida } = almacen.avance(id);
+			return leida ? 'leida' : paso ? 'empezada' : '';
 		})
 	);
-	const resueltas = $derived(marcas.filter((marca) => marca === 'resuelta').length);
+	const leidas = $derived(marcas.filter((marca) => marca === 'leida').length);
 </script>
 
-<span role="img" aria-label="{resueltas} de {total} fichas resueltas">
+<span role="img" aria-label="{leidas} de {total} fichas leídas">
 	{#each marcas as marca, i (i)}<i class={marca}></i>{/each}
 	{#each { length: total - fichas.length }}<i class="falta"></i>{/each}
 </span>
@@ -34,7 +34,7 @@
 		background: linear-gradient(135deg, var(--acento) 50%, transparent 50%);
 		border-color: var(--acento);
 	}
-	.resuelta {
+	.leida {
 		background: var(--acento);
 		border-color: var(--acento);
 	}

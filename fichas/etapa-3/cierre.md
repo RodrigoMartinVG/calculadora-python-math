@@ -19,6 +19,32 @@ red = [
 ]
 ```
 
+## Escalón
+
+### Dos pasos
+
+En esta red de cuatro puntos, el 0 está unido al 1 y al 2, y los dos están unidos al 3. ¿De cuántas formas se llega del 0 al 3 en dos pasos? A ojo son dos: por el 1 o por el 2. Haz que lo diga `producto`. Rellena los dos huecos, escritos `___`.
+
+```problema
+casos: en_dos_pasos([[0, 1, 1, 0], [1, 0, 0, 1], [1, 0, 0, 1], [0, 1, 1, 0]], 0, 3) = 2; en_dos_pasos([[0, 1, 1, 0], [1, 0, 0, 1], [1, 0, 0, 1], [0, 1, 1, 0]], 0, 1) = 0; en_dos_pasos([[0, 1, 0], [1, 0, 1], [0, 1, 0]], 1, 1) = 2; en_dos_pasos([[0, 1, 0], [0, 0, 1], [0, 0, 0]], 0, 2) = 1
+pista: `red` dice adónde se llega en un paso. Para dar dos, el segundo se da por la misma red.
+pista: La fila dice de dónde se sale, y la columna, adónde se llega.
+```
+
+```empieza
+def en_dos_pasos(red, desde, hasta):
+    dos = producto(red, ___)
+    return dos[desde][___]
+```
+
+```resuelto
+def en_dos_pasos(red, desde, hasta):
+    dos = producto(red, red)
+    return dos[desde][hasta]
+```
+
+Para la casilla (0, 3) se multiplica la fila 0, adónde se llega desde el 0, por la columna 3, desde dónde se llega al 3. Suma 1 por cada punto que está en las dos: el 1 y el 2. Cada multiplicación por `red` añade un paso más.
+
 ## Pista
 
 Calcula `producto(red, red)` y mira la casilla (0, 3). ¿Cuántos caminos de 2 pasos hay del 0 al 3? Cada multiplicación por `red` añade un paso.

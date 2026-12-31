@@ -2,14 +2,26 @@
  * Lo que se guarda en este navegador: tu código y tu avance.
  * Si no hay permiso para guardar, la web funciona igual hasta que se cierra.
  */
-import type { FichaBreve, Paso } from './fichas.ts';
+import { DE_LEER, PASOS, type CierreBreve, type FichaBreve, type Paso } from './fichas.ts';
 
+/** Cuándo vuelve la pregunta de una ficha. */
+interface Repaso {
+	toca: string;
+	/** Los días que se esperó. Al acertar se doblan. */
+	espera: number;
+	/** Las veces que se contestó, para no repetir los números. */
+	veces: number;
+}
 interface Avance {
 	/** El último paso que se abrió. */
 	paso?: Paso;
-	/** Los días en que se resolvió el reto y en que se repasó por última vez. */
+	/** Todos los que se han abierto. */
+	vistos?: Paso[];
+	/** El día en que se abrió el último que faltaba por leer. Para eso no hay que escribir código. */
+	leida?: string;
+	/** El día en que se resolvió el reto. */
 	resuelta?: string;
-	repasada?: string;
+	repaso?: Repaso;
 	/** Los problemas resueltos, por el nombre de su función. */
 	problemas?: string[];
 }
@@ -51,7 +63,9 @@ export interface Guardado {
 }
 
 const CLAVE = 'algoritmos';
-const FORMATO = 2;
+const FORMATO = 3;
+/** Los días que pasan antes del primer repaso. */
+const ESPERA = 3;
 
 const vacio = (): Guardado => ({
 	formato: FORMATO,
@@ -64,7 +78,13 @@ const vacio = (): Guardado => ({
 	librerias: [],
 	problema: null
 });
+/** Una fecha como `2026-12-30`. Escritas así, se comparan como textos. */
 const hoy = () => new Date().toLocaleDateString('sv');
+function sumarDias(fecha: string, dias: number) {
+	const dia = new Date(`${fecha}T12:00`);
+	dia.setDate(dia.getDate() + dias);
+	return dia.toLocaleDateString('sv');
+}
 /** El primer número que nadie usa. */
 const siguiente = (cosas: { id: number }[]) => Math.max(0, ...cosas.map(({ id }) => id)) + 1;
 
@@ -87,6 +107,21 @@ const CONVERTIR: Record<number, (datos: any) => any> = {
 		formato: 2,
 		cuadernos: [{ id: 1, nombre: 'Cuaderno 1', bloques: cuaderno ?? [] }],
 		abierto: 1
+	}),
+	// De cada ficha solo se guardaba el último paso, y se terminaba al llegar a los límites.
+	2: ({ fichas, ...datos }) => ({
+		...datos,
+		formato: 3,
+		fichas: Object.fromEntries(
+			Object.entries<any>(fichas ?? {}).map(([id, { repasada, ...avance }]) => {
+				const llego = PASOS.findIndex((paso) => paso.id === avance.paso);
+				if (llego >= 0) avance.vistos = PASOS.slice(0, llego + 1).map((paso) => paso.id);
+				if (avance.resuelta && llego >= 5) avance.leida = avance.resuelta;
+				if (repasada)
+					avance.repaso = { toca: sumarDias(repasada, ESPERA), espera: ESPERA, veces: 1 };
+				return [id, avance];
+			})
+		)
 	})
 };
 
@@ -201,12 +236,35 @@ class Almacen {
 		this.#guardar();
 	}
 
-	/** Por dónde se iba: la última ficha que se abrió o, si ya se terminó, la que viene después. */
-	siguiente(fichas: FichaBreve[]) {
+	#leida = ({ id }: { id: string }) => !!this.avance(id).leida;
+
+	/** La primera que falta por leer. */
+	falta(fichas: FichaBreve[]) {
+		return fichas.find((ficha) => !this.#leida(ficha));
+	}
+
+	/**
+	 * Por dónde seguir: la última ficha o, si ya está leída, la siguiente que falta. Al acabar una
+	 * etapa, su problema de cierre. Una ficha que solo se abrió para mirarla no cuenta.
+	 */
+	siguiente(fichas: FichaBreve[], cierres: CierreBreve[]): FichaBreve | CierreBreve | undefined {
 		const lugar = fichas.findIndex(({ id }) => id === this.ultima);
-		if (lugar < 0) return fichas[0];
-		const { paso, resuelta } = this.avance(fichas[lugar]!.id);
-		return fichas[resuelta && (paso === 'al-limite' || paso === 'resolver') ? lugar + 1 : lugar];
+		const ultima = fichas[lugar];
+		const falta = this.falta(fichas);
+		if (!ultima) return falta;
+		if (!this.#leida(ultima))
+			return ultima === falta || (this.avance(ultima.id).vistos?.length ?? 0) > 1 ? ultima : falta;
+		const cierre = cierres.find(({ etapa }) => etapa === ultima.etapa);
+		const acabada = fichas.every((ficha) => ficha.etapa !== ultima.etapa || this.#leida(ficha));
+		if (cierre && acabada && !this.avance(`cierre-${cierre.etapa}`).resuelta) return cierre;
+		return this.falta(fichas.slice(lugar)) ?? falta;
+	}
+
+	/** El paso en el que se dejó una ficha o, si era el último, el primero que falta por leer. */
+	pasoDe(ficha: string): Paso {
+		const { paso = 'a-mano', vistos = [] } = this.avance(ficha);
+		if (paso !== 'resolver') return paso;
+		return DE_LEER.find((id) => !vistos.includes(id)) ?? paso;
 	}
 
 	get ultima() {
@@ -224,7 +282,14 @@ class Almacen {
 	visitar(ficha: string, paso: Paso) {
 		this.abrir();
 		this.#datos.ultima = ficha;
-		this.#anotar(ficha, { paso });
+		const { vistos = [], leida } = this.avance(ficha);
+		const ahora = vistos.includes(paso) ? vistos : [...vistos, paso];
+		const entera = DE_LEER.every((id) => ahora.includes(id));
+		this.#anotar(ficha, {
+			paso,
+			vistos: ahora,
+			...(entera && { leida: leida ?? hoy() })
+		});
 	}
 	resolver(ficha: string) {
 		this.#anotar(ficha, { resuelta: hoy() });
@@ -233,8 +298,30 @@ class Almacen {
 		const { problemas = [] } = this.avance(ficha);
 		if (!problemas.includes(funcion)) this.#anotar(ficha, { problemas: [...problemas, funcion] });
 	}
-	repasar(ficha: string) {
-		this.#anotar(ficha, { repasada: hoy() });
+
+	/** Cuándo toca repasar una ficha. Nunca, si no se ha leído ni se ha resuelto su reto. */
+	tocaRepasar(ficha: string) {
+		const { repaso, leida, resuelta } = this.avance(ficha);
+		const desde = leida ?? resuelta;
+		return repaso?.toca ?? (desde ? sumarDias(desde, ESPERA) : null);
+	}
+	/** Las que se pueden repasar, primero lo que hace más que tocaba, y cuántas tocan ya. */
+	porRepasar<Ficha extends { id: string }>(fichas: Ficha[]) {
+		const orden = fichas
+			.flatMap((ficha) => {
+				const toca = this.tocaRepasar(ficha.id);
+				return toca ? [{ ficha, toca }] : [];
+			})
+			.sort((a, b) => a.toca.localeCompare(b.toca));
+		return { orden, tocan: orden.filter(({ toca }) => toca <= hoy()).length };
+	}
+	/** Si se acierta a la primera, tarda el doble en volver. Si no, vuelve al día siguiente. */
+	repasar(ficha: string, acierto: boolean) {
+		const { espera = ESPERA, veces = 0 } = this.avance(ficha).repaso ?? {};
+		const nueva = acierto ? espera * 2 : 1;
+		this.#anotar(ficha, {
+			repaso: { toca: sumarDias(hoy(), nueva), espera: nueva, veces: veces + 1 }
+		});
 	}
 
 	get problema() {

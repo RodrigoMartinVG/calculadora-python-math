@@ -57,6 +57,14 @@ pista: Escribe las mitades de 8, una debajo de otra, hasta llegar a 1. ¿Cuáles
 explicacion: Las mitades son 8, 4, 2 y 1. Las tres primeras son pares, así que solo se dobla. Al llegar a 1 se suma una única vez, y para entonces `b` ya vale 40.
 ```
 
+```repaso
+pregunta: Al calcular `multiplicar({a}, {b})`, ¿cuántas veces se suma algo al total?
+comprobar: veces 5 multiplicar({a}, {b})
+con: 12, 7; 15, 3; 16, 9; 21, 4; 27, 5; 31, 2; 40, 6
+pista: Escribe las mitades de {a}, sin decimales, hasta llegar a 1. ¿Cuántas son impares?
+explicacion: Una vez por cada mitad impar de {a}, contando el propio {a}. El segundo número cambia cuánto se suma, y no cuántas veces.
+```
+
 ## Ejecutar
 
 Cada barra es una fila de tu tabla. En cada vuelta decides si se suma o se salta, y las que se suman bajan a formar el total.

@@ -58,6 +58,14 @@ pista: La línea 5 dice «mientras `d` por `d` no se pase de `n`». Prueba esa c
 explicacion: 7 × 7 es 49, y la condición dice «menor o igual», así que el 7 sí se prueba. Si dijera solo «menor», el programa aseguraría que 49 es primo.
 ```
 
+```repaso
+pregunta: ¿Con cuántos números prueba `es_primo({n})` antes de contestar?
+comprobar: veces 6 es_primo({n})
+con: 35; 37; 121; 101; 77; 25; 59
+pista: Empieza en el 2. Se detiene al encontrar uno que divide a {n}, o cuando el siguiente, multiplicado por sí mismo, se pasa de {n}.
+explicacion: Prueba el 2, el 3, el 4… Si alguno divide a {n}, contesta en ese momento que no es primo. Si no, se detiene cuando el siguiente, multiplicado por sí mismo, ya se pasa.
+```
+
 ## Ejecutar
 
 Reproduce primero con 91 y después con 97. Mira en qué línea termina cada uno.

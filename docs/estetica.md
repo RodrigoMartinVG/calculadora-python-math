@@ -49,7 +49,7 @@ El acento también marca el elemento activo al usar el teclado.
 | Barra de arriba | Dónde estás, enmarcado en azul. A la derecha, cómo va Python, buscar y el tema |
 | Portada | El suelo de baldosas en una pieza, con su control abajo. Cada puerta, otra pieza |
 | Aprender | Las etapas en listas, una por bloque. El avance, en azul |
-| Fichas | El algoritmo oficial en una franja bajo el título. En «Ejecutar», el código, el dibujo y las variables en tres paneles. Lo que dice el dibujo y sus mandos, en la franja de abajo |
+| Fichas | El algoritmo oficial en una franja bajo el título. En «Ejecutar», el código, el dibujo y las variables en tres paneles. Lo que dice el dibujo y sus mandos, en la franja de abajo. En el teléfono, el dibujo va primero |
 | Laboratorio | Tres zonas con su cabecera, en [laboratorio.md](laboratorio.md) |
 | Paso a paso | Ocupa el sitio del bloque. Arriba, los mandos y las frases «Hecho» y «Ahora», que no se mueven. Debajo, el código a la izquierda y lo que vale todo a la derecha. En un teléfono, uno debajo de otro y a la vista a la vez: los botones del cuaderno se quitan mientras tanto |
 | Consulta | Cada tema en una pieza con su icono. Un ejemplo es como un bloque del laboratorio: el código arriba y lo que da abajo |

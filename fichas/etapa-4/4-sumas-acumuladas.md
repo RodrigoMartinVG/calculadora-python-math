@@ -50,6 +50,14 @@ pista: En el último paso, el total pasó de 3 a 7.
 explicacion: Se pasó de 3 a 7, así que se sumó un 4. Por lo mismo, el del medio era 3 − 5 = −2. Los totales guardan toda la información de la lista.
 ```
 
+```repaso
+pregunta: Con `s = acumular({lista})`, ¿cuánto vale `s[4] - s[1]`?
+comprobar: da acumular({lista})[4] - acumular({lista})[1]
+con: [4, 2, 7, 1, 3]; [5, 1, 1, 1, 9]; [10, -2, 3, -1]; [3, 6, 0, 2, 8]; [1, 2, 3, 4, 5]; [7, 4, 4, 4]
+pista: `s[4]` es lo que suman los cuatro primeros, y `s[1]`, lo que vale el primero solo.
+explicacion: A lo que suman los cuatro primeros se le quita el primero: quedan el segundo, el tercero y el cuarto. Con una sola resta se sabe cuánto suma cualquier tramo.
+```
+
 ## Ejecutar
 
 Cada total queda justo en la frontera entre dos números. Al terminar, arrastra los dos bordes del tramo y mira qué totales se restan.

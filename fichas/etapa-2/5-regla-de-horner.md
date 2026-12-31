@@ -54,6 +54,14 @@ pista: Apunta lo que llevas en cada vuelta: 1, después 1 × 2 + 1 = 3, después
 explicacion: Es 11010 leído en base 2, el mismo 26 de las pesas de la ficha anterior. Un número es un polinomio: las cifras son los coeficientes, y la base es la `x`.
 ```
 
+```repaso
+pregunta: ¿Cuánto da `evaluar({coeficientes}, {x})`?
+comprobar: ultimo total evaluar({coeficientes}, {x})
+con: [2, 0, 3], 4; [1, -2, 1], 5; [3, 1], 10; [1, 0, 1, 1], 2; [2, 5, 0], 3; [4, 0, 0, 7], 10
+pista: Empieza en 0. Por cada coeficiente, multiplica lo que llevas por {x} y suma el nuevo.
+explicacion: Por cada coeficiente se multiplica lo que se lleva por {x} y se suma el nuevo. No hace falta calcular ninguna potencia.
+```
+
 ## Ejecutar
 
 El dibujo avanza por columnas: lo que llevas se multiplica por `x`, y se le suma el coeficiente. Debajo se cuentan las multiplicaciones de los dos caminos. Prueba con una lista el doble de larga y mira cuál se dispara.

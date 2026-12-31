@@ -14,10 +14,15 @@ export const PASOS = [
 	{ id: 'resolver', titulo: 'Resolver' }
 ] as const;
 export type Paso = (typeof PASOS)[number]['id'];
+/** Los que solo hay que leer. En los otros dos se escribe código. */
+export const DE_LEER = PASOS.map(({ id }) => id).filter(
+	(id) => id !== 'cambiar' && id !== 'resolver'
+);
 
 /** Lo que hace falta para nombrar una ficha y enlazarla. */
 export interface FichaBreve {
 	id: string;
+	etapa: number;
 	titulo: string;
 	funcion: string;
 	/** Cuántos problemas trae. */
@@ -34,10 +39,14 @@ export interface Cierre {
 	inicio: string | null;
 	/** En HTML. */
 	enunciado: string;
+	/** Uno más corto, con dos huecos, para hacer antes. */
+	escalon: Problema;
 	pista: string;
 	despues: string;
 	solucion: string[];
 }
+/** Lo que hace falta para nombrarlo. */
+export type CierreBreve = Pick<Cierre, 'etapa' | 'titulo'>;
 
 /** Un problema para escribir una función nueva con lo aprendido. Los textos, en HTML. */
 export interface Problema {
@@ -174,13 +183,38 @@ export interface Algoritmo {
 	columnas: string[] | null;
 }
 
-/** Una pregunta de «Predecir», para volver a ella tiempo después. */
+/** La pregunta con la que se repasa una ficha, tiempo después. */
 export interface Repasable {
 	id: string;
 	titulo: string;
+	/** Sus textos llevan huecos, como `{a}`, donde van los datos. */
 	predecir: Predecir;
+	/** Los nombres de los huecos, y varios juegos de datos para no preguntar siempre lo mismo. */
+	huecos: string[];
+	datos: string[][];
 	fuente: string;
 	lineas: string[];
+}
+
+/** La pregunta con uno de sus juegos de datos. Una tabla de muchas filas va aparte, por filas. */
+export function conDatos({ predecir, huecos, datos }: Repasable, cual: number): Predecir {
+	const juego = datos[cual % datos.length]!;
+	const dato = (hueco: string) => juego[huecos.indexOf(hueco)] ?? '';
+	const poner = (texto: string) =>
+		texto
+			.replace(/<code>\{(\w+)\}<\/code>/g, (codigo, hueco) =>
+				dato(hueco).split('], [').length > 3
+					? `<code class="filas">${dato(hueco).replaceAll('], [', '],\n [')}</code>`
+					: codigo
+			)
+			.replace(/\{(\w+)\}/g, (_, hueco) => dato(hueco));
+	return {
+		...predecir,
+		pregunta: poner(predecir.pregunta),
+		comprobar: poner(predecir.comprobar),
+		pista: predecir.pista && poner(predecir.pista),
+		explicacion: poner(predecir.explicacion)
+	};
 }
 
 /** Una pregunta que se contesta antes de ejecutar. */

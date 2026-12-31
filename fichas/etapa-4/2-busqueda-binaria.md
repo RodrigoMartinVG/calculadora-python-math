@@ -56,6 +56,14 @@ pista: Escribe cuántos quedan en cada vuelta: 1000, 500, 250… hasta 1. ¿Cuá
 explicacion: Cada vuelta deja la mitad o menos: 1000, 500, 250, 125, 62, 31, 15, 7, 3, 1. Son 10 vueltas.
 ```
 
+```repaso
+pregunta: ¿Cuántas vueltas da el bucle de `buscar_ordenada({lista}, {x})`?
+comprobar: vueltas buscar_ordenada({lista}, {x})
+con: [2, 5, 8, 12, 16, 23, 38], 23; [2, 5, 8, 12, 16, 23, 38], 12; [2, 5, 8, 12, 16, 23, 38], 16; [1, 3, 5, 7], 7; [10, 20, 30, 40, 50], 10; [1, 2, 3, 4, 5, 6, 7, 8], 8; [4, 6, 9], 5
+pista: Cada vuelta mira el del medio de los que quedan. Si quedan dos, mira el primero de ellos.
+explicacion: Cada vuelta mira el del medio y descarta una mitad, y a él también. Acaba al encontrarlo, o cuando no queda ninguno.
+```
+
 ## Ejecutar
 
 La línea de puntos marca la altura del valor que se busca. Las barras que se apagan ya están descartadas. Prueba con `x = 95`, que es el último, y con `x = 61`, que no está.

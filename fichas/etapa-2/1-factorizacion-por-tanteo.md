@@ -57,6 +57,14 @@ pista: Escribe cuánto vale `n` en cada vuelta: 64, 32, 16… Y comprueba la lí
 explicacion: Cada vuelta saca un 2: quedan 32, 16, 8, 4 y 2. Al quedar 2, el bucle termina, porque 2 × 2 ya se pasa. El último 2 lo añade la línea 11.
 ```
 
+```repaso
+pregunta: ¿Cuántas vueltas da el bucle de `factorizar({n})`?
+comprobar: vueltas factorizar({n})
+con: 32; 30; 100; 81; 72; 28; 45
+pista: Cada vuelta hace una de dos cosas: sacar un factor o pasar al `d` siguiente. Apunta cuánto valen `n` y `d` en cada una, y para cuando `d` por `d` se pase de `n`.
+explicacion: Cada vuelta saca un factor o pasa al número siguiente. Acaba cuando `d * d` se pasa de lo que queda. Eso que queda es el último factor, y se apunta fuera del bucle.
+```
+
 ## Ejecutar
 
 El dibujo es la misma tabla que hiciste en papel: a la izquierda lo que queda, a la derecha el divisor que se prueba.

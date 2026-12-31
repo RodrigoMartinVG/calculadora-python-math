@@ -201,6 +201,9 @@ IGUALES_PROBLEMAS = {
     # Si empatan, da igual con cuál quedarse. Y la ventaja no baja de 0.
     "mejor_venta": {"precio < barato → precio <= barato"},
     "con_mayoria": {"ventaja == 0 → ventaja <= 0"},
+    "cuantos_multiplos": {"n % de == 0 → n % de <= 0"},
+    # El bucle no pasa de la raíz: el pequeño nunca es mayor que su pareja.
+    "suma_de_divisores": {"n % d == 0 → n % d <= 0", "d != n // d → d < n // d"},
 }
 
 PARECIDAS = {

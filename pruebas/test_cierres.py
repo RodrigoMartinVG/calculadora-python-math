@@ -26,7 +26,7 @@ def test_la_solucion_da_la_respuesta(archivo):
     assert ambiente["respuesta"] == respuesta
     if inicio := bloque(texto, "inicio"):
         assert bloque(texto, "solucion").startswith(inicio)
-    for titulo in ("Enunciado", "Pista", "Solución", "Después"):
+    for titulo in ("Enunciado", "Escalón", "Pista", "Solución", "Después"):
         assert f"\n## {titulo}\n" in texto
 
 

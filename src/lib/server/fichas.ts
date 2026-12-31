@@ -95,6 +95,7 @@ export interface Ficha {
 	/** Por qué conviene seguir con la siguiente. La última de cada etapa no lo dice. */
 	siguiente: string | null;
 	algoritmo: Algoritmo;
+	repaso: Repasable;
 	/** Las otras funciones de la librería que promete el título. */
 	acompanan: { nombre: string; codigo: string }[];
 	/** Los que tiene, en el orden de PASOS. */
@@ -323,6 +324,7 @@ function leerPaso(texto: string, algoritmo: Algoritmo, donde: string): Bloque[] 
 			case 'frases':
 			case 'pregunta':
 			case 'comparar': // van en el algoritmo
+			case 'repaso': // va en su página
 			case 'datos': // solo los leen las pruebas
 				break;
 			case 'python':
@@ -466,6 +468,9 @@ function leerFicha(ruta: string, contenido: string): Ficha {
 		columnas: datos.opcional('columnas')?.split(', ') ?? null
 	};
 
+	const titulo = (cabecera.split('\n')[0] ?? '').replace('# ', '');
+	const repaso = campos(bloque('repaso') ?? '', ruta);
+
 	const porTitulo = new Map(
 		secciones.map((seccion) => {
 			const corte = seccion.indexOf('\n');
@@ -488,11 +493,27 @@ function leerFicha(ruta: string, contenido: string): Ficha {
 	return {
 		id,
 		etapa: Number(etapa),
-		titulo: (cabecera.split('\n')[0] ?? '').replace('# ', ''),
+		titulo,
 		resumen: enLinea(datos.pedir('resumen')),
 		aprendes: enLinea(datos.pedir('aprendes')),
 		siguiente: datos.opcional('siguiente') && enLinea(datos.pedir('siguiente')),
 		algoritmo,
+		repaso: {
+			id,
+			titulo,
+			predecir: {
+				tipo: 'predecir',
+				pregunta: enLinea(repaso.pedir('pregunta')),
+				comprobar: repaso.pedir('comprobar'),
+				pista: enLinea(repaso.pedir('pista')),
+				explicacion: enLinea(repaso.pedir('explicacion')),
+				errores: {}
+			},
+			huecos: algoritmo.entradas.map(({ nombre }) => nombre),
+			datos: repaso.pedir('con').split('; ').map(separarDatos),
+			fuente,
+			lineas
+		},
 		acompanan: (datos.opcional('acompañan')?.split(', ') ?? []).map((nombre) => ({
 			nombre,
 			codigo: extraerFunciones(modulos[`/algoritmos/etapa_${etapa}.py`] ?? '', [nombre], ruta)
@@ -505,8 +526,9 @@ export const fichas: Ficha[] = Object.entries(archivos)
 	.sort(([a], [b]) => a.localeCompare(b, 'es', { numeric: true }))
 	.map(([ruta, contenido]) => leerFicha(ruta, contenido));
 
-export const breves = fichas.map(({ id, titulo, resumen, aprendes, algoritmo, pasos }) => ({
+export const breves = fichas.map(({ id, etapa, titulo, resumen, aprendes, algoritmo, pasos }) => ({
 	id,
+	etapa,
 	titulo,
 	resumen,
 	aprendes,
@@ -549,6 +571,7 @@ function leerCierre(ruta: string, contenido: string): Cierre {
 		respuesta: campos(cabecera, ruta).pedir('respuesta'),
 		inicio: codigo('inicio'),
 		enunciado: seccion('Enunciado'),
+		escalon: leerProblema(secciones.get('Escalón')?.split(/^### /m)[1] ?? '', ruta),
 		pista: seccion('Pista'),
 		despues: seccion('Después'),
 		solucion: resaltar(codigo('solucion') ?? '')
@@ -558,6 +581,8 @@ function leerCierre(ruta: string, contenido: string): Cierre {
 export const cierres = Object.entries(archivosCierre).map(([ruta, contenido]) =>
 	leerCierre(ruta, contenido)
 );
+
+export const cierresBreves = cierres.map(({ etapa, titulo }) => ({ etapa, titulo }));
 
 export const mezclados: Mezclados[] = Object.entries(archivosMezclados).map(([ruta, contenido]) => {
 	const [cabecera = '', ...problemas] = contenido.split(/^### /m);
@@ -589,12 +614,3 @@ export const porEtapas = etapas
 			.map(({ nombre }) => nombre)
 	}))
 	.filter(({ algoritmos }) => algoritmos.length);
-
-/** Las preguntas de «Predecir» de las etapas anteriores a una. */
-export const repasables = (etapa: number): Repasable[] =>
-	fichas.flatMap(({ id, titulo, etapa: suya, algoritmo: { fuente, lineas }, pasos }) => {
-		const predecir = pasos
-			.flatMap(({ bloques }) => bloques)
-			.find((bloque) => bloque.tipo === 'predecir');
-		return predecir && suya < etapa ? [{ id, titulo, predecir, fuente, lineas }] : [];
-	});

@@ -56,6 +56,14 @@ pista: ¿Cuántas casillas hay entre las puntas en cada fila? Las filas 0 y 1 no
 explicacion: Las filas 0 y 1 no tienen nada en medio. Las siguientes tienen 1, 2, 3 y 4 números que calcular: 10 en total.
 ```
 
+```repaso
+pregunta: Al calcular `pascal({filas})`, ¿cuántas veces se suman dos números de la fila de arriba?
+comprobar: veces 6 pascal({filas})
+con: 5; 7; 4; 8; 3; 9
+pista: Las dos primeras filas son solo puntas. La tercera tiene un número en medio, y cada una de las siguientes, uno más.
+explicacion: Las puntas ya son unos. En medio hay 1 número en la tercera fila, 2 en la cuarta, 3 en la quinta… y así hasta llegar a las {filas} filas.
+```
+
 ## Ejecutar
 
 En papel el triángulo va centrado. En una lista de listas, todas las filas empiezan a la izquierda. Por eso los dos números «de encima» son el de arriba y el de arriba a la izquierda.

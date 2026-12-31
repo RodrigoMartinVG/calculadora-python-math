@@ -50,6 +50,14 @@ pista: El 3 retrocede 1 lugar. ¿Cuántos retrocede el 2, que tiene delante el 3
 explicacion: El 3 retrocede 1 lugar, el 2 retrocede 2 y el 1 retrocede 3. En total, 1 + 2 + 3. Es el peor caso posible: cada número tiene que pasar por delante de todos los anteriores.
 ```
 
+```repaso
+pregunta: Al ordenar `{lista}` con `insercion`, ¿cuántos intercambios se hacen?
+comprobar: veces 6 insercion({lista})
+con: [2, 1, 3]; [3, 1, 2]; [5, 1, 4, 2]; [1, 2, 3, 4]; [4, 1, 2, 3]; [3, 3, 1]; [5, 4, 1, 2]
+pista: Por cada número, cuenta cuántos de los que van antes que él son mayores.
+explicacion: Uno por cada pareja que está al revés: cada número retrocede tantos lugares como mayores van antes que él. Si ya está en orden, ninguno.
+```
+
 ## Ejecutar
 
 Los números de la izquierda ya están ordenados. Cuando le toque a uno nuevo, toca la casilla en la que crees que va a quedar.
