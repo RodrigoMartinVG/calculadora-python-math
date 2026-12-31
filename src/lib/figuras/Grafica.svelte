@@ -54,10 +54,11 @@
 		};
 	});
 	const trazo = $derived.by(() => {
-		const { desde, hasta, valores, huecos } = curva;
+		const { valores, huecos } = curva;
 		let [texto, sigue] = ['', false];
 		for (const [k, v] of valores.entries()) {
-			const x = escala.x(desde + ((hasta - desde) * k) / (valores.length - 1));
+			// Por su puesto y no por su valor: muy de cerca, los de al lado son el mismo decimal.
+			const x = MARGEN.lado + ((ancho - 2 * MARGEN.lado) * k) / (valores.length - 1);
 			if (v !== null) texto += `${sigue ? 'L' : 'M'}${x.toFixed(1)} ${escala.y(v).toFixed(1)}`;
 			sigue = v !== null && !huecos.includes(k);
 		}

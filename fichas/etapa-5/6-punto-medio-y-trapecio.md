@@ -13,11 +13,11 @@ siguiente: Las rectas se separan de la curva. ¿Y si las tapas también fuesen c
 
 El tren de la ficha de la derivada, visto desde dentro. Ahora no sabes cuántos metros llevas: solo tienes el **velocímetro**. A los `t` segundos marca 0,6 × t × t metros por segundo. ¿**Cuántos metros recorre en los primeros 4 segundos**?
 
-Si la velocidad no cambiase sería fácil. A 6 metros por segundo durante 4 segundos son 24 metros. Dibújalo: 6 de alto por 4 de ancho. Los metros son **el área del rectángulo**. Cuando la velocidad cambia pasa lo mismo: lo que se recorre es el área que queda debajo de la curva.
+Si la velocidad no cambiase sería fácil. A 6 metros por segundo durante 4 segundos son 24 metros. Dibújalo: 6 de alto por 4 de ancho. Los metros son el área del rectángulo. ¿Y cuando la velocidad cambia? En un trocito muy corto casi no le da tiempo a cambiar, y ese trocito es casi un rectángulo. Todos juntos hacen **el área que queda debajo de la curva**.
 
 La forma torpe es dibujarla en papel cuadriculado y contar cuadraditos. Los del borde, a ojo.
 
-**Pártela en trozos**, y en cada uno haz como si la curva fuese una recta. Queda una figura con dos alturas distintas, un **trapecio**. Su área es la altura de en medio por el ancho:
+**Pártela en trozos**, y en cada uno haz como si la curva fuese una recta. Queda una figura con dos alturas distintas, un **trapecio**. Su área es la media de las dos alturas, por el ancho:
 
 | Segundos | Empieza a | Acaba a | De media | Recorre |
 |---|---|---|---|---|
@@ -51,7 +51,7 @@ Recibe la función, dónde se empieza, dónde se acaba y en cuántos trozos se p
 3: Todavía no se ha sumado nada
 4: Ir trozo a trozo
 5: Dónde empieza este
-6: La altura de en medio, por el ancho
+6: La media de las dos alturas, por el ancho
 7: Entregar la suma
 ```
 
@@ -59,7 +59,8 @@ Recibe la función, dónde se empieza, dónde se acaba y en cuántos trozos se p
 pregunta: ¿Qué devuelve `trapecio(lambda x: x * x, 0, 4, 2)`?
 respuesta: 24
 comprobar: da trapecio(lambda x: x * x, 0, 4, 2)
-si 40: Has sumado las dos alturas de cada trozo sin partir por la mitad.
+si 48: Has sumado las dos alturas de cada trozo sin partir por la mitad.
+si 40: Has usado solo la altura del final de cada trozo.
 si 8: Has usado solo la altura del principio de cada trozo.
 si 4: Eso mide el primer trozo. Falta el segundo.
 si 20: Eso mide el segundo trozo. Falta el primero.
@@ -100,13 +101,13 @@ fin: Devuelve {total}. Es el área que queda debajo de las rectas.
 opciones: {sorted({round(total + ancho * alto, 3) for alto in (f(x), (f(x) + f(x + ancho)) / 2, f(x + ancho))})}
 respuesta: {round(total + ancho * (f(x) + f(x + ancho)) / 2, 3)}
 comprobar: {round(total, 3)}
-acierto: Sí. La altura de en medio es {round((f(x) + f(x + ancho)) / 2, 3)}, y se multiplica por el ancho.
-fallo: Así sería un rectángulo, con la altura de uno de los dos lados. La tapa va inclinada: usa la altura de en medio.
+acierto: Sí. La media de las dos alturas es {round((f(x) + f(x + ancho)) / 2, 3)}, y se multiplica por el ancho.
+fallo: Así sería un rectángulo, con la altura de uno de los dos lados. La tapa va inclinada: usa la media de las dos.
 ```
 
 ## Entender
 
-**Con el doble de trozos, la cuarta parte de error.** 1,6, después 0,4 y después 0,1. Lo que sobra es el hueco entre la recta y la curva. Si el trozo mide la mitad de ancho, el hueco también, y además es **cuatro veces más bajo**: queda ocho veces más pequeño. Pero ahora hay el doble de huecos. Ocho entre dos, cuatro.
+**Con el doble de trozos, la cuarta parte de error.** 1,6, después 0,4 y después 0,1. Lo que sobra es el hueco entre la recta y la curva. Si el trozo mide la mitad de ancho, el hueco también, y además es **cuatro veces más bajo**, 2 × 2, como en la derivada. Compruébalo en medio de cada trozo. De 0 a 4, la recta pasa por 4,8 y la curva por 2,4: hay 2,4 de hueco. De 0 a 2 pasan por 1,2 y por 0,6: queda 0,6. Con la mitad de ancho y la cuarta parte de alto, cada hueco es ocho veces más pequeño. Pero ahora hay el doble. Ocho entre dos, cuatro.
 
 **Por eso se sabe el error sin saber la respuesta.** Con 4 trozos salen 13,2, y con 8, 12,9. Ha bajado 0,3, y eso tienen que ser tres de las cuatro partes del error que había. Así que queda más o menos 0,1. Nadie ha tenido que decirte que la buena era 12,8.
 
@@ -124,6 +125,9 @@ round(trapecio(lambda t: 0.6 * t**2, 0, 4, 8), 9) = 12.9
 round(13.2 - 12.9, 9) = 0.3
 abs(derivada(lambda t: trapecio(lambda s: 0.6 * s**2, 0, t, 1000), 2) - 2.4) < 1e-5 = True
 round(trapecio(lambda x: x * x, 0, 4, 1000), 2) = 21.33
+round(0.6 * 4**2 / 2, 9) = 4.8
+round(0.6 * 2**2, 9) = 2.4
+round(0.6 * 2**2 / 2, 9) = 1.2
 ```
 
 ```lineas
@@ -132,13 +136,13 @@ round(trapecio(lambda x: x * x, 0, 4, 1000), 2) = 21.33
 3: Aquí se va sumando el área.
 4: Va trozo a trozo, de 0 a `n - 1`.
 5: Dónde empieza el trozo. Se cuenta desde `a`, y no desde el trozo anterior.
-6: Suma la altura de en medio, multiplicada por el ancho.
+6: Suma la media de las dos alturas, multiplicada por el ancho.
 7: Entrega el total.
 ```
 
 ## Cambiar
 
-En lugar de unir los bordes con una recta, se puede usar **una sola altura**: la que hay justo en medio del trozo. Queda un rectángulo, que por un lado se pasa y por el otro se queda corto. Escribe `punto_medio`.
+En lugar de unir los bordes con una recta, se puede usar **una sola altura**: la de la curva justo en medio del trozo. Queda un rectángulo, que por un lado se pasa y por el otro se queda corto. Escribe `punto_medio`.
 
 ```cambiar
 funcion: punto_medio
@@ -304,6 +308,7 @@ print(np.trapezoid(velocidad, segundos))
 
 ```python-nuevo
 `np.trapezoid()`: El área debajo de unas medidas, uniendo cada una con la siguiente.
+`np.linspace(0, 1, 5)`: Cinco números a distancias iguales, de 0 a 1. Sale más abajo.
 ```
 
 ### Qué hace distinto
@@ -396,7 +401,7 @@ Es `np.trapezoid`, escrito por ti. Con esto se cuentan los kilómetros de un rel
 
 ### Entre el río y la carretera
 
-Un terreno queda entre un río y una carretera. En un plano, los dos son curvas: a tantos metros de la valla, uno pasa por aquí y la otra por allá. Escribe `area_entre(f, g, a, b, n)`, que mide lo que hay **entre las dos**. Si se cruzan, sigue contando, sea cual sea la que va por encima.
+Un terreno queda entre un río y una carretera. En un plano, los dos son curvas: a `x` metros de la valla, el río pasa a la altura `f(x)` del plano, y la carretera, a la altura `g(x)`. Escribe `area_entre(f, g, a, b, n)`, que mide lo que hay **entre las dos** con `n` trozos. Si se cruzan, sigue contando, sea cual sea la que va por encima.
 
 ```problema
 clase: Usarlo
@@ -419,7 +424,7 @@ Restar las dos áreas parece lo mismo, y no lo es: si se cruzan, los trozos de u
 
 ### Cuándo se llega
 
-Hasta aquí te daban el tiempo y salían los metros. Ahora al revés: el velocímetro es `velocidad(t)`, y hay que recorrer unos metros. ¿Cuántos segundos hacen falta? Escribe `cuando_llega(velocidad, metros, ancho)`, que va sumando trozos de `ancho` segundos hasta tener por lo menos esos metros, y devuelve el tiempo.
+Hasta aquí te daban el tiempo y salían los metros. Ahora al revés: el velocímetro es `velocidad(t)`, y hay que recorrer unos metros. ¿Cuántos segundos hacen falta? Escribe `cuando_llega(velocidad, metros, ancho)`, que va sumando trapecios de `ancho` segundos hasta tener por lo menos esos metros, y devuelve el tiempo.
 
 ```problema
 clase: Darle la vuelta
@@ -457,7 +462,7 @@ En el mapa, el camino va de 0 a 4 kilómetros. Pero sube y baja, así que andand
 ```problema
 clase: Combinarlo
 casos: largo(lambda x: 0, 0, 5, 5) = 5; largo(lambda x: 0.75 * x, 0, 4, 2) = 5; largo(lambda x: abs(x - 2), 0, 4, 8) = 5.656854249492381; largo(lambda x: x * x, 0, 2, 4) = 4.6267234873447; largo(lambda x: 7, 3, 3, 2) = 0
-pista: Cada trozo es la cuesta de un triángulo: por un lado avanza `ancho`, y por el otro sube o baja.
+pista: Cada trozo es el lado inclinado de un triángulo: por un lado avanza `ancho`, y por el otro sube o baja.
 pista: Teorema de Pitágoras. `math.hypot(ancho, sube)`, de la ficha de Herón, lo hace.
 ```
 
@@ -498,7 +503,7 @@ casos: trapecio(lambda x: x, 0, 4, 4) = 8.0; trapecio(lambda x: x * x, 0, 2, 2) 
 vale: n > 0 | Tiene que haber al menos un trozo.
 rompe: lambda x: x, 0, 1, 10
 pista: En los tres casos, lo que mide el trozo se guarda sin ningún error.
-pista: Prueba con trozos de una décima. ¿Cuánto da sumarla diez veces?
+pista: ¿Qué trozos no puede guardar Python justos? Es lo de la balanza, en la ficha del punto flotante.
 ```
 
 ```rota

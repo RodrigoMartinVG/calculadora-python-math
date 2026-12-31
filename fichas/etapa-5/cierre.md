@@ -55,7 +55,7 @@ La función que se le da a `biseccion` no es una fórmula: por dentro lleva un b
 
 ## Pista
 
-Prueba a mano con un 5 y con un 10. Con uno acabas pagando de más, y la deuda queda por debajo de 0. Con el otro te quedas corto. **El interés está en medio.** Escribe una función que reciba el interés y devuelva lo que queda, como la del escalón, y deja que otra de esta etapa haga las pruebas por ti.
+Prueba la función del escalón con un 5 y con un 10. Con uno acabas pagando de más, y la deuda queda por debajo de 0. Con el otro te quedas corto. **El interés está en medio.** Escribe una función que reciba el interés y devuelva lo que queda, como la del escalón, y deja que otra de esta etapa haga las pruebas por ti.
 
 ## Solución
 
@@ -77,7 +77,7 @@ respuesta = round(biseccion(queda, 0, 20), 2)
 
 ## Después
 
-Casi el doble de lo que parecía. Es un 9,24 %, y no un 5: esa es la razón de que los anuncios hablen de la cuota y no del interés. Ahora puedes sacarlo tú de cualquier anuncio, con tres números.
+Casi el doble de lo que parecía. Es un 9,24 %, y no un 5. Un anuncio que solo diga la cuota no te lo cuenta, y ahora puedes sacarlo tú con tres números. Si al lado ves escrita la TAE, será algo mayor, 9,64: cuenta también los intereses de los intereses.
 
 `biseccion` no sabe nada de préstamos. Es la misma que buscaba a qué hora empezó a helar, y no ha cambiado ni una línea. Tú has escrito lo que hace un préstamo, que se cuenta fácil hacia delante, y ella lo ha recorrido **hacia atrás**. Con Newton también sale, en unas cuatro vueltas.
 

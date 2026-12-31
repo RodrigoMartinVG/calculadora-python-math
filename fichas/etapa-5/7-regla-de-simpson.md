@@ -9,11 +9,11 @@ aprendes: a sacar más de las mismas medidas, y a decir cuánto te puedes equivo
 
 ## A mano
 
-Un tonel de vino es más gordo por en medio. Este mide 10 decímetros de alto. Arriba y abajo tiene 2 decímetros de radio, y en medio, 3. ¿**Cuántos litros caben**? Un litro es un decímetro cúbico.
+Un tonel de vino es más gordo por en medio. Este mide 10 decímetros de alto. Arriba y abajo tiene 2 decímetros de radio, y en medio, 3. A `x` decímetros del centro son 3 − 0,04 × `x` × `x`. ¿**Cuántos litros caben**? Un litro es un decímetro cúbico.
 
-Córtalo en rodajas muy finas, como un salchichón. Cada rodaja es un círculo, y mide 3,14 × radio × radio. Las de los extremos, 12,56. La de en medio, 28,26. Si dibujas lo que mide cada rodaja, de abajo arriba, el tonel entero es **el área que queda debajo**. Ya sabes calcularla.
+Córtalo en rodajas muy finas, como un salchichón. Cada rodaja es un círculo, y mide 3,14 × radio × radio. Las de los extremos, 12,56. La de en medio, 28,26. Y ocupa lo que mide su círculo por lo que tiene de grueso: un rectángulo muy estrecho, como los metros del tren. Si dibujas lo que mide cada rodaja, de abajo arriba, el tonel entero es **el área que queda debajo**. Ya sabes calcularla.
 
-Con el trapecio y esas tres medidas salen 204,1 litros. Caben 226,08. **Faltan 22**: el tonel es curvo, y las tapas de los trapecios son rectas.
+Con el trapecio y esas tres medidas salen 204,1 litros. Con mil trozos, 226,08, que es lo que cabe. **Faltan 22**: el tonel es curvo, y las tapas de los trapecios son rectas.
 
 En 1613, Johannes Kepler, el astrónomo, compró vino para su boda. El vendedor metía una vara en cada tonel, miraba hasta dónde se mojaba y decía el precio. A Kepler le pareció tan raro que dos años después publicó un libro entero sobre toneles. Dentro está esta regla, con las mismas tres medidas:
 
@@ -42,7 +42,7 @@ simpson(lambda x: x * x, 0, 6, 2) = 72
 
 ## Predecir
 
-Recibe lo mismo que el trapecio: la función, los dos extremos y en cuántos trozos se parte. Tienen que ser pares.
+Recibe lo mismo que el trapecio: la función, los dos extremos y en cuántos trozos se parte. Tienen que ser pares. A mano dividías entre 6 y aquí verás un 3: `ancho` es lo que mide un trozo, y cada pareja tiene dos.
 
 ```partes
 2: Cuánto mide de ancho cada trozo
@@ -74,7 +74,7 @@ explicacion: Se suman los bordes: los de fuera una vez, los impares cuatro y los
 
 ## Ejecutar
 
-Encima de cada punto sale cuántas veces cuenta. La línea a trazos es lo que haría el trapecio con esos mismos puntos.
+Encima de cada punto sale cuántas veces cuenta. La línea negra es el tonel, y la azul, los arcos. A trazos, lo que haría el trapecio con esos mismos puntos. Con 4 trozos el arco casi no se distingue del tonel: toca la fila de 2 para verlos separados.
 
 Cuando termines, lee la tabla fila a fila. Con el doble de trozos, el error de las rectas se queda en la cuarta parte. ¿Y el de los arcos? Toca cada fila para verla dibujada.
 
@@ -106,13 +106,15 @@ fallo: {"Es impar: está en medio de su pareja, y cuenta cuatro." if buena == 4 
 
 ## Entender
 
-**De dónde sale el cuatro.** De la ficha anterior. El trapecio se equivoca el doble que el punto medio, y hacia el otro lado. Así que, si mezclas **dos partes de punto medio y una de trapecio**, los errores se quitan uno a otro. En el tonel entero, de una vez, el trapecio da 125,6 y el punto medio, 282,6. Dos veces 282,6 y una 125,6, entre 3: 230,27. Es la regla de Kepler, sin haberla usado.
+**De dónde sale el cuatro.** De la ficha anterior. El trapecio se equivoca más o menos el doble que el punto medio, y hacia el otro lado. Así que, si mezclas **dos partes de punto medio y una de trapecio**, los errores se quitan uno a otro. En el tonel entero, de una vez, el trapecio da 125,6 y el punto medio, 282,6. Dos veces 282,6 y una 125,6, entre 3: 230,27. Es la regla de Kepler, sin haberla usado.
+
+Míralo con las medidas. El punto medio es alto × medio. El trapecio, alto × (arriba + abajo) / 2. Dos del primero y uno del segundo, entre 3, son alto × (arriba + **4** × medio + abajo) / **6**. El doble es justo si la curva es de la forma de `x * x`. En el tonel son 1,8 veces, y por eso sobran 4 litros.
 
 **Y de dónde salen los arcos.** Por dos puntos solo pasa una recta. Por tres pasa un solo arco de los de la forma de `x * x`, una **parábola**, y esta cuenta mide justo lo que hay debajo. Por eso los trozos van de dos en dos: cada arco necesita tres puntos.
 
-**Con el doble de trozos, dieciséis veces menos.** 4,19, después 0,26 y después 0,016. Con las rectas era cuatro veces menos. Con 8 trozos ya acierta más que el trapecio con 64.
+**Con el doble de trozos, dieciséis veces menos.** 4,19, después 0,26 y después 0,016. Con las rectas era cuatro veces menos, 2 × 2. Aquí `x * x` ya sale justo, y `x**3` también. Lo primero que se escapa va con `x**4`, y con la mitad de ancho, eso es 2 × 2 × 2 × 2. Con 8 trozos ya acierta más que el trapecio con 64.
 
-**Con `x**3` también es justo**, y eso no se lo esperaba nadie. El arco pasa por un lado de la curva en el primer trozo, y por el otro lado en el segundo. Lo que sobra en uno es lo que falta en el otro.
+**Por qué con `x**3` es justo**, si un arco no tiene esa forma. El arco pasa por un lado de la curva en el primer trozo, y por el otro lado en el segundo. Lo que sobra en uno es lo que falta en el otro.
 
 En casi todo el mundo lleva el nombre de Thomas Simpson, que la publicó más de cien años después de Kepler. En alemán todavía se llama «la regla de los toneles».
 
@@ -120,6 +122,7 @@ En casi todo el mundo lleva el nombre de Thomas Simpson, que la publicó más de
 round(trapecio(lambda x: 3.14 * (3 - 0.04 * x**2)**2, -5, 5, 1), 9) = 125.6
 round(punto_medio(lambda x: 3.14 * (3 - 0.04 * x**2)**2, -5, 5, 1), 9) = 282.6
 round((2 * 282.6 + 125.6) / 3, 2) = 230.27
+round((226.08 - 125.6) / (282.6 - 226.08), 1) = 1.8
 round(simpson(lambda x: 3.14 * (3 - 0.04 * x**2)**2, -5, 5, 2) - 226.08, 2) = 4.19
 round(simpson(lambda x: 3.14 * (3 - 0.04 * x**2)**2, -5, 5, 4) - 226.08, 2) = 0.26
 round(simpson(lambda x: 3.14 * (3 - 0.04 * x**2)**2, -5, 5, 8) - 226.08, 3) = 0.016
@@ -183,7 +186,7 @@ Los arcos van muy bien con las curvas suaves. No con todo.
 
 ```limite
 simpson(lambda x: 3.14 * (3 - 0.04 * x**2)**2, -5, 5, 3) = 202.6139917695473 | Falla. Son tres trozos, y el último no tiene pareja. Faltan más de 23 litros, y no avisa.
-simpson(lambda x: x // 1, 0, 3, 12) = 3.25 | Correcto, pero poco. Es una escalera, y el área es 3. Sobra 0,25. Con 24 trozos sobra 0,125, y con 48, 0,0625: el error solo se queda en la mitad. Un arco no sabe dar saltos.
+simpson(lambda x: x // 1, 0, 3, 12) = 3.25 | Se queda cerca, y le cuesta mejorar. Es una escalera, y el área es 3. Sobra 0,25. Con 24 trozos sobra 0,125, y con 48, 0,0625: el error solo se queda en la mitad. Un arco no sabe dar saltos.
 simpson(lambda x: 1 / x, 0, 1, 10) = ZeroDivisionError | Correcto. Igual que el trapecio, mira en el borde, y ahí no hay nada.
 simpson(lambda x: x * x, 0, 6, 0) = ZeroDivisionError | Correcto. Con 0 trozos no se mira nada.
 ```
@@ -200,7 +203,7 @@ cuesta: Mira un punto más. A cambio, nunca contesta mal por eso.
 simpson_par
 ```
 
-Para la escalera no hace falta código. **Se corta en los saltos** y se mide cada peldaño por separado. En cada uno la función es lisa, y sale justo.
+Para la escalera hay que **cortar en los saltos**, y además no mirar en el borde: ahí ya vale lo del peldaño siguiente. Es lo que hace `gauss_de_tres`, en «Variantes». Con ella, un trozo por peldaño da 3 justo.
 
 **Ya sabes** medir casi cualquier área con muy pocas medidas, y juntar dos cálculos malos para hacer uno bueno.
 
@@ -235,7 +238,8 @@ respuesta: 72
 comprobar: da simpson_con_trapecios(lambda x: x * x, 0, 6, 2)
 si 81: Ese es el trapecio con dos trozos. Falta quitarle lo que se calcula que sobra.
 si 54: Has quitado todo lo que ha bajado. Se quita un tercio.
-si 90: Has quitado un tercio de lo que ha bajado, pero al primero. Se le quita al segundo.
+si 90: Has sumado el tercio, en lugar de quitarlo.
+si 99: Has quitado el tercio al primero. Se le quita al segundo.
 pista: Ha bajado de 108 a 81. ¿Cuánto es un tercio de eso?
 explicacion: Ha bajado 27, y un tercio son 9. 81 menos 9 son 72, que es el área justa.
 ```
@@ -274,12 +278,15 @@ explicacion: Tres por trozo, y ninguno está en el borde. No se comparten.
 
 En el tonel da 226,08, el resultado justo. Y con un solo trozo también. ¿De dónde salen el 0,6 y los pesos 5, 8 y 5? De obligar a que sea exacta con todas las curvas hechas de potencias hasta `x**5`. Debajo de esa, de 0 a 6, da 7776 con un solo trozo, que es justo lo que hay. No hace falta saber deducirlo para usarlo.
 
-Tiene un regalo: **no mira en los bordes**. Si la función se rompe justo ahí, le da igual.
+Tiene un regalo: **no mira en los bordes**. Si la función da un salto justo ahí, o se rompe, le da igual. Pero tampoco se entera de que un área sea infinita: con `1 / x`, de 0 a 1, contesta 5,97 con 10 trozos y 8,27 con 100.
 
 ```datos
 round(gauss_de_tres(lambda x: 3.14 * (3 - 0.04 * x**2)**2, -5, 5, 2), 6) = 226.08
 round(gauss_de_tres(lambda x: 3.14 * (3 - 0.04 * x**2)**2, -5, 5, 1), 6) = 226.08
 round(gauss_de_tres(lambda x: x**5, 0, 6, 1), 6) = 7776
+round(gauss_de_tres(lambda x: x // 1, 0, 3, 3), 9) = 3
+round(gauss_de_tres(lambda x: 1 / x, 0, 1, 10), 2) = 5.97
+round(gauss_de_tres(lambda x: 1 / x, 0, 1, 100), 2) = 8.27
 ```
 
 ### Cuál usar
@@ -291,7 +298,7 @@ round(gauss_de_tres(lambda x: x**5, 0, 6, 1), 6) = 7776
 | Ya tienes los trapecios hechos | `simpson_con_trapecios` |
 | Cada medida cuesta mucho, o la función se rompe en el borde | `gauss_de_tres` |
 | No sabes cuántos trozos hacen falta | `trozos_para`, en «Resolver» |
-| Tienes medidas sueltas y no una función | `trapecio`: los trozos no suelen medir lo mismo |
+| Tienes medidas sueltas y no una función | `np.trapezoid`, o tu `litros`, de la ficha anterior: los trozos no suelen medir lo mismo |
 | Quieres la mejor respuesta y saber si fiarte | `quad`, de `scipy`. Se ve «En la práctica» |
 
 ## En la práctica
@@ -315,6 +322,7 @@ True
 
 ```python-nuevo
 `quad()`: Mide el área debajo de una función. Entrega dos cosas: el resultado, y cuánto calcula que se puede equivocar.
+`math.inf`: Infinito, mayor que cualquier número. Sale más abajo.
 ```
 
 ### Qué hace distinto
@@ -343,7 +351,7 @@ explicacion: Miles de veces. `quad` llama a tu función 21 veces y termina, porq
 
 ```destinos
 simpson(lambda x: 3.14 * (3 - 0.04 * x**2)**2, -5, 5, 3) = 202.6139917695473 → round(quad(lambda x: 3.14 * (3 - 0.04 * x**2)**2, -5, 5)[0], 6) = 226.08 | Desaparece | No hay ningún número que elegir, ni par ni impar.
-simpson(lambda x: x // 1, 0, 3, 12) = 3.25 → round(quad(lambda x: x // 1, 0, 3)[0], 6) = 3.0 | Desaparece | Nota que en los saltos las dos cuentas no se parecen, y parte por ahí una y otra vez.
+simpson(lambda x: x // 1, 0, 3, 12) = 3.25 → round(quad(lambda x: x // 1, 0, 3)[0], 6) = 3.0 | Desaparece | Aquí acierta a la primera, por suerte: la escalera es igual a los dos lados del centro. De 0 a 2.5 nota que las dos cuentas no se parecen, y parte por los saltos una y otra vez.
 abs(round(quad(lambda x: 1 / (1 + 1e10 * (x - 0.3)**2), 0, 1)[0], 6)) = 0.0 | Aparece | Un pico tan estrecho que ningún punto cae dentro. El área es 0,000031, y dice que se equivoca en menos de 0,000000001. Si sabes dónde está el pico, corta por ahí.
 ```
 
@@ -365,7 +373,7 @@ print(simpson_con_error(lambda x: 3.14 * (3 - 0.04 * x**2) ** 2, -5, 5, 2))
 (226.3416666666667, 0.26166666666666366)
 ```
 
-Dice que se puede equivocar en 0,26. Se equivoca en 0,26. Quien reciba esos dos números sabe si le bastan o si tiene que pedir más trozos.
+Dice que se puede equivocar en 0,26. Se equivoca en 0,26. Quien reciba esos dos números sabe si le bastan o si tiene que pedir más trozos. Es una estimación, no una promesa: con un pico que nadie mira, los dos resultados coinciden y están mal.
 
 ### Cuándo escribir la tuya
 
@@ -400,7 +408,7 @@ El primero es el de Kepler. El segundo es un cilindro. El tercero, un cono, y el
 
 ### La temperatura de un día
 
-Un termómetro dice la temperatura de cada momento: `f(hora)`. ¿Cuál ha sido la **media** del día? No es la de la mañana más la de la noche entre dos: hay que contar todos los momentos. Escribe `media_de(f, a, b, n)`.
+Un termómetro dice la temperatura de cada momento: `f(hora)`. ¿Cuál ha sido la **media** del día? No es la de la mañana más la de la noche entre dos: hay que contar todos los momentos. Escribe `media_de(f, a, b, n)`, que la calcula con `simpson` y `n` trozos.
 
 ```problema
 clase: Usarlo
@@ -486,7 +494,7 @@ casos: simpson(lambda x: x * x, 0, 6, 2) = 72.0; simpson(lambda x: x**3, 0, 4, 2
 vale: n > 0 and n % 2 == 0 | El número de trozos tiene que ser par, y mayor que 0.
 rompe: lambda x: x * x, 0, 3, 2
 pista: En los tres casos, el tramo se reparte sin que sobre nada.
-pista: ¿Cuánto mide cada trozo si partes 3 en 2?
+pista: Fíjate en la primera línea de dentro. ¿Qué diferencia hay entre `/` y `//`?
 ```
 
 ```rota

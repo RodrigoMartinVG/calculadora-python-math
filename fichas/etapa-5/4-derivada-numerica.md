@@ -77,7 +77,7 @@ explicacion: Se resta lo que vale después menos lo que vale antes, y se divide 
 
 Arriba, la curva con los dos puntos y la recta que los une. En medio, **lo mismo visto de cerca**. Y abajo, cuántas cifras buenas salen con cada `h`.
 
-Antes de tocar nada, apuesta: ¿se puede acercar los puntos todo lo que se quiera? Después toca las barras una a una, de izquierda a derecha, y no pierdas de vista el dibujo de en medio.
+Antes de tocar nada, apuesta: ¿se pueden acercar los puntos todo lo que se quiera? Después toca las barras una a una, de izquierda a derecha, y no pierdas de vista el dibujo de en medio.
 
 ```frases
 2: Se mira un poco antes, en {x - h}.
@@ -101,11 +101,11 @@ fallo: Eso es lo que hay de un punto hasta el {x}. Del primero al último hay el
 
 ## Entender
 
-**Por qué se mira a los dos lados.** Del segundo 2 al 3 el tren va a 3,8 metros por segundo, y del 1 al 2, a 1,4. Una se pasa y la otra se queda corta. Mirando a los dos lados, los dos errores se compensan casi del todo. Se nota al acercarse: con los puntos 10 veces más juntos, el error se divide entre 100.
+**Por qué se mira a los dos lados.** Del segundo 2 al 3 el tren va a 3,8 metros por segundo, y del 1 al 2, a 1,4. Una se pasa y la otra se queda corta. Mirando a los dos lados, los dos errores se compensan casi del todo. Se nota al acercarse: con los puntos 10 veces más juntos, el error se divide entre 100. En este tren se ve justo, porque lo que sale es 2,4 más 0,2 × `h` × `h`. Con `h = 1` sobran 0,2, y con `h = 0.1`, 0,002.
 
-**Por qué funciona.** De cerca, la curva se va volviendo una recta, y la cuesta de una recta es la misma en todas partes. Más cerca todavía, el dibujo se volvía una **escalera**. No es la función: son los decimales que existen, que ya se ven uno a uno.
+**Por qué funciona.** De cerca, la curva se va volviendo una recta, y la cuesta de una recta es la misma en todas partes. Y se vuelve recta muy deprisa: a la décima parte de distancia, lo que se separan una de otra es **cien veces menos**, 10 × 10. Quédate con esto, porque de ahí sale todo lo que queda de etapa. Más cerca todavía, el dibujo se volvía una **escalera**. No es la función: son los decimales que existen, que ya se ven uno a uno.
 
-**Por qué acercarse más lo estropea.** Las cifras buenas suben deprisa, y después vuelven a bajar hasta no quedar ninguna. La mejor `h` está en medio, y no al final. Con `h` a una diezmilmillonésima, `antes` vale 1,59999999976, y `despues`, 1,60000000024. Son casi iguales, y al restarlos se van las nueve primeras cifras. Quedan solo las últimas, que son las que Python ha tenido que redondear. **Restar dos números casi iguales** es la forma más fácil de perder casi todas las cifras en una sola cuenta.
+**Por qué acercarse más lo estropea.** Las cifras buenas suben deprisa, y después vuelven a bajar hasta no quedar ninguna. La mejor `h` está en medio, y no al final. Con `h` a una diezmilmillonésima, `antes` vale 1,59999999976, y `despues`, 1,60000000024. Se diferencian en 0,00000000048. De las 16 cifras que guarda Python, las nueve primeras no aportan nada. Quedan solo las últimas, que son las que Python ha tenido que redondear. **Restar dos números casi iguales** es la forma más fácil de perder casi todas las cifras en una sola cuenta.
 
 | Con `h` | Sale | |
 |---|---|---|
@@ -114,9 +114,9 @@ fallo: Eso es lo que hay de un punto hasta el {x}. Del primero al último hay el
 | 0,0000000001 | 2,4000002 | |
 | 0,000000000000001 | 2,44 | Demasiado cerca |
 
-**Por qué una millonésima.** No hay una `h` buena para todo. Una millonésima queda por el medio, y con casi cualquier función da unas diez cifras. Por eso viene puesta: si no dices nada, `h` vale `1e-6`.
+**Por qué una millonésima.** No hay una `h` buena para todo. Una millonésima queda por el medio, y con números de tamaño normal da unas diez cifras. Con números muy grandes, no: se ve en «Llevar al límite». Por eso viene puesta: si no dices nada, `h` vale `1e-6`.
 
-Esta cuenta se usó mucho antes de que nadie supiera explicarla. Primero se divide entre un trocito que no es 0, y luego se hace como si lo fuera. En 1734, el filósofo George Berkeley se burló de esos trocitos, y los llamó «fantasmas de cantidades desaparecidas». En un programa no hay fantasmas: `h` es un número normal, y se sabe cuánto te equivocas con él.
+Esta cuenta se usó mucho antes de que nadie supiera explicarla. Primero se divide entre un trocito que no es 0, y luego se hace como si lo fuera. En 1734, el filósofo George Berkeley se burló de esos trocitos, y los llamó «fantasmas de cantidades desaparecidas». En un programa no hay fantasmas: `h` es un número como los demás.
 
 ```datos
 round(0.2 * 3**3 - 0.2 * 2**3, 9) = 3.8
@@ -167,6 +167,9 @@ def derivada_hacia_delante(f, x, h=1e-6):
 Con `h` a una décima, el tren sale a 2,522. Mirando a los dos lados salía 2,402: un error sesenta veces menor, con el mismo trabajo. Aquí acercarse 10 veces solo divide el error entre 10.
 
 ```datos
+round(derivada(lambda t: 0.2 * t**3, 2, 1) - 2.4, 9) = 0.2
+round(derivada(lambda t: 0.2 * t**3, 2, 0.1) - 2.4, 9) = 0.002
+round(0.2 * (2 + 1e-10) ** 3 - 0.2 * (2 - 1e-10) ** 3, 11) == 0.00000000048 = True
 60 < (2.522 - 2.4) / (2.402 - 2.4) < 62 = True
 ```
 
@@ -177,7 +180,7 @@ La cuenta da por hecho que, de cerca, la función es una recta. No todas lo son.
 ```limite
 derivada(lambda x: abs(x), 0) = 0.0 | Falla. En 0 hace un pico: antes baja y después sube. La cuenta dice que es llano, y ahí no hay ninguna cuesta que valga.
 derivada(lambda x: x // 2, 2) = 500000.0 | Ahí da un salto de 0 a 1. El número no significa nada: si acercas más los puntos, sale otro mayor.
-derivada(lambda x: x * x, 1e12) = 0.0 | Falla. Deberían ser 2 billones. A un número tan grande, sumarle una millonésima no le hace nada, y los dos puntos son el mismo.
+derivada(lambda x: x * x, 1e12) = 0.0 | Falla. La cuesta de `x * x` es siempre el doble de `x`: deberían ser 2 billones. A un número tan grande, sumarle una millonésima no le hace nada, y los dos puntos son el mismo.
 derivada(lambda x: x * x, 3, 0) = ZeroDivisionError | Correcto. Con `h` a 0 vuelve la pregunta del principio: 0 entre 0.
 ```
 
@@ -227,7 +230,7 @@ margen: 0.1
 ```
 
 ```predecir
-pregunta: Con `x * x` la cuenta sale justa con cualquier `h`. ¿Cuántas vueltas dará el bucle?
+pregunta: Con `x * x` la cuenta sale justa mientras `h` no sea diminuta. ¿Cuántas vueltas dará el bucle?
 respuesta: 0
 comprobar: vueltas derivada_acercando(lambda x: x * x, 3)
 si 1: Para entrar, el último cambio tiene que ser menor que el de antes. ¿Cuánto cambia si ya era justa?
@@ -244,7 +247,7 @@ vueltas("derivada_acercando(lambda t: 0.2 * t**3, 2)") = 18
 
 ### Dos malas hacen una buena
 
-Con `h = 1`, el tren sale a 2,6. Con la mitad, a 2,45. Ninguna de las dos es buena. Pero sabes algo más: con los puntos el doble de cerca, el error es **cuatro veces menor**. De 2,6 a 2,45 ha bajado 0,15, y eso son tres de las cuatro partes. Así que queda una: 0,05.
+Con `h = 1`, el tren sale a 2,6. Con la mitad, a 2,45. Ninguna de las dos es buena. Pero sabes algo más: con los puntos el doble de cerca, el error es **cuatro veces menor**. Es lo de antes: diez veces más cerca, 10 × 10 menos; el doble de cerca, 2 × 2. De 2,6 a 2,45 ha bajado 0,15, y eso son tres de las cuatro partes. Así que queda una: 0,05.
 
 ```variante
 funcion: derivada_afinada
@@ -382,7 +385,7 @@ print(derivada(recta, 5, h=0.5))
 
 Al cambiarla se escribe con su nombre, `h=0.5`. Un número suelto al final no dice qué es.
 
-Un aviso para cuando los pongas tú: que sean números, textos o `None`, y nunca una lista. El valor por defecto se crea **una sola vez**, y todas las llamadas comparten la misma:
+Un aviso para cuando los pongas tú: que sean números, textos o `None`, y nunca una lista. El valor por defecto se crea **una sola vez**, y todas las llamadas comparten la misma lista:
 
 ```python
 def apuntar(dato, lista=[]):
@@ -440,7 +443,7 @@ Es `np.gradient` sin las puntas. Haciéndolo otra vez con las velocidades sale l
 
 ### Medir mal un poco
 
-Mides el radio de una mesa redonda: 10 centímetros… o eso crees, porque te puedes haber equivocado en 0,1. ¿Cuánto te equivocas entonces en el **área**? Escribe `margen_de`, que recibe la función, lo que has medido y cuánto te puedes equivocar al medir. Devuelve cuánto te puedes equivocar en el resultado, siempre en positivo.
+Mides el radio de una mesa redonda: 10 centímetros… o eso crees, porque te puedes haber equivocado en 0,1. ¿Cuánto te equivocas entonces en el **área**? Escribe `margen_de`, que recibe la función, lo que has medido y cuánto te puedes equivocar al medir. Devuelve **más o menos** cuánto te puedes equivocar en el resultado, siempre en positivo: haz como si, cerca de lo que has medido, la función fuese una recta.
 
 ```problema
 clase: Usarlo

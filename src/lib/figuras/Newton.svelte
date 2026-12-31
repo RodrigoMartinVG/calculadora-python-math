@@ -129,7 +129,9 @@
 <ol>
 	{#each filas as { i, paso: suyo, buenas, resto } (i)}
 		<li class={{ visto: suyo <= actual }}>
-			<span>{i ? `vuelta ${i}` : 'al empezar'}</span><code><b>{buenas}</b>{resto}</code>
+			<span>{i ? `tras ${i} ${i === 1 ? 'vuelta' : 'vueltas'}` : 'al empezar'}</span><code>
+				<b>{buenas}</b>{resto}
+			</code>
 		</li>
 	{/each}
 </ol>
@@ -205,7 +207,7 @@
 		opacity: 1;
 	}
 	li span {
-		width: 6em;
+		width: 7.5em;
 		color: var(--gris);
 	}
 	code {

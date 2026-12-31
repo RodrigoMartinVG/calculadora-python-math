@@ -459,7 +459,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 
 **Presentación.** Hasta aquí las respuestas eran exactas. Pero la raíz de 20 tiene infinitas cifras, y para muchas ecuaciones no hay ninguna fórmula. En estas siete fichas se empieza por una respuesta mala y se mejora, una vuelta tras otra, hasta que el error ya no importa. Verás por qué un decimal casi nunca es exacto, cómo se busca el punto en el que una función vale 0, y cómo se mide lo que sube una curva y el área que encierra. Y las funciones pasan a ser un dato más, que se le da a otra función.
 
-**Respuesta.** Con un intento, una forma de mejorarlo y una forma de saber cuándo parar. Lo que cambia es lo que se aprovecha de la función. Si solo se miran signos, como en la bisección, se gana una cifra cada tres o cuatro vueltas, y siempre se llega. Si se mira también hacia dónde va, como hacen Newton y Herón, las cifras se duplican, y a veces no se llega. Y con las áreas pasa igual: una recta por trozo está bien, y un arco, mucho mejor. Siempre hay un error, pero se sabe cuánto es y se decide cuánto importa. Acercarse más de la cuenta también es un error: los decimales se acaban.
+**Respuesta.** Con un intento, una forma de mejorarlo y una forma de saber cuándo parar. Lo que cambia es lo que se aprovecha de la función. Si solo se miran signos, como en la bisección, se gana una cifra cada tres o cuatro vueltas, y se llega siempre que haya un cambio de signo. Si se mira también hacia dónde va, como hacen Newton y Herón, las cifras se duplican, y con Newton a veces no se llega. Y con las áreas pasa igual: una recta por trozo está bien, y un arco, mucho mejor. Siempre hay un error, pero se puede calcular más o menos cuánto es, y se decide cuánto importa. Acercarse más de la cuenta también es un error: los decimales se acaban.
 
 **Problemas mezclados.** Repartir una cuenta sin perder céntimos (`repartir`), cuánto se tarda en llegar al doble (`anos_para_doblar`), la mitad del camino (`mitad_del_camino`), por dónde entra un socorrista en el agua (`por_donde_entra`), una suma que no se acaba (`exponencial`) y lo que mide un lago (`area_del_lago`).
 
@@ -550,8 +550,8 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Python nuevo:** nada, solo lo ya visto. En la práctica, `optimize.newton()`.
 - **Dibujo:** gráfica. *Enseña el fallo:* La recta que sigue el ritmo de ahora, y dónde llega a 0. Con otra curva da vueltas entre dos puntos sin llegar nunca, y hay que mover el comienzo hasta encontrar uno desde el que sí llegue.
 - **Cambiar:** devolver todo el camino (`camino`).
-- **Al límite:** Sin solución real salta sin parar, y se detiene a las 50 vueltas. Con solución también puede quedarse dando vueltas. Si empieza donde la curva está plana, divide entre 0. Y si la curva toca el 0 sin cruzarlo, va despacio.
-- **Se resuelve:** no dejarle salir de un tramo con cambio de signo (`newton_sin_salirse`), y apartarse un poco si está plano (`newton_con_empujon`).
+- **Al límite:** Sin solución real salta sin parar, y se detiene a las 50 vueltas. Con solución también puede quedarse dando vueltas. Si empieza donde la curva está plana, divide entre 0. Si la curva toca el 0 sin cruzarlo, va despacio. Y con números muy grandes encuentra la solución y no se da cuenta, porque el margen es fijo.
+- **Se resuelve:** no dejarle salir de un tramo con cambio de signo (`newton_sin_salirse`), apartarse un poco si está plano (`newton_con_empujon`), y parar cuando el punto deja de moverse (`newton_hasta_pararse`).
 - **Variantes:** con la recta de los dos últimos puntos (`secante`), que gasta más vueltas y menos cuentas. Y sin repetir ninguna (`newton_guardando`).
 - **En la práctica:** `newton`, de `scipy`. Si no se le da la pendiente, usa la secante.
 - **Se mide:** diez mil ecuaciones a la vez, una por una y con una lista de `numpy`.
@@ -587,7 +587,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Dibujo:** gráfica. *Compara:* trapecio y Simpson con los mismos puntos: rectas contra arcos. Encima de cada punto, cuántas veces cuenta, y debajo, lo que se equivoca cada uno con 2, 4, 8 y 16 trozos.
 - **Cambiar:** avisar si n es impar (`simpson_avisando`).
 - **Al límite:** Con un número impar de trozos da un resultado malo sin avisar. Y con una función que da saltos casi no gana nada a las rectas.
-- **Se resuelve:** poner un trozo más si son impares (`simpson_par`). Los saltos no piden código: se corta en ellos y se mide cada parte.
+- **Se resuelve:** poner un trozo más si son impares (`simpson_par`). Para los saltos, cortar en ellos y no mirar en el borde, como `gauss_de_tres`.
 - **Variantes:** con dos trapecios (`simpson_con_trapecios`): el mismo número por otro camino. Y eligiendo dónde mirar (`gauss_de_tres`): tres puntos por trozo, y ninguno en el borde.
 - **En la práctica:** `quad`, de `scipy`, que se esfuerza más donde hace falta, da también el error y llega hasta el infinito.
 - **Se mide:** `simpson` con más y más trozos, y `quad`.

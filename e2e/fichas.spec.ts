@@ -211,7 +211,9 @@ for (const [ficha, [resultado, vueltas]] of Object.entries(FICHAS)) {
 			const [expresion = '', esperado = ''] = caso.split(/ = (?=[^=]*$)/);
 			await page.getByRole('button', { name: `Ejecutar ${expresion}`, exact: true }).click();
 			const salida = page.locator('li', { hasText: expresion }).locator('.resultado');
-			if (esperado === 'LIMITE') await expect(salida).toContainText('Se detuvo después de');
+			// Lo que llegue antes: el tope de líneas, o el de tiempo si el ordenador va cargado.
+			if (esperado === 'LIMITE')
+				await expect(salida).toContainText(/Se detuvo después de|Tardaba demasiado y lo detuve/);
 			else if (esperado.endsWith('Error')) await expect(salida).toContainText(esperado);
 			else if (esperado === 'MEMORIA') await expect(salida).toContainText('No hay memoria');
 			else await expect(salida.locator('code')).not.toBeEmpty();

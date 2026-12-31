@@ -38,6 +38,7 @@ from algoritmos.variantes import (
     heron_sin_margen,
     newton_con_empujon,
     newton_guardando,
+    newton_hasta_pararse,
     newton_sin_salirse,
     raiz_cifra_a_cifra,
     raiz_por_mitades,
@@ -288,6 +289,26 @@ def test_newton_a_veces_no_llega():
     assert newton_con_empujon(lambda x: x * x - 4, 0) == pytest.approx(2)
 
 
+def test_con_numeros_grandes_newton_encuentra_la_solucion_y_no_se_entera():
+    fallan = 0
+    for _ in range(100):
+        x = azar.randrange(10**6, 10**7)
+        valor = newton(lambda r, x=x: r * r - x, 1000)
+        fallan += valor is None
+        assert newton_hasta_pararse(lambda r, x=x: r * r - x, 1000) == pytest.approx(math.sqrt(x))
+    assert fallan > 20
+
+
+def test_lo_que_se_separan_una_curva_y_su_recta():
+    """Diez veces más cerca, cien veces menos: de ahí salen Newton, la derivada y el trapecio."""
+
+    def separadas(lejos):
+        x = 4 + lejos
+        return x * x - 12 - (4 + 8 * lejos)
+
+    assert separadas(0.1) == pytest.approx(0.01) and separadas(0.01) == pytest.approx(0.0001)
+
+
 # Áreas
 
 
@@ -357,6 +378,7 @@ def test_el_interes_del_prestamo():
     interes = biseccion(queda, 0, 20)
     assert round(interes, 2) == 9.24 and abs(queda(interes)) < 0.01
     assert queda(5) < 0 < queda(10)
+    assert round(((1 + interes / 1200) ** 12 - 1) * 100, 2) == 9.64  # la TAE
     # La fórmula de la cuota, que sí existe, lo confirma.
     mes = interes / 1200
     assert 12000 * mes / (1 - (1 + mes) ** -48) == pytest.approx(300)

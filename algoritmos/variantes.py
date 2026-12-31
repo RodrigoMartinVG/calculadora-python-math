@@ -1090,6 +1090,15 @@ def newton_con_empujon(f, x):
     return None
 
 
+def newton_hasta_pararse(f, x):
+    for _ in range(50):
+        siguiente = x - f(x) / derivada(f, x)
+        if abs(siguiente - x) <= 1e-12 * (1 + abs(siguiente)):
+            return siguiente
+        x = siguiente
+    return None
+
+
 def secante(f, x):
     antes = x + 0.001
     en_antes = f(antes)

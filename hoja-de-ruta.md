@@ -38,7 +38,7 @@ Las fichas nacen ya completas, con los nueve pasos y «Rómpelo». No habrá que
     - [x] Simpson, con arcos en lugar de rectas y los mismos puntos
     - [x] Seis problemas mezclados, y el cierre: el interés de un préstamo sabiendo solo la cuota
     - [x] Si una función acaba en un error, «Ejecutar» dice en qué línea se para. Antes decía que devolvía `None`
-    - [ ] Una lectura de principio a fin
+    - [x] Una lectura de principio a fin. Encontró 45 cosas, y están corregidas. Las más serias: Newton encontraba la solución con números grandes y no se daba cuenta, y lo que la ficha de Simpson aconsejaba para los saltos no era verdad
     - [ ] Todo comprobado en Chrome, en Safari y en un teléfono simulado
 - [ ] Entrega 28. **La etapa 6, Recursión**: las cinco que faltan, los problemas mezclados y el cierre. Factorial pasa a explicar la recursión, y Mergesort deja de hacerlo
 - [ ] Entrega 29. **La etapa 7, Recordar**: sus cinco fichas, los mezclados y el cierre. La web aprende a dibujar diccionarios, y llamadas que ya no se repiten

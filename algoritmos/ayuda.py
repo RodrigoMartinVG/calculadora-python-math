@@ -816,14 +816,21 @@ DE_VARIANTES = {
     >>> round(newton_sin_salirse(lambda x: x**2 - 2, 0, 2), 6)
     1.414214
 
-    Va como newton, y si se sale del tramo parte por la mitad. Llega siempre que la función cambie
-    de signo entre los extremos y no dé saltos.""",
+    Va como newton, y si se sale del tramo parte por la mitad. No se escapa nunca, si la
+    función cambia de signo entre los extremos. Por encima de medio millón puede no acabar.""",
     "newton_con_empujon": """Un número en el que una función vale 0, aunque se empiece en llano.
 
     >>> round(newton_con_empujon(lambda x: x**2 - 4, 0), 6)
     2.0
 
     Donde la curva está plana no hay cuesta que seguir: se aparta una décima y sigue.""",
+    "newton_hasta_pararse": """Un número en el que una función vale 0, también con números grandes.
+
+    >>> round(newton_hasta_pararse(lambda x: x**2 - 1000003, 1000), 6)
+    1000.0015
+
+    Para cuando el punto deja de moverse, y no cuando la función baja de un margen. Si en 50 vueltas
+    no ha parado, da None.""",
     "area_con_rectangulos": """El área debajo de una curva, con la altura al empezar cada trozo.
 
     >>> area_con_rectangulos(lambda x: 2 * x, 0, 3, 6)

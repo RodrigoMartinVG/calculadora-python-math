@@ -83,7 +83,7 @@ def anos_para_doblar(interes):
 
 ### Una suma que no se acaba
 
-Suma 1, más `x`, más `x` × `x` entre 2, más `x` × `x` × `x` entre 6… Cada número es el anterior, por `x` y entre el puesto que ocupa: el primero entre 1, el segundo entre 2, el tercero entre 3. No se acaba nunca, pero los números se van haciendo muy pequeños. Escribe `exponencial`, que recibe `x` y devuelve lo que suman todos.
+Suma 1, más `x`, más `x` × `x` entre 2, más `x` × `x` × `x` entre 6… Después del 1, que va aparte, cada número es el anterior por `x` y entre su puesto: el primero, entre 1; el segundo, entre 2; el tercero, entre 3. No se acaba nunca, pero los números se van haciendo muy pequeños. Escribe `exponencial`, que recibe `x` y devuelve lo que suman todos.
 
 ```problema
 casos: exponencial(0) = 1; exponencial(1) = 2.7182818284590455; exponencial(2) = 7.389056098930649; exponencial(-1) = 0.36787944117144245; exponencial(10) = 22026.46579480671
@@ -108,11 +108,11 @@ def exponencial(x):
     return suma
 ```
 
-**Venía del método de Herón** y del punto flotante. Mejorar hasta que ya no cambie nada, y aprovechar que un número muy pequeño, sumado a uno grande, se pierde. Con `x = 1` sale 2,71828…, el número de la campana de la última ficha. Lo que calcula esta función es ese número elevado a `x`.
+**Venía del método de Herón** y del punto flotante. Mejorar hasta que ya no cambie nada, y aprovechar que un número muy pequeño, sumado a uno grande, se pierde. Con `x = 1` sale 2,71828…, el número de la campana de la última ficha. Lo que calcula esta función es ese número elevado a `x`. Con negativos grandes falla: con −20 no acierta ni la primera cifra. Resta números enormes y casi iguales, como al acercar demasiado los puntos de la derivada.
 
 ### El socorrista
 
-Una persona pide ayuda dentro del mar. La socorrista corre por la arena a 6 metros por segundo y nada a 2. ¿Por dónde le conviene entrar en el agua? No en línea recta: nadar es lento.
+Una persona pide ayuda dentro del mar. La socorrista corre por la arena a 6 metros por segundo y nada a 2. ¿Por dónde tiene que entrar en el agua para tardar lo menos posible? No en línea recta: nadar es lento.
 
 Escribe `por_donde_entra(arena, agua, lado)`. Está a `arena` metros de la orilla; la otra persona, a `agua` metros mar adentro y `lado` metros más allá. Devuelve cuántos metros de `lado` avanza por la arena.
 
