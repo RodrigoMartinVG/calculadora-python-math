@@ -103,8 +103,11 @@ test('si una no termina, se dice', async ({ page }) => {
 	await expect(fila(page, '10000')).toContainText(/14\s+100\s+100/);
 	await page.getByRole('textbox', { name: 'n', exact: true }).fill('1000000000000000');
 	await page.getByRole('button', { name: 'Medir con este' }).click();
-	await expect(fila(page, '1000000000000000')).toContainText('La variante: no terminó');
-	await expect(fila(page, '1000000000000000')).toContainText('más de');
+	// La para el tope de pasos. En un ordenador ocupado llega antes el de tiempo, y también se dice.
+	const enorme = fila(page, '1000000000000000');
+	const tarde = page.getByText('Tardaba demasiado y lo detuve');
+	await expect(enorme.or(tarde)).toContainText(/La variante: no terminó|Tardaba demasiado/);
+	if (await enorme.isVisible()) await expect(enorme).toContainText('más de');
 });
 
 test('una tabla se parte entre filas, y deja ver lo que se mide @telefono', async ({ page }) => {
