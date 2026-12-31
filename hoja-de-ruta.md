@@ -89,11 +89,11 @@ Los límites **se resuelven en las veinte fichas**, dentro de «Llevar al límit
   - [x] «No entendí esto» prometía ayuda y abría un formulario: dice lo que hace
   - [x] En el teléfono, «Ejecutar» empieza por el dibujo y sus botones, y el código va justo debajo
   - [x] Todo comprobado en Chrome, en Safari y en un teléfono simulado
-- [ ] Entrega 25, segunda parte. **Buenas prácticas en los problemas**, y no solo contadas en las fichas. Lo pediste. Nada bloquea: se puede resolver y avanzar sin tocarlas. Van de una en una, y en la etapa 1 vienen casi hechas. En marcha. Cómo es, en [docs/plan.md](docs/plan.md#buenas-prácticas-en-los-problemas)
+- [x] Entrega 25, segunda parte. **Buenas prácticas en los problemas**, y no solo contadas en las fichas. Lo pediste. Nada bloquea: se puede resolver y avanzar sin tocarlas. Van de una en una, y en la etapa 1 vienen casi hechas. Por revisar. Cómo es, en [docs/plan.md](docs/plan.md#buenas-prácticas-en-los-problemas)
   - [x] «Tu propio caso»: añadir uno, con lo que se le da a la función y lo que debería salir
   - [x] Del caso que falla, al paso a paso, en la misma página y con tu código
   - [x] «Rómpelo», en las 20 fichas: una función que parece correcta, y hay que encontrar el dato que la hace fallar
-  - [ ] Todo comprobado en el navegador
+  - [x] Todo comprobado en Chrome, en Safari y en un teléfono simulado. Una lectura de principio a fin encontró 25 cosas, y están corregidas. La más seria: varios títulos y pistas regalaban la respuesta
 - [ ] Después de que pruebes esas tres, otras dos: «Primero en palabras», escribir qué vas a hacer antes de programarlo, y «¿Se puede leer mejor?», una sola mejora cuando ya funciona
 
 **Entregas 12 a 15, un laboratorio donde se encuentran las cosas** · Por revisar
@@ -185,8 +185,8 @@ Cada una es un pull request que se publica terminado.
 | 22 | **Etapa 3 completa** | Lo mismo en las cinco fichas de tablas: contexto, límites resueltos, variantes, «En la práctica», 20 problemas y seis mezclados | Por revisar |
 | 23 | **Etapa 4 completa** | Lo mismo en las cinco de buscar y ordenar, con 20 problemas y seis mezclados | Por revisar |
 | 24 | **Paso a paso, como un depurador** | Seguir cualquier bloque, entrar y salir de una función, la cuenta de cada condición, inspeccionar, parar donde se quiera y usarlo también en los archivos `.py` | Por revisar |
-| 25, primera parte | **Usarla a solas** | Leída sin escribir código, seguir por lo que te falta, repaso con otros números y un escalón antes del cierre | En marcha |
-| 25, segunda parte | **Buenas prácticas en los problemas** | Tu propio caso, del fallo al paso a paso y romper un código | |
+| 25, primera parte | **Usarla a solas** | Leída sin escribir código, seguir por lo que te falta, repaso con otros números y un escalón antes del cierre | Por revisar |
+| 25, segunda parte | **Buenas prácticas en los problemas** | Tu propio caso, del fallo al paso a paso y romper un código | Por revisar |
 
 ## Los cuatro bloques
 
