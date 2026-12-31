@@ -115,10 +115,14 @@ for (const ruta of globSync('fichas/etapa-*/[0-9]*.md')) {
 			await suyo.getByText('¿Cómo lo resolverías?').click();
 			await suyo.getByText('Ver cómo se resuelve').click();
 			await suyo.getByRole('button', { name: 'Probarlo' }).click();
-			for (const [expresion = '', esperado = ''] of pruebas)
+			for (const [expresion = '', esperado = ''] of pruebas) {
+				// La ficha escribe los textos entre comillas dobles, y Python los da entre simples.
+				const valor = `→ ${esperado.replaceAll('"', "'")}`;
+				// De un error, la página dice antes en qué línea ha sido.
 				await expect(suyo.locator('.resultado', { hasText: `${expresion} →` })).toContainText(
-					esperado
+					esperado.endsWith('Error') ? esperado : valor
 				);
+			}
 		}
 		await revisar(page);
 	});
