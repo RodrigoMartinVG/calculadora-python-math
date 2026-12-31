@@ -60,6 +60,17 @@ def test_ningun_ejemplo_tapa_un_algoritmo():
             assert not nombrados & {*algoritmos.__all__}, (ruta.name, codigo)
 
 
+def test_los_enlaces_a_consulta_llevan_a_algun_sitio():
+    """Uno roto no deja construir la web."""
+    paginas = {x.stem for x in (RAIZ / "ayuda" / "temas").glob("*.md")}
+    paginas |= {f"libreria/{x.stem}" for x in (RAIZ / "ayuda" / "librerias").glob("*.md")}
+    paginas |= {f"algoritmo/{nombre}" for nombre in algoritmos.__all__} | {"python"}
+    for carpeta in ("ayuda", "fichas"):
+        for archivo in (RAIZ / carpeta).rglob("*.md"):
+            enlaces = re.findall(r"\]\(([a-z_]+(?:/\w+)?)(?:#[\w-]+)?\)", archivo.read_text())
+            assert {*enlaces} <= paginas, archivo.name
+
+
 def test_los_nombres_que_un_archivo_no_puede_tener():
     nombres = set(json.loads((RAIZ / "src/lib/nombres.json").read_text()))
     de_python = {*sys.stdlib_module_names, *keyword.kwlist}

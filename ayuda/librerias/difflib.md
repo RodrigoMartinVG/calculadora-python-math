@@ -205,7 +205,7 @@ nuevas: 2 quitadas: 1
 
 ### Las mayúsculas y las tildes cuentan
 
-Para `difflib`, `Á` y `a` se parecen tan poco como `x` y `a`. Conviene pasar antes los dos textos a minúsculas. Cómo quitar también las tildes está en [Textos y palabras](tema/textos).
+Para `difflib`, `Á` y `a` se parecen tan poco como `x` y `a`. Conviene pasar antes los dos textos a minúsculas. Cómo quitar también las tildes está en [Textos y palabras](textos).
 
 ```python
 from difflib import get_close_matches
