@@ -44,14 +44,14 @@
 		<div class={{ secreto: quien === 'solo tú' && cuanto && !alElegir }}>
 			<dt>{que}</dt>
 			<dd>{cuanto === undefined ? '—' : cifras(Number(cuanto))}</dd>
-			<small>{cuanto === undefined || alElegir ? '' : quien}</small>
+			<dd class="quien">{cuanto === undefined || alElegir ? '' : quien}</dd>
 		</div>
 	{/each}
 </dl>
 
 <div class="relojes">
 	<div class="uno">
-		<h4>Cerrar{fin ? `: elevar a ${cifras(Number(e))}` : ''}</h4>
+		<p class="titulo">Cerrar{fin ? `: elevar a ${cifras(Number(e))}` : ''}</p>
 		<Reloj
 			{horas}
 			dice={cerrado === null
@@ -65,7 +65,7 @@
 		<p>{cerrado === null ? '' : `${cifras(dentro)} → ${cifras(cerrado)}`}</p>
 	</div>
 	<div class="uno">
-		<h4>Abrir{fin ? `: elevar a ${cifras(Number(abre))}` : ''}</h4>
+		<p class="titulo">Abrir{fin ? `: elevar a ${cifras(Number(abre))}` : ''}</p>
 		<Reloj
 			{horas}
 			dice={abierto === null
@@ -120,22 +120,23 @@
 	.secreto {
 		border-color: var(--acento);
 	}
-	dt,
-	small {
-		font-size: 0.6875rem;
-		color: var(--gris);
-	}
-	small {
-		display: block;
-		min-height: 1.1em;
-	}
 	dd {
 		margin: 0;
 		overflow-wrap: anywhere;
 		font: 500 0.875rem var(--mono);
 	}
-	.secreto dd,
-	.secreto small {
+	dt,
+	.quien {
+		font-size: 0.6875rem;
+		color: var(--gris);
+	}
+	.quien {
+		min-height: 1.5em;
+		font-family: inherit;
+		font-weight: 400;
+		line-height: 1.5;
+	}
+	.secreto dd {
 		color: var(--acento);
 	}
 	.relojes {
@@ -149,7 +150,8 @@
 		border: 1px solid var(--linea);
 		border-radius: 6px;
 	}
-	h4 {
+	.titulo {
+		min-height: 0;
 		margin: 0 0 0.5rem;
 		font-size: 0.75rem;
 		font-weight: 500;

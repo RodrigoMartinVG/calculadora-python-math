@@ -313,7 +313,7 @@ con: 10, 1000, 100000
 hasta: 1000000
 importa: import numpy as np
 da: 5 a 1000
-explicacion: Decenas de veces. Con pocos números pierde, porque preparar el generador cuesta más que hacer diez cuentas. Con muchos, los hace todos seguidos sin volver a Python.
+explicacion: Unas veinte veces. Con pocos números pierde, porque preparar el generador cuesta más que hacer diez cuentas. Con muchos, los hace todos seguidos sin volver a Python.
 ```
 
 ### Qué límites quita

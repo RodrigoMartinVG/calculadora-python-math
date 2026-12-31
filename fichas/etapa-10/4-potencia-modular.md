@@ -448,7 +448,7 @@ def no_es_primo_seguro(n):
     return n > 2 and potencia_modular(2, n - 1, n) != 1
 ```
 
-Fíjate en el último caso: 341 es 11 × 31, y la prueba no lo caza. Cuando contesta `True`, puedes estar seguro. Cuando contesta `False`, no sabes nada. En dos fichas se arregla.
+Fíjate en el último caso: 341 es 11 × 31, y la prueba no lo caza. Cuando contesta `True`, puedes estar seguro. Cuando contesta `False`, no sabes nada. Se arregla en la 10.7.
 
 ```datos
 11 * 31 = 341

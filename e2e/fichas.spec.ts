@@ -109,6 +109,14 @@ const FICHAS = {
 		'potencia_matriz([[8, 3], [2, 7]], 6) = [[606250, 590625], [393750, 409375]]',
 		'en 3 vueltas'
 	],
+	'cifrado-cesar-y-vigenere': ["cesar('VOY YA', 3) = 'YRB BD'", 'en 6 vueltas'],
+	'euclides-extendido': ['euclides_extendido(7, 5) = (1, -2, 3)', 'en 3 vueltas'],
+	'inverso-modular': ['inverso(7, 26) = 15', ''],
+	'potencia-modular': ['potencia_modular(8, 13, 23) = 18', 'en 4 vueltas'],
+	'teorema-chino-del-resto': ['desde_restos([2, 3, 2], [3, 5, 7]) = 23', 'en 3 vueltas'],
+	'generador-pseudoaleatorio': ['azar(7, 6, 5, 3, 16) = [6, 1, 8, 11, 10, 5]', 'en 6 vueltas'],
+	'miller-rabin': ['es_primo_probable(561) = False', 'en 1 vuelta'],
+	rsa: ['crear_claves(3, 11) = ((33, 3), (33, 7))', 'en 0 vueltas'],
 	'subarreglo-maximo': ['mejor_tramo([2, -5, 4, -1, 3, -6, 5, -2]) = 6', 'en 8 vueltas'],
 	'juego-de-la-vida': ['vida(tablero) = 5 filas de 5', 'en 5 vueltas, más 25 del bucle de dentro']
 };
@@ -641,7 +649,8 @@ test('una etapa entera no dice que falte nada', async ({ page }) => {
 		[6, 6],
 		[7, 5],
 		[8, 5],
-		[9, 5]
+		[9, 5],
+		[10, 8]
 	] as const) {
 		await page.goto(`aprender/${etapa}`);
 		const fichas = page.locator('main li').filter({ has: page.getByRole('link') });
@@ -910,6 +919,107 @@ test('una foto torcida se endereza, y una aplastada no tiene vuelta @telefono', 
 	await escena.getByRole('button', { name: '20', exact: true }).click();
 	await paso.press('End');
 	await expect(escena).toContainText('7 productos. De noche en noche serían 20.');
+	expect(await fuera(page)).toEqual([]);
+	await revisar(page);
+});
+
+test('la rueda se gira hasta que el mensaje se entiende @telefono', async ({ page }) => {
+	const paso = page.getByRole('slider', { name: 'Paso' });
+	const escena = page.locator('.escena');
+	const dado = page.locator('p.resultado');
+	await page.goto('fichas/cifrado-cesar-y-vigenere/ejecutar');
+	await paso.press('End');
+	await escena.getByRole('button', { name: '← Girar' }).click();
+	await expect(dado).toContainText("cesar('VOY YA', 2) = 'XQA AC'");
+	await expect(escena.getByRole('img')).toHaveAccessibleName('La A de fuera tiene enfrente la C');
+	await page.getByRole('textbox', { name: 'texto', exact: true }).fill('"GDOH"');
+	await page.getByRole('textbox', { name: 'clave', exact: true }).fill('-3');
+	await page.getByRole('button', { name: 'Ejecutar' }).click();
+	await expect(dado).toContainText("cesar('GDOH', -3) = 'DALE'");
+	expect(await fuera(page)).toEqual([]);
+	await revisar(page);
+
+	await page.goto('fichas/euclides-extendido/ejecutar');
+	await paso.press('End');
+	await escena.getByRole('button', { name: '6 y 4' }).click();
+	await expect(dado).toContainText('euclides_extendido(6, 4) = (2, 1, -1)');
+	await expect(escena).toContainText('Se llena y se vacía lo mismo: no queda nada.');
+	expect(await fuera(page)).toEqual([]);
+	await revisar(page);
+});
+
+test('en un reloj se salta hasta caer en el 1, o se ve que no se puede @telefono', async ({
+	page
+}) => {
+	const paso = page.getByRole('slider', { name: 'Paso' });
+	const escena = page.locator('.escena');
+	await page.goto('fichas/inverso-modular/ejecutar');
+	await paso.press('End');
+	await expect(escena).toContainText('15 saltos de 7: cae en el 1.');
+	await escena.getByRole('button', { name: '4', exact: true }).click();
+	await expect(escena).toContainText('Con saltos de 4 no se pasa por el 1.');
+	expect(await fuera(page)).toEqual([]);
+	await revisar(page);
+
+	await page.goto('fichas/teorema-chino-del-resto/ejecutar');
+	await paso.press('End');
+	await expect(escena).toContainText('Todos marcan lo suyo.');
+	await escena
+		.getByRole('group', { name: /^Reloj de 7 horas/ })
+		.getByRole('button', { name: '5', exact: true })
+		.click();
+	await expect(page.locator('p.resultado')).toContainText('[2, 3, 5], [3, 5, 7]) = 68');
+	await page.getByRole('textbox', { name: 'restos', exact: true }).fill('[1, 0]');
+	await page.getByRole('textbox', { name: 'modulos', exact: true }).fill('[4, 6]');
+	await page.getByRole('button', { name: 'Ejecutar' }).click();
+	await paso.press('End');
+	await expect(escena).toContainText('En el de 6, con saltos de 4, no se pasa nunca por el 0.');
+	expect(await fuera(page)).toEqual([]);
+	await revisar(page);
+});
+
+test('los números enormes se leen sin que ocupen la pantalla @telefono', async ({ page }) => {
+	const paso = page.getByRole('slider', { name: 'Paso' });
+	const escena = page.locator('.escena');
+	await page.goto('fichas/potencia-modular/ejecutar');
+	await escena.getByRole('button', { name: '1000', exact: true }).click();
+	await paso.press('End');
+	await expect(escena).toContainText('El número entero tendría 904 cifras.');
+	expect(await fuera(page)).toEqual([]);
+
+	await page.goto('fichas/miller-rabin/ejecutar');
+	await paso.press('End');
+	await expect(escena).toContainText('Lo delata');
+	await page.getByRole('textbox', { name: 'n', exact: true }).fill(`${2n ** 127n - 1n}`);
+	await page.getByRole('button', { name: 'Ejecutar' }).click();
+	await paso.press('End');
+	await expect(escena).toContainText('170…727 (39 cifras)');
+	await expect(escena).toContainText('Nadie lo ha delatado.');
+	expect(await fuera(page)).toEqual([]);
+	await revisar(page);
+});
+
+test('el azar se repite, y lo que cierra una clave lo abre la otra @telefono', async ({ page }) => {
+	const paso = page.getByRole('slider', { name: 'Paso' });
+	const escena = page.locator('.escena');
+	await page.goto('fichas/generador-pseudoaleatorio/ejecutar');
+	await escena.getByRole('button', { name: '16', exact: true }).click();
+	await paso.press('End');
+	await expect(escena).toContainText('16 números, 16 horas distintas de 16.');
+	await escena.getByRole('button', { name: '6', exact: true }).first().click();
+	await expect(escena).toContainText('16 números, 3 horas distintas de 16.');
+	expect(await fuera(page)).toEqual([]);
+
+	await page.goto('fichas/rsa/ejecutar');
+	await paso.press('End');
+	await expect(escena).toContainText('31 → 4. Ha vuelto.');
+	await escena
+		.getByRole('group', { name: 'El 4 se cierra en el 31' })
+		.getByRole('button', { name: '5', exact: true })
+		.click();
+	await expect(escena).toContainText('26 → 5. Ha vuelto.');
+	await escena.getByRole('button', { name: 'pública' }).click();
+	await expect(escena).toContainText('26 → 20. No es lo que había.');
 	expect(await fuera(page)).toEqual([]);
 	await revisar(page);
 });

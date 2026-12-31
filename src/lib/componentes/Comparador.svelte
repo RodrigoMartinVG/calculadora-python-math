@@ -13,6 +13,9 @@
 
 	/** Si son pocas, la barra se parte en unidades que se pueden contar. */
 	const sueltas = $derived(maximo <= 60);
+	/** De un número inmenso solo se sabe el tamaño: las últimas cifras serían inventadas. */
+	const INMENSO = 1e12;
+	const diez = (valor: number) => Math.floor(Math.log10(valor));
 </script>
 
 <p>{mide[0]?.toUpperCase()}{mide.slice(1)}</p>
@@ -20,7 +23,15 @@
 	{#each filas as { nombre, valor }, i (nombre)}
 		<li class={{ propia: i === filas.length - 1 }}>
 			<span>{nombre}</span>
-			<b>{valor === null ? '—' : cifras(valor)}</b>
+			<b>
+				{#if valor !== null && valor >= INMENSO}
+					{(valor / 10 ** diez(valor)).toLocaleString('es', { maximumFractionDigits: 1 })} × 10<sup>
+						{diez(valor)}
+					</sup>
+				{:else}
+					{valor === null ? '—' : cifras(valor)}
+				{/if}
+			</b>
 			<i
 				class={{ sueltas }}
 				style:--valor={valor || 1}
@@ -54,6 +65,9 @@
 		font-weight: 500;
 		color: var(--texto);
 		font-variant-numeric: tabular-nums;
+	}
+	sup {
+		line-height: 0;
 	}
 	i {
 		grid-column: 1 / -1;

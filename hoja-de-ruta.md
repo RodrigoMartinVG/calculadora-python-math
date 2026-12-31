@@ -25,6 +25,20 @@ Va una entrega por etapa y en orden. Las fichas nacen completas, como en el segu
   - [x] Una lectura de principio a fin. Encontró unas sesenta cosas, y están corregidas. La más seria: el enunciado de un problema pedía una temperatura, y sus casos daban por buena otra
   - [x] Todo comprobado en Chrome, en Safari y en un teléfono simulado
 - [ ] Entrega 32. **La etapa 10, Restos y secretos**: ocho fichas, los mezclados y el cierre. En marcha
+  - [x] Qué lleva cada una, en [docs/recorrido.md](docs/recorrido.md#etapa-10-restos-y-secretos)
+  - [x] Lo que la web tiene que aprender: un reloj con las horas que haga falta, que sirve para cinco dibujos, y números de cientos de cifras que se leen por sus puntas
+  - [x] Cifrado César, con dos ruedas de letras que se giran hasta que el mensaje se entiende
+  - [x] Euclides extendido, con dos jarras y lo que queda al llenar unas y vaciar otras
+  - [x] Inverso modular, dando saltos en una rueda hasta caer en el 1
+  - [x] Potencia modular, con lo largo que sería cada número y lo que ocupa de verdad
+  - [x] Teorema chino del resto, con un reloj por condición
+  - [x] Generador pseudoaleatorio, con el camino que recorre y dónde se repite
+  - [x] Miller-Rabin, con lo que contesta cada testigo
+  - [x] RSA, con un número que se cierra con una clave y se abre con la otra
+  - [x] Seis problemas mezclados, y el cierre: leer un mensaje interceptado, a partir de la clave que todos conocen
+  - [x] En Consulta, un tema nuevo, «Restos y secretos», con once algoritmos
+  - [ ] Una lectura de principio a fin, y corregir lo que encuentre
+  - [ ] Comprobarlo todo en Chrome, en Safari y en un teléfono simulado
 - [ ] Entrega 33. **La etapa 11, Estructuras por dentro**: seis fichas, los mezclados y el cierre
 - [ ] Entrega 34. **La etapa 12, Explorar**: seis fichas, los mezclados y el cierre
 - [ ] Recoger lo que digas del bloque
@@ -353,7 +367,7 @@ El orden del 3 al 7 puede cambiar con lo que diga tu prueba. La regla es la de s
 | 7. Recordar | 5 de 5 |
 | 8. Construir objetos | 5 de 5 |
 | 9. Transformar | 5 de 5 |
-| 10. Restos y secretos | 0 de 8 |
+| 10. Restos y secretos | 8 de 8 |
 | 11. Estructuras por dentro | 0 de 6 |
 | 12. Explorar | 0 de 6 |
 | 13. Símbolos y árboles | 0 de 4 |
@@ -367,6 +381,10 @@ Lo que se decidió distinto de lo previsto, y por qué.
 
 | Fecha | Cambio | Motivo |
 |---|---|---|
+| 31 dic 2026 | La ficha de RSA va de crear las claves, y no de cifrar. Firmar pasa de «Cambiar» a los problemas | Cifrar es una línea, y ya se vio en la potencia modular. Lo que hay que entender es de dónde sale la llave y por qué los demás no la pueden hacer |
+| 31 dic 2026 | En Miller-Rabin, la pregunta a un testigo es una función aparte, `delata` | Así se lee de una vez, y la usan también las variantes y tres problemas |
+| 31 dic 2026 | Un arreglo de «Llevar al límite» puede traer dos funciones | Cifrar por trozos no se puede probar sin descifrar por trozos |
+| 31 dic 2026 | Consulta tiene un tema más, «Restos y secretos» | En «Divisores y primos» ya no cabían sin volver a la lista larga |
 | 31 dic 2026 | La vuelta entera por los tres navegadores la da GitHub, y no también tu ordenador | Preguntaste si hacía falta pasar todas las pruebas todo el tiempo. Aquí tardaba más de una hora y GitHub repetía lo mismo. Aquí quedan las de lo que cambia |
 | 31 dic 2026 | El bloque 3 va en orden, desde la etapa 9, y no empieza por el árbol binario de búsqueda | Se empezaba por ahí para saber si la web podía con objetos que apuntan a otros. La etapa 8 ya enseñó objetos por dentro, y las entregas van ahora una detrás de otra |
 | 31 dic 2026 | En la etapa 9, las tablas pequeñas se limpian con fracciones, y no con decimales | Con decimales, lo que tendría que ser 0 sale casi 0, y una fila que no dice nada nuevo parece que sí. Se explica en la primera ficha, y «En la práctica» cuenta por qué las librerías lo hacen al revés |
