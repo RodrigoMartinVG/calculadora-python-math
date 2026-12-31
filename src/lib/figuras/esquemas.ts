@@ -576,6 +576,27 @@ const fracciones: Trazo[] = [
 	{ d: caja(1, 44, 79, 12), desde: 3, clase: 'pleno' }
 ];
 
+/** (x + 2)(x + 3): los cuatro productos, cada uno en la columna de su potencia, y la suma. */
+const polinomios: Trazo[] = [
+	...[
+		{ valores: ['1', '3'], columna: 0, y: 2 },
+		{ valores: ['2', '6'], columna: 1, y: 20 }
+	].flatMap(({ valores, columna, y }, fila): Trazo[] =>
+		valores.flatMap((texto, i): Trazo[] => {
+			const x = 40 + (columna + i) * 28;
+			return [
+				{ d: caja(x, y, 24, 15), desde: 0, clase: 'tenue' },
+				{ texto, x: x + 12, y: y + 8, desde: fila * 2 + i + 1 }
+			];
+		})
+	),
+	{ d: 'M36 39h88', desde: 0 },
+	...['1', '5', '6'].flatMap((texto, i): Trazo[] => [
+		{ d: caja(40 + i * 28, 43, 24, 15), desde: 5, clase: 'tinte' },
+		{ texto, x: 52 + i * 28, y: 51, desde: 5 }
+	])
+];
+
 export const esquemas: Record<string, EsquemaDatos> = {
 	factorizar: { fases: 5, trazos: factorizar },
 	divisores: { fases: 3, trazos: divisores },
@@ -608,6 +629,7 @@ export const esquemas: Record<string, EsquemaDatos> = {
 	subsecuencia: { fases: 2, trazos: subsecuencia },
 	distancia: { fases: 5, trazos: distancia },
 	Fraccion: { fases: 3, trazos: fracciones },
+	Polinomio: { fases: 5, trazos: polinomios },
 	acumular: { fases: 6, trazos: acumular },
 	mejor_tramo: { fases: 4, trazos: tramo }
 };

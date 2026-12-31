@@ -30,6 +30,7 @@ import Particiones from './Particiones.svelte';
 import Pascal from './Pascal.svelte';
 import Permutaciones from './Permutaciones.svelte';
 import Plano from './Plano.svelte';
+import Polinomios from './Polinomios.svelte';
 import Producto from './Producto.svelte';
 import Puntos from './Puntos.svelte';
 import Simpson from './Simpson.svelte';
@@ -386,5 +387,18 @@ export const figuras: Record<string, Figura> = {
 			return parte(a, b) && parte(c, d);
 		},
 		aviso: 'El dibujo sale con dos fracciones de 0 a 1, partidas en 8 trozos como mucho.'
+	},
+	Polinomio: {
+		componente: Polinomios,
+		senala: true,
+		cabe: (r) => {
+			const { variables } = r.pasos[0]!;
+			return ['self', 'otro'].every((cual) => {
+				const datos = lista(variables[`${cual}.coeficientes`]).map(entero);
+				const caben = datos.every((n) => n !== null && Math.abs(n) <= 30);
+				return caben && datos.length > 0 && datos.length <= 4;
+			});
+		},
+		aviso: 'El dibujo sale con entre 1 y 4 coeficientes en cada uno, enteros de −30 a 30.'
 	}
 };

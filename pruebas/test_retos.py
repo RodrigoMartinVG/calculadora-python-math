@@ -90,6 +90,18 @@ IGUALES = {
 
 # Lo mismo para los problemas, por el nombre de su función.
 IGUALES_PROBLEMAS = {
+    # No hay coeficientes negativos, ni exponentes, ni letras que vayan antes que nada.
+    "como_se_escribe": {
+        "exp == 0 → exp <= 0",
+        "exp == 1 → exp <= 1",
+        "letra != '' → letra > ''",
+        "c != 0 → c > 0",
+    },
+    # La casilla de delante siempre tiene una cifra sola: no hay nada que llevar.
+    "multiplicar_llevando": {
+        "cifras[0] == 0 → cifras[0] <= 0",
+        "range(len(cifras) - 1, 0, -1) → range(len(cifras) - 1, -1, -1)",
+    },
     # Contar mal los pasos de los impares no cambia cuál es la cuenta más larga.
     "la_mas_larga": {
         "n % 2 == 0 → n % 2 <= 0",
