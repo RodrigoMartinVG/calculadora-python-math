@@ -272,8 +272,11 @@ for (const [ficha, [resultado, vueltas]] of Object.entries(FICHAS)) {
 		await page.getByRole('link', { name: 'Cambiar', exact: true }).click();
 		await expect(editor(page)).toBeVisible();
 		await comprobar(page);
-		// Sin tocar nada no sale. En alguna, porque lo que se pide es demasiado para hacerlo así.
-		await expect(page.locator('.veredicto')).toContainText(/Todavía no\.|falla\./);
+		// Sin tocar nada no sale. En alguna, porque lo que se pide es demasiado para hacerlo así, y
+		// en la de los candados, porque lo que está cerrado no son letras.
+		await expect(page.locator('.veredicto')).toContainText(
+			/Todavía no\.|falla\.|UnicodeDecodeError/
+		);
 		await editor(page).fill(bloque(ficha, 'solucion'));
 		await comprobar(page);
 		await expect(page.locator('.veredicto')).toHaveText('Funciona en todos los casos.');
