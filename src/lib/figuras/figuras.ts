@@ -7,11 +7,13 @@ import Cifras from './Cifras.svelte';
 import Criba from './Criba.svelte';
 import Derivada from './Derivada.svelte';
 import Determinante from './Determinante.svelte';
+import Distancia from './Distancia.svelte';
 import Divisores from './Divisores.svelte';
 import Doblar from './Doblar.svelte';
 import Escalera from './Escalera.svelte';
 import Euclides from './Euclides.svelte';
 import Factorial from './Factorial.svelte';
+import Fibonacci from './Fibonacci.svelte';
 import Hanoi from './Hanoi.svelte';
 import Heron from './Heron.svelte';
 import Horner from './Horner.svelte';
@@ -20,8 +22,10 @@ import Intervalos from './Intervalos.svelte';
 import Maximo from './Maximo.svelte';
 import Mergesort from './Mergesort.svelte';
 import Mitades from './Mitades.svelte';
+import Monedas from './Monedas.svelte';
 import { decimal, entero, lista, matriz, sinComillas } from './numeros.ts';
 import Newton from './Newton.svelte';
+import Particiones from './Particiones.svelte';
 import Pascal from './Pascal.svelte';
 import Permutaciones from './Permutaciones.svelte';
 import Plano from './Plano.svelte';
@@ -29,6 +33,7 @@ import Producto from './Producto.svelte';
 import Puntos from './Puntos.svelte';
 import Simpson from './Simpson.svelte';
 import Subconjuntos from './Subconjuntos.svelte';
+import Subsecuencia from './Subsecuencia.svelte';
 import Tramo from './Tramo.svelte';
 import Trapecio from './Trapecio.svelte';
 import Trasponer from './Trasponer.svelte';
@@ -82,6 +87,13 @@ const tira = ({ pasos }: Recorrido, tope: number, hasta = 16) => {
 		numeros.every((n) => n !== null && Math.abs(n) <= tope)
 	);
 };
+
+/** Dos palabras cortas, sin signos raros, y con todos sus pasos guardados. */
+const palabras = ({ pasos, total_pasos }: Recorrido) =>
+	total_pasos === pasos.length &&
+	Object.values(pasos[0]?.variables ?? {}).every((texto) =>
+		/^(['"])[\p{L}\p{N} ]{1,10}\1$/u.test(texto)
+	);
 
 /** El dibujo de cada algoritmo, por el nombre de su función. */
 export const figuras: Record<string, Figura> = {
@@ -318,5 +330,50 @@ export const figuras: Record<string, Figura> = {
 		componente: Mergesort,
 		cabe: (r) => tira(r, 999, 10),
 		aviso: 'El dibujo sale con entre 1 y 10 enteros de hasta 3 cifras.'
+	},
+	fibonacci: {
+		componente: Fibonacci,
+		cabe: ({ pasos }) => {
+			const { n, vistos } = pasos[0]?.variables ?? {};
+			const peldano = entero(n) ?? 0;
+			return peldano > 0 && peldano <= 7 && vistos === '{}';
+		},
+		aviso: 'El dibujo sale con entre 1 y 7 peldaños, y con el cuaderno vacío.'
+	},
+	particiones: {
+		componente: Particiones,
+		cabe: ({ pasos }) => {
+			const { n, mayor, vistos } = pasos[0]?.variables ?? {};
+			const datos = [entero(n) ?? 0, entero(mayor) ?? 0];
+			return datos.every((dato) => dato > 0 && dato <= 8) && vistos === '{}';
+		},
+		aviso: 'El dibujo sale con entre 1 y 8 personas y mesas, y con el cuaderno vacío.'
+	},
+	monedas: {
+		componente: Monedas,
+		senala: true,
+		cabe: ({ pasos }) => {
+			const { total, valores } = pasos[0]?.variables ?? {};
+			const pagar = entero(total) ?? -1;
+			const monedas = lista(valores).map(entero);
+			return (
+				pagar >= 0 &&
+				pagar <= 12 &&
+				monedas.length > 0 &&
+				monedas.length <= 6 &&
+				monedas.every((valor) => valor !== null && valor > 0 && valor < 100)
+			);
+		},
+		aviso: 'El dibujo sale con cantidades de 0 a 12 y con hasta 6 monedas de valor entero.'
+	},
+	subsecuencia: {
+		componente: Subsecuencia,
+		cabe: palabras,
+		aviso: 'El dibujo sale con dos palabras de entre 1 y 10 letras.'
+	},
+	distancia: {
+		componente: Distancia,
+		cabe: palabras,
+		aviso: 'El dibujo sale con dos palabras de entre 1 y 10 letras.'
 	}
 };

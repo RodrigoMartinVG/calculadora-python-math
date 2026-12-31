@@ -4,8 +4,8 @@
 		madre: number | null;
 		nivel: number;
 		visible: boolean;
-		/** La de ahora, una que espera a otra o una que ya terminó. */
-		estado: 'ahora' | 'espera' | 'acabada';
+		/** La de ahora, una que espera a otra, una que ya terminó o una que no se ha hecho. */
+		estado: 'ahora' | 'espera' | 'acabada' | 'pendiente';
 	}
 </script>
 
@@ -105,6 +105,9 @@
 	path.ahora,
 	path.espera {
 		stroke: var(--acento);
+	}
+	path.pendiente {
+		stroke: var(--linea);
 	}
 	.caja {
 		position: absolute;

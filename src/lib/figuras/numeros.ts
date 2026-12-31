@@ -37,6 +37,12 @@ export const matriz = (texto: string | undefined) =>
 				.map(lista)
 		: [];
 
+/** Un diccionario entero: '{2: 1, (3, 1): 1}' pasa a [['2', '1'], ['(3, 1)', '1']]. */
+export const diccionario = (texto: string | undefined) =>
+	[...(texto ?? '').matchAll(/(\([^)]*\)|[^\s{,:]+): ([^,}]+)/g)].map(
+		([, clave = '', valor = '']): [string, string] => [clave, valor]
+	);
+
 /** Un texto de Python, sin sus comillas. */
 export const sinComillas = (texto: string | null | undefined) =>
 	(texto ?? '').replace(/^(['"])(.*)\1$/, '$2');

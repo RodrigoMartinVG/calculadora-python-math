@@ -461,6 +461,99 @@ const determinante: Trazo[] = [
 	})
 ];
 
+/** fibonacci(5): todas las preguntas que habría que hacer, y encendidas las que se hacen. */
+const fibonacci = (() => {
+	const trazos: Trazo[] = [];
+	let renglon = 0;
+	const vistos = new Set<number>();
+	const preguntar = (n: number, nivel: number, hecha: boolean): number => {
+		const sabida = vistos.has(n);
+		const hijas = n < 2 ? [] : [n - 1, n - 2].map((k) => preguntar(k, nivel + 1, hecha && !sabida));
+		if (hecha) vistos.add(n);
+		const y = hijas.length ? (hijas[0]! + hijas[1]!) / 2 : 4 + renglon++ * 7.4;
+		const [x, desde] = [6 + nivel * 37, hecha ? nivel + 1 : 0];
+		for (const suya of hijas)
+			trazos.push({ d: `M${x} ${y}H${x + 18}V${suya}H${x + 37}`, desde: 0, clase: 'tenue' });
+		trazos.push({ d: punto(x, y, 2.5), desde, clase: hecha ? 'pleno' : 'tenue' });
+		return y;
+	};
+	preguntar(5, 0, true);
+	return trazos;
+})();
+
+/** particiones(5, 5): los siete repartos, empezando por la mesa más grande. */
+const particiones = [
+	[5],
+	[4, 1],
+	[3, 2],
+	[3, 1, 1],
+	[2, 2, 1],
+	[2, 1, 1, 1],
+	[1, 1, 1, 1, 1]
+].flatMap((mesas, fila) =>
+	mesas.map((mesa, i): Trazo => {
+		const antes = mesas.slice(0, i).reduce((suma, otra) => suma + otra, 0);
+		const desde = 6 - mesas[0]!;
+		return {
+			d: caja(antes * 32, fila * 8.8, mesa * 32 - 3, 5.5),
+			desde,
+			...(!i && { clase: 'tinte' as const })
+		};
+	})
+);
+
+/** monedas(6, [1, 3, 4]): a 6 se llega desde tres casillas, y la mejor es la del medio. */
+const monedas: Trazo[] = [
+	...Array.from({ length: 7 }, (_, i): Trazo => ({ d: caja(i * 23, 4, 18, 18), desde: 0 })),
+	{ d: caja(69, 4, 18, 18), desde: 4, clase: 'tinte' },
+	...[0, 1, 2, 1, 1, 2].map((n, i): Trazo => ({ texto: `${n}`, x: i * 23 + 9, y: 13, desde: 0 })),
+	...[1, 3, 4].map((valor, i): Trazo => {
+		const [de, a] = [(6 - valor) * 23 + 9, 6 * 23 + 9];
+		return {
+			d: `M${de} 26Q${(de + a) / 2} ${26 + valor * 15} ${a} 26`,
+			desde: i + 1,
+			...(valor !== 3 && { clase: 'tenue' as const })
+		};
+	}),
+	{ d: caja(138, 4, 18, 18), desde: 4, clase: 'pleno' }
+];
+
+/** subsecuencia("ABCD", "BXDA"): las que se quedan, y en el mismo orden. */
+const subsecuencia: Trazo[] = [
+	...['ABCD', 'BXDA'].flatMap((texto, fila) =>
+		[...texto].flatMap((letra, i): Trazo[] => [
+			{ d: caja(i * 45 + 2, fila * 41, 20, 19), desde: 0, clase: 'tenue' },
+			...('BD'.includes(letra)
+				? [{ d: caja(i * 45 + 2, fila * 41, 20, 19), desde: letra === 'B' ? 1 : 2 }]
+				: []),
+			{ texto: letra, x: i * 45 + 12, y: fila * 41 + 9.5, desde: 0 }
+		])
+	),
+	{ d: 'M57 19L12 41', desde: 1 },
+	{ d: 'M147 19L102 41', desde: 2 }
+];
+
+/** distancia("cero", "perro"): lo que queda de cada palabra, y el camino que menos cuesta. */
+const distancia: Trazo[] = [
+	...Array.from({ length: 30 }, (_, i): Trazo => ({
+		d: caja(26 + (i % 6) * 19, Math.floor(i / 6) * 12.3, 15, 9),
+		desde: 0,
+		clase: 'tenue'
+	})),
+	...[
+		[0, 0],
+		[1, 1],
+		[2, 2],
+		[3, 3],
+		[3, 4],
+		[4, 5]
+	].map(([f = 0, c = 0], i): Trazo => ({
+		d: caja(26 + c * 19, f * 12.3, 15, 9),
+		desde: i,
+		clase: i === 5 ? 'pleno' : 'tinte'
+	}))
+];
+
 export const esquemas: Record<string, EsquemaDatos> = {
 	factorizar: { fases: 5, trazos: factorizar },
 	divisores: { fases: 3, trazos: divisores },
@@ -487,6 +580,11 @@ export const esquemas: Record<string, EsquemaDatos> = {
 	subconjuntos: { fases: 3, trazos: subconjuntos },
 	determinante: { fases: 3, trazos: determinante },
 	mergesort: { fases: 3, trazos: mergesort },
+	fibonacci: { fases: 5, trazos: fibonacci },
+	particiones: { fases: 5, trazos: particiones },
+	monedas: { fases: 4, trazos: monedas },
+	subsecuencia: { fases: 2, trazos: subsecuencia },
+	distancia: { fases: 5, trazos: distancia },
 	acumular: { fases: 6, trazos: acumular },
 	mejor_tramo: { fases: 4, trazos: tramo }
 };

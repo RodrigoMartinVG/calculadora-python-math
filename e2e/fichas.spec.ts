@@ -70,6 +70,14 @@ const FICHAS = {
 		'en 10 llamadas'
 	],
 	mergesort: ['mergesort([6, 2, 7, 9, 3, 4, 1, 5]) = [1, 2, 3, 4, 5, 6, 7, 9]', 'en 15 llamadas'],
+	fibonacci: ['fibonacci(6, {}) = 8', 'en 11 llamadas'],
+	'particiones-de-un-entero': ['particiones(5, 5, {}) = 7', 'en 31 llamadas'],
+	'cambio-de-monedas': ['monedas(6, [1, 3, 4]) = 2', 'en 6 vueltas, más 18 del bucle de dentro'],
+	'subsecuencia-comun': [
+		"subsecuencia('ABCD', 'BXDA') = 'BD'",
+		'en 4 vueltas, más 16 del bucle de dentro'
+	],
+	'distancia-de-edicion': ["distancia('cero', 'perro') = 2", 'en 30 llamadas'],
 	'subarreglo-maximo': ['mejor_tramo([2, -5, 4, -1, 3, -6, 5, -2]) = 6', 'en 8 vueltas'],
 	'juego-de-la-vida': ['vida(tablero) = 5 filas de 5', 'en 5 vueltas, más 25 del bucle de dentro']
 };
@@ -590,9 +598,14 @@ test('se siguen las llamadas de una función que se llama a sí misma @telefono'
 });
 
 test('una etapa entera no dice que falte nada', async ({ page }) => {
-	await page.goto('aprender/6');
-	await expect(page.locator('main li')).toHaveCount(6);
-	await expect(page.getByText('En preparación')).toHaveCount(0);
+	for (const [etapa, cuantas] of [
+		[6, 6],
+		[7, 5]
+	] as const) {
+		await page.goto(`aprender/${etapa}`);
+		await expect(page.locator('main li')).toHaveCount(cuantas);
+		await expect(page.getByText('En preparación')).toHaveCount(0);
+	}
 });
 
 test('las torres se pasan a mano, y se avisa de lo que no se puede @telefono', async ({ page }) => {
@@ -648,6 +661,86 @@ test('cada dibujo de la recursión cambia de tamaño y cuenta otra vez @telefono
 		);
 		expect(await fuera(page)).toEqual([]);
 	}
+});
+
+test('cada dibujo de recordar cambia de tamaño y cuenta otra vez @telefono', async ({ page }) => {
+	const paso = page.getByRole('slider', { name: 'Paso' });
+	const dibujo = page.locator('.escena').getByRole('img').first();
+	for (const [ficha, tamano, dado, nombre] of [
+		['fibonacci', '7', 'en 13 llamadas', 'Árbol de 41 preguntas. Hechas hasta ahora: 13.'],
+		['particiones-de-un-entero', '6', 'particiones(6, 6, {}) = 11', 'Casillas con respuesta: 35.'],
+		['cambio-de-monedas', '10', 'monedas(10, [1, 3, 4]) = 3', 'Cantidad 10: 3 monedas']
+	] as const) {
+		await page.goto(`fichas/${ficha}/ejecutar`);
+		await paso.press('End');
+		await page.locator('.tamano').getByRole('button', { name: tamano, exact: true }).click();
+		await expect(page.locator('p.resultado')).toContainText(dado);
+		// Se queda en el último paso, para comparar un tamaño con otro.
+		await expect(dibujo).toHaveAccessibleName(new RegExp(nombre.replace(/[().]/g, '\\$&')));
+		expect(await fuera(page)).toEqual([]);
+	}
+	await expect(page.locator('dd').nth(0)).toHaveText(/3\s*3\s*4|4\s*3\s*3|3\s*4\s*3/);
+	await expect(page.locator('dd').nth(1)).toHaveText(/4\s*4\s*1\s*1/);
+	await revisar(page);
+});
+
+test('en el cambio se señala la casilla desde la que conviene llegar @telefono', async ({
+	page
+}) => {
+	await page.goto('fichas/cambio-de-monedas/ejecutar');
+	const frase = page.locator('.frase');
+	const siguiente = page.getByRole('button', { name: 'Siguiente', exact: true });
+	const casilla = (n: number) => page.getByRole('button', { name: `Cantidad ${n}: ` });
+	while (!(await frase.innerText()).startsWith('Es el turno de la casilla 6'))
+		await siguiente.click();
+	await expect(casilla(4)).toBeDisabled(); // con una moneda no se llega desde ahí
+	await casilla(2).click();
+	await expect(page.locator('.replica')).toContainText('Hay otra casilla a la que se llega con');
+	await expect(casilla(2)).toBeFocused();
+	await page.keyboard.press('ArrowRight');
+	await expect(casilla(3)).toBeFocused();
+	await page.keyboard.press('Enter');
+	await expect(frase).toHaveText(
+		'Eso es. A 3 se llega con 1, y es la que menos tiene. Una más, y ya está.'
+	);
+});
+
+test('las tablas de comparar textos se rellenan con lo que se escribe @telefono', async ({
+	page
+}) => {
+	const paso = page.getByRole('slider', { name: 'Paso' });
+	const dibujo = page.locator('.escena').getByRole('img').first();
+	const ejecutar = async (a: string, b: string) => {
+		await page.getByRole('textbox', { name: 'a', exact: true }).fill(JSON.stringify(a));
+		await page.getByRole('textbox', { name: 'b', exact: true }).fill(JSON.stringify(b));
+		await page.getByRole('button', { name: 'Ejecutar', exact: true }).click();
+		await expect(page.locator('p.resultado')).toContainText(`'${a}', '${b}'`);
+	};
+	await page.goto('fichas/subsecuencia-comun/ejecutar');
+	await expect(dibujo).toHaveAccessibleName(/Casillas rellenas: 0\.$/);
+	await paso.press('End');
+	await expect(dibujo).toHaveAccessibleName(/Al volver ha escrito: −A B \+X −C D \+A\.$/);
+	await ejecutar('ABCD', 'DCBA');
+	await paso.press('End');
+	await expect(page.locator('.frase')).toContainText("Devuelve 'A'.");
+	await ejecutar('recordares', 'acordarnos'); // las más largas que caben
+	await paso.press('End');
+	expect(await fuera(page)).toEqual([]);
+
+	await page.goto('fichas/distancia-de-edicion/ejecutar');
+	await paso.press('End');
+	await expect(dibujo).toHaveAccessibleName(
+		/calculadas: 30\. Leídas sin volver a calcular: 23\. cero, pero, perro$/
+	);
+	await ejecutar('nevera', 'verano');
+	await paso.press('End');
+	await expect(page.locator('.palabras')).toHaveText('nevera → evera → vera → veran → verano');
+	await ejecutar('recordares', 'acordarnos');
+	await paso.press('End');
+	expect(await fuera(page)).toEqual([]);
+	await revisar(page);
+	await ejecutar('ordenador', 'computadora');
+	await expect(page.getByText('El dibujo sale con dos palabras de entre 1 y 10')).toBeVisible();
 });
 
 test('un texto se escribe entre comillas, y si no, se dice', async ({ page }) => {
