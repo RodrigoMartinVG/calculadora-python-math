@@ -39,6 +39,7 @@ PALABRAS = {
     ast.List: "[]",
     ast.Dict: "Un diccionario",
     ast.JoinedStr: 'f"…"',
+    ast.Lambda: "lambda",
     ast.Raise: "raise",
     ast.Assert: "assert",
     ast.Import: "import",
@@ -76,6 +77,8 @@ def usa(codigo):
         for x in r.targets
         if isinstance(x, ast.Name)
     }
+    # Y lo que recibe una función también puede ser otra: `f` en `biseccion(f, a, b)`.
+    guardados |= {r.arg for r in ast.walk(arbol) if isinstance(r, ast.arg)}
     for r in ast.walk(arbol):
         if isinstance(r, ast.ImportFrom) and r.module == "algoritmos.variantes":
             guardados |= {x.name for x in r.names}

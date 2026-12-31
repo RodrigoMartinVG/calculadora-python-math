@@ -36,6 +36,12 @@ const FICHAS = {
 		'en 5 vueltas, más 9 del bucle de dentro'
 	],
 	'sumas-acumuladas': ['acumular([4, 2, 7, 1, 3]) = [0, 4, 6, 13, 14, 17]', 'en 5 vueltas'],
+	'raiz-por-el-metodo-de-heron': ['heron(20, 10) = 4.472135954999956', 'en 5 vueltas'],
+	'punto-flotante-por-dentro': ["cifras_binarias(1, 10, 12) = '000110011001'", 'en 12 vueltas'],
+	biseccion: [
+		'biseccion(lambda hora: 4 - 0.02 * hora**3, 0, 8) = 5.848035476432415',
+		'en 37 vueltas'
+	],
 	mergesort: ['mergesort([6, 2, 7, 9, 3, 4, 1, 5]) = [1, 2, 3, 4, 5, 6, 7, 9]', 'en 15 llamadas'],
 	'subarreglo-maximo': ['mejor_tramo([2, -5, 4, -1, 3, -6, 5, -2]) = 6', 'en 8 vueltas'],
 	'juego-de-la-vida': ['vida(tablero) = 5 filas de 5', 'en 5 vueltas, más 25 del bucle de dentro']
@@ -599,6 +605,85 @@ test('la lista crece y se compara el trabajo de cada método @telefono', async (
 	await expect(duplicar).toBeDisabled();
 	const ancho = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 	expect(ancho).toBeLessThanOrEqual(0);
+});
+
+test('un rectángulo se estira para empezar con otro lado @telefono', async ({ page }) => {
+	await page.goto('fichas/raiz-por-el-metodo-de-heron/ejecutar');
+	const dado = page.locator('.resultado');
+	await expect(dado).toContainText('en 5 vueltas');
+	const lado = page.getByRole('slider', { name: 'Primer intento' });
+	await expect(lado).toHaveAttribute('aria-valuenow', '10');
+	await lado.press('ArrowLeft');
+	await expect(dado).toHaveText(/^heron\(20, 9\.5\)/);
+	await expect(lado).toBeFocused();
+	const caja = (await lado.boundingBox())!;
+	const [x, y] = [caja.x + caja.width / 2, caja.y + caja.height / 2];
+	await page.mouse.move(x, y);
+	await page.mouse.down();
+	await page.mouse.move(x - 90, y, { steps: 5 });
+	await page.mouse.up();
+	expect(Number(await lado.getAttribute('aria-valuenow'))).toBeLessThan(8);
+	// Con 4.5 bastan tres vueltas, y es el único: lo pregunta la ficha.
+	for (let i = 0; i < 40 && (await lado.getAttribute('aria-valuenow')) !== '4.5'; i++) {
+		const falta = 4.5 - Number(await lado.getAttribute('aria-valuenow'));
+		await lado.press(falta < 0 ? 'ArrowLeft' : 'ArrowRight');
+	}
+	await expect(dado).toContainText('en 3 vueltas');
+	await page.getByRole('slider', { name: 'Paso' }).press('End');
+	await expect(lado).toHaveCount(0); // solo se elige al empezar
+	const buenas = await page.locator('.escena li b').allInnerTexts();
+	expect(buenas.map((cifras) => cifras.length)).toEqual([2, 5, 10, 16]);
+});
+
+test('se ponen y se quitan pesas, y siempre falta algo @telefono', async ({ page }) => {
+	await page.goto('fichas/punto-flotante-por-dentro/ejecutar');
+	await page.getByRole('slider', { name: 'Paso' }).press('End');
+	await expect(page.getByText('faltan 0.00014648.')).toBeVisible();
+	await expect(page.getByText('desde aquí se repite')).toBeVisible();
+	const poner = page.getByRole('button', { name: 'Poner una pesa' });
+	for (let i = 13; i <= 16; i++) {
+		await poner.click();
+		await expect(page.locator('.resultado')).toContainText(`en ${i} vueltas`);
+	}
+	await expect(poner).toBeDisabled();
+	await expect(page.getByText('faltan 0.00000916.')).toBeVisible();
+	await page.getByRole('textbox', { name: 'num' }).fill('3');
+	await page.getByRole('textbox', { name: 'den' }).fill('8');
+	await page.getByRole('button', { name: 'Ejecutar' }).click();
+	await expect(page.getByText('cifras_binarias(3, 8, 16)')).toBeVisible();
+	await page.getByRole('slider', { name: 'Paso' }).press('End');
+	await expect(page.getByText('Las cifras suman 0.375, justo 3 entre 8: es exacta.')).toBeVisible();
+	await expect(page.getByText('desde aquí se repite')).toHaveCount(0);
+});
+
+test('una función se escribe como un dato más, y se ve su curva @telefono', async ({ page }) => {
+	await page.goto('fichas/biseccion/ejecutar');
+	const frase = page.locator('.frase');
+	const siguiente = page.getByRole('button', { name: 'Siguiente' });
+	for (let i = 0; i < 2; i++) await siguiente.click();
+	await expect(frase).toHaveText('En 4.0 vale 2.72. ¿Qué mitad conserva el cambio de signo?');
+	await expect(page.locator('.signo')).toHaveText(['+', '+', '−']);
+	await page.getByRole('button', { name: 'La de la izquierda' }).click();
+	await expect(page.locator('.replica')).toContainText('en 0 y en 4.0 es el mismo');
+	await page.getByRole('button', { name: 'La de la derecha' }).click();
+	await expect(frase).toContainText('el cambio está entre 4.0 y 8');
+
+	const f = page.getByRole('textbox', { name: 'f', exact: true });
+	const ejecutar = page.getByRole('button', { name: 'Ejecutar' });
+	await f.fill('x**2 - 2');
+	await ejecutar.click();
+	await expect(page.locator('.aviso').first()).toContainText('no es una función de un dato');
+	await f.fill('lambda x: x**2 - 2');
+	await ejecutar.click();
+	await expect(page.locator('.resultado')).toContainText('= 1.41421356');
+	await page.getByRole('slider', { name: 'Paso' }).press('End');
+	await expect(frase).toContainText('Ahí la función ya vale casi 0.');
+	// Donde no existe, la curva se corta en lugar de dibujar una raya de arriba abajo.
+	await f.fill('lambda x: 1 / x');
+	await page.getByRole('textbox', { name: 'a', exact: true }).fill('-1');
+	await ejecutar.click();
+	await expect(page.locator('.resultado')).toContainText('1 / x, -1, 8)');
+	expect((await page.locator('.curva').first().getAttribute('d'))?.match(/M/g)?.length).toBe(2);
 });
 
 test('la pregunta se contesta solo con el teclado', async ({ page }) => {

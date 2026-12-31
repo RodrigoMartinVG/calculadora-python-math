@@ -40,9 +40,89 @@ def test_rechaza_lo_que_no_es_como_el_ejemplo():
     assert pasos("def f(a):\n    return a", "f", ["[ ]"], ["[1, 2]"])["resultado"] == "[]"
 
 
+MITAD = """def mitad(f, a, b):
+    while b - a > 1:
+        medio = (a + b) / 2
+        if f(a) * f(medio) <= 0:
+            b = medio
+        else:
+            a = medio
+    return a"""
+
+
+def test_una_funcion_puede_ser_un_dato():
+    funcion = "lambda x: 5.5 - x"
+    r = pasos(MITAD, "mitad", [f" {funcion} ", "0", "8"], ["lambda x: x", "0", "1"])
+    assert (r["resultado"], r["total_vueltas"]) == ("5.0", 3)
+    assert r["expresion"] == f"mitad({funcion}, 0, 8)"
+    assert {paso["variables"]["f"] for paso in r["pasos"]} == {funcion}
+    # Lo que se hace dentro de ella no es un paso del algoritmo, pero su error sí se cuenta.
+    assert {paso["linea"] for paso in r["pasos"]} == {2, 3, 4, 5, 7, 8}
+    r = pasos(MITAD, "mitad", ["lambda x: 1 / x", "0", "8"], ["lambda x: x", "0", "1"])
+    assert (r["error"]["tipo"], r["error"]["linea"]) == ("ZeroDivisionError", 4)
+
+
+def test_pide_una_funcion_de_un_dato():
+    for mala in ["x - 1", "3", "lambda: 3", "lambda x, y: x", "lambda x:", "abs"]:
+        r = pedir("pasos", MITAD, "mitad", [mala, "0", "8"], ["lambda x: x", "0", "1"], {})
+        assert r == {"entrada_mala": mala, "forma": "funcion"}
+    r = pedir("pasos", MCD, "mcd", ["lambda x: x", "2"], ["48", "18"], {})
+    assert r == {"entrada_mala": "lambda x: x", "forma": "numero"}
+
+
+def test_la_curva_se_calcula_entre_los_extremos_de_cada_paso():
+    r = pasos(MITAD, "mitad", ["lambda x: 5.5 - x", "0", "8"], curva="f, a, b")
+    assert [(c["desde"], c["hasta"]) for c in r["curvas"]] == [
+        (0, 8),
+        (4.0, 8),
+        (4.0, 6.0),
+        (5.0, 6.0),
+    ]
+    entera, *_ = r["curvas"]
+    assert len(entera["valores"]) == motor.TRAMOS + 1
+    assert (entera["valores"][0], entera["valores"][-1]) == (5.5, -2.5)
+    # Cada paso dice cuál es la suya, y la última es la del tramo que queda.
+    curvas = [paso["curva"] for paso in r["pasos"]]
+    assert curvas == sorted(curvas) and curvas[-1] == 3
+    # Donde la función no existe, se corta.
+    r = pasos(MITAD, "mitad", ["lambda x: 1 / x", "-1", "1"], curva="f, a, b")
+    assert r["curvas"][0]["valores"][motor.TRAMOS // 2] is None
+
+
+def test_se_distingue_un_salto_de_un_cero():
+    def huecos(funcion, desde=-1.1, hasta=2):
+        return motor.trazar_curva(funcion, desde, hasta)["huecos"]
+
+    assert huecos(lambda x: x**3 - x) == huecos(lambda x: x**2 + 1) == []
+    assert huecos(lambda x: 1000 * x) == huecos(lambda x: 1e-9 * x) == []
+    assert len(huecos(lambda x: 1 / x)) == len(huecos(lambda x: 1 if x > 0.3 else -1)) == 1
+
+
+def test_con_decimales_no_se_pide_la_misma_ultima_cifra():
+    casos = pedir("casos", "def f(a):\n    return a * 3", "f(0.1) = 0.3; f(0.1) = 0.301")
+    assert [caso["bien"] for caso in casos] == [True, False]
+    casos = pedir("casos", "def f(a):\n    return [a * 3, 1]", "f(0.1) = [0.3, 1]; f(0.1) = [0.3]")
+    assert [caso["bien"] for caso in casos] == [True, False]
+
+
+def test_mide_una_variable_despues_de_unas_vueltas():
+    llamada = "mitad(lambda x: 5.5 - x, 0, 8)"
+    assert motor.medir(MITAD, f"tras 0 a {llamada}") == 0
+    assert repr(motor.medir(MITAD, f"tras 2 a {llamada}")) == "4"
+    assert motor.medir(MITAD, f"tras 3 b {llamada}") == 6
+
+
 def test_se_detiene_en_un_bucle_infinito():
     (caso,) = pedir("casos", "def f(a):\n    while a > 0:\n        a = a\n    return a", "f(1) = 0")
     assert caso["detenido"] and not caso["bien"]
+
+
+def test_con_un_error_no_se_dice_que_devuelve_algo():
+    frases = "fin: Devuelve {a}."
+    fuente = "def f(a):\n    b = 6 / a\n    return b"
+    assert pasos(fuente, "f", ["2"], frases=frases)["pasos"][-1]["frase"] == "Devuelve 2."
+    ultimo = pasos(fuente, "f", ["0"], frases=frases)["pasos"][-1]
+    assert (ultimo["devuelve"], ultimo["frase"]) == ("None", None)
 
 
 def test_explica_los_errores_con_su_linea():

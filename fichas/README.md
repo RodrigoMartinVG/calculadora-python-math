@@ -9,10 +9,11 @@ Cada ficha es un archivo `etapa-N/M-nombre.md`. El algoritmo está en `algoritmo
 funcion: nombre de la función en Python
 con: otras funciones que se enseñan encima, como `vecinos` (opcional)
 acompañan: otras de la librería que promete el título, como `traza` (opcional)
-entradas: a = 48, b = 18. También listas, [3, 1, 2], y matrices, [[1, 2], [3, 4]]
+entradas: a = 48, b = 18. También listas, [3, 1, 2], matrices, [[1, 2], [3, 4]], y funciones, lambda x: x - 3
 invariante: expresión que no cambia de una vuelta a otra (opcional)
 observar: expresión que interesa ver en cada vuelta (opcional)
 columnas: variables que salen en la tabla de vueltas; sin esto, todas (opcional)
+curva: f, a, b, la función que se dibuja y entre qué dos puntos, con las variables de cada paso (opcional)
 resumen: qué hace el algoritmo, en una frase
 aprendes: lo que se aprende a programar; completa «Aprendes…», en la página de la etapa, y empieza por «a»
 siguiente: por qué conviene seguir con la ficha que viene después
@@ -35,14 +36,14 @@ Siempre estos títulos y en este orden. Lo que no es un bloque especial es texto
 | `## Ejecutar` | `frases`, y si hacen falta `pregunta` y `comparar`. El ejecutor se añade solo |
 | `## Entender` | `lineas`, `python-nuevo` |
 | `## Cambiar` | `cambiar`, `inicio` (opcional), `solucion` |
-| `## Llevar al límite` | `limite`, y por cada caso que falla `arreglo` y `arreglado` |
+| `## Llevar al límite` | `limite`, y por cada caso que falla `arreglo` y `arreglado`. Si lo que engaña no es la función de la ficha, sino Python, un ejemplo en `python` |
 | `## Variantes` | Dos o tres, cada una con su `variante` y su `predecir`. Se explican abajo |
 | `## En la práctica` | Seis partes fijas, con `python`, `salida`, `ventaja` y `destinos`. Se explican abajo |
 | `## Resolver` | Cuatro problemas y una función para romper. Se explican abajo |
 
 - **`dibujo`**: el nombre de un dibujo de `src/lib/figuras/` que acompaña lo que se hace en papel, como `suelo`. La lista está en `Bloques.svelte`.
 - **`partes`**: el nombre de cada trozo del código, con sus líneas: `4-5: Seguir con la tira`. Dice para qué sirve, con las palabras de «A mano», y no qué hace cada línea.
-- **`predecir`**: `pregunta`, `respuesta`, `comprobar` y `explicacion`. `comprobar` puede ser `vueltas f(1)`, `veces 5 f(1)` (cuántas veces se ejecuta la línea 5) o `ultimo d f(1)` (último valor de `d`). Con `pista`, la primera vez que se falla no se da la respuesta: se puede volver a intentar. `si 3: …` es la pista para quien contesta 3, y contesta a ese error concreto.
+- **`predecir`**: `pregunta`, `respuesta`, `comprobar` y `explicacion`. `comprobar` puede ser `vueltas f(1)`, `veces 5 f(1)` (cuántas veces se ejecuta la línea 5), `ultimo d f(1)` (último valor de `d`) o `tras 3 d f(1)` (lo que vale `d` después de tres vueltas). Con `pista`, la primera vez que se falla no se da la respuesta: se puede volver a intentar. `si 3: …` es la pista para quien contesta 3, y contesta a ese error concreto.
 - **`repaso`**: la pregunta que vuelve a los días, en la página de repaso. Lleva `pregunta`, `comprobar`, `con`, `pista` y `explicacion`. Donde van los datos se escribe el nombre de la entrada entre llaves: `mcd({a}, {b})`. `con` son los juegos de datos, separados por punto y coma: al menos seis, ninguno de los que ya salen en «Predecir», y con cuatro respuestas distintas o más. La explicación tiene que valer para todos. La respuesta no se escribe: la calcula Python.
 - **`tuyo`**: solo en la etapa 1, en cada reto y en cada problema. Son los datos que salen ya puestos al añadir el primer caso propio, para que solo haya que pensar qué debería salir. No pueden ser los de otro caso, y la respuesta tiene que poder calcularse a mano.
 - **`frases`**: qué está por hacer cada línea, con los valores del momento. Se explica abajo.
@@ -53,9 +54,11 @@ Siempre estos títulos y en este orden. Lo que no es un bloque especial es texto
 - **`limite`**: un caso por línea: `f(1) = 2 | comentario`. Con `LIMITE` como resultado se comprueba que el cálculo se detiene; con `MEMORIA`, que no cabe en la memoria del navegador, y con el nombre de un error, como `IndexError`, que falla con ese error.
 - **`arreglo`**: cómo se resuelve un caso límite que falla. Lleva `caso`, escrito igual que en `limite`; `pista`, para pensarlo antes; `idea`; `prueba`, con el mismo formato que `casos`, que puede esperar un error como `ValueError`; y `cuesta`, si se pierde algo a cambio.
 - **`arreglado`**: el nombre de la función con el arreglo puesto, que está en `algoritmos/variantes.py`. Va justo detrás. En la web se marcan las líneas nuevas. Si no hay que cambiar el programa, sino los datos, no se pone. Un `python-nuevo` detrás de un arreglo se enseña dentro de él.
-- **`datos`**: de dónde sale cada número que se cuenta en el texto. No se ve en la web: solo lo leen las pruebas. `veces(8, "criba(1000)") = 1411` comprueba la cuenta y que el texto diga «1411». También vale `vueltas("es_primo(7)")`, y con las variantes.
+- **`datos`**: de dónde sale cada número que se cuenta en el texto. No se ve en la web: solo lo leen las pruebas. `veces(8, "criba(1000)") = 1411` comprueba la cuenta y que el texto diga «1411». También vale `vueltas("es_primo(7)")`, y con las variantes. Con `= True` se comprueba algo que no es un número, como `8 * 60 / 2**9 < 1 = True`, y no se busca en el texto.
 
 - **`laboratorio`**: código que se enseña con un botón para abrirlo en el laboratorio. Las pruebas lo ejecutan.
+
+Los decimales se comparan con un margen de una milmillonésima, porque `0.1 + 0.2` no da 0.3 justo. Los que se devuelven enteros, como `1.4142135623730951`, se escriben con todas sus cifras: es lo que se ve en la pantalla.
 
 También se comprueban los ejemplos escritos como «`13 // 2` es `6`» y «`range(2, 4)` da 2 y 3».
 
@@ -152,7 +155,7 @@ mcd(48, -18) = -6 → math.gcd(48, -18) = 6 | Desaparece | Nunca lleva signo.
 2.0**2000 = OverflowError | Aparece | Un decimal no puede pasar de unas 300 cifras.
 ```
 
-Los tipos son cuatro. `Desaparece`: ahora da lo correcto. `Avisa`: sigue sin poder, pero da un error en lugar de un número falso. `Sigue`: tampoco lo quita la librería; lo que daba la tuya se puede poner o no. `Aparece`: es nuevo, y la tuya no lo tenía. Están todos los casos de «Llevar al límite» que tienen arreglo. A la izquierda, `LIMITE` es que no terminaba y `MEMORIA`, que no cabía.
+A la izquierda también puede ir una cuenta de Python, como `0.1 + 0.2 == 0.3`, si es lo que engañaba. Los tipos son cuatro. `Desaparece`: ahora da lo correcto. `Avisa`: sigue sin poder, pero da un error en lugar de un número falso. `Sigue`: tampoco lo quita la librería; lo que daba la tuya se puede poner o no. `Aparece`: es nuevo, y la tuya no lo tenía. Están todos los casos de «Llevar al límite» que tienen arreglo. A la izquierda, `LIMITE` es que no terminaba y `MEMORIA`, que no cabía.
 
 - **`ventaja`**: dos llamadas que dan lo mismo, medidas con datos cada vez más grandes.
 
@@ -246,7 +249,7 @@ Cada ficha tiene dos en `src/lib/figuras/`, buscados por el nombre de su funció
 - **`figuras.ts`**: el dibujo de «Ejecutar», con qué números se puede hacer y el aviso para los demás.
 - **`esquemas.ts`**: la versión pequeña de la portada, hecha de trazos que aparecen por fases.
 
-Se hacen con las piezas compartidas: `Casillas.svelte` para una lista y `Tabla.svelte` para una matriz. Si la ficha pregunta, salen botones con las respuestas. Si es mejor señalar en el dibujo, se pone `senala: true` en `figuras.ts` y el dibujo usa `alElegir`, que solo está mientras la pregunta sigue abierta.
+Se hacen con las piezas compartidas: `Casillas.svelte` para una lista, `Tabla.svelte` para una matriz y `Grafica.svelte` para una función. La gráfica recibe la curva ya calculada, que sale de `curva:`, y se corta donde la función no existe o da un salto. Si la ficha pregunta, salen botones con las respuestas. Si es mejor señalar en el dibujo, se pone `senala: true` en `figuras.ts` y el dibujo usa `alElegir`, que solo está mientras la pregunta sigue abierta.
 
 Un dibujo también puede dejar cambiar los datos. Llama a `alCambiar` con las entradas nuevas, y se ejecuta otra vez sin que el dibujo pierda el foco.
 

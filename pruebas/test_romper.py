@@ -118,6 +118,33 @@ def test_lo_que_dice_la_explicacion_de_los_numeros():
     assert rota([0, 1, 2], 10) == buena([0, 1, 2], 10)
 
 
+def test_lo_que_dice_la_explicacion_de_acercarse():
+    buena, rota = las_dos("heron")
+    for intento in (0.5, 1, 3, 4.4):  # si se queda corto, ni empieza
+        assert rota(20, intento) == intento and round(buena(20, intento), 6) == 4.472136
+    for intento in (4.5, 7, 300):
+        assert rota(20, intento) == buena(20, intento)
+
+    buena, rota = las_dos("flotante-por-dentro")
+    assert (buena(1, 2, 4), rota(1, 2, 4)) == ("1000", "0111")
+    for den in range(2, 40):
+        for num in range(den):
+            se_acaba = num > 0 and "1" not in buena(num, den, 60)[20:]
+            assert (rota(num, den, 60) != buena(num, den, 60)) == se_acaba
+
+    buena, rota = las_dos("biseccion")
+    for cero in (0.3, 3, 7.9):
+
+        def baja(x, cero=cero):
+            return cero - x
+
+        def sube(x, cero=cero):
+            return x - cero
+
+        assert rota(baja, 0, 8) == buena(baja, 0, 8)
+        assert min(rota(sube, 0, 8), 8 - rota(sube, 0, 8)) < 1e-9  # acaba en un extremo
+
+
 def test_lo_que_dice_la_explicacion_de_las_tablas():
     buena, rota = las_dos("triangulo-de-pascal")
     assert [len(rota(n)) for n in range(4)] == [2, 2, 2, 3]

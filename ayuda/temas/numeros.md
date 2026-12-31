@@ -1,7 +1,7 @@
 # Números y cálculo exacto
 
 resumen: Raíces, potencias, decimales y fracciones, sin sorpresas al redondear.
-algoritmos: raiz, potencia, multiplicar, a_base, evaluar
+algoritmos: raiz, heron, potencia, multiplicar, a_base, cifras_binarias, evaluar
 librerias: math, fractions, decimal, gmpy2
 
 En Python un entero puede ser tan grande como quieras y siempre es exacto. Un número con decimales guarda unas dieciséis cifras, y de ahí vienen casi todas las sorpresas.

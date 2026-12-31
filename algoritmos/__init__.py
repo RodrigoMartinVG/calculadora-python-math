@@ -14,20 +14,24 @@ from .etapa_3 import (
     vida,
 )
 from .etapa_4 import acumular, buscar, buscar_maximo, buscar_ordenada, insercion, mejor_tramo
+from .etapa_5 import biseccion, cifras_binarias, heron
 from .etapa_6 import mergesort, mezclar
 
 __all__ = [
     "a_base",
     "acumular",
+    "biseccion",
     "buscar",
     "buscar_maximo",
     "buscar_ordenada",
+    "cifras_binarias",
     "criba",
     "divisores",
     "es_perfecto",
     "es_primo",
     "evaluar",
     "factorizar",
+    "heron",
     "insercion",
     "mcd",
     "mejor_tramo",

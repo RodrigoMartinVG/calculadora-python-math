@@ -229,6 +229,47 @@ const mergesort = [
 	})
 );
 
+/** heron(20, 10): el rectángulo mide siempre lo mismo y se vuelve cuadrado. */
+const heron = [10, 6, 14 / 3, Math.sqrt(20)].map((lado, i): Trazo => {
+	const [ancho, alto] = [lado * 12, (20 / lado) * 12];
+	return { d: caja(20, 58 - alto, ancho, alto), desde: i, clase: i < 3 ? 'tenue' : 'tinte' };
+});
+
+/** cifras_binarias(1, 10, 6): lo que queda se dobla, y si llega a la raya sale un 1. */
+const binarias: Trazo[] = [
+	{ d: 'M0 18H160', desde: 0, clase: 'tenue' },
+	...[2, 4, 8, 16, 12, 4].flatMap((doble, i): Trazo[] => {
+		const [x, llega] = [i * 27, doble >= 10];
+		const alto = doble * 2.2;
+		const clase = llega ? 'tinte' : 'tenue';
+		return [
+			{ d: caja(x, 40 - alto, 22, alto), desde: i + 1, clase },
+			{ texto: llega ? '1' : '0', x: x + 11, y: 52, desde: i + 1 }
+		];
+	})
+];
+
+/** biseccion, con el termómetro: el tramo en el que cambia de signo se parte por la mitad. */
+const grados = (hora: number) => 4 + (4 - (4 - 0.02 * hora ** 3)) * 5;
+const biseccion: Trazo[] = [
+	{ d: `M0 ${grados(200 ** (1 / 3))}H160`, desde: 0, clase: 'tenue' },
+	{
+		d: `M${Array.from({ length: 33 }, (_, k) => `${k * 5} ${grados(k / 4).toFixed(1)}`).join('L')}`,
+		desde: 0
+	},
+	...[
+		[4, 8],
+		[4, 6],
+		[5, 6]
+	].map(([a = 0, b = 0], i): Trazo => ({
+		d: caja(a * 20, 2, (b - a) * 20, 56),
+		desde: i + 1,
+		...(i < 2 && { hasta: i + 2 }),
+		clase: 'tinte'
+	})),
+	{ d: punto(5.848 * 20, grados(5.848)), desde: 4, clase: 'pleno' }
+];
+
 /** acumular([4, 2, 7, 1, 3]): cada total se apoya en el anterior, y un tramo es una diferencia. */
 const acumular: Trazo[] = [
 	{ d: 'M0 58H160', desde: 0, clase: 'tenue' },
@@ -278,6 +319,9 @@ export const esquemas: Record<string, EsquemaDatos> = {
 	buscar_maximo: { fases: 3, trazos: maximo },
 	buscar_ordenada: { fases: 3, trazos: mitades },
 	insercion: { fases: 4, trazos: insercion },
+	heron: { fases: 3, trazos: heron },
+	cifras_binarias: { fases: 6, trazos: binarias },
+	biseccion: { fases: 4, trazos: biseccion },
 	mergesort: { fases: 3, trazos: mergesort },
 	acumular: { fases: 6, trazos: acumular },
 	mejor_tramo: { fases: 4, trazos: tramo }

@@ -2,7 +2,7 @@
 
 Qué está hecho, qué se está haciendo y qué viene. Cambia a medida que se avanza.
 
-**Última actualización:** 30 de diciembre de 2026
+**Última actualización:** 31 de diciembre de 2026
 
 ## Ahora
 
@@ -21,8 +21,15 @@ Las fichas nacen ya completas, con los nueve pasos y «Rómpelo». No habrá que
   - [x] La ficha, con sus nueve pasos, cuatro problemas y una función para romper
   - [x] Una lectura de principio a fin. Encontró 29 cosas, y están corregidas. La más seria: la ficha decía que te fíes de la función, y no por qué puedes
   - [x] Todo comprobado en Chrome, en Safari y en un teléfono simulado
-- [ ] Entrega 27. **La etapa 5, Acercarse**, en dos partes
-  - [ ] Lo que la web tiene que aprender, y las tres primeras fichas: Herón, punto flotante y bisección. Escribir una función como dato, ver el error de un decimal y dibujar una curva
+- [ ] Entrega 27. **La etapa 5, Acercarse**, en dos partes. En marcha
+  - [ ] Primera parte: lo que la web tiene que aprender, y las tres primeras fichas
+    - [x] Qué lleva cada una, en [docs/recorrido.md](docs/recorrido.md#etapa-5-acercarse)
+    - [x] Escribir una función como dato, ver el error de un decimal y dibujar una curva de lejos y de cerca
+    - [x] Herón, con un rectángulo que se estira y las cifras buenas en azul
+    - [x] Punto flotante, con las pesas que nunca llegan a una décima
+    - [x] Bisección, con la pregunta de qué mitad conserva el cambio de signo
+    - [ ] Una lectura de principio a fin, y corregir lo que salga
+    - [ ] Todo comprobado en Chrome, en Safari y en un teléfono simulado
   - [ ] Derivada, Newton, trapecio y Simpson, los problemas mezclados y el cierre
 - [ ] Entrega 28. **La etapa 6, Recursión**: las cinco que faltan, los problemas mezclados y el cierre. Factorial pasa a explicar la recursión, y Mergesort deja de hacerlo
 - [ ] Entrega 29. **La etapa 7, Recordar**: sus cinco fichas, los mezclados y el cierre. La web aprende a dibujar diccionarios, y llamadas que ya no se repiten
@@ -216,7 +223,7 @@ Cada una es un pull request que se publica terminado.
 | | Entrega | Qué incluye | Estado |
 |---|---|---|---|
 | 26 | **Mergesort** | La ficha completa. Con ella llegan la recursión, seguir las llamadas y el dibujo que las enseña | Por revisar |
-| 27, primera parte | **Etapa 5** | Funciones como entrada, decimales con su error y curvas. Herón, punto flotante y bisección | |
+| 27, primera parte | **Etapa 5** | Funciones como entrada, decimales con su error y curvas. Herón, punto flotante y bisección | En marcha |
 | 27, segunda parte | **Etapa 5 completa** | Derivada, Newton, trapecio y Simpson, los mezclados y el cierre | |
 | 28 | **Etapa 6 completa** | Factorial, Hanoi, permutaciones, subconjuntos y determinante, los mezclados y el cierre | |
 | 29 | **Etapa 7 completa** | Fibonacci, particiones, monedas, subsecuencia y distancia, los mezclados y el cierre | |
@@ -243,7 +250,7 @@ Las entregas de cada bloque se detallan al llegar, con lo aprendido en el anteri
 | 2. Listas | 5 de 5 |
 | 3. Tablas | 5 de 5 |
 | 4. Buscar y ordenar | 5 de 5 |
-| 5. Acercarse | 0 de 7 |
+| 5. Acercarse | 3 de 7 |
 | 6. Recursión | 1 de 6 |
 | 7. Recordar | 0 de 5 |
 | 8. Construir objetos | 0 de 5 |
@@ -262,6 +269,9 @@ Lo que se decidió distinto de lo previsto, y por qué.
 
 | Fecha | Cambio | Motivo |
 |---|---|---|
+| 31 dic 2026 | Las entregas que quedan van una detrás de otra, sin parar entre medias, y cada una con todos sus pasos | Lo pediste así. Lo que digas al probarlas se recoge igual, al final de cada bloque |
+| 31 dic 2026 | La raíz de la etapa 5 se llama `heron`, y recibe el primer intento | `raiz_heron` ya era una variante de la etapa 1, con enteros. Y el dibujo empieza por el rectángulo que tú elijas |
+| 31 dic 2026 | En punto flotante, `==` y 2⁵³ se ven en un ejemplo de Python, y no como fallos de la función | No lo son: `cifras_binarias` trabaja con enteros y no se equivoca. Lo que engaña es el decimal que guarda Python |
 | 30 dic 2026 | Las fichas del bloque 2 se escriben completas desde el principio, y la etapa 5 va en dos partes | En el primer bloque hubo que abrirlas dos veces, porque el formato se fue encontrando. Y la etapa 5 trae siete fichas y tres cosas nuevas para la web |
 | 30 dic 2026 | Mergesort explica la recursión hasta que llegue la primera ficha de su etapa | Se publica antes. Pasó lo mismo con la criba y las listas |
 | 30 dic 2026 | El reto de Mergesort es no repetir números, y no contar comparaciones | Contar pide que la función devuelva dos cosas a la vez, y es mucho para un primer reto con recursión. Queda en el último problema, con casi todo escrito |

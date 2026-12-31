@@ -6,6 +6,15 @@ export function entero(texto: string | undefined) {
 	return Number.isSafeInteger(n) ? n : null;
 }
 
+/** Un número con o sin decimales. Los de Python y los de JavaScript son los mismos. */
+export function decimal(texto: string | undefined) {
+	const n = /^-?\d+(\.\d+)?(e[+-]?\d+)?$/.test(texto ?? '') ? Number(texto) : NaN;
+	return Number.isFinite(n) ? n : null;
+}
+
+/** Un decimal para la etiqueta de un dibujo, con unas pocas cifras y escrito como en Python. */
+export const corto = (n: number, cuantas = 5) => `${Number(n.toPrecision(cuantas))}`;
+
 /**
  * Un número para leer: 2144 y 45 760. El espacio, y no un punto, porque para Python
  * 45.760 es un decimal.

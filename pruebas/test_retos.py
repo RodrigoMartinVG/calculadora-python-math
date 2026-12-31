@@ -9,6 +9,7 @@ import re
 import signal
 from copy import deepcopy
 
+import motor
 import pytest
 from test_fichas import PROBLEMAS, RUTAS, Ficha, campos
 
@@ -23,6 +24,12 @@ IGUALES = {
     "primalidad-por-tanteo": {"n < 2 → n < 1", "n % d == 0 → n % d <= 0"},
     # Empezar con un hueco un poco más grande solo cuesta alguna vuelta más.
     "raiz-cuadrada-entera": {"bajo = 0 → bajo = -1", "alto = n + 1 → alto = n + 2"},
+    # Que la diferencia sea justo el margen no pasa nunca.
+    "raiz-por-el-metodo-de-heron": {
+        "abs(lado * lado - x) > 1e-10 * x → abs(lado * lado - x) >= 1e-10 * x"
+    },
+    # Lo que queda nunca es negativo.
+    "punto-flotante-por-dentro": {"num == 0 → num <= 0"},
     "factorizacion-por-tanteo": {"n % d == 0 → n % d <= 0"},
     "divisores-y-numeros-perfectos": {"n % d == 0 → n % d <= 0"},
     # Una casilla de más.
@@ -52,6 +59,16 @@ IGUALES = {
 
 # Lo mismo para los problemas, por el nombre de su función.
 IGUALES_PROBLEMAS = {
+    # Un 0 justo en la unión de dos trozos no lo ve, y la ficha lo dice.
+    "ceros": {"f(x) * f(x + paso) < 0 → f(x) * f(x + paso) <= 0"},
+    "cuantas_se_repiten": {"num == 0 → num <= 0"},
+    "valor_de": {"cifra == '1' → cifra >= '1'"},
+    # Con decimales, justo igual no pasa.
+    "cuadra": {"abs(sum(precios) - total) < 0.005 → abs(sum(precios) - total) <= 0.005"},
+    "cabe": {"tablero < diagonal → tablero <= diagonal"},
+    "arista": {
+        "abs(lado * lado * lado - x) > 1e-10 * x → abs(lado * lado * lado - x) >= 1e-10 * x"
+    },
     # Siempre juega alguien, y siempre hay al menos una tienda.
     "rondas": {"personas <= 1 → personas == 1"},
     "juntar_todas": {
@@ -268,7 +285,7 @@ def se_acepta(codigo, casos):
     signal.setitimer(signal.ITIMER_REAL, 0.25)
     try:
         exec(codigo, ambiente)
-        return all(eval(caso, ambiente) == eval(esperado) for caso, esperado in casos)
+        return all(motor.iguales(eval(caso, ambiente), eval(esperado)) for caso, esperado in casos)
     except Exception:
         return False
     finally:

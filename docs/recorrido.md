@@ -15,7 +15,7 @@ De cada ficha se dice:
 - **Se mide.** Qué dos cosas se comparan, y qué se descubre.
 - **Una costumbre.** Lo que hace fiable un programa, además de su algoritmo.
 
-Las cinco últimas están escritas en el bloque 1 y en Mergesort, que abre el 2. En los demás se deciden al llegar a cada etapa.
+Las cinco últimas están escritas en el bloque 1, en Mergesort, que abre el 2, y en las fichas de la etapa 5 que ya están hechas. En los demás se deciden al llegar a cada etapa.
 
 De cada etapa se dice qué pregunta la abre, cómo se presenta y qué se contesta al terminarla. De cada bloque, qué se sabrá hacer. Esos párrafos salen en la web tal como están aquí.
 
@@ -457,6 +457,8 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 
 **Pregunta de apertura.** ¿Cómo se calcula algo que no tiene una fórmula exacta?
 
+**Presentación.** Hasta aquí las respuestas eran exactas. Pero la raíz de 20 tiene infinitas cifras, y para muchas ecuaciones no hay ninguna fórmula. En estas siete fichas se empieza por una respuesta mala y se mejora, una vuelta tras otra, hasta que el error ya no importa. Verás por qué un decimal casi nunca es exacto, cómo se busca el punto en el que una función vale 0, y cómo se mide lo que sube una curva y el área que encierra. Y las funciones pasan a ser un dato más, que se le da a otra función.
+
 **Problema de cierre.** Hallar el interés de un préstamo sabiendo solo la cuota: no hay fórmula, pero sí bisección.
 
 **El laboratorio gana.** Resolver ecuaciones, derivar, integrar y dibujar funciones con `matplotlib`.
@@ -465,33 +467,57 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 
 ### 5.1 Raíz por el método de Herón
 
-`raiz_heron(x)`
+`heron(x, lado)`
 
 - **Sabrás explicar por qué** el promedio de un número demasiado grande y otro demasiado chico se acerca a la raíz.
-- **Python nuevo:** decimales, `/`, `abs`.
-- **Dibujo:** cuadrados. *Deja tocar:* Elige el primer intento y mira cómo el rectángulo se vuelve cuadrado.
+- **Se empieza por** un huerto que tiene que ser cuadrado y medir 20 metros cuadrados. El primer intento es un rectángulo de 10 por 2, que mide lo mismo.
+- **Python nuevo:** decimales, `1e-10`. En la práctica, `math.hypot()` y elevar a `0.5`.
+- **Dibujo:** cuadrados. *Deja tocar:* Elige el primer intento y mira cómo el rectángulo se vuelve cuadrado. Debajo, las cifras que ya son buenas, en azul: en cada vuelta hay más o menos el doble.
 - **Cambiar:** contar cuántas vueltas ahorra empezar cerca.
-- **Al límite:** Un negativo no termina nunca.
+- **Al límite:** Un negativo no termina nunca, y con un lado 0 no hay rectángulo. Con un lado negativo sale la otra raíz. Y del 0 da un número que casi es 0, después de 538 vueltas.
+- **Se resuelve:** negarse con los negativos, y contestar el 0 aparte.
+- **Variantes:** cifra a cifra (`raiz_cifra_a_cifra`), que es como se haría probando. Por mitades (`raiz_por_mitades`), la búsqueda de la etapa 1 con decimales. Y sin elegir ningún margen (`heron_sin_margen`): se para cuando ya no mejora.
+- **En la práctica:** `math.sqrt`, que es una operación del procesador.
+- **Se mide:** `heron` y `math.sqrt`. La ventaja se dispara si se empieza lejos.
+- **Una costumbre:** pedir el margen en proporción. Con uno fijo, la raíz de un número muy chico sale mal sin avisar.
+- **Resolver:** si un tablero pasa por una puerta (`cabe`), el crecimiento medio de dos años (`crecimiento_medio`), el lado de un cubo (`arista`) y cuánto se separan unas notas de su media (`dispersion`).
+- **Rómpelo:** comparar sin quitar el signo. Falta un caso: empezar por debajo.
 
 ### 5.2 Punto flotante por dentro
 
 `cifras_binarias(num, den, cuantas)`
 
 - **Sabrás explicar por qué** 0,1 + 0,2 no da 0,3.
-- **Python nuevo:** `str`, repetir sin contador con `_`.
-- **Dibujo:** casillas. *Enseña el fallo:* 1/10 en binario se repite sin fin, y hay que cortarlo en algún sitio.
-- **Cambiar:** decir si una fracción se escribe con cifras finitas.
-- **Al límite:** Comparar decimales con `==` engaña: hay que dejar un margen.
+- **Se empieza por** una balanza con pesas de medio kilo, de un cuarto, de un octavo… Con ellas no se puede pesar una décima justa, por muchas que se usen.
+- **Python nuevo:** `str()`, repetir sin contador con `_`. En la práctica, `Decimal`, `round()` con dos datos y `:.2f`.
+- **Dibujo:** casillas. *Enseña el fallo:* 1/10 en binario se repite sin fin, y hay que cortarlo en algún sitio. Se añaden cifras y el error baja, pero no llega a 0.
+- **Cambiar:** decir si una fracción se puede guardar sin error.
+- **Al límite:** Con una fracción mayor que 1 sale un 2, que no es una cifra del binario. Y en Python, en un ejemplo que se ejecuta: comparar decimales con `==` engaña, y desde 2⁵³ sumar 1 no cambia nada.
+- **Se resuelve:** comparar dejando un margen. Y separar antes la parte entera.
+- **Variantes:** con el decimal que guarda Python (`cifras_de_un_decimal`), donde se ve en qué cifra lo corta. Y todas de una vez (`cifras_de_una_vez`): un entero entre una potencia de 2, que es como se guarda.
+- **En la práctica:** `math.isclose` para comparar, y `Decimal` para el dinero.
+- **Se mide:** sumar con `Decimal` y con decimales normales. Lo exacto cuesta unas cuantas veces más.
+- **Una costumbre:** redondear solo al enseñar el resultado, y no en medio de las cuentas.
+- **Resolver:** las cifras de siempre, en base 10 (`decimales`), si un tique cuadra (`cuadra`), de las cifras al número (`valor_de`) y cuántas se repiten (`cuantas_se_repiten`).
+- **Rómpelo:** un `>` donde va un `>=`. Falta un caso: una fracción que se acaba.
 
 ### 5.3 Bisección
 
 `biseccion(f, a, b)`
 
 - **Sabrás explicar por qué** si la función cambia de signo, hay un cero en medio.
-- **Python nuevo:** funciones como datos, `lambda`.
-- **Dibujo:** gráfica. *Pregunta:* ¿Qué mitad conserva el cambio de signo?
+- **Se empieza por** un termómetro que a medianoche marcaba 4 grados y a las 8, 6 bajo cero. ¿A qué hora empezó a helar?
+- **Python nuevo:** funciones como datos, `lambda`. En la práctica, `brentq()`, de `scipy`.
+- **Dibujo:** gráfica. *Pregunta:* ¿Qué mitad conserva el cambio de signo? Debajo, el tramo visto de cerca: cada vez se parece más a una recta.
 - **Cambiar:** parar por número de vueltas.
-- **Al límite:** Sin cambio de signo devuelve un extremo que no es solución; con 1/x encuentra un falso cero.
+- **Al límite:** Sin cambio de signo devuelve un extremo que no es solución; con 1/x encuentra un falso cero. Y con números muy grandes no termina: entre dos decimales seguidos ya hay más distancia que el margen.
+- **Se resuelve:** comprobar los signos al empezar, comprobar al final que de verdad vale casi 0, y parar cuando ya no quede ningún decimal en medio.
+- **Variantes:** partir en diez (`biseccion_en_diez`), que parece mejor y no lo es. Sin repetir cuentas (`biseccion_guardando`). Y por donde corta la recta (`regla_falsa`), que suele ir más deprisa y a veces se atasca.
+- **En la práctica:** `brentq`, de `scipy`, que junta las dos ideas: la recta cuando va bien, y las mitades cuando no. Con 1/x da un error, pero por casualidad: mira justo en 0.
+- **Se mide:** `biseccion` y `brentq`. La ventaja se queda quieta aunque la función cueste más.
+- **Una costumbre:** ponerle nombre a la función con `def` en cuanto no quepa en una línea, y darla sin paréntesis.
+- **Resolver:** cuánto se hunde una bola que flota (`hundida`), cuándo cuestan lo mismo dos tarifas (`se_cruzan`), todos los ceros de una función (`ceros`) y el cero de un polinomio (`cero_del_polinomio`).
+- **Rómpelo:** dar por hecho que la función baja. Falta un caso: una que sube.
 
 ### 5.4 Derivada numérica
 

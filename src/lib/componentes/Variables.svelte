@@ -13,7 +13,7 @@
 		<div
 			class={{
 				cambio: previas !== undefined && previas[nombre] !== valor,
-				lista: valor.startsWith('[')
+				lista: /^(\[|lambda )/.test(valor)
 			}}
 		>
 			<dt>{nombre}</dt>

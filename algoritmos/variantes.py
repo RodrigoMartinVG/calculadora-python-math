@@ -7,9 +7,10 @@ Cada una se enseña en el paso «Variantes» de su ficha. Se traen por su nombre
 
 from .ayuda import DE_VARIANTES
 from .etapa_1 import potencia, raiz
-from .etapa_2 import criba
+from .etapa_2 import a_base, criba
 from .etapa_3 import producto_escalar, sumar, transpuesta, vecinos
 from .etapa_4 import acumular, insercion
+from .etapa_5 import cifras_binarias
 from .etapa_6 import mezclar
 
 
@@ -877,6 +878,149 @@ def mejor_racha(lista, normal):
         actual = max(actual + x - normal, 0)
         mejor = max(mejor, actual)
     return mejor
+
+
+def raiz_cifra_a_cifra(x, lado):
+    paso = 1
+    while paso > 1e-10:
+        while lado * lado > x:
+            lado = lado - paso
+        while (lado + paso) * (lado + paso) <= x:
+            lado = lado + paso
+        paso = paso / 10
+    return lado
+
+
+def raiz_por_mitades(x, lado):
+    bajo = 0
+    while lado - bajo > 1e-10 * lado:
+        medio = (bajo + lado) / 2
+        if medio * medio <= x:
+            bajo = medio
+        else:
+            lado = medio
+    return lado
+
+
+def heron_sin_margen(x, lado):
+    lado = (lado + x / lado) / 2
+    mejor = (lado + x / lado) / 2
+    while mejor < lado:
+        lado = mejor
+        mejor = (lado + x / lado) / 2
+    return lado
+
+
+def heron_seguro(x, lado):
+    if x < 0:
+        raise ValueError("un número negativo no tiene raíz")
+    if x == 0:
+        return 0
+    while abs(lado * lado - x) > 1e-10 * x:
+        otro = x / lado
+        lado = (lado + otro) / 2
+    return lado
+
+
+def cifras_de_un_decimal(num, den, cuantas):
+    x = num / den
+    cifras = ""
+    for _ in range(cuantas):
+        x = x * 2
+        if x >= 1:
+            cifras += "1"
+            x = x - 1
+        else:
+            cifras += "0"
+    return cifras
+
+
+def cifras_de_una_vez(num, den, cuantas):
+    entero = num * 2**cuantas // den
+    cifras = a_base(entero, 2)
+    return "0" * (cuantas - len(cifras)) + cifras
+
+
+def cifras_con_entero(num, den, cuantas):
+    signo = ""
+    if num < 0:
+        signo = "-"
+        num = -num
+    entero = "0"
+    if num >= den:
+        entero = a_base(num // den, 2)
+    return signo + entero + "." + cifras_binarias(num % den, den, cuantas)
+
+
+def biseccion_en_diez(f, a, b):
+    while b - a > 1e-10:
+        paso = (b - a) / 10
+        b = a + paso
+        while f(a) * f(b) > 0:
+            a = b
+            b = b + paso
+    return (a + b) / 2
+
+
+def biseccion_guardando(f, a, b):
+    signo = f(a)
+    while b - a > 1e-10:
+        medio = (a + b) / 2
+        valor = f(medio)
+        if signo * valor <= 0:
+            b = medio
+        else:
+            a = medio
+            signo = valor
+    return (a + b) / 2
+
+
+def regla_falsa(f, a, b):
+    corte = a
+    while abs(f(corte)) > 1e-10:
+        corte = b - f(b) * (b - a) / (f(b) - f(a))
+        if f(a) * f(corte) <= 0:
+            b = corte
+        else:
+            a = corte
+    return corte
+
+
+def biseccion_con_signos(f, a, b):
+    if f(a) * f(b) > 0:
+        raise ValueError("en los dos extremos tiene el mismo signo")
+    while b - a > 1e-10:
+        medio = (a + b) / 2
+        if f(a) * f(medio) <= 0:
+            b = medio
+        else:
+            a = medio
+    return (a + b) / 2
+
+
+def biseccion_que_comprueba(f, a, b):
+    antes = abs(f(a)) + abs(f(b))
+    while b - a > 1e-10:
+        medio = (a + b) / 2
+        if f(a) * f(medio) <= 0:
+            b = medio
+        else:
+            a = medio
+    medio = (a + b) / 2
+    if abs(f(medio)) > antes:
+        raise ValueError("ahí la función salta, y no pasa por 0")
+    return medio
+
+
+def biseccion_sin_margen(f, a, b):
+    medio = (a + b) / 2
+    while a < medio < b:
+        if f(a) * f(medio) <= 0:
+            b = medio
+        else:
+            a = medio
+        medio = (a + b) / 2
+    return medio
 
 
 def mergesort_de_uno_en_uno(lista):

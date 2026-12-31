@@ -156,6 +156,44 @@ a_base(13, 2), bin(13), int("1101", 2)
 ('1101', '0b1101', 13)
 ```
 
+## heron
+
+recibe: un número positivo y un primer intento, mayor que 0
+da: un número con decimales
+
+En Python es `math.sqrt`, que lo hace el procesador en una sola operación. Tampoco hace falta traer nada: elevar a 0.5 es lo mismo. La raíz entera es `raiz`.
+
+```python
+import math
+
+heron(20, 10), math.sqrt(20), 20**0.5
+```
+
+```salida
+(4.472135954999956, 4.47213595499958, 4.47213595499958)
+```
+
+## cifras_binarias
+
+recibe: una fracción entre 0 y 1, en dos enteros, y cuántas cifras
+da: un texto
+
+Python no lo trae. Lo que guarda de verdad un decimal se ve con `.hex()`, en base 16, y con `Decimal`, en las cifras de siempre.
+
+```python
+from decimal import Decimal
+
+print(cifras_binarias(1, 10, 20))
+print((0.1).hex())
+print(Decimal(0.1))
+```
+
+```salida
+00011001100110011001
+0x1.999999999999ap-4
+0.1000000000000000055511151231257827021181583404541015625
+```
+
 ## evaluar
 
 recibe: la lista de coeficientes y el valor de x
@@ -380,6 +418,26 @@ mezclar([2, 5, 8], [1, 6, 7]), list(merge([2, 5, 8], [1, 6, 7]))
 
 ```salida
 ([1, 2, 5, 6, 7, 8], [1, 2, 5, 6, 7, 8])
+```
+
+## biseccion
+
+recibe: una función y los dos extremos del tramo, donde tiene signos distintos
+da: un número con decimales
+
+En `scipy` es `brentq`, con los mismos tres datos. Llama a la función muchas menos veces, y si los signos no son distintos, avisa.
+
+```python
+from scipy.optimize import brentq
+
+def f(x):
+    return x**3 - 2 * x - 5
+
+biseccion(f, 2, 3), brentq(f, 2, 3)
+```
+
+```salida
+(2.0945514815684874, 2.094551481542327)
 ```
 
 ## mergesort

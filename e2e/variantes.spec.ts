@@ -85,6 +85,18 @@ test('también se miden con listas @telefono', async ({ page }) => {
 	expect(sobra).toBeLessThanOrEqual(0);
 });
 
+test('también se miden con funciones @telefono', async ({ page }) => {
+	await page.goto('fichas/biseccion/variantes');
+	await expect(page.getByRole('status').first()).toContainText('Python listo');
+	await page.getByRole('button', { name: 'Medir las dos' }).first().click();
+	await expect(fila(page, 'lambda hora: 4 - 0.02 * hora**3, 0, 8')).toContainText(/74\s+94/);
+	await page.getByRole('textbox', { name: 'f', exact: true }).fill('lambda x: x - 3');
+	await page.getByRole('button', { name: 'Medir con estos' }).click();
+	await expect(fila(page, 'lambda x: x - 3, 0, 8')).toContainText(/74\s+\d+/);
+	const sobra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+	expect(sobra).toBeLessThanOrEqual(0);
+});
+
 test('si una no termina, se dice', async ({ page }) => {
 	await page.goto('fichas/raiz-cuadrada-entera/variantes');
 	await page.getByRole('button', { name: 'Medir las dos' }).first().click();

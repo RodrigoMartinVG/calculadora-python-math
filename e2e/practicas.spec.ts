@@ -193,7 +193,8 @@ test('a partir de la etapa 2, los datos los pone quien la rompe', async ({ page 
 for (const [ficha, titulo] of [
 	['suma-transpuesta-y-traza', 'Dos bucles casi iguales'],
 	['juego-de-la-vida', 'Sin gastar otra hoja'],
-	['busqueda-binaria', 'Un igual que sobraba']
+	['busqueda-binaria', 'Un igual que sobraba'],
+	['biseccion', 'Si se pasa, hacia la izquierda']
 ] as const) {
 	test(`${ficha}: quien se rinde ve unos datos que la rompen @telefono`, async ({ page }) => {
 		await page.goto(`fichas/${ficha}/resolver`);

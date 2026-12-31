@@ -519,7 +519,8 @@ function leerFicha(ruta: string, contenido: string): Ficha {
 			observar: datos.opcional('observar'),
 			frases: bloque('frases') ?? '',
 			pregunta: bloque('pregunta'),
-			comparar: bloque('comparar')
+			comparar: bloque('comparar'),
+			curva: datos.opcional('curva')
 		},
 		comparar: leerComparar(bloque('comparar'), ruta),
 		columnas: datos.opcional('columnas')?.split(', ') ?? null

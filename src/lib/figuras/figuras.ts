@@ -1,19 +1,22 @@
 import type { Component } from 'svelte';
 import type { Recorrido } from '#lib/python/python.svelte.ts';
 import Acumulados from './Acumulados.svelte';
+import Binario from './Binario.svelte';
+import Biseccion from './Biseccion.svelte';
 import Cifras from './Cifras.svelte';
 import Criba from './Criba.svelte';
 import Divisores from './Divisores.svelte';
 import Doblar from './Doblar.svelte';
 import Escalera from './Escalera.svelte';
 import Euclides from './Euclides.svelte';
+import Heron from './Heron.svelte';
 import Horner from './Horner.svelte';
 import Insercion from './Insercion.svelte';
 import Intervalos from './Intervalos.svelte';
 import Maximo from './Maximo.svelte';
 import Mergesort from './Mergesort.svelte';
 import Mitades from './Mitades.svelte';
-import { entero, lista, matriz } from './numeros.ts';
+import { decimal, entero, lista, matriz } from './numeros.ts';
 import Pascal from './Pascal.svelte';
 import Plano from './Plano.svelte';
 import Producto from './Producto.svelte';
@@ -198,6 +201,30 @@ export const figuras: Record<string, Figura> = {
 		componente: Tramo,
 		cabe: (r) => tira(r, 99, 64),
 		aviso: 'El dibujo sale con entre 1 y 64 enteros de hasta 2 cifras.'
+	},
+	heron: {
+		componente: Heron,
+		cabe: (r) => {
+			const [x, lado] = ['x', 'lado'].map((cual) => decimal(r.pasos[0]?.variables[cual]) ?? 0);
+			const veces = lado! / Math.sqrt(x!);
+			return x! > 0.01 && x! < 1e6 && veces >= 0.2 && veces <= 5 && r.total_vueltas <= 7;
+		},
+		aviso: 'El dibujo sale con números positivos, y un primer intento que no esté muy lejos.'
+	},
+	cifras_binarias: {
+		componente: Binario,
+		cabe: (r) => {
+			const [num, den, cuantas] = entradas(r) as [number, number, number];
+			return entre(r, 1, 99) && num < den && cuantas <= 16;
+		},
+		aviso:
+			'El dibujo sale con fracciones entre 0 y 1, un denominador de hasta 99 y hasta 16 cifras.'
+	},
+	biseccion: {
+		componente: Biseccion,
+		cabe: ({ curvas, pasos }) =>
+			pasos.length > 1 && !!curvas[0]?.valores.some((v) => v !== null) && curvas.length <= 60,
+		aviso: 'El dibujo sale si «a» es menor que «b» y la función existe entre los dos.'
 	},
 	mergesort: {
 		componente: Mergesort,

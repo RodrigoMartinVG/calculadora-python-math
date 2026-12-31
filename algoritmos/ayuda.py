@@ -174,6 +174,31 @@ AYUDA = {
     6
 
     Si todos son negativos da 0, que es no elegir ninguno.""",
+    "heron": """La raíz cuadrada con decimales, mejorando un primer intento.
+
+    >>> round(heron(20, 10), 6)
+    4.472136
+
+    El segundo dato es el primer intento: cuanto más cerca, menos vueltas. Con el doble de cifras
+    buenas en cada una, casi siempre bastan cinco o seis.
+    Con un número negativo no termina nunca, y con un primer intento 0 falla.""",
+    "cifras_binarias": """Las primeras cifras en binario de una fracción menor que 1.
+
+    >>> cifras_binarias(1, 8, 4)
+    '0010'
+    >>> cifras_binarias(1, 10, 12)
+    '000110011001'
+
+    Para ver por qué 0.1 no se puede guardar exacto. Todo son enteros, así que no hay errores.
+    Si la fracción es 1 o más, o negativa, lo que da no son cifras binarias.""",
+    "biseccion": """Un número en el que una función vale 0, entre otros dos.
+
+    >>> round(biseccion(lambda x: x**2 - 2, 0, 2), 6)
+    1.414214
+
+    Para resolver ecuaciones que no tienen fórmula. La función tiene que cambiar de signo entre los
+    dos extremos: si no, da un número falso sin avisar.
+    El error es menor que 0.0000000001. Con números de más de seis cifras puede no terminar.""",
     "mezclar": """Una lista ordenada, con los elementos de otras dos que ya lo están.
 
     >>> mezclar([2, 5, 8], [1, 6])
@@ -634,6 +659,86 @@ DE_VARIANTES = {
     14
 
     A cada número le resta lo normal, y busca el mejor tramo de lo que queda.""",
+    "raiz_cifra_a_cifra": """La raíz cuadrada, buscando una cifra detrás de otra.
+
+    >>> round(raiz_cifra_a_cifra(20, 10), 6)
+    4.472136
+
+    Lo que se haría probando. Cada cifra cuesta hasta diez pruebas, y con heron salen varias a la
+    vez.""",
+    "raiz_por_mitades": """La raíz cuadrada, partiendo por la mitad el tramo en el que está.
+
+    >>> round(raiz_por_mitades(20, 10), 6)
+    4.472136
+
+    Va más despacio que heron, pero no hay que inventar ninguna fórmula.
+    El segundo dato tiene que ser mayor que la raíz.""",
+    "heron_sin_margen": """La raíz cuadrada, mejorando hasta que ya no se puede.
+
+    >>> heron_sin_margen(16, 1)
+    4.0
+
+    Para no tener que elegir un margen: se para cuando el siguiente intento no es menor.""",
+    "heron_seguro": """La raíz cuadrada, con el 0 y los negativos resueltos.
+
+    >>> heron_seguro(0, 1)
+    0
+
+    Con un negativo da un error, en lugar de no terminar nunca.""",
+    "cifras_de_un_decimal": """Las cifras en binario que guarda un decimal de Python.
+
+    >>> cifras_de_un_decimal(1, 10, 12)
+    '000110011001'
+
+    Para ver en cuál lo corta. Hasta ahí, las mismas que cifras_binarias.""",
+    "cifras_de_una_vez": """Las cifras en binario de una fracción, con una sola división.
+
+    >>> cifras_de_una_vez(1, 10, 12)
+    '000110011001'
+
+    Convierte la fracción en un entero y escribe ese entero en binario.""",
+    "cifras_con_entero": """Una fracción en binario, con su parte entera y su signo.
+
+    >>> cifras_con_entero(5, 4, 4)
+    '1.0100'
+
+    Para fracciones mayores que 1 y para las negativas.""",
+    "biseccion_en_diez": """Un número en el que una función vale 0, partiendo el tramo en diez.
+
+    >>> round(biseccion_en_diez(lambda x: x**2 - 2, 0, 2), 6)
+    1.414214
+
+    Cada ronda da una cifra, pero mira la función más veces que biseccion.""",
+    "biseccion_guardando": """Un número en el que una función vale 0, sin repetir cuentas.
+
+    >>> round(biseccion_guardando(lambda x: x**2 - 2, 0, 2), 6)
+    1.414214
+
+    Lo mismo que biseccion, y llama a la función la mitad de veces. Para funciones que tardan.""",
+    "regla_falsa": """Un número en el que una función vale 0, siguiendo una recta.
+
+    >>> round(regla_falsa(lambda x: x**2 - 2, 0, 2), 6)
+    1.414214
+
+    Suele dar menos vueltas que biseccion. Con curvas que suben de golpe puede dar muchas más.""",
+    "biseccion_con_signos": """Un número en el que una función vale 0, si de verdad cambia de signo.
+
+    >>> round(biseccion_con_signos(lambda x: x**2 - 2, 0, 2), 6)
+    1.414214
+
+    Si en los dos extremos tiene el mismo signo, da un error en lugar de un número falso.""",
+    "biseccion_que_comprueba": """Un número en el que una función vale 0, comprobado al final.
+
+    >>> round(biseccion_que_comprueba(lambda x: x**2 - 2, 0, 2), 6)
+    1.414214
+
+    Si donde cambia de signo no pasa por 0, sino que salta, como 1/x, da un error.""",
+    "biseccion_sin_margen": """Un número en el que una función vale 0, con todas sus cifras.
+
+    >>> round(biseccion_sin_margen(lambda x: x**2 - 2, 0, 2), 6)
+    1.414214
+
+    Se para cuando no queda ningún decimal en medio. Termina también con números muy grandes.""",
     "mergesort_de_uno_en_uno": """Una lista ordenada, separando cada vez un solo elemento.
 
     >>> mergesort_de_uno_en_uno([5, 2, 4])

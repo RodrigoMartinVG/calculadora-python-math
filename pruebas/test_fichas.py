@@ -114,6 +114,7 @@ class Ficha:
             "frases": self.bloques["frases"],
             "pregunta": self.bloques.get("pregunta"),
             "comparar": self.bloques.get("comparar"),
+            "curva": self.datos.get("curva"),
         }
         entradas = re.findall(r"\w+ = (.+?)(?=, \w+ = |$)", self.datos["entradas"])
         self.ejemplo = f"{self.datos['funcion']}({', '.join(entradas)})"
@@ -216,7 +217,8 @@ def test_las_preguntas_se_contestan_con_lo_que_pasa_despues(ficha):
     assert {pregunta["cual"] for pregunta, _ in preguntas} == set(range(len(bloques)))
 
     def valores(paso):
-        return {k: ast.literal_eval(v) for k, v in paso["variables"].items()}
+        """Los valores de las variables. Una función está escrita con su `lambda`."""
+        return {k: eval(v, {}) for k, v in paso["variables"].items()}
 
     def luego(linea):
         """Las variables la próxima vez que se llega a esa línea."""
@@ -312,7 +314,10 @@ def par(request):
 
 
 def de_ejemplo(ejemplo, azar):
-    """Datos parecidos a uno de ejemplo: matrices de todas las medidas, listas o números."""
+    """Datos parecidos a uno de ejemplo: funciones, matrices de cualquier medida, listas…"""
+    if ejemplo.startswith("lambda"):
+        # Cruzan el 0 una sola vez, en un número que no es entero.
+        return [lambda x: 7.3 - x, lambda x: x**3 - 100, lambda x: 41 - 0.1 * x * x]
     if ejemplo.startswith("[["):
         # Donde la ficha solo pone unos y ceros, como en un tablero, van unos y ceros.
         menor, mayor = (-9, 9) if re.search(r"[2-9]", ejemplo) else (0, 1)
@@ -336,7 +341,8 @@ def test_una_variante_hace_lo_mismo_con_los_datos_que_dice(par):
     posibles = [de_ejemplo(ejemplo, azar) for ejemplo in ejemplos]
     for datos in product(*posibles):
         if eval(variante.datos["iguales"], dict(zip(nombres, datos, strict=True))):
-            assert ambiente[funcion](*datos) == ambiente[variante.funcion](*datos), datos
+            una, otra = ambiente[funcion](*datos), ambiente[variante.funcion](*datos)
+            assert motor.iguales(una, otra), datos
             probados += 1
     # Si solo recibe un número y crece muy deprisa, no hay cuarenta que probar.
     assert probados >= (15 if type(posibles[0]) is range and len(posibles) == 1 else 40)
@@ -373,7 +379,9 @@ def test_una_variante_se_puede_medir(par):
     ]
     for datos in variante.datos["datos"].split("; "):
         una, otra = motor.pedir_comparar(metodos, separar_datos(datos), ejemplos)["medidas"]
-        assert una["resultado"] == otra["resultado"] is not None
+        assert una["resultado"] and otra["resultado"]
+        if una["resultado"] != otra["resultado"]:  # con decimales, la última cifra puede cambiar
+            assert motor.iguales(float(una["resultado"]), float(otra["resultado"]))
         assert una["cuenta"] and otra["cuenta"]
 
 
@@ -423,6 +431,9 @@ def test_se_dice_que_pasa_con_cada_limite(ficha):
             if daba == "MEMORIA":
                 continue  # depende de la memoria que da el navegador: se comprueba en e2e
             nombre = expresion.split("(")[0]
+            if f"def {nombre}(" not in fuentes:  # una cuenta de Python, como `0.1 + 0.2 == 0.3`
+                assert repr(eval(expresion)) == daba, expresion
+                continue
             es_la_oficial = nombre == ficha.datos["funcion"]  # con las que se enseñan encima
             fuente = ficha.fuente if es_la_oficial else motor.extraer(fuentes, nombre)
             e = motor.Ejecucion(fuente, expresion)
@@ -504,6 +515,8 @@ def test_los_numeros_del_texto_son_ciertos(ficha):
             expresion, valor = linea.rsplit(" = ", 1)
             valor = ast.literal_eval(valor)
             assert eval(expresion, ambiente) == valor, expresion
+            if valor is True:
+                continue  # algo que se dice sin dar el número, como «más de 70»
             escrito = valor if isinstance(valor, str) else en_texto(valor)
             assert re.search(rf"(?<![\d.]){escrito}(?!\d)", texto), valor
 

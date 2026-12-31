@@ -27,6 +27,16 @@ export interface Paso {
 	llamada?: number;
 	/** La función de encima en la que se está, si no es la de la ficha. */
 	dentro?: string;
+	/** Cuál de las curvas es la de ahora. */
+	curva?: number;
+}
+/** Los valores de una función entre dos extremos, a distancias iguales. Donde no existe, null. */
+export interface Curva {
+	desde: number;
+	hasta: number;
+	valores: (number | null)[];
+	/** Los puntos detrás de los que da un salto, y no hay línea que dibujar. */
+	huecos: number[];
 }
 /** Una de las veces que se llamó a una función que se llama a sí misma. */
 export interface Llamada {
@@ -54,6 +64,8 @@ export interface Guion {
 	frases: string;
 	pregunta: string | null;
 	comparar: string | null;
+	/** La función que se dibuja y entre qué extremos: «f, a, b». */
+	curva: string | null;
 }
 export interface Vuelta {
 	/** null en la fila final, al salir del bucle. */
@@ -81,6 +93,8 @@ export interface Recorrido extends Resumen {
 	llamadas: Llamada[] | null;
 	/** Con muchos pasos solo se guardan las primeras. */
 	total_llamadas: number;
+	/** Vacía si la ficha no dibuja ninguna. */
+	curvas: Curva[];
 }
 /** Un archivo con una función más. Con `linea`, estaba mal escrito y no se tocó. */
 export type Guardada =
@@ -105,7 +119,7 @@ export interface Comparacion {
 }
 
 /** Las clases de datos que se pueden escribir como entrada. */
-export type Forma = 'numero' | 'lista' | 'matriz';
+export type Forma = 'numero' | 'lista' | 'matriz' | 'funcion';
 
 type Ordenes = {
 	medir: { argumentos: [fuente: string, orden: string]; salida: string };

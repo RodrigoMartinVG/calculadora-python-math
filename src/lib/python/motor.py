@@ -12,6 +12,7 @@ import re
 import sys
 from collections import Counter
 from copy import deepcopy
+from types import FunctionType
 
 import carpeta
 import pasar
@@ -23,6 +24,7 @@ LIMITE = 1_000_000  # líneas ejecutadas antes de detenerse
 MAX_PASOS = 2000  # pasos que se guardan para mostrarlos
 MAX_VUELTAS = 200  # vueltas que se guardan para la tabla
 MAX_ELEMENTOS = 120  # listas más largas se muestran abreviadas
+TRAMOS = 64  # en cuántos trozos se parte una curva para dibujarla
 
 
 class Detenido(Exception):
@@ -51,7 +53,73 @@ def escribir(valor):
             return f"[{', '.join(map(escribir, valor))}]"
         puntas = ", ".join(map(escribir, valor[:5])), ", ".join(map(escribir, valor[-3:]))
         return f"[{', …, '.join(puntas)}] ({len(valor)} elementos)"
+    if isinstance(valor, FunctionType) and valor.__name__.startswith("lambda "):
+        return valor.__name__
     return repr(valor)
+
+
+class NombrarFunciones(ast.NodeTransformer):
+    """Cada `lambda` de una llamada se queda con lo que se escribió como nombre, para enseñarlo."""
+
+    def __init__(self, escrito):
+        self.escrito = escrito
+
+    def visit_Lambda(self, nodo):
+        nombre = ast.Constant(ast.get_source_segment(self.escrito, nodo))
+        return ast.Call(ast.Name("·nombrar", ast.Load()), [nodo, nombre], [])
+
+
+def nombrar(funcion, nombre):
+    funcion.__name__ = nombre
+    return funcion
+
+
+def preparar(expresion):
+    """La llamada lista para ejecutarla, y el nombre de la primera función: en `mcd(3, 1) / 10`,
+    `mcd`."""
+    arbol = ast.parse(expresion, mode="eval")
+    llamadas = (nodo for nodo in ast.walk(arbol) if isinstance(nodo, ast.Call))
+    funcion = next(llamadas).func.id
+    arbol = ast.fix_missing_locations(NombrarFunciones(expresion).visit(arbol))
+    return compile(arbol, "<llamada>", "eval"), funcion
+
+
+def altura(funcion, x):
+    """Lo que vale una función, o None si ahí no existe, como 1/x en 0."""
+    try:
+        y = float(funcion(x))
+    except Exception:
+        return None
+    return y if math.isfinite(y) else None
+
+
+def salta(funcion, a, b):
+    """Si entre dos puntos con signos distintos da un salto, en lugar de pasar por 0."""
+    una, otra = altura(funcion, a), altura(funcion, b)
+    if una is None or otra is None or una * otra >= 0:
+        return False
+    antes = max(abs(una), abs(otra))
+    for _ in range(30):
+        medio = (a + b) / 2
+        valor = altura(funcion, medio)
+        if valor is None:
+            return True
+        if una * valor <= 0:
+            b, otra = medio, valor
+        else:
+            a, una = medio, valor
+    return max(abs(una), abs(otra)) > antes / 100
+
+
+def trazar_curva(funcion, desde, hasta, tramos=TRAMOS):
+    """Los valores a lo largo de un tramo, y entre cuáles no se puede dibujar una línea."""
+    puntos = [desde + (hasta - desde) * k / tramos for k in range(tramos + 1)]
+    return {
+        "desde": desde,
+        "hasta": hasta,
+        "valores": [altura(funcion, x) for x in puntos],
+        "huecos": [k for k in range(tramos) if salta(funcion, puntos[k], puntos[k + 1])],
+    }
 
 
 def extraer(modulo, *funciones):
@@ -153,12 +221,15 @@ class Ejecucion:
         frases=None,
         pregunta=None,
         comparar=None,
+        curva=None,
     ):
         self.invariante, self.observar = invariante, observar
         self.frases = leer_guion(frases)
         self.preguntas = [leer_guion(bloque) for bloque in (pregunta or "").split("\n\n")]
         metodos = re.findall(r": \{(.+)\}$", comparar or "", re.M)
         self.comparar = [compile(x, "<comparar>", "eval") for x in metodos]
+        self.curva = compile(f"({curva})", "<curva>", "eval") if curva else None
+        self.curvas = []
         self.lineas = 0
         self.veces = Counter()
         self.inicio = None
@@ -173,15 +244,14 @@ class Ejecucion:
         self.llamadas, self.pendientes = [], []
         self.total_llamadas = 0
         self.finales = {}
-        self.marco = None
+        self.marco = self.roto = None
         self.valor = self.error = None
         self.detenido = False
 
         ambiente = {nombre: getattr(algoritmos, nombre) for nombre in algoritmos.__all__}
+        ambiente["·nombrar"] = nombrar
         try:
-            # La primera llamada: en `mcd(3, 1) / 10`, la de `mcd`.
-            arbol = ast.walk(ast.parse(expresion, mode="eval"))
-            self.funcion = next(nodo for nodo in arbol if isinstance(nodo, ast.Call)).func.id
+            llamada, self.funcion = preparar(expresion)
             ambiente.pop(self.funcion, None)  # se prueba la que se escribió, no la de la librería
             codigo = compile(fuente, ARCHIVO, "exec")
             self.recursiva = se_llama(fuente, self.funcion)
@@ -193,7 +263,7 @@ class Ejecucion:
             sys.settrace(self.seguir)
             try:
                 exec(codigo, ambiente)
-                self.valor = eval(expresion, ambiente)
+                self.valor = eval(llamada, ambiente)
             finally:
                 sys.settrace(None)
         except Detenido:
@@ -208,11 +278,14 @@ class Ejecucion:
             self.lineas += 1
             if self.lineas > LIMITE:
                 raise Detenido
+        # Una función que sale con un error no devuelve nada, aunque aquí llegue un None.
+        if evento != "return":
+            self.roto = marco if evento == "exception" else None
         if marco.f_code.co_name != self.funcion:
             # Las que se enseñan encima, como `vecinos`, solo se cuentan. Menos las líneas de las
             # que la ficha dice algo: en esas también se para.
             if evento == "line" and str(marco.f_lineno) in self.frases:
-                self.anotar(marco.f_lineno, marco.f_locals, evento, dato, marco.f_code.co_name)
+                self.anotar(marco, evento, dato, marco.f_code.co_name)
             elif evento == "line":
                 self.veces[marco.f_lineno] += 1
             return self.seguir
@@ -225,7 +298,7 @@ class Ejecucion:
         # Al volver de una llamada de dentro no se para: se sigue en la que la hizo.
         if marco is self.marco or (self.recursiva and evento == "line"):
             if evento in ("line", "return"):
-                self.anotar(marco.f_lineno, marco.f_locals, evento, dato)
+                self.anotar(marco, evento, dato)
         return self.seguir
 
     def abrir_llamada(self, variables):
@@ -251,8 +324,9 @@ class Ejecucion:
         if cual is not None and len(self.pasos) < MAX_PASOS:
             self.llamadas[cual].update(sale=len(self.pasos), devuelve=texto(dato))
 
-    def anotar(self, linea, variables, evento, dato, dentro=None):
+    def anotar(self, marco, evento, dato, dentro=None):
         """Un paso. `dentro` es la función a la que se ha entrado, si no es la de la ficha."""
+        linea, variables = marco.f_lineno, marco.f_locals
         if self.inicio is None:
             self.inicio = deepcopy(dict(variables))
         if evento == "line":
@@ -272,13 +346,25 @@ class Ejecucion:
             # La ficha puede mirar también con qué se empezó y cuántas veces pasó cada línea.
             variables = {**variables, "inicio": self.inicio, "veces": self.veces}
             if evento == "return":
-                paso["devuelve"] = texto(dato)
-                paso["frase"] = elegir(self.frases.get("fin", []), variables)
+                paso.update(devuelve=texto(dato), frase=None)
+                if self.roto is not marco:
+                    paso["frase"] = elegir(self.frases.get("fin", []), variables)
             else:
                 paso["frase"] = elegir(self.frases.get(str(linea), []), variables)
                 paso["pregunta"] = self.preguntar(linea, variables)
             paso["comparar"] = [self.contar(x, variables) for x in self.comparar]
+            if self.curva:
+                paso["curva"] = self.trazar(variables)
             self.pasos.append(paso)
+
+    def trazar(self, variables):
+        """Cuál es la curva de este paso. Se calcula otra solo cuando cambian sus extremos."""
+        funcion, desde, hasta = eval(self.curva, dict(variables))
+        ultima = self.curvas[-1] if self.curvas else {}
+        if (ultima.get("desde"), ultima.get("hasta")) != (desde, hasta):
+            if len(self.curvas) < MAX_VUELTAS:
+                self.curvas.append(trazar_curva(funcion, desde, hasta))
+        return len(self.curvas) - 1
 
     def preguntar(self, linea, variables):
         """La pregunta de este paso, con lo que se contesta a cada respuesta posible."""
@@ -381,12 +467,17 @@ def separar_casos(bloque):
 
 
 def medir(fuente, orden):
-    """'vueltas f(1)', 'veces 5 f(1)', 'ultimo d f(1)' o 'da f(1)'"""
+    """'vueltas f(1)', 'veces 5 f(1)', 'ultimo d f(1)', 'tras 2 d f(1)' o 'da f(1)'"""
     que, resto = orden.split(" ", 1)
     if que == "da":
         return Ejecucion(fuente, resto).valor
     if que == "vueltas":
         return Ejecucion(fuente, resto).total_vueltas
+    if que == "tras":  # lo que vale una variable después de esas vueltas
+        cuantas, nombre, expresion = resto.split(" ", 2)
+        escrito = Ejecucion(fuente, expresion).vueltas[int(cuantas)]["valores"][nombre]
+        valor = ast.literal_eval(escrito)
+        return int(valor) if valor == int(valor) else valor
     dato, expresion = resto.split(" ", 1)
     ejecucion = Ejecucion(fuente, expresion)
     if que == "veces":
@@ -405,30 +496,36 @@ def forma(valor):
     return None
 
 
-def leer_entrada(escrita, ejemplo):
-    """Lee lo que se escribió, que tiene que ser de la misma clase que el ejemplo."""
+def leer_entrada(escrita):
+    """Lo que se escribió, listo para una llamada, y qué clase de dato es."""
+    escrita = escrita.strip()
     try:
-        valor = ast.literal_eval(escrita.strip())
+        nodo = ast.parse(escrita, mode="eval").body
+        if isinstance(nodo, ast.Lambda):
+            return escrita, "funcion" if len(nodo.args.args) == 1 else None
+        valor = ast.literal_eval(nodo)
     except ValueError, SyntaxError:
-        valor = None
-    if forma(valor) != forma(ast.literal_eval(ejemplo)):
-        raise ValueError(escrita)
-    return repr(valor)
+        return escrita, None
+    return repr(valor), forma(valor)
 
 
 def leer_entradas(entradas, ejemplos):
-    """Los datos listos para una llamada, y cuál está mal escrito, si hay alguno."""
+    """Los datos listos para una llamada, y cuál está mal escrito, si hay alguno.
+
+    Cada uno tiene que ser de la misma clase que su ejemplo.
+    """
     datos = []
     for escrita, ejemplo in zip(entradas, ejemplos, strict=True):
-        try:
-            datos.append(leer_entrada(escrita, ejemplo))
-        except ValueError:
-            return "", {"entrada_mala": escrita, "forma": forma(ast.literal_eval(ejemplo))}
+        dato, suya = leer_entrada(escrita)
+        _, pedida = leer_entrada(ejemplo)
+        if suya != pedida:
+            return "", {"entrada_mala": escrita, "forma": pedida}
+        datos.append(dato)
     return ", ".join(datos), None
 
 
 def pedir_pasos(fuente, funcion, entradas, ejemplos, guion):
-    """El guion lleva lo que la ficha añade: invariante, observar, frases, pregunta y comparar."""
+    """El guion lleva lo que la ficha añade: observar, frases, pregunta, comparar, curva…"""
     datos, mala = leer_entradas(entradas, ejemplos)
     if mala:
         return mala
@@ -446,6 +543,7 @@ def pedir_pasos(fuente, funcion, entradas, ejemplos, guion):
         "total_dentro": e.total_dentro if e.dentro else None,
         "llamadas": e.llamadas if e.recursiva else None,
         "total_llamadas": e.total_llamadas,
+        "curvas": e.curvas,
     }
 
 
@@ -462,6 +560,15 @@ def pedir_comparar(metodos, entradas, ejemplos):
     return {"datos": datos, "medidas": medidas}
 
 
+def iguales(uno, otro):
+    """Si dan lo mismo. Con decimales, dos caminos distintos no llegan a la misma última cifra."""
+    if float in (type(uno), type(otro)) and {type(uno), type(otro)} <= {int, float}:
+        return math.isclose(uno, otro, rel_tol=1e-9, abs_tol=1e-9)
+    if isinstance(uno, list) and isinstance(otro, list) and len(uno) == len(otro):
+        return all(iguales(x, y) for x, y in zip(uno, otro, strict=True))
+    return uno == otro
+
+
 def pedir_casos(fuente, casos, archivos=None, propios=()):
     """Prueba lo que se escribió, que puede importar los archivos de quien lo escribe.
 
@@ -473,7 +580,7 @@ def pedir_casos(fuente, casos, archivos=None, propios=()):
     salida = []
     for expresion, esperado in [*separar_casos(casos), *propios]:
         e = Ejecucion(fuente, expresion)
-        bien = not e.error and not e.detenido and e.valor == eval(esperado)
+        bien = not e.error and not e.detenido and iguales(e.valor, eval(esperado))
         salida.append({**e.resumen(), "expresion": expresion, "esperado": esperado, "bien": bien})
         if e.error or e.detenido:
             break
@@ -514,12 +621,6 @@ def segun(oficial, expresion):
     return e, None
 
 
-def iguales(uno, otro):
-    if isinstance(uno, float) and isinstance(otro, (int, float)):
-        return math.isclose(uno, otro, rel_tol=1e-9, abs_tol=1e-9)
-    return uno == otro
-
-
 def pedir_caso(oficial, funcion, datos, esperado):
     """El caso de quien lee: si lo que espera es lo que pide el enunciado."""
     expresion = llamar(oficial, funcion, datos)
@@ -558,7 +659,7 @@ def pedir_romper(rota, oficial, funcion, datos, vale):
     if mal:
         return {"mal": mal}
     r = Ejecucion(rota, expresion)
-    igual = not r.error and not r.detenido and r.valor == e.valor
+    igual = not r.error and not r.detenido and iguales(r.valor, e.valor)
     return {
         "mal": None,
         **r.resumen(),

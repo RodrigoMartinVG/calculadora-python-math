@@ -1,10 +1,10 @@
 # Funciones y gráficas
 
 resumen: Dibujar una función, ver dónde vale cero, cuánto sube y qué área encierra.
-algoritmos:
+algoritmos: biseccion
 librerias: matplotlib, sympy, scipy, math
 
-Tus algoritmos de este tema llegan en la etapa 5. Mientras tanto, aquí están las formas cortas de hacerlo, con el código a la vista. En **Crear**, dentro del laboratorio, se escribe la fórmula y sale la curva.
+Aquí están también las formas cortas de hacer lo que todavía no tiene su algoritmo, con el código a la vista. En **Crear**, dentro del laboratorio, se escribe la fórmula y sale la curva.
 
 ## Dibujar una gráfica
 
