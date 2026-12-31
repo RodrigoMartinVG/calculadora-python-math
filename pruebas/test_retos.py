@@ -151,6 +151,17 @@ IGUALES_PROBLEMAS = {
     # Los códigos del 0 al 255 llegan a la «ÿ», y dos números siempre comparten el 1.
     "leer_letras": {"range(256) → range(255)", "range(256) → range(257)"},
     "abrir_con_otra": {"p == 1 → p <= 1"},
+    # En el código solo hay cifras y la «?», que va detrás de todas.
+    "cifra_borrada": {"cifra == '?' → cifra >= '?'"},
+    # Un doble es par: nunca es 9.
+    "tarjeta_valida": {
+        "lugar % 2 == 1 → lugar % 2 >= 1",
+        "vale > 9 → vale > 8",
+        "vale > 9 → vale >= 9",
+    },
+    # Empezar uno antes solo da una vuelta más.
+    "mensaje_repetido": {"mensaje = 0 → mensaje = -1"},
+    "dos_primos": {"p = 2 → p = 1"},
     "mentirosos": {"range(2, n - 1) → range(2, n - 2)", "range(2, n - 1) → range(3, n - 1)"},
     # El 1 da siempre 1, el 4 no engaña a nadie, y un resto que se puede deshacer nunca es 0.
     "enganosos": {
