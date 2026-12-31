@@ -116,7 +116,8 @@
 		padding: 0 0.35rem;
 		font-size: 0.875rem;
 	}
-	/* Si no cabe en una fila, la llamada va encima, y debajo lo que debe dar y lo que da. */
+	/* Si no cabe en una fila, la llamada va encima, con «bien» o «mal» a su lado, y debajo lo que
+	   debe dar y lo que da. */
 	@container (max-width: 34rem) {
 		table,
 		thead,
@@ -125,7 +126,7 @@
 		}
 		tr {
 			display: grid;
-			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 5.25rem;
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 			padding: 0.5rem 0;
 			border-bottom: 1px solid var(--linea);
 		}
@@ -136,10 +137,18 @@
 			padding-block: 0.15rem;
 			border: 0;
 		}
-		td:first-child {
-			grid-column: 1 / -1;
+		td:first-child,
+		td.como {
+			grid-area: 1 / 1 / 2 / 3;
 		}
-		th:first-child {
+		td:first-child {
+			padding-right: 5.25rem;
+		}
+		td.como {
+			justify-self: end;
+		}
+		th:first-child,
+		th.como {
 			display: none;
 		}
 		.datos :global(code span) {
