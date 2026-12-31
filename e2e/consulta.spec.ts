@@ -8,7 +8,7 @@ const resultados = (page: Page) =>
 test('se entra por un tema, y cada cosa tiene su página @telefono', async ({ page }) => {
 	await page.goto('');
 	await page.getByRole('link', { name: 'Consulta', exact: true }).click();
-	await expect(page.getByRole('list', { name: 'Temas' }).getByRole('listitem')).toHaveCount(10);
+	await expect(page.getByRole('list', { name: 'Temas' }).getByRole('listitem')).toHaveCount(11);
 	await page.getByRole('link', { name: /^Divisores y primos/ }).click();
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Divisores y primos');
 

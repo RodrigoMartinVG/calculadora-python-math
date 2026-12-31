@@ -976,3 +976,205 @@ print(np.linalg.matrix_power(a, 10).tolist())
 [[89, 55], [55, 34]]
 [[89, 55], [55, 34]]
 ```
+
+## cesar
+
+recibe: un texto en mayúsculas y un entero, la clave
+da: un texto
+
+Python no lo trae, porque no protege nada. Lo más parecido es `str.translate`, que cambia unas letras por otras de golpe.
+
+```python
+import string
+
+abecedario = string.ascii_uppercase
+tabla = str.maketrans(abecedario, abecedario[3:] + abecedario[:3])
+print(cesar("HOLA, MUNDO", 3))
+print("HOLA, MUNDO".translate(tabla))
+```
+
+```salida
+KROD, PXQGR
+KROD, PXQGR
+```
+
+## euclides_extendido
+
+recibe: dos enteros desde 0
+da: tres enteros: el divisor y cuántas veces va cada uno
+
+En SymPy es `gcdex`, y lo da en otro orden: primero las veces y al final el divisor.
+
+```python
+from sympy import gcdex
+
+print(euclides_extendido(48, 18))
+print(gcdex(48, 18))
+```
+
+```salida
+(6, -1, 3)
+(-1, 3, 6)
+```
+
+## inverso
+
+recibe: un entero y las horas del reloj, desde 1
+da: un entero, o `None` si no hay
+
+En Python es `pow` con un −1. Si no hay inverso, da `ValueError`.
+
+```python
+print(inverso(7, 26), pow(7, -1, 26))
+print(inverso(4, 26))
+```
+
+```salida
+15 15
+None
+```
+
+## potencia_modular
+
+recibe: tres enteros: base, exponente desde 0 y horas del reloj
+da: un entero
+
+En Python es `pow` con tres datos, que hace lo mismo y está escrita en C.
+
+```python
+print(potencia_modular(3, 10**50 + 7, 1000))
+print(pow(3, 10**50 + 7, 1000))
+```
+
+```salida
+187
+187
+```
+
+## desde_restos
+
+recibe: una lista de restos y otra con las horas de cada reloj, sin divisores en común
+da: un entero
+
+En SymPy es `crt`. Devuelve también cada cuánto se repite, y admite relojes que comparten divisores.
+
+```python
+from sympy.ntheory.modular import crt
+
+print(desde_restos([2, 3, 2], [3, 5, 7]))
+print(crt([3, 5, 7], [2, 3, 2]))
+```
+
+```salida
+23
+(23, 105)
+```
+
+## azar
+
+recibe: la semilla, cuántos y, si quieres, los tres números de la cuenta
+da: una lista de enteros
+
+En Python, `random` para jugar y para probar, y `secrets` para lo que nadie debe adivinar.
+
+```python
+import random
+
+suerte = random.Random(7)
+print(azar(7, 3))
+print([suerte.randrange(2**31) for vez in range(3)])
+```
+
+```salida
+[1282168116, 642666333, 712265938]
+[1390851128, 647892279, 1695753998]
+```
+
+## delata
+
+recibe: un testigo y el número del que se duda, impar
+da: `True` si demuestra que no es primo
+
+Python no lo trae suelto. Es la pieza que usa `es_primo_probable`: sirve para enseñarle a alguien por qué un número no es primo.
+
+```python
+print(delata(2, 561))
+print([testigo for testigo in range(2, 64) if not delata(testigo, 65)])
+```
+
+```salida
+True
+[8, 18, 47, 57]
+```
+
+## es_primo_probable
+
+recibe: un entero, de las cifras que sea
+da: `True` o `False`
+
+En SymPy es `isprime`, y en `gmpy2`, `is_prime`. No se conoce ningún número que engañe a `isprime`.
+
+```python
+from sympy import isprime
+
+print(es_primo_probable(2**127 - 1), isprime(2**127 - 1))
+print(es_primo_probable(341550071728321), isprime(341550071728321))
+```
+
+```salida
+True True
+True False
+```
+
+## crear_claves
+
+recibe: dos primos distintos
+da: dos parejas de enteros: la clave pública y la privada
+
+Para un secreto de verdad se instala la librería `cryptography`. SymPy trae RSA solo para estudiarlo.
+
+```python
+from sympy.crypto.crypto import rsa_private_key, rsa_public_key
+
+print(crear_claves(61, 53))
+print(rsa_public_key(61, 53, 7), rsa_private_key(61, 53, 7))
+```
+
+```salida
+((3233, 7), (3233, 1783))
+(3233, 7) (3233, 1783)
+```
+
+## cifrar
+
+recibe: un texto corto y la clave pública
+da: un entero
+
+Con números en lugar de letras, es `pow(numero, e, n)`. Los programas de verdad ponen siempre algo al azar delante del mensaje.
+
+```python
+publica, privada = crear_claves(1000003, 1000033)
+print(cifrar("HOY", publica))
+print(pow(int.from_bytes("HOY".encode()), publica[1], publica[0]))
+```
+
+```salida
+647913377002
+647913377002
+```
+
+## descifrar
+
+recibe: un entero y la clave privada
+da: un texto
+
+Con otra clave no da un texto equivocado: casi siempre da `UnicodeDecodeError`, porque lo que sale no son letras.
+
+```python
+publica, privada = crear_claves(1000003, 1000033)
+print(descifrar(cifrar("HOY", publica), privada))
+```
+
+```salida
+HOY
+```

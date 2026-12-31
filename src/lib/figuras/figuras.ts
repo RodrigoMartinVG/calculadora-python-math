@@ -1,8 +1,10 @@
 import type { Component } from 'svelte';
 import type { Recorrido } from '#lib/python/python.svelte.ts';
 import Acumulados from './Acumulados.svelte';
+import Azar from './Azar.svelte';
 import Binario from './Binario.svelte';
 import Biseccion from './Biseccion.svelte';
+import Candado from './Candado.svelte';
 import Cifras from './Cifras.svelte';
 import Cajones from './Cajones.svelte';
 import Criba from './Criba.svelte';
@@ -24,6 +26,8 @@ import Heron from './Heron.svelte';
 import Horner from './Horner.svelte';
 import Insercion from './Insercion.svelte';
 import Intervalos from './Intervalos.svelte';
+import Jarras from './Jarras.svelte';
+import Largos from './Largos.svelte';
 import Maximo from './Maximo.svelte';
 import Mergesort from './Mergesort.svelte';
 import Mesas from './Mesas.svelte';
@@ -39,10 +43,14 @@ import Plano from './Plano.svelte';
 import Polinomios from './Polinomios.svelte';
 import Producto from './Producto.svelte';
 import Puntos from './Puntos.svelte';
+import Relojes from './Relojes.svelte';
+import Ruedas from './Ruedas.svelte';
+import Saltos from './Saltos.svelte';
 import Simpson from './Simpson.svelte';
 import Subconjuntos from './Subconjuntos.svelte';
 import Subsecuencia from './Subsecuencia.svelte';
 import Terreno from './Terreno.svelte';
+import Testigos from './Testigos.svelte';
 import Tickets from './Tickets.svelte';
 import Tramo from './Tramo.svelte';
 import Trapecio from './Trapecio.svelte';
@@ -521,5 +529,80 @@ export const figuras: Record<string, Figura> = {
 			);
 		},
 		aviso: 'El dibujo sale con tablas cuadradas de hasta 4 por 4, y hasta 31 noches.'
+	},
+	cesar: {
+		componente: Ruedas,
+		cabe: (r) => {
+			const { texto, clave } = r.pasos[0]!.variables;
+			return /^(['"]).{1,24}\1$/u.test(texto ?? '') && Math.abs(entero(clave) ?? 100) < 100;
+		},
+		aviso: 'El dibujo sale con mensajes de 1 a 24 letras y una clave de dos cifras como mucho.'
+	},
+	euclides_extendido: {
+		componente: Jarras,
+		cabe: (r) => {
+			const [a, b] = entradas(r);
+			return !!a && !!b && a > 0 && b > 0 && a <= 60 && b <= 60;
+		},
+		aviso: 'El dibujo sale con dos jarras de 1 a 60 litros.'
+	},
+	inverso: {
+		componente: Saltos,
+		cabe: (r) => {
+			const [a, m] = entradas(r);
+			return typeof a === 'number' && !!m && m > 1 && m <= 40;
+		},
+		aviso: 'El dibujo sale con ruedas de 2 a 40 casillas.'
+	},
+	potencia_modular: {
+		componente: Largos,
+		cabe: (r) => {
+			const [base, exp, m] = entradas(r);
+			return !!base && base > 0 && base < 1e6 && (exp ?? -1) >= 0 && exp! < 1e5 && !!m && m > 0;
+		},
+		aviso: 'El dibujo sale con una base de hasta seis cifras y un exponente de hasta cinco.'
+	},
+	desde_restos: {
+		componente: Relojes,
+		cabe: (r) => {
+			const { restos, modulos } = r.pasos[0]!.variables;
+			const horas = lista(modulos).map(entero);
+			return (
+				horas.length > 0 &&
+				horas.length <= 4 &&
+				horas.length === lista(restos).length &&
+				horas.every((n) => n !== null && n > 0 && n <= 13) &&
+				lista(restos).every((n) => entero(n) !== null)
+			);
+		},
+		aviso: 'El dibujo sale con hasta 4 relojes, de 13 horas como mucho.',
+		aunqueFalle: true
+	},
+	azar: {
+		componente: Azar,
+		senala: true,
+		cabe: (r) => {
+			const { semilla, cuantos, horas } = r.pasos[0]!.variables;
+			const [desde, cuantas] = [entero(semilla), entero(horas)];
+			return (
+				desde !== null &&
+				desde >= 0 &&
+				!!cuantas &&
+				cuantas > 1 &&
+				cuantas <= 40 &&
+				(entero(cuantos) ?? 100) <= 60
+			);
+		},
+		aviso: 'El dibujo sale con relojes de 2 a 40 horas, y hasta 60 números.'
+	},
+	es_primo_probable: {
+		componente: Testigos,
+		cabe: (r) => /^\d+$/.test(r.pasos[0]!.variables.n ?? '') && r.pasos.length === r.total_pasos,
+		aviso: 'El dibujo sale con enteros de hasta unas cien cifras.'
+	},
+	crear_claves: {
+		componente: Candado,
+		cabe: (r) => entradas(r).every((n) => n !== null && n > 1 && n < 1e7),
+		aviso: 'El dibujo sale con primos de hasta siete cifras.'
 	}
 };

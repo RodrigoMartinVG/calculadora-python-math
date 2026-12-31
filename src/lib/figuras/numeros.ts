@@ -86,3 +86,17 @@ export const subir = (filas: string[][], fila: number, columna: number) =>
 	filas.map((suya, f) =>
 		suya.map((x, c) => (f === fila && c === columna ? (Number(x) >= 9 ? 0 : Number(x) + 1) : x))
 	);
+
+/** Un entero de cualquier tamaño, para leer: los que no caben, con sus puntas y cuántas cifras tienen. */
+export const enorme = (texto: string) =>
+	texto.length <= 12
+		? texto.replace(/\B(?=(\d{3})+$)/g, texto.length > 4 ? '\u00a0' : '')
+		: `${texto.slice(0, 3)}…${texto.slice(-3)} (${texto.length} cifras)`;
+
+/** base elevado a exp, en un reloj de m horas. Con enteros de cualquier tamaño. */
+export function elevar(base: bigint, exp: bigint, m: bigint) {
+	let total = 1n % m;
+	for (let b = base % m, e = exp; e > 0n; e /= 2n, b = (b * b) % m)
+		if (e % 2n === 1n) total = (total * b) % m;
+	return total;
+}

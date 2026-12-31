@@ -144,6 +144,7 @@ const terminos = fichas.flatMap(({ id, titulo, etapa, pasos }) =>
 const ORDEN = [
 	'numeros',
 	'primos',
+	'restos',
 	'listas',
 	'grupos',
 	'textos',

@@ -1,7 +1,7 @@
 # Divisores y primos
 
 resumen: Dividir sin que sobre, partir un número en primos y encontrar primos.
-algoritmos: mcd, es_primo, factorizar, divisores, es_perfecto, criba
+algoritmos: mcd, es_primo, es_primo_probable, delata, factorizar, divisores, es_perfecto, criba
 librerias: math, sympy
 
 Casi todo sale de una sola cuenta: `a % b`, lo que sobra al dividir `a` entre `b`. Si no sobra nada, `b` es un divisor de `a`.
@@ -85,16 +85,16 @@ for d in range(1, raiz(n) + 1):
 
 ## Comprobar un primo enorme
 
-Probando divisores no se acabaría nunca. `sympy` usa otro método, que verás en la etapa 10.
+Probando divisores no se acabaría nunca. `es_primo_probable` les pregunta a unos cuantos testigos, y `isprime`, de `sympy`, también.
 
 ```python
 from sympy import isprime
 
-print(isprime(2**127 - 1))
-print(isprime(2**127 + 1))
+print(es_primo_probable(2**127 - 1), isprime(2**127 - 1))
+print(es_primo_probable(2**127 + 1), isprime(2**127 + 1))
 ```
 
 ```salida
-True
-False
+True True
+False False
 ```

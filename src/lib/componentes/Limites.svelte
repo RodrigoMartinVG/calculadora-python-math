@@ -16,7 +16,7 @@
 	/** Los que ya han contestado alguna vez: hasta entonces no se ofrece cómo resolverlo. */
 	let vistos = $state<Record<string, boolean>>({});
 
-	async function ejecutar({ expresion, fuente }: (typeof casos)[number]) {
+	async function ejecutar(expresion: string, fuente: string) {
 		estados[expresion] = 'ejecutando';
 		try {
 			const r = await python.pedir('una', fuente, expresion);
@@ -43,8 +43,7 @@
 {/snippet}
 
 <ul class="pieza filas">
-	{#each casos as caso (caso.expresion)}
-		{@const { expresion, comentario, fuente, arreglo } = caso}
+	{#each casos as { expresion, comentario, fuente, arreglo } (expresion)}
 		<li>
 			<div class="fila">
 				<code><PorFilas texto={expresion} /></code>
@@ -52,7 +51,7 @@
 					type="button"
 					aria-label="Ejecutar {expresion}"
 					disabled={estados[expresion] === 'ejecutando'}
-					onclick={() => ejecutar(caso)}
+					onclick={() => ejecutar(expresion, fuente)}
 				>
 					Ejecutar
 				</button>

@@ -740,6 +740,114 @@ const reparto: Trazo[] = [
 	])
 );
 
+/** Un reloj de `horas`, y el lugar de cada una. */
+const esfera = (x: number, y: number, radio: number, horas: number) => ({
+	borde: punto(x, y, radio),
+	en: (hora: number, r = radio): [number, number] => {
+		const giro = (2 * Math.PI * hora) / horas;
+		return [x + r * Math.sin(giro), y - r * Math.cos(giro)];
+	}
+});
+const de = ([x1, y1]: [number, number], [x2, y2]: [number, number]) => `M${x1} ${y1}L${x2} ${y2}`;
+
+/** cesar: las dos ruedas del alfabeto, y la de dentro que gira tres letras. */
+const ruedas: Trazo[] = (() => {
+	const { en } = esfera(80, 30, 29, 26);
+	const rayas = (r1: number, r2: number, gira: number) =>
+		Array.from({ length: 26 }, (_, i) => de(en(i + gira, r1), en(i + gira, r2))).join('');
+	return [
+		{ d: punto(80, 30, 29), desde: 0 },
+		{ d: rayas(29, 25, 0), desde: 0, clase: 'tenue' },
+		{ d: punto(80, 30, 20), desde: 0 },
+		{ d: rayas(20, 16, 0), desde: 0, clase: 'tenue' },
+		{ d: punto(...en(0, 24.5), 2.5), desde: 0, clase: 'pleno' },
+		...[0, 1, 2, 3].map((k): Trazo => ({
+			d: punto(...en(-k, 11), 2.5),
+			desde: k,
+			...(k < 3 && { hasta: k + 1 }),
+			clase: 'pleno'
+		}))
+	];
+})();
+
+/** euclides_extendido: tres jarras de 5 litros y dos de 7, y lo que queda es el litro. */
+const jarras: Trazo[] = [
+	...[0, 1, 2].map((k): Trazo => ({ d: caja(5 + k * 50, 8, 50, 18), desde: k })),
+	...[0, 1].map((k): Trazo => ({ d: caja(5 + k * 70, 34, 70, 18), desde: k + 3, clase: 'tenue' })),
+	{ d: caja(145, 34, 10, 18), desde: 5, clase: 'pleno' }
+];
+
+/** inverso(5, 12): saltos de 5 en 5, desde el 0, hasta caer en el 1. */
+const saltos: Trazo[] = (() => {
+	const { borde, en } = esfera(80, 30, 26, 12);
+	return [
+		{ d: borde, desde: 0, clase: 'tenue' },
+		...Array.from({ length: 12 }, (_, i): Trazo => ({ d: punto(...en(i), 1.5), desde: 0 })),
+		...[0, 1, 2, 3, 4].map((k): Trazo => ({ d: de(en(k * 5), en(k * 5 + 5)), desde: k + 1 })),
+		{ d: punto(...en(1), 4), desde: 5, clase: 'pleno' }
+	];
+})();
+
+/** potencia_modular: lo que crecería cada número, y lo que ocupa quitando vueltas. */
+const largos: Trazo[] = [10, 20, 40, 80, 156].flatMap((largo, i): Trazo[] => [
+	{ d: caja(2, 1 + i * 12.5, largo, 8), desde: i },
+	{ d: caja(2, 1 + i * 12.5, i % 2 ? 10 : 5, 8), desde: i, clase: 'pleno' }
+]);
+
+/** desde_restos([2, 3, 2], [3, 5, 7]): tres relojes, y cada vez marca su hora uno más. */
+const relojes: Trazo[] = [
+	{ horas: 3, marca: [2, 2, 2] },
+	{ horas: 5, marca: [2, 3, 3] },
+	{ horas: 7, marca: [2, 1, 2] }
+].flatMap(({ horas, marca }, k): Trazo[] => {
+	const { borde, en } = esfera(26 + k * 54, 30, 22, horas);
+	return [
+		{ d: borde, desde: 0, clase: 'tenue' },
+		{ d: borde, desde: k + 1 },
+		...Array.from({ length: horas }, (_, i): Trazo => ({ d: punto(...en(i), 1.5), desde: 0 })),
+		{ d: de([26 + k * 54, 30], en(0, 15)), desde: 0, hasta: 1 },
+		...marca.map((hora, i): Trazo => ({
+			d: de([26 + k * 54, 30], en(hora, 15)),
+			desde: i + 1,
+			...(i < 2 && { hasta: i + 2 })
+		})),
+		{ d: punto(...en(marca[2]!), 3.5), desde: k + 1, clase: 'pleno' }
+	];
+});
+
+/** azar(7, 6, 5, 3, 16): cada hora manda a la siguiente. */
+const azar: Trazo[] = (() => {
+	const { borde, en } = esfera(80, 30, 27, 16);
+	const camino = [7, 6, 1, 8, 11, 10, 5];
+	return [
+		{ d: borde, desde: 0, clase: 'tenue' },
+		...Array.from({ length: 16 }, (_, i): Trazo => ({ d: punto(...en(i), 1.5), desde: 0 })),
+		...camino.map((hora, i): Trazo => ({ d: punto(...en(hora), 3), desde: i, clase: 'pleno' })),
+		...camino.slice(1).map((hora, i): Trazo => ({ d: de(en(camino[i]!), en(hora)), desde: i + 1 }))
+	];
+})();
+
+/** es_primo_probable(561): el camino llega al 1 sin pasar por la última hora. */
+const testigos: Trazo[] = ['263', '166', '67', '1'].flatMap((y, i): Trazo[] => [
+	{ d: caja(2 + i * 42, 18, 30, 24), desde: i, clase: i === 3 ? 'tinte' : 'tenue' },
+	{ texto: y, x: 17 + i * 42, y: 30, desde: i },
+	...(i ? [{ d: `M${-7 + i * 42} 30h6`, desde: i }] : [])
+]);
+
+/** crear_claves(3, 11): el 4 se cierra en el 31, y con la otra clave vuelve al 4. */
+const candado: Trazo[] = [
+	[41, 4, 24],
+	[119, 24, 4]
+].flatMap(([x = 0, sale = 0, llega = 0], k): Trazo[] => {
+	const { borde, en } = esfera(x, 30, 26, 33);
+	return [
+		{ d: borde, desde: 0 },
+		{ d: punto(...en(sale), 3.5), desde: 2 * k, clase: 'pleno' },
+		{ d: de(en(sale), en(llega)), desde: 2 * k + 1 },
+		{ d: punto(...en(llega), 3.5), desde: 2 * k + 1, clase: 'pleno' }
+	];
+});
+
 export const esquemas: Record<string, EsquemaDatos> = {
 	factorizar: { fases: 5, trazos: factorizar },
 	divisores: { fases: 3, trazos: divisores },
@@ -781,6 +889,14 @@ export const esquemas: Record<string, EsquemaDatos> = {
 	resolver: { fases: 2, trazos: cruce },
 	inversa: { fases: 2, trazos: foto },
 	potencia_matriz: { fases: 3, trazos: reparto },
+	cesar: { fases: 3, trazos: ruedas },
+	euclides_extendido: { fases: 5, trazos: jarras },
+	inverso: { fases: 5, trazos: saltos },
+	potencia_modular: { fases: 4, trazos: largos },
+	desde_restos: { fases: 3, trazos: relojes },
+	azar: { fases: 6, trazos: azar },
+	es_primo_probable: { fases: 3, trazos: testigos },
+	crear_claves: { fases: 3, trazos: candado },
 	acumular: { fases: 6, trazos: acumular },
 	mejor_tramo: { fases: 4, trazos: tramo }
 };
