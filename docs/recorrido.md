@@ -831,7 +831,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 
 **Pregunta de apertura.** ¿Cómo se enseña a Python una clase de número o de objeto que no conoce?
 
-**Presentación.** Escribe `1/2 + 1/3 + 1/6 == 1` y Python contesta `False`. No es un fallo: de fracciones no sabe nada, y las convierte en decimales, que se cortan. Python conoce los números, los textos y las listas. De fracciones, polinomios, horas o cartas de una baraja no sabe nada, hasta que alguien se lo enseña. En esta etapa lo haces tú: dices qué lleva dentro cada cosa, cómo se escribe y qué quiere decir `+` entre dos. Después se usan como si hubieran venido con Python.
+**Presentación.** Escribe `1/2 + 1/3 + 1/6 == 1` y Python contesta `False`. No es un fallo: calcula cada división por separado, en decimales, y los decimales se cortan. Lo que trae puesto son los números, los textos y las listas. Las fracciones, los polinomios o las cartas de una baraja no los conoce hasta que alguien se los enseña. En esta etapa lo haces tú: dices qué lleva dentro cada cosa, cómo se escribe y qué quiere decir `+` entre dos. Las dos últimas fichas van de juntar cosas: primero con el conjunto, un objeto que Python trae hecho, y después con los grupos que salen al decidir cuándo dos cosas cuentan como la misma.
 
 **Problema de cierre.** Una torre de libros que sobresale de la mesa: cuánto se puede asomar con veinte. Es la mitad de 1 + 1/2 + 1/3 + … + 1/20, que hay que sumar de forma exacta para ver cuánto se equivocan los decimales.
 
@@ -839,7 +839,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 
 **La web tiene que aprender.** Enseñar una clase entera y seguir uno de sus métodos. Ver un objeto por dentro, con los nombres que se escriben en el código: `self.num`. Una ficha cuyo algoritmo es una expresión, como `Fraccion(1, 3) + Fraccion(1, 6)`, y no una llamada. Conjuntos y funciones de dos datos como entrada.
 
-**Respuesta.** Con una clase: se dice qué guarda cada objeto y qué sabe hacer. Lo que guarda se prepara una vez, al crearlo, y ahí se decide que no pueda existir uno mal hecho. Lo que sabe hacer son funciones que reciben el objeto, y algunas tienen nombres que Python reconoce: `__add__` es lo que ejecuta cuando encuentra un `+`. A partir de ahí el resto del programa no necesita saber cómo está hecho. Es la misma idea de siempre, dar nombre a algo para no tener que pensarlo dos veces. Una función le da nombre a unos pasos, y una clase, a unos datos con sus pasos.
+**Respuesta.** Con una clase: se dice qué guarda cada objeto y qué sabe hacer. Lo que guarda se prepara una vez, al crearlo, y ahí se rechaza el que esté mal hecho. Lo que sabe hacer son funciones que reciben el objeto, y algunas tienen nombres que Python reconoce: `__add__` es lo que ejecuta cuando encuentra un `+`. A partir de ahí el resto del programa no necesita saber cómo está hecho. Es la misma idea de siempre, dar nombre a algo para no tener que pensarlo dos veces. Una función le da nombre a unos pasos, y una clase, a unos datos con sus pasos. También se decide cuándo dos cosas son iguales, y no es un detalle: de ahí sale qué cabe en un conjunto y qué grupos se forman.
 
 **Problemas mezclados.** Una hora que da la vuelta a medianoche (`Hora`), quién no ha contestado (`sin_contestar`), lo que comparten dos polinomios (`mcd_polinomios`), palabras con las mismas letras (`anagramas`), quién va primero en una liga (`Equipo`) y una hoja de sudoku (`sudoku_sin_fallos`).
 
@@ -849,12 +849,12 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 
 - **Sabrás explicar por qué** 1/3 + 1/6 da exactamente 1/2.
 - **Se empieza por** un reparto: la mitad, un tercio y un sexto de una herencia. Son justo el total, y Python dice que no llega: 0,9999999999999999. Las piezas de un tercio y las de un sexto no miden lo mismo, y hay que partirlas hasta que sí.
-- **Python nuevo:** `class`, `self`, `__init__`, `__add__`, `__mul__`, `__eq__`, `__repr__` y textos con datos `f""`.
+- **Python nuevo:** `class`, `self`, `__init__`, `__add__`, `__mul__`, `__eq__` y `__repr__`.
 - **Dibujo:** dos barras del mismo largo, partidas en trozos. Se parten las dos hasta que las piezas miden lo mismo, se juntan, y al final se agrupan las que se pueden. *Deja tocar:* más o menos piezas en cada barra. *Pregunta:* ¿En cuántas piezas hay que partir las dos?
 - **Cambiar:** restar y dividir (`__sub__` y `__truediv__`).
 - **Al límite:** El denominador 0 se rechaza. Uno negativo se arregla solo, gracias al signo que devuelve `mcd`. Sumarle un número entero falla, y con decimales sale un disparate.
 - **Se resuelve:** convertir el entero en fracción (`FraccionConEnteros`) y no dejar que se cree con decimales (`FraccionDeEnteros`).
-- **Variantes:** sin clase, con los cuatro números sueltos (`sumar_fracciones`), y simplificando solo al enseñarla (`FraccionPerezosa`).
+- **Variantes:** sin clase, con los cuatro números sueltos (`sumar_fracciones`), y simplificando solo cuando se le pide (`FraccionPerezosa`).
 - **En la práctica:** `Fraction`, de `fractions`.
 - **Se mide:** sumar muchas fracciones con la tuya y con `Fraction`.
 - **Una costumbre:** que un objeto no pueda existir mal hecho.
@@ -866,9 +866,9 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 `Polinomio(coeficientes)`
 
 - **Sabrás explicar por qué** multiplicar polinomios es multiplicar números sin llevar.
-- **Se empieza por** un huerto cuadrado al que se le añaden 2 metros por un lado y 3 por el otro. Su lado no se sabe, y aun así se puede decir cuánto mide todo. 12 × 13 da 156, y (x + 2)(x + 3), 1, 5 y 6.
+- **Se empieza por** un huerto cuadrado al que se le añaden 2 metros de largo y 3 de ancho. Su lado no se sabe, y aun así se puede decir cuántos metros cuadrados tiene. 12 × 13 da 156, y (x + 2)(x + 3), 1, 5 y 6.
 - **Python nuevo:** `__call__`, `enumerate`.
-- **Dibujo:** los productos, uno por fila, como en una multiplicación a mano. Los que van a la misma potencia caen en la misma columna, y debajo se van sumando. *Pregunta:* ¿A qué potencia va este producto?
+- **Dibujo:** los productos, uno por fila, como en una multiplicación a mano. Los que van a la misma potencia caen en la misma columna, y debajo se van sumando. *Pregunta:* ¿En qué casilla se suma este producto?
 - **Cambiar:** sumar polinomios de distinto grado (`__add__`).
 - **Al límite:** Los ceros de delante hacen parecer mayor el grado. Con mil coeficientes en cada uno son más de un millón de productos.
 - **Se resuelve:** quitar los ceros de delante (`PolinomioLimpio`) y multiplicar dos números enormes en lugar de dos listas (`multiplicar_de_golpe`).
@@ -895,7 +895,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Se mide:** dividir con la tuya y con NumPy, que aquí apenas gana.
 - **Una costumbre:** recoger solo el error que esperas.
 - **Resolver:** quitar una solución que ya se conoce (`las_que_quedan`), probar varias sin que se pare (`cuales_dividen`), pasar un polinomio a otro punto de partida (`desde_otro_momento`) y el código que descubre un mensaje estropeado (`codigo_de_control`).
-- **Rómpelo:** divide solo el primer coeficiente. Falta un caso: que el divisor no empiece por 1.
+- **Rómpelo:** divide lo de dentro entre el primer número del divisor, y olvida hacer lo mismo con el divisor. Falta un caso: que el divisor no empiece por 1.
 
 ### 8.4 Operaciones con conjuntos
 
@@ -922,7 +922,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Sabrás explicar por qué** una equivalencia reparte todo en grupos que no se pisan.
 - **Se empieza por** una cena para seis personas de distintas edades, repartidas en mesas. Con la regla «son de la misma década» sale un reparto. Con «se llevan 5 años o menos», no hay ninguno bueno.
 - **Python nuevo:** `lambda` con dos datos, `all`, `any` y, en una variante, `break`.
-- **Dibujo:** las personas en círculo, con una línea entre las que van juntas, y las mesas debajo. *Deja tocar:* cambia la regla y mira quién acaba en dos mesas, o en ninguna. *Pregunta:* ¿Quién se sienta con esta persona?
+- **Dibujo:** las personas en círculo, con una línea entre las que van juntas, y las mesas debajo. *Deja tocar:* cambia la regla y mira quién acaba en dos mesas, o en ninguna. *Pregunta:* ¿Cuántos se sientan en esta mesa?
 - **Cambiar:** decir si una relación sirve para ordenar (`es_orden`).
 - **Al límite:** Si la relación no es transitiva, los grupos se pisan y el resultado engaña. Con muchos elementos y muchos grupos se compara demasiado.
 - **Se resuelve:** comprobarlo antes (`clases_revisadas`) y juntar a los que se relacionan a través de otros (`clases_en_cadena`).
@@ -930,7 +930,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **En la práctica:** `groupby`, de pandas, y `defaultdict`.
 - **Se mide:** comparar por parejas y agrupar por etiqueta.
 - **Una costumbre:** comprobar lo que un algoritmo da por hecho.
-- **Resolver:** agrupar por lo que tú digas (`agrupar_por`), los que nadie relaciona (`sueltos`), si es una sociedad (`es_reparto`) y las horas del reloj (`misma_hora`).
+- **Resolver:** agrupar por lo que tú digas (`agrupar_por`), los que nadie relaciona (`sueltos`), si está bien repartido (`es_reparto`) y las horas del reloj (`misma_hora`).
 - **Rómpelo:** compara cada uno solo con el anterior. Falta un caso: que los del mismo grupo no estén seguidos.
 
 

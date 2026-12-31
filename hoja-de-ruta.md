@@ -80,7 +80,7 @@ Las fichas nacen ya completas, con los nueve pasos y «Rómpelo». No habrá que
   - [x] Seis problemas mezclados, y el cierre: cuánto puede sobresalir una torre de libros
   - [x] El laboratorio enseña un objeto por dentro, en la memoria y en el paso a paso: `c.saldo` pasa de 100 a 70
   - [x] En Consulta, un tema nuevo: «Conjuntos y grupos»
-  - [ ] Una lectura de principio a fin
+  - [x] Una lectura de principio a fin. Encontró 84 cosas, y están corregidas. La más seria: tres soluciones de ejemplo daban mal algunos casos, porque con decimales lo que tendría que ser 0 sale casi 0
   - [ ] Todo comprobado en Chrome, en Safari y en un teléfono simulado
 - [ ] Recoger lo que digas del bloque
 

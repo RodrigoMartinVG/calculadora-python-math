@@ -8,7 +8,7 @@ siguiente: Ya sabes multiplicar dos polinomios. En la próxima se hace al revés
 
 ## A mano
 
-Tienes un huerto cuadrado, y no recuerdas cuánto mide el lado. Lo vas a alargar 2 metros por un lado y 3 por el otro. **¿Cuánto medirá entero?** Parece que falta un dato. Llama `x` al lado, y dibuja el huerto nuevo partido en cuatro trozos:
+Tienes un huerto cuadrado, y no recuerdas cuánto mide el lado. Lo vas a agrandar: 2 metros más de largo y 3 más de ancho. **¿Cuántos metros cuadrados tendrá?** Parece que falta un dato. Llama `x` al lado, y dibuja el huerto nuevo partido en cuatro trozos:
 
 | | x | 3 |
 |---|---|---|
@@ -46,7 +46,7 @@ respuesta: 5
 comprobar: da (Polinomio([1, 4]) * Polinomio([1, 1])).coeficientes[1]
 si 4: Ese es uno de los dos trozos que llevan una x. ¿Cuál es el otro?
 si 1: Ese es uno de los dos trozos que llevan una x. ¿Cuál es el otro?
-si 6: Los dos trozos del medio no llevan un 2. Haz la tabla.
+si 6: ¿Has sumado también el 1 que va con x²? Ese trozo se mide con otra potencia.
 pista: En la tabla hay cuatro trozos. ¿Cuáles se miden con la misma x?
 explicacion: Son 1 × 1 y 4 × 1, que van con la x, y se suman. Los de las puntas van solos.
 ```
@@ -73,26 +73,26 @@ Es la tabla del huerto, con cada fila corrida un puesto. Así los trozos que se 
 13 si total[i + j] == 0: {a} × {b} = {a * b}. Va a la casilla {i} + {j} = {i + j}, que está a 0.
 13: {a} × {b} = {a * b}. Va a la casilla {i} + {j} = {i + j}, donde ya hay {total[i + j]}. Se suma.
 14: Con esa lista crea el polinomio del resultado.
-fin si self.coeficientes == [1, 2] and otro.coeficientes == [1, 3]: Devuelve {Polinomio(total)}. El huerto medirá x² + 5x + 6, mida lo que mida ahora.
-fin: Devuelve {Polinomio(total)}. Es de grado {largo - 1}: su potencia más alta es x elevado a {largo - 1}.
+fin si self.coeficientes == [1, 2] and otro.coeficientes == [1, 3]: Devuelve {Polinomio(total)}. El huerto tendrá x² + 5x + 6 metros cuadrados, mida lo que mida ahora.
+fin si total[0] != 0: Devuelve {Polinomio(total)}. Es de grado {largo - 1}: su potencia más alta es x elevado a {largo - 1}.
+fin: Devuelve {Polinomio(total)}. El 0 de delante no guarda el sitio de nada.
 ```
 
 ```pregunta
-13 si i == 1 and j == 0 and len(total) < 9: {a} × {b} = {a * b}. ¿En qué casilla de `total` se suma?
+13 si i == 1 and j == 0 and len(otro.coeficientes) > 1 and len(total) < 9: {a} × {b} = {a * b}. ¿En qué casilla de `total` se suma?
 opciones: {list(range(largo))}
 respuesta: {i + j}
 comprobar: {i + j if linea == 12 else None}
 acierto: En la {buena}, donde ya estaba el {total[buena]}. Los dos trozos llevan la misma potencia.
 fallo si dicha == 0: Ahí solo va el primero por el primero. Este lleva una x menos.
-fallo si dicha > buena: Esa potencia es más pequeña. Van a la misma los dos trozos que llevan una sola x.
-fallo: Suma las dos posiciones, la del primero y la del segundo.
+fallo: Esa potencia es más pequeña. Suma las dos posiciones, la del primero y la del segundo.
 ```
 
 Cambia ahora los números. ¿Encuentras dos polinomios que dejen un 0 en medio? Prueba también a multiplicar por `[1, 0]`, que es x. ¿Qué le pasa a la lista?
 
 ## Entender
 
-**Por qué `i + j`.** Cada paso a la derecha en la lista es una x menos. Si uno se deja `i` por el camino y el otro `j`, el producto se deja las dos. Por eso van a la misma casilla todos los que suman lo mismo. En la tabla del huerto están en diagonal, y en el dibujo, en columna.
+**Por qué `i + j`.** Cada paso a la derecha en la lista es una x menos. El primero por el primero da la potencia más alta, y va a la casilla 0. Si en una de las dos listas das un paso, el producto lleva una x menos, y va a la 1. Si das un paso en cada una, lleva dos menos, y va a la 2. Por eso acaban en la misma casilla todas las parejas que suman lo mismo. En la tabla del huerto están en diagonal, y en el dibujo, en columna.
 
 **Es multiplicar sin llevar.** Con 12 × 13 haces lo mismo: 1 × 1, los dos del medio y 2 × 3. La única diferencia es que en un número cada casilla solo admite una cifra, y si te pasas, te llevas. En un polinomio cabe cualquier número, y no hay nada que llevar. (x + 7)(x + 8) es `[1, 15, 56]`, y 17 × 18 es 306: 100, 150 y 56.
 
@@ -133,7 +133,7 @@ Y sigue sirviendo con cualquier función que espere otra función. `biseccion(hu
 
 ## Cambiar
 
-Falta la suma. Escribe `PolinomioConSuma`, que además entiende `+`. Con dos del mismo largo es fácil: se suma casilla a casilla. Pero x² + 1 y 5x + 3 son `[1, 0, 1]` y `[5, 3]`, y ahí las casillas no coinciden.
+Falta la suma. Escribe `PolinomioConSuma`, que entiende `+`. Aquí va sola, sin el producto, para que se vea mejor. Con dos del mismo largo es fácil: se suma casilla a casilla. Pero x² + 1 y 5x + 3 son `[1, 0, 1]` y `[5, 3]`, y ahí las casillas no coinciden.
 
 ```cambiar
 funcion: PolinomioConSuma
@@ -203,11 +203,15 @@ cuesta: Solo vale con enteros desde 0. Con negativos o con decimales, los sitios
 multiplicar_de_golpe
 ```
 
+```python-nuevo
+`lista[::-1]`: La misma lista, empezando por el final. Los dos huecos vacíos son «desde el principio» y «hasta el final», y el −1, que se anda hacia atrás.
+```
+
 ```datos
 1200 * 1200 = 1440000
 ```
 
-Queda uno más, que no es de los polinomios. Es de cualquier objeto que guarde una lista:
+Quedan dos que no son de los polinomios, sino de cualquier clase. El primero sale cuando un objeto guarda una lista:
 
 ```python
 lista = [1, 2]
@@ -222,9 +226,21 @@ Polinomio([1, 2, 3])
 
 Nadie ha tocado `f`, y ha cambiado. Dentro no hay una copia: está **la misma lista**, con otro nombre. Si alguien la cambia fuera, cambia dentro. Se arregla guardando una copia, `list(coeficientes)`, que es lo que hace `PolinomioLimpio` en su línea 3.
 
+El otro sale al compararlos:
+
+```python
+Polinomio([1, 5, 6]) == Polinomio([1, 5, 6])
+```
+
+```salida
+False
+```
+
+Nadie le ha dicho a Python cuándo son iguales dos polinomios. Sin `__eq__`, solo da `True` si los dos son **el mismo objeto**, y aquí has creado dos.
+
 **Ya sabes** hacer un objeto que se usa como una función, y recorrer una lista sin perder la posición.
 
-**Hoy** esta misma multiplicación se llama **convolución**, y la hace un programa de fotos para difuminar o uno de sonido para poner eco. Cada resultado es una mezcla de los vecinos. En el juego de la vida ya la usaste sin saberlo, para contar vecinas de golpe.
+**Hoy** esta misma multiplicación se llama **convolución**, y la hace un programa de fotos para difuminar o uno de sonido para poner eco. Cada resultado es una mezcla de los vecinos. En el juego de la vida ya la usaste, para contar vecinas de golpe.
 
 ```python
 import numpy as np
@@ -295,9 +311,9 @@ pista: Se llama a sí misma tres veces, con listas de la mitad. Cada una de esas
 explicacion: 3 × 3. Cada vez que las listas se doblan, la oficial hace el cuádruple y esta el triple.
 ```
 
-Con 64 coeficientes son 729 productos contra 4096, y la diferencia no deja de crecer. En 1960 Andréi Kolmogórov, uno de los grandes matemáticos del siglo, dijo en un seminario que no se podía bajar de esos cuatro. Una semana después, un estudiante de 23 años, Anatoli Karatsuba, le llevó esto. Python lo usa hoy por dentro cuando multiplicas dos números de muchas cifras.
+Con 64 coeficientes son 729 productos contra 4096, y la diferencia no deja de crecer. En 1960 Andréi Kolmogórov, uno de los grandes matemáticos del siglo, dijo en un seminario que eso no tenía arreglo: con el doble de cifras, multiplicar costaría siempre el cuádruple. Una semana después, un estudiante de 23 años, Anatoli Karatsuba, le llevó esto. Python lo usa hoy por dentro cuando multiplicas dos números de muchas cifras.
 
-Las dos listas tienen que medir lo mismo, y ser 1, 2, 4, 8… Si no, se rellena la corta con ceros por delante.
+Las dos listas tienen que medir lo mismo, y que sea 1, 2, 4, 8… Si no, se rellenan con ceros por delante hasta la siguiente de esas medidas.
 
 ```datos
 veces(3, "karatsuba([1] * 64, [1] * 64)") = 729
@@ -309,11 +325,11 @@ veces(3, "karatsuba([1] * 64, [1] * 64)") = 729
 | Si… | Usa |
 |---|---|
 | Quieres multiplicar, evaluar y leer lo que escribes | `Polinomio` |
-| Solo te interesa un coeficiente | `multiplicar_por_columnas` |
+| Solo te interesa un coeficiente | El bucle de dentro de `multiplicar_por_columnas`, con su `k` |
 | Son muy largos, y quieres ver cómo se ahorra | `karatsuba` |
 | Son muy largos y de enteros positivos | `multiplicar_de_golpe`, un arreglo de «Llevar al límite» |
 | Los coeficientes vienen de otra cuenta, y puede sobrar algún 0 | `PolinomioLimpio`, el otro arreglo |
-| Hay que sumarlos | `PolinomioConSuma`, la de «Cambiar» |
+| Hay que sumarlos | `PolinomioConSuma`, la de «Cambiar», que no multiplica |
 | Es para un programa de verdad | `np.polymul`. Es lo que sigue, «En la práctica» |
 
 ## En la práctica
@@ -345,6 +361,8 @@ x**2 + 5*x + 6
 
 NumPy hace los mismos productos, y los suma en las mismas casillas. Lo que cambia es quién los hace: un programa escrito en C, que no tiene que mirar en cada vuelta de qué tipo es cada número.
 
+También tiene `Polynomial`, el objeto que viste con la regla de Horner. Es más nuevo, y su documentación lo prefiere para los programas que empiezan. Guarda los coeficientes al revés, primero el que va sin x, y por eso aquí se usa `polymul`, que los guarda como tú.
+
 SymPy es otra cosa. No guarda una lista, guarda la expresión, y sabe que x es una letra. Tarda más, y a cambio puede deshacer paréntesis, volver a ponerlos o resolver.
 
 ### Cuánto se gana
@@ -370,12 +388,12 @@ explicacion: Cien veces o más. Y con diez coeficientes pierde: preparar los dat
 ```destinos
 Polinomio([1] * 1200) * Polinomio([1] * 1200) = LIMITE → len(np.polymul([1] * 1200, [1] * 1200)) = 2399 | Desaparece | Hace los mismos productos, y no se notan.
 Polinomio([0, 1, 2]) * Polinomio([1, 3]) = Polinomio([0, 1, 5, 6]) → np.polymul([0, 1, 2], [1, 3]).tolist() = [1, 5, 6] | Desaparece | Quita los ceros de delante antes de empezar.
-np.polymul([10**10, 1], [10**10, 1]).tolist() = [7766279631452241920, 20000000000, 1] | Aparece | El primero tendría que ser un 1 con veinte ceros. Cada número de NumPy tiene un sitio fijo de 64 bits, no cupo, y **no avisa**. Tu clase da el bueno.
+np.polymul([10**10, 1], [10**10, 1]).tolist() = [7766279631452241920, 20000000000, 1] | Aparece | El primero tendría que ser un 1 con veinte ceros. Cada número de NumPy tiene un sitio fijo de 64 bits, no cupo, y **no avisa**. Con otros números más pequeños el sitio es de 32, y se llena antes. Tu clase da el bueno.
 ```
 
 ### Una costumbre: que lo que se ve se pueda copiar
 
-Al enseñar un objeto se puede escribir cualquier cosa. Lo mejor es escribir justo lo que habría que teclear para volver a crearlo. Cuando algo falle a las tres de la tarde, copias lo que salió en la pantalla, lo pegas y ya tienes el mismo objeto para probar.
+Al enseñar un objeto se puede escribir cualquier cosa. Con la fracción elegiste lo más fácil de leer, `1/2`. Cuando quien lo va a leer es quien programa, conviene más escribir justo lo que habría que teclear para volver a crearlo. Si algo falla, copias lo que salió en la pantalla, lo pegas y ya tienes el mismo objeto para probar.
 
 ```python
 class Libro:
@@ -397,11 +415,13 @@ class Libro:
 `{titulo!r}`: Dentro de un texto con `f`, escribe el dato como se escribe en Python: un texto, con sus comillas.
 ```
 
-Quita `!r` y vuelve a ejecutarlo. Sin comillas ya no se puede pegar: Python creería que El Quijote es una variable.
+Quita `!r` y vuelve a ejecutarlo. Sin comillas ya no se puede pegar: Python creería que Rayuela es una variable.
+
+Se pueden tener las dos cosas. Si la clase lleva también `__str__`, `print` usa ese, y `__repr__` queda para lo demás. La `Fraction` de Python lo hace así: se enseña como `Fraction(1, 2)`, y con `print` sale `1/2`.
 
 ### Cuándo escribir la tuya
 
-Cuando los coeficientes no sean números corrientes. Tu clase no pregunta qué son: le basta con que sepan sumarse y multiplicarse. Con fracciones de Python funciona sin cambiar nada, y el resultado es exacto:
+Cuando los coeficientes no sean números corrientes. Tu clase no pregunta qué son: le basta con que sepan multiplicarse y sumarse, también al 0 con el que empieza cada casilla. Las fracciones de Python saben, y el resultado es exacto:
 
 ```python
 from fractions import Fraction
@@ -412,6 +432,8 @@ Polinomio([1, Fraction(1, 2)]) * Polinomio([1, Fraction(1, 3)])
 ```salida
 Polinomio([1, Fraction(5, 6), Fraction(1, 6)])
 ```
+
+Con tu `Fraccion` de la ficha anterior fallaría: no se deja sumar a un entero.
 
 ## Resolver
 
@@ -448,7 +470,7 @@ El `[1]` del comienzo es el 1 de siempre: el número por el que se puede multipl
 
 ### De cuántas maneras salen los dados
 
-Con dos dados, el 7 sale de seis maneras y el 2 de una sola. Escribe `dados`, que recibe cuántos dados se tiran y devuelve la lista con las maneras de cada total, desde el más bajo hasta el más alto. Se puede hacer mirando todas las tiradas, pero con diez dados son más de sesenta millones. Aquí hay un atajo.
+Con dos dados, el 7 sale de seis maneras y el 2 de una sola. Escribe `dados`, que recibe cuántos dados se tiran y devuelve la lista con las maneras de cada total, desde el más bajo hasta el más alto. Sin ningún dado hay una sola manera de acabar: con cero. Se puede hacer mirando todas las tiradas, pero con diez dados son más de sesenta millones. Aquí hay un atajo.
 
 ```problema
 clase: Usarlo
@@ -472,7 +494,7 @@ def dados(cuantos):
     return total.coeficientes
 ```
 
-No hay ninguna x por aquí, ni nadie la ha echado en falta. Un polinomio también sirve para **contar**: la posición dice cuánto suma, y el número, de cuántas maneras.
+No hay ninguna x por aquí, ni nadie la ha echado en falta. Un polinomio también sirve para **contar**: la posición dice qué total es, empezando por el más bajo, y el número, de cuántas maneras sale.
 
 ```datos
 6**10 > 60000000 = True
@@ -524,9 +546,9 @@ Escribe `multiplicar_llevando`, que recibe dos números como listas de cifras y 
 
 ```problema
 clase: Combinarlo
-casos: multiplicar_llevando([1, 2], [1, 3]) = [1, 5, 6]; multiplicar_llevando([9, 9], [9, 9]) = [9, 8, 0, 1]; multiplicar_llevando([7], [8]) = [5, 6]; multiplicar_llevando([2, 5], [4]) = [1, 0, 0]; multiplicar_llevando([0], [5]) = [0]; multiplicar_llevando([1, 7], [1, 8]) = [3, 0, 6]
+casos: multiplicar_llevando([1, 2], [1, 3]) = [1, 5, 6]; multiplicar_llevando([9, 9], [9, 9]) = [9, 8, 0, 1]; multiplicar_llevando([7], [8]) = [5, 6]; multiplicar_llevando([2, 5], [4]) = [1, 0, 0]; multiplicar_llevando([0], [1, 2]) = [0]; multiplicar_llevando([1, 7], [1, 8]) = [3, 0, 6]
 pista: Este código multiplica sin llevar, y `[1, 7]` por `[1, 8]` da `[1, 15, 56]`. En cada casilla solo cabe una cifra. ¿Por dónde se empieza a llevar?
-pista: Por el final. En cada casilla se queda `c % 10`, y a la de la izquierda se le suma `c // 10`. Pon antes un 0 delante, por si la primera también se pasa, y quítalo al final si no ha hecho falta.
+pista: Por el final. En cada casilla se queda `c % 10`, y a la de la izquierda se le suma `c // 10`. Pon antes un 0 delante, por si la primera también se pasa. Al final quita los ceros que sobren delante, pero deja al menos una cifra.
 ```
 
 ```empieza
@@ -541,12 +563,12 @@ def multiplicar_llevando(a, b):
     for i in range(len(cifras) - 1, 0, -1):
         cifras[i - 1] += cifras[i] // 10
         cifras[i] = cifras[i] % 10
-    if cifras[0] == 0:
+    while len(cifras) > 1 and cifras[0] == 0:
         cifras.pop(0)
     return cifras
 ```
 
-Es la multiplicación del colegio, separada en dos partes: primero los productos, y después las llevadas. Así la hace también tu ordenador con los números que no caben en una sola pieza.
+Es la multiplicación del colegio, separada en dos partes: primero los productos, y después las llevadas. Python hace lo mismo con los números que no caben de una pieza: los parte en trozos, multiplica todos con todos y va llevando.
 
 ### Guardar cada producto en su sitio
 

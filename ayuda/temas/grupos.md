@@ -8,7 +8,7 @@ Un conjunto no guarda el orden ni las veces, solo si algo está o no está. A ca
 
 ## Ver qué comparten dos listas
 
-`&` es lo que está en las dos, `|` lo que está en alguna y `-` lo que solo está en la primera.
+`&` es lo que está en las dos, `|` lo que está en alguna y `-` lo que solo está en la primera. Funciona entre conjuntos. Si lo que tienes son listas, pásalas antes: `set(lista)`.
 
 ```python
 tengo = {12, 27, 5, 40}

@@ -3,12 +3,12 @@ funcion: clases
 acompañan: es_equivalencia
 entradas: elementos = [23, 31, 27, 45, 38, 24], relacion = lambda x, y: x // 10 == y // 10
 ademas: [[bool(relacion(x, y)) for y in elementos] for x in elementos]
-resumen: Reparte unas cosas en grupos con la regla que tú digas, y ve cuándo esa regla no sirve.
+resumen: Reparte unas cosas en grupos, con la regla que tú digas para saber cuáles van juntas.
 aprendes: a darle a una función la regla con la que tiene que comparar, y a comprobar lo que esa regla tiene que cumplir.
 
 ## A mano
 
-Organizas una cena para seis personas que no se conocen, de 23, 31, 27, 45, 38 y 24 años. Quieres repartirlas en mesas de gente parecida.
+Organizas una cena para seis personas, de 23, 31, 27, 45, 38 y 24 años. Quieres repartirlas en mesas de gente parecida.
 
 **Primera regla:** van juntos los de la misma década. Empiezas por quien tiene 23 y le buscas compañía: 27 y 24. Ya hay una mesa. Coges a otra persona sin sentar, la de 31, y con ella va la de 38. Queda la de 45, sola. Tres mesas, y cada uno en la suya.
 
@@ -87,7 +87,7 @@ fin: Devuelve {grupos}. Cada uno está en una mesa, y solo en una.
 ```
 
 ```pregunta
-6 si veces[6] <= 2 and len(elementos) <= 8: Se abre una mesa para {x}. ¿Cuántos se sentarán en ella, contando a {x}?
+6 si veces[6] <= 2 and len(elementos) <= 8 and relacion(x, x): Se abre una mesa para {x}. ¿Cuántos se sentarán en ella, contando a {x}?
 opciones: {list(range(1, len(elementos) + 1))}
 respuesta: {len({y for y in elementos if relacion(x, y)})}
 comprobar: {len(luego(10)["grupo"])}
@@ -106,7 +106,9 @@ Cambia ahora los años. Con la segunda regla, ¿encuentras seis edades en las qu
 - **Si uno va con otro, el otro va con él.** «Es más joven que» no lo cumple.
 - **Si uno va con otro, y ese con un tercero, el primero va con el tercero.** «Se llevan 5 años o menos» no lo cumple: 23 va con 27, y 27 con 31, pero 23 no va con 31.
 
-A una regla así se la llama **relación de equivalencia**. «Tiene los mismos años que», «mide lo mismo que», «deja el mismo resto que»: casi siempre empiezan por «el mismo».
+A una regla así se la llama **relación de equivalencia**. «Tiene los mismos años que», «mide lo mismo que», «deja el mismo resto que»: casi siempre llevan un «mismo».
+
+De las dos que quedaban por probar, «tienen el mismo número de hermanos» sirve, y «son amigos» no. Un amigo de tu amigo puede no ser amigo tuyo, y falla la tercera.
 
 **Por qué entonces nadie está en dos grupos.** Imagina que alguien estuviera en dos. Los del primero van con él, y él va con los del segundo. Por la tercera condición, los del primero van con los del segundo. Entonces no eran dos grupos: era uno.
 
@@ -167,7 +169,7 @@ Tiene que cumplir dos cosas. De dos distintos, uno va delante del otro, y solo u
 
 ```cambiar
 funcion: es_orden
-pista: La segunda condición ya está. En la primera hay que mirar solo a los que son distintos, y las dos respuestas, `relacion(x, y)` y `relacion(y, x)`, no pueden ser iguales.
+pista: La segunda condición ya está. Para la primera, piensa en dos distintos. ¿Qué contestan `relacion(x, y)` y `relacion(y, x)` si ninguno va delante? ¿Y si van delante los dos?
 casos: es_orden([3, 1, 2], lambda x, y: x < y) = True; es_orden([3, 1, 2], lambda x, y: x <= y) = True; es_orden([23, 31, 27], lambda x, y: x // 10 == y // 10) = False; es_orden([2, 8, 4], lambda x, y: y % x == 0) = True; es_orden([2, 3, 4], lambda x, y: y % x == 0) = False; es_orden(["piedra", "papel", "tijera"], lambda x, y: x + y in ["piedratijera", "tijerapapel", "papelpiedra"]) = False
 ```
 
@@ -197,11 +199,13 @@ def es_orden(elementos, relacion):
 
 Los dos últimos casos fallan por motivos distintos. Entre 3 y 4 no hay quien vaya delante: ninguno divide al otro. Y en piedra, papel o tijera siempre gana uno, pero dan la vuelta, y no hay un primero.
 
+«Es más bajo que» también falla si dos personas miden lo mismo: ninguna va delante. Para ponerlas en fila habría que decir qué se hace con los empates.
+
 ## Llevar al límite
 
 ```limite
 clases([], lambda x, y: x == y) = [] | Correcto. Sin nadie, no hay grupos.
-clases([5, 5, 3], lambda x, y: x == y) = [{5}, {3}] | Correcto. Pero un grupo es un conjunto: si eran dos personas de 5 años, solo queda una.
+clases([5, 5, 3], lambda x, y: x == y) = [{5}, {3}] | Correcto si son números. Si eran dos personas de 5 años, falta una: un conjunto no guarda dos veces lo mismo. `agrupar_por`, en «Resolver», guarda a las dos.
 clases([23, 31, 27], lambda x, y: abs(x - y) <= 5) = [{23, 27}, {27, 31}] | Falla. El 27 está en dos grupos, y no avisa.
 clases([27, 23, 31], lambda x, y: abs(x - y) <= 5) = [{23, 27, 31}] | Falla. Son los mismos tres, en otro orden, y sale otra cosa. Y 23 y 31 están juntos sin que la regla lo diga.
 ```
@@ -230,13 +234,13 @@ cuesta: En un mismo grupo puede haber gente que no se parece en nada. Con edades
 clases_en_cadena
 ```
 
-**Ya sabes** darle a una función la regla, y no solo los datos. `clases` sirve para edades, palabras o fotos sin cambiarle ni una letra.
+**Ya sabes** darle a una función la regla, y no solo los datos. `clases` sirve para edades, palabras o fechas sin cambiarle ni una letra. Solo pide que se puedan guardar en un conjunto.
 
-**Hoy** agrupar es lo más repetido al trabajar con datos: ventas por mes, visitas por país. Y las cadenas también se usan. Así sabe un teléfono qué caras son de la misma persona, y así se busca de dónde viene un contagio.
+**Hoy** la aplicación de fotos de tu teléfono junta las de la misma persona con algo muy parecido a esas cadenas. Una cara de frente se parece a otra de medio lado, y esa, a una de perfil, aunque la primera y la última no se parezcan.
 
 ## Variantes
 
-Las dos hacen lo mismo que la oficial, siempre que la regla sea una equivalencia. Y le hacen a la regla muchas menos preguntas.
+Las dos hacen lo mismo que la oficial, siempre que la regla sea una equivalencia. La primera le hace menos preguntas a la regla, sobre todo si hay pocos grupos. La segunda no le hace ninguna.
 
 ### Comparar con uno de cada grupo
 
@@ -331,6 +335,7 @@ Name: nombre, dtype: object
 
 ```python-nuevo
 `pd.DataFrame()`: Una tabla. Se le da un diccionario: el nombre de cada columna y su lista.
+`gente["edad"] // 10`: La cuenta se hace con toda la columna de una vez. Al guardarla en `gente["década"]`, la tabla gana una columna.
 `.groupby()`: Junta las filas que tienen lo mismo en una columna.
 `.agg()`: Dice qué hacer con cada grupo: ponerlo en una lista, contarlo, sumarlo, sacar la media…
 ```
@@ -360,25 +365,25 @@ En orden: la década, cuántos hay y su edad media.
 Lo que cambia el tiempo es la idea, no la librería. Aquí se compara la oficial con la de las etiquetas, las dos escritas en Python.
 
 ```ventaja
-pregunta: Con 1000 personas y muchas décadas, ¿cuánto más rápido será poner etiquetas que preguntar por parejas?
-una: clases(edades, lambda x, y: x // 10 == y // 10)
-otra: clases_por_etiqueta(edades, lambda x: x // 10)
-crece: personas
+pregunta: Con 1000 números y cientos de grupos, ¿cuánto más rápido será poner etiquetas que preguntar por parejas?
+una: clases(numeros, lambda x, y: x // 10 == y // 10)
+otra: clases_por_etiqueta(numeros, lambda x: x // 10)
+crece: números
 con: 10, 100, 1000
 hasta: 3000
 importa: import random
 importa: from algoritmos.variantes import clases_por_etiqueta
-prepara: edades = random.sample(range(10 * n), n)
+prepara: numeros = random.sample(range(10 * n), n)
 da: 80 a 600
 al crecer: se dispara
-explicacion: Más de cien veces. Con diez veces más personas, las etiquetas cuestan diez veces más, y las parejas, cien.
+explicacion: Más de cien veces. Con diez veces más números, aquí también hay diez veces más grupos. Las etiquetas cuestan diez veces más, y las parejas, cien.
 ```
 
 ### Qué límites quita
 
 ```destinos
-clases([23, 31, 27], lambda x, y: abs(x - y) <= 5) = [{23, 27}, {27, 31}] → pd.Series([23, 31, 27]).groupby([20, 30, 20]).ngroups = 2 | Desaparece | Esa regla no se puede ni pedir. Quiere una etiqueta para cada uno, y con una sola nadie cae en dos grupos.
-clases([27, 23, 31], lambda x, y: abs(x - y) <= 5) = [{23, 27, 31}] → pd.Series([27, 23, 31]).groupby([20, 20, 30]).ngroups = 2 | Desaparece | El orden ya no importa: cada uno trae su etiqueta puesta.
+clases([23, 31, 27], lambda x, y: abs(x - y) <= 5) = [{23, 27}, {27, 31}] → pd.Series([23, 31, 27]).groupby(lambda x, y: abs(x - y) <= 5) = TypeError | Avisa | Esa regla no se puede ni pedir. Quiere una función de un solo dato, que dé la etiqueta, y con una etiqueta nadie cae en dos grupos.
+clases([27, 23, 31], lambda x, y: abs(x - y) <= 5) = [{23, 27, 31}] → pd.Series([27, 23, 31]).groupby(lambda x, y: abs(x - y) <= 5) = TypeError | Avisa | En cualquier orden: el error está en la regla, y no en los datos.
 int(pd.Series([23, 31, 27]).groupby([20, 30, None]).count().sum()) = 2 | Aparece | Eran tres. Al que no tiene etiqueta lo deja fuera sin avisar. Con `groupby(…, dropna=False)` se queda.
 ```
 
@@ -393,7 +398,7 @@ muestra = [23, 31, 27, 45, 38, 24, 0, 9, 10]
 assert es_equivalencia(muestra, lambda x, y: x // 10 == y // 10)
 ```
 
-Si no dice nada, es que está bien. Y conviene que en la muestra haya casos justos en el borde, como el 9 y el 10.
+Si no dice nada, es que con esos datos no falla. No es una garantía: con 23, 24 y 27, «5 años o menos» también pasaría. Por eso conviene que en la muestra haya números muy distintos, y casos justos en el borde, como el 9 y el 10.
 
 ### Cuándo escribir la tuya
 
@@ -410,7 +415,7 @@ En un reloj de agujas, las 3 y las 15 son la misma hora. También 3 y 27, que es
 ```problema
 clase: Usarlo
 casos: misma_hora(15, 3) = True; misma_hora(3, 15) = True; misma_hora(3, 27) = True; misma_hora(15, 4) = False; misma_hora(0, 12) = True; misma_hora(-1, 11) = True; misma_hora(6, 6) = True
-pista: Este código solo ve bien 15 y 3, en ese orden. ¿Es una equivalencia? ¿Va 6 con 6?
+pista: Este código solo dice que sí cuando la primera es justo 12 más. ¿Es una equivalencia? ¿Va 6 con 6?
 pista: Van juntas si se llevan 0, 12, 24, 36… Dicho de otra manera: si a la diferencia, al dividirla entre 12, no le sobra nada.
 ```
 
@@ -424,7 +429,7 @@ def misma_hora(x, y):
     return (x - y) % 12 == 0
 ```
 
-Con ella, `clases(range(24), misma_hora)` da doce grupos de dos: las doce horas de la esfera. A trabajar así, con los restos, se dedica la etapa 11.
+Con ella, `clases(range(24), misma_hora)` da doce grupos de dos: las doce horas de la esfera. A trabajar así, con los restos, se dedica la etapa 10.
 
 ### Agrupar por lo que tú digas
 
@@ -519,7 +524,7 @@ def es_reparto(grupos, elementos):
     return vistos == set(elementos)
 ```
 
-Con ella puedes probar `clases` sin mirar el resultado: `es_reparto(clases(edades, regla), edades)` tiene que dar `True`. Es una buena prueba porque comprueba qué es una respuesta correcta, y no cuál.
+Con ella puedes probar `clases` sin mirar el resultado: `es_reparto(clases(edades, regla), edades)` tiene que dar `True`. Es una buena prueba, porque no hace falta saber cuál es la respuesta. Pero solo mira que sea un reparto, y no que cumpla la regla: con 27, 23 y 31, y «5 años o menos», también da `True`.
 
 ### Comparar solo con el anterior
 
@@ -544,4 +549,4 @@ def clases(elementos, relacion):
     return grupos
 ```
 
-No es una mala idea si los datos vienen ordenados. Python trae una función que hace justo esto, `itertools.groupby`, y es una de las que más sorpresas da: quien no la conoce espera que junte a todos, y solo junta a los que van seguidos. **Antes de usarla, ordena.**
+No es una mala idea si los datos vienen ordenados. Python trae una función que hace justo esto, `itertools.groupby`, y es una de las que más sorpresas da: quien no la conoce espera que junte a todos, y solo junta a los que van seguidos. **Antes de usarla, ordena por esa misma etiqueta.**

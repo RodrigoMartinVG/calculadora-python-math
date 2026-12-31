@@ -7,7 +7,7 @@ siguiente: Hasta aquí has construido tus propios objetos. En la próxima usas u
 
 ## A mano
 
-Vuelves al huerto. Esta vez sabes que entero mide x² + 5x + 6, y que un lado mide x + 2. **¿Cuánto mide el otro?**
+Vuelves al huerto. Esta vez sabes que tiene x² + 5x + 6 metros cuadrados, y que un lado mide x + 2. **¿Cuánto mide el otro?**
 
 Se hace como una división en papel, empezando siempre por lo más grande:
 
@@ -84,12 +84,12 @@ fin: Devuelve {(cociente, resto[len(cociente):])}. La segunda lista es lo que so
 opciones: {sorted({resto[1] / q[0], p[1] / q[0], cociente[0]})}
 respuesta: {resto[1] / q[0]}
 comprobar: {luego(6)["factor"]}
-acierto: Sí. {resto[1]} entre {q[0]}. El resto del divisor no cuenta todavía.
+acierto: Sí. {resto[1]} entre {q[0]}. Los demás números del divisor no cuentan todavía.
 fallo si dicha == cociente[0]: Ese es el de la vuelta anterior. Cada vuelta busca el suyo.
 fallo: Ese sale de lo que había al principio, {p[1]}. Ya se ha restado una vez: ahora queda {resto[1]}.
 ```
 
-Sube el 6 de `p` a 7. ¿Qué cambia, el cociente o el resto? Después haz que el divisor empiece por 2.
+Sube el 6 de `p` a 7. ¿Qué cambia, el cociente o el resto? Después haz que el divisor empiece por 2. ¿Qué números salen ahora?
 
 ## Entender
 
@@ -127,7 +127,7 @@ Los números salen con `.0` porque `/` siempre da decimales, aunque la división
 ```
 
 ```python-nuevo
-`return cociente, resto`: Devuelve dos cosas a la vez, juntas en una pareja. Se recogen con `cociente, resto = dividir(p, q)`.
+`return cociente, resto`: Devuelve dos cosas a la vez, juntas en una tupla. Se recogen con `cociente, resto = dividir(p, q)`.
 ```
 
 ## Cambiar
@@ -160,13 +160,13 @@ def dividir_entre(p, a):
     return fila[:-1], fila[-1]
 ```
 
-Los valores que Horner iba tirando eran el cociente. Con una sola cuenta tienes el valor del polinomio en `a` y lo que queda al quitarle x − a.
+Los valores que Horner iba tirando eran el cociente. De una sola pasada tienes el valor del polinomio en `a` y lo que queda al quitarle x − a.
 
 ## Llevar al límite
 
 ```limite
-dividir([1, 5, 7], [1, 2]) = ([1.0, 3.0], [1.0]) | Correcto. Sobra 1: ningún huerto con un lado de x + 2 mide justo eso.
-dividir([1, 2], [1, 0, 0]) = ([], [1, 2]) | Correcto. El divisor es de mayor grado. Es como 2 entre 5: cabe a nada, y sobra todo.
+dividir([1, 5, 7], [1, 2]) = ([1.0, 3.0], [1.0]) | Correcto. Sobra 1: es el huerto de x + 2 por x + 3, y un metro cuadrado más.
+dividir([1, 2], [1, 0, 0]) = ([], [1, 2]) | Correcto. El divisor es de mayor grado. Es como 2 entre 5: cabe a 0, y sobra todo.
 dividir([1, 5, 6], [0, 1, 2]) = ZeroDivisionError | Falla. Es el mismo divisor de siempre, escrito con un 0 delante, y divide entre ese 0.
 dividir([1, 0, -0.01], [1, 0.1]) = ([1.0, -0.1], [1.734723475976807e-18]) | Falla por muy poco. Es x² − 0.01 entre x + 0.1. La división es justa, y tendría que sobrar 0.
 ```
@@ -198,7 +198,7 @@ dividir_exacto
 
 **Ya sabes** devolver dos cosas de una función, y comprobar una división multiplicando.
 
-**Hoy** esta división vigila tus archivos. Un `.zip`, una imagen `.png` o un mensaje por wifi llevan detrás unas cifras de control, que son el resto de dividir entre un polinomio fijo. Quien lo recibe divide otra vez, y si no sale lo mismo, algo se ha estropeado por el camino. Lo escribes tú en el último problema.
+**Hoy** esta división vigila tus archivos. Un `.zip`, una imagen `.png` o un mensaje por wifi llevan unas cifras de control, que son el resto de dividir entre un polinomio fijo. Quien lo recibe divide otra vez, y si no sale lo mismo, algo se ha estropeado por el camino. Lo escribes tú en el último problema.
 
 ## Variantes
 
@@ -290,9 +290,9 @@ div(x**2 + 5 * x + 6, x + 2)
 
 ### Qué hace distinto
 
-`np.polydiv` está escrita en Python, y hace tus mismas vueltas. Solo cambia la línea 8: resta el divisor entero de una vez, sin recorrerlo. Con un divisor corto eso no ahorra nada.
+`np.polydiv` está escrita en Python, y hace tus mismas vueltas. Lo que más cambia es la línea 8: resta el divisor entero de una vez, sin recorrerlo. Con un divisor corto eso no ahorra nada. Al final quita los ceros que sobren al principio del resto.
 
-`div` trabaja con números exactos. Entre 3x + 1 da fracciones, y nunca decimales.
+`div` no redondea. Si los coeficientes son enteros, al dividir entre 3x + 1 da fracciones, y nunca decimales.
 
 ### Cuánto se gana
 
@@ -359,7 +359,9 @@ Cuatro problemas, de menos a más, y al final una función con un fallo, para ro
 
 ### Las dos que quedan
 
-x³ − 6x² + 11x − 6 vale 0 en tres puntos. Uno lo has encontrado probando: el 1. Escribe `las_que_quedan`, que recibe un polinomio de grado 3 y el punto que ya conoces, y devuelve los otros dos, del menor al mayor. El primer coeficiente es siempre positivo.
+x³ − 6x² + 11x − 6 vale 0 en tres puntos. Uno lo has encontrado probando: el 1. Escribe `las_que_quedan`, que recibe un polinomio de grado 3 y el punto que ya conoces, y devuelve los otros dos, del menor al mayor. Existen siempre, y el primer coeficiente es positivo.
+
+Para un polinomio de grado 2 hay una fórmula, y ya está escrita abajo. Si los coeficientes son `a`, `b` y `c`, las soluciones son −b menos `lado` y −b más `lado`, las dos entre 2a.
 
 ```problema
 clase: Usarlo
@@ -389,29 +391,35 @@ Las soluciones de un polinomio son los trozos con los que está hecho, como los 
 
 Escribe `cuales_dividen`, que recibe un polinomio y una lista de divisores, y devuelve los que lo dividen sin que sobre nada. Algunos divisores están mal y empiezan por 0. Esos se saltan, y se sigue con los demás.
 
+Aquí se usa `dividir_exacto`. Para preguntar si sobra 0 hace falta que las cuentas sean justas, y con decimales casi nunca lo son.
+
 ```problema
 clase: Usarlo
-casos: cuales_dividen([1, 5, 6], [[1, 2], [1, 1], [1, 3]]) = [[1, 2], [1, 3]]; cuales_dividen([1, 5, 6], [[0, 2], [1, 3]]) = [[1, 3]]; cuales_dividen([1, 0, -4], [[1, 2], [0, 0], [1, -2]]) = [[1, 2], [1, -2]]; cuales_dividen([1, 1], []) = []; cuales_dividen([1, 1], [[0], [1, 2]]) = []
+casos: cuales_dividen([1, 5, 6], [[1, 2], [1, 1], [1, 3]]) = [[1, 2], [1, 3]]; cuales_dividen([1, 5, 6], [[0, 2], [1, 3]]) = [[1, 3]]; cuales_dividen([1, 0, -0.01], [[1, 0.1]]) = [[1, 0.1]]; cuales_dividen([1, 0, -4], [[1, 2], [0, 0], [1, -2]]) = [[1, 2], [1, -2]]; cuales_dividen([1, 1], []) = []; cuales_dividen([1, 1], [[0], [1, 2]]) = []
 pista: Este código funciona hasta que llega un divisor malo, y ahí se para. ¿Qué error da?
 pista: `ZeroDivisionError`. Pon la división dentro de un `try`, y en el `except`, `continue`, que pasa al siguiente de la lista.
 ```
 
 ```empieza
+from algoritmos.variantes import dividir_exacto
+
 def cuales_dividen(p, divisores):
     buenos = []
     for q in divisores:
-        cociente, resto = dividir(p, q)
+        cociente, resto = dividir_exacto(p, q)
         if resto == [0] * len(resto):
             buenos.append(q)
     return buenos
 ```
 
 ```resuelto
+from algoritmos.variantes import dividir_exacto
+
 def cuales_dividen(p, divisores):
     buenos = []
     for q in divisores:
         try:
-            cociente, resto = dividir(p, q)
+            cociente, resto = dividir_exacto(p, q)
         except ZeroDivisionError:
             continue
         if resto == [0] * len(resto):
@@ -431,7 +439,7 @@ Escribe `desde_otro_momento`, que recibe la fórmula y los segundos de retraso, 
 clase: Darle la vuelta
 casos: desde_otro_momento([-5, 20, 0], 1) = [-5.0, 10.0, 15.0]; desde_otro_momento([1, 0, 0], 1) = [1.0, 2.0, 1.0]; desde_otro_momento([2, 3], 4) = [2.0, 11.0]; desde_otro_momento([7], 3) = [7]; desde_otro_momento([1, 0, 0, 0], -1) = [1.0, -3.0, 3.0, -1.0]
 pista: El último número de la fórmula nueva es la altura cuando tu reloj marca 0, o sea, un segundo después de lanzarla. Es el resto de dividir entre x − 1. ¿Y el anterior?
-pista: Sale igual, dividiendo el cociente otra vez. Repítelo mientras quede algo en `p`, y ve poniendo cada resto **delante** de los que ya tienes.
+pista: Sale igual, dividiendo el cociente otra vez. Repítelo mientras `len(p) > 0`, y ve poniendo cada resto **delante** de los que ya tienes.
 ```
 
 ```empieza
@@ -443,7 +451,7 @@ def desde_otro_momento(p, segundos):
 ```resuelto
 def desde_otro_momento(p, segundos):
     nueva = []
-    while p:
+    while len(p) > 0:
         p, resto = dividir(p, [1, -segundos])
         nueva = resto + nueva
     return nueva
@@ -453,35 +461,43 @@ Es como escribir un número en otra base: se divide una y otra vez, y los restos
 
 ### Las cifras que avisan
 
-Un mensaje es una lista de ceros y unos. Para saber si llega bien se le añaden unas cifras de control. Se calculan así: se ponen ceros detrás del mensaje, uno menos de los que tiene el divisor, se divide, y del resto solo se mira si cada número es par o impar.
+Un mensaje es una lista de ceros y unos. Para saber si llega bien se le añaden unas cifras de control. Se calculan así: detrás del mensaje se ponen tantos ceros como cifras tiene el divisor, menos uno. Se divide, y del resto solo se mira si cada número es par o impar.
+
+En un mensaje largo los números crecen en cada vuelta, y llega un momento en que no caben justos en un decimal. Por eso aquí también se usa `dividir_exacto`.
 
 Escribe `codigo_de_control`, que recibe el mensaje y el divisor, y devuelve esas cifras.
 
 ```problema
 clase: Combinarlo
-casos: codigo_de_control([1, 1, 0, 1], [1, 0, 1, 1]) = [0, 0, 1]; codigo_de_control([1, 0, 0, 1], [1, 0, 1, 1]) = [1, 1, 0]; codigo_de_control([1, 0, 1], [1, 1]) = [0]; codigo_de_control([1, 1, 1], [1, 1]) = [1]; codigo_de_control([0, 0, 0, 0], [1, 0, 1, 1]) = [0, 0, 0]
+casos: codigo_de_control([1, 1, 0, 1], [1, 0, 1, 1]) = [0, 0, 1]; codigo_de_control([1, 0, 0, 1], [1, 0, 1, 1]) = [1, 1, 0]; codigo_de_control([1, 0, 1], [1, 1]) = [0]; codigo_de_control([1, 1, 1], [1, 1]) = [1]; codigo_de_control([0, 0, 0, 0], [1, 0, 1, 1]) = [0, 0, 0]; codigo_de_control([1, 0] * 100, [1, 0, 1, 1]) = [0, 1, 1]
 pista: Este código solo divide. Le faltan dos cosas: los ceros de detrás, antes de dividir, y mirar si cada número es par o impar, después.
 pista: Los ceros son `mensaje + [0] * (len(divisor) - 1)`. Y para lo otro, `int(c) % 2` da 0 si es par y 1 si es impar, también con negativos.
 ```
 
 ```empieza
+from algoritmos.variantes import dividir_exacto
+
 def codigo_de_control(mensaje, divisor):
-    cociente, resto = dividir(mensaje, divisor)
+    cociente, resto = dividir_exacto(mensaje, divisor)
     return resto
 ```
 
 ```resuelto
+from algoritmos.variantes import dividir_exacto
+
 def codigo_de_control(mensaje, divisor):
     ceros = [0] * (len(divisor) - 1)
-    cociente, resto = dividir(mensaje + ceros, divisor)
+    cociente, resto = dividir_exacto(mensaje + ceros, divisor)
     return [int(c) % 2 for c in resto]
 ```
 
 Con el divisor `[1, 1]` sale una sola cifra: si hay un número par o impar de unos. Los archivos de verdad usan un divisor de 33 cifras, y el control tiene 32. Se llama CRC-32, y descubre cualquier error que cambie una sola cifra.
 
-### Preparar antes el divisor
+Los programas que lo calculan no dejan crecer los números. Miran si es par o impar después de cada resta, y así todos son 0 o 1. Con esas cuentas empieza la etapa 10.
 
-Quien escribió esta versión quiso ahorrar: divide todo entre el primer número del divisor al empezar, y ya no vuelve a dividir. En los tres casos de abajo acierta.
+### Dividir una sola vez
+
+Quien escribió esta versión quiso ahorrar: al empezar divide los números de `p` entre el primero del divisor, y ya no vuelve a dividir. En los tres casos de abajo acierta.
 
 ```rompe
 casos: dividir([1, 5, 6], [1, 2]) = ([1.0, 3.0], [0.0]); dividir([1, 0, -4], [1, -2]) = ([1.0, 2.0], [0.0]); dividir([2, 4, 6], [2]) = ([1.0, 2.0, 3.0], [])

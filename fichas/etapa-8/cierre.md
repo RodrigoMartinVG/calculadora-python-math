@@ -3,7 +3,7 @@ respuesta: 55835135/31039008
 
 ## Enunciado
 
-Apilas libros iguales en el borde de una mesa, y quieres que el de arriba sobresalga todo lo posible sin que la torre se caiga. Lo mejor es colocarlos así, contando desde arriba:
+Apilas libros iguales en el borde de una mesa, y quieres que el de arriba sobresalga todo lo posible sin que la torre se caiga. Con un libro en cada piso, lo mejor es colocarlos así, contando desde arriba:
 
 - El primero sobresale 1/2 de libro del segundo.
 - El segundo, 1/4 del tercero.
@@ -68,10 +68,10 @@ Casi 1,8 libros en el aire. Ahora súmalo con decimales, en otro bloque:
 
 `sum([1 / (2 * k) for k in range(1, 21)])`
 
-Da 1.798869828571841, y se equivoca en la cifra 17. Para saber dónde cae el libro sobra. Los decimales no han fallado por eso. Lo que se ha perdido es **qué número era**: de 1.798869828571841 ya no se puede volver a 55835135/31039008.
+Da 1.798869828571841, y para colocar los libros basta y sobra. Lo que se ha perdido es **qué número era**. Hay infinitas fracciones que empiezan por esas mismas cifras, y nada dice que la buena sea 55835135/31039008.
 
 La exactitud también se paga. Sin simplificar en cada suma, el denominador tendría 25 cifras en lugar de 8. Y con 1000 libros, simplificando siempre, tiene 434. Por eso se calcula con decimales casi todo, y con fracciones, lo que no admite dudas.
 
 ¿Y hasta dónde llega la torre? Para sobresalir más de 2 libros hacen falta 31. Para más de 3, 227. Crece cada vez más despacio, pero **no se para nunca**: con bastantes libros se llega a donde quieras.
 
-En esta etapa se preguntaba cómo se enseña a Python algo que no conoce. **Diciendo qué guarda y qué sabe hacer.** Python no sabe nada de fracciones, y aun así has escrito `total + Fraccion(1, 2 * k)` como si las conociera de siempre.
+En esta etapa se preguntaba cómo se enseña a Python algo que no conoce. **Diciendo qué guarda y qué sabe hacer.** Sin traer ninguna librería, Python no sabe nada de fracciones, y aun así has escrito `total + Fraccion(1, 2 * k)` como si las conociera de siempre.

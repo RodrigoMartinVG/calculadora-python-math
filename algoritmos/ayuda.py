@@ -1299,24 +1299,24 @@ DE_VARIANTES = {
     1/2
 
     Hace menos divisiones, pero los números crecen con cada suma.""",
-    "FraccionConEnteros": """Como Fraccion, y además se le puede sumar un entero.
+    "FraccionConEnteros": """Una fracción a la que también se le puede sumar un entero.
 
     >>> FraccionConEnteros(1, 2) + 1
     3/2
 
-    El entero tiene que ir detrás: 1 + FraccionConEnteros(1, 2) falla.""",
-    "FraccionDeEnteros": """Como Fraccion, pero no se deja crear con decimales.
+    Solo suma. El entero tiene que ir detrás: 1 + FraccionConEnteros(1, 2) falla.""",
+    "FraccionDeEnteros": """Una fracción que no se deja crear con decimales.
 
     >>> FraccionDeEnteros(1, 3) + FraccionDeEnteros(1, 6)
     1/2
 
-    Con FraccionDeEnteros(0.1, 1) da TypeError, en lugar de números sin sentido.""",
-    "PolinomioLimpio": """Como Polinomio, sin los ceros que le sobran delante.
+    Con FraccionDeEnteros(0.1, 1) da TypeError, en lugar de números sin sentido. Solo suma.""",
+    "PolinomioLimpio": """Un polinomio sin los ceros que le sobran delante.
 
     >>> PolinomioLimpio([0, 0, 3, 1])
     PolinomioLimpio([3, 1])
 
-    También guarda su propia copia de la lista: si cambia la tuya, el polinomio no.""",
+    Se multiplica, pero no se usa como función. Guarda su propia copia de la lista.""",
     "multiplicar_de_golpe": """El producto de dos polinomios largos, con una sola multiplicación.
 
     >>> multiplicar_de_golpe([1, 2], [1, 3])

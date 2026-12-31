@@ -4,7 +4,7 @@ Seis problemas de toda la etapa, sin decir de qué ficha sale cada uno. Unos pid
 
 ### Pasada la medianoche
 
-Python no sabe que después de las 23:59 vienen las 00:00. Escribe la clase `Hora` para que se le puedan sumar minutos: `Hora(23, 50) + 15` son las 00:05. También puede ser un número negativo, o más de un día.
+Con números sueltos, Python no sabe que después de las 23:59 vienen las 00:00. Escribe la clase `Hora` para que se le puedan sumar minutos: `Hora(23, 50) + 15` son las 00:05. También puede ser un número negativo, o más de un día. El `:02` que verás al final del código escribe siempre dos cifras: `05`, y no `5`.
 
 ```problema
 casos: Hora(10, 20) + 15 = 10:35; Hora(10, 50) + 15 = 11:05; Hora(23, 50) + 15 = 00:05; Hora(9, 5) + 0 = 09:05; Hora(22, 0) + 600 = 08:00; Hora(0, 10) + -20 = 23:50; Hora(12, 0) + 1500 = 13:00
@@ -39,7 +39,7 @@ class Hora:
         return f"{self.horas:02}:{self.minutos:02}"
 ```
 
-**Venía de Fracciones exactas.** Un objeto guarda dos números, y `+` dice qué quiere decir sumar. Aquí se suman una hora y un número, que no son lo mismo: por eso `cuantos` no tiene `.minutos`. El `:02` de dentro de las llaves escribe siempre dos cifras. Python trae las horas y las fechas hechas, en `datetime`.
+**Venía de Fracciones exactas.** Un objeto guarda dos números, y `+` dice qué quiere decir sumar. Aquí se suman una hora y un número, que no son lo mismo: por eso `cuantos` no tiene `.minutos`. Python trae las horas y las fechas hechas, en `datetime`.
 
 ### Quién falta por contestar
 
@@ -69,25 +69,31 @@ def sin_contestar(invitados, respuestas):
 
 ### Lo que comparten dos polinomios
 
-x² + 5x + 6 y x² + 3x + 2 tienen un factor en común: los dos se dividen exactamente entre x + 2. Escribe `mcd_polinomios`, que recibe dos listas de coeficientes y devuelve el mayor polinomio que divide a las dos. Se da siempre empezando por 1: x + 2, y no 2x + 4. Tienes `dividir`.
+x² + 5x + 6 y x² + 3x + 2 tienen un factor en común: los dos se dividen exactamente entre x + 2. Escribe `mcd_polinomios`, que recibe dos listas de coeficientes y devuelve el mayor polinomio que divide a las dos. Se da siempre empezando por 1: x + 2, y no 2x + 4.
+
+Divide con `dividir_exacto`. Con decimales, un resto que tendría que ser 0 sale a veces 0.0000000000000001, y ya no se sabe cuándo parar.
 
 ```problema
-casos: mcd_polinomios([1, 5, 6], [1, 3, 2]) = [1.0, 2.0]; mcd_polinomios([1, 0, -1], [1, -1]) = [1.0, -1.0]; mcd_polinomios([1, 1], [1, 2]) = [1.0]; mcd_polinomios([1, 1], [1, 5, 6]) = [1.0]; mcd_polinomios([1, 6, 11, 6], [1, 3, 2]) = [1.0, 3.0, 2.0]; mcd_polinomios([1, 3, 3], [1, 3, 2]) = [1.0]; mcd_polinomios([1, 1, 0], [1, 0, 0]) = [1.0, 0.0]
+casos: mcd_polinomios([1, 5, 6], [1, 3, 2]) = [1, 2]; mcd_polinomios([1, 0, -1], [1, -1]) = [1, -1]; mcd_polinomios([1, 1], [1, 2]) = [1]; mcd_polinomios([1, -7, 12], [3, -13, 12]) = [1, -3]; mcd_polinomios([1, 6, 11, 6], [1, 3, 2]) = [1, 3, 2]; mcd_polinomios([1, 3, 3], [1, 3, 2]) = [1]; mcd_polinomios([1, 1, 0], [1, 0, 0]) = [1, 0]
 pista: Es Euclides, y este código casi lo tiene. Pero lo que sobra puede empezar por 0, y entonces la división siguiente falla. ¿Qué le quitarías?
 pista: Los ceros de delante, uno a uno, mientras los haya: `q = q[1:]`. Si solo había ceros, la lista se queda vacía, y el bucle termina.
 ```
 
 ```empieza
+from algoritmos.variantes import dividir_exacto
+
 def mcd_polinomios(p, q):
     while len(q) > 0:
-        p, q = q, dividir(p, q)[1]
+        p, q = q, dividir_exacto(p, q)[1]
     return [c / p[0] for c in p]
 ```
 
 ```resuelto
+from algoritmos.variantes import dividir_exacto
+
 def mcd_polinomios(p, q):
     while len(q) > 0:
-        p, q = q, dividir(p, q)[1]
+        p, q = q, dividir_exacto(p, q)[1]
         while len(q) > 0 and q[0] == 0:
             q = q[1:]
     return [c / p[0] for c in p]
@@ -127,7 +133,7 @@ def anagramas(palabras):
     return [grupo for grupo in grupos.values() if len(grupo) > 1]
 ```
 
-**Venía de Relaciones.** «Tener las mismas letras» es una equivalencia, y esta es su etiqueta. Encontrarla es toda la gracia: con ella no hay que comparar ninguna palabra con otra. Con `set(palabra)` como etiqueta, «oso» y «osos» irían juntas, porque un conjunto no cuenta las veces.
+**Venía de Relaciones.** «Tener las mismas letras» es una equivalencia, y esta es su etiqueta. Encontrarla es toda la gracia: con ella no hay que comparar ninguna palabra con otra. Si solo miraras qué letras hay, y no cuántas veces, «oso» y «osos» irían juntas.
 
 ### La clasificación
 
@@ -171,7 +177,7 @@ class Equipo:
         return self.nombre
 ```
 
-**Venía de Fracciones exactas y de Relaciones.** De la primera, los nombres con dos guiones que Python reconoce. De la segunda, que para ordenar basta con una regla, si cumple lo que tiene que cumplir. Con ese `__lt__` funcionan también `min`, `max` y tu ordenación por inserción.
+**Venía de Fracciones exactas y de Relaciones.** De la primera, los nombres con dos guiones que Python reconoce. De la segunda, que para ordenar basta con una regla, si cumple lo que tiene que cumplir. Con ese `__lt__` funcionan también `min` y tu ordenación por inserción. Y `max`, con una sorpresa: da el **último** de la clasificación. Para Python, el mayor es el que va detrás.
 
 ### Un sudoku a medias
 

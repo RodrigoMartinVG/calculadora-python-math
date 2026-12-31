@@ -18,7 +18,7 @@ Empieza por las dos menores. **¿Tienen entre las dos lo mismo que la mayor?** N
 | La pequeña | 1/6 | 3 | 3 de 18 |
 | Las dos | | | 9 de 18 |
 
-Cada tercio se parte en 6 y cada sexto en 3, y así todos son de 1/18. Nueve de dieciocho es la mitad. Sí: tienen lo mismo.
+Cada trozo se parte en tantos como dice el número de abajo **del otro**: los tercios, en 6, y los sextos, en 3. Así todos son de 1/18. Nueve de dieciocho es la mitad. Sí: tienen lo mismo.
 
 **Ahora tú.** Suma 1/4 y 1/6 de la misma manera. ¿En cuántos trozos iguales queda todo? ¿Cuántos hay? ¿Se puede decir con números más pequeños?
 
@@ -74,14 +74,16 @@ Fíjate en que no se queda en `__add__`: para devolver la suma crea una fracció
 6: Es {comun}. De cada {comun} trozos se hace uno grande. Arriba quedan {num // comun}.
 7: Y abajo, {den // comun}.
 10 si isinstance(otra, int): Va a buscar el denominador de cada una. Pero lo segundo es un número suelto, el {otra}, y no tiene.
-10 si self.den == otra.den: Los trozos ya miden lo mismo, 1/{self.den}. Como no lo mira, los parte igual.
+10 si self.den == otra.den: Los trozos ya miden lo mismo, 1/{self.den}. Como no lo mira, los parte de todas formas.
 10: Unos trozos son de 1/{self.den} y otros de 1/{otra.den}: no se pueden contar juntos. Va a partirlos.
 11: Ahora todos son de 1/{den}. Falta contar cuántos hay.
 12: {self.num * otra.den} de la primera y {otra.num * self.den} de la segunda: {num} trozos de 1/{den}. Con eso crea una fracción.
 fin si "otra" not in inicio: Devuelve {Fraccion(num, den)}. Ya está creada, y simplificada.
 fin si Fraccion(num, den) == Fraccion(1, 2): Devuelve 1/2. Entre las dos tienen la mitad de la casa, lo mismo que la mayor.
 fin si num == den: Devuelve 1/1. Es la casa entera.
-fin: Devuelve {Fraccion(num, den)}. Entre las dos juntan {Fraccion(num, den)} de la casa.
+fin si 0 < num < den: Devuelve {Fraccion(num, den)}. Entre las dos juntan {Fraccion(num, den)} de la casa.
+fin si num > den > 0: Devuelve {Fraccion(num, den)}. Es más de una casa entera.
+fin: Devuelve {Fraccion(num, den)}.
 ```
 
 ```pregunta
@@ -101,7 +103,7 @@ fallo si dicha == 1: Eso es dejarlos como están. Se pueden hacer trozos más gr
 fallo: Tiene que dividir a los dos, a {num} y a {den}, sin que sobre nada.
 ```
 
-Cambia ahora las piezas de cada barra. ¿Encuentras dos fracciones que sumen exactamente 1? ¿Y dos que no se puedan simplificar al final?
+Cambia ahora las piezas de cada barra. ¿Encuentras dos fracciones que sumen exactamente 1? ¿Y dos cuya suma no se pueda simplificar?
 
 ## Entender
 
@@ -144,7 +146,7 @@ Nadie que lea esa línea necesita saber cómo se suman fracciones. Ni siquiera t
 ```
 
 ```python-nuevo
-`class`: Crea una clase: una forma nueva de objeto. Los nombres de las clases empiezan por mayúscula, y así se distinguen de las funciones.
+`class`: Crea una clase: una forma nueva de objeto. Las que escribes tú empiezan por mayúscula, y así se distinguen de las funciones.
 `Fraccion(1, 3)`: Crea un objeto de esa clase. Parece una llamada, y lo es: ejecuta `__init__`.
 `self`: El objeto que está trabajando. Va siempre el primero en las funciones de una clase, que se llaman **métodos**, y no se escribe al usarlos.
 `self.num`: Lo que el objeto guarda con ese nombre. Fuera de la clase se pone el nombre del objeto: `f = Fraccion(1, 3)` y `f.num` es 1. Se llaman **atributos**.
@@ -189,6 +191,9 @@ class FraccionCompleta:
     def __truediv__(self, otra):
         return FraccionCompleta(self.num * otra.num, self.den * otra.den)
 
+    def __eq__(self, otra):
+        return self.num == otra.num and self.den == otra.den
+
     def __repr__(self):
         return f"{self.num}/{self.den}"
 ```
@@ -218,6 +223,9 @@ class FraccionCompleta:
     def __truediv__(self, otra):
         return FraccionCompleta(self.num * otra.den, self.den * otra.num)
 
+    def __eq__(self, otra):
+        return self.num == otra.num and self.den == otra.den
+
     def __repr__(self):
         return f"{self.num}/{self.den}"
 ```
@@ -238,7 +246,7 @@ caso: Fraccion(1, 2) + 1
 pista: ¿Cómo se escribe el 1 en forma de fracción? ¿Y cuándo habría que cambiarlo?
 idea: Si lo que llega es un entero, convertirlo en una fracción con un 1 debajo, y seguir como siempre.
 prueba: FraccionConEnteros(1, 2) + 1 = 3/2; FraccionConEnteros(1, 2) + FraccionConEnteros(1, 3) = 5/6; FraccionConEnteros(-1, 2) + 0 = -1/2
-cuesta: Al revés, `1 + FraccionConEnteros(1, 2)`, sigue fallando. El de la izquierda es el 1, y Python le pregunta primero a él. Para eso hay otro método, `__radd__`: el del que está a la derecha.
+cuesta: Solo arregla la suma. `Fraccion(1, 1) == 1` da el mismo error, y cada método necesita su línea. Y al revés, `1 + FraccionConEnteros(1, 2)`, sigue fallando: el de la izquierda es el 1, y Python le pregunta primero a él. Para eso hay otro método, `__radd__`, el del que está a la derecha.
 ```
 
 ```arreglado
@@ -349,7 +357,7 @@ len(str(sum((Fraccion(1, k) for k in range(1, 1001)), Fraccion(0, 1)).den)) = 43
 | Quieres hacer cuentas con fracciones y leerlas | `Fraccion` |
 | Solo hay que sumar dos, una vez | `sumar_fracciones` |
 | Son unas pocas sumas seguidas, y solo importa el final | `FraccionPerezosa` |
-| Las mezclas con enteros | `FraccionConEnteros`, un arreglo de «Llevar al límite» |
+| Le sumas enteros | `FraccionConEnteros`, un arreglo de «Llevar al límite» |
 | No te fías de lo que pueda llegar | `FraccionDeEnteros`, el otro arreglo |
 | Hace falta restar o dividir | `FraccionCompleta`, la de «Cambiar» |
 | Es para un programa de verdad | `Fraction`, de Python. Es lo que sigue, «En la práctica» |
@@ -402,7 +410,7 @@ prepara: tuyas = [Fraccion(1, k) for k in range(1, n + 1)]
 prepara: suyas = [Fraction(1, k) for k in range(1, n + 1)]
 da: 5 a 200
 al crecer: se dispara
-explicacion: Decenas de veces, y con diez fracciones casi nada. Lo que cuesta no es sumar, es simplificar: los números pasan de cien cifras, y tu `mcd` da una vuelta por cada división. `Fraction` usa `math.gcd`, que está escrito en C.
+explicacion: Más de diez veces, y con diez fracciones no gana nada. Lo que cuesta no es sumar, es simplificar: los números pasan de cien cifras, y tu `mcd` da una vuelta por cada división. `Fraction` usa `math.gcd`, que está escrito en C.
 ```
 
 ### Qué límites quita
@@ -415,7 +423,7 @@ Fraction(0.1) = Fraction(3602879701896397, 36028797018963968) | Aparece | Con un
 
 ### Una costumbre: que no pueda existir uno mal hecho
 
-Podrías comprobar el 0 antes de cada suma, antes de cada producto y antes de escribirla. Y algún día se te olvidaría en uno de los sitios. Si se comprueba al crearla, basta una vez, porque no hay otra forma de llegar a tener una.
+Podrías comprobar el 0 antes de cada suma, antes de cada producto y antes de escribirla. Y algún día se te olvidaría en uno de los sitios. Si se comprueba al crearla, basta una vez: por ahí pasan todas.
 
 ```python
 class Porcentaje:
@@ -434,11 +442,11 @@ Porcentaje(120)
 ValueError: un porcentaje va de 0 a 100
 ```
 
-Cambia `Porcentaje(120)` por `Porcentaje(20)`, y se crea. El resto del programa puede confiar en que cualquier `Porcentaje` que le llegue es bueno, sin mirarlo.
+Cambia `Porcentaje(120)` por `Porcentaje(20)`, y se crea. El resto del programa puede confiar en que cualquier `Porcentaje` que le llegue nació bien. Solo se puede estropear después a propósito, escribiendo `p.valor = 500`. Con tu `Fraccion` pasa lo mismo, y la de Python lo impide.
 
 ### Cuándo escribir la tuya
 
-Fracciones, nunca: la de Python es la que hay que usar. Pero cada programa tiene sus propias cosas que van juntas y tienen reglas. Un precio con su moneda, una fecha de entrega, una carta de una baraja. Esas no las trae nadie, y se hacen como esta.
+Fracciones, nunca: la de Python es la que hay que usar. Pero cada programa tiene sus propias cosas que van juntas y tienen reglas. Un precio con su moneda, un pedido con lo que lleva, una carta de una baraja. Esas no las trae Python, y se hacen como esta.
 
 ## Resolver
 
@@ -475,7 +483,7 @@ La función usa fracciones sin saber cómo son por dentro. Si mañana cambias la
 
 ### Un decimal, en fracción
 
-En una receta pone 0,125 litros, y la jarra tiene marcas de cuartos y de octavos. Escribe `desde_decimal`, que recibe el número **en un texto**, con punto, y devuelve la fracción exacta.
+En una receta pone 0,125 litros, y la jarra tiene marcas de cuartos y de octavos. Escribe `desde_decimal`, que recibe el número **en un texto** y devuelve la fracción exacta. Si tiene decimales, van detrás de un punto. Si no, no hay punto.
 
 ```problema
 clase: Usarlo
@@ -497,7 +505,7 @@ def desde_decimal(texto):
     return Fraccion(int(texto.replace(".", "")), 10**cifras)
 ```
 
-Tiene que ser un texto. Si llegara el número 0.1, ya vendría cortado, y de ahí no se puede volver.
+Tiene que ser un texto. Si llegara el número 0.1, ya vendría cortado, y habría que adivinar cuál era.
 
 ### La mayor, sin dividir
 
@@ -532,7 +540,7 @@ Es la mitad de `__add__`: las dos cuentas de la línea 11, comparadas en lugar d
 
 ### Como los egipcios
 
-En el antiguo Egipto escribían las fracciones como suma de otras con un 1 arriba, todas distintas. 3/4 era 1/2 y 1/4. Escribe `egipcia`, que recibe una fracción entre 0 y 1 y devuelve los números de abajo. Hazlo así: quita siempre **la más grande que quepa**, y sigue con lo que queda.
+En el antiguo Egipto escribían casi todas las fracciones como suma de otras con un 1 arriba, todas distintas. 3/4 era 1/2 y 1/4. Escribe `egipcia`, que recibe una fracción entre 0 y 1 y devuelve los números de abajo. Hay muchas maneras. Usa esta, que contó Fibonacci en 1202: quita siempre **la más grande que quepa**, y sigue con lo que queda.
 
 ```problema
 clase: Combinarlo
@@ -561,7 +569,7 @@ def egipcia(f):
     return partes
 ```
 
-Siempre termina, porque el número de arriba baja en cada vuelta. Con decimales no terminaría: nunca quedaría un 0 justo.
+Siempre termina, porque el número de arriba baja en cada vuelta. Con decimales, después de quitar las buenas queda un pellizco que no es 0, y para 0.8 saldría `[2, 4, 20, 24019198012642644]`.
 
 ### Con el divisor de Python
 
@@ -603,4 +611,4 @@ class Fraccion:
 
 Con un número negativo debajo, `math.gcd` da un número positivo, y el signo se queda donde estaba. Sale `1/-6` en lugar de `-1/6`. Vale lo mismo, pero `==` dirá que son distintas, y ese fallo aparecerá muy lejos de aquí.
 
-La primera acertaba **por casualidad**: nadie había escrito que el signo iba arriba. Cuando algo funciona sin que sepas por qué, escríbelo, o un cambio que parece inocente lo romperá.
+La de la ficha acertaba **por casualidad**: nadie había escrito que el signo iba arriba. Cuando algo funciona sin que sepas por qué, escríbelo, o un cambio que parece inocente lo romperá.

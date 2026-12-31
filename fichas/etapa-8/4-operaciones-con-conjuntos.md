@@ -57,9 +57,9 @@ En el dibujo, los cajones son los de tu amiga: cada cromo va al de su última ci
 3: Prepara un conjunto vacío para los comunes.
 4 si veces[4] > len(a): Ya ha preguntado por todos.
 4: Coge el {a[veces[4] - 1]}.
-5 si type(x) is int and x in buscados: ¿Está el {x}? Abre el cajón {x % 10}, y ahí está.
-5 si type(x) is int and any(type(y) is int and y % 10 == x % 10 for y in buscados): ¿Está el {x}? Abre el cajón {x % 10}. Hay algo, pero no es el {x}.
-5 si type(x) is int: ¿Está el {x}? Abre el cajón {x % 10}, y está vacío. No hace falta mirar más.
+5 si type(x) is int and x >= 0 and x in buscados: ¿Está el {x}? Abre el cajón {x % 10}, y ahí está.
+5 si type(x) is int and x >= 0 and any(type(y) is int and y % 10 == x % 10 for y in buscados): ¿Está el {x}? Abre el cajón {x % 10}. Hay algo, pero no es el {x}.
+5 si type(x) is int and x >= 0: ¿Está el {x}? Abre el cajón {x % 10}, y está vacío. No hace falta mirar más.
 5 si x in buscados: ¿Está {x}? Va directo a su sitio, y sí.
 5: ¿Está {x}? Va directo a su sitio, y no.
 6 si x in comunes: Ya lo tenía. Añadirlo otra vez no cambia nada.
@@ -71,7 +71,7 @@ fin: Devuelve {comunes}. Son los que están en las dos listas.
 ```
 
 ```pregunta
-5 si veces[5] in (2, 4) and type(x) is int and x in buscados and all(type(y) is int for y in b): Tienes que saber si está el {x}. ¿Qué cajón abres?
+5 si veces[5] in (2, 4) and type(x) is int and x >= 0 and x in buscados and all(type(y) is int for y in b): Tienes que saber si está el {x}. ¿Qué cajón abres?
 opciones: {list(range(10))}
 respuesta: {x % 10}
 comprobar: {x % 10 if x in luego(6)["buscados"] else None}
@@ -85,7 +85,7 @@ Toca los de `b` para subirlos de uno en uno, y míralos cambiar de cajón. ¿Pue
 
 **Por qué no busca.** En una lista, el sitio de cada cosa depende de cuándo llegó. No hay más remedio que mirar. En un conjunto, el sitio sale de una cuenta hecha con la propia cosa. Para encontrarla se hace la cuenta otra vez. Da igual que haya cinco o cinco millones.
 
-**Por qué no se llena.** Si muchas cosas cayeran en el mismo cajón, habría que mirarlas todas, y volveríamos a la lista. Python lo evita: cuando la cajonera empieza a llenarse, compra otra más grande y lo reparte todo de nuevo.
+**Por qué no se llena.** Si muchas cosas cayeran en el mismo cajón, habría que mirarlas todas, y volveríamos a la lista. Python lo evita de dos maneras. Para elegir el cajón usa todas las cifras, y no solo la última. Y cuando la cajonera empieza a llenarse, compra otra más grande y lo reparte todo de nuevo.
 
 **Lo que se pierde.** Un conjunto no sabe en qué orden llegaron las cosas ni cuántas veces. Por eso `{40, 27}` y `{27, 40}` son el mismo, y no se puede pedir el primero.
 
@@ -107,7 +107,7 @@ print(sorted(faltan | repetidos))
 
 Los que están en los dos, los que te seguirán faltando, y todos juntos. En matemáticas se llaman intersección, diferencia y unión.
 
-**Ya los habías usado.** Un diccionario es un conjunto con algo apuntado al lado de cada cosa. El cuaderno de Fibonacci, en la etapa 7, respondía `n in vistos` sin buscar, por esto mismo.
+**Ya los habías usado.** Un diccionario encuentra las cosas de la misma manera, y lleva algo apuntado al lado de cada una. Además recuerda el orden en que llegaron, y un conjunto no. El cuaderno de Fibonacci, en la etapa 7, respondía `n in vistos` sin buscar, por esto mismo.
 
 ```lineas
 1: Define la función. Recibe dos listas.
@@ -128,7 +128,7 @@ Los que están en los dos, los que te seguirán faltando, y todos juntos. En mat
 
 ## Cambiar
 
-También interesa lo contrario: los cromos que tiene uno de los dos y el otro no, que son los que se pueden cambiar. Escribe `en_una_sola`, que recibe dos listas y devuelve un conjunto con lo que está en una y no en la otra.
+Ahora las dos listas son colecciones enteras, la tuya y la de tu amiga. Escribe `en_una_sola`, que devuelve un conjunto con los cromos que tiene una y le faltan a la otra.
 
 ```cambiar
 funcion: en_una_sola
@@ -166,8 +166,8 @@ interseccion([[1, 2]], [[1, 2]]) = TypeError | Falla. Una lista no puede entrar 
 
 ```arreglo
 caso: interseccion([5, 3, 5, 1], [3, 5])
-pista: ¿De cuál de los dos conjuntos hace falta que sea un conjunto, y de cuál no?
-idea: A `buscados` se le pregunta, y tiene que ser un conjunto. A `comunes` no se le pregunta nada: puede ser una lista, que guarda el orden y las veces.
+pista: Hay dos conjuntos, `buscados` y `comunes`. ¿A cuál se le pregunta si tiene algo?
+idea: Solo a `buscados`, y ese tiene que ser un conjunto. A `comunes` no se le pregunta nada: puede ser una lista, que guarda el orden y las veces.
 prueba: interseccion_en_orden([5, 3, 5, 1], [3, 5]) = [5, 3, 5]; interseccion_en_orden([1, 2], [3]) = []
 ```
 
@@ -178,7 +178,7 @@ interseccion_en_orden
 ```arreglo
 caso: interseccion([[1, 2]], [[1, 2]])
 pista: Si metes una lista en su cajón y después le añades un número, ¿seguirá siendo ese su cajón?
-idea: Una lista puede cambiar, y entonces su sitio ya no sería el suyo. Una pareja, como `(1, 2)`, no cambia nunca. Se pasa cada fila a pareja con `tuple`, y sirve con cualquier número de elementos.
+idea: Una lista puede cambiar, y entonces su sitio ya no sería el suyo. Una tupla, como `(1, 2)`, no cambia nunca. Se pasa cada fila a tupla con `tuple`, y ya puede entrar.
 prueba: interseccion_de_filas([[1, 2], [3, 4]], [[3, 4], [5, 6]]) = {(3, 4)}; interseccion_de_filas([[1, 2, 3]], [[1, 2, 3]]) = {(1, 2, 3)}
 ```
 
@@ -187,13 +187,25 @@ interseccion_de_filas
 ```
 
 ```python-nuevo
-`tuple()`: Pasa una lista a pareja, o a trío, o a lo que mida: `tuple([1, 2])` es `(1, 2)`.
+`tuple()`: Pasa una lista a tupla: `tuple([1, 2])` es `(1, 2)`.
 `{tuple(fila) for fila in b}`: Un conjunto hecho de golpe. Es como una lista hecha de golpe, con llaves.
 ```
 
+Con los objetos de tus clases pasa lo mismo. Al escribir `__eq__` le dijiste a Python cuándo dos fracciones son iguales, pero no en qué cajón va cada una:
+
+```python
+{Fraccion(1, 2)}
+```
+
+```salida
+TypeError: cannot use 'algoritmos.etapa_8.Fraccion' as a set element (unhashable type: 'Fraccion')
+```
+
+Se lo dice otro método, `__hash__`, con una línea: `return hash((self.num, self.den))`. Así las que son iguales van al mismo sitio. La `Fraction` de Python ya lo trae.
+
 **Ya sabes** guardar algo para que preguntar por ello no cueste. Es el mismo cambio que en la etapa 7: un poco de memoria, a cambio de mucho tiempo.
 
-**Hoy** esto está debajo de casi todo. Un navegador lo usa para poner en morado los enlaces que ya visitaste. Un corrector, para saber si una palabra existe. Y Python, cada vez que lee el nombre de una variable: la busca en un diccionario.
+**Hoy** lo usa tu navegador para poner en morado los enlaces que ya visitaste, y un corrector, para saber si una palabra existe. Y el propio Python: guarda los nombres de tus funciones en un diccionario, y los busca ahí cada vez que las llamas.
 
 ## Variantes
 
@@ -201,7 +213,7 @@ Dos maneras de hacerlo sin conjunto. La primera busca, y la segunda aprovecha qu
 
 ### Mirar cada uno contra todos
 
-Lo primero que hiciste a mano: por cada cromo que te falta, mirar todos los de tu amiga.
+Es lo primero que hiciste a mano, pero sin parar al encontrarlo: por cada cromo que te falta, mira todos los de tu amiga.
 
 ```variante
 funcion: interseccion_con_listas
@@ -221,7 +233,7 @@ pista: Por cada uno de los 50 mira los 50.
 explicacion: 50 × 50. La oficial hace 50 preguntas. Con listas diez veces más largas, esta hace cien veces más trabajo, y la oficial, diez.
 ```
 
-El `x not in comunes` del final también busca en una lista. Es el tipo de línea que parece no costar nada, y con muchos datos es la que más tarda.
+El `x not in comunes` del final también busca en una lista. Es el tipo de línea que parece no costar nada, y cuantos más comunes haya, más recorre.
 
 ### Con las dos ordenadas
 
@@ -246,7 +258,7 @@ pista: El 1, el 2, el 3 y el 4 son más pequeños que el 5. ¿Qué dedo avanza? 
 explicacion: El dedo de la primera avanza cuatro veces, y se le acaba la lista. A la segunda no llega a moverla.
 ```
 
-No guarda nada aparte, y el resultado sale ordenado. Así cruzan las bases de datos dos tablas que no caben en la memoria: se leen las dos a la vez, de arriba abajo, una sola vez.
+No guarda nada aparte, y el resultado sale ordenado. Así puede cruzar una base de datos dos tablas que no caben en la memoria: se leen las dos a la vez, de arriba abajo, una sola vez.
 
 ### Cuál usar
 
@@ -284,7 +296,7 @@ Con un conjunto a cada lado, `set(faltan) & set(repetidos)` da lo mismo.
 
 ### Qué hace distinto
 
-Hace las mismas preguntas, y las escribe C. Un detalle: si un conjunto es mucho más pequeño que el otro, `&` recorre el pequeño y pregunta al grande. Con 3 y un millón son 3 preguntas.
+Hace las mismas preguntas, pero está escrito en C. Un detalle: si un conjunto es mucho más pequeño que el otro, `&` recorre el pequeño y pregunta al grande. Con 3 y un millón son 3 preguntas.
 
 ### Cuánto se gana
 
@@ -311,8 +323,7 @@ explicacion: Miles de veces. Al conjunto le cuesta lo mismo con diez que con cie
 ```destinos
 interseccion([5, 3, 5, 1], [3, 5]) = {3, 5} → {5, 3, 1} & {3, 5} = {3, 5} | Sigue | Es lo que es un conjunto: ni orden ni veces.
 interseccion([[1, 2]], [[1, 2]]) = TypeError → set([[1, 2]]) = TypeError | Sigue | No es cosa de tu función. Ningún conjunto admite listas.
-{1, 2}[0] = TypeError | Aparece | No hay primero. Para tener uno hay que ordenarlo antes, con `sorted`.
-{0.1 + 0.2} & {0.3} = set() | Aparece | Con decimales, «casi igual» no es igual, y cada uno va a su cajón.
+{1, 2} & [2, 3] = TypeError | Aparece | El signo solo vale entre dos conjuntos. Tu función admite listas, y `.intersection()` también.
 ```
 
 ### Una costumbre: guardar según lo que vas a preguntar
@@ -339,7 +350,7 @@ Con `bloqueados` en una lista funciona igual, y con tres no se nota. Con cien mi
 
 ### Cuándo escribir la tuya
 
-Cuando «estar» no quiere decir ser exactamente igual. Un conjunto no sabe que 0.30000000000000004 y 0.3 son casi lo mismo, ni que «Ana» y «ana» son la misma persona. O arreglas los datos antes de guardarlos, o los ordenas y comparas los que quedan juntos.
+Cuando «estar» no quiere decir ser exactamente igual. Un conjunto no sabe que 0.30000000000000004 y 0.3 son casi lo mismo, ni que «Ana» y «ana» son la misma persona. Los nombres se arreglan antes de guardarlos, con `.lower()`. Con decimales es mejor ordenarlos, y comparar los que quedan juntos.
 
 ## Resolver
 
@@ -380,7 +391,7 @@ En una línea sería `len(set(lista)) < len(lista)`. Se lee muy bien, pero recor
 
 ### Las letras que faltan
 
-Para probar un tipo de letra se usa una frase con todo el alfabeto. Escribe `letras_que_faltan`, que recibe una frase y devuelve las letras que no salen en ella, en orden y juntas en un texto. Mayúsculas y minúsculas cuentan igual. Las tildes, déjalas.
+Para probar un tipo de letra se usa una frase con todo el alfabeto. Escribe `letras_que_faltan`, que recibe una frase y devuelve las letras que no salen en ella, en orden y juntas en un texto. Mayúsculas y minúsculas cuentan igual, y no hay ninguna tilde.
 
 ```problema
 clase: Usarlo
@@ -413,7 +424,7 @@ Se recorre el alfabeto, y no la frase, porque el alfabeto ya está en orden. Con
 
 ### La racha más larga
 
-Una aplicación guarda los días que has practicado: `[8, 3, 5, 4, 3, 9]`. Están desordenados, y alguno sale dos veces. Tu mejor racha es de 3 días seguidos: el 3, el 4 y el 5. Escribe `racha_mas_larga`, que recibe la lista y devuelve cuántos días tiene. Tiene que servir también para años enteros de datos.
+Una aplicación guarda los días que has practicado: `[8, 3, 5, 4, 3, 9]`. Están desordenados, y alguno sale dos veces. Tu mejor racha es de 3 días seguidos: el 3, el 4 y el 5. Escribe `racha_mas_larga`, que recibe la lista y devuelve cuántos días dura la mejor racha. Tiene que servir también para años enteros de datos.
 
 ```problema
 clase: Darle la vuelta
@@ -476,7 +487,7 @@ def amigos_de_amigos(amigos, persona):
     return sorted(cerca - amigos[persona] - {persona})
 ```
 
-Un diccionario de conjuntos es una red, y así la guardarás en la etapa 12, para buscar caminos en ella.
+Un diccionario de conjuntos es una red. De una manera muy parecida la guardarás en la etapa 12, para buscar caminos en ella.
 
 ### Juntarlas, y ver qué se repite
 
@@ -502,4 +513,4 @@ def interseccion(a, b):
 
 Funciona si en ninguna de las dos hay repetidos, y eso no lo dice en ningún sitio. Quien la use con una lista normal se llevará una sorpresa.
 
-Lo escribieras tú o no, cuando un código da algo por supuesto, busca unos datos que no lo cumplan. Los **repetidos** son de los primeros que hay que probar.
+Lo hayas escrito tú o no, cuando un código da algo por supuesto, busca unos datos que no lo cumplan. Los **repetidos** son de los primeros que hay que probar.
