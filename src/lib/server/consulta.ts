@@ -271,7 +271,7 @@ function versiones({ id: ficha, pasos }: (typeof fichas)[number]) {
 		paso,
 		...dice(nombre)
 	});
-	return pasos.flatMap(({ id: paso, bloques }) =>
+	const todas = pasos.flatMap(({ id: paso, bloques }) =>
 		bloques.flatMap((bloque) => {
 			if (bloque.tipo === 'variante') {
 				const { tipo, otra } = bloque.variante;
@@ -283,6 +283,8 @@ function versiones({ id: ficha, pasos }: (typeof fichas)[number]) {
 			);
 		})
 	);
+	// Un mismo arreglo puede resolver dos casos.
+	return [...new Map(todas.map((una) => [una.nombre, una])).values()];
 }
 const variantesDe = new Map(fichas.map((ficha) => [ficha.algoritmo.funcion, versiones(ficha)]));
 
@@ -425,6 +427,8 @@ export const indice: Entrada[] = [
 	])
 ];
 
+const repetida = indice.find(({ ruta }, i) => indice.findIndex((otra) => otra.ruta === ruta) < i);
+if (repetida) throw new Error(`${repetida.ruta} está dos veces en Consulta`);
 for (const ruta of RUTAS)
 	if (!indice.some((entrada) => entrada.ruta === ruta))
 		throw new Error(`Desde el laboratorio se enlaza ${ruta}, y no existe`);

@@ -38,6 +38,9 @@ test('se busca en todo, y se abre lo que se elige', async ({ page }) => {
 	await expect(resultados(page).first()).toContainText('math.gcd(a, b)');
 	await busca.fill('raíz');
 	await expect(resultados(page).first()).toContainText('Algoritmo');
+	// Resuelve dos límites de su ficha, y aun así sale una sola vez.
+	await busca.fill('heron_seguro');
+	await expect(resultados(page).filter({ hasText: 'Variante' })).toHaveCount(1);
 	await busca.fill('orden criterio');
 	await expect(resultados(page)).toHaveCount(1);
 	await page.keyboard.press('Enter');
