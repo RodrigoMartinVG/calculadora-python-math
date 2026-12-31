@@ -24,6 +24,7 @@ PARTES_DE_PRACTICA = [
     "Cuándo escribir la tuya",
 ]
 MODULOS = sorted((RAIZ / "algoritmos").glob("etapa_*.py"))
+TODOS = "\n\n\n".join(modulo.read_text() for modulo in MODULOS)
 VARIANTES = (RAIZ / "algoritmos" / "variantes.py").read_text()
 TIPOS = ["Punto de partida", "Escrita de otra forma", "Otra idea", "Para casos difíciles"]
 RUTAS = sorted(
@@ -78,7 +79,10 @@ class Variante:
         bloques = dict(separar_bloques(texto))
         self.datos, self.prediccion = campos(bloques["variante"]), bloques["predecir"]
         self.funcion = self.datos["funcion"]
-        self.fuente = motor.extraer(VARIANTES, self.funcion)
+        # Con las que usa y cuyo trabajo también se cuenta, encima.
+        con = self.datos["con"].split(", ") if "con" in self.datos else []
+        codigos = [motor.extraer(TODOS, *con)] if con else []
+        self.fuente = "\n\n".join([*codigos, motor.extraer(VARIANTES, self.funcion)])
         self.ejemplos = [f"{self.funcion}({x})" for x in self.datos["datos"].split("; ")]
 
 
@@ -355,7 +359,12 @@ def test_una_variante_se_puede_medir(par):
     if "mide" in variante.datos:
         partes = [parte.split(" = ") for parte in variante.datos["mide"].split("; ")]
         nombres = [nombre for nombre, _ in partes]
-        lineas = [[int(n) for n in cuales.split(" + ")] for _, cuales in partes]
+        lineas = [
+            [n for n, linea in enumerate(fuente.split("\n"), 1) if linea.startswith(" ")]
+            if cuales == "todas"
+            else [int(n) for n in cuales.split(" + ")]
+            for fuente, (_, cuales) in zip((ficha.fuente, variante.fuente), partes, strict=True)
+        ]
     assert len(nombres) == 2
     ejemplos = re.findall(r"\w+ = (.+?)(?=, \w+ = |$)", ficha.datos["entradas"])
     metodos = [

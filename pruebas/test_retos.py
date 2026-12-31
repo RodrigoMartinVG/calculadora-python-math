@@ -44,12 +44,20 @@ IGUALES = {
         "range(1, len(lista)) → range(0, len(lista))",
         "lista[j - 1] < lista[j] → lista[j - 1] <= lista[j]",
     },
+    # Los iguales ya se han mirado antes.
+    "mergesort": {"a[i] < b[j] → a[i] <= b[j]"},
     # Con un empate, los dos tramos suman lo mismo.
     "subarreglo-maximo": {"actual < 0 → actual <= 0", "actual < 0 → actual < 1"},
 }
 
 # Lo mismo para los problemas, por el nombre de su función.
 IGUALES_PROBLEMAS = {
+    # Siempre juega alguien, y siempre hay al menos una tienda.
+    "rondas": {"personas <= 1 → personas == 1"},
+    "juntar_todas": {
+        "len(listas) == 1 → len(listas) <= 1",
+        "return listas[0] → return listas[-1]",
+    },
     # Un resto nunca es negativo.
     "mcd_torpe": {"a % baldosa + b % baldosa != 0 → a % baldosa + b % baldosa > 0"},
     "coinciden": {"minutos % b != 0 → minutos % b > 0"},

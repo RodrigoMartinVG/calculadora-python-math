@@ -14,6 +14,7 @@ from .etapa_3 import (
     vida,
 )
 from .etapa_4 import acumular, buscar, buscar_maximo, buscar_ordenada, insercion, mejor_tramo
+from .etapa_6 import mergesort, mezclar
 
 __all__ = [
     "a_base",
@@ -30,6 +31,8 @@ __all__ = [
     "insercion",
     "mcd",
     "mejor_tramo",
+    "mergesort",
+    "mezclar",
     "multiplicar",
     "pascal",
     "potencia",

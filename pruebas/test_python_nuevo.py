@@ -3,6 +3,7 @@
 import ast
 import re
 
+import motor
 import pytest
 from test_fichas import MEZCLADOS, RUTAS, Ficha, leer_problemas, separar_bloques
 
@@ -88,6 +89,8 @@ def usa(codigo):
         if tipo in SIMBOLOS | PALABRAS:
             cosas.add((SIMBOLOS | PALABRAS)[tipo])
         match nodo:
+            case ast.FunctionDef(name=nombre) if motor.se_llama(codigo, nombre):
+                cosas.add("Recursión")
             case ast.If(orelse=[ast.If(), *_]):
                 cosas.add("elif")
             case ast.If(orelse=[_, *_]):
@@ -194,7 +197,8 @@ def test_solo_usa_lo_ya_explicado(lugar):
     codigos += [variante.fuente for variante in ficha.variantes]
     codigos += [codigo for p in ficha.problemas for codigo in (p.inicio, p.solucion)]
     codigos += [x for lenguaje, x in separar_bloques(ficha.practica) if lenguaje == "python"]
-    assert set().union(*map(usa, codigos)) - explicado - funciones(ficha.contenido) == set()
+    propias = funciones("\n".join([ficha.contenido, *codigos]))
+    assert set().union(*map(usa, codigos)) - explicado - propias == set()
 
 
 @pytest.mark.parametrize("etapa", MEZCLADOS)

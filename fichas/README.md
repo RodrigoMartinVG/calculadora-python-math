@@ -83,7 +83,7 @@ fallo: El {dicha} falta, pero hay otro antes.
 
 Cada respuesta equivocada explica qué tiene de malo. Se comprueba que todas tengan la suya y que la buena sea lo que pasa en el paso siguiente: su valor tiene que aparecer en alguna variable. Si no aparece tal cual, `comprobar: {expresión}` dice cómo se obtiene con las variables de ese paso y su `linea`.
 
-Una ficha puede hacer varias preguntas distintas: van en el mismo bloque, separadas por una línea en blanco. En `comprobar` también están `fin`, con las variables del último paso, y `luego(3)`, con las de la próxima vez que se llegue a la línea 3.
+Una ficha puede hacer varias preguntas distintas: van en el mismo bloque, separadas por una línea en blanco. En `acierto` y en `fallo` también está `buena`, la respuesta correcta. En `comprobar` también están `fin`, con las variables del último paso, y `luego(3)`, con las de la próxima vez que se llegue a la línea 3.
 
 En `comparar`, la primera línea dice qué se cuenta. Las demás son los métodos, y el de la ficha va al final:
 
@@ -94,6 +94,8 @@ Elevando al cuadrado: {veces[5] + veces[7]}
 ```
 
 En los tres bloques, además de las variables, están `inicio`, con lo que recibió la función, y `veces`, con cuántas veces se llegó a cada línea.
+
+Si la función se llama a sí misma, cambian tres cosas. Los pasos entran en cada llamada, con sus propias variables, y `veces` cuenta las de todas. Las líneas de otra función de la ficha, como `mezclar`, también son pasos si hay frases para ellas, y si no se pasan por alto. Y en lugar de vueltas se cuentan llamadas: `veces 15 mergesort([2, 1])`, con la primera línea de la función.
 
 ## Las variantes
 
@@ -119,7 +121,8 @@ Qué se aprende al compararlas.
 ````
 
 - **`tipo`** es uno de estos: `Punto de partida`, la forma torpe de la que se viene; `Escrita de otra forma`, el mismo trabajo con otro código; `Otra idea`, otro camino, y `Para casos difíciles`, que aguanta lo que la oficial no.
-- **`mide`** dice qué se cuenta de cada una, y en qué líneas: primero la oficial. `productos = 5 + 7` suma dos líneas. También valen las de una función que se enseña encima, como `vecinos`. Sin `mide`, se cuentan las vueltas.
+- **`mide`** dice qué se cuenta de cada una, y en qué líneas: primero la oficial. `productos = 5 + 7` suma dos líneas. También valen las de una función que se enseña encima, como `vecinos`. Con `todas` se cuentan todas las líneas que se ejecutan. Sin `mide`, se cuentan las vueltas.
+- **`con`** son las funciones que usa y ya se han visto, como `mezclar`. No se vuelven a enseñar, pero lo que trabajan se cuenta: sus líneas van delante, en ese orden, y son las primeras que numera `mide`.
 - **`datos`** son los números con los que empieza la tabla, separados por punto y coma. También listas: `[2, -5], 3; [1, 0], 2`. Quien la usa puede añadir los suyos.
 - **`iguales`** dice con qué datos dan lo mismo las dos. Las pruebas lo comprueban con cientos de ellos.
 

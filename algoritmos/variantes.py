@@ -10,6 +10,7 @@ from .etapa_1 import potencia, raiz
 from .etapa_2 import criba
 from .etapa_3 import producto_escalar, sumar, transpuesta, vecinos
 from .etapa_4 import acumular, insercion
+from .etapa_6 import mezclar
 
 
 def mcd_corto(a, b):
@@ -876,6 +877,69 @@ def mejor_racha(lista, normal):
         actual = max(actual + x - normal, 0)
         mejor = max(mejor, actual)
     return mejor
+
+
+def mergesort_de_uno_en_uno(lista):
+    if len(lista) <= 1:
+        return lista
+    primero = lista[:1]
+    demas = mergesort_de_uno_en_uno(lista[1:])
+    return mezclar(primero, demas)
+
+
+def mergesort_de_abajo_arriba(lista):
+    if len(lista) <= 1:
+        return lista
+    trozos = []
+    for x in lista:
+        trozos.append([x])
+    while len(trozos) > 1:
+        if len(trozos) % 2 == 1:
+            trozos.append([])
+        juntos = []
+        for i in range(0, len(trozos), 2):
+            juntos.append(mezclar(trozos[i], trozos[i + 1]))
+        trozos = juntos
+    return trozos[0]
+
+
+def mergesort_con_insercion(lista):
+    if len(lista) <= 8:
+        return insercion(lista)
+    mitad = len(lista) // 2
+    izquierda = mergesort_con_insercion(lista[:mitad])
+    derecha = mergesort_con_insercion(lista[mitad:])
+    return mezclar(izquierda, derecha)
+
+
+def mergesort_mirando_antes(lista):
+    if len(lista) <= 1:
+        return lista
+    mitad = len(lista) // 2
+    izquierda = mergesort_mirando_antes(lista[:mitad])
+    derecha = mergesort_mirando_antes(lista[mitad:])
+    if izquierda[-1] <= derecha[0]:
+        return izquierda + derecha
+    return mezclar(izquierda, derecha)
+
+
+def mergesort_segun(lista, medida):
+    if len(lista) <= 1:
+        return lista
+    mitad = len(lista) // 2
+    a = mergesort_segun(lista[:mitad], medida)
+    b = mergesort_segun(lista[mitad:], medida)
+    juntas = []
+    i = 0
+    j = 0
+    while i < len(a) and j < len(b):
+        if medida(a[i]) <= medida(b[j]):
+            juntas.append(a[i])
+            i += 1
+        else:
+            juntas.append(b[j])
+            j += 1
+    return juntas + a[i:] + b[j:]
 
 
 __all__ = list(DE_VARIANTES)

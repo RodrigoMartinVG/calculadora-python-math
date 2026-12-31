@@ -1,4 +1,5 @@
 /** Cada acción en su sitio: lo de la web arriba, lo del cuaderno en su cabecera y lo del bloque en él. */
+import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import {
@@ -242,11 +243,15 @@ test('un archivo se suelta encima y se abre', async ({ page }) => {
 test('los algoritmos están al comienzo del cuaderno, por etapas', async ({ page }) => {
 	await abrir(page, ['mcd(48, 18)']);
 	const franja = page.locator('details', { hasText: 'from algoritmos import *' });
-	await expect(franja).toContainText('25 algoritmos');
+	const cuantos = /__all__ = \[([^\]]+)\]/.exec(
+		readFileSync('algoritmos/__init__.py', 'utf8')
+	)![1]!;
+	const todos = cuantos.match(/"\w+"/g)!.length;
+	await expect(franja).toContainText(`${todos} algoritmos`);
 	await expect(franja.getByRole('button', { name: 'mcd' })).toBeHidden();
 	await franja.locator('summary').click();
 	await expect(franja).toContainText('Repetir y decidir');
-	await expect(franja.getByRole('button')).toHaveCount(25);
+	await expect(franja.getByRole('button')).toHaveCount(todos);
 	await franja.getByRole('button', { name: 'criba' }).click();
 	await expect(consulta(page).getByRole('heading', { name: 'criba(n)' })).toBeVisible();
 });

@@ -211,6 +211,24 @@ const insercion = [
 	}))
 );
 
+/** mergesort([6, 2, 7, 9, 3, 4, 1, 5]): los trozos en orden miden cada vez el doble. */
+const mergesort = [
+	[6, 2, 7, 9, 3, 4, 1, 5],
+	[2, 6, 7, 9, 3, 4, 1, 5],
+	[2, 6, 7, 9, 1, 3, 4, 5],
+	[1, 2, 3, 4, 5, 6, 7, 9]
+].flatMap((lista, fase, todas): Trazo[] =>
+	lista.map((valor, k) => {
+		const x = k * 16 + Math.floor(k / 2 ** fase) * [0, 10, 24, 0][fase]!;
+		return {
+			d: caja(x + [16, 3, 4, 16][fase]!, 58 - valor * 6, 12, valor * 6),
+			desde: fase,
+			...(fase < todas.length - 1 && { hasta: fase + 1 }),
+			clase: (['tenue', 'tinte', 'tinte', 'pleno'] as const)[fase]!
+		};
+	})
+);
+
 /** acumular([4, 2, 7, 1, 3]): cada total se apoya en el anterior, y un tramo es una diferencia. */
 const acumular: Trazo[] = [
 	{ d: 'M0 58H160', desde: 0, clase: 'tenue' },
@@ -260,6 +278,7 @@ export const esquemas: Record<string, EsquemaDatos> = {
 	buscar_maximo: { fases: 3, trazos: maximo },
 	buscar_ordenada: { fases: 3, trazos: mitades },
 	insercion: { fases: 4, trazos: insercion },
+	mergesort: { fases: 3, trazos: mergesort },
 	acumular: { fases: 6, trazos: acumular },
 	mejor_tramo: { fases: 4, trazos: tramo }
 };

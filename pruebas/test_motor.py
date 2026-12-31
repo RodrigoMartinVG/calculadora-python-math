@@ -138,6 +138,49 @@ def test_guarda_un_numero_limitado_de_pasos():
     assert (r["resultado"], r["total_vueltas"]) == ("0", 5000)
 
 
+SUMA = """def primera(lista):
+    return lista[0]
+
+
+def suma(lista):
+    if len(lista) == 0:
+        return 0
+    return primera(lista) + suma(lista[1:])"""
+
+
+def test_sigue_las_llamadas_de_una_funcion_a_si_misma():
+    r = pasos(SUMA, "suma", ["[4, 2]"], frases="6 si len(lista) == 0: No queda nada.")
+    llamadas = [(c["madre"], c["nivel"], c["datos"], c["devuelve"]) for c in r["llamadas"]]
+    assert llamadas == [
+        (None, 0, {"lista": "[4, 2]"}, "6"),
+        (0, 1, {"lista": "[2]"}, "2"),
+        (1, 2, {"lista": "[]"}, "0"),
+    ]
+    assert (r["total_llamadas"], r["total_vueltas"], r["vueltas"]) == (3, 0, [])
+    for cual, llamada in enumerate(r["llamadas"]):
+        paso = r["pasos"][llamada["entra"]]
+        assert (paso["llamada"], paso["variables"]) == (cual, llamada["datos"])
+    # Lo que devuelve una de dentro no es un paso, y la función sin frases se pasa por alto.
+    assert [paso["linea"] for paso in r["pasos"]] == [6, 8, 6, 8, 6, 7, 8]
+    assert [paso["llamada"] for paso in r["pasos"]] == [0, 0, 1, 1, 2, 2, 0]
+    assert pasos(MCD, "mcd", ["48", "18"])["llamadas"] is None
+
+
+def test_entra_en_la_funcion_que_ayuda_si_hay_algo_que_decir():
+    r = pasos(SUMA, "suma", ["[4]"], frases="2: La primera es {lista[0]}.")
+    dentro = [paso for paso in r["pasos"] if paso.get("dentro")]
+    assert [(p["dentro"], p["linea"], p["frase"]) for p in dentro] == [
+        ("primera", 2, "La primera es 4.")
+    ]
+
+
+def test_cuenta_todas_las_llamadas_aunque_guarde_solo_las_primeras():
+    doble = "def f(n):\n    if n == 0:\n        return 0\n    return f(n - 1) + f(n - 1)"
+    r = pasos(doble, "f", ["10"])
+    assert r["total_llamadas"] == 2**11 - 1 > len(r["llamadas"])
+    assert len(r["pasos"]) == motor.MAX_PASOS
+
+
 def test_compara_dos_metodos_con_los_mismos_datos():
     contar = "def f(a, b):\n    while a > 0:\n        a = a - 1\n    return a"
     metodos = [(MCD, "mcd", [3]), (contar, "f", [])]

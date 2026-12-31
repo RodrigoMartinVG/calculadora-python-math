@@ -11,6 +11,7 @@ import Horner from './Horner.svelte';
 import Insercion from './Insercion.svelte';
 import Intervalos from './Intervalos.svelte';
 import Maximo from './Maximo.svelte';
+import Mergesort from './Mergesort.svelte';
 import Mitades from './Mitades.svelte';
 import { entero, lista, matriz } from './numeros.ts';
 import Pascal from './Pascal.svelte';
@@ -197,5 +198,10 @@ export const figuras: Record<string, Figura> = {
 		componente: Tramo,
 		cabe: (r) => tira(r, 99, 64),
 		aviso: 'El dibujo sale con entre 1 y 64 enteros de hasta 2 cifras.'
+	},
+	mergesort: {
+		componente: Mergesort,
+		cabe: (r) => tira(r, 999, 10),
+		aviso: 'El dibujo sale con entre 1 y 10 enteros de hasta 3 cifras.'
 	}
 };

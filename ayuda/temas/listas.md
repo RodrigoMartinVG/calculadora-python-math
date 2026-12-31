@@ -1,7 +1,7 @@
 # Listas: buscar y ordenar
 
 resumen: Encontrar algo, ordenar, contar y sumar trozos de una lista.
-algoritmos: buscar_maximo, buscar, buscar_ordenada, insercion, acumular, mejor_tramo
+algoritmos: buscar_maximo, buscar, buscar_ordenada, insercion, mezclar, mergesort, acumular, mejor_tramo
 librerias: bisect, collections, itertools
 
 Las posiciones empiezan en 0. Para listas cortas cualquier forma sirve. Con miles de elementos, lo que más cambia es si la lista está ordenada o no.

@@ -76,6 +76,16 @@ def buscar_bucles(fuente, funcion):
     return []
 
 
+def se_llama(fuente, funcion):
+    """Si una función se usa a sí misma."""
+    return any(
+        isinstance(hijo, ast.Call) and getattr(hijo.func, "id", None) == funcion
+        for nodo in ast.parse(fuente).body
+        if isinstance(nodo, ast.FunctionDef) and nodo.name == funcion
+        for hijo in ast.walk(nodo)
+    )
+
+
 def nombres(destino):
     return [x.id for x in ast.walk(destino) if isinstance(x, ast.Name)] if destino else []
 
@@ -159,6 +169,9 @@ class Ejecucion:
         self.recorre, self.dentro = [], []
         self.anterior = 0
         self.abierta = None
+        self.recursiva = False
+        self.llamadas, self.pendientes = [], []
+        self.total_llamadas = 0
         self.finales = {}
         self.marco = None
         self.valor = self.error = None
@@ -171,7 +184,9 @@ class Ejecucion:
             self.funcion = next(nodo for nodo in arbol if isinstance(nodo, ast.Call)).func.id
             ambiente.pop(self.funcion, None)  # se prueba la que se escribió, no la de la librería
             codigo = compile(fuente, ARCHIVO, "exec")
-            bucles = buscar_bucles(fuente, self.funcion)
+            self.recursiva = se_llama(fuente, self.funcion)
+            # Cuando se llama a sí misma, lo que se cuenta son las llamadas.
+            bucles = [] if self.recursiva else buscar_bucles(fuente, self.funcion)
             if bucles:
                 self.condicion, self.primera, self.recorre = bucles[0]
                 self.dentro = [(condicion, primera) for condicion, primera, _ in bucles[1:]]
@@ -194,27 +209,66 @@ class Ejecucion:
             if self.lineas > LIMITE:
                 raise Detenido
         if marco.f_code.co_name != self.funcion:
-            if evento == "line":  # las que se enseñan encima, como `vecinos`, solo se cuentan
+            # Las que se enseñan encima, como `vecinos`, solo se cuentan. Menos las líneas de las
+            # que la ficha dice algo: en esas también se para.
+            if evento == "line" and str(marco.f_lineno) in self.frases:
+                self.anotar(marco.f_lineno, marco.f_locals, evento, dato, marco.f_code.co_name)
+            elif evento == "line":
                 self.veces[marco.f_lineno] += 1
             return self.seguir
         if self.marco is None:
             self.marco = marco
-        if marco is self.marco and evento in ("line", "return"):
-            self.anotar(marco.f_lineno, marco.f_locals, evento, dato)
+        if self.recursiva and evento == "call":
+            self.abrir_llamada(marco.f_locals)
+        elif self.recursiva and evento == "return":
+            self.cerrar_llamada(dato)
+        # Al volver de una llamada de dentro no se para: se sigue en la que la hizo.
+        if marco is self.marco or (self.recursiva and evento == "line"):
+            if evento in ("line", "return"):
+                self.anotar(marco.f_lineno, marco.f_locals, evento, dato)
         return self.seguir
 
-    def anotar(self, linea, variables, evento, dato):
+    def abrir_llamada(self, variables):
+        """Quién la hizo, con qué datos y en qué paso empieza."""
+        self.total_llamadas += 1
+        cual = None
+        if len(self.pasos) < MAX_PASOS:
+            cual = len(self.llamadas)
+            self.llamadas.append(
+                {
+                    "madre": self.pendientes[-1] if self.pendientes else None,
+                    "nivel": len(self.pendientes),
+                    "datos": {k: texto(v) for k, v in variables.items()},
+                    "entra": len(self.pasos),
+                    "sale": None,
+                    "devuelve": None,
+                }
+            )
+        self.pendientes.append(cual)
+
+    def cerrar_llamada(self, dato):
+        cual = self.pendientes.pop()
+        if cual is not None and len(self.pasos) < MAX_PASOS:
+            self.llamadas[cual].update(sale=len(self.pasos), devuelve=texto(dato))
+
+    def anotar(self, linea, variables, evento, dato, dentro=None):
+        """Un paso. `dentro` es la función a la que se ha entrado, si no es la de la ficha."""
         if self.inicio is None:
             self.inicio = deepcopy(dict(variables))
         if evento == "line":
             self.veces[linea] += 1
-            self.anotar_vuelta(linea, variables)
+            if not dentro:
+                self.anotar_vuelta(linea, variables)
         else:
             self.cerrar_vuelta(variables)
             self.finales = dict(variables)
         self.total_pasos += 1
         if len(self.pasos) < MAX_PASOS:
             paso = {"linea": linea, "variables": {k: texto(v) for k, v in variables.items()}}
+            if self.recursiva:
+                paso["llamada"] = self.pendientes[-1] if self.pendientes else 0
+            if dentro:
+                paso["dentro"] = dentro
             # La ficha puede mirar también con qué se empezó y cuántas veces pasó cada línea.
             variables = {**variables, "inicio": self.inicio, "veces": self.veces}
             if evento == "return":
@@ -247,7 +301,7 @@ class Ejecucion:
             "contesta": {
                 str(dicha): elegir(
                     pregunta["acierto" if dicha == buena else "fallo"],
-                    {**variables, "dicha": dicha},
+                    {**variables, "dicha": dicha, "buena": buena},
                 )
                 for dicha in opciones
             },
@@ -390,6 +444,8 @@ def pedir_pasos(fuente, funcion, entradas, ejemplos, guion):
         "total_pasos": e.total_pasos,
         "total_vueltas": e.total_vueltas,
         "total_dentro": e.total_dentro if e.dentro else None,
+        "llamadas": e.llamadas if e.recursiva else None,
+        "total_llamadas": e.total_llamadas,
     }
 
 

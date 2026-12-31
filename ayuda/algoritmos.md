@@ -365,6 +365,38 @@ insercion([5, 2, 4]), sorted([5, 2, 4])
 ([2, 4, 5], [2, 4, 5])
 ```
 
+## mezclar
+
+recibe: dos listas, cada una ya en orden
+da: una sola lista, en orden
+
+En Python es `merge`, de `heapq`, que admite más de dos. No crea la lista: `list` recoge lo que va dando. Si alguna no venía en orden, ninguna de las dos avisa.
+
+```python
+from heapq import merge
+
+mezclar([2, 5, 8], [1, 6, 7]), list(merge([2, 5, 8], [1, 6, 7]))
+```
+
+```salida
+([1, 2, 5, 6, 7, 8], [1, 2, 5, 6, 7, 8])
+```
+
+## mergesort
+
+recibe: una lista
+da: otra lista, ordenada
+
+En Python es `sorted`, que usa la misma idea y tarda decenas de veces menos. Con listas largas, esta tarda mucho menos que `insercion`.
+
+```python
+mergesort([6, 2, 7, 9, 3]), sorted([6, 2, 7, 9, 3])
+```
+
+```salida
+([2, 3, 6, 7, 9], [2, 3, 6, 7, 9])
+```
+
 ## acumular
 
 recibe: una lista de números

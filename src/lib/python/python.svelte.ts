@@ -23,6 +23,21 @@ export interface Paso {
 	/** El trabajo que lleva hecho cada método que se compara. */
 	comparar: (number | null)[];
 	devuelve?: string;
+	/** De qué llamada es, cuando la función se llama a sí misma. */
+	llamada?: number;
+	/** La función de encima en la que se está, si no es la de la ficha. */
+	dentro?: string;
+}
+/** Una de las veces que se llamó a una función que se llama a sí misma. */
+export interface Llamada {
+	/** La que la hizo. */
+	madre: number | null;
+	nivel: number;
+	datos: Record<string, string>;
+	/** Paso en el que empieza, y primer paso en el que ya ha terminado. */
+	entra: number;
+	sale: number | null;
+	devuelve: string | null;
 }
 export interface Pregunta {
 	frase: string;
@@ -62,6 +77,10 @@ export interface Recorrido extends Resumen {
 	total_vueltas: number;
 	/** null si no hay un bucle dentro de otro. */
 	total_dentro: number | null;
+	/** null si la función no se llama a sí misma. */
+	llamadas: Llamada[] | null;
+	/** Con muchos pasos solo se guardan las primeras. */
+	total_llamadas: number;
 }
 /** Un archivo con una función más. Con `linea`, estaba mal escrito y no se tocó. */
 export type Guardada =

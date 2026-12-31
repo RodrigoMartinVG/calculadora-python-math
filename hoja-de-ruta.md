@@ -6,7 +6,30 @@ Qué está hecho, qué se está haciendo y qué viene. Cambia a medida que se av
 
 ## Ahora
 
-**Una estética más industrial, y un laboratorio más directo** · En marcha
+**Bloque 2. Técnicas** · En marcha
+
+Las etapas 5 a 8, con 23 fichas. Al terminarlo podrás resolver ecuaciones para las que no hay fórmula, y partir un problema en otros más chicos. Qué lleva cada ficha está en [docs/recorrido.md](docs/recorrido.md#bloque-2-técnicas).
+
+Empieza por Mergesort, aunque sea la última de su etapa, porque es la que más pide a la web: una función que se llama a sí misma. Si el dibujo, los pasos y las pruebas aguantan con ella, aguantan con las demás. En el primer bloque se hizo igual con la criba.
+
+Las fichas nacen ya completas, con los nueve pasos y «Rómpelo». No habrá que volver a abrirlas.
+
+- [x] Entrega 26. **Mergesort**. Por revisar
+  - [x] Qué lleva la ficha, en [docs/recorrido.md](docs/recorrido.md#66-mergesort), y el plan del bloque, aquí
+  - [x] «Ejecutar» sigue una función que se llama a sí misma: cada llamada con sus variables, un botón para pasar por alto la que no interesa y una tabla con lo que recibe y devuelve cada una
+  - [x] El dibujo de las llamadas: las cartas bajan al partir y suben al juntar
+  - [x] La ficha, con sus nueve pasos, cuatro problemas y una función para romper
+  - [x] Una lectura de principio a fin. Encontró 29 cosas, y están corregidas. La más seria: la ficha decía que te fíes de la función, y no por qué puedes
+  - [x] Todo comprobado en Chrome, en Safari y en un teléfono simulado
+- [ ] Entrega 27. **La etapa 5, Acercarse**, en dos partes
+  - [ ] Lo que la web tiene que aprender, y las tres primeras fichas: Herón, punto flotante y bisección. Escribir una función como dato, ver el error de un decimal y dibujar una curva
+  - [ ] Derivada, Newton, trapecio y Simpson, los problemas mezclados y el cierre
+- [ ] Entrega 28. **La etapa 6, Recursión**: las cinco que faltan, los problemas mezclados y el cierre. Factorial pasa a explicar la recursión, y Mergesort deja de hacerlo
+- [ ] Entrega 29. **La etapa 7, Recordar**: sus cinco fichas, los mezclados y el cierre. La web aprende a dibujar diccionarios, y llamadas que ya no se repiten
+- [ ] Entrega 30. **La etapa 8, Construir objetos**: sus cinco fichas, los mezclados y el cierre. La web aprende a enseñar código con clases, y un objeto por dentro
+- [ ] Recoger lo que digas del bloque
+
+**Una estética más industrial, y un laboratorio más directo** · Por revisar
 
 Trajiste una imagen de cómo podría verse el laboratorio, hecha con otra inteligencia artificial, y te gusta más que lo que hay. Comparada con nuestra pantalla, gana en tres cosas: se ve qué va junto, hay un solo botón principal y cada cosa se reconoce por su icono y no por un subrayado.
 
@@ -188,6 +211,17 @@ Cada una es un pull request que se publica terminado.
 | 25, primera parte | **Usarla a solas** | Leída sin escribir código, seguir por lo que te falta, repaso con otros números y un escalón antes del cierre | Por revisar |
 | 25, segunda parte | **Buenas prácticas en los problemas** | Tu propio caso, del fallo al paso a paso y romper un código | Por revisar |
 
+## Entregas del segundo bloque
+
+| | Entrega | Qué incluye | Estado |
+|---|---|---|---|
+| 26 | **Mergesort** | La ficha completa. Con ella llegan la recursión, seguir las llamadas y el dibujo que las enseña | Por revisar |
+| 27, primera parte | **Etapa 5** | Funciones como entrada, decimales con su error y curvas. Herón, punto flotante y bisección | |
+| 27, segunda parte | **Etapa 5 completa** | Derivada, Newton, trapecio y Simpson, los mezclados y el cierre | |
+| 28 | **Etapa 6 completa** | Factorial, Hanoi, permutaciones, subconjuntos y determinante, los mezclados y el cierre | |
+| 29 | **Etapa 7 completa** | Fibonacci, particiones, monedas, subsecuencia y distancia, los mezclados y el cierre | |
+| 30 | **Etapa 8 completa** | Fracciones, polinomios, división, conjuntos y relaciones, los mezclados y el cierre | |
+
 ## Los cuatro bloques
 
 Cada bloque empieza por la ficha que más exige a la web, terminada como cualquier otra. Así, si el formato no aguanta, se sabe con una ficha y no con veinte.
@@ -210,7 +244,7 @@ Las entregas de cada bloque se detallan al llegar, con lo aprendido en el anteri
 | 3. Tablas | 5 de 5 |
 | 4. Buscar y ordenar | 5 de 5 |
 | 5. Acercarse | 0 de 7 |
-| 6. Recursión | 0 de 6 |
+| 6. Recursión | 1 de 6 |
 | 7. Recordar | 0 de 5 |
 | 8. Construir objetos | 0 de 5 |
 | 9. Transformar | 0 de 5 |
@@ -228,6 +262,9 @@ Lo que se decidió distinto de lo previsto, y por qué.
 
 | Fecha | Cambio | Motivo |
 |---|---|---|
+| 30 dic 2026 | Las fichas del bloque 2 se escriben completas desde el principio, y la etapa 5 va en dos partes | En el primer bloque hubo que abrirlas dos veces, porque el formato se fue encontrando. Y la etapa 5 trae siete fichas y tres cosas nuevas para la web |
+| 30 dic 2026 | Mergesort explica la recursión hasta que llegue la primera ficha de su etapa | Se publica antes. Pasó lo mismo con la criba y las listas |
+| 30 dic 2026 | El reto de Mergesort es no repetir números, y no contar comparaciones | Contar pide que la función devuelva dos cosas a la vez, y es mucho para un primer reto con recursión. Queda en el último problema, con casi todo escrito |
 | 30 dic 2026 | La entrega 25 va en dos partes, y el repaso pasa de las páginas de etapa a la suya | Son dos cosas distintas de probar. Y el repaso preguntaba lo mismo en cada etapa, también por fichas sin leer |
 | 30 dic 2026 | A la entrega 25 se suman buenas prácticas dentro de los problemas. No entran escribir las pruebas antes que el código, los avisos de estilo, los tipos ni Git | Preguntaste cuáles ayudan a aprender sin ser una traba. Las fichas ya cuentan una cada una, pero en los problemas no se usaba ninguna. Las que se quedan fuera cortan cuando se está pensando el algoritmo, o piden programas más grandes |
 | 30 dic 2026 | A la entrega 24 se suman los mandos y el aspecto de «Ver paso a paso» | «Reproducir» es de vídeo: para entender un código, lo principal es avanzar tú |

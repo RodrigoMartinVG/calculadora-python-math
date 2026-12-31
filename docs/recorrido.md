@@ -15,7 +15,7 @@ De cada ficha se dice:
 - **Se mide.** Qué dos cosas se comparan, y qué se descubre.
 - **Una costumbre.** Lo que hace fiable un programa, además de su algoritmo.
 
-Las cinco últimas están escritas en el bloque 1. En los demás se deciden al llegar a cada etapa.
+Las cinco últimas están escritas en el bloque 1 y en Mergesort, que abre el 2. En los demás se deciden al llegar a cada etapa.
 
 De cada etapa se dice qué pregunta la abre, cómo se presenta y qué se contesta al terminarla. De cada bloque, qué se sabrá hacer. Esos párrafos salen en la web tal como están aquí.
 
@@ -538,6 +538,8 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 
 **Pregunta de apertura.** ¿Cómo se resuelve un problema usando el mismo problema, pero más chico?
 
+**Presentación.** Para ordenar cien fichas de una biblioteca puedes repartirlas entre dos personas, y juntar después los dos montones. ¿Y qué hace cada una con sus cincuenta? Lo mismo: repartirlas. Hay muchos problemas así, que por dentro llevan otro igual y más chico. En Python se escriben con una función que se llama a sí misma, y con un caso tan fácil que ya no hace falta llamar a nadie.
+
 **Problema de cierre.** Encontrar los 8 cuadrados mágicos de 3 × 3 probando ordenaciones.
 
 **El laboratorio gana.** Enumerar permutaciones y subconjuntos, y calcular determinantes.
@@ -599,10 +601,18 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 `mergesort(lista)`
 
 - **Sabrás explicar por qué** partir y unir cuesta menos que comparar todos con todos.
-- **Python nuevo:** nada, solo lo ya visto.
-- **Dibujo:** llamadas. *Compara:* inserción y mergesort con los mismos datos.
-- **Cambiar:** contar comparaciones.
-- **Al límite:** Con listas muy cortas gana la inserción.
+- **Se empieza por** dos montones de cartas que ya vienen en orden: para juntarlos basta con mirar el de arriba de cada uno.
+- **Python nuevo:** nada, solo lo ya visto. Pero se hace la primera de su etapa, y hasta que lleguen las otras explica ella la recursión. En la práctica, `merge()`, de `heapq`.
+- **Dibujo:** llamadas. *Compara:* inserción y mergesort con los mismos datos. Las cartas bajan al partir y suben al juntar. *Pregunta:* ¿Con cuántas comparaciones se juntan estos dos montones?
+- **Cambiar:** quedarse con cada número una sola vez. Contar comparaciones pide devolver dos cosas a la vez, y pasa a los problemas.
+- **Al límite:** Con listas muy cortas gana la inserción. Una lista que ya venía en orden se parte entera igual. Y los números leídos de un archivo son textos: «10» va antes que «9».
+- **Se resuelve:** mirar, antes de juntar, si la segunda mitad empieza donde acaba la primera. Y dar una función que diga qué se compara, que es el `key` de `sorted`.
+- **Variantes:** partir en uno y los demás (`mergesort_de_uno_en_uno`), que es la inserción otra vez, y enseña que lo que ahorra es partir por la mitad. Sin recursión, de abajo arriba (`mergesort_de_abajo_arriba`). Y con la inserción en los trozos cortos (`mergesort_con_insercion`), como hace Python.
+- **En la práctica:** `sorted` para ordenar, y `merge`, de `heapq`, para juntar lo que ya está en orden, aunque no quepa en la memoria.
+- **Se mide:** `mergesort` y `sorted`. Al revés que con la inserción, la ventaja casi no crece: la idea es la misma.
+- **Una costumbre:** partir un programa en piezas que se prueban por separado.
+- **Resolver:** dos colas que se juntan en una (`una_sola_fila`), las rondas de un torneo (`rondas`), los diarios de varias tiendas (`juntar_todas`) y cuánto desorden hay en una lista muy larga (`desorden_rapido`).
+- **Rómpelo:** se pierde lo que queda en el segundo montón. Falta un caso: una lista que ya venía en orden.
 
 
 ## Etapa 7. Recordar

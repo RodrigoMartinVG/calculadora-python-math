@@ -163,3 +163,11 @@ def test_lo_que_dice_la_explicacion_de_las_listas():
     buena, rota = las_dos("subarreglo-maximo")
     assert (buena([4, -1, 5]), rota([4, -1, 5])) == (8, 5)
     assert rota([3, 0, 4]) == buena([3, 0, 4]) == 7  # solo corta en los negativos
+
+    buena, rota = las_dos("mergesort")
+    for lista in itertools.permutations(range(5)):
+        lista = list(lista)
+        assert set(rota(lista)) <= set(buena(lista))
+        if lista == sorted(lista):
+            assert rota(lista) == lista[:1]  # «solo queda la primera carta»
+        assert (rota(lista) == sorted(lista)) == (len(rota(lista)) == len(lista))

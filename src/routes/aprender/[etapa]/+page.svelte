@@ -13,6 +13,10 @@
 	const mezcladosHechos = $derived(
 		mezclados ? (almacen.avance(mezclados.id).problemas?.length ?? 0) : 0
 	);
+	/** Las que todavía no están escritas. */
+	const faltan = $derived(
+		etapa.temas.filter((tema) => !etapa.fichas.some(({ titulo }) => titulo === tema))
+	);
 	function estado(id: string, problemas: number) {
 		const { paso, leida, resuelta, problemas: hechos = [] } = almacen.avance(id);
 		if (!paso) return '';
@@ -48,6 +52,9 @@
 		</li>
 	{/each}
 </ol>
+{#if faltan.length}
+	<p class="faltan lectura">En preparación: {faltan.join(', ')}.</p>
+{/if}
 
 {#if mezclados}
 	<section class="lectura" aria-labelledby="mezclados">
@@ -109,5 +116,9 @@
 	}
 	ol {
 		margin-top: 2rem;
+	}
+	.faltan {
+		margin-top: 1rem;
+		color: var(--gris);
 	}
 </style>

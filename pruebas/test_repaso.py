@@ -50,6 +50,7 @@ def test_lo_que_dicen_las_explicaciones():
             antes > x for i, x in enumerate(lista) for antes in lista[:i]
         ),
         "sumas-acumuladas": lambda lista: sum(lista[1:4]),
+        "mergesort": lambda lista: 2 * len(lista) - 1,
     }
     for ruta in RUTAS:
         ficha = Ficha(ruta)

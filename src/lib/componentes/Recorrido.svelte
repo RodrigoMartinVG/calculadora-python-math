@@ -1,4 +1,6 @@
 <script lang="ts">
+	import CornerDownRight from '@lucide/svelte/icons/corner-down-right';
+	import RedoDot from '@lucide/svelte/icons/redo-dot';
 	import Shapes from '@lucide/svelte/icons/shapes';
 	import Table from '@lucide/svelte/icons/table';
 	import Variable from '@lucide/svelte/icons/variable';
@@ -31,7 +33,31 @@
 	const columnas = $derived(recorrido.columnas.filter(enTabla));
 	const nuevas = $derived(recorrido.nuevas.filter(enTabla));
 	const paso = $derived(recorrido.pasos[actual]);
-	const previas = $derived(recorrido.pasos[actual - 1]?.variables);
+	const llamadas = $derived(recorrido.llamadas);
+	/** Cada llamada tiene sus variables: se comparan con las del último paso de la misma. */
+	const previas = $derived(
+		recorrido.pasos
+			.slice(0, actual)
+			.findLast(({ llamada, dentro }) => llamada === paso?.llamada && dentro === paso?.dentro)
+			?.variables
+	);
+	/** `mergesort([6, 3])` */
+	const escrita = (cual: number) =>
+		`${algoritmo.funcion}(${Object.values(llamadas?.[cual]?.datos ?? {})
+			.map((dato) => resumir(dato, 30))
+			.join(', ')})`;
+	/** Cuántas llamadas hay a medias en un paso. */
+	const hondura = (cual: number) => {
+		const { llamada = 0, dentro } = recorrido.pasos[cual]!;
+		return (llamadas?.[llamada]?.nivel ?? 0) * 2 + (dentro ? 1 : 0);
+	};
+	/** Si esta línea llama a una función, el paso en el que ya ha terminado. */
+	const despues = $derived.by(() => {
+		if (!llamadas || !recorrido.pasos[actual + 1]) return null;
+		if (hondura(actual + 1) <= hondura(actual)) return null;
+		const lugar = recorrido.pasos.findIndex((_, i) => i > actual && hondura(i) <= hondura(actual));
+		return lugar < 0 ? null : lugar;
+	});
 	/** La fila del final solo cuenta algo si le queda algún valor que enseñar. */
 	const visibles = $derived(
 		recorrido.vueltas.filter(
@@ -87,9 +113,14 @@
 	const maximo = $derived(Math.max(1, ...medidas.filter(Number.isFinite)));
 	const parte = (valor: string) => Math.max(0, Number(valor) / maximo || 0);
 
-	// La tabla se llena al avanzar: que siempre se vea la última fila.
+	// La tabla se llena al avanzar: que siempre se vea la fila de ahora, sin mover la página.
 	$effect(() => {
-		if (rueda && visibles.length) rueda.scrollTop = rueda.scrollHeight;
+		void actual;
+		const fila = rueda?.querySelector<HTMLElement>('.activa');
+		if (!rueda || !fila) return;
+		const arriba = fila.offsetTop - (rueda.querySelector('thead')?.offsetHeight ?? 0);
+		const abajo = fila.offsetTop + fila.offsetHeight - rueda.clientHeight;
+		rueda.scrollTop = Math.max(abajo, Math.min(arriba, rueda.scrollTop));
 	});
 </script>
 
@@ -162,15 +193,31 @@
 						</div>
 					{/if}
 				</div>
-				<Mandos bind:this={mandos} bind:actual cuantos={recorrido.pasos.length} espera={abierta} />
+				<Mandos bind:this={mandos} bind:actual cuantos={recorrido.pasos.length} espera={abierta}>
+					{#if llamadas}
+						<button
+							type="button"
+							title="Ir a cuando la función a la que se llama ya ha terminado"
+							disabled={despues === null}
+							onclick={() => mandos?.mover(despues)}
+						>
+							<RedoDot />Pasar por alto
+						</button>
+					{/if}
+				</Mandos>
 				{#if recorrido.total_pasos > recorrido.pasos.length}
 					<p class="nota">Aquí se ven solo los primeros {recorrido.pasos.length} pasos.</p>
 				{/if}
 			</div>
 		</div>
 		<div class="pieza">
-			<p class="cabecera"><Variable />Variables</p>
-			<div class="variables">
+			<p class="cabecera">
+				<Variable />Variables
+				{#if llamadas}
+					<span class="duena">de <code>{paso.dentro ?? escrita(paso.llamada ?? 0)}</code></span>
+				{/if}
+			</p>
+			<div class={['variables', { cambian: llamadas }]}>
 				{#if conFlujo}
 					<FlujoEuclides {recorrido} {actual} />
 				{:else}
@@ -181,47 +228,67 @@
 	</div>
 
 	<div class="pieza tabla">
-		<h2 id="vueltas" class="cabecera"><Table />Vuelta por vuelta</h2>
+		<h2 id="vueltas" class="cabecera">
+			<Table />{llamadas ? 'Llamada por llamada' : 'Vuelta por vuelta'}
+		</h2>
 		<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 		<div class="rueda" bind:this={rueda} tabindex="0" role="region" aria-labelledby="vueltas">
-			<table>
-				<thead>
-					<tr>
-						<th>Vuelta</th>
-						{#each [...columnas, ...nuevas] as columna (columna)}
-							<th><code>{columna}</code></th>
-						{/each}
-						{#if extra}<th><code>{extra}</code></th>{/if}
-						{#if conDentro}<th>Vueltas de dentro</th>{/if}
-					</tr>
-				</thead>
-				<tbody>
-					{#each visibles as vuelta, i (vuelta.paso)}
-						<tr class={{ activa: i === visibles.length - 1 }}>
-							<td>{vuelta.numero ?? 'fin'}</td>
-							{#each columnas as columna (columna)}
-								{@render celda(vuelta.valores[columna])}
-							{/each}
-							{#each nuevas as columna (columna)}
-								{@render celda(
-									vuelta.cierre !== null && vuelta.cierre <= actual
-										? vuelta.nuevas[columna]
-										: undefined
-								)}
-							{/each}
-							{#if extra}<td>{vuelta.extra ?? ''}</td>{/if}
-							{#if conDentro}
-								{@render celda(
-									vuelta.cierre !== null && vuelta.cierre <= actual
-										? `${vuelta.dentro}`
-										: undefined,
-									true
-								)}
+			{#if llamadas}
+				<table class="llamadas">
+					<thead><tr><th>Llamada</th><th>Devuelve</th></tr></thead>
+					<tbody>
+						{#each llamadas as { nivel, entra, sale, devuelve }, i (i)}
+							{#if entra <= actual}
+								<tr class={{ activa: i === paso.llamada }}>
+									<td style:--nivel={nivel}>
+										{#if nivel}<CornerDownRight />{/if}<code>{escrita(i)}</code>
+									</td>
+									<td>{sale !== null && sale <= actual ? resumir(devuelve ?? '') : ''}</td>
+								</tr>
 							{/if}
+						{/each}
+					</tbody>
+				</table>
+			{:else}
+				<table>
+					<thead>
+						<tr>
+							<th>Vuelta</th>
+							{#each [...columnas, ...nuevas] as columna (columna)}
+								<th><code>{columna}</code></th>
+							{/each}
+							{#if extra}<th><code>{extra}</code></th>{/if}
+							{#if conDentro}<th>Vueltas de dentro</th>{/if}
 						</tr>
-					{/each}
-				</tbody>
-			</table>
+					</thead>
+					<tbody>
+						{#each visibles as vuelta, i (vuelta.paso)}
+							<tr class={{ activa: i === visibles.length - 1 }}>
+								<td>{vuelta.numero ?? 'fin'}</td>
+								{#each columnas as columna (columna)}
+									{@render celda(vuelta.valores[columna])}
+								{/each}
+								{#each nuevas as columna (columna)}
+									{@render celda(
+										vuelta.cierre !== null && vuelta.cierre <= actual
+											? vuelta.nuevas[columna]
+											: undefined
+									)}
+								{/each}
+								{#if extra}<td>{vuelta.extra ?? ''}</td>{/if}
+								{#if conDentro}
+									{@render celda(
+										vuelta.cierre !== null && vuelta.cierre <= actual
+											? `${vuelta.dentro}`
+											: undefined,
+										true
+									)}
+								{/if}
+							</tr>
+						{/each}
+					</tbody>
+				</table>
+			{/if}
 		</div>
 	</div>
 {/if}
@@ -241,6 +308,10 @@
 	.variables {
 		padding: 1rem;
 		contain: inline-size;
+	}
+	/* En cada llamada hay unas: se guarda el sitio, para que los mandos no salten. */
+	.cambian {
+		min-height: 19rem;
 	}
 	.escena {
 		display: flex;
@@ -279,6 +350,12 @@
 		flex: 1 1 14rem;
 		margin: 0;
 	}
+	/* De qué llamada son. Si no cabe, se corta: entera está en la tabla de abajo. */
+	.duena {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
 	.tabla {
 		margin-top: 1rem;
 		overflow: clip;
@@ -308,6 +385,21 @@
 	td {
 		white-space: nowrap;
 	}
+	/* Cada llamada, un poco más adentro que la que la hizo. */
+	.llamadas td:first-child {
+		padding-left: calc(1rem + var(--nivel) * 1.25rem);
+	}
+	/* En el teléfono, una llamada larga baja de línea y se sigue viendo lo que devuelve. */
+	.llamadas :is(td, code) {
+		white-space: normal;
+	}
+	.llamadas :global(svg) {
+		margin: -0.2em 0.35rem 0 -0.15rem;
+		color: var(--gris);
+	}
+	.llamadas .activa code {
+		font-weight: 600;
+	}
 	td i {
 		display: block;
 		width: calc(var(--parte) * clamp(2.5rem, 11vw, 9rem));
@@ -330,6 +422,9 @@
 		}
 		.codigo {
 			min-width: 0;
+		}
+		.cambian {
+			min-height: 0;
 		}
 		/* Primero el dibujo y sus botones; el código, justo debajo. */
 		.escena {

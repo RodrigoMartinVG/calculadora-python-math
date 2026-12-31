@@ -36,6 +36,7 @@ const FICHAS = {
 		'en 5 vueltas, más 9 del bucle de dentro'
 	],
 	'sumas-acumuladas': ['acumular([4, 2, 7, 1, 3]) = [0, 4, 6, 13, 14, 17]', 'en 5 vueltas'],
+	mergesort: ['mergesort([6, 2, 7, 9, 3, 4, 1, 5]) = [1, 2, 3, 4, 5, 6, 7, 9]', 'en 15 llamadas'],
 	'subarreglo-maximo': ['mejor_tramo([2, -5, 4, -1, 3, -6, 5, -2]) = 6', 'en 8 vueltas'],
 	'juego-de-la-vida': ['vida(tablero) = 5 filas de 5', 'en 5 vueltas, más 25 del bucle de dentro']
 };
@@ -488,6 +489,76 @@ test('se señala hasta dónde retrocede un número @telefono', async ({ page }) 
 	await page.getByRole('button', { name: '5, en la posición 1' }).click();
 	await expect(frase).toContainText('Eso es. Retrocede hasta tener a su izquierda el 2');
 	await expect(page.locator('.casilla:enabled')).toHaveCount(0);
+});
+
+test('se siguen las llamadas de una función que se llama a sí misma @telefono', async ({
+	page
+}) => {
+	await page.goto('fichas/mergesort/ejecutar');
+	const frase = page.locator('.frase');
+	const llamadas = page.getByRole('region', { name: 'Llamada por llamada' });
+	const siguiente = page.getByRole('button', { name: 'Siguiente' });
+	const porAlto = page.getByRole('button', { name: 'Pasar por alto' });
+	await expect(frase).toHaveText('La primera llamada recibe las 8 cartas.');
+	await expect(porAlto).toBeDisabled(); // esta línea no llama a nadie
+	for (let i = 0; i < 2; i++) await siguiente.click();
+
+	// La pregunta, primero mal y después bien.
+	await expect(frase).toContainText('¿Qué lista recibe la llamada nueva?');
+	await page.getByRole('button', { name: '[6, 2, 7, 9, 3, 4, 1, 5]', exact: true }).click();
+	await expect(page.locator('.replica')).toContainText('No acabaría nunca');
+	await page.getByRole('button', { name: '[6, 2, 7, 9]', exact: true }).click();
+	await expect(frase).toContainText('Eso es.');
+
+	// Entrar enseña una llamada más, con sus propias variables.
+	await expect(llamadas.getByRole('row')).toHaveCount(2);
+	await siguiente.click();
+	await expect(llamadas.getByRole('row')).toHaveCount(3);
+	await expect(llamadas.locator('.activa')).toHaveText('mergesort([6, 2, 7, 9])');
+	await expect(page.locator('.duena')).toHaveText('de mergesort([6, 2, 7, 9])');
+
+	// Pasarla por alto va a cuando ya ha vuelto, en la línea de abajo.
+	await page.getByRole('button', { name: 'Anterior' }).click();
+	await porAlto.click();
+	await expect(frase).toContainText('La primera mitad ha vuelto en orden: [2, 6, 7, 9].');
+	await expect(llamadas.getByRole('row')).toHaveCount(9);
+	// La tabla se mueve sola hasta la fila de ahora, que esta vez es la primera.
+	await expect(llamadas.locator('.activa')).toHaveText('mergesort([6, 2, 7, 9, 3, 4, 1, 5])');
+	const seVe = () =>
+		llamadas.evaluate((tabla) => {
+			const [marco, fila] = [tabla, tabla.querySelector('.activa')!].map((cosa) =>
+				cosa.getBoundingClientRect()
+			);
+			return fila!.top >= marco!.top && fila!.bottom <= marco!.bottom + 1;
+		});
+	await expect.poll(seVe).toBe(true);
+	await porAlto.click();
+	await expect(frase).toHaveText(
+		'¿Con cuántas comparaciones se juntan [2, 6, 7, 9] y [1, 3, 4, 5]?'
+	);
+	await page.getByRole('button', { name: '8', exact: true }).click();
+	await expect(page.locator('.replica')).toContainText('no tiene con quién compararse');
+	await page.getByRole('button', { name: '5', exact: true }).click();
+	await expect(frase).toContainText('Las 3 que quedan en el otro suben sin comparar.');
+	await porAlto.click();
+	await expect(frase).toContainText('Han hecho falta 15 llamadas y 14 comparaciones.');
+	await expect(llamadas.getByRole('row')).toHaveCount(16);
+	await expect.poll(seVe).toBe(true);
+	// En la última llamada de todas, la tabla ha tenido que bajar.
+	const ultima = llamadas.getByRole('row', { name: 'mergesort([5])' });
+	const barra = page.getByRole('slider', { name: 'Paso' });
+	do await barra.press('ArrowLeft');
+	while (!(await ultima.getAttribute('class'))?.includes('activa'));
+	await expect.poll(seVe).toBe(true);
+	expect(await llamadas.evaluate((tabla) => tabla.scrollTop)).toBeGreaterThan(0);
+});
+
+test('una etapa a medio publicar dice lo que falta', async ({ page }) => {
+	await page.goto('aprender/6');
+	await expect(page.locator('main li')).toHaveCount(1);
+	await expect(page.getByText('En preparación: Factorial y conteo, Torres de Hanoi')).toBeVisible();
+	await page.goto('aprender/4');
+	await expect(page.getByText('En preparación')).toHaveCount(0);
 });
 
 test('un tramo se estira con el ratón y con el teclado @telefono', async ({ page }) => {

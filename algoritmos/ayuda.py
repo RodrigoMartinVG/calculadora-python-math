@@ -174,6 +174,19 @@ AYUDA = {
     6
 
     Si todos son negativos da 0, que es no elegir ninguno.""",
+    "mezclar": """Una lista ordenada, con los elementos de otras dos que ya lo están.
+
+    >>> mezclar([2, 5, 8], [1, 6])
+    [1, 2, 5, 6, 8]
+
+    Compara solo el primero de cada una. Si no vienen en orden, el resultado tampoco lo está.""",
+    "mergesort": """Una lista con lo mismo, ordenado de menor a mayor.
+
+    >>> mergesort([5, 2, 4])
+    [2, 4, 5]
+
+    La parte en dos, ordena cada mitad igual y las mezcla. Aguanta listas de miles de elementos.
+    En un programa tuyo usa sorted(lista), que parte de la misma idea y es más rápida.""",
 }
 
 # Las de `algoritmos/variantes.py`.
@@ -621,4 +634,34 @@ DE_VARIANTES = {
     14
 
     A cada número le resta lo normal, y busca el mejor tramo de lo que queda.""",
+    "mergesort_de_uno_en_uno": """Una lista ordenada, separando cada vez un solo elemento.
+
+    >>> mergesort_de_uno_en_uno([5, 2, 4])
+    [2, 4, 5]
+
+    Para ver por qué hay que partir por la mitad. Con unos mil elementos da un RecursionError.""",
+    "mergesort_de_abajo_arriba": """Una lista ordenada, juntando trozos cada vez más largos.
+
+    >>> mergesort_de_abajo_arriba([5, 2, 4])
+    [2, 4, 5]
+
+    Lo mismo que mergesort, con bucles y sin que la función se llame a sí misma.""",
+    "mergesort_con_insercion": """Una lista ordenada, con la inserción en los trozos cortos.
+
+    >>> mergesort_con_insercion([5, 2, 4])
+    [2, 4, 5]
+
+    La más rápida de estas. Hasta 8 elementos no parte: los ordena insercion.""",
+    "mergesort_mirando_antes": """Una lista ordenada, que solo mezcla si hace falta.
+
+    >>> mergesort_mirando_antes([1, 2, 4, 3])
+    [1, 2, 3, 4]
+
+    Conviene si la lista puede venir ya en orden, o casi.""",
+    "mergesort_segun": """Una lista ordenada por lo que diga una función.
+
+    >>> mergesort_segun(["10", "9", "100"], int)
+    ['9', '10', '100']
+
+    Es el key de sorted. Los que empatan se quedan en el orden en que estaban.""",
 }

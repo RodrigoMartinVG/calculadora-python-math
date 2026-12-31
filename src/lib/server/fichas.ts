@@ -42,6 +42,9 @@ const modulos = import.meta.glob<string>('/algoritmos/etapa_*.py', {
 	eager: true
 });
 
+/** El código de todas las etapas. */
+const todos = Object.values(modulos).join('\n\n\n');
+
 const fuenteVariantes = Object.values(
 	import.meta.glob<string>('/algoritmos/variantes.py', {
 		query: '?raw',
@@ -222,20 +225,35 @@ function distintas(codigo: string, otro: string) {
 function leerVariante(contenido: string, algoritmo: Algoritmo, donde: string): Variante {
 	const c = campos(contenido, donde);
 	const funcion = c.pedir('funcion');
-	const fuente = deVariantes(funcion, donde);
+	/** Las funciones que usa y cuyo trabajo también se cuenta. No se repiten en la pantalla. */
+	const con = c.opcional('con')?.split(', ') ?? [];
+	const suya = deVariantes(funcion, donde);
+	const deLaFicha = algoritmo.fuente
+		.split('\n\n')
+		.filter((codigo) => !con.some((nombre) => codigo.startsWith(`def ${nombre}(`)))
+		.join('\n\n');
 	const mide = (c.opcional('mide') ?? 'vueltas; vueltas').split('; ').map((parte) => {
 		const [nombre = '', lineas] = parte.split(' = ');
-		return { mide: nombre, cuenta: lineas?.split(' + ').map(Number) ?? [] };
+		return { mide: nombre, lineas };
 	});
-	const metodo = (cual: number, funcion: string, fuente: string, otra: string): Metodo => ({
-		funcion,
-		fuente,
-		lineas: resaltar(fuente),
-		distintas: distintas(fuente, otra),
-		...(mide[cual] ?? { mide: 'vueltas', cuenta: [] })
-	});
-	const oficial = metodo(0, algoritmo.funcion, algoritmo.fuente, fuente);
-	const otra = metodo(1, funcion, fuente, algoritmo.fuente);
+	const metodo = (cual: number, funcion: string, fuente: string, vista: string, otra: string) => {
+		const { mide: nombre = 'vueltas', lineas } = mide[cual] ?? {};
+		const cuenta =
+			lineas === 'todas'
+				? fuente.split('\n').flatMap((linea, i) => (/^\s/.test(linea) ? [i + 1] : []))
+				: (lineas?.split(' + ').map(Number) ?? []);
+		return {
+			funcion,
+			fuente,
+			lineas: resaltar(vista),
+			distintas: distintas(vista, otra),
+			mide: nombre,
+			cuenta
+		} satisfies Metodo;
+	};
+	const entera = [...(con.length ? [extraerFunciones(todos, con, donde)] : []), suya].join('\n\n');
+	const oficial = metodo(0, algoritmo.funcion, algoritmo.fuente, deLaFicha, suya);
+	const otra = metodo(1, funcion, entera, suya, deLaFicha);
 	const cuantas = (que: 'lineas' | 'distintas') => oficial[que].length + otra[que].length;
 	// Si casi todo es distinto, marcarlo no dice nada.
 	if (cuantas('distintas') > (cuantas('lineas') * 2) / 3) oficial.distintas = otra.distintas = [];
