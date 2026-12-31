@@ -1,6 +1,6 @@
 # Problemas mezclados
 
-Seis problemas de toda la etapa, sin decir de qué ficha sale cada uno. Todos tienen por dentro otro igual y más chico, o hay que mirar todas las posibilidades. Al resolver cada uno se dice de dónde venía.
+Seis problemas de toda la etapa, sin decir de qué ficha sale cada uno. Casi todos tienen por dentro otro igual y más chico, o hay que mirar todas las posibilidades. Al resolver cada uno se dice de dónde venía.
 
 ### Lo que ocupa una carpeta
 
@@ -9,7 +9,7 @@ Una carpeta se apunta con dos cosas: lo que ocupan los archivos que tiene suelto
 ```problema
 casos: ocupa([10, []]) = 10; ocupa([10, [[5, []], [1, []]]]) = 16; ocupa([10, [[5, [[2, []]]], [1, []]]]) = 18; ocupa([0, [[0, [[0, [[7, []]]]]]]]) = 7
 pista: Este código suma los archivos de cada carpeta de dentro, pero no mira si esas llevan otras. ¿Qué función sabe decir lo que ocupa una carpeta entera?
-pista: La que estás escribiendo. En lugar de `carpeta[0]`, suma `ocupa(carpeta)`.
+pista: La que estás escribiendo. En lugar de `otra[0]`, suma `ocupa(otra)`.
 ```
 
 ```empieza

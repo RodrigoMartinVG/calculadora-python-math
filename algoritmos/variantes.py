@@ -1368,7 +1368,7 @@ def determinante_exacto(a, decimales):
     return determinante(enteros) / veces ** len(a)
 
 
-def determinante_condensando(a):
+def determinante_condensando(a, antes=1):
     if len(a) == 1:
         return a[0][0]
     i = 0
@@ -1381,8 +1381,9 @@ def determinante_condensando(a):
         arriba = [a[0][j] + a[i][j] for j in range(len(a))]
     chica = []
     for fila in a[1:]:
-        chica.append([arriba[0] * fila[j] - fila[0] * arriba[j] for j in range(1, len(a))])
-    return determinante_condensando(chica) // arriba[0] ** (len(a) - 2)
+        nueva = [arriba[0] * fila[j] - fila[0] * arriba[j] for j in range(1, len(a))]
+        chica.append([x // antes for x in nueva])
+    return determinante_condensando(chica, arriba[0])
 
 
 def determinante_saltando_ceros(a):

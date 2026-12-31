@@ -673,9 +673,9 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Sabrás explicar por qué** cada elemento duplica el total.
 - **Se empieza por** las monedas del bolsillo, y qué cantidades se pueden pagar justas. Con cada moneda hay dos opciones: entra o no entra.
 - **Python nuevo:** comprensiones `[… for …]`. En la práctica, `combinations`.
-- **Dibujo:** una rejilla que se copia a sí misma. *Pregunta:* ¿Cuántas habrá con esta moneda? Leída con unos y ceros, es contar en binario.
+- **Dibujo:** una rejilla que se copia a sí misma. *Pregunta:* ¿Qué monedas llevará la última fila que salga? Leída con unos y ceros, es contar en binario.
 - **Cambiar:** solo los de tamaño k, sin hacer los demás.
-- **Al límite:** Una lista vacía tiene un subconjunto. Con dos monedas iguales, los repite. Con 40 no caben en ningún ordenador.
+- **Al límite:** Una lista vacía tiene un subconjunto. Con dos monedas iguales, los repite. Con 40 harían falta más de doscientos discos de un terabyte.
 - **Se resuelve:** preguntar cuántas de las iguales entran, y sacar uno solo por su número.
 - **Variantes:** con un bucle (`subconjuntos_con_bucle`), contando en binario (`subconjuntos_contando`) y cambiando una sola cosa cada vez (`subconjuntos_cambiando_una`), que es el orden en que se mueven los discos de Hanoi.
 - **En la práctica:** `combinations`, de `itertools`.
@@ -709,7 +709,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Sabrás explicar por qué** partir y unir cuesta menos que comparar todos con todos.
 - **Se empieza por** dos montones de cartas que ya vienen en orden: para juntarlos basta con mirar el de arriba de cada uno.
 - **Python nuevo:** nada, solo lo ya visto. En la práctica, `merge()`, de `heapq`. Se hizo la primera de su etapa, y explicaba ella la recursión. Ahora la explica el factorial, y aquí se cuenta por qué partir por la mitad cuesta tan poco.
-- **Dibujo:** llamadas. *Compara:* inserción y mergesort con los mismos datos. Las cartas bajan al partir y suben al juntar. *Pregunta:* ¿Con cuántas comparaciones se juntan estos dos montones?
+- **Dibujo:** llamadas. *Compara:* inserción y mergesort con los mismos datos. Las cartas bajan al partir y suben al juntar. *Pregunta:* ¿Cuáles serán las dos primeras cartas que se comparen? ¿Con cuántas comparaciones se juntan estos dos montones?
 - **Cambiar:** quedarse con cada número una sola vez. Contar comparaciones pide devolver dos cosas a la vez, y pasa a los problemas.
 - **Al límite:** Con listas muy cortas gana la inserción. Una lista que ya venía en orden se parte entera igual. Y los números leídos de un archivo son textos: «10» va antes que «9».
 - **Se resuelve:** mirar, antes de juntar, si la segunda mitad empieza donde acaba la primera. Y dar una función que diga qué se compara, que es el `key` de `sorted`.

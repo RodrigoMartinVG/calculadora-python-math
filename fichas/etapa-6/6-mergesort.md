@@ -99,23 +99,13 @@ fin: Devuelve {sorted(lista)}. Han hecho falta {veces[15]} llamadas y {veces[6]}
 ```
 
 ```pregunta
-18 si veces[18] == 1: La función se va a llamar a sí misma. ¿Qué lista recibe la llamada nueva?
-opciones: {[lista, lista[:mitad], lista[mitad:]]}
-respuesta: {lista[:mitad]}
-comprobar: {lista}
-acierto si mitad == 1: Solo la primera carta. La llamada nueva no sabe nada del resto.
-acierto: Las {mitad} primeras. La llamada nueva no sabe nada del resto.
-fallo si dicha == lista: Con la lista entera haría lo mismo que esta, y la siguiente también. No acabaría nunca.
-fallo: Esa es la segunda mitad, y le toca después.
-
-16 si veces[16] == 1: Esta llamada devuelve {lista} y termina. ¿Qué pasa ahora?
-opciones: {["Termina todo", "Sigue la que la llamó"]}
-respuesta: {"Termina todo" if veces[15] == 1 else "Sigue la que la llamó"}
-comprobar: {"Sigue la que la llamó" if linea == 19 else "Termina todo"}
-acierto si veces[15] == 1: No la llamó otra: era la primera, y la única.
-acierto: Termina solo esta. La que la llamó estaba esperando, y sigue donde se quedó.
-fallo si veces[15] == 1: No hay ninguna otra esperando: esta era la primera.
-fallo: Termina solo esta llamada. Hay otras que siguen esperando lo que devuelva.
+18 si veces[18] == 1 and len(lista) in (4, 8) and len(set(lista)) == len(lista): Todavía no se ha comparado nada. ¿Cuáles serán las dos primeras cartas que se comparen?
+opciones: {[f"{lista[0]} y {lista[1]}", f"{lista[0]} y {lista[mitad]}", f"{lista[mitad - 1]} y {lista[mitad]}"]}
+respuesta: {f"{lista[0]} y {lista[1]}"}
+comprobar: {f"{luego(6)['a'][0]} y {luego(6)['b'][0]}"}
+acierto: Antes de comparar nada, parte hasta que quedan cartas solas. Las primeras que se juntan son las dos de más a la izquierda.
+fallo si dicha == f"{lista[0]} y {lista[mitad]}": Son las primeras de cada mitad. Para compararlas, las dos mitades tienen que estar ya en orden, y eso se hace antes.
+fallo: Por ahí se parte, pero al partir no se compara nada. Se compara al juntar, y se empieza por las de más a la izquierda.
 
 20 si len(lista) > 2: ¿Con cuántas comparaciones se juntan {izquierda} y {derecha}?
 opciones: {range(1, len(lista) + 1)}
@@ -141,7 +131,7 @@ Bajo el dibujo hay tres barras. Las dos primeras ya son el total de otras formas
 
 **Por qué ordena.** Una carta sola ya está en orden. Desde ahí hacia arriba, cada llamada recibe dos montones bien ordenados, y `mezclar` los junta en uno. Si las mitades vuelven en orden, la lista entera también.
 
-**Partir por la mitad.** En las torres de Hanoi cada llamada también hace dos, y con 64 discos no se acaba nunca. Aquí, con un millón de cartas, termina enseguida. La diferencia es lo que recibe cada una. Allí se quita **un** disco, y el trabajo se dobla en cada piso. Aquí se queda con **la mitad**: hay el doble de llamadas, pero cada una tiene la mitad de cartas, y en cada piso hay el mismo trabajo.
+**Partir por la mitad.** En las torres de Hanoi cada llamada también hace dos, y con 64 discos no se acaba nunca. Aquí, con un millón de cartas, termina en unos segundos. La diferencia es lo que recibe cada una. Allí se quita **un** disco, y el trabajo se dobla en cada piso. Aquí se queda con **la mitad**: hay el doble de llamadas, pero cada una tiene la mitad de cartas, y en cada piso hay el mismo trabajo.
 
 **Cuánto cuesta.** Cada comparación coloca una carta, y la última no tiene con quién compararse. Por eso los dos montones del principio, con 6 cartas, se juntan con 5 comparaciones.
 

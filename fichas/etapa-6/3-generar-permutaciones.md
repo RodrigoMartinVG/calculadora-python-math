@@ -103,7 +103,7 @@ acierto: El {dicha} es el que se apartó para que fuese el primero.
 fallo: El {dicha} ya está en {orden}. Falta el que se apartó antes de preguntar.
 ```
 
-Desde el último paso, toca el 4 en «Recados». El árbol gana una columna, y en la última hay más cajas que en todas las demás juntas. Con cada recado que añadas volverá a pasar.
+Desde el último paso, toca el 4 en «Recados». El árbol gana una columna, y en la última hay más cajas que en todas las demás juntas. Con cinco volvería a pasar, y con seis.
 
 ## Entender
 
@@ -113,12 +113,12 @@ Desde el último paso, toca el 4 en «Recados». El árbol gana una columna, y e
 
 **Por qué salen todos.** La función promete dar todos los órdenes de lo que recibe. Si lo cumple con dos elementos, con tres también: cada orden de tres empieza por alguno, y detrás lleva un orden de los otros dos.
 
-**Por qué son tantos.** Es el factorial, otra vez. Con 10 recados ya son 3 628 800 órdenes, y con 15, más de un billón. La lista crece tan deprisa que un ordenador mil veces más rápido solo te deja añadir tres o cuatro recados más.
+**Por qué son tantos.** Es el factorial, otra vez. Con 10 recados ya son 3 628 800 órdenes, y con 15, más de un billón. La lista crece tan deprisa que, desde 10, un ordenador mil veces más rápido solo te deja añadir dos recados más.
 
 ```datos
 factorial(10) = 3628800
 factorial(15) > 10**12 = True
-factorial(14) / factorial(11) > 1000 = True
+factorial(12) / factorial(10) < 1000 < factorial(13) / factorial(10) = True
 ```
 
 ```lineas
@@ -134,7 +134,7 @@ factorial(14) / factorial(11) > 1000 = True
 ```
 
 ```python-nuevo
-`lista[1:]`: Un trozo de la lista, desde la posición 1 hasta el final. `lista[:3]` es desde el principio hasta la 3, sin incluirla.
+`lista[1:]`: Ya salió en el juego de la vida. Es un trozo de la lista, desde la posición 1 hasta el final. `lista[:3]` es desde el principio hasta la 3, sin incluirla.
 ```
 
 ## Cambiar
@@ -198,7 +198,7 @@ permutaciones_sin_repetir
 ```arreglo
 caso: permutaciones([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])[0]
 pista: Nadie va a mirar tres millones de listas. ¿Se puede ir directamente a la que hace el número un millón?
-idea: Con 10 recados, cada comienzo tiene detrás 362 880 órdenes. Si se busca el número 999 999, contando desde 0, dividiendo se sabe por cuál empieza: el 2 en la división entera es la tercera rama. Y con el resto se sigue igual, con uno menos.
+idea: Con 10 recados, cada comienzo tiene detrás 362 880 órdenes. El un millón, contando desde 0, es el 999 999. Al dividirlo entre 362 880 sale 2: desde 0, es la tercera rama. Con lo que sobra se hace igual, con un recado menos.
 prueba: permutacion_numero(999999, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]) = [2, 7, 8, 3, 9, 1, 5, 4, 6, 0]; permutacion_numero(0, [1, 2, 3]) = [1, 2, 3]; permutacion_numero(5, [1, 2, 3]) = [3, 2, 1]
 cuesta: Da una, y no todas. Pero con eso basta para sacar un orden al azar, o para repartirse el trabajo entre varios ordenadores.
 ```
@@ -209,7 +209,7 @@ permutacion_numero
 
 **Ya sabes** recorrer todas las posibilidades de un problema, aunque se ramifiquen, sin perderte por el camino.
 
-**Hoy** esto se usa cuando son pocas, y cuando son muchas se usa para recortar: en cuanto una rama ya no puede ser buena, se abandona sin llegar al final. Los programas de reparto no miran todos los órdenes de sus paquetes. Con 30 paquetes no les daría tiempo ni mirando un billón por segundo desde que se formó la Tierra.
+**Hoy**, si son pocas, se miran todas. Si son muchas, se recorta: en cuanto una rama ya no puede ser buena, se abandona sin llegar al final. Así elige su jugada Stockfish, uno de los mejores programas de ajedrez. Los programas de reparto no miran todos los órdenes de sus paquetes. Con 30 paquetes no les daría tiempo ni mirando un billón por segundo desde que se formó la Tierra.
 
 ```datos
 factorial(9) = 362880
@@ -275,7 +275,9 @@ pista: Empieza en 1 1 2, y cada orden es mayor que el anterior, leído como un n
 explicacion: 112, 121 y 211. Como cada uno es mayor que el anterior, no puede repetir.
 ```
 
-No guarda nada más que el orden de ahora, así que puede parar en cualquier momento y seguir otro día desde ahí. Es muy antigua: la describió Narayana, un matemático indio, en 1356. Hoy viene hecha en C++, con el nombre de `next_permutation`.
+Para encontrar el siguiente busca, desde el final, el primer número que sea menor que el que tiene detrás. Lo cambia por el que le sigue en tamaño, y pone lo demás de menor a mayor. Si no hay ninguno, la lista está del revés y ya se ha terminado. `while True` repite sin preguntar nada: de ahí solo se sale con el `return`.
+
+Para sacar el siguiente solo hace falta el de ahora, así que se puede parar en cualquier momento y seguir otro día desde ahí. Es muy antigua: la describió Narayana, un matemático indio, en 1356. Hoy viene hecha en C++, con el nombre de `next_permutation`.
 
 ### Cuál usar
 
@@ -285,8 +287,8 @@ No guarda nada más que el orden de ahora, así que puede parar en cualquier mom
 | Hay cosas repetidas | `permutaciones_sin_repetir`, un arreglo de «Llevar al límite» |
 | Solo quieres una, y sabes qué número hace | `permutacion_numero`, el otro |
 | Solo quieres ordenar unas cuantas de ellas | `ordenes_de`, la de «Cambiar» |
-| Da igual en qué orden salgan | `permutaciones_insertando` |
-| Hay repetidas, o quieres poder parar y seguir | `permutaciones_una_tras_otra` |
+| Da igual en qué orden salgan, y quieres pocas llamadas | `permutaciones_insertando` |
+| Quieres poder parar y seguir otro día | `permutaciones_una_tras_otra` |
 | Es para un programa tuyo | `permutations`, de `itertools`. Es lo que sigue, «En la práctica» |
 
 ## En la práctica
@@ -416,7 +418,7 @@ Se llama **el problema del viajante**, y nadie conoce una manera rápida de reso
 
 ### Una mesa redonda
 
-Tres personas se sientan en una mesa redonda. Si todas se mueven un sitio, cada una sigue teniendo a los mismos al lado: es el mismo orden. Escribe `en_mesa_redonda`, que devuelve solo los órdenes distintos, con la primera persona de la lista siempre delante.
+Tres personas se sientan en una mesa redonda. Si todas se mueven un sitio, cada una sigue teniendo a la misma persona a su derecha: es el mismo orden. Escribe `en_mesa_redonda`, que devuelve solo los órdenes distintos, con la primera persona de la lista siempre delante.
 
 ```problema
 clase: Darle la vuelta
@@ -520,7 +522,7 @@ factorial(8) = 40320
 
 ### Tres listas que salen bien
 
-Esta versión quita al elegido de otra manera: se queda con todos los que son distintos de él. En los tres casos de abajo acierta.
+Esta versión quita al elegido sin partir la lista en dos. En los tres casos de abajo acierta.
 
 ```rompe
 casos: permutaciones([1, 2]) = [[1, 2], [2, 1]]; permutaciones([7]) = [[7]]; permutaciones([3, 1]) = [[3, 1], [1, 3]]

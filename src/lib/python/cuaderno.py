@@ -30,7 +30,7 @@ import colores
 import pasar
 import pasos
 from copias import aparte, funcion_de, nombres_de
-from motor import forma, texto
+from motor import forma, soltar, texto
 from vistas import vista
 
 import algoritmos
@@ -159,6 +159,7 @@ def explicar(error, numero):
             lugar = {"linea": linea, "bloque": None, "archivo": archivo, "dentro": None}
         elif "algoritmos" in ruta:
             lugar["dentro"] = nombre
+    soltar(error)
     return {
         "tipo": type(error).__name__,
         "mensaje": error.msg if isinstance(error, SyntaxError) else str(error),
@@ -278,6 +279,8 @@ def seguir(codigo, nombre, archivos, antes="", archivo=None, vigiladas=(), limpi
             s.terminar(None if archivo else valor, fallo)
         resultado = None if fallo else pasos.breve(valor)
     detenido = isinstance(fallo, pasos.Basta)
+    if detenido:
+        soltar(fallo)
     return {
         **s.resumen(),
         "resultado": resultado,
@@ -380,7 +383,8 @@ def curva(codigo, nombre, desde, hasta, tramos):
                     puntos.append([x, y if math.isfinite(y) else None])
                 except Exception as fallo:  # no existe ahí, como 1/x en 0
                     puntos.append([x, None])
-                    error = error or explicar(fallo, None)
+                    explicado = explicar(fallo, None)
+                    error = error or explicado
     except pasos.Basta as fallo:
         return {"puntos": [], "error": explicar(fallo, None)}
     vale = any(y is not None for _, y in puntos)

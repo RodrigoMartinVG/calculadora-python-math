@@ -1023,7 +1023,7 @@ DE_VARIANTES = {
     >>> determinante_condensando([[2, 1, 1], [1, 3, 2], [1, 0, 4]])
     19
 
-    Mucho más rápido que determinante. Solo con enteros: al final divide con //.""",
+    Mucho más rápido que determinante. Solo con enteros: divide con //.""",
     "determinante_saltando_ceros": """El determinante, sin mirar lo que se va a multiplicar por 0.
 
     >>> determinante_saltando_ceros([[2, 0], [1, 3]])

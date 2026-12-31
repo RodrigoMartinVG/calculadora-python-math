@@ -66,7 +66,7 @@ const FICHAS = {
 		'en 4 llamadas'
 	],
 	'determinante-por-filas': [
-		'determinante([[2, 1, 1], [1, 3, 2], [1, 0, 4]]) = 19',
+		'determinante([[2, 1, 3], [1, 3, 2], [2, 1, 4]]) = 5',
 		'en 10 llamadas'
 	],
 	mergesort: ['mergesort([6, 2, 7, 9, 3, 4, 1, 5]) = [1, 2, 3, 4, 5, 6, 7, 9]', 'en 15 llamadas'],
@@ -540,10 +540,10 @@ test('se siguen las llamadas de una función que se llama a sí misma @telefono'
 	for (let i = 0; i < 2; i++) await siguiente.click();
 
 	// La pregunta, primero mal y después bien.
-	await expect(frase).toContainText('¿Qué lista recibe la llamada nueva?');
-	await page.getByRole('button', { name: '[6, 2, 7, 9, 3, 4, 1, 5]', exact: true }).click();
-	await expect(page.locator('.replica')).toContainText('No acabaría nunca');
-	await page.getByRole('button', { name: '[6, 2, 7, 9]', exact: true }).click();
+	await expect(frase).toContainText('¿Cuáles serán las dos primeras cartas que se comparen?');
+	await page.getByRole('button', { name: '6 y 3', exact: true }).click();
+	await expect(page.locator('.replica')).toContainText('tienen que estar ya en orden');
+	await page.getByRole('button', { name: '6 y 2', exact: true }).click();
 	await expect(frase).toContainText('Eso es.');
 
 	// Entrar enseña una llamada más, con sus propias variables.
@@ -634,7 +634,7 @@ test('cada dibujo de la recursión cambia de tamaño y cuenta otra vez @telefono
 	const dado = page.locator('.resultado');
 	for (const [ficha, tamano, llamadas, dibujo] of [
 		['factorial-y-conteo', '5', '6 llamadas', 'factorial(5) devuelve 120. Esperan 0 llamadas.'],
-		['torres-de-hanoi', '5', '63 llamadas', 'Movimientos: 31. Llamadas abiertas: 1.'],
+		['torres-de-hanoi', '5', '63 llamadas', 'Movimientos: 31. Llamadas abiertas: 0.'],
 		['generar-permutaciones', '4', '41 llamadas', 'Árbol de llamadas.'],
 		['generar-subconjuntos', '4', '5 llamadas', ': 16.'],
 		['determinante-por-filas', '4×4', '41 llamadas', 'Tabla de 4 por 4']

@@ -121,7 +121,9 @@ test('mirar otra ficha no cambia por dónde se iba', async ({ page }) => {
 	await expect(seguir).toHaveText('Seguir con Multiplicación campesina, en Ejecutar');
 	// Con dos pasos abiertos ya no es solo mirar: se sigue ahí, y lo que falta se ofrece aparte.
 	await page.goto('fichas/juego-de-la-vida/predecir');
-	await expect.poll(async () => (await guardado(page)).ultima).toBe('juego-de-la-vida');
+	await expect
+		.poll(async () => (await guardado(page)).fichas['juego-de-la-vida'].paso)
+		.toBe('predecir');
 	await page.goto('aprender');
 	await expect(seguir).toHaveText('Seguir con Juego de la vida, en Predecir');
 	await page.getByRole('link', { name: 'Lo primero que te falta: Multiplicación' }).click();

@@ -198,6 +198,26 @@ def nombres(destino):
     return [x.id for x in ast.walk(destino) if isinstance(x, ast.Name)] if destino else []
 
 
+def soltar(error):
+    """Olvida las llamadas que guarda un error, de una en una y empezando por la última.
+
+    Con una recursión sin final son casi mil, cada una sujeta a la anterior. Python las soltaría
+    todas de golpe, y en Safari no hay sitio para eso: se rompe y hay que recargar la página.
+    """
+    tramos, tramo = [], error.__traceback__
+    while tramo:
+        tramos.append(tramo)
+        tramo = tramo.tb_next
+    error.__traceback__ = None
+    marcos = [suelto.tb_frame for suelto in tramos]
+    for suelto in tramos:
+        suelto.tb_next = None
+    del suelto
+    tramos.clear()
+    while marcos:
+        marcos.pop()
+
+
 def explicar_error(error):
     lineas = [getattr(error, "lineno", None)]
     tramo = error.__traceback__
@@ -209,6 +229,7 @@ def explicar_error(error):
     de_mas = isinstance(error, RecursionError) and len(lineas) > 2
     linea = lineas[-2 if de_mas else -1]
     mensaje = error.msg if isinstance(error, SyntaxError) else str(error)
+    soltar(error)
     return {"tipo": type(error).__name__, "mensaje": mensaje, "linea": linea}
 
 
@@ -317,8 +338,9 @@ class Ejecucion:
             finally:
                 sys.settrace(None)
                 sys.setrecursionlimit(self.tope)
-        except Detenido:
+        except Detenido as parada:
             self.detenido = True
+            soltar(parada)
         except Exception as error:
             self.error = explicar_error(error)
         if self.inicio and not self.detenido:
@@ -379,8 +401,12 @@ class Ejecucion:
         try:
             self.apuntar(marco, evento, dato, dentro)
         finally:
-            # Si ya no queda sitio, esto da el mismo error que daría la llamada siguiente.
-            sys.setrecursionlimit(self.tope)
+            try:
+                sys.setrecursionlimit(self.tope)
+            except RecursionError as error:
+                # Ya no queda sitio: es el fallo que daría la llamada siguiente, y se dice igual.
+                error.args = ("maximum recursion depth exceeded",)
+                raise
 
     def abrir_llamada(self, variables):
         """Quién la hizo, con qué datos y en qué paso empieza."""
@@ -561,12 +587,14 @@ def entero_si_puede(valor):
 
 
 def medir(fuente, orden):
-    """'vueltas f(1)', 'veces 5+7 f(1)', 'ultimo d f(1)', 'tras 2 d f(1)', 'da f(1)'"""
+    """Lo que se le puede pedir está en `fichas/README.md`: 'veces 5+7 f(1)', 'tras 2 d f(1)'…"""
     que, resto = orden.split(" ", 1)
     if que == "da":
         return entero_si_puede(Ejecucion(fuente, resto).valor)
     if que == "vueltas":
         return Ejecucion(fuente, resto).total_vueltas
+    if que == "abiertas":  # las llamadas que llegan a estar abiertas a la vez
+        return max(llamada["nivel"] for llamada in Ejecucion(fuente, resto).llamadas) + 1
     if que == "tras":  # lo que vale una variable después de esas vueltas
         cuantas, nombre, expresion = resto.split(" ", 2)
         escrito = Ejecucion(fuente, expresion).vueltas[int(cuantas)]["valores"][nombre]

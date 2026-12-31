@@ -101,7 +101,7 @@ fallo si dicha == 5: Sería sumar, 3 + 2. Pero los 2 órdenes se repiten por cad
 fallo: Es el doble de los de antes, y las que pueden ir primero no son dos: son tres.
 ```
 
-Ahora pon más canciones, de una en una. Cada vez aparece una sola fila más. ¿Y los puntos?
+Ahora pon 1 canción y sube de una en una, hasta 5. Cada vez aparece una sola fila más. ¿Y los puntos?
 
 ## Entender
 
@@ -209,7 +209,7 @@ factorial_con_bucle
 
 **Ya sabes** escribir una función que se llama a sí misma, y qué dos cosas necesita para terminar.
 
-**Hoy** esta cuenta dice qué se puede probar a lo bruto y qué no. Las cartas de una baraja de 52 se pueden ordenar de tantas maneras que el número tiene 68 cifras. Si barajas bien, lo más seguro es que ese orden no haya salido nunca, en ninguna mesa del mundo.
+**Hoy** esta cuenta dice qué se puede resolver probándolo todo, y qué no. Las cartas de una baraja de 52 se pueden ordenar de tantas maneras que el número tiene 68 cifras. Si barajas bien, lo más seguro es que ese orden no haya salido nunca, en ninguna mesa del mundo.
 
 ```datos
 len(str(factorial(52))) = 68
@@ -260,18 +260,19 @@ iguales: n >= 0
 ```
 
 ```predecir
-pregunta: Con 8 números, la oficial hace 9 llamadas. ¿Cuántas hace esta?
-respuesta: 15
-comprobar: veces 2 factorial_por_mitades(8)
-si 8: Esas son las que se quedan con un solo número. Faltan las que tuvieron que partir.
-si 4: Hay cuatro pisos: con 8 números, con 4, con 2 y con 1. Pero en cada piso hay más de una llamada.
-si 9: Aquí cada llamada que parte hace dos, y no una.
-si 14: Casi: falta la primera.
-pista: Cuéntalas por pisos. Hay 1 con 8 números y 2 con 4 números. ¿Y después?
-explicacion: 1 con 8 números, 2 con cuatro, 4 con dos y 8 con uno.
+pregunta: Con 8 números, la oficial llega a tener 9 llamadas abiertas a la vez. ¿Cuántas llega a tener esta?
+respuesta: 4
+comprobar: abiertas factorial_por_mitades(8)
+si 15: Esas son todas las que hace. Pero cuando empieza una mitad, la otra ya ha terminado.
+si 9: Aquí no se quita un número cada vez: se queda con la mitad.
+si 8: Esos son los números. Con un solo paso ya se queda con cuatro.
+si 3: Se parte tres veces, pero la que recibe un solo número también está abierta.
+si 2: Cada una abre dos, pero no a la vez: primero una, y cuando termina, la otra.
+pista: La de 8 números abre una de 4 y espera. Esa abre una de 2. ¿Y después?
+explicacion: Una con 8 números, una con cuatro, una con dos y una con uno. Las demás ya han terminado, o todavía no han empezado.
 ```
 
-Hace más llamadas, pero nunca esperan todas a la vez: mientras se calcula una mitad, la otra ni ha empezado. Con 1000 números, la oficial necesita 1001 llamadas abiertas al mismo tiempo, y esta, 11.
+En total hace más llamadas, 15 y no 9. Pero nunca esperan todas a la vez: mientras se calcula una mitad, la otra ni ha empezado. Con 1000 números, la oficial necesita 1001 llamadas abiertas al mismo tiempo, y esta, 11.
 
 Con números enormes gana también en tiempo. La oficial multiplica siempre algo muy largo por algo muy corto. Esta multiplica cosas parecidas, y para eso Python tiene un método mejor que el del colegio.
 
@@ -299,8 +300,8 @@ import math
 
 ordenes = math.factorial(5)
 podios_de_ocho = math.perm(8, 3)
-quinielas = math.comb(49, 6)
-[ordenes, podios_de_ocho, quinielas]
+loterias = math.comb(49, 6)
+[ordenes, podios_de_ocho, loterias]
 ```
 
 ```salida
@@ -317,7 +318,7 @@ quinielas = math.comb(49, 6)
 
 `math.factorial` no se llama a sí misma mil veces. Parte la multiplicación en trozos parecidos, como la última variante, y deja los doses para el final, porque multiplicar por dos es lo más barato que hay para un ordenador.
 
-`math.comb(49, 6)` tampoco calcula 49!, que tiene 63 cifras, para dividirlo después. Va multiplicando y dividiendo, y así los números no se hacen enormes.
+`math.comb(49, 6)` tampoco calcula 49!, que tiene 63 cifras, para dividirlo después: lo hace sin que los números se hagan enormes.
 
 ```datos
 len(str(factorial(49))) = 63
@@ -363,7 +364,7 @@ assert factorial(5) == 5 * factorial(4)
 
 En una función que se llama a sí misma, si falla el caso base fallan todos los demás. Por eso se prueba primero el 0, que no llama a nadie, después el 1, que solo llama al 0, y así. El primero que falle señala dónde está el error.
 
-La última línea no dice cuánto tiene que dar. Dice qué tiene que cumplirse entre dos respuestas, y vale aunque no sepas ninguna de las dos.
+El último `assert` no dice cuánto tiene que dar. Dice qué tiene que cumplirse entre dos respuestas, y vale aunque no sepas ninguna de las dos.
 
 ### Cuándo escribir la tuya
 
@@ -488,13 +489,13 @@ Se cuenta de más a propósito, porque es fácil, y después se divide entre las
 
 ### Tres pruebas que salen bien
 
-A esta función le han cambiado el caso base. En los tres casos de abajo acierta.
+Quien escribió esta versión quiso ahorrarse una llamada. En los tres casos de abajo acierta.
 
 ```rompe
 casos: factorial(1) = 1; factorial(3) = 6; factorial(5) = 120
 rompe: 0
 pista: Lee las dos primeras líneas de dentro. ¿Con qué números entra en ese `if`?
-pista: Entra con el 1, y también con cualquiera más chico. ¿Qué devuelve entonces?
+pista: La de siempre se detiene en un número distinto. ¿Qué tendría que devolver con él?
 ```
 
 ```rota

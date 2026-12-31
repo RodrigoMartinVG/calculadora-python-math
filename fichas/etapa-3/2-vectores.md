@@ -99,7 +99,7 @@ fin si len(u) == len(v) == 2 and any(u) and any(v): Devuelve {total}. El viento,
 
 ```python-nuevo
 `len()`: Dice cuántos elementos tiene una lista: `len([4, 2, 7])` es `3`. Con `range(len(u))` se recorren sus posiciones: 0, 1 y 2.
-`+=`: Suma a lo que ya había. `total += 5` es lo mismo que `total = total + 5`.
+`+=`: Suma a lo que ya había. `total += 5` es lo mismo que `total = total + 5`. Hay uno por cada operación: `-=`, `*=`, `//=`…
 ```
 
 ## Cambiar

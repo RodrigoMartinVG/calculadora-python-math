@@ -38,22 +38,22 @@ Los tres pasos, en Python. Los palos se llaman con letras, y un movimiento son d
 ```
 
 ```predecir
-pregunta: ¿Cuántos movimientos salen al llamar a `hanoi(4, "A", "C", "B")`?
-respuesta: 15
-comprobar: veces 5 hanoi(4, "A", "C", "B")
-si 14: Esos son los de apartar y volver a poner. Falta el del disco grande.
-si 8: Has sumado uno a los de tres. Pero los tres de encima se mueven dos veces: al apartarlos y al volver a ponerlos.
-si 7: Esos son los de tres discos. Hacen falta dos veces, y algo más.
-si 4: Eso sería uno por disco. Solo el grande se mueve una vez.
-si 16: Uno menos: el grande solo se mueve una vez.
-pista: Apartar tres discos son 7 movimientos. Volver a ponerlos, otros 7. ¿Y el grande?
-explicacion: 7 para apartar los tres de encima, 1 para el grande y 7 para volver a ponerlos.
+pregunta: Con 5 discos salen 31 movimientos. ¿Cuántos salen al llamar a `hanoi(6, "A", "C", "B")`?
+respuesta: 63
+comprobar: veces 5 hanoi(6, "A", "C", "B")
+si 62: Esos son los de apartar y volver a poner. Falta el del disco grande.
+si 32: Has sumado uno a los de cinco. Pero los cinco de encima se mueven dos veces: al apartarlos y al volver a ponerlos.
+si 31: Esos son los de cinco discos. Hacen falta dos veces, y algo más.
+si 6: Eso sería uno por disco. Solo el grande se mueve una vez.
+si 64: Uno menos: el grande solo se mueve una vez.
+pista: Apartar cinco discos son 31 movimientos. Volver a ponerlos, otros 31. ¿Y el grande?
+explicacion: 31 para apartar los cinco de encima, 1 para el grande y 31 para volver a ponerlos.
 ```
 
 ```repaso
 pregunta: ¿Cuántos movimientos salen al llamar a `hanoi({n}, {desde}, {hasta}, {libre})`?
 comprobar: veces 5 hanoi({n}, {desde}, {hasta}, {libre})
-con: 1, "A", "C", "B"; 2, "A", "C", "B"; 3, "B", "A", "C"; 5, "A", "C", "B"; 6, "C", "B", "A"; 2, "B", "C", "A"
+con: 1, "A", "C", "B"; 2, "A", "C", "B"; 3, "B", "A", "C"; 5, "A", "C", "B"; 4, "C", "B", "A"; 2, "B", "C", "A"
 pista: Empieza por un disco, que es un movimiento. Con cada disco más, hay que hacer dos veces lo de antes, y mover el grande.
 explicacion: 1, 3, 7, 15, 31, 63… Cada vez el doble y uno más. Los palos que sean no importa.
 ```
@@ -113,7 +113,7 @@ Prueba con 4 discos, y después con 5. Las llamadas abiertas crecen de una en un
 
 **No hay un camino más corto.** El disco grande tiene que moverse al menos una vez. Antes, los demás tienen que estar todos en el palo libre, y después, todos encima. Esas dos mudanzas no se las salta nadie.
 
-**Se dobla con cada disco.** El grande se mueve una vez. El siguiente, 2. El siguiente, 4. En total, uno menos que 2 multiplicado por sí mismo tantas veces como discos: 7, 15, 31…
+**Se dobla con cada disco.** El grande se mueve una vez. El siguiente, 2. El siguiente, 4. En total, con `n` discos, `2**n - 1`: 7, 15, 31…
 
 El juguete lo inventó Édouard Lucas, un matemático francés, y traía una leyenda: en un templo hay 64 discos de oro, unos monjes los van pasando de un palo a otro, y cuando terminen se acabará el mundo. Son 18 446 744 073 709 551 615 movimientos. A uno por segundo, más de 580 000 millones de años.
 
@@ -135,7 +135,7 @@ El juguete lo inventó Édouard Lucas, un matemático francés, y traía una ley
 ```
 
 ```python-nuevo
-`lista + otra`: Una lista nueva, con los elementos de la primera y detrás los de la segunda. `[1, 2] + [3]` es `[1, 2, 3]`.
+`lista + otra`: Ya salió con los divisores. Da una lista nueva, con los elementos de la primera y detrás los de la segunda. `[1, 2] + [3]` es `[1, 2, 3]`.
 ```
 
 ## Cambiar
@@ -238,6 +238,8 @@ A una lista en la que se mete y se saca por el mismo lado se la llama **pila**, 
 
 Quien juega mucho acaba viendo esto: el disco 1 se mueve una vez sí y otra no, y siempre gira hacia el mismo lado. Entre medias solo hay un movimiento posible que no sea con él.
 
+¿Hacia qué lado? Si los discos son impares, empieza yendo al palo de llegada. Si son pares, al libre.
+
 ```variante
 funcion: hanoi_girando
 tipo: Otra idea
@@ -256,6 +258,8 @@ si 15: Se mueve una vez sí y otra no.
 pista: Se mueve en el primer turno, en el tercero, en el quinto…
 explicacion: Los turnos impares del 1 al 15: 8. Más de la mitad del trabajo es del disco más chico.
 ```
+
+En el código, debajo de cada palo hay un disco de mentira, el `n + 1`. Es más grande que todos, y así siempre hay con qué comparar, aunque el palo esté vacío.
 
 No hay nada a medias, y no se guarda nada de nadie: con esto puede jugar una persona sin perderse. Pero ¿quién diría, leyendo este código, que funciona? En la oficial se ve por qué. Aquí hay que fiarse.
 
@@ -305,7 +309,7 @@ pasos = mover(64, "A", "C", "B")
 
 El método es el mismo, línea por línea. Lo que cambia es **cuándo** se hace el trabajo. La oficial calcula los 18 trillones de movimientos antes de enseñarte el primero. Esta calcula uno cada vez que lo pides. No guarda los que ya dio, así que le da igual cuántos sean.
 
-`range` funciona así. Por eso `range(10**18)` no llena la memoria.
+`range` tampoco hace la lista: da cada número cuando se lo piden. Por eso `range(10**18)` no llena la memoria.
 
 ### Cuánto se gana
 
@@ -324,7 +328,7 @@ importa:         yield from mover(n - 1, libre, hasta, desde)
 prepara: n = n
 da: 100 a 100000
 al crecer: se dispara
-explicacion: Cientos o miles de veces, y crece sin parar. Con cada disco más, la oficial tarda el doble en darte el primero, porque antes los calcula todos. El generador solo tiene que bajar hasta el disco más chico: con 15 discos son 15 llamadas.
+explicacion: Cientos o miles de veces, y crece sin parar. Con cada disco más, la oficial tarda el doble en darte el primero, porque antes los calcula todos. El generador solo tiene que bajar hasta el disco más chico: con 15 discos son 16 llamadas.
 ```
 
 ### Qué límites quita
@@ -332,7 +336,7 @@ explicacion: Cientos o miles de veces, y crece sin parar. Con cada disco más, l
 ```destinos
 hanoi(64, "A", "C", "B") = LIMITE → next(mover(64, "A", "C", "B")) = 'AB' | Desaparece | Con el primero, por lo menos. Para llegar al último seguirían haciendo falta 580 000 millones de años.
 hanoi(2, "A", "A", "B") = ['AB', 'AA', 'BA'] → list(mover(2, "A", "A", "B")) = ['AB', 'AA', 'BA'] | Sigue | Es la misma función: hace falta el mismo arreglo.
-(lambda pasos: [list(pasos), list(pasos)])(mover(1, "A", "C", "B")) = [['AC'], []] | Aparece | Se recorre una sola vez. La segunda ya no le queda nada que dar, y no avisa.
+[list(pasos) for pasos in [mover(1, "A", "C", "B")] * 2] = [['AC'], []] | Aparece | Es el mismo, recorrido dos veces. A la segunda ya no le queda nada que dar, y no avisa.
 ```
 
 ### Una costumbre: llamar por su nombre a los datos que se confunden
@@ -411,7 +415,7 @@ def deshacer(movimientos):
     return vuelta
 ```
 
-Para deshacer varias cosas hay que darles la vuelta a dos cosas: a cada una, y al orden. Vale para cualquier programa que tenga un botón de deshacer.
+Para deshacer varios pasos hay que dar dos vueltas: una a cada paso, y otra al orden. Vale para cualquier programa que tenga un botón de deshacer.
 
 ### El árbitro
 
@@ -421,8 +425,8 @@ El código ya mueve los discos, y mira cómo acaba. No mira si por el camino se 
 
 ```problema
 clase: Combinarlo
-casos: es_valida(2, ["AB", "AC", "BC"]) = True; es_valida(3, ["AB", "AB", "AC", "BC", "BC"]) = False; es_valida(2, ["AB", "AC"]) = False; es_valida(3, ["AC", "AB", "CB", "AC", "BC", "BC", "CB", "CA", "BC", "AC"]) = False; es_valida(1, ["BC", "AC"]) = False; es_valida(1, ["AC"]) = True; es_valida(4, hanoi(4, "A", "C", "B")) = True; es_valida(0, []) = True
-pista: Antes de mover hay que mirar dos cosas: que en el palo de salida haya algún disco, y que en el de llegada no haya uno más chico encima.
+casos: es_valida(2, ["AB", "AC", "BC"]) = True; es_valida(3, ["AB", "AB", "AC", "BC", "BC"]) = False; es_valida(2, ["AB", "AC"]) = False; es_valida(3, ["AC", "AB", "CB", "AC", "BC", "BC", "CB", "CA", "BC", "AC"]) = False; es_valida(1, ["BC", "AC"]) = False; es_valida(1, ["AA", "AC"]) = False; es_valida(1, ["AC"]) = True; es_valida(4, hanoi(4, "A", "C", "B")) = True; es_valida(0, []) = True
+pista: Antes de mover hay que mirar tres cosas: que el disco cambie de palo, que en el de salida haya alguno, y que en el de llegada no haya uno más chico encima.
 pista: El de encima de un palo es el último de su lista: `torres[llega][-1]`. Si está vacío no hay ninguno, y mirarlo da un error: primero comprueba que no sea `[]`.
 ```
 
@@ -442,7 +446,7 @@ def es_valida(n, movimientos):
     for movimiento in movimientos:
         sale = "ABC".index(movimiento[0])
         llega = "ABC".index(movimiento[1])
-        if torres[sale] == []:
+        if sale == llega or torres[sale] == []:
             return False
         if torres[llega] != [] and torres[llega][-1] < torres[sale][-1]:
             return False
@@ -459,7 +463,7 @@ Otra regla más: los discos solo pueden pasar **al palo de al lado**. De A a C n
 ```problema
 clase: Combinarlo
 casos: hanoi_de_al_lado(1, "A", "C", "B") = ["AB", "BC"]; hanoi_de_al_lado(2, "A", "C", "B") = ["AB", "BC", "AB", "CB", "BA", "BC", "AB", "BC"]; hanoi_de_al_lado(0, "A", "C", "B") = []; len(hanoi_de_al_lado(5, "A", "C", "B")) = 242; hanoi_de_al_lado(1, "C", "A", "B") = ["CB", "BA"]
-pista: El grande se mueve dos veces: a B, y de B a C. Antes de cada una, B y el palo al que va tienen que estar libres. ¿Dónde están los demás en cada momento?
+pista: El grande se mueve dos veces: a B, y de B a C. Para que vaya a B, los demás no pueden estar ni en A ni en B. Para que pase a C, no pueden estar ni en B ni en C. ¿Dónde están en cada momento?
 pista: Son cinco partes. Los de encima van a C, el grande a B, los de encima vuelven a A, el grande a C, y los de encima van otra vez a C.
 ```
 

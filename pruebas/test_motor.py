@@ -288,8 +288,15 @@ def test_con_demasiadas_llamadas_se_dice_quien_hizo_la_ultima():
     for _ in range(3):  # el sitio que se deja para la frase se devuelve siempre
         r = pasos(hondo, "f", ["5000"], frases="2: Quedan {n}.")
         assert (r["error"]["tipo"], r["error"]["linea"]) == ("RecursionError", 4)
+        assert "maximum recursion depth exceeded" in r["error"]["mensaje"]
         assert all(paso["frase"] for paso in r["pasos"] if paso["linea"] == 2)
     assert sys.getrecursionlimit() == cabian
+    # Safari no aguanta que se suelten todas las llamadas a la vez: el error ya no guarda ninguna.
+    try:
+        exec("def f(n):\n    return f(n + 1)\nf(0)", {})
+    except RecursionError as error:
+        motor.explicar_error(error)
+        assert error.__traceback__ is None
     assert pasos(hondo, "f", ["500"], frases="2: Quedan {n}.")["resultado"] == "500"
 
 

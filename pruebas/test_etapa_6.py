@@ -263,6 +263,23 @@ def test_determinante_por_todos_los_caminos():
             assert determinante([*a[:-1], [x + y for x, y in zip(a[0], a[1], strict=True)]]) == 0
 
 
+def test_el_determinante_condensando_aguanta_tablas_grandes():
+    """Con una tabla hecha multiplicando dos con ceros a un lado, se sabe cuánto tiene que dar."""
+    for n in (12, 40):
+        baja = [[azar.randint(-3, 3) if j < i else int(i == j) for j in range(n)] for i in range(n)]
+        sube = [[azar.randint(-3, 3) if j > i else 0 for j in range(n)] for i in range(n)]
+        for i in range(n):
+            sube[i][i] = azar.choice([-2, -1, 1, 2])
+        tabla = [[sum(fila[k] * sube[k][j] for k in range(n)) for j in range(n)] for fila in baja]
+        assert determinante_condensando(tabla) == math.prod(sube[i][i] for i in range(n))
+
+
+def test_las_llamadas_abiertas_a_la_vez():
+    fuente = motor.extraer(CODIGO, "factorial")
+    assert motor.medir(fuente, "abiertas factorial(8)") == 9
+    assert motor.medir(fuente, "abiertas factorial(0)") == 1
+
+
 def test_cuanto_tarda_un_determinante():
     llamadas = [0, 1]
     for n in range(2, 21):

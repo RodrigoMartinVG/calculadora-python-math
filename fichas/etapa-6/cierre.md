@@ -83,6 +83,6 @@ Son 8, entre 362 880. Escribe `magicos` y míralos: todos tienen el 5 en el cen
 
 Eso es lo que da probar todas las posibilidades. No hace falta ninguna idea, y el resultado es seguro. Lo malo es que con cuatro por cuatro serían más de veinte billones de órdenes, y ya no se puede.
 
-O sí, **recortando**. Si los tres primeros no suman 15, da igual cómo sigan: no abras esa rama. Escribiendo tú la recursión, con esa comprobación al acabar cada fila, el de tres por tres se queda en unas 15 000 llamadas, en lugar de más de 600 000. Los de cuatro por cuatro son 7040. La lista se publicó en 1693, y se había hecho a mano: nadie habría podido sin recortar.
+O sí, **recortando**. Si los tres primeros no suman 15, da igual cómo sigan: no abras esa rama. Escribiendo tú la recursión, con esa comprobación al acabar cada fila, el de tres por tres se queda en unas 15 000 llamadas, en lugar de más de 600 000. Los de cuatro por cuatro son 880, y 7040 contando giros y espejos. La lista de los 880 se publicó en 1693, y se había hecho a mano: nadie habría podido sin recortar.
 
 En esta etapa se preguntaba cómo se resuelve un problema usando el mismo problema, pero más chico. Mira lo que has hecho: una función de nueve líneas que no sabe nada de cuadrados, y otra que no sabe nada de órdenes. Ninguna de las dos es difícil.

@@ -160,6 +160,19 @@
 		border-color: var(--acento);
 		color: var(--sobre-acento);
 	}
+	@container (max-width: 15rem) {
+		.fila {
+			grid-template-columns: repeat(var(--n), 1.625rem) auto;
+		}
+		.cabeza span,
+		.fila:not(.cabeza) span {
+			margin: 0 0.125rem;
+		}
+		.fila code {
+			padding-left: 0.375rem;
+			font-size: 0.75rem;
+		}
+	}
 	@keyframes copiar {
 		from {
 			opacity: 0;

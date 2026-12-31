@@ -1,6 +1,6 @@
 # Determinante por filas
 funcion: determinante
-entradas: a = [[2, 1, 1], [1, 3, 2], [1, 0, 4]]
+entradas: a = [[2, 1, 3], [1, 3, 2], [2, 1, 4]]
 resumen: Calcula un número que dice si con unos datos se puede saber lo que falta. Tapa una fila y una columna, y repite con lo que queda.
 aprendes: a calcular cuánto va a tardar un programa antes de lanzarlo.
 siguiente: Esta parte la tabla en trozos y pregunta muchas veces lo mismo. La siguiente también parte, pero por la mitad, y ahí está la diferencia entre no acabar nunca y acabar enseguida.
@@ -101,12 +101,13 @@ fin: Devuelve {total}. No es 0, así que con estos tickets se pueden saber los p
 ```
 
 ```pregunta
-8 si len(menor) == 2 and a == inicio["a"]: Queda {menor}. ¿Cuál es su determinante?
-opciones: {[menor[0][0] * menor[1][1] - menor[0][1] * menor[1][0], menor[0][0] * menor[1][1] + menor[0][1] * menor[1][0] + 1]}
+8 si len(menor) == 2 and a == inicio["a"] and menor[0][1] * menor[1][0] != 0: Queda {menor}. ¿Cuál es su determinante?
+opciones: {sorted({menor[0][0] * menor[1][1] - menor[0][1] * menor[1][0], menor[0][0] * menor[1][1] + menor[0][1] * menor[1][0], menor[0][0] * menor[1][0] - menor[0][1] * menor[1][1]})}
 respuesta: {menor[0][0] * menor[1][1] - menor[0][1] * menor[1][0]}
 comprobar: {luego(10)["total"]}
 acierto: En cruz, y restando. Ahora mira cómo lo saca él.
-fallo: Se multiplica en cruz, y las dos multiplicaciones se restan.
+fallo si dicha == menor[0][0] * menor[1][1] + menor[0][1] * menor[1][0]: Eso es sumar las dos multiplicaciones. Se restan.
+fallo: Eso es multiplicar hacia abajo, y es en cruz: {menor[0][0]} × {menor[1][1]} menos {menor[0][1]} × {menor[1][0]}.
 
 9 si j < len(a) - 1 and a == inicio["a"]: Lleva {total}. El siguiente de la fila es el {a[0][j + 1]}. Lo que salga, ¿se suma o se resta?
 opciones: {["Se suma", "Se resta"]}
@@ -189,7 +190,7 @@ Se parecen mucho, pero hay una diferencia enorme. Para el determinante se conoce
 determinante([[5]]) = 5 | Correcto. Un ticket con una sola cosa: basta, siempre que no hayas pedido 0.
 determinante([[1, 2, 3], [4, 5, 6]]) = -3 | Falla. Son dos tickets y tres cosas: no pueden bastar. Da un número porque nunca mira la última columna.
 determinante([[0.1, 0.7], [0.3, 2.1]]) = 2.7755575615628914e-17 | Falla. El segundo es tres veces el primero, y tenía que dar 0. Los decimales se guardan redondeados.
-determinante([[(i * i + 3 * j + i * j * j) % 5 + (i == j) for j in range(12)] for i in range(12)]) = LIMITE | Una tabla de 12 por 12 pide más de 800 millones de llamadas.
+determinante([[(i * i + 3 * j + i * j * j) % 5 + (i == j) for j in range(12)] for i in range(12)]) = LIMITE | Es una tabla de 12 por 12, hecha con una fórmula para no escribirla entera. Pide más de 800 millones de llamadas.
 ```
 
 ```arreglo
@@ -206,10 +207,10 @@ determinante_comprobando
 
 ```arreglo
 caso: determinante([[0.1, 0.7], [0.3, 2.1]])
-pista: Con números enteros no se redondea nada. Si los precios llevan céntimos, ¿cómo los apuntarías para no usar comas?
+pista: Con números enteros no se redondea nada. Si compras 0,7 kilos de fruta, ¿en qué unidad lo apuntarías para no usar comas?
 idea: Multiplicarlo todo por 10, o por 100, y trabajar con enteros. El resultado sale multiplicado una vez por cada fila, y se divide al final.
 prueba: determinante_exacto([[0.1, 0.7], [0.3, 2.1]], 1) = 0.0; determinante_exacto([[0.5, 0.25], [1, 2]], 2) = 0.75; determinante_exacto([[2, 1], [1, 3]], 0) = 5.0
-cuesta: Hay que saber cuántos decimales llevan los datos. Con dinero son dos. Con algo medido con una regla, no se sabe.
+cuesta: Hay que saber cuántos decimales llevan los datos. Con una báscula que da gramos son tres. Con algo medido a ojo, no se sabe.
 ```
 
 ```arreglado
@@ -219,9 +220,9 @@ determinante_exacto
 ```arreglo
 caso: determinante([[(i * i + 3 * j + i * j * j) % 5 + (i == j) for j in range(12)] for i in range(12)])
 pista: Si la primera columna fuese toda 0 menos el de arriba, solo habría que hacer una llamada. ¿Se puede conseguir?
-idea: A cada fila se le quita la primera, multiplicada por lo que haga falta para que su primer número quede en 0. Eso no cambia si los tickets bastan. Queda una tabla con una fila y una columna menos, y **una sola llamada**, no doce.
+idea: A cada fila se le quita la primera, multiplicada por lo que haga falta para que su primer número quede en 0. Eso no cambia si los tickets bastan. Queda una tabla con una fila y una columna menos, y **una sola llamada**, no doce. Si el número de arriba es 0, no sirve para quitar nada: antes se le suma otra fila.
 prueba: determinante_condensando([[(i * i + 3 * j + i * j * j) % 5 + (i == j) for j in range(12)] for i in range(12)]) = 2514; determinante_condensando([[2, 1, 1], [1, 3, 2], [1, 0, 4]]) = 19; determinante_condensando([[0, 1], [1, 0]]) = -1; determinante_condensando([[1, 2, 1], [2, 1, 3], [3, 3, 4]]) = 0
-cuesta: Es más difícil de creer. Para no usar fracciones multiplica las dos filas, y los números se hacen enormes por el camino. Al final se divide, y con enteros sale exacto.
+cuesta: Es más difícil de creer. Para no usar fracciones multiplica las dos filas, y los números crecen. Por eso en cada paso se divide entre el número de arriba del paso anterior, que con enteros siempre sale exacto.
 ```
 
 ```arreglado
@@ -234,7 +235,7 @@ determinante_condensando
 
 ## Variantes
 
-Las dos dan siempre lo mismo que la oficial. La primera se ahorra ramas. La segunda dice lo mismo sin recursión, y enseña qué se está sumando de verdad.
+Las dos dan siempre lo mismo que la oficial. La primera se ahorra ramas. La segunda dice lo mismo sin llamarse a sí misma, y enseña qué se está sumando de verdad.
 
 ### Saltarse los ceros
 
@@ -305,6 +306,8 @@ El signo también sale del orden: se le da la vuelta una vez por cada pareja de 
 
 ### Lo que se usa
 
+`det`, de NumPy. Está en `linalg`, el cajón de lo que se hace con tablas de números:
+
 ```python
 import numpy as np
 
@@ -345,7 +348,7 @@ explicacion: Cientos de veces, y con cada fila más, la ventaja se multiplica. C
 ```destinos
 determinante([[(i * i + 3 * j + i * j * j) % 5 + (i == j) for j in range(12)] for i in range(12)]) = LIMITE → round(np.linalg.det([[(i * i + 3 * j + i * j * j) % 5 + (i == j) for j in range(12)] for i in range(12)])) = 2514 | Desaparece | Con mil filas tarda menos de un segundo.
 determinante([[1, 2, 3], [4, 5, 6]]) = -3 → np.linalg.det([[1, 2, 3], [4, 5, 6]]) = LinAlgError | Avisa | Avisa de que tiene que ser cuadrada.
-determinante([[0.1, 0.7], [0.3, 2.1]]) = 2.7755575615628914e-17 → round(np.linalg.det([[0.1, 0.7], [0.3, 2.1]]), 12).tolist() = 0.0 | Sigue | Tampoco da 0. Hay que preguntar si es casi 0, y no si es 0.
+determinante([[0.1, 0.7], [0.3, 2.1]]) = 2.7755575615628914e-17 → np.linalg.det([[0.1, 0.7], [0.3, 2.1]]).tolist() == 0 = False | Sigue | Tampoco da 0. Hay que preguntar si es casi 0, y no si es 0.
 np.linalg.det([[1, 2, 3], [4, 5, 6], [7, 8, 9]]).tolist() == 0 = False | Aparece | Son enteros, y la tuya da 0. NumPy divide por el camino, y se queda cerca.
 ```
 
@@ -376,6 +379,8 @@ Lo que asusta no es el número, es el salto: con una fila más se tarda trece ve
 
 Con tablas de 2 o de 3, escrita entera: `a * d - b * c`. Es lo que hacen los programas de dibujo, porque llamar a una librería para cuatro números cuesta más que hacer la cuenta.
 
+Con tablas más grandes, la de la librería. Haberla escrito sirve para entender lo que contesta: qué quiere decir un 0, y por qué un número como 0,00000000000000005 también lo es.
+
 ## Resolver
 
 Cuatro problemas, de menos a más, y al final una función con un fallo, para romperla. No hacen falta para seguir.
@@ -405,7 +410,7 @@ Si lo primero no se cumple, `and` ni mira lo segundo. Por eso el orden importa.
 
 ### Lo que ocupa un triángulo
 
-Un terreno tiene tres esquinas, y de cada una sabes su posición en el mapa: `[x, y]`. Si pones las tres en una tabla, con un 1 delante de cada una, el determinante es el doble de lo que ocupa. Escribe `area_del_triangulo`.
+Un terreno tiene tres esquinas, y de cada una sabes su posición en el mapa: `[x, y]`. Si pones las tres en una tabla, con un 1 delante de cada una, el determinante sale el doble de lo que ocupa, salvo por un detalle. Escribe `area_del_triangulo`.
 
 ```problema
 clase: Usarlo
@@ -428,7 +433,9 @@ El tercero da 0 porque las tres esquinas están en línea, y no hay triángulo. 
 
 ### El número que lo estropea
 
-En una tabla hay un número que todavía no se sabe. ¿Con cuál dejarían de bastar los tickets? Escribe `valor_que_estropea`, que recibe la tabla, la fila y la columna del que falta, y devuelve el número con el que el determinante sería 0. Si no hay ninguno, `None`.
+En una tabla hay un número que todavía no se sabe. ¿Con cuál dejarían de bastar los tickets? Escribe `valor_que_estropea`, que recibe la tabla, la fila y la columna del que falta, y devuelve el número con el que el determinante sería 0. Si no hay ninguno, o si da igual cuál se ponga, `None`.
+
+Para no estropear la tabla que le dan, el código trabaja con una copia: `fila[:]` es la fila entera, de principio a fin, en una lista nueva.
 
 ```problema
 clase: Darle la vuelta
@@ -504,7 +511,7 @@ Esta versión se salta los ceros, como la variante. En los tres casos de abajo a
 casos: determinante([[2, 1], [1, 3]]) = 5; determinante([[2, 0], [4, 5]]) = 10; determinante([[1, 2, 1], [2, 1, 3], [3, 3, 4]]) = 0
 rompe: [[0, 1], [1, 0]]
 pista: En el segundo caso hay un 0 en la primera fila, y sale bien. ¿Qué hay después de él?
-pista: ¿Cuándo se le da la vuelta al signo? Pon un 0 delante de otro número que no lo sea.
+pista: ¿Cuándo se le da la vuelta al signo? Compáralo con la de siempre.
 ```
 
 ```rota

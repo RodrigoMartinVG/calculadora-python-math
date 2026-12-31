@@ -3,7 +3,7 @@ funcion: subconjuntos
 entradas: lista = [1, 2, 5]
 resumen: Hace la lista de todas las maneras de elegir unas cosas sí y otras no. Cada cosa nueva duplica las que había.
 aprendes: a mirar todas las combinaciones, y a escribir una lista entera en una sola línea.
-siguiente: Las dos ideas juntas, todos los órdenes y todas las elecciones, sirven para calcular un número del que depende si un problema tiene solución.
+siguiente: Con todos los órdenes se calcula un número que dice si con unos datos se puede saber lo que falta.
 
 ## A mano
 
@@ -32,7 +32,7 @@ len(subconjuntos([1, 2, 5, 10])) = 16
 
 ## Predecir
 
-La función aparta la primera moneda, pide todas las maneras de elegir entre las demás, y después hace la segunda mitad.
+La función aparta la primera moneda, pide todas las maneras de elegir entre las demás, y después las repite con esa moneda puesta.
 
 ```partes
 2-3: Sin monedas solo se puede no poner nada
@@ -60,7 +60,7 @@ pregunta: ¿Cuántas listas devuelve `subconjuntos({lista})`?
 comprobar: da len(subconjuntos({lista}))
 con: [4]; [3, 8]; [6, 1, 9]; [7, 2, 5, 3]; [1, 2, 3, 4, 5, 6]; [9, 4, 8]; [1, 2, 3, 4, 5, 6, 7]
 pista: Cada elemento entra o no entra: con cada uno se dobla lo que había. Con la lista vacía hay una.
-explicacion: Es 2 multiplicado por sí mismo tantas veces como elementos hay. Cuenta también la que no elige ninguno.
+explicacion: Con `n` elementos son `2**n`. Cuenta también la que no elige ninguno.
 ```
 
 ## Ejecutar
@@ -82,13 +82,13 @@ fin: Devuelve {len(sin) + len(con)} filas. Son todas las maneras, desde no poner
 ```
 
 ```pregunta
-5 si veces[5] > 1: Le han devuelto {len(sin)} maneras sin la moneda de {lista[0]}. ¿Cuántas habrá en total cuando la añada?
-opciones: {[len(sin) + 1, 2 * len(sin), len(sin) * len(sin) + 2]}
-respuesta: {2 * len(sin)}
-comprobar: {len(sin) + len(con)}
-acierto: El doble. Las {len(sin)} de antes, que siguen valiendo, y otras {len(sin)} con la de {lista[0]}.
-fallo si dicha == len(sin) + 1: Esa sería la de ponerla sola. Pero también se puede poner con cada una de las demás.
-fallo: Son demasiadas. Cada una de las {len(sin)} se copia una sola vez, con la moneda nueva.
+4 si veces[4] == 1 and len(lista) > 1: ¿Qué monedas llevará la última fila que salga?
+opciones: {["Ninguna", f"Solo la de {lista[0]}", "Todas"]}
+respuesta: {"Todas"}
+comprobar: {"Todas" if fin["con"][-1] == fin["lista"] else "Otras"}
+acierto: Las que llevan la de {lista[0]} van detrás de las que no. Y la última de esas lleva también todas las demás.
+fallo si dicha == "Ninguna": Esa es la primera: es lo único que se puede hacer sin monedas.
+fallo: Esa es la primera de las que llevan la de {lista[0]}. Detrás van las mismas, con más monedas.
 ```
 
 Al terminar, lee las filas de arriba abajo como si «entra» fuese un 1 y «no entra» un 0. ¿Te suena? Prueba también con una moneda más: toca el 4.
@@ -159,7 +159,7 @@ También se puede hacer la lista entera y quedarse con las que miden dos. Pero s
 ```limite
 subconjuntos([]) = [[]] | Correcto. Si no hay nada entre lo que elegir, solo se puede no elegir nada.
 subconjuntos([2, 2]) = [[], [2], [2], [2, 2]] | Falla, si las dos monedas son iguales. Poner una o poner la otra se ve igual, y sale dos veces.
-subconjuntos(list(range(40)))[:1] = MEMORIA | Son más de un billón de listas. No caben en ningún ordenador.
+subconjuntos(list(range(40)))[:1] = LIMITE | La página se detiene antes. Son más de un billón de listas: para guardarlas harían falta más de doscientos discos de un terabyte.
 ```
 
 ```arreglo
@@ -188,7 +188,7 @@ subconjunto_numero
 
 **Ya sabes** recorrer todas las maneras de elegir, y calcular antes si va a dar tiempo.
 
-**Hoy** los permisos de un archivo se guardan así. Leer, escribir y ejecutar son tres preguntas de sí o no: ocho combinaciones, y a cada una le toca un número del 0 al 7. Cuando alguien escribe `chmod 5`, está diciendo 101: leer sí, escribir no, ejecutar sí.
+**Hoy** los permisos de un archivo se guardan así. Leer, escribir y ejecutar son tres preguntas de sí o no: ocho combinaciones, y a cada una le toca un número del 0 al 7. En Linux y en Mac, `chmod 755` son tres de esos números: el del dueño, el de su grupo y el de los demás. El 7 es 111, todo permitido. El 5 es 101: leer sí, escribir no, ejecutar sí.
 
 ## Variantes
 
@@ -251,7 +251,7 @@ No guarda nada de una para la siguiente, así que se puede partir el trabajo: un
 
 ### Cambiando solo una cosa
 
-En la oficial, del 011 al 100 cambian las tres. Si se le da la vuelta a la segunda mitad, cada manera de elegir se distingue de la anterior en **una sola cosa**.
+En la oficial, del 011 al 100 cambian las tres. Si en cada llamada se le da la vuelta a la segunda mitad, cada manera de elegir se distingue de la anterior en **una sola cosa**.
 
 ```variante
 funcion: subconjuntos_cambiando_una
@@ -309,7 +309,8 @@ todas
 ```
 
 ```python-nuevo
-`from itertools import combinations`: Va dando todas las maneras de elegir `k` cosas, sin importar el orden. Cada una es una tupla.
+`from itertools import combinations`: Va dando todas las maneras de elegir `k` cosas, sin importar el orden. Cada una es una tupla. La que tiene un solo elemento se escribe con una coma, `(1,)`, para que no parezca un paréntesis cualquiera.
+`lista += otra`: Con una lista, añade al final todo lo que haya en la otra, de uno en uno.
 ```
 
 ### Qué hace distinto
@@ -337,7 +338,7 @@ explicacion: Cientos de veces, y crece con cada persona. Hay 455 maneras de eleg
 ### Qué límites quita
 
 ```destinos
-subconjuntos(list(range(40)))[:1] = MEMORIA → next(combinations(range(40), 20))[:3] = (0, 1, 2) | Desaparece | No las guarda. Pero de 20 en 20 siguen siendo 137 846 millones: verlas todas llevaría horas.
+subconjuntos(list(range(40)))[:1] = LIMITE → next(combinations(range(40), 20))[:3] = (0, 1, 2) | Desaparece | No las guarda. Pero de 20 en 20 siguen siendo 137 846 millones: verlas todas llevaría horas.
 subconjuntos([2, 2]) = [[], [2], [2], [2, 2]] → list(combinations([2, 2], 1)) = [(2,), (2,)] | Sigue | Mira en qué posición está cada una, y no cuánto vale.
 list(combinations([1, 2, 5], 4)) = [] | Aparece | Pedir más de las que hay no es un error: hay cero maneras, y da una lista vacía.
 ```
@@ -398,7 +399,11 @@ def cantidades(monedas):
     return sorted(todas)
 ```
 
-Con 1, 2 y 5 salen ocho cantidades distintas, una por cada manera de elegir. Pero falta el 4, y con dos monedas de 2 no faltaría. Por eso en casi todos los países hay dos monedas o billetes que empiezan por 2.
+Con 1, 2 y 5 salen ocho cantidades distintas, una por cada manera de elegir. Pero falta el 4, y con dos monedas de 2 no faltaría. Con 1, 2, 2 y 5 sale todo hasta 10. Por eso las cajas de pesas de los laboratorios traen esas cuatro, y después 10, 20, 20 y 50.
+
+```datos
+len({sum(x) for x in subconjuntos([1, 2, 2, 5])}) = 11
+```
 
 ### Todos contra todos
 
@@ -456,7 +461,7 @@ def con_que_pagar(monedas, total):
     return mejor
 ```
 
-Con 20 monedas ya habría que mirar un millón de maneras. En la etapa siguiente se resuelve lo mismo guardando lo que ya se ha calculado, y da igual que sean 20 o 2000.
+Con 20 monedas ya habría que mirar un millón de maneras. En la etapa siguiente se resuelve algo muy parecido guardando lo ya calculado, y ahí el trabajo no se dobla con cada moneda.
 
 ### Dos maletas
 
