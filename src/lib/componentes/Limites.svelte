@@ -13,6 +13,8 @@
 
 	type Estado = 'ejecutando' | { texto: string; esCodigo: boolean };
 	let estados = $state<Record<string, Estado>>({});
+	/** Los que ya han contestado alguna vez: hasta entonces no se ofrece cómo resolverlo. */
+	let vistos = $state<Record<string, boolean>>({});
 
 	async function ejecutar(expresion: string) {
 		estados[expresion] = 'ejecutando';
@@ -25,6 +27,7 @@
 		} catch (error) {
 			estados[expresion] = { texto: mensajeDe(error), esCodigo: false };
 		}
+		vistos[expresion] = true;
 	}
 </script>
 
@@ -55,7 +58,7 @@
 			</div>
 			<div class={{ responde: estados[expresion] }}>
 				<div aria-live="polite">{@render salida(estados[expresion], comentario)}</div>
-				{#if arreglo && estados[expresion]}
+				{#if arreglo && vistos[expresion]}
 					<Arreglo {arreglo} {expresion} fuente={algoritmo.fuente} />
 				{/if}
 			</div>

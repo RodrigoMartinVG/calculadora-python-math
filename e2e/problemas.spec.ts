@@ -124,6 +124,23 @@ for (const ruta of globSync('fichas/etapa-*/[0-9]*.md')) {
 	});
 }
 
+test('detener un cálculo enorme no se lleva a los que esperaban', async ({ page }) => {
+	await page.clock.install();
+	await page.goto('fichas/torres-de-hanoi/al-limite');
+	await python(page);
+	const caso = (expresion: string) => {
+		const boton = page.getByRole('button', { name: `Ejecutar ${expresion}`, exact: true });
+		return { boton, salida: page.locator('li', { has: boton }).locator('p.resultado') };
+	};
+	const enorme = caso('hanoi(64, "A", "C", "B")');
+	const rapido = caso('hanoi(0, "A", "C", "B")');
+	await enorme.boton.click();
+	await rapido.boton.click();
+	await page.clock.fastForward(10_000);
+	await expect(enorme.salida).toContainText('Tardaba demasiado');
+	await expect(rapido.salida).toHaveText('[]');
+});
+
 /** Contraste, nombres y teclado, con los colores claros y con los oscuros. */
 async function revisar(page: Page) {
 	for (const colorScheme of ['light', 'dark'] as const) {

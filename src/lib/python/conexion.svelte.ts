@@ -24,6 +24,7 @@ export class Conexion<Ordenes extends Pedidos> {
 	#preparado: Promise<void> = Promise.resolve();
 	#pendientes = new Map<number, Pendiente>();
 	#ultimo = 0;
+	#turno: Promise<unknown> = Promise.resolve();
 	#crear: () => Worker;
 	#espera: number;
 
@@ -65,9 +66,24 @@ export class Conexion<Ordenes extends Pedidos> {
 		this.#preparado.catch(() => {}); // cada pedido recibe este error por su cuenta
 	}
 
-	async pedir<O extends keyof Ordenes>(
+	/**
+	 * Con límite de tiempo se va de uno en uno. Así el reloj de cada cálculo empieza cuando le toca,
+	 * y detener uno que no termina no se lleva por delante a los que esperaban.
+	 */
+	pedir<O extends keyof Ordenes>(
 		orden: O,
 		...argumentos: Ordenes[O]['argumentos']
+	): Promise<Ordenes[O]['salida']> {
+		this.encender();
+		if (this.#espera === Infinity) return this.#mandar(orden, argumentos);
+		const suyo = this.#turno.then(() => this.#mandar(orden, argumentos));
+		this.#turno = suyo.catch(() => {});
+		return suyo;
+	}
+
+	async #mandar<O extends keyof Ordenes>(
+		orden: O,
+		argumentos: Ordenes[O]['argumentos']
 	): Promise<Ordenes[O]['salida']> {
 		this.encender();
 		await this.#preparado;
