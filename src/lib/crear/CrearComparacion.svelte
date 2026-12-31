@@ -97,17 +97,18 @@
 		});
 	});
 	const dato = $derived(probado.dato);
-	/** El navegador no mide nada más corto que una décima de milisegundo. */
+	/** Safari solo cuenta milisegundos enteros: con uno, puede no haber tardado casi nada. */
+	const SE_NOTA = 0.0015;
 	const enMs = (s: number) =>
-		s < 0.0001
-			? '< 0,1'
+		s < SE_NOTA
+			? '< 2'
 			: (s * 1000).toLocaleString('es', { maximumFractionDigits: s < 0.01 ? 1 : 0 });
 	/** Por cuánto se multiplica al pasar al tamaño siguiente, si se puede medir. */
 	const crece = (ahora: number, antes: number | undefined) =>
-		antes && antes >= 0.0005 ? `×${(ahora / antes).toFixed(1).replace('.', ',')}` : '';
+		antes && antes >= SE_NOTA ? `×${(ahora / antes).toFixed(1).replace('.', ',')}` : '';
 	const todos = $derived(dato?.tiempos?.length === dato?.cuantos.length);
-	/** Con menos de un milisegundo, lo que se mide es más bien el ruido. */
-	const muyPoco = $derived(todos && Math.max(...(dato?.tiempos?.at(-1)?.slice(1) ?? [])) < 0.001);
+	/** Tan poco tiempo es más bien ruido. */
+	const muyPoco = $derived(todos && Math.max(...(dato?.tiempos?.at(-1)?.slice(1) ?? [])) < SE_NOTA);
 
 	const cambiar = (veces: number) =>
 		(escritos = cuantos.map((n) => Math.max(1, Math.round(n * veces))).join(', '));
