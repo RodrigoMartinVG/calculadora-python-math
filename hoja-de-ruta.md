@@ -21,7 +21,7 @@ Las fichas nacen ya completas, con los nueve pasos y «Rómpelo». No habrá que
   - [x] La ficha, con sus nueve pasos, cuatro problemas y una función para romper
   - [x] Una lectura de principio a fin. Encontró 29 cosas, y están corregidas. La más seria: la ficha decía que te fíes de la función, y no por qué puedes
   - [x] Todo comprobado en Chrome, en Safari y en un teléfono simulado
-- [ ] Entrega 27. **La etapa 5, Acercarse**, en dos partes. En marcha
+- [x] Entrega 27. **La etapa 5, Acercarse**, en dos partes. Por revisar
   - [x] [Primera parte](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/38): lo que la web tiene que aprender, y las tres primeras fichas. Por revisar
     - [x] Qué lleva cada una, en [docs/recorrido.md](docs/recorrido.md#etapa-5-acercarse)
     - [x] Escribir una función como dato, ver el error de un decimal y dibujar una curva de lejos y de cerca
@@ -30,7 +30,7 @@ Las fichas nacen ya completas, con los nueve pasos y «Rómpelo». No habrá que
     - [x] Bisección, con la pregunta de qué mitad conserva el cambio de signo
     - [x] Una lectura de principio a fin. Encontró 46 cosas, y están corregidas. La más seria: una variante que se presentaba como más rápida hacía casi el doble de cuentas
     - [x] Todo comprobado en Chrome, en Safari y en un teléfono simulado. Salió un fallo de verdad: buscar «raíz» rompía Consulta. Corregido, y ahora la web no se puede construir si algo se repite ahí
-  - [ ] Segunda parte: las otras cuatro fichas, los problemas mezclados y el cierre. En marcha
+  - [x] [Segunda parte](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/39): las otras cuatro fichas, los problemas mezclados y el cierre. Por revisar
     - [x] Qué lleva cada una, en [docs/recorrido.md](docs/recorrido.md#54-derivada-numérica)
     - [x] Derivada, acercando los dos puntos hasta que la curva se vuelve recta, y después una escalera
     - [x] Newton, con la recta que sigue el ritmo de ahora y un comienzo que se puede mover
@@ -39,7 +39,7 @@ Las fichas nacen ya completas, con los nueve pasos y «Rómpelo». No habrá que
     - [x] Seis problemas mezclados, y el cierre: el interés de un préstamo sabiendo solo la cuota
     - [x] Si una función acaba en un error, «Ejecutar» dice en qué línea se para. Antes decía que devolvía `None`
     - [x] Una lectura de principio a fin. Encontró 45 cosas, y están corregidas. Las más serias: Newton encontraba la solución con números grandes y no se daba cuenta, y lo que la ficha de Simpson aconsejaba para los saltos no era verdad
-    - [ ] Todo comprobado en Chrome, en Safari y en un teléfono simulado
+    - [x] Todo comprobado en Chrome, en Safari y en un teléfono simulado
 - [ ] Entrega 28. **La etapa 6, Recursión**: las cinco que faltan, los problemas mezclados y el cierre. Factorial pasa a explicar la recursión, y Mergesort deja de hacerlo
 - [ ] Entrega 29. **La etapa 7, Recordar**: sus cinco fichas, los mezclados y el cierre. La web aprende a dibujar diccionarios, y llamadas que ya no se repiten
 - [ ] Entrega 30. **La etapa 8, Construir objetos**: sus cinco fichas, los mezclados y el cierre. La web aprende a enseñar código con clases, y un objeto por dentro
@@ -233,7 +233,7 @@ Cada una es un pull request que se publica terminado.
 |---|---|---|---|
 | 26 | **Mergesort** | La ficha completa. Con ella llegan la recursión, seguir las llamadas y el dibujo que las enseña | Por revisar |
 | 27, primera parte | **Etapa 5** | Funciones como entrada, decimales con su error y curvas. Herón, punto flotante y bisección | Por revisar |
-| 27, segunda parte | **Etapa 5 completa** | Derivada, Newton, trapecio y Simpson, los mezclados y el cierre | En marcha |
+| 27, segunda parte | **Etapa 5 completa** | Derivada, Newton, trapecio y Simpson, los mezclados y el cierre | Por revisar |
 | 28 | **Etapa 6 completa** | Factorial, Hanoi, permutaciones, subconjuntos y determinante, los mezclados y el cierre | |
 | 29 | **Etapa 7 completa** | Fibonacci, particiones, monedas, subsecuencia y distancia, los mezclados y el cierre | |
 | 30 | **Etapa 8 completa** | Fracciones, polinomios, división, conjuntos y relaciones, los mezclados y el cierre | |
