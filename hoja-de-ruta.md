@@ -367,6 +367,7 @@ Lo que se decidió distinto de lo previsto, y por qué.
 
 | Fecha | Cambio | Motivo |
 |---|---|---|
+| 31 dic 2026 | La vuelta entera por los tres navegadores la da GitHub, y no también tu ordenador | Preguntaste si hacía falta pasar todas las pruebas todo el tiempo. Aquí tardaba más de una hora y GitHub repetía lo mismo. Aquí quedan las de lo que cambia |
 | 31 dic 2026 | El bloque 3 va en orden, desde la etapa 9, y no empieza por el árbol binario de búsqueda | Se empezaba por ahí para saber si la web podía con objetos que apuntan a otros. La etapa 8 ya enseñó objetos por dentro, y las entregas van ahora una detrás de otra |
 | 31 dic 2026 | En la etapa 9, las tablas pequeñas se limpian con fracciones, y no con decimales | Con decimales, lo que tendría que ser 0 sale casi 0, y una fila que no dice nada nuevo parece que sí. Se explica en la primera ficha, y «En la práctica» cuenta por qué las librerías lo hacen al revés |
 | 31 dic 2026 | Un [bloque 5](#bloque-5-calcular-cada-día-y-conocer-python), después de la etapa 16: calcular cada día y un paseo por Python | Salió de analizar tus ideas para más adelante. Lo decidiste así, y no repartido entre las etapas, para terminar antes lo que está empezado |
