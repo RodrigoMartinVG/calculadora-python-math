@@ -103,6 +103,7 @@ Arriba, la tabla: en azul, la fila que se usa para hacer ceros. Abajo, el terren
 19: Ya ha multiplicado toda la diagonal.
 fin si inicio["a"] == [[4, 2], [2, 3]]: Devuelve {valor}. El terreno mide 8 metros cuadrados, igual que antes de deslizarlo.
 fin si veces[11]: Devuelve {valor}. Los lados no encierran ningún terreno.
+fin si len(a) != len(a[0]): Devuelve {valor}. Pero la tabla no es cuadrada: ha dejado fuera una columna, sin avisar.
 fin si valor < 0: Devuelve {valor}. El tamaño es {-total}, y el signo solo dice en qué orden están los lados.
 fin: Devuelve {valor}. Es lo que ha ido multiplicando por la diagonal.
 ```

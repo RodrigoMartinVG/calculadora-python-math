@@ -95,8 +95,8 @@ Al principio las dos barras no se parecen en nada. Mira qué les pasa.
 9: Pasa a la mitad, sin contar lo que sobra.
 10: Multiplica `a` por sí misma. Valía por {2 ** (veces[10] - 1)}, y ahora vale por {2 ** veces[10]}.
 11: Aquí están todas las noches.
-fin si inicio["a"] == [[8, 3], [2, 7]] and inicio["n"] == 6: Devuelve {valor}. De cada millón de bicis del centro, 606 250 están en el centro a la sexta noche. De cada millón de la playa, 590 625.
-fin: Devuelve {valor}. Es la tabla de {inicio["n"]} pasos.
+fin si inicio["a"] == [[8, 3], [2, 7]] and inicio["n"] == 6: Devuelve 2 filas. De cada millón de bicis del centro, 606 250 están en el centro a la sexta noche. De cada millón de la playa, 590 625.
+fin: Devuelve {len(valor)} {"fila" if len(valor) == 1 else "filas"}. Es la tabla de {inicio["n"]} pasos.
 ```
 
 ```pregunta

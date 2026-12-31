@@ -249,13 +249,16 @@ def test_el_ejemplo_funciona_y_el_invariante_no_cambia(ficha):
 
 def test_cada_paso_tiene_su_frase(ficha):
     limites = [e for e, esperado, _ in ficha.limites() if esperado != "MEMORIA"]
+    # La última no puede faltar en el ejemplo, ni en ningún caso si la hay para todos.
+    siempre = re.search("^fin: ", ficha.guion["frases"], re.M)
     for expresion in [ficha.ejemplo, *limites]:
         e = motor.Ejecucion(ficha.fuente, expresion, **ficha.guion)
         for paso in e.pasos:
             assert "devuelve" in paso or paso["frase"], (expresion, paso["linea"])
             if "devuelve" in paso and e.error:
                 assert paso["frase"].startswith("Falla en la línea")
-            elif "devuelve" in paso and paso["frase"]:
+            elif "devuelve" in paso and (paso["frase"] or siempre or expresion == ficha.ejemplo):
+                assert paso["frase"], (expresion, "la última")
                 valor = paso["devuelve"]
                 if valor.startswith("[["):  # una tabla no se lee en una frase: se dice cuánto mide
                     filas = valor.count("]") - 1
