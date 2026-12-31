@@ -1047,6 +1047,7 @@ test('sin dibujo no hay pregunta, pero sí frase', async ({ page }) => {
 });
 
 test('la portada y los demás pasos son accesibles', async ({ page }) => {
+	test.slow(); // dieciocho revisiones, y en Safari cada una tarda dos segundos
 	const pasos = ['a-mano', 'predecir', 'entender', 'cambiar', 'al-limite'];
 	for (const ruta of [
 		'./',

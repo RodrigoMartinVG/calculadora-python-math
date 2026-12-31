@@ -69,7 +69,7 @@ Las fichas nacen ya completas, con los nueve pasos y «Rómpelo». No habrá que
   - [x] Seis botones decían «Lo construirás en la etapa 5» o «en la etapa 6», que ya están hechas. Quitado, y una prueba avisa si vuelve a pasar
   - [x] La norma para los botones que vengan: escriben Python y sus librerías directamente. Está en [docs/laboratorio.md](docs/laboratorio.md#qué-hacer-con-algo-que-ya-existe)
   - [x] Todo comprobado en Chrome, en Safari y en un teléfono simulado
-- [ ] Entrega 30. **La etapa 8, Construir objetos**: sus cinco fichas, los mezclados y el cierre. En marcha
+- [x] [Entrega 30](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/43). **La etapa 8, Construir objetos**: sus cinco fichas, los mezclados y el cierre. Por revisar
   - [x] Qué lleva cada una, en [docs/recorrido.md](docs/recorrido.md#etapa-8-construir-objetos)
   - [x] Lo que la web tiene que aprender: código con clases, un algoritmo que se llama con `+` o con `*`, y reglas y conjuntos como dato
   - [x] Fracciones, con dos barras que se parten hasta que sus trozos miden lo mismo
@@ -81,7 +81,7 @@ Las fichas nacen ya completas, con los nueve pasos y «Rómpelo». No habrá que
   - [x] El laboratorio enseña un objeto por dentro, en la memoria y en el paso a paso: `c.saldo` pasa de 100 a 70
   - [x] En Consulta, un tema nuevo: «Conjuntos y grupos»
   - [x] Una lectura de principio a fin. Encontró 84 cosas, y están corregidas. La más seria: tres soluciones de ejemplo daban mal algunos casos, porque con decimales lo que tendría que ser 0 sale casi 0
-  - [ ] Todo comprobado en Chrome, en Safari y en un teléfono simulado
+  - [x] Todo comprobado en Chrome, en Safari y en un teléfono simulado. Aquí no salió ningún fallo de la web: solo dos pruebas que había que poner al día
 - [ ] Recoger lo que digas del bloque
 
 **Una estética más industrial, y un laboratorio más directo** · Por revisar
@@ -273,9 +273,9 @@ Cada una es un pull request que se publica terminado.
 | 26 | **Mergesort** | La ficha completa. Con ella llegan la recursión, seguir las llamadas y el dibujo que las enseña | Por revisar |
 | 27, primera parte | **Etapa 5** | Funciones como entrada, decimales con su error y curvas. Herón, punto flotante y bisección | Por revisar |
 | 27, segunda parte | **Etapa 5 completa** | Derivada, Newton, trapecio y Simpson, los mezclados y el cierre | Por revisar |
-| 28 | **Etapa 6 completa** | Factorial, Hanoi, permutaciones, subconjuntos y determinante, los mezclados y el cierre | En marcha |
-| 29 | **Etapa 7 completa** | Fibonacci, particiones, monedas, subsecuencia y distancia, los mezclados y el cierre | |
-| 30 | **Etapa 8 completa** | Fracciones, polinomios, división, conjuntos y relaciones, los mezclados y el cierre | |
+| 28 | **Etapa 6 completa** | Factorial, Hanoi, permutaciones, subconjuntos y determinante, los mezclados y el cierre | Por revisar |
+| 29 | **Etapa 7 completa** | Fibonacci, particiones, monedas, subsecuencia y distancia, los mezclados y el cierre | Por revisar |
+| 30 | **Etapa 8 completa** | Fracciones, polinomios, división, conjuntos y relaciones, los mezclados y el cierre | Por revisar |
 
 ## Los cuatro bloques
 
