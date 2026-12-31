@@ -35,6 +35,14 @@ from .etapa_6 import (
 )
 from .etapa_7 import distancia, fibonacci, monedas, particiones, subsecuencia
 from .etapa_8 import Fraccion, Polinomio, clases, dividir, es_equivalencia, interseccion
+from .etapa_9 import (
+    determinante_rapido,
+    escalonar,
+    identidad,
+    inversa,
+    potencia_matriz,
+    resolver,
+)
 
 __all__ = [
     "Fraccion",
@@ -50,20 +58,24 @@ __all__ = [
     "criba",
     "derivada",
     "determinante",
+    "determinante_rapido",
     "distancia",
     "dividir",
     "divisores",
     "es_equivalencia",
     "es_perfecto",
     "es_primo",
+    "escalonar",
     "evaluar",
     "factorial",
     "factorizar",
     "fibonacci",
     "hanoi",
     "heron",
+    "identidad",
     "insercion",
     "interseccion",
+    "inversa",
     "mcd",
     "mejor_tramo",
     "mergesort",
@@ -75,10 +87,12 @@ __all__ = [
     "pascal",
     "permutaciones",
     "potencia",
+    "potencia_matriz",
     "producto",
     "producto_escalar",
     "punto_medio",
     "raiz",
+    "resolver",
     "simpson",
     "subconjuntos",
     "subsecuencia",

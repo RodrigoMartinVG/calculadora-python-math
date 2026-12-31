@@ -27,6 +27,7 @@ MAX_VUELTAS = 200  # vueltas que se guardan para la tabla
 HONDO = 100  # llamadas esperando a partir de las que hay que cuidar el sitio
 MAX_ELEMENTOS = 120  # listas más largas se muestran abreviadas
 TRAMOS = 64  # en cuántos trozos se parte una curva para dibujarla
+FRACCION = re.compile(r"\bFraction\((-?\d+), (\d+)\)")
 CONOCIDAS = {nombre: getattr(algoritmos, nombre) for nombre in algoritmos.__all__}
 # El método que ejecuta Python cuando encuentra cada operación entre dos objetos.
 METODOS = {
@@ -82,6 +83,11 @@ def escribir(valor):
     return repr(valor)
 
 
+def en_corto(valor):
+    """Para leer un recorrido: las fracciones de Python, como `1/2` y no como `Fraction(1, 2)`."""
+    return FRACCION.sub(lambda f: f[1] if f[2] == "1" else f"{f[1]}/{f[2]}", texto(valor))
+
+
 def ordenado(conjunto):
     """Un conjunto no tiene orden. Para leerlo mejor, se enseña de menor a mayor si se puede."""
     try:
@@ -108,9 +114,9 @@ def por_dentro(variables):
     vistas = {}
     for nombre, valor in variables.items():
         if es_objeto(valor):
-            vistas |= {f"{nombre}.{suyo}": texto(uno) for suyo, uno in vars(valor).items()}
+            vistas |= {f"{nombre}.{suyo}": en_corto(uno) for suyo, uno in vars(valor).items()}
         else:
-            vistas[nombre] = texto(valor)
+            vistas[nombre] = en_corto(valor)
     return vistas
 
 
@@ -335,7 +341,7 @@ class Frase:
 
     def decir(self, variables):
         valores = (eval(x, dict(variables)) for x in self.expresiones)
-        dichos = [v if isinstance(v, str) else texto(v) for v in valores]
+        dichos = [v if isinstance(v, str) else en_corto(v) for v in valores]
         return "".join(a + b for a, b in zip(self.fijos, [*dichos, ""], strict=True))
 
 
@@ -518,7 +524,7 @@ class Ejecucion:
     def cerrar_llamada(self, dato):
         cual = self.pendientes.pop()
         if cual is not None and len(self.pasos) < MAX_PASOS:
-            self.llamadas[cual].update(sale=len(self.pasos), devuelve=texto(dato))
+            self.llamadas[cual].update(sale=len(self.pasos), devuelve=en_corto(dato))
 
     def apuntar(self, marco, evento, dato, dentro):
         """Un paso. `dentro` es la función a la que se ha entrado, si no es la de la ficha."""
@@ -548,7 +554,9 @@ class Ejecucion:
             if evento == "return":
                 # `Fraccion(1, 2)` da el objeto, aunque su `__init__` no devuelva nada.
                 nace = self.funcion == "__init__" and self.roto is not marco
-                paso.update(devuelve=texto(next(iter(marco.f_locals.values())) if nace else dato))
+                paso.update(
+                    devuelve=en_corto(next(iter(marco.f_locals.values())) if nace else dato)
+                )
                 paso["frase"] = f"Falla en la línea {linea}, y no devuelve nada."
                 if self.roto is not marco:
                     paso["frase"] = elegir(self.frases.get("fin", []), variables)
@@ -633,7 +641,7 @@ class Ejecucion:
             "dentro": self.total_dentro if numero else None,
             # Si lo que se recorre son objetos, cada uno va entero en su columna.
             "valores": {
-                k: vistas[k] if k in vistas else texto(variables[k])
+                k: vistas[k] if k in vistas else en_corto(variables[k])
                 for k in self.columnas
                 if numero or k not in self.recorre
             },
@@ -660,7 +668,7 @@ class Ejecucion:
     @staticmethod
     def calcular(expresion, variables):
         try:
-            return texto(eval(expresion, dict(variables)))
+            return en_corto(eval(expresion, dict(variables)))
         except Exception:
             return "—"
 
@@ -669,7 +677,7 @@ class Ejecucion:
             "error": self.error,
             "detenido": self.detenido,
             "limite": LIMITE,
-            "resultado": None if self.error or self.detenido else texto(self.valor),
+            "resultado": None if self.error or self.detenido else en_corto(self.valor),
         }
 
 
@@ -916,7 +924,7 @@ def pedir_romper(rota, oficial, funcion, datos, vale):
         "mal": None,
         **r.resumen(),
         "expresion": expresion,
-        "esperado": texto(e.valor),
+        "esperado": en_corto(e.valor),
         "bien": igual,
     }
 

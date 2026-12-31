@@ -368,6 +368,46 @@ AYUDA = {
 
     Mira que cada uno se relacione consigo mismo, que valga igual al revés, y que si x va
     con y, e y con z, x vaya con z. Solo lo comprueba con los elementos que le das.""",
+    "determinante_rapido": """El determinante de una tabla cuadrada, haciendo ceros. Es exacto.
+
+    >>> int(determinante_rapido([[4, 2], [2, 3]]))
+    8
+
+    Da una fracción, aunque sea un número entero. Con decimales, lo que tendría que ser 0
+    puede quedar en casi 0: para eso, determinante_de_lo_escrito.""",
+    "escalonar": """La tabla limpia, con un 1 en cada escalón, y cuántas filas dicen algo nuevo.
+
+    >>> reducida, rango = escalonar([[1, 2], [2, 4]])
+    >>> rango
+    1
+
+    Se recogen las dos cosas a la vez. Por dentro todo son fracciones. Con medidas, que nunca
+    son exactas, usa rango_con_margen.""",
+    "resolver": """Los números que cumplen todas las filas: resolver(tabla, totales).
+
+    >>> resolver([[2, 1], [1, 3]], [7, 11]) == [2, 3]
+    True
+
+    Da ValueError si no hay ninguna solución, y también si hay infinitas. Con medidas que casi
+    encajan, usa mejor_solucion.""",
+    "identidad": """La tabla que no cambia nada: un 1 en la diagonal y ceros en lo demás.
+
+    >>> identidad(2)
+    [[1, 0], [0, 1]]""",
+    "inversa": """La tabla que deshace lo que hace otra.
+
+    >>> inversa([[2, 1], [1, 1]]) == [[1, -1], [-1, 2]]
+    True
+
+    Da ValueError si no la hay. La tabla tiene que ser cuadrada: si no lo sabes,
+    inversa_comprobando.""",
+    "potencia_matriz": """Una tabla multiplicada por sí misma n veces.
+
+    >>> potencia_matriz([[1, 1], [1, 0]], 10)
+    [[89, 55], [55, 34]]
+
+    Con 0 da la identidad. Con un número negativo, también, y no avisa: para ir hacia atrás,
+    potencia_con_vuelta.""",
 }
 
 # Las de `algoritmos/variantes.py`.
@@ -1407,4 +1447,95 @@ DE_VARIANTES = {
     [{1, 2, 3}, {5}]
 
     Siempre sale un reparto, y no depende del orden. La relación tiene que valer al revés.""",
+    "determinante_de_lo_escrito": """El determinante, leyendo 0.1 como una décima justa.
+
+    >>> determinante_de_lo_escrito([[0.1, 0.7], [0.3, 2.1]]) == 0
+    True
+
+    Para números escritos a mano. Si salen de una cuenta, ya no son justos.""",
+    "determinante_con_euclides": """El determinante de una tabla de enteros, sin una sola fracción.
+
+    >>> determinante_con_euclides([[4, 2], [2, 3]])
+    8
+
+    Resta filas como el algoritmo de Euclides. Solo con enteros.""",
+    "determinante_con_decimales": """El determinante, con decimales y eligiendo el número mayor.
+
+    >>> round(determinante_con_decimales([[4, 2], [2, 3]]), 9)
+    8.0
+
+    Es como lo hacen las librerías. Muy rápido, y casi exacto.""",
+    "rango_con_margen": """Cuántas filas dicen algo nuevo, si las diferencias pequeñas no cuentan.
+
+    >>> rango_con_margen([[1.0, 2.001], [2.0, 4.0]], 0.01)
+    1
+
+    El margen lo pones tú: lo que puede fallar una medida.""",
+    "rango_hacia_abajo": """Cuántas filas dicen algo nuevo, haciendo ceros solo por debajo.
+
+    >>> rango_hacia_abajo([[1, 2], [2, 4]])
+    1
+
+    Menos trabajo que escalonar, pero no da la tabla limpia.""",
+    "rango_de_una_en_una": """Cuántas filas dicen algo nuevo, mirándolas según llegan.
+
+    >>> rango_de_una_en_una([[1, 2], [2, 4]])
+    1
+
+    Sirve cuando las filas no están todas desde el principio.""",
+    "mejor_solucion": """La que menos falla, cuando ninguna cumple todas las condiciones.
+
+    >>> mejor_solucion([[1], [1], [1]], [4, 5, 9]) == [6]
+    True
+
+    Son los mínimos cuadrados. Siempre da algo: mira después cuánto falla.""",
+    "resolver_hacia_atras": """Resuelve un sistema haciendo ceros solo hacia abajo.
+
+    >>> resolver_hacia_atras([[2, 1], [1, 3]], [7, 11]) == [2, 3]
+    True
+
+    Menos trabajo que resolver, pero pide que haya una solución y solo una.""",
+    "resolver_por_vueltas": """Se acerca a la solución de un sistema, corrigiendo una y otra vez.
+
+    >>> [round(x, 6) for x in resolver_por_vueltas([[2, 1], [1, 3]], [7, 11])]
+    [2.0, 3.0]
+
+    En cada fila, el de la diagonal tiene que pesar más que los demás juntos. Si no, puede
+    alejarse en lugar de acercarse.""",
+    "inversa_comprobando": """La inversa, mirando antes que la tabla sea cuadrada.
+
+    >>> inversa_comprobando([[2, 1], [1, 1]]) == [[1, -1], [-1, 2]]
+    True
+
+    Si no lo es, da ValueError en lugar de una tabla sin sentido.""",
+    "inversa_por_columnas": """La inversa, con un sistema por cada columna.
+
+    >>> inversa_por_columnas([[2, 1], [1, 1]]) == [[1, -1], [-1, 2]]
+    True
+
+    Se entiende mejor, y repite las mismas restas una vez por columna.""",
+    "inversa_con_determinantes": """La inversa, tapando una fila y una columna cada vez.
+
+    >>> inversa_con_determinantes([[2, 1], [1, 1]]) == [[1, -1], [-1, 2]]
+    True
+
+    La mejor para tablas de 2 por 2. Con las grandes, demasiado trabajo.""",
+    "potencia_con_vuelta": """Como potencia_matriz, y con un número negativo va hacia atrás.
+
+    >>> potencia_con_vuelta([[1, 1], [1, 0]], -1) == [[0, 1], [1, -1]]
+    True
+
+    Para ir hacia atrás la tabla tiene que tener inversa. Si no, da ValueError.""",
+    "potencia_matriz_de_una_en_una": """La potencia de una tabla, un producto detrás de otro.
+
+    >>> potencia_matriz_de_una_en_una([[1, 1], [1, 0]], 10)
+    [[89, 55], [55, 34]]
+
+    Lenta con números grandes, pero pasa por todos los pasos.""",
+    "potencia_matriz_recursiva": """La potencia de una tabla, preguntando por la mitad.
+
+    >>> potencia_matriz_recursiva([[1, 1], [1, 0]], 10)
+    [[89, 55], [55, 34]]
+
+    Los mismos productos que la oficial, escritos de otra manera.""",
 }

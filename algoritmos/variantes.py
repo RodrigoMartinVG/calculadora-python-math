@@ -11,12 +11,13 @@ from fractions import Fraction
 from .ayuda import DE_VARIANTES
 from .etapa_1 import mcd, potencia, raiz
 from .etapa_2 import a_base, criba, evaluar
-from .etapa_3 import producto_escalar, sumar, transpuesta, vecinos
+from .etapa_3 import producto, producto_escalar, sumar, transpuesta, vecinos
 from .etapa_4 import acumular, insercion
 from .etapa_5 import cifras_binarias, derivada, trapecio
 from .etapa_6 import determinante, factorial, mezclar, permutaciones
 from .etapa_7 import distancia, fibonacci, monedas, subsecuencia
 from .etapa_8 import clases, dividir, es_equivalencia
+from .etapa_9 import determinante_rapido, identidad, inversa, potencia_matriz, resolver
 
 
 def mcd_corto(a, b):
@@ -1947,6 +1948,172 @@ def clases_en_cadena(elementos, relacion):
                 otros.append(grupo)
         grupos = otros + [suyo]
     return grupos
+
+
+def determinante_de_lo_escrito(a):
+    return determinante_rapido([[Fraction(str(x)) for x in fila] for fila in a])
+
+
+def determinante_con_euclides(a):
+    a = [list(fila) for fila in a]
+    total = 1
+    for i in range(len(a)):
+        for k in range(i + 1, len(a)):
+            while a[k][i] != 0:
+                veces = a[i][i] // a[k][i]
+                a[i] = [x - veces * y for x, y in zip(a[i], a[k], strict=True)]
+                a[i], a[k] = a[k], a[i]
+                total = -total
+        total *= a[i][i]
+    return total
+
+
+def determinante_con_decimales(a):
+    a = [list(fila) for fila in a]
+    total = 1.0
+    for i in range(len(a)):
+        p = max(range(i, len(a)), key=lambda k: abs(a[k][i]))
+        if a[p][i] == 0:
+            return 0.0
+        if p != i:
+            a[i], a[p] = a[p], a[i]
+            total = -total
+        total *= a[i][i]
+        for k in range(i + 1, len(a)):
+            factor = a[k][i] / a[i][i]
+            a[k] = [x - factor * y for x, y in zip(a[k], a[i], strict=True)]
+    return total
+
+
+def rango_con_margen(a, margen):
+    a = [list(fila) for fila in a]
+    rango = 0
+    for j in range(len(a[0])):
+        quedan = range(rango, len(a))
+        p = max(quedan, key=lambda i: abs(a[i][j]), default=None)
+        if p is not None and abs(a[p][j]) > margen:
+            a[rango], a[p] = a[p], a[rango]
+            for i in range(rango + 1, len(a)):
+                factor = a[i][j] / a[rango][j]
+                a[i] = [x - factor * y for x, y in zip(a[i], a[rango], strict=True)]
+            rango += 1
+    return rango
+
+
+def rango_hacia_abajo(a):
+    a = [[Fraction(x) for x in fila] for fila in a]
+    rango = 0
+    for j in range(len(a[0])):
+        p = rango
+        while p < len(a) and a[p][j] == 0:
+            p += 1
+        if p < len(a):
+            a[rango], a[p] = a[p], a[rango]
+            for i in range(rango + 1, len(a)):
+                factor = a[i][j] / a[rango][j]
+                a[i] = [x - factor * y for x, y in zip(a[i], a[rango], strict=True)]
+            rango += 1
+    return rango
+
+
+def rango_de_una_en_una(a):
+    base = {}
+    for fila in a:
+        fila = [Fraction(x) for x in fila]
+        for j in range(len(fila)):
+            if fila[j] != 0:
+                if j not in base:
+                    base[j] = fila
+                    break
+                factor = fila[j] / base[j][j]
+                fila = [x - factor * y for x, y in zip(fila, base[j], strict=True)]
+    return len(base)
+
+
+def mejor_solucion(a, b):
+    columnas = transpuesta(a)
+    juntas = producto(columnas, a)
+    totales = [producto_escalar(columna, b) for columna in columnas]
+    return resolver(juntas, totales)
+
+
+def resolver_hacia_atras(a, b):
+    a = [[Fraction(x) for x in fila + [y]] for fila, y in zip(a, b, strict=True)]
+    n = len(a)
+    for i in range(n):
+        p = i
+        while a[p][i] == 0:
+            p += 1
+        a[i], a[p] = a[p], a[i]
+        for k in range(i + 1, n):
+            factor = a[k][i] / a[i][i]
+            a[k] = [x - factor * y for x, y in zip(a[k], a[i], strict=True)]
+    solucion = [0] * n
+    for i in range(n - 1, -1, -1):
+        falta = a[i][n]
+        for j in range(i + 1, n):
+            falta -= a[i][j] * solucion[j]
+        solucion[i] = falta / a[i][i]
+    return solucion
+
+
+def resolver_por_vueltas(a, b, vueltas=50):
+    x = [0] * len(b)
+    for vuelta in range(vueltas):
+        for i in range(len(a)):
+            falta = b[i]
+            for j in range(len(a)):
+                if j != i:
+                    falta -= a[i][j] * x[j]
+            x[i] = falta / a[i][i]
+    return x
+
+
+def inversa_comprobando(a):
+    if any(len(fila) != len(a) for fila in a):
+        raise ValueError("tiene que tener tantas filas como columnas")
+    return inversa(a)
+
+
+def inversa_por_columnas(a):
+    columnas = [resolver(a, unidad) for unidad in identidad(len(a))]
+    return [list(fila) for fila in zip(*columnas, strict=True)]
+
+
+def inversa_con_determinantes(a):
+    n = len(a)
+    d = determinante_rapido(a)
+    total = []
+    for i in range(n):
+        fila = []
+        for j in range(n):
+            menor = [f[:i] + f[i + 1 :] for f in a[:j] + a[j + 1 :]]
+            fila.append((-1) ** (i + j) * determinante_rapido(menor) / d)
+        total.append(fila)
+    return total
+
+
+def potencia_con_vuelta(a, n):
+    if n < 0:
+        return potencia_matriz(inversa(a), -n)
+    return potencia_matriz(a, n)
+
+
+def potencia_matriz_de_una_en_una(a, n):
+    total = identidad(len(a))
+    for vez in range(n):
+        total = producto(total, a)
+    return total
+
+
+def potencia_matriz_recursiva(a, n):
+    if n == 0:
+        return identidad(len(a))
+    mitad = potencia_matriz_recursiva(a, n // 2)
+    total = producto(mitad, mitad)
+    if n % 2 == 1:
+        total = producto(total, a)
+    return total
 
 
 __all__ = list(DE_VARIANTES)
