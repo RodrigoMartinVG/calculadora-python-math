@@ -51,7 +51,7 @@ Las fichas nacen ya completas, con los nueve pasos y «Rómpelo». No habrá que
   - [x] Seis problemas mezclados, y el cierre: los cuadrados mágicos
   - [x] Una lectura de principio a fin. Encontró 42 cosas, y están corregidas. La más seria: la variante que se proponía para las tablas grandes tampoco podía con ellas
   - [x] Todo comprobado en Chrome, en Safari y en un teléfono simulado. Salió un fallo de verdad: en Safari, una función que se llama a sí misma sin parar dejaba Python sin funcionar hasta recargar. Corregido
-- [ ] Entrega 29. **La etapa 7, Recordar**: sus cinco fichas, los mezclados y el cierre. En marcha
+- [x] [Entrega 29](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/41). **La etapa 7, Recordar**: sus cinco fichas, los mezclados y el cierre. Por revisar
   - [x] Qué lleva cada una, en [docs/recorrido.md](docs/recorrido.md#etapa-7-recordar)
   - [x] Lo que la web tiene que aprender: un diccionario como dato, lo que una función trae de una librería, y las llamadas que ya no se repiten
   - [x] Fibonacci, con las llamadas que se ahorran en gris
@@ -63,7 +63,7 @@ Las fichas nacen ya completas, con los nueve pasos y «Rómpelo». No habrá que
   - [x] En Consulta, un tema nuevo: «Textos y palabras», con la librería `difflib`
   - [x] Una lectura de principio a fin. Encontró 33 cosas, y están corregidas
   - [x] `@cache` ya no deja a Python fuera de juego con textos largos. Lo descubrió la prueba en el navegador
-  - [ ] Todo comprobado en Chrome, en Safari y en un teléfono simulado
+  - [x] Todo comprobado en Chrome, en Safari y en un teléfono simulado. Salieron dos fallos de verdad: detener un cálculo enorme se llevaba por delante a los que esperaban, y en Safari «Comparar dos funciones» daba por medido lo que no había tardado nada. Corregidos
 - [ ] Entrega 30. **La etapa 8, Construir objetos**: sus cinco fichas, los mezclados y el cierre. La web aprende a enseñar código con clases, y un objeto por dentro
 - [ ] Recoger lo que digas del bloque
 
