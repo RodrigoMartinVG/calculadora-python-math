@@ -24,7 +24,7 @@ Va una entrega por etapa y en orden. Las fichas nacen completas, como en el segu
   - [x] En Consulta, seis algoritmos y dos ejemplos más en «Matrices y ecuaciones»
   - [x] Una lectura de principio a fin. Encontró unas sesenta cosas, y están corregidas. La más seria: el enunciado de un problema pedía una temperatura, y sus casos daban por buena otra
   - [x] Todo comprobado en Chrome, en Safari y en un teléfono simulado
-- [x] Entrega 32. **La etapa 10, Restos y secretos**: ocho fichas, los mezclados y el cierre. Por revisar
+- [x] [Entrega 32](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/45). **La etapa 10, Restos y secretos**: ocho fichas, los mezclados y el cierre. Por revisar
   - [x] Qué lleva cada una, en [docs/recorrido.md](docs/recorrido.md#etapa-10-restos-y-secretos)
   - [x] Lo que la web tiene que aprender: un reloj con las horas que haga falta, que sirve para cinco dibujos, y números de cientos de cifras que se leen por sus puntas
   - [x] Cifrado César, con dos ruedas de letras que se giran hasta que el mensaje se entiende
