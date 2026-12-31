@@ -621,7 +621,8 @@ test('una etapa entera no dice que falte nada', async ({ page }) => {
 		[8, 5]
 	] as const) {
 		await page.goto(`aprender/${etapa}`);
-		await expect(page.locator('main li')).toHaveCount(cuantas);
+		const fichas = page.locator('main li').filter({ has: page.getByRole('link') });
+		await expect(fichas).toHaveCount(cuantas);
 		await expect(page.getByText('En preparación')).toHaveCount(0);
 	}
 });
