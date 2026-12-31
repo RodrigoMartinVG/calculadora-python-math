@@ -518,7 +518,7 @@ AYUDA = {
 
     Llena, poner da OverflowError. Vacía, quitar devuelve algo viejo sin avisar. Para que crezca y
     avise, ColaQueCrece. En Python se usa deque.""",
-    "quien_queda": """Quién queda en un corro donde se cuenta y se va uno: quien_queda(quienes, cada).
+    "quien_queda": """Quién queda en un corro al ir quitando a uno de cada tantos.
 
     >>> quien_queda(["Ana", "Leo", "Eva", "Hugo"], 3)
     'Ana'
