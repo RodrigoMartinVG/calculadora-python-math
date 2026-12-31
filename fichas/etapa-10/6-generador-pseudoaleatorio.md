@@ -177,7 +177,7 @@ azar_por_arriba
 
 **Ya sabes** repetir una partida, un mapa o un experimento sin guardar nada más que un número.
 
-**Hoy** se usa para probar lo que no se puede probar de otra manera: cómo se vacía un estadio, cómo se extiende una gripe o cuánto aguanta un puente. Se inventan miles de casos y se mira cuántos acaban mal. Se verá en la etapa 14.
+**Hoy** Minecraft hace así sus mundos: con la misma semilla, el mismo mundo, en cualquier ordenador. Y sirve para probar lo que no se puede probar de otra manera: cómo se vacía un estadio, cómo se extiende una gripe o cuánto aguanta un puente. Se inventan miles de casos y se mira cuántos acaban mal. Se verá en la etapa 14.
 
 ## Variantes
 
@@ -235,7 +235,7 @@ respuesta: 0
 comprobar: da azar_mezclando(0, 100)[-1]
 si 1: Para que salga un 1 tiene que haber dos cifras distintas. ¿Las hay?
 pista: En binario, el 0 no tiene ningún 1. ¿De dónde podría salir?
-explicacion: Correr ceros da ceros, y cruzar dos ceros da 0. Es su única semilla mala. Con cualquier otra pasa por todos los números de 32 cifras binarias, menos el 0, antes de repetirse.
+explicacion: Correr ceros da ceros, y cruzar dos ceros da 0. Es su única semilla mala. Con cualquier otra de hasta 32 cifras binarias pasa por todos los números de ese tamaño, menos el 0, antes de repetirse.
 ```
 
 Multiplicar por 2¹³ es correr las cifras binarias 13 lugares a la izquierda, y dividir entre 2¹⁷, 17 a la derecha. Para un procesador no hay nada más barato. Es de George Marsaglia, de 2003.
@@ -273,7 +273,7 @@ cartas
 ```
 
 ```python-nuevo
-`random.Random()`: Un generador tuyo, con su semilla. Sin semilla, la toma del reloj del ordenador y de otras cosas que no se repiten.
+`random.Random()`: Un generador tuyo, con su semilla. Sin semilla, se la pide al sistema del ordenador, que va juntando cosas que no se repiten.
 `.choice()`: Uno cualquiera de la lista.
 `.randrange()`: Un entero al azar, contando como `range`.
 `.shuffle()`: Desordena la misma lista. No devuelve nada.
@@ -362,13 +362,13 @@ Cuatro problemas, de menos a más, y al final una función con un fallo, para ro
 
 Escribe `mundo`, que recibe una palabra y un ancho, y devuelve un paisaje visto de lado: `~` es agua, `.` es hierba y `^` es montaña.
 
-Para que la palabra sea una semilla, conviértela en un número: por cada letra, lo que llevas por 256, más su `ord`. El terreno ya se elige bien: parte el reloj en tres trozos iguales, como en «Llevar al límite».
+Para que la palabra sea una semilla, conviértela en un número: por cada letra, lo que llevas por 257, más su `ord`. El terreno ya se elige bien: parte el reloj en tres trozos iguales, como en «Llevar al límite».
 
 ```problema
 clase: Usarlo
-casos: mundo("HOLA", 12) = "^....~~~.^.~"; mundo("CASA", 12) = "^~.~^^..~^~^"; mundo("SOL", 12) = "~^......^~.."; mundo("LOS", 12) = ".^~.~~.^^^.^"; mundo("MAR", 0) = ""
+casos: mundo("HOLA", 12) = "~~~^.~~.^.^~"; mundo("CASA", 12) = "~~^~~^.^~~^~"; mundo("SOL", 12) = "^^~~^~^....~"; mundo("LOS", 12) = "^^~.~~.^~~~~"; mundo("TOMATE", 12) = ".^~~.^~^~.~."; mundo("MAR", 0) = ""
 pista: Este código usa como semilla lo larga que es la palabra. ¿Qué les pasa a SOL y a MAR?
-pista: Es la misma conversión que en «La huella de una contraseña», de la 10.4: `semilla = semilla * 256 + ord(letra)`.
+pista: Es la misma conversión que en «La huella de una contraseña», de la 10.4, con 257 en lugar de 256: `semilla = semilla * 257 + ord(letra)`.
 ```
 
 ```empieza
@@ -383,11 +383,11 @@ def mundo(palabra, ancho):
     terrenos = "~.^"
     semilla = 0
     for letra in palabra:
-        semilla = semilla * 256 + ord(letra)
+        semilla = semilla * 257 + ord(letra)
     return "".join([terrenos[x * 3 // 2**31] for x in azar(semilla, ancho)])
 ```
 
-SOL y LOS tienen las mismas letras y dan mundos distintos. Pide un ancho de mil: la palabra sigue ocupando tres letras. En los juegos de verdad, un planeta entero ocupa lo que ocupa su semilla.
+SOL y LOS tienen las mismas letras y dan mundos distintos. Pide un ancho de mil: la palabra sigue ocupando tres letras. Y cambia el 257 por 256: TOMATE y MATE darán el mismo mundo. El reloj de `azar` tiene 2³¹ horas, y multiplicar cuatro veces por 256 da vueltas enteras, así que solo contarían las cuatro últimas letras. En los juegos de verdad, un planeta entero ocupa lo que ocupa su semilla.
 
 ### Cuánto tarda en repetirse
 
@@ -402,7 +402,7 @@ pista: Apunta en un diccionario en qué paso salió cada número. Cuando salga u
 
 ```empieza
 def largo_del_ciclo(semilla, por, mas, horas):
-    return len({*azar(semilla, horas, por, mas, horas)})
+    return len(set(azar(semilla, horas, por, mas, horas)))
 ```
 
 ```resuelto
@@ -486,7 +486,7 @@ El código del principio también baraja, y a simple vista no se nota nada. Pero
 
 ### Funciona casi siempre
 
-Quien escribió esta versión puso el resto antes de sumar. En los tres casos de abajo acierta.
+Quien escribió esta versión quería que los números no crecieran. En los tres casos de abajo acierta.
 
 ```rompe
 casos: azar(1, 2) = [1103527590, 377401575]; azar(2024, 3) = [131874305, 695264422, 153100007]; azar(7, 1, 5, 3, 16) = [6]

@@ -90,6 +90,8 @@ El camino de cada testigo, cuadrado a cuadrado. Si pasa por la última hora, no 
 7 si y == n - 1: Da {y}, la última hora. El siguiente sería 1, como pasa con los primos.
 7: Da {y}. No es ni el 1 ni la última hora: hay que seguir el camino.
 8: El {testigo} no lo delata.
+9 si mitades == 1: No hay ningún cuadrado que hacer: {n - 1} solo se ha podido partir una vez.
+9 si veces[9] == mitades: Ya no quedan cuadrados, y no ha pasado por la última hora.
 9: Quedan cuadrados por hacer. En total, {mitades - 1} como mucho.
 10 si y * y % n == 1: {y} por {y} da 1, y {y} no es ni el 1 ni el {n - 1}. Con un primo eso no pasa nunca.
 10: {y} por {y} da {y * y % n} en el reloj.
@@ -136,9 +138,9 @@ Con testigos: {veces[6] + veces[10]}
 
 **Un testigo para el no, muchos para el sí.** Si uno lo delata, está demostrado: no es primo. Si no lo delata, puede ser que `n` sea primo o que ese testigo esté engañado. Se sabe que, de cada cuatro testigos, al menos tres delatan a un número que no es primo. Si se eligen **al azar**, veinte engañados seguidos es una casualidad entre un billón.
 
-**Por eso se llama así.** No dice «es primo». Dice «es primo, o he tenido una mala suerte increíble». En la práctica es lo mismo, y es mil veces más probable que falle el ordenador.
+**Por eso se llama así.** No dice «es primo». Dice «es primo, o he tenido una mala suerte increíble». En la práctica es lo mismo, y es mucho más probable que falle el ordenador.
 
-**Cuánto cuesta.** Con cien cifras, veinte potencias: un momento. Dividiendo, 10⁵⁰ pruebas. Saber que un número no es primo es fácil. **Encontrar sus divisores sigue siendo imposible**, y en esa diferencia se apoya la ficha siguiente.
+**Cuánto cuesta.** Con cien cifras, veinte potencias: un momento. Dividiendo, 10⁵⁰ pruebas. Saber que un número no es primo es fácil. **Encontrar sus divisores es otra cosa.** Con cien cifras ya se consigue en minutos, con métodos mucho mejores que ir probando. Con seiscientas, nadie sabe, y en esa diferencia se apoya la ficha siguiente.
 
 **De quién es.** Gary Miller tuvo la idea de los cuadrados en 1976. Michael Rabin le añadió en 1980 los testigos al azar.
 
@@ -215,7 +217,7 @@ def quien_lo_delata(n):
 ## Llevar al límite
 
 ```limite
-es_primo_probable(2**127 - 1) = True | Correcto. Tiene 39 cifras. En 1876 costó años de trabajo a mano demostrar que era primo.
+es_primo_probable(2**127 - 1) = True | Correcto. Tiene 39 cifras. En 1876 se demostró a mano que era primo. Se cuenta que costó años.
 es_primo_probable(-7) = False | Correcto. Los primos se buscan entre los números mayores que 1.
 es_primo_probable(7.0) = TypeError | Correcto. Solo tiene sentido con enteros, y se detiene.
 es_primo_probable(341550071728321) = True | Falla. Es 10 670 053 × 32 010 157, y engaña a los veinte testigos.
@@ -267,7 +269,7 @@ pista: ¿Qué pasa en cuanto una no da 1?
 explicacion: Con la primera base ya no da 1, y termina. La mayoría de los números se descartan así de rápido.
 ```
 
-Se equivoca muy poco: por debajo de 100 000, solo con tres números. El primero es 29341, que es 13 × 37 × 61. El problema es que a algunos números, como 561, los protege **cualquier** base que no comparta un divisor con ellos. Añadir testigos no lo arregla: hay que mirar el camino.
+Se equivoca muy poco: por debajo de 100 000, solo con tres números. El primero es 29 341, que es 13 × 37 × 61. El problema es que a algunos números, como 561, los protege **cualquier** base que no comparta un divisor con ellos. Añadir testigos no lo arregla: hay que mirar el camino.
 
 ```datos
 [n for n in range(100000) if es_primo_fermat(n) and not es_primo_probable(n)] == [29341, 46657, 75361] = True
@@ -296,7 +298,7 @@ pista: 97 es primo. ¿Qué testigo podría delatarlo?
 explicacion: A un primo no lo delata nadie, salga el testigo que salga. Los llama a los veinte, siempre.
 ```
 
-Al 341550071728321 lo descubre casi siempre con el primero. Y nadie puede preparar un número para engañarla, porque no sabe a quién vas a preguntar. Contra alguien que hace trampas, **el azar es una defensa**.
+Al 341 550 071 728 321 lo descubre siete de cada ocho veces con el primero. Con veinte, siempre. Y nadie puede preparar un número para engañarla, porque no sabe a quién vas a preguntar. Contra alguien que hace trampas, **el azar es una defensa**.
 
 ### Cuál usar
 
@@ -383,7 +385,7 @@ Fíjate también en el nombre de la función. Se podría llamar `es_primo`, y qu
 
 ### Cuándo escribir la tuya
 
-Para aprender, o donde no haya librerías. Son 23 líneas, y es la misma idea que protege tu correo.
+Para aprender, o donde no haya librerías. Son 23 líneas, y es la misma idea con la que OpenSSL busca los primos de una clave.
 
 ## Resolver
 
@@ -495,11 +497,11 @@ Para fabricar una clave hace falta un primo con un número justo de cifras. Escr
 
 1. Pide a `azar` tantos números como cifras, y júntalos en uno solo: lo que llevas por 2³¹, más el siguiente.
 2. Conviértelo en un número con esas cifras justas. Las de cuatro empiezan en 1000, y hay 9000.
-3. Avanza hasta el primer primo.
+3. Avanza hasta el primer primo. Si te pasas del último número con esas cifras, vuelve al primero.
 
 ```problema
 clase: Combinarlo
-casos: primo_de_cifras(4, 11) = 7873; primo_de_cifras(3, 2) = 457; primo_de_cifras(2, 4) = 97; primo_de_cifras(10, 7) = 5940475687; primo_de_cifras(30, 2026) = 602084443520283760720836441449
+casos: primo_de_cifras(4, 11) = 7873; primo_de_cifras(3, 2) = 457; primo_de_cifras(2, 4) = 97; primo_de_cifras(2, 12) = 11; primo_de_cifras(10, 7) = 5940475687; primo_de_cifras(30, 2026) = 602084443520283760720836441449
 pista: Este código da siempre primos, pero no siempre con esas cifras: si el número sale 0042, son dos. ¿Cuál es el más pequeño que vale?
 pista: Empieza en `10 ** (cifras - 1)`, y súmale el resto de dividir el número entre los que hay, `9 * 10 ** (cifras - 1)`.
 ```
@@ -524,6 +526,8 @@ def primo_de_cifras(cifras, semilla):
     numero = primero + numero % (9 * primero)
     while not es_primo_probable(numero):
         numero += 1
+        if numero == 10 * primero:
+            numero = primero
     return numero
 ```
 

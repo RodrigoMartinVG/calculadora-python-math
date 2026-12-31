@@ -91,8 +91,8 @@ La rueda de fuera es el alfabeto. La de dentro es el mismo alfabeto, girado: cad
 7 si letra == " ": Pone el espacio.
 7: Pone «{letra}» detrás de lo que ya tenía.
 8: El mensaje entero está cambiado.
-fin si texto == "VOY YA" and clave == 3: Devuelve {valor}. Quien lea la nota por el camino no entenderá nada, y quien sepa que son tres, sí.
-fin: Devuelve {valor}. Para leerlo hay que saber la clave.
+fin si texto == "VOY YA" and clave == 3: Devuelve {repr(valor)}. Quien lea la nota por el camino no entenderá nada, y quien sepa que son tres, sí.
+fin: Devuelve {repr(valor)}. Para leerlo hay que saber la clave.
 ```
 
 ```pregunta
@@ -500,7 +500,7 @@ def quitar_vigenere(texto, palabra):
     return vigenere(texto, contraria)
 ```
 
-La contraria de «SOL» es «IMP»: S e I suman 26, y también O y M, y L y P. Cifrar con una y después con la otra da una vuelta entera. Si la palabra fuera tan larga como el mensaje, salida al azar y usada una sola vez, no habría manera de romperlo: cualquier texto de esa longitud sería igual de posible. Lo demostró Claude Shannon, y es el único del que se sabe.
+La contraria de «SOL» es «IMP»: S e I suman 26, y también O y M, y L y P. Cifrar con una y después con la otra da una vuelta entera. Si la palabra fuera tan larga como el mensaje, salida al azar y usada una sola vez, no habría manera de romperlo: cualquier texto de esa longitud sería igual de posible. Lo demostró Claude Shannon, y no hay ningún otro del que se sepa algo así.
 
 ### Las mismas letras, en otro sitio
 

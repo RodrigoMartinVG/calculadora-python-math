@@ -19,7 +19,7 @@ Tu llave es **(33, 7)**: en el mismo reloj, eleva a 7. Con un atajo se hace de c
 
 - (−2)⁷ son −128. Sumando 33 cuatro veces, **4**. Ha vuelto.
 
-¿Y de dónde sale el 7? De que 33 es **3 × 11**. Se quita 1 a cada uno y se multiplican: 2 × 10 son 20. En este reloj, elevar a 20 es dar una vuelta entera y no hacer nada. Elevar a 3 y después a 7 es elevar a **21: una vuelta, y uno más**. Te quedas con lo que había.
+¿Y de dónde sale el 7? De que 33 es **3 × 11**. Se quita 1 a cada uno y se multiplican: 2 × 10 son 20. En este reloj, multiplicar 20 veces por el mismo número te devuelve al 1, como si no hubieras multiplicado. Elevar a 3 y después a 7 es elevar a **21: una vuelta, y uno más**. Te quedas con lo que había.
 
 **Ahora tú.** Cierra el 2 con el candado. Después ábrelo con la llave: 8² es 31, que vuelve a ser −2. Y piensa en esto: quien ha visto pasar el 31 sabe que el candado es (33, 3). ¿Qué tendría que averiguar para fabricarse tu llave?
 
@@ -77,7 +77,7 @@ Son siete líneas. Lo interesante viene después: con las dos claves ya hechas, 
 
 ```frases
 4: Multiplica los dos primos. {p} por {q} son {p * q}: es el reloj de las dos claves.
-5: Quita 1 a cada primo y multiplica: {p - 1} por {q - 1}, {(p - 1) * (q - 1)}. En ese reloj, elevar a {(p - 1) * (q - 1)} es dar una vuelta entera.
+5: Quita 1 a cada primo y multiplica: {p - 1} por {q - 1}, {(p - 1) * (q - 1)}. En ese reloj, elevar a {(p - 1) * (q - 1)} devuelve al 1.
 6: Para cerrar, empieza probando con el 3.
 7 si vuelta % e == 0: {vuelta} se puede dividir entre {e}. Elevar a {e} no tendría vuelta atrás.
 7 si mcd(e, vuelta) != 1: {e} y {vuelta} comparten el {mcd(e, vuelta)}. Elevar a {e} no tendría vuelta atrás.
@@ -86,6 +86,7 @@ Son siete líneas. Lo interesante viene después: con las dos claves ya hechas, 
 9: Busca el que lo deshace: el que por {e} da 1 en un reloj de {vuelta} horas. Es la ficha del inverso.
 10: {e} por {d} son {e * d}: {"una vuelta" if e * d // vuelta == 1 else f"{e * d // vuelta} vueltas"} de {vuelta}, y sobra 1.
 fin si p == 3 and q == 11: Devuelve {valor}. Son el candado y la llave que has usado a mano.
+fin si d == e: Devuelve {valor}. Las dos claves son la misma. Con primos tan pequeños puede pasar: prueba con otros.
 fin: Devuelve {valor}. La primera es para todo el mundo. La segunda, solo para ti.
 ```
 
@@ -115,7 +116,7 @@ Pon ahora dos primos de cuatro cifras, como 1009 y 2003, y mira la comparación.
 
 **Nadie ha demostrado que no se pueda.** Se busca desde 1977, y nadie ha encontrado una forma rápida. Se sabe que un ordenador cuántico bastante grande podría hacerlo. Todavía no hay ninguno, y ya se están cambiando las cerraduras.
 
-**Por qué vuelven todos.** Con los que no comparten divisor con 33, elevar a 20 da 1, como viste en la potencia modular. ¿Y el 11, que sí comparte? Míralo en dos relojes a la vez, uno de 3 horas y otro de 11: en cada uno vuelve a su sitio, y con el teorema chino, si vuelve en los dos, vuelve en el grande.
+**Por qué vuelven todos.** Míralo en dos relojes a la vez, uno de 3 horas y otro de 11. Como viste en la potencia modular, en el de 3 elevar a 2 da 1, y en el de 11, elevar a 10. El 20 es múltiplo de los dos, así que en ambos da 1, y elevar a 21 deja el número como estaba. ¿Y el 11, que en su reloj es 0? El 0, elevado a lo que sea, sigue siendo 0: tampoco se mueve. Y por el teorema chino, si vuelve en los dos, vuelve en el grande.
 
 **Las letras también son números.** `encode` convierte un texto en **bytes**, que son números del 0 al 255. «HOY» son 72, 79 y 89. Puestos como tres cifras en base 256, son un solo número, el 4 738 905, y ese es el que se cierra:
 
@@ -199,7 +200,7 @@ Con el código del principio sale `UnicodeDecodeError`: lo que llega cerrado no 
 ```limite
 crear_claves(1000003, 1000033) = ((1000036000099, 5), (1000036000099, 200006800013)) | Correcto. Tarda lo mismo que con 3 y 11. Romperlas cuesta un millón de pruebas.
 crear_claves(9, 11) = ((99, 3), (99, 27)) | Falla. 9 no es primo, y nadie lo ha mirado. Con estas claves, el 2 se cierra y ya no se abre: sale 35.
-cifrar("TARTAS", (1000036000099, 5)) = 123450233727 | Falla. Son seis letras y en el reloj caben cuatro. El número da la vuelta antes de empezar, y el mensaje se pierde sin avisar.
+cifrar("TARTAS", (1000036000099, 5)) = 123450233727 | Falla. Son seis letras y en el reloj caben cinco. El número da la vuelta antes de empezar, y el mensaje se pierde sin avisar.
 cifrar("SI", (1000036000099, 5)) == cifrar("SI", (1000036000099, 5)) = True | Falla. Si solo puede ser «SI» o «NO», quien escucha cierra los dos con tu candado y mira cuál es igual.
 ```
 
@@ -240,7 +241,7 @@ cifrar_por_trozos, descifrar_por_trozos
 ```arreglo
 caso: cifrar("SI", (1000036000099, 5)) == cifrar("SI", (1000036000099, 5))
 pista: Hay que conseguir que «SI» no sea siempre el mismo número. ¿Qué podrías ponerle delante, que el otro sepa quitar?
-idea: Un byte al azar delante de cada trozo. Quien abre lo tira. Es el mismo arreglo de antes: por eso en cada trozo caben tres letras, y no cuatro.
+idea: Un byte al azar delante de cada trozo. Quien abre lo tira. Es el mismo arreglo de antes: por eso cada trozo es de tres letras. Con el byte delante, cuatro no cabrían siempre.
 prueba: cifrar_por_trozos("HOY A LAS SEIS", (1000036000099, 5)) == cifrar_por_trozos("HOY A LAS SEIS", (1000036000099, 5)) = False; descifrar_por_trozos(cifrar_por_trozos("SI", (1000036000099, 5)), (1000036000099, 200006800013)) = "SI"
 cuesta: Con un solo byte hay 255 maneras de cerrar «SI», y se pueden probar todas. En una clave de verdad caben veinte bytes al azar, y ya no.
 ```
@@ -249,7 +250,7 @@ cuesta: Con un solo byte hay 255 maneras de cerrar «SI», y se pueden probar to
 cifrar_por_trozos, descifrar_por_trozos
 ```
 
-**Ya sabes** mandar un secreto por un canal que todos escuchan, a alguien con quien no has hablado nunca.
+**Ya sabes** mandar un secreto por un canal que todos escuchan, a alguien con quien no has hablado nunca, si estás seguro de que el candado es suyo. Si alguien lo ha cambiado por el de otra persona, la carta la leerá esa persona.
 
 **Hoy** se usa sobre todo para firmar: las webs, los programas que se actualizan solos, el DNI electrónico. Para acordar claves, los navegadores prefieren desde 2018 lo que hiciste en `acordar`, en la potencia modular, con curvas en lugar de relojes.
 
@@ -310,7 +311,7 @@ explicacion: 7 × 3 son 21. La vuelta corta también devuelve a todos a su sitio
 `math.lcm()`: El mínimo común múltiplo. Es la pareja de `math.gcd`.
 ```
 
-65 537 es 2¹⁶ + 1. En binario tiene solo dos unos, y se eleva con 17 multiplicaciones. Con el 3 bastan dos, pero es peligroso: `cifrar("A")` con el 5 da 1 160 290 625, que es 65⁵. Es tan pequeño que **no llega a dar la vuelta al reloj**, y se abre sin llave, con una raíz quinta.
+65 537 es 2¹⁶ + 1. En binario tiene solo dos unos, y bastan 17 multiplicaciones: las 19 de la 10.4, menos la primera, que es por 1, y el último cuadrado, que no se usa. Con un exponente más pequeño serían menos, pero es peligroso. `cifrar("A")` con el 5 da 1 160 290 625, que es 65⁵. Es tan pequeño que **no llega a dar la vuelta al reloj**, y se abre sin llave, con una raíz quinta.
 
 ```datos
 2**16 + 1 = 65537
@@ -411,7 +412,7 @@ cifrar("SI", (1000036000099, 5)) == cifrar("SI", (1000036000099, 5)) = True → 
 
 ### Una costumbre: no inventar tu propio cifrado
 
-En esta ficha has visto cuatro maneras de que RSA falle sin que ninguna cuenta esté mal: un número que no es primo, un mensaje que no cabe, uno que se adivina y uno demasiado pequeño. Las cuatro **dan un resultado que parece bueno**. Y hay decenas más, que se han encontrado en cuarenta años.
+En esta ficha has visto cuatro maneras de que RSA falle sin que ninguna cuenta esté mal: un número que no es primo, un mensaje que no cabe, uno que se adivina y uno demasiado pequeño. Las cuatro **dan un resultado que parece bueno**. Y hay decenas más, que se han encontrado en casi cincuenta años.
 
 Por eso, para algo de verdad, se usan piezas revisadas por mucha gente, y se usan enteras. Si lo que quieres es saber que nadie ha cambiado un mensaje, Python ya trae la pieza:
 
@@ -525,7 +526,7 @@ Con una clave de seiscientas cifras funcionaría igual de rápido. El candado es
 
 Para ir deprisa, alguien buscó un primo enorme y después cogió otro que estaba cerca. Escribe `primos_parecidos`, que recibe el producto y devuelve los dos.
 
-Este código busca desde la raíz hacia abajo, de uno en uno. Con primos pegados va bien. Con el último caso, no termina.
+Este código busca desde la raíz hacia abajo, de uno en uno. Con primos pegados va bien. Con el último caso da un millón de vueltas, y la página lo detiene. Con primos de trescientas cifras no terminaría nunca.
 
 Hay algo mejor. Llama **centro** al punto que está a medio camino de los dos, y **lado** a lo que hay de ahí a cada uno. El producto es (centro − lado) × (centro + lado), que es centro² − lado². Así que centro² menos el producto tiene que ser **un cuadrado**. Se busca el centro, empezando por la raíz.
 
@@ -586,9 +587,9 @@ def abrir_con_otra(publica, otra, cerrado):
 
 Pasó de verdad. En 2012 se juntaron millones de claves públicas de internet, y se buscó qué compartían unas con otras. Unas dos de cada mil se abrieron así. Casi todas venían de aparatos recién encendidos, como un _router_, que todavía no habían tenido tiempo de juntar azar.
 
-### ¿Lo divide, o comparten algo?
+### Más corta, y sin importar nada
 
-Quien escribió esta versión pensó que `gcd` sobraba. Para saber si `e` sirve, mira si `vuelta` se puede dividir entre él. En los tres casos de abajo acierta.
+Quien escribió esta versión quería ahorrarse el `gcd`. Busca un `e` que no divida a `vuelta`. En los tres casos de abajo acierta.
 
 ```rompe
 casos: crear_claves(3, 11) = ((33, 3), (33, 7)); crear_claves(7, 13) = ((91, 5), (91, 29)); crear_claves(61, 53) = ((3233, 7), (3233, 1783))
@@ -611,4 +612,4 @@ def crear_claves(p, q):
 
 Con 11 y 43, `vuelta` es 420. Se puede dividir entre 3, entre 5 y entre 7. Entre 9, no, pero comparten el 3, y el 9 no tiene inverso: `ValueError`. Hay que seguir hasta el 11.
 
-Entre los primos de menos de cien, le pasa a doce parejas de 276. **«No lo divide» y «no comparten nada» se parecen tanto que se confunden**, y solo se nota con los números que no son primos.
+Entre los primos impares de menos de cien, le pasa a doce parejas de 276. **«No lo divide» y «no comparten nada» se parecen tanto que se confunden**, y solo se nota con los números que no son primos.

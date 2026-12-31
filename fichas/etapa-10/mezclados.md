@@ -1,6 +1,6 @@
 # Problemas mezclados
 
-Seis problemas de toda la etapa, sin decir de qué ficha sale cada uno. En todos hay un reloj, y casi nunca se ve a la primera: lo que hay que encontrar es cuántas horas tiene. Al resolver cada uno se dice de dónde venía.
+Seis problemas de toda la etapa, sin decir de qué ficha sale cada uno. En casi todos hay un reloj, y no se ve a la primera: lo que hay que encontrar es cuántas horas tiene. Al resolver cada uno se dice de dónde venía.
 
 ### ¿Qué día caerá?
 
@@ -34,7 +34,7 @@ def dia_de_la_semana(hoy, base, exp):
 
 ### Los tres cometas
 
-Un cometa se ve cada 7 años, otro cada 11 y otro cada 13. La última vez que se vio cada uno fue en 2019, en 2021 y en 2024. Escribe `tres_cometas`, que recibe esos años y cada cuánto vuelven, y dice el **próximo** año en que se verán todos a la vez.
+Un cometa se ve cada 7 años, otro cada 11 y otro cada 13. La última vez que se vio cada uno fue en 2019, en 2021 y en 2024. Escribe `tres_cometas`, que recibe esos años y cada cuánto vuelven, y dice el **próximo** año en que se verán todos a la vez. Los tiempos no comparten divisores.
 
 ```problema
 casos: tres_cometas([2019, 2021, 2024], [7, 11, 13]) = 2362; tres_cometas([2000, 2001, 2002], [3, 5, 7]) = 2051; tres_cometas([1986, 1997, 2020], [76, 33, 7]) = 15362; tres_cometas([2025, 2025, 2025], [2, 3, 5]) = 2055; tres_cometas([1, 2], [2, 3]) = 5
@@ -66,7 +66,7 @@ def tres_cometas(vistos, vuelven):
 
 ### La cifra borrada
 
-Hasta 2007, los libros llevaban un código de diez cifras. La primera se multiplica por 10, la segunda por 9, y así hasta la última, por 1. La suma de todo es siempre **un múltiplo de 11**. A un libro viejo se le ha borrado una cifra: `030?406152`. Escribe `cifra_borrada`, que dice cuál era.
+Hasta 2007, los libros llevaban un código de diez cifras. La primera se multiplica por 10, la segunda por 9, y así hasta la última, por 1. La suma de todo es siempre **un múltiplo de 11**. A un libro viejo se le ha borrado una cifra: `030?406152`. La última puede valer 10, y entonces se imprime una X. Escribe `cifra_borrada`, que dice cuánto valía la que falta. Las demás son siempre del 0 al 9.
 
 ```problema
 casos: cifra_borrada("030?406152") = 6; cifra_borrada("013110?628") = 3; cifra_borrada("?131103628") = 0; cifra_borrada("842041214?") = 7; cifra_borrada("0306406?52") = 1; cifra_borrada("020161622?") = 10
@@ -96,7 +96,7 @@ def cifra_borrada(codigo):
     return -total * inverso(peso, 11) % 11
 ```
 
-**Venía de Inverso modular.** Con un reloj de 10 horas, el peso 5 o el 2 no tendrían inverso, y la cifra no se podría recuperar. Por eso se eligió el 11, aunque obliga a tener una cifra más: cuando sale 10, como en el último caso, se imprime una X.
+**Venía de Inverso modular.** Con un reloj de 10 horas, el peso 5 o el 2 no tendrían inverso, y la cifra no se podría recuperar. Por eso se eligió el 11, aunque obliga a tener una cifra más, la X. Es la del último caso.
 
 ### ¿Está bien escrito el número?
 
@@ -136,7 +136,7 @@ def tarjeta_valida(numero):
 
 ### Dos primos que sumen
 
-En 1742, Christian Goldbach escribió que todo número par mayor que 2 es la suma de dos primos. Nadie ha encontrado uno que no lo sea, y nadie lo ha demostrado. Escribe `dos_primos`, que recibe un número par y devuelve los dos, con el primero lo más pequeño posible.
+De una carta de Christian Goldbach, de 1742, salió esta idea: todo número par mayor que 2 es la suma de dos primos. Nadie ha encontrado uno que no lo sea, y nadie lo ha demostrado. Escribe `dos_primos`, que recibe un número par mayor que 2 y devuelve los dos, con el primero lo más pequeño posible.
 
 ```problema
 casos: dos_primos(10) = (3, 7); dos_primos(4) = (2, 2); dos_primos(98) = (19, 79); dos_primos(992) = (73, 919); dos_primos(10**30) = (11, 999999999999999999999999999989)

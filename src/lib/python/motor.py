@@ -597,7 +597,8 @@ class Ejecucion:
                 )
                 paso["frase"] = f"Falla en la línea {linea}, y no devuelve nada."
                 if self.roto is not marco:
-                    paso["frase"] = elegir(self.frases.get("fin", []), variables)
+                    fin = {"valor": dato, **variables}
+                    paso["frase"] = elegir(self.frases.get("fin", []), fin)
             else:
                 paso["frase"] = elegir(self.frases.get(str(linea), []), variables)
                 paso["pregunta"] = self.preguntar(linea, variables)

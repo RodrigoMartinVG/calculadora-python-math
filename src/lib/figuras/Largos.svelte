@@ -68,7 +68,11 @@
 	{#if alElegir}
 		{v.base} × {v.base}, y fuera las vueltas.
 	{:else if fin}
-		El número entero tendría {deCifras(largo(exp))}. No se ha llegado a escribir nunca.
+		{#if largo(exp) < primero.m!.length}
+			Con estos datos, el número entero ya cabía en el reloj. Prueba con un exponente más grande.
+		{:else}
+			El número entero tendría {deCifras(largo(exp))}. No se ha llegado a escribir nunca.
+		{/if}
 	{:else}
 		Con borde azul, las que se usan. Debajo, lo que se lleva multiplicado.
 	{/if}

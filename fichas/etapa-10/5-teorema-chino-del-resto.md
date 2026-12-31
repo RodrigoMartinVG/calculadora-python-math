@@ -103,7 +103,7 @@ fallo: Tiene que ser múltiplo de los dos, para que ninguno se mueva.
 
 **Cuántos saltos.** A mano has ido probando. La línea 4 lo calcula. Al reloj le falta avanzar `resto - x`, y cada salto lo mueve `salto`. Es una división, y en un reloj se divide con el inverso, como en la ficha 10.3. `pow(salto, -1, modulo)` es ese inverso.
 
-**Por qué hay justo uno.** Con relojes de 3, 5 y 7 se pueden ver 105 combinaciones de horas distintas. Y del 0 al 104 hay 105 números. A cada uno le toca la suya, y ninguna se repite. Solo falla si dos relojes comparten un divisor.
+**Por qué hay justo uno.** Con relojes de 3, 5 y 7 se pueden ver 105 combinaciones de horas distintas. Y del 0 al 104 hay 105 números. A cada uno le toca la suya, y ninguna se repite: si dos números marcaran lo mismo en los tres relojes, su resta sería múltiplo de 3, de 5 y de 7, o sea, de 105. Y del 0 al 104 no hay dos tan separados. Solo falla si dos relojes comparten un divisor.
 
 **De quién es.** La excursión, con esos mismos números, está en un manual chino de hace más de mil quinientos años, el de Sunzi. No es el Sunzi de *El arte de la guerra*: solo se llamaban igual.
 
@@ -185,7 +185,7 @@ El segundo caso de la prueba se contradice: si de 4 en 4 sobran 2 el número es 
 
 **Ya sabes** resolver un problema de varias condiciones cumpliéndolas de una en una, sin perder las que ya tienes.
 
-**Hoy** es la manera de repartir una cuenta enorme. En lugar de multiplicar dos números de miles de cifras, cada procesador hace la cuenta en un reloj pequeño, sin hablar con los demás. Al final se junta lo que marca cada uno. Lo harás en «Resolver».
+**Hoy** es como abre los mensajes OpenSSL, la pieza con la que cifra media internet. En lugar de una cuenta en un reloj de seiscientas cifras, hace dos en relojes de trescientas, y junta lo que marcan. Y es la manera de repartir una cuenta enorme. En lugar de multiplicar dos números de miles de cifras, cada procesador hace la cuenta en un reloj pequeño, sin hablar con los demás. Al final se junta lo que marca cada uno. Lo harás en «Resolver».
 
 ## Variantes
 
@@ -210,7 +210,7 @@ comprobar: veces 5 desde_restos_a_saltos([0, 1], [1000, 1001])
 si 1: Después de un salto, el reloj de 1001 marca las 1000, no la 1.
 si 1001: Con 1001 saltos habría dado la vuelta entera, y marcaría las 0.
 pista: Un salto de 1000 en un reloj de 1001 horas es retroceder una. ¿Cuántas hay que retroceder del 0 al 1?
-explicacion: El reloj marca 1000, 999, 998… y tarda 1000 saltos en llegar al 1. La oficial lo averigua con una división.
+explicacion: El reloj marca 1000, 999, 998… y tarda 1000 saltos en llegar al 1. La oficial lo averigua con un inverso, sin saltar.
 ```
 
 Con relojes pequeños gana en claridad. Con uno de cien cifras no terminaría. Y si las condiciones se contradicen, tampoco: salta para siempre.
@@ -237,7 +237,7 @@ pista: Tiene que ser múltiplo de 3 y de 7. Prueba con el primero.
 explicacion: 21 es múltiplo de 3 y de 7, y de 5 en 5 sobra 1. Para que sobren 3, se pone tres veces.
 ```
 
-Es la solución que da el libro de Sunzi: 2 veces 70, 3 veces 21 y 2 veces 15 son 233, y quitando vueltas de 105 quedan 23. Las piezas no dependen de los restos. Por eso es la mejor si tienes que hacer muchas preguntas a los mismos relojes.
+Es la solución que da el libro de Sunzi: 2 veces 70, 3 veces 21 y 2 veces 15 son 233, y quitando vueltas de 105 quedan 23. Las piezas no dependen de los restos. Por eso es la mejor para hacer muchas preguntas a los mismos relojes, si guardas las piezas. Se hace en «En la práctica».
 
 ```datos
 desde_restos_por_piezas([1, 0, 0], [3, 5, 7]) = 70
@@ -251,7 +251,7 @@ desde_restos_por_piezas([0, 0, 1], [3, 5, 7]) = 15
 |---|---|
 | Es una pregunta suelta | `desde_restos` |
 | Lo haces a mano, o los relojes son pequeños | `desde_restos_a_saltos` |
-| Vas a preguntar muchas veces con los mismos relojes | `desde_restos_por_piezas` |
+| Vas a preguntar muchas veces con los mismos relojes | `desde_restos_por_piezas`, guardando las piezas |
 | Los relojes pueden compartir divisores | `desde_restos_cualquiera`, el arreglo de «Llevar al límite» |
 | Quieres más de una respuesta | `los_que_cumplen`, la de «Cambiar» |
 | No quieres escribirla | `crt`, de SymPy. Es lo que sigue, «En la práctica» |
@@ -323,7 +323,7 @@ for restos in ([2, 3, 2], [1, 2, 3], [0, 4, 6]):
 [0, 4, 6] 69
 ```
 
-Dentro del bucle ya no se divide nada: tres productos y una suma. Cuando algo tarde demasiado, mira qué hay dentro del bucle que dé siempre lo mismo, y **sácalo fuera**. Muchas veces no hace falta más.
+Dentro del bucle ya no se busca ningún inverso: tres productos, su suma y un resto. Cuando algo tarde demasiado, mira qué hay dentro del bucle que dé siempre lo mismo, y **sácalo fuera**. Muchas veces no hace falta más.
 
 ### Cuándo escribir la tuya
 
@@ -399,7 +399,7 @@ def sin_guardia(cada):
 
 ### Un hueco a medida
 
-Los primos salen cada vez más separados. ¿Puedes fabricar un hueco? Quieres tres números seguidos en los que el primero se divida entre 2, el siguiente entre 3 y el siguiente entre 5. 8, 9 y 10 valen.
+Los primos salen, de media, cada vez más separados. ¿Puedes fabricar un hueco? Quieres tres números seguidos en los que el primero se divida entre 2, el siguiente entre 3 y el siguiente entre 5. 8, 9 y 10 valen.
 
 Escribe `seguidos`, que recibe los divisores, y devuelve el número más pequeño desde el que se cumple. Los divisores no comparten nada entre ellos.
 
@@ -422,13 +422,13 @@ def seguidos(divisores):
     return desde_restos(restos, divisores)
 ```
 
-548, 549 y 550 se dividen entre 4, 9 y 25. Con cien primos distintos tendrías cien números seguidos y ninguno sería primo. Y con un millón, igual: **hay huecos tan largos como quieras**.
+548, 549 y 550 se dividen entre 4, 9 y 25. Con cien primos distintos tendrías cien números seguidos, cada uno con su divisor. Da una vuelta entera más, para que ninguno sea él mismo ese divisor, y ninguno será primo. Y con un millón, igual: **hay huecos tan largos como quieras**.
 
 ### Multiplicar por relojes
 
-Para multiplicar 1234 × 5678 sin números grandes, hazlo en cuatro relojes: de 97, 98, 99 y 101 horas. En cada uno las cuentas son de dos cifras. Después se junta lo que marca cada uno.
+Para multiplicar 1234 × 5678 sin números grandes, hazlo en cuatro relojes: de 97, 98, 99 y 101 horas. En cada uno los números son de dos cifras, o poco más. Después se junta lo que marca cada uno.
 
-Escribe `multiplicar_por_relojes`, que recibe los dos números y la lista de relojes. El resultado tiene que ser más pequeño que todas las horas multiplicadas.
+Escribe `multiplicar_por_relojes`, que recibe los dos números y la lista de relojes. Si el producto es más pequeño que todas las horas multiplicadas, sale exacto. Si no, sale lo que sobra al dividirlo entre ellas.
 
 ```problema
 clase: Combinarlo
@@ -484,4 +484,4 @@ def desde_restos(restos, modulos):
 
 Protege el último reloj y se olvida de los anteriores. Si tienen que marcar 1, 2 y 3, da 17. De 5 en 5 sobran 2 y de 7 en 7 sobran 3, pero de 3 en 3 también sobran 2, y tenía que sobrar 1.
 
-Con la excursión acierta **por casualidad**: los saltos que estropean el primer reloj dan justo una vuelta entera. El ejemplo de siempre no habría descubierto nada. Cuando pruebes una función, no te quedes con el ejemplo que ya conoces: cambia los datos, y mejor si los elige otra persona.
+Con la excursión acierta **por casualidad**: los saltos que estropean el primer reloj dan justo vueltas enteras. El ejemplo de siempre no habría descubierto nada. Cuando pruebes una función, no te quedes con el ejemplo que ya conoces: cambia los datos, y mejor si los elige otra persona.

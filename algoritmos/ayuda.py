@@ -482,7 +482,7 @@ AYUDA = {
     >>> cifrar("HOY", (1000036000099, 5))
     647913377002
 
-    Solo quien tenga la clave privada puede leerlo, con descifrar.
+    Se lee con la clave privada, con descifrar. Es para aprender: no para secretos de verdad.
     El mensaje tiene que caber en la clave. Si es más largo, se pierde y no avisa.""",
     "descifrar": """Lee un mensaje cifrado con tu clave pública.
 

@@ -10,7 +10,7 @@ siguiente: Con esta cuenta se deshace una multiplicación en una rueda como la d
 
 Tienes una fuente y dos jarras, una de 7 litros y otra de 5, sin ninguna marca. **¿Puedes conseguir 1 litro justo?**
 
-Con dos jarras solo se pueden hacer dos cosas: llenar una entera o vaciar una entera, pasando el agua de la otra. Así que todo lo que se mide es una cuenta de sietes y cincos. Apúntala:
+Una jarra se llena entera, se vacía entera o se pasa a la otra. Pasar el agua no cambia la que hay. Así que todo lo que se mide es una cuenta de sietes y cincos. Apúntala:
 
 | Litros | Jarras de 7 | Jarras de 5 | De dónde sale |
 |---|---|---|---|
@@ -86,7 +86,7 @@ Una fila por cada cantidad que se sabe medir. Arriba, las jarras que se llenan; 
 8: Y con las de {inicio["b"]}: {y} menos {cabe} por {otra_y} son {y - cabe * otra_y}. La fila está completa.
 9: Ya tiene la respuesta y las jarras que hacen falta.
 fin si inicio["a"] == 7 and inicio["b"] == 5: Devuelve {valor}. Llena tres veces la de 5 y vacía dos veces la de 7: queda 1 litro justo.
-fin: Devuelve {valor}. Son {a} litros, con {x} de la primera y {y} de la segunda.
+fin: Devuelve {valor}. Primero, {"el litro" if a == 1 else f"los {a} litros"} que se {"mide" if a == 1 else "miden"}. Después, cuántas jarras de cada una: si es negativo, se vacían.
 ```
 
 ```pregunta
@@ -137,7 +137,7 @@ print(divisor, x, y)
 
 La función contesta siempre con lo más pequeño. Pero quizá te piden 3 litros. Si con unas jarras sabes hacer 1, tres veces eso son 3. Y si lo más pequeño es 2, no hay forma de hacer 3.
 
-Escribe `medir`, que recibe las dos jarras y los litros que hacen falta, y devuelve cuántas de cada una. Si no se puede, `None`.
+Escribe `medir`, que recibe las dos jarras y los litros que hacen falta, y devuelve cuántas de cada una. Hay muchas maneras: vale la que sale de `euclides_extendido`. Si no se puede, `None`.
 
 ```cambiar
 funcion: medir
@@ -185,7 +185,7 @@ euclides_ordenado
 
 **Ya sabes** añadir a un algoritmo una cuenta que va a su lado, sin tocar lo que ya hacía.
 
-**Hoy** tu navegador hace esto cada vez que abre una página segura con alguno de los métodos de siempre. Y es lo que usan los calibres de los talleres: dos reglas con rayas a distancias que casi coinciden miden décimas de milímetro. Es el primer problema de «Resolver».
+**Hoy** lo hace `ssh-keygen`, el programa con el que se crean las llaves para entrar en otros ordenadores, cada vez que crea una de RSA. Es la última ficha de esta etapa. Y es lo que usan los calibres de los talleres: dos reglas con rayas a distancias que casi coinciden miden décimas de milímetro. Es el primer problema de «Resolver».
 
 ## Variantes
 
@@ -213,7 +213,7 @@ pista: Cada llamada pasa a la pareja siguiente: (7, 5), (5, 2)…
 explicacion: (7, 5), (5, 2), (2, 1) y (1, 0). La última contesta que 1 es una de 1, y las demás lo van traduciendo.
 ```
 
-Es más corta, y más difícil de seguir con el dedo. La cuenta de verdad está en la última línea: el resto es `a` menos `a // b` veces `b`, así que tantas como diga la respuesta hay que repartirlas entre las dos.
+Es más corta, y más difícil de seguir con el dedo. La cuenta de verdad está en la última línea: el resto es `a` menos `a // b` veces `b`. Por cada resto que pida la respuesta se pone una `a`, y se quitan `a // b` de las `b`.
 
 ### Probar cuántas veces se llena
 
@@ -235,10 +235,10 @@ comprobar: veces 4 euclides_probando(999, 1000)
 si 2: Eso es al revés. Llena la de 999, y mira cuánto falta cada vez para completar 1000.
 si 999: Casi. La primera prueba es con 0.
 pista: Una de 999 es quedarse a 1 de llenar la otra. Dos, a 2. ¿Cuántas para quedarse a 999?
-explicacion: Tiene que llenarla 999 veces, y ha empezado probando con 0. La oficial lo hace en tres divisiones, en el orden que sea.
+explicacion: Tiene que llenarla 999 veces, y ha empezado probando con 0. La oficial lo hace en dos o tres divisiones, según el orden.
 ```
 
-No da la misma pareja que la oficial, pero la suya también cuadra. Con números de seis cifras puede hacer un millón de pruebas. Con los de cien cifras, que son los que se usan para cifrar, ninguna máquina terminaría.
+Muchas veces no da la misma pareja que la oficial, pero la suya también cuadra. Con números de seis cifras puede hacer un millón de pruebas. Con los de cien cifras, que son los que se usan para cifrar, ninguna máquina terminaría.
 
 ### Cuál usar
 
@@ -343,7 +343,7 @@ Cuatro problemas, de menos a más, y al final una función con un fallo, para ro
 
 Tienes dos reglas de un metro. Una tiene una raya cada quinto de metro, y la otra, cada séptimo. Con ellas puedes marcar 1/35 de metro: avanzas unas cuantas rayas con una y vuelves unas cuantas con la otra.
 
-Escribe `con_dos_reglas`, que recibe en cuántas partes está dividida cada una y devuelve cuántas rayas hay que avanzar con cada una. Avanzar −2 es volver 2. Los dos números que recibe no comparten divisores.
+Escribe `con_dos_reglas`, que recibe en cuántas partes está dividida cada una y devuelve cuántas rayas hay que avanzar con cada una. Avanzar −2 es volver 2. Los dos números que recibe no comparten divisores. Hay muchas maneras: vale la que sale de `euclides_extendido`.
 
 ```problema
 clase: Usarlo
@@ -401,13 +401,13 @@ La mayor es siempre `a * b - a - b`: con 5 y 8, 27. Y las imposibles son justo l
 
 ### La manera más corta
 
-Hay infinitas maneras de medir lo mismo. La buena es la que menos trabajo da: la que llena y vacía menos veces en total. Escribe `la_mas_corta`, que recibe las dos jarras y los litros, que siempre se pueden medir, y devuelve la mejor pareja.
+Hay infinitas maneras de medir lo mismo. La buena es la que menos trabajo da: la que llena y vacía menos veces en total. Escribe `la_mas_corta`, que recibe las dos jarras y los litros, que siempre se pueden medir, y devuelve la mejor pareja. Si hay dos igual de buenas, la que menos llena de la primera.
 
 ```problema
 clase: Darle la vuelta
-casos: la_mas_corta(9, 4, 6) = (2, -3); la_mas_corta(7, 5, 3) = (-1, 2); la_mas_corta(11, 4, 1) = (-1, 3); la_mas_corta(6, 4, 2) = (1, -1); la_mas_corta(8, 5, 6) = (2, -2); la_mas_corta(3, 5, 6) = (2, 0); la_mas_corta(3, 7, 21) = (0, 3)
+casos: la_mas_corta(9, 4, 6) = (2, -3); la_mas_corta(7, 5, 3) = (-1, 2); la_mas_corta(11, 4, 1) = (-1, 3); la_mas_corta(6, 4, 2) = (1, -1); la_mas_corta(8, 5, 6) = (2, -2); la_mas_corta(3, 5, 6) = (2, 0); la_mas_corta(3, 7, 21) = (0, 3); la_mas_corta(3, 2, 9) = (3, 0)
 pista: Si llenas la primera `x` veces, lo de la segunda sale solo: es lo que falta, dividido entre `b`. ¿Qué valores de `x` merece la pena probar?
-pista: Entre −b y b están todas las buenas. Guarda las parejas que dan exacto y quédate con la que menos suma, sin contar los signos: `key=lambda pareja: abs(pareja[0]) + abs(pareja[1])`.
+pista: Entre −b y b, más las que caben en los litros, que son `litros // a`, están todas las buenas. Guarda las parejas que dan exacto y quédate con la que menos suma, sin contar los signos: `key=lambda pareja: abs(pareja[0]) + abs(pareja[1])`.
 ```
 
 ```empieza
@@ -419,7 +419,7 @@ def la_mas_corta(a, b, litros):
 ```resuelto
 def la_mas_corta(a, b, litros):
     parejas = []
-    for x in range(-b, b + 1):
+    for x in range(-b, b + litros // a + 1):
         if (litros - a * x) % b == 0:
             parejas.append((x, (litros - a * x) // b))
     return min(parejas, key=lambda pareja: abs(pareja[0]) + abs(pareja[1]))

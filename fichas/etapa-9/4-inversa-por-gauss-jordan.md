@@ -90,8 +90,8 @@ Cuando la tabla de la izquierda se limpia, la foto se endereza. Lo que ha hecho 
 8: La izquierda no ha llegado a ser la identidad: hay una fila de ceros.
 9: La tabla lo aplastaba todo en una línea, y no se sabe de dónde venía cada punto. Se detiene.
 10: Se queda con la parte de la derecha.
-fin si inicio["a"] == [[2, 1], [1, 1]]: Devuelve {valor}. Es la que endereza la foto: quien está en (x, y) venía de (x − y, 2y − x).
-fin: Devuelve {valor}. Es la que lo deshace.
+fin si inicio["a"] == [[2, 1], [1, 1]]: Devuelve 2 filas. Es la que endereza la foto: quien está en (x, y) venía de (x − y, 2y − x).
+fin: Devuelve {len(valor)} {"fila" if len(valor) == 1 else "filas"}. Es la que lo deshace.
 ```
 
 ```pregunta
