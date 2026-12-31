@@ -156,7 +156,9 @@
 		font-size: 0.625rem;
 		font-weight: 400;
 		line-height: 1;
+		padding: 0 0.1875rem;
 		color: var(--gris);
+		background: var(--papel);
 	}
 	button.sitio:hover {
 		border-color: var(--acento);

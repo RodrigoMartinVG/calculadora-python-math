@@ -73,7 +73,7 @@ explicacion: Es lo hondo que se llega a estar: cuántas cajas hay abiertas en el
 
 ## Ejecutar
 
-El texto, con una marca en la letra que toca, y al lado la pila. Cuando algo se cierra, una línea lo une con su pareja.
+El texto, con una marca en la letra que toca, y la pila. Cuando algo se cierra, una línea lo une con su pareja.
 
 ```frases
 15: Apunta quién cierra a quién. El `)` cierra al `(`.

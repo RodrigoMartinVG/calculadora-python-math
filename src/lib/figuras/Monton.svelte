@@ -71,11 +71,11 @@
 			};
 		})
 	);
+	/** Los que ya no están. El que sale se apunta al volver de `quitar`, pero sale al empezar. */
 	const salida = $derived(
-		lista(
-			v.salida ??
-				recorrido.pasos.slice(0, actual).findLast((p) => p.variables.salida)?.variables.salida
-		)
+		recorrido.pasos
+			.slice(0, actual)
+			.flatMap(({ linea }, k) => (linea === 36 ? [valores(k)[0]!] : []))
 	);
 	const van = $derived(
 		recorrido.pasos.slice(0, actual + 1).filter(({ linea }) => linea === 32).length
@@ -111,7 +111,7 @@
 	{#if alElegir}
 		Toca con quién se va a cambiar.
 	{:else if sacando}
-		Han salido: <b>{salida.length ? salida.join(', ') : 'ninguno'}</b>
+		{#if salida.length}Han salido: <b>{salida.join(', ')}</b>{:else}Todavía no ha salido ninguno.{/if}
 	{:else if pareja && pareja[1] !== null}
 		El del sitio {pareja[0]} se compara con el del ({pareja[0]} − 1) // 2 = {pareja[1]}.
 	{/if}

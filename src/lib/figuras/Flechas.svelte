@@ -54,8 +54,8 @@
 	const llega = $derived(paso.linea === 26 || alElegir ? null : e.flechas.length);
 	const colocando = $derived([27, 8].includes(paso.linea) && !alReves ? llega : null);
 
-	const PASO = 56;
-	const LADO = 38;
+	const PASO = 60;
+	const LADO = 48;
 	const centro = (i: number) => i * PASO + PASO / 2;
 	const mayor = $derived(
 		Math.max(
@@ -145,29 +145,26 @@
 				aria-label={alElegir ? numero : toca ? `Que el ${numero} llegue el primero` : undefined}
 				onclick={toca ? () => (alElegir ? alElegir(numero) : primera(i)) : undefined}
 			>
-				{numero}
+				<b>{numero}</b>
+				{#each rotulo(i) as nombre (nombre)}<code>{nombre}</code>{/each}
 				{#if hay && e.flechas[i] === null}<i title="No apunta a nadie"></i>{/if}
 			</svelte:element>
-			{#if rotulo(i).length}
-				<code style:left="{centro(i)}px" style:top="{HUECO + LADO + 3}px">
-					{#each rotulo(i) as nombre (nombre)}<span>{nombre}</span>{/each}
-				</code>
-			{/if}
 		{/each}
 	</div>
 </div>
 <p>
 	{#if alReves && fallo}
 		{#if perdidas.length}
-			A {perdidas.join(', ')} ya no {perdidas.length === 1 ? 'lo' : 'los'} apunta nadie: están perdidos.
-			Y el {numeros.at(-1)} se apunta a sí mismo.
+			{perdidas.map((n, i) => `${i ? 'al' : 'Al'} ${n}`).join(', ')} ya no {perdidas.length === 1
+				? 'lo apunta nadie: está perdido'
+				: 'los apunta nadie: están perdidos'}. Y el {numeros.at(-1)} se apunta a sí mismo.
 		{:else}
 			El {numeros.at(-1)} se apunta a sí mismo: quien siga las flechas no acabará nunca.
 		{/if}
 	{:else if alElegir}
 		Toca el que va justo delante.
 	{:else if fin}
-		Sigue las flechas desde <code class="dentro">primero</code>: están en orden.
+		Sigue las flechas desde <code>primero</code>: están en orden.
 	{:else}
 		Por arriba, las flechas que van hacia la derecha. Por abajo, las que vuelven.
 	{/if}
@@ -216,11 +213,13 @@
 		position: absolute;
 		display: grid;
 		place-items: center;
-		width: 38px;
-		height: 38px;
+		align-content: center;
+		gap: 0;
+		width: 48px;
+		height: 48px;
 		min-height: 0;
 		padding: 0;
-		font: 500 0.875rem var(--mono);
+		font: 0.625rem/1.15 var(--mono);
 		color: var(--gris);
 		background: none;
 		border: 1px dashed var(--tenue);
@@ -269,21 +268,17 @@
 		width: 6px;
 		border-top: 1.5px solid var(--gris);
 	}
-	code {
-		position: absolute;
-		display: grid;
-		justify-items: center;
-		padding: 0 0.125rem;
-		font-size: 0.6875rem;
-		line-height: 1.15;
-		color: var(--texto);
-		background: var(--papel);
-		transform: translateX(-50%);
+	b {
+		font-size: 0.875rem;
+		font-weight: 500;
 	}
-	code.dentro {
-		position: static;
-		display: inline;
-		transform: none;
+	.caja code {
+		padding: 0;
+		font-size: inherit;
+		line-height: inherit;
+		background: none;
+		border: 0;
+		color: var(--gris);
 	}
 	p {
 		min-height: 2.625rem;

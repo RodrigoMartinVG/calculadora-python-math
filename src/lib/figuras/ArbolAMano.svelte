@@ -8,6 +8,7 @@
 
 	let colgados = $state(0);
 	let aviso = $state('');
+	let fallo = $state(false);
 	const numeros = $derived([...PUESTOS, ...LLEGAN.slice(0, colgados)]);
 	const llega = $derived(LLEGAN[colgados]);
 
@@ -59,17 +60,21 @@
 					: antes
 						? `uno mayor que ${antes}`
 						: `uno menor que ${despues}`;
-			aviso = `Ahí iría ${quien}. Empieza por el 8 y sigue los carteles.`;
+			aviso = `Ahí iría ${quien}, y llega el ${llega}. Empieza por el 8.`;
+			fallo = true;
 			return;
 		}
 		aviso = `Eso es: el ${llega} se queda ahí.`;
+		fallo = false;
 		colgados++;
 	}
 </script>
 
 <p aria-live="polite">
 	{aviso}
-	{#if llega !== undefined}
+	{#if fallo}
+		<!-- Ya lo dice el aviso. -->
+	{:else if llega !== undefined}
 		Llega el <b>{llega}</b>. Toca el hueco donde pone su cartel.
 	{:else}
 		Ya están todos. Léelos de izquierda a derecha.
@@ -90,6 +95,7 @@
 		onclick={() => {
 			colgados = 0;
 			aviso = '';
+			fallo = false;
 		}}
 	>
 		<Undo />Empezar de nuevo

@@ -848,7 +848,130 @@ const candado: Trazo[] = [
 	];
 });
 
+/** equilibrados('[(2+3)*4]'): primero se cierra el de dentro, que fue el último en abrirse. */
+const signos: Trazo[] = [
+	...[...'[(2+3)*4]'].map((texto, i): Trazo => ({ texto, x: 8 + i * 18, y: 14, desde: 0 })),
+	{ d: 'M26 26V36H98V26', desde: 1 },
+	{ d: 'M8 26V50H152V26', desde: 2 }
+];
+
+/** quien_queda, de 5 y contando 3: se van todos menos uno, y los sitios siguen ahí. */
+const corro: Trazo[] = (() => {
+	const { borde, en } = esfera(80, 31, 24, 5);
+	return [
+		{ d: borde, desde: 0, clase: 'tenue' },
+		...[2, 0, 4, 1].map((sitio, i): Trazo => ({
+			d: punto(...en(sitio), 4.5),
+			desde: 0,
+			hasta: i + 1,
+			clase: 'pleno'
+		})),
+		{ d: punto(...en(3), 4.5), desde: 0, clase: 'pleno' },
+		...[0, 1, 2, 4].map((sitio): Trazo => ({ d: punto(...en(sitio), 4.5), desde: 0 }))
+	];
+})();
+
+/** ordenar_enlazando([12, 9, 17, 10, 15]): las cajas no se mueven; las flechas dicen el orden. */
+const cadena: Trazo[] = [
+	...['12', '9', '17', '10', '15'].flatMap((texto, i): Trazo[] => [
+		{ d: caja(3 + i * 33, 20, 22, 20), desde: 0 },
+		{ texto, x: 14 + i * 33, y: 30, desde: 0 }
+	]),
+	...[
+		[1, 3],
+		[3, 0],
+		[0, 4],
+		[4, 2]
+	].map(([de = 0, a = 0], i): Trazo => {
+		const [y, sube] = a > de ? [18, -1] : [42, 1];
+		const [x1, x2] = [14 + de * 33 - sube * 4, 14 + a * 33 + sube * 4];
+		const cima = y + sube * Math.abs(a - de) * 5.5;
+		return {
+			d: `M${x1} ${y}C${x1} ${cima} ${x2} ${cima} ${x2} ${y}m-2.5 ${3 * sube}l2.5 ${-3 * sube}l2.5 ${3 * sube}`,
+			desde: i + 1
+		};
+	})
+];
+
+/** contar: cada palabra cae en su casilla. Dos caen en la misma. */
+const casillas: Trazo[] = [
+	...[0, 1, 2, 3, 4].map((i): Trazo => ({
+		d: `M${4 + i * 32} 8V56h24V8`,
+		desde: 0,
+		clase: 'tenue'
+	})),
+	...[
+		[4, 0],
+		[0, 0],
+		[4, 1],
+		[2, 0]
+	].map(([casilla = 0, piso = 0], i): Trazo => ({
+		d: caja(7 + casilla * 32, 40 - piso * 16, 18, 12),
+		desde: i + 1,
+		clase: 'pleno'
+	}))
+];
+
+/** ordenar_con_arbol([8, 3, 10, 1, 6, 14]): cada uno se cuelga debajo de otro. */
+const arbol: Trazo[] = [
+	[92, 8, 92, 8],
+	[40, 30, 92, 8],
+	[118, 30, 92, 8],
+	[14, 52, 40, 30],
+	[66, 52, 40, 30],
+	[144, 52, 118, 30]
+].flatMap(([x = 0, y = 0, x2 = 0, y2 = 0], i): Trazo[] => [
+	...(i ? [{ d: `M${x} ${y}L${x2} ${y2}`, desde: i }] : []),
+	{ d: punto(x, y, 4), desde: i, clase: 'pleno' }
+]);
+
+/** Un montículo: llega un 2 y sube cambiándose con el de encima. */
+const monticulo: Trazo[] = (() => {
+	const sitios = [
+		[80, 9],
+		[50, 30],
+		[110, 30],
+		[35, 51]
+	] as const;
+	const linea = (a: number, b: number) => {
+		const [[x1, y1], [x2, y2]] = [sitios[a]!, sitios[b]!];
+		const largo = Math.hypot(x2 - x1, y2 - y1);
+		const [dx, dy] = [((x2 - x1) / largo) * 8, ((y2 - y1) / largo) * 8];
+		return `M${x1 + dx} ${y1 + dy}L${x2 - dx} ${y2 - dy}`;
+	};
+	/** Quién está en cada sitio, y desde qué fase hasta cuál. */
+	const pasan: [string, number, number, number?][] = [
+		['4', 0, 0, 3],
+		['7', 1, 0, 2],
+		['9', 2, 0],
+		['2', 3, 1, 2],
+		['7', 3, 2],
+		['2', 1, 2, 3],
+		['4', 1, 3],
+		['2', 0, 3]
+	];
+	return [
+		{ d: linea(0, 1), desde: 0 },
+		{ d: linea(0, 2), desde: 0 },
+		{ d: linea(1, 3), desde: 1 },
+		...pasan.flatMap(([texto, sitio, desde, hasta]): Trazo[] => {
+			const [x, y] = sitios[sitio]!;
+			const cuando = { desde, ...(hasta !== undefined && { hasta }) };
+			return [
+				{ d: punto(x, y, 8), ...cuando, clase: texto === '2' ? 'tinte' : 'tenue' },
+				{ texto, x, y, ...cuando }
+			];
+		})
+	];
+})();
+
 export const esquemas: Record<string, EsquemaDatos> = {
+	equilibrados: { fases: 2, trazos: signos },
+	quien_queda: { fases: 4, trazos: corro },
+	ordenar_enlazando: { fases: 4, trazos: cadena },
+	contar: { fases: 4, trazos: casillas },
+	ordenar_con_arbol: { fases: 5, trazos: arbol },
+	los_menores: { fases: 3, trazos: monticulo },
 	factorizar: { fases: 5, trazos: factorizar },
 	divisores: { fases: 3, trazos: divisores },
 	a_base: { fases: 6, trazos: aBase },

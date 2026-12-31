@@ -36,6 +36,16 @@
 		for (let i: number | null = esta; i !== null; i = forma.madres[i]!) vistos.push(i);
 		return vistos;
 	});
+	/** Al leerlo, los que ya se han juntado con lo que tenían debajo. */
+	const leidos = $derived(
+		new Set(
+			recorrido.pasos
+				.slice(0, actual + 1)
+				.filter(({ dentro }) => dentro === 'en_orden')
+				.map(({ objetos }) => objetos?.variables.self)
+		)
+	);
+	const leido = $derived(paso.dentro === 'en_orden' ? paso.objetos?.variables.self : undefined);
 	const debajo = (i: number, de: number): boolean =>
 		i === de || (forma.madres[i] !== null && debajo(forma.madres[i]!, de));
 	const nudos = $derived(
@@ -49,7 +59,7 @@
 				estado:
 					alElegir && `${valor}` === dicha
 						? 'dicha'
-						: i === camino[0]
+						: i === (camino[0] ?? leido)
 							? 'ahora'
 							: camino.includes(i)
 								? 'camino'
@@ -126,7 +136,9 @@
 	</Nudos>
 	{#if leyendo}
 		<div class="leida" style:width="min(100%, {numeros.length * 2.75}rem)">
-			{#each forma.orden as i (i)}<span>{datos[i]!.valor}</span>{/each}
+			{#each forma.orden as i (i)}
+				<span class={{ falta: !leidos.has(i) }}>{datos[i]!.valor}</span>
+			{/each}
 		</div>
 	{/if}
 </div>
@@ -134,7 +146,7 @@
 	{#if alElegir}
 		Toca el número del que se va a colgar.
 	{:else if deja}
-		{deja === 1 ? 'Uno que' : `${deja} que`} ya no hay que mirar.
+		{deja === 1 ? 'Hay uno' : `Hay ${deja}`} que ya no hace falta mirar.
 	{:else if fin}
 		{nudos.length}
 		{nudos.length === 1 ? 'número' : 'números'} en {pisos}
@@ -169,6 +181,10 @@
 		flex: 1;
 		text-align: center;
 		font: 500 0.8125rem var(--mono);
+		transition: color 0.3s;
+	}
+	.leida .falta {
+		color: transparent;
 	}
 	p {
 		min-height: 1.3125rem;

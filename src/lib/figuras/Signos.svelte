@@ -17,8 +17,8 @@
 	const PAREJA: Record<string, string> = { ')': '(', ']': '[', '}': '{' };
 	const ABREN = Object.values(PAREJA);
 
-	/** Lo que se sabe después de mirar cada letra: quién va con quién, y a qué altura. */
-	const parejas = $derived.by(() => {
+	/** Lo que se sabe después de leerlo: quién va con quién, cuál no encaja y cuáles quedan abiertos. */
+	const leido = $derived.by(() => {
 		const abiertas: number[] = [];
 		const lineas: { de: number; a: number; hondo: number; mal: boolean }[] = [];
 		for (const [i, letra] of letras.entries()) {
@@ -27,11 +27,12 @@
 				const de = abiertas.pop();
 				const mal = de === undefined || letras[de] !== PAREJA[letra];
 				if (de !== undefined) lineas.push({ de, a: i, hondo: abiertas.length, mal });
-				if (mal) break;
+				if (mal) return { lineas, rojas: [i] };
 			}
 		}
-		return lineas;
+		return { lineas, rojas: abiertas };
 	});
+	const parejas = $derived(leido.lineas);
 	const honda = $derived(Math.max(0, ...parejas.map(({ hondo }) => hondo)));
 	/** Ya cerradas: la de ahora, solo cuando se ha terminado de mirar. */
 	const quitada = $derived(paso.linea === 17 || paso.linea === 23);
@@ -44,9 +45,6 @@
 			...recorrido.pasos.map((p) => (leer(p.variables['abiertos.datos'] ?? '[]') as []).length)
 		)
 	);
-	const suelta = $derived((i: number) =>
-		fin && !bien && i === cual ? !parejas.some(({ a }) => a === i) : false
-	);
 </script>
 
 <div class="dibujo" style:--n={letras.length} style:--alta={alta}>
@@ -57,7 +55,7 @@
 					ahora: i === cual && !fin,
 					vista: i < cual || (fin && bien),
 					signo: ABREN.includes(letra) || PAREJA[letra],
-					mal: (fin && !bien && i === cual) || suelta(i)
+					mal: fin && leido.rojas.includes(i)
 				}}
 				{#if alCambiar && estado.signo}
 					<button
