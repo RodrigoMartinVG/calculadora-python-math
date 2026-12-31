@@ -975,6 +975,7 @@ test('en un reloj se salta hasta caer en el 1, o se ve que no se puede @telefono
 	await page.getByRole('textbox', { name: 'restos', exact: true }).fill('[1, 0]');
 	await page.getByRole('textbox', { name: 'modulos', exact: true }).fill('[4, 6]');
 	await page.getByRole('button', { name: 'Ejecutar' }).click();
+	await expect(page.locator('p.resultado')).toContainText('[1, 0], [4, 6]'); // ya ha llegado lo nuevo
 	await paso.press('End');
 	await expect(escena).toContainText('En el de 6, con saltos de 4, no se pasa nunca por el 0.');
 	expect(await fuera(page)).toEqual([]);
@@ -995,8 +996,8 @@ test('los números enormes se leen sin que ocupen la pantalla @telefono', async 
 	await expect(escena).toContainText('Lo delata');
 	await page.getByRole('textbox', { name: 'n', exact: true }).fill(`${2n ** 127n - 1n}`);
 	await page.getByRole('button', { name: 'Ejecutar' }).click();
+	await expect(escena).toContainText('170…727 (39 cifras)'); // ya ha llegado lo nuevo
 	await paso.press('End');
-	await expect(escena).toContainText('170…727 (39 cifras)');
 	await expect(escena).toContainText('Nadie lo ha delatado.');
 	expect(await fuera(page)).toEqual([]);
 	await revisar(page);
