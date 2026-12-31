@@ -54,6 +54,7 @@ PALABRAS = {
     ast.SetComp: "un conjunto hecho de golpe",
     ast.GeneratorExp: "una cuenta hecha de golpe",
     ast.Try: "try",
+    ast.Continue: "continue",
 }
 # Lo que se entiende sin explicarlo: nombres, números, sumar y restar.
 SIN_EXPLICAR = (ast.Module, ast.arguments, ast.arg, ast.expr_context, ast.Name, ast.Expr)

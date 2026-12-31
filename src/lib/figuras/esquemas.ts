@@ -597,6 +597,19 @@ const polinomios: Trazo[] = [
 	])
 ];
 
+/** x² + 5x + 6 entre x + 2: se resta por columnas, y arriba va saliendo el cociente. */
+const division: Trazo[] = [
+	...['1', '3'].map((texto, i): Trazo => ({ texto, x: 80 + i * 28, y: 6, desde: i + 1 })),
+	{ d: 'M40 14h84', desde: 0 },
+	...['1', '5', '6'].map((texto, i): Trazo => ({ texto, x: 52 + i * 28, y: 23, desde: 0 })),
+	...['1', '2'].map((texto, i): Trazo => ({ texto, x: 52 + i * 28, y: 36, desde: 1 })),
+	{ d: 'M40 43h56', desde: 1 },
+	...['3', '6'].flatMap((texto, i): Trazo[] => [
+		{ d: caja(68 + i * 28, 46, 24, 13), desde: 2, clase: 'tinte' },
+		{ texto, x: 80 + i * 28, y: 53, desde: 2 }
+	])
+];
+
 export const esquemas: Record<string, EsquemaDatos> = {
 	factorizar: { fases: 5, trazos: factorizar },
 	divisores: { fases: 3, trazos: divisores },
@@ -630,6 +643,7 @@ export const esquemas: Record<string, EsquemaDatos> = {
 	distancia: { fases: 5, trazos: distancia },
 	Fraccion: { fases: 3, trazos: fracciones },
 	Polinomio: { fases: 5, trazos: polinomios },
+	dividir: { fases: 2, trazos: division },
 	acumular: { fases: 6, trazos: acumular },
 	mejor_tramo: { fases: 4, trazos: tramo }
 };

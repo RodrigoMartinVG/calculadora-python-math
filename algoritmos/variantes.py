@@ -1859,7 +1859,9 @@ def dividir_sin_ceros(p, q):
 
 
 def dividir_exacto(p, q):
-    return dividir([Fraction(c) for c in p], q)
+    p = [Fraction(str(c)) for c in p]
+    q = [Fraction(str(c)) for c in q]
+    return dividir(p, q)
 
 
 def interseccion_con_listas(a, b):

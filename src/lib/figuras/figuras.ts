@@ -8,6 +8,7 @@ import Criba from './Criba.svelte';
 import Derivada from './Derivada.svelte';
 import Determinante from './Determinante.svelte';
 import Distancia from './Distancia.svelte';
+import Division from './Division.svelte';
 import Divisores from './Divisores.svelte';
 import Doblar from './Doblar.svelte';
 import Escalera from './Escalera.svelte';
@@ -400,5 +401,16 @@ export const figuras: Record<string, Figura> = {
 			});
 		},
 		aviso: 'El dibujo sale con entre 1 y 4 coeficientes en cada uno, enteros de −30 a 30.'
+	},
+	dividir: {
+		componente: Division,
+		cabe: (r) => {
+			const [p, q] = ['p', 'q'].map((cual) => lista(r.pasos[0]!.variables[cual]).map(decimal));
+			const caben = [...p!, ...q!].every((n) => n !== null && Math.abs(n) <= 30);
+			return caben && !!q!.length && q!.length <= p!.length && p!.length <= 5;
+		},
+		aviso:
+			'El dibujo sale con hasta 5 coeficientes, de −30 a 30, y un divisor que no sea más largo.',
+		aunqueFalle: true
 	}
 };

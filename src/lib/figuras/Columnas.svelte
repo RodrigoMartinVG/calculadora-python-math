@@ -69,7 +69,7 @@
 			{:else}
 				<button
 					type="button"
-					class={[hueco.estado, { dicho: hueco.dicho }]}
+					class={[hueco.estado, { dicho: hueco.dicho, largo: (hueco.texto?.length ?? 0) > 4 }]}
 					disabled={!hueco.alPulsar}
 					aria-label={hueco.nombre}
 					onclick={hueco.alPulsar}
@@ -122,6 +122,11 @@
 		transition:
 			background 0.3s,
 			border-color 0.3s;
+	}
+	.largo {
+		font-size: 0.75rem;
+		letter-spacing: -0.02em;
+		white-space: nowrap;
 	}
 	button:not(:has(small)) {
 		padding-top: 0;
