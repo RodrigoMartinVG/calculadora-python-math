@@ -2630,7 +2630,7 @@ def los_menores_de_paso(numeros, cuantos):
     for numero in numeros:
         if len(guardados) < cuantos:
             guardados.poner(-numero)
-        elif -numero > guardados.datos[0]:
+        elif cuantos > 0 and -numero > guardados.datos[0]:
             guardados.quitar()
             guardados.poner(-numero)
     salida = []

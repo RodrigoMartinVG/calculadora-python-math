@@ -408,7 +408,7 @@ En una tienda, alguien pide lo que cueste entre 5 y 9 euros. Escribe `entre`, qu
 
 ```problema
 clase: Usarlo
-casos: entre([8, 3, 10, 1, 6, 14], 5, 9) = ([6, 8], 4); entre([8, 3, 10, 1, 6, 14], 11, 20) = ([14], 3); entre([8, 3, 10, 1, 6, 14], 0, 99) = ([1, 3, 6, 8, 10, 14], 6); entre([8, 3, 10, 1, 6, 14], 6, 6) = ([6], 3); entre([8, 3, 10, 1, 6, 14], 15, 20) = ([], 3)
+casos: entre([8, 3, 10, 1, 6, 14], 5, 9) = ([6, 8], 4); entre([8, 3, 10, 1, 6, 14], 11, 20) = ([14], 3); entre([8, 3, 10, 1, 6, 14], 0, 99) = ([1, 3, 6, 8, 10, 14], 6); entre([8, 3, 10, 1, 6, 14], 6, 6) = ([6], 3); entre([8, 3, 10, 1, 6, 14], 3, 10) = ([3, 6, 8, 10], 4); entre([8, 3, 10, 1, 6, 14], 15, 20) = ([], 3)
 pista: Encuentra los que hay, pero los mira todos. Si estás en el 3 y buscas a partir de 5, ¿puede haber alguno a su izquierda?
 pista: Solo se baja a la izquierda si `desde < nodo.valor`, y a la derecha si `nodo.valor < hasta`. Si no se baja, es como si no hubiera nadie: `([], 0)`.
 ```

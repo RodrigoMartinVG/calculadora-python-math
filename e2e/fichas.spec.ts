@@ -117,6 +117,21 @@ const FICHAS = {
 	'generador-pseudoaleatorio': ['azar(7, 6, 5, 3, 16) = [6, 1, 8, 11, 10, 5]', 'en 6 vueltas'],
 	'miller-rabin': ['es_primo_probable(561) = False', 'en 1 vuelta'],
 	rsa: ['crear_claves(3, 11) = ((33, 3), (33, 7))', 'en 0 vueltas'],
+	pila: ["equilibrados('[(2+3)*4]') = True", 'en 9 vueltas'],
+	cola: ["quien_queda(['Ana', 'Leo', 'Eva', 'Hugo', 'Iris'], 3) = 'Hugo'", 'en 5 vueltas'],
+	'lista-enlazada': [
+		'ordenar_enlazando([12, 9, 17, 10, 15]) = [9, 10, 12, 15, 17]',
+		'en 5 vueltas'
+	],
+	'tabla-hash': [
+		"contar(['sol', 'mar', 'pan', 'sol', 'luz', 'mar'], 5) = [['mar', 2], ['luz', 1], ['sol', 2], ['pan', 1]]",
+		'en 6 vueltas'
+	],
+	'arbol-de-busqueda': [
+		'ordenar_con_arbol([8, 3, 10, 1, 6, 14]) = [1, 3, 6, 8, 10, 14]',
+		'en 5 vueltas'
+	],
+	monticulo: ['los_menores([7, 4, 9, 2, 6, 3], 2) = [2, 3]', 'en 6 vueltas'],
 	'subarreglo-maximo': ['mejor_tramo([2, -5, 4, -1, 3, -6, 5, -2]) = 6', 'en 8 vueltas'],
 	'juego-de-la-vida': ['vida(tablero) = 5 filas de 5', 'en 5 vueltas, más 25 del bucle de dentro']
 };
@@ -1024,6 +1039,118 @@ test('el azar se repite, y lo que cierra una clave lo abre la otra @telefono', a
 	await escena.getByRole('button', { name: 'pública' }).click();
 	await expect(escena).toContainText('26 → 20. No es lo que había.');
 	expect(await fuera(page)).toEqual([]);
+	await revisar(page);
+});
+
+test('la pila une cada paréntesis con su pareja, y el corro se vacía @telefono', async ({
+	page
+}) => {
+	const paso = page.getByRole('slider', { name: 'Paso' });
+	const escena = page.locator('.escena');
+	const dado = page.locator('p.resultado');
+	await page.goto('fichas/pila/ejecutar');
+	await paso.press('End');
+	await expect(escena).toContainText('Cada uno con su pareja, y ninguna línea cruza otra.');
+	await escena.getByRole('button', { name: 'Quitar ), la 6.ª' }).click();
+	await expect(dado).toContainText("equilibrados('[(2+3*4]') = False");
+	await expect(escena).toContainText('No era su pareja.');
+	await escena.getByRole('button', { name: 'Quitar ], la 8.ª' }).click();
+	await expect(escena).toContainText('Se ha acabado el texto y en la pila quedan 2.');
+	expect(await fuera(page)).toEqual([]);
+	await revisar(page);
+
+	await page.goto('fichas/cola/ejecutar');
+	await paso.press('End');
+	await expect(escena).toContainText('Se han ido: Eva, Ana, Iris, Leo.');
+	await escena
+		.getByRole('group', { name: 'Personas' })
+		.getByRole('button', { name: '7', exact: true })
+		.click();
+	await expect(dado).toContainText("= 'Hugo' en 7 vueltas");
+	expect(await fuera(page)).toEqual([]);
+	await revisar(page);
+	await page.getByRole('textbox', { name: 'personas', exact: true }).fill('[Ana, Leo]');
+	await page.getByRole('button', { name: 'Ejecutar' }).click();
+	await expect(page.getByText('no es una lista de textos.')).toBeVisible();
+});
+
+test('las flechas cambian, las cajas no, y en el otro orden se pierde algo @telefono', async ({
+	page
+}) => {
+	const paso = page.getByRole('slider', { name: 'Paso' });
+	const escena = page.locator('.escena');
+	await page.goto('fichas/lista-enlazada/ejecutar');
+	await paso.press('End');
+	await expect(escena).toContainText('Las cajas siguen en el orden en que llegaron.');
+	await escena.getByRole('button', { name: 'Cambiar las dos flechas en el otro orden' }).click();
+	await expect(escena).toContainText('Al 17 ya no lo apunta nadie: está perdido.');
+	await escena.getByRole('button', { name: 'Volver al orden bueno' }).click();
+	await expect(escena).not.toContainText('perdido');
+	await escena.getByRole('button', { name: /^10/ }).click();
+	await expect(page.locator('p.resultado')).toContainText('ordenar_enlazando([10, 12, 9, 17, 15])');
+	expect(await fuera(page)).toEqual([]);
+	await revisar(page);
+
+	await page.goto('fichas/tabla-hash/ejecutar');
+	await paso.press('End');
+	await expect(escena).toContainText('Una palabra ha caído donde ya había otra.');
+	await expect(escena.getByRole('group', { name: 'Casilla 4' })).toHaveText(/sol 2.*pan 1/);
+	await escena.getByRole('button', { name: '1', exact: true }).click();
+	await expect(escena).toContainText('3 palabras han caído donde ya había otra.');
+	expect(await fuera(page)).toEqual([]);
+	await revisar(page);
+});
+
+test('el árbol se estira si llegan en orden, y el montículo no @telefono', async ({ page }) => {
+	const paso = page.getByRole('slider', { name: 'Paso' });
+	const escena = page.locator('.escena');
+	await page.goto('fichas/arbol-de-busqueda/ejecutar');
+	await paso.press('End');
+	await expect(escena).toContainText('6 números en 3 pisos.');
+	await escena.getByRole('button', { name: 'En orden' }).click();
+	await expect(escena).toContainText('6 números en 6 pisos.');
+	await escena.getByRole('button', { name: 'Que el 8 llegue el primero' }).click();
+	await expect(escena).toContainText('6 números en 4 pisos.');
+	expect(await fuera(page)).toEqual([]);
+	await revisar(page);
+
+	await page.goto('fichas/monticulo/ejecutar');
+	await paso.press('End');
+	await expect(escena).toContainText('Han salido: 2, 3');
+	await expect(escena.getByRole('group', { name: /^El montículo/ })).toHaveAccessibleName(
+		'El montículo, como árbol: 4, 6, 9, 7'
+	);
+	expect(await fuera(page)).toEqual([]);
+	await revisar(page);
+});
+
+test('en «A mano» se cuelgan números y se cambian de sitio @telefono', async ({ page }) => {
+	const mesa = page.getByRole('main');
+	const hueco = mesa.getByRole('button', { name: 'Un hueco' });
+	await page.goto('fichas/arbol-de-busqueda/a-mano');
+	await expect(async () => {
+		await hueco.nth(2).click();
+		await expect(mesa).toContainText('Ahí iría uno entre el 3 y el 6', { timeout: 500 });
+	}).toPass();
+	await hueco.last().click();
+	await expect(mesa).toContainText('Eso es: el 14 se queda ahí. Llega el 7.');
+	await hueco.nth(3).click();
+	await hueco.nth(1).click();
+	await hueco.nth(6).click();
+	await expect(mesa).toContainText('Ya están todos. Léelos de izquierda a derecha.');
+	await revisar(page);
+
+	await page.goto('fichas/monticulo/a-mano');
+	const tocar = (name: string) => mesa.getByRole('button', { name, exact: true }).click();
+	await tocar('9');
+	await expect(mesa).toContainText('Al 9 no lo tiene justo encima.');
+	await tocar('7');
+	await tocar('4');
+	await tocar('Que entre el 2');
+	await tocar('9');
+	await expect(mesa).toContainText('Si sube el 9, tendrá debajo al 4, que es más urgente.');
+	await tocar('4');
+	await expect(mesa).toContainText('El siguiente es el 4.');
 	await revisar(page);
 });
 

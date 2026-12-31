@@ -520,3 +520,38 @@ def test_los_conjuntos_se_ensenan_en_orden():
     )
     assert motor.texto(set(range(200))) == "{0, 1, 2, 3, 4, …, 197, 198, 199} (200 elementos)"
     assert motor.leer_entrada("lambda x, y: x < y") == ("lambda x, y: x < y", "relacion")
+
+
+CADENA = """class Nodo:
+    def __init__(self, valor, siguiente):
+        self.valor = valor
+        self.siguiente = siguiente
+
+
+def colar(n):
+    primero = Nodo(1, None)
+    otro = Nodo(n, primero)
+    primero = None
+    return otro.valor"""
+
+
+def test_los_objetos_se_dibujan_con_sus_flechas():
+    r = pasos(CADENA, "colar", ["7"])
+    vistos = [paso.get("objetos") for paso in r["pasos"]]
+    assert vistos[0] is None  # todavía no hay ninguno
+    uno = {"clase": "Nodo", "datos": {"valor": "1", "siguiente": "None"}}
+    assert vistos[1] == {"todos": [uno], "variables": {"primero": 0}}
+    # Cada uno es siempre el mismo número, aunque ninguna variable apunte ya a él.
+    dos = {"clase": "Nodo", "datos": {"valor": "7", "siguiente": 1}}
+    assert vistos[2] == {
+        "todos": [uno, {**dos, "datos": {"valor": "7", "siguiente": 0}}],
+        "variables": {"primero": 0, "otro": 1},
+    }
+    assert vistos[3] == {"todos": vistos[2]["todos"], "variables": {"otro": 1}}
+    # En la tabla de variables, uno dentro de otro se nombra por lo primero que guarda.
+    assert r["pasos"][2]["variables"]["otro.siguiente"] == "Nodo(1)"
+
+
+def test_un_objeto_que_dice_como_se_escribe_no_lleva_flechas():
+    fuente = "def f(a):\n    mitad = Fraccion(a, 2)\n    return mitad"
+    assert all("objetos" not in paso for paso in pasos(fuente, "f", ["1"])["pasos"])

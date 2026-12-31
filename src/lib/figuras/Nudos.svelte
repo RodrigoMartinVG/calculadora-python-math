@@ -55,7 +55,7 @@
 			type={tocable ? 'button' : undefined}
 			role={tocable ? 'button' : undefined}
 			tabindex={tocable ? 0 : undefined}
-			aria-label={texto ? undefined : 'Un hueco'}
+			aria-label={tocable && !texto ? 'Un hueco' : undefined}
 			class={['nudo', estado]}
 			style:left="{x * 100}%"
 			style:top="calc({piso + 0.5} * var(--piso))"

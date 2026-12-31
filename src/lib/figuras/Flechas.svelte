@@ -142,7 +142,7 @@
 				]}
 				style:left="{centro(i) - LADO / 2}px"
 				style:top="{HUECO}px"
-				aria-label={alElegir ? numero : toca ? `Que el ${numero} llegue el primero` : undefined}
+				title={toca && !alElegir ? 'Que llegue el primero' : undefined}
 				onclick={toca ? () => (alElegir ? alElegir(numero) : primera(i)) : undefined}
 			>
 				<b>{numero}</b>

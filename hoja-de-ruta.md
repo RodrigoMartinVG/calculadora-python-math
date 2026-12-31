@@ -39,7 +39,19 @@ Va una entrega por etapa y en orden. Las fichas nacen completas, como en el segu
   - [x] En Consulta, un tema nuevo, «Restos y secretos», con once algoritmos
   - [x] Una lectura de principio a fin: 48 cosas corregidas. La más seria no era de esta etapa sola: en las fichas de la 9 y de la 10, la última frase del paso a paso no salía nunca
   - [x] Comprobar lo suyo en Chrome, en Safari y en un teléfono simulado. Lo demás lo comprueba GitHub
-- [ ] Entrega 33. **La etapa 11, Estructuras por dentro**: seis fichas, los mezclados y el cierre
+- [ ] Entrega 33. **La etapa 11, Estructuras por dentro**: seis fichas, los mezclados y el cierre. En marcha
+  - [x] Qué lleva cada una, en [docs/recorrido.md](docs/recorrido.md#etapa-11-estructuras-por-dentro)
+  - [x] Lo que la web tiene que aprender: dibujar objetos que apuntan a otros, con sus flechas, y recibir una lista de nombres o de palabras
+  - [x] Pila, con cada paréntesis unido a su pareja
+  - [x] Cola, con un corro en el que nadie se corre de sitio: se mueve a quién le toca
+  - [x] Lista enlazada, con cajas quietas y flechas que cambian. Y qué se pierde al cambiarlas en el otro orden
+  - [x] Tabla hash, con las casillas y la cuenta que hace cada palabra para saber en cuál cae
+  - [x] Árbol binario de búsqueda, con lo que ya no hace falta mirar en gris. En «A mano» se cuelgan números tocando los huecos
+  - [x] Montículo, con el árbol y la lista a la vez. En «A mano», una sala de urgencias
+  - [x] Seis problemas mezclados, y el cierre: las palabras que más se repiten en el comienzo del *Quijote*
+  - [x] En Consulta, un tema nuevo, «Guardar y encontrar», con catorce algoritmos y la librería `heapq`
+  - [ ] Una lectura de principio a fin
+  - [ ] Comprobar lo suyo en Chrome, en Safari y en un teléfono simulado. Lo demás lo comprueba GitHub
 - [ ] Entrega 34. **La etapa 12, Explorar**: seis fichas, los mezclados y el cierre
 - [ ] Recoger lo que digas del bloque
 
@@ -368,7 +380,7 @@ El orden del 3 al 7 puede cambiar con lo que diga tu prueba. La regla es la de s
 | 8. Construir objetos | 5 de 5 |
 | 9. Transformar | 5 de 5 |
 | 10. Restos y secretos | 8 de 8 |
-| 11. Estructuras por dentro | 0 de 6 |
+| 11. Estructuras por dentro | 6 de 6 |
 | 12. Explorar | 0 de 6 |
 | 13. Símbolos y árboles | 0 de 4 |
 | 14. Azar | 0 de 6 |
@@ -381,6 +393,9 @@ Lo que se decidió distinto de lo previsto, y por qué.
 
 | Fecha | Cambio | Motivo |
 |---|---|---|
+| 31 dic 2026 | En la etapa 11, cada ficha resuelve algo con su estructura, y la clase se ve encima. No es la clase sola | Una pila suelta no se puede ejecutar ni comparar con nada. Así se ve para qué sirve, y por dentro |
+| 31 dic 2026 | Las seis estructuras se usan igual: `poner` y `quitar` | Lo que cambia entre ellas es qué te devuelven, y con los mismos nombres se nota |
+| 31 dic 2026 | Consulta tiene un tema más, «Guardar y encontrar» | La pregunta no es qué estructura usar, sino qué le vas a pedir. En «Listas» no se encontraría |
 | 31 dic 2026 | La ficha de RSA va de crear las claves, y no de cifrar. Firmar pasa de «Cambiar» a los problemas | Cifrar es una línea, y ya se vio en la potencia modular. Lo que hay que entender es de dónde sale la llave y por qué los demás no la pueden hacer |
 | 31 dic 2026 | En Miller-Rabin, la pregunta a un testigo es una función aparte, `delata` | Así se lee de una vez, y la usan también las variantes y tres problemas |
 | 31 dic 2026 | Un arreglo de «Llevar al límite» puede traer dos funciones | Cifrar por trozos no se puede probar sin descifrar por trozos |

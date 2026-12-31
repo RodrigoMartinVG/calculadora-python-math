@@ -72,7 +72,8 @@ def da_lo_que_dice(valor, escrito):
 
 
 def separar_bloques(texto):
-    assert not re.search(r"\n\n```\n", texto), "hay un bloque sin nombre, y la web no lo acepta"
+    marcas = re.findall(r"^```(.*)$", texto, re.M)
+    assert all(marcas[::2]), "hay un bloque sin nombre, y la web no lo acepta"
     return re.findall(r"```([\w-]+)\n(.*?)\n```", texto, re.S)
 
 

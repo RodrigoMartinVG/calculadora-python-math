@@ -136,6 +136,8 @@ IGUALES = {
 
 # Lo mismo para los problemas, por el nombre de su función.
 IGUALES_PROBLEMAS = {
+    # Meter otra vez el primero no cambia el árbol: ya está, y no se guarda dos veces.
+    "mirar": {"1 → 0"},
     # El trabajo que se busca sale siempre: el bucle no llega a dar una vuelta de más.
     "cuando_se_imprime": {"impresos < len(urgencias) → impresos <= len(urgencias)"},
     # Nunca hay abiertas más de las que caben.
