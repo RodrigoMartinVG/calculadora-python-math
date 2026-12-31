@@ -260,7 +260,7 @@ Cómo deben ser está en `docs/estetica.md`.
 
 ## El problema de cierre
 
-Cada etapa termina con uno, en `cierre.md`. Se resuelve en el laboratorio. En la cabecera va `respuesta:`, lo que tiene que valer la variable del mismo nombre, y después cinco partes:
+Cada etapa termina con uno, en `cierre.md`. Se resuelve en el laboratorio. En la cabecera va `respuesta:`, lo que tiene que valer la variable del mismo nombre, y después cinco partes. Si es un objeto, como una fracción, va como lo escribe `str`: `25/24`. Las partes son:
 
 - **Enunciado.** Si hay datos que dar, van en un bloque `inicio`, que se lleva al laboratorio.
 - **Escalón.** Un problema más corto, para hacer antes, en el mismo formato que los de «Resolver» pero sin `clase`. `empieza` está casi entero, con dos huecos escritos `___`. No puede ser la solución del cierre: es otra pregunta con la misma forma, o su mitad más difícil.

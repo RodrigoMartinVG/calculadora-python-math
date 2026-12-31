@@ -610,6 +610,48 @@ const division: Trazo[] = [
 	])
 ];
 
+/** interseccion: cada número cae en el cajón de su última cifra, y se pregunta solo en ese. */
+const cajones: Trazo[] = [
+	...Array.from({ length: 10 }, (_, c): Trazo[] => [
+		{ d: caja(c * 16, 24, 14, 20), desde: 0 },
+		{ texto: `${c}`, x: c * 16 + 7, y: 53, desde: 0, clase: 'tenue' }
+	]).flat(),
+	...[27, 3, 40, 19, 8].flatMap((n, i): Trazo[] => {
+		const x = (n % 10) * 16 + 7;
+		return [
+			{ texto: `${n}`, x, y: 10, desde: i + 1, hasta: i + 2 },
+			{ texto: `${n}`, x, y: 34, desde: i + 2 }
+		];
+	}),
+	{ d: caja(7 * 16, 24, 14, 20), desde: 7, clase: 'tinte' },
+	{ texto: '27', x: 7 * 16 + 7, y: 34, desde: 7 }
+];
+
+/** clases: seis en círculo, con una línea entre los que van juntos. Quedan tres grupos. */
+const enCirculo = (i: number) => {
+	const giro = (i * Math.PI) / 3;
+	return [80 + 62 * Math.cos(giro), 30 + 24 * Math.sin(giro)] as const;
+};
+const grupos: Trazo[] = [
+	...[
+		[0, 2],
+		[2, 5],
+		[5, 0],
+		[1, 4]
+	].map(([a = 0, b = 0], i): Trazo => {
+		const [[x1, y1], [x2, y2]] = [enCirculo(a), enCirculo(b)];
+		return { d: `M${x1} ${y1}L${x2} ${y2}`, desde: i < 3 ? 1 : 2 };
+	}),
+	...[1, 2, 1, 3, 2, 1].map((desde, i): Trazo => {
+		const [x, y] = enCirculo(i);
+		return { d: punto(x, y, 5), desde, clase: 'pleno' };
+	}),
+	...Array.from({ length: 6 }, (_, i): Trazo => {
+		const [x, y] = enCirculo(i);
+		return { d: punto(x, y, 5), desde: 0 };
+	})
+];
+
 export const esquemas: Record<string, EsquemaDatos> = {
 	factorizar: { fases: 5, trazos: factorizar },
 	divisores: { fases: 3, trazos: divisores },
@@ -644,6 +686,8 @@ export const esquemas: Record<string, EsquemaDatos> = {
 	Fraccion: { fases: 3, trazos: fracciones },
 	Polinomio: { fases: 5, trazos: polinomios },
 	dividir: { fases: 2, trazos: division },
+	interseccion: { fases: 7, trazos: cajones },
+	clases: { fases: 3, trazos: grupos },
 	acumular: { fases: 6, trazos: acumular },
 	mejor_tramo: { fases: 4, trazos: tramo }
 };

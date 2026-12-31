@@ -19,8 +19,8 @@ Organizas una cena para seis personas que no se conocen, de 23, 31, 27, 45, 38 y
 **Ahora tú.** Prueba con estas otras dos reglas: «tienen el mismo número de hermanos» y «son amigos». ¿Cuál da mesas sin problemas?
 
 ```datos
-[y for y in [23, 31, 27, 45, 38, 24] if y // 10 == 23 // 10] = [23, 27, 24]
-[y for y in [23, 31, 27, 45, 38, 24] if abs(31 - y) <= 5] = [31, 27]
+clases([23, 31, 27, 45, 38, 24], lambda x, y: x // 10 == y // 10) == [{23, 27, 24}, {31, 38}, {45}] = True
+clases([23, 31, 27, 45, 38, 24], lambda x, y: abs(x - y) <= 5) == [{23, 24, 27}, {31, 27}, {45}, {38}] = True
 27 - 23 = 4
 31 - 23 = 8
 ```
@@ -72,14 +72,16 @@ Con los botones cambia la regla. Con «se llevan 5 o menos», mira qué le pasa 
 7 si veces[7] % (len(elementos) + 1) == 0: Ya ha comparado a {x} con todos.
 7: Lo compara con {elementos[veces[7] % (len(elementos) + 1) - 1]}.
 8 si x == y and relacion(x, y): ¿Va {x} consigo mismo? La regla dice que sí.
-8 si relacion(x, y): ¿Van juntos {x} e {y}? La regla dice que sí.
-8: ¿Van juntos {x} e {y}? La regla dice que no.
+8 si relacion(x, y): ¿Van juntos {x} y {y}? La regla dice que sí.
+8: ¿Van juntos {x} y {y}? La regla dice que no.
 9 si y in vistos: Sienta a {y} en esta mesa. Pero ya estaba en otra.
 9: Sienta a {y} en esta mesa.
 10: La mesa está completa: {grupo}. Se guarda con las demás.
 11: Apunta que esos ya están sentados.
+12: Ya están todas las mesas.
 fin si sum(len(g) for g in grupos) > len(set(elementos)): Devuelve {grupos}. Hay alguien en dos mesas: con esta regla no hay reparto.
 fin si len(vistos) < len(set(elementos)): Devuelve {grupos}. Alguien se ha quedado sin mesa.
+fin si not all(relacion(x, y) for g in grupos for x in g for y in g): Devuelve {grupos}. En una mesa hay dos que la regla no junta: tampoco es un reparto.
 fin si len(grupos) == 0: Devuelve {grupos}. No había a quién repartir.
 fin: Devuelve {grupos}. Cada uno está en una mesa, y solo en una.
 ```
@@ -151,9 +153,10 @@ False
 ```
 
 ```python-nuevo
-`lambda x, y: x // 10 == y // 10`: Una función con dos datos, escrita en el sitio. Contesta `True` o `False`.
-`all()`: Dice si todos lo cumplen: `all(x > 0 for x in lista)`. En cuanto encuentra uno que no, para.
+`lambda x, y`: Una función con dos datos, escrita en el sitio. Detrás de los dos puntos va lo que devuelve. Una regla contesta `True` o `False`.
+`all()`: Dice si todos lo cumplen. En cuanto encuentra uno que no, para.
 `any()`: Dice si lo cumple alguno. En cuanto lo encuentra, para.
+`all(x > 0 for x in lista)`: Es como una lista hecha de golpe, sin corchetes. No guarda la lista: los va mirando de uno en uno.
 ```
 
 ## Cambiar
@@ -257,6 +260,11 @@ pista: El 2 abre el grupo y queda de ejemplo. ¿Con quién se comparan los demá
 explicacion: El 4, el 6 y el 8, una vez cada uno, siempre con el 2.
 ```
 
+```python-nuevo
+`break`: Sale del bucle en ese momento, sin mirar los que quedan. Aquí, porque ya ha encontrado su grupo.
+`.values()`: Los valores de un diccionario, sin las claves. Con `list()` se vuelven una lista.
+```
+
 Confía del todo en la tercera condición. Con «se llevan 5 o menos» el resultado cambiaría según quién hubiera quedado de ejemplo.
 
 ### Poner una etiqueta
@@ -314,6 +322,11 @@ print(gente.groupby("década")["nombre"].agg(list))
 ```
 
 ```salida
+década
+20    [Ana, Eva, Iker]
+30         [Luis, Bea]
+40               [Sol]
+Name: nombre, dtype: object
 ```
 
 ```python-nuevo
@@ -321,6 +334,8 @@ print(gente.groupby("década")["nombre"].agg(list))
 `.groupby()`: Junta las filas que tienen lo mismo en una columna.
 `.agg()`: Dice qué hacer con cada grupo: ponerlo en una lista, contarlo, sumarlo, sacar la media…
 ```
+
+La última línea solo dice qué columna es y de qué tipo.
 
 ### Qué hace distinto
 
@@ -331,6 +346,11 @@ print(gente.groupby("década")["edad"].agg(["count", "mean"]))
 ```
 
 ```salida
+        count       mean
+década                  
+20          3  24.666667
+30          2  34.500000
+40          1  45.000000
 ```
 
 En orden: la década, cuántos hay y su edad media.
@@ -349,9 +369,9 @@ hasta: 3000
 importa: import random
 importa: from algoritmos.variantes import clases_por_etiqueta
 prepara: edades = random.sample(range(10 * n), n)
-da: 100 a 1500
+da: 80 a 600
 al crecer: se dispara
-explicacion: Cientos de veces. Con diez veces más personas, las etiquetas cuestan diez veces más, y las parejas, cien.
+explicacion: Más de cien veces. Con diez veces más personas, las etiquetas cuestan diez veces más, y las parejas, cien.
 ```
 
 ### Qué límites quita

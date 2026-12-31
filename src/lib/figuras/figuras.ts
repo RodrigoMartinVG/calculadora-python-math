@@ -24,6 +24,7 @@ import Insercion from './Insercion.svelte';
 import Intervalos from './Intervalos.svelte';
 import Maximo from './Maximo.svelte';
 import Mergesort from './Mergesort.svelte';
+import Mesas from './Mesas.svelte';
 import Mitades from './Mitades.svelte';
 import Monedas from './Monedas.svelte';
 import { decimal, entero, lista, matriz, sinComillas } from './numeros.ts';
@@ -423,5 +424,20 @@ export const figuras: Record<string, Figura> = {
 				return datos.length <= 8 && datos.every((n) => n !== null && n >= 0 && n <= 99);
 			}),
 		aviso: 'El dibujo sale con hasta 8 números en cada lista, enteros de 0 a 99.'
+	},
+	clases: {
+		componente: Mesas,
+		cabe: (r) => {
+			const gente = lista(r.pasos[0]!.variables.elementos).map(entero);
+			return (
+				Array.isArray(r.ademas) &&
+				gente.length > 1 &&
+				gente.length <= 10 &&
+				new Set(gente).size === gente.length &&
+				gente.every((n) => n !== null && Math.abs(n) <= 99) &&
+				r.total_pasos === r.pasos.length
+			);
+		},
+		aviso: 'El dibujo sale con entre 2 y 10 enteros distintos, de dos cifras como mucho.'
 	}
 };

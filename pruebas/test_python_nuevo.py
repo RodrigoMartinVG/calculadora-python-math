@@ -55,6 +55,7 @@ PALABRAS = {
     ast.GeneratorExp: "una cuenta hecha de golpe",
     ast.Try: "try",
     ast.Continue: "continue",
+    ast.Break: "break",
 }
 # Lo que se entiende sin explicarlo: nombres, números, sumar y restar.
 SIN_EXPLICAR = (ast.Module, ast.arguments, ast.arg, ast.expr_context, ast.Name, ast.Expr)
@@ -208,6 +209,8 @@ def explica(ficha):
         cosas.add("un tramo de casillas")
     if any(re.fullmatch(r"\[.+ for \w+ in \w+\]", cosa) for cosa in cosas):
         cosas.add("una lista hecha de golpe")
+    if any(re.fullmatch(r"\w+\(.+ for \w+ in \w+\)", cosa) for cosa in cosas):
+        cosas.add("una cuenta hecha de golpe")
     if any(re.fullmatch(r"\{\w+, \w+\}", cosa) for cosa in cosas):
         cosas.add("Un conjunto")
     if any(re.fullmatch(r"\{.+ for \w+ in \w+\}", cosa) for cosa in cosas):

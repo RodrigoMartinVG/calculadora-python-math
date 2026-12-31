@@ -17,6 +17,8 @@ import algoritmos
 
 # Cambios que dan siempre lo mismo que la solución, o algo igual de bueno.
 IGUALES = {
+    # Cada pareja se mira en los dos sentidos: basta con una de las dos veces.
+    "relaciones": {"x != y → x > y", "x != y → x < y"},
     "euclides": {"b != 0 → b > 0"},
     "multiplicacion-campesina": {"a < 0 → a <= 0", "a < 0 → a < 1", "a % 2 == 1 → a % 2 >= 1"},
     "potencia-rapida": {"exp % 2 == 1 → exp % 2 >= 1"},
@@ -96,6 +98,19 @@ IGUALES_PROBLEMAS = {
         "exp == 1 → exp <= 1",
         "letra != '' → letra > ''",
         "c != 0 → c > 0",
+    },
+    # Ahí ya se sabe que son distintos, no hay números negativos, y 0/2 es 0/1.
+    "Equipo": {
+        "self.puntos > otro.puntos → self.puntos >= otro.puntos",
+        "self.goles > otro.goles → self.goles >= otro.goles",
+    },
+    "sudoku_sin_fallos": {"n != 0 → n > 0"},
+    "suma_exacta": {"Fraccion(0, 1) → Fraccion(0, 2)"},
+    # Lo que sobra al dividir nunca baja de 0, y ningún conjunto cabe dentro del vacío.
+    "misma_hora": {"(x - y) % 12 == 0 → (x - y) % 12 <= 0"},
+    "es_reparto": {
+        "grupo == set() → grupo <= set()",
+        "vistos & grupo != set() → vistos & grupo > set()",
     },
     # Empezando en 0, la primera vuelta cuenta el propio día, que siempre está.
     "racha_mas_larga": {"largo = 1 → largo = 0"},

@@ -224,7 +224,9 @@ function leerRompible(texto: string, donde: string, { funcion, fuente }: Algorit
 
 /** «[2, 5], 3» son dos datos: las comas de dentro de una lista o de una matriz no separan. */
 const separarDatos = (datos: string) =>
-	(datos.match(/(?:\[(?:[^[\]]|\[[^[\]]*\])*\]|[^,[\]])+/g) ?? []).map((dato) => dato.trim());
+	(datos.match(/(?:lambda [\w, ]+:|\[(?:[^[\]]|\[[^[\]]*\])*\]|[^,[\]])+/g) ?? []).map((dato) =>
+		dato.trim()
+	);
 
 /** Las líneas de un código que no están en el otro. El nombre de la función o la clase no cuenta. */
 function distintas(codigo: string, otro: string) {

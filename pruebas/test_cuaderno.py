@@ -100,6 +100,13 @@ def test_comprobar_la_respuesta(ejecutar, pedir):
     assert pedir("comprobar", "168")["bien"]
     ejecutar("respuesta = [6, 28]")
     assert pedir("comprobar", "[6, 28]")["bien"]
+    # Una fracción vale igual con la tuya que con la de Python, y un decimal no.
+    ejecutar("from fractions import Fraction\nrespuesta = Fraccion(25, 24)")
+    assert pedir("comprobar", "25/24") == {"valor": "25/24", "bien": True}
+    ejecutar("respuesta = Fraction(25, 24)")
+    assert pedir("comprobar", "25/24")["bien"]
+    ejecutar("respuesta = 25 / 24")
+    assert not pedir("comprobar", "25/24")["bien"]
 
 
 def test_mirar_no_deja_nada_definido(pedir, ejecutar):

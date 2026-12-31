@@ -494,7 +494,8 @@ def comprobar(esperada):
     try:
         bien = bool(valor == ast.literal_eval(esperada))
     except Exception:
-        bien = False
+        # Una fracción no se puede leer como un valor: se compara por cómo se escribe.
+        bien = str(valor) == esperada
     return {"valor": texto(valor), "bien": bien}
 
 
