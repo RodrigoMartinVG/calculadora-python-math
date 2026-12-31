@@ -101,6 +101,7 @@ Es la tabla de los tickets. En azul, la fila que se usa para hacer ceros. La lí
 16: Ahí tiene {a[i][j]}. Como la de arriba empieza por 1, ese es justo el número de veces.
 17 si factor == 0: Ya hay un 0. Se queda igual.
 17 si all(x == factor * y for x, y in zip(a[i], a[rango])): A la fila {i} le quita {factor} veces la {rango}, y no queda nada. No decía nada nuevo.
+17 si factor == 1: A la fila {i} le quita la {rango}, una vez.
 17: A la fila {i} le quita {factor} veces la {rango}.
 18: Una fila colocada más. Van {rango + 1}.
 19: Ya está limpia.

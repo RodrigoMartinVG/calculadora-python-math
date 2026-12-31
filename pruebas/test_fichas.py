@@ -5,6 +5,7 @@ import math
 import random
 import re
 from copy import deepcopy
+from fractions import Fraction
 from functools import cache
 from itertools import pairwise, product
 from pathlib import Path
@@ -276,7 +277,13 @@ def test_las_preguntas_se_contestan_con_lo_que_pasa_despues(ficha):
 
     def valores(paso):
         """Los valores de las variables. Una función está escrita con su `lambda`."""
-        return {k: eval(v, {"inf": math.inf}) for k, v in paso["variables"].items()}
+        sabe = {"inf": math.inf, "Fraction": Fraction}
+        # Una fracción se lee `1/2`.
+        exacto = {
+            k: re.sub(r"(-?\d+)/(\d+)", r"Fraction(\1, \2)", v)
+            for k, v in paso["variables"].items()
+        }
+        return {k: eval(v, sabe) for k, v in exacto.items()}
 
     def luego(linea):
         """Las variables la próxima vez que se llega a esa línea."""
@@ -290,7 +297,7 @@ def test_las_preguntas_se_contestan_con_lo_que_pasa_despues(ficha):
             sabe = {"linea": despues["linea"], "devuelve": despues.get("devuelve")}
             sabe |= {"fin": fin, "luego": luego, "inicio": ejecucion.inicio}
             pasa = eval(como[1], vars(algoritmos) | valores(despues) | sabe)
-            assert pregunta["respuesta"] == str(pasa)
+            assert pregunta["respuesta"] == str(pasa)  # también una fracción
         elif pregunta["respuesta"] != "None":
             assert pregunta["respuesta"] in despues["variables"].values()
 

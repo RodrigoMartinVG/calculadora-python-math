@@ -942,61 +942,107 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 
 **Pregunta de apertura.** ¿Cómo se resuelven muchas ecuaciones a la vez sin equivocarse?
 
-**Problema de cierre.** Hallar el polinomio que pasa por tres puntos, resolviendo un sistema.
+**Presentación.** Tienes dos tickets de un bar y quieres saber lo que cuesta un café. Con dos se hace a ojo. Con treinta precios y treinta tickets, no: hay que saber por dónde empezar, y no equivocarse en ninguna de las cuentas. El truco de esta etapa es no atacar el problema, sino **cambiarlo por otro más fácil que tiene la misma respuesta**. Se le quita a una fila otra, las veces que haga falta para que aparezca un 0. Se repite, y cuando hay bastantes ceros la respuesta se lee sola. Con eso, una y otra vez, se mide un terreno, se sabe cuántos datos sobran, se resuelve un sistema y se endereza una foto. La última ficha es distinta: una tabla que se aplica muchas noches seguidas, sin pasar por todas.
+
+**Problema de cierre.** Una pelota lanzada desde una ventana, y tres fotos con la altura a la que estaba. Con las tres sale la curva entera, y con la curva, cuándo llega al suelo. Une esta etapa con la bisección de la 5.
 
 **El laboratorio gana.** Sistemas, inversas, determinantes grandes y potencias de matrices, con fracciones exactas.
 
-**La web tiene que aprender.** Matrices con fracciones, y ver una matriz como movimiento del plano.
+**La web tiene que aprender.** Tablas con fracciones que se lean: `3/2`, y no `Fraction(3, 2)`. Una tabla en la que se ve qué fila cambia, cuál se le quita y cuántas veces. Y ver una tabla como un movimiento: una foto que se tuerce y vuelve.
+
+**Respuesta.** Sin resolverlas. Se cambian por otras que dicen lo mismo, y cada cambio es siempre el mismo: quitarle a una fila otra, las veces justas para que salga un 0. Una máquina lo hace sin pensar, y por eso no se equivoca. Lo que hay que demostrar es una sola cosa, que ese cambio no toca la respuesta, y se demuestra una vez. Es una de las ideas más usadas de la programación: **no resolver un problema difícil, sino convertirlo, paso a paso, en uno fácil**, y estar seguro de que cada paso conserva lo que importa. De regalo, el mismo proceso avisa cuando no hay respuesta, cuando hay infinitas y cuando un dato sobra.
+
+**Problemas mezclados.** Cuánto poner de cada alimento (`raciones`), si unos puntos están en línea (`en_linea`), el ticket mal copiado (`ticket_equivocado`), de cuántas maneras se llena un pasillo (`parejas`), dónde está algo visto desde un robot (`desde_el_robot`) y si unos movimientos llegan a todas las casillas (`llega_a_todas`).
 
 ### 9.1 Determinante por eliminación
 
 `determinante_rapido(a)`
 
-- **Sabrás explicar por qué** restar una fila a otra no cambia el área.
-- **Python nuevo:** `zip`, `assert`, las fracciones de Python con `fractions`.
-- **Dibujo:** plano. *Deja tocar:* Desliza un lado del paralelogramo: el área no cambia.
-- **Cambiar:** contar operaciones y compararlas con el método por filas.
-- **Al límite:** Una columna de ceros da 0 enseguida.
+- **Sabrás explicar por qué** quitarle a una fila otra no cambia el determinante.
+- **Se empieza por** un terreno de cuatro lados, torcido. Si se desliza un lado en la dirección del otro, mide lo mismo, como una baraja que se inclina. Cuando va recto al norte, se mide con una multiplicación.
+- **Python nuevo:** `zip`, `strict` y `Fraction`, que es la clase de la ficha 8.1.
+- **Dibujo:** la tabla y, al lado, el terreno. Al quitar una fila, el lado se desliza y el terreno mide lo mismo. *Deja tocar:* los números de la tabla, y tablas de 2, 3 y 4 filas. *Pregunta:* ¿Cuántas veces hay que quitar la fila de arriba para que aquí quede un 0?
+- **Cambiar:** contar cuántas multiplicaciones hace (`multiplicaciones`).
+- **Al límite:** La tabla de 12 por 12 que no terminaba en la etapa 6 sale al momento. Con decimales da casi 0 en lugar de 0, aunque use fracciones. Si no es cuadrada, falla sin explicarlo.
+- **Se resuelve:** leer cada decimal como está escrito (`determinante_de_lo_escrito`).
+- **Variantes:** restando como Euclides, sin una sola fracción (`determinante_con_euclides`), y con decimales, eligiendo en cada columna el número más grande (`determinante_con_decimales`).
+- **En la práctica:** `np.linalg.det`, y `det`, de SymPy.
+- **Se mide:** una tabla de 60 por 60 con la tuya y con NumPy.
+- **Una costumbre:** pruebas que se ejecutan solas.
+- **Resolver:** un terreno con más lados (`superficie`), si has tocado dentro de un triángulo (`esta_dentro`), el número que lo estropea (`el_que_anula`) y el juego de las quince fichas, que a veces no tiene solución (`se_puede_ordenar`).
+- **Rómpelo:** no da la vuelta al signo al cambiar dos filas de sitio.
 
 ### 9.2 Forma escalonada y rango
 
 `escalonar(a)`
 
-- **Sabrás explicar por qué** el rango cuenta las filas que aportan algo.
+- **Sabrás explicar por qué** el rango cuenta las filas que dicen algo.
+- **Se empieza por** cuatro tickets y tres precios. Parece que sobra uno, y en realidad falta: dos de los cuatro repiten lo que ya decían los otros.
 - **Python nuevo:** nada, solo lo ya visto.
-- **Dibujo:** tabla. *Pregunta:* ¿Qué fila sirve ahora de pivote?
-- **Cambiar:** decir si unos vectores son independientes.
-- **Al límite:** Una matriz de ceros tiene rango 0.
+- **Dibujo:** la tabla, con los tickets al lado. El que se queda en ceros se tacha. *Deja tocar:* los números de los tickets. *Pregunta:* ¿Qué fila sirve ahora? Se contesta tocándola.
+- **Cambiar:** decir qué columnas se quedan sin fila (`columnas_libres`).
+- **Al límite:** Una tabla de ceros tiene rango 0. Con decimales, dos filas que dicen lo mismo parecen distintas.
+- **Se resuelve:** con un margen (`rango_con_margen`).
+- **Variantes:** solo hacia abajo, con la mitad de trabajo (`rango_hacia_abajo`), y de uno en uno, según llegan (`rango_de_una_en_una`).
+- **En la práctica:** `np.linalg.matrix_rank`, y `rref`, de SymPy.
+- **Se mide:** una tabla de 60 por 60 con la tuya y con NumPy.
+- **Una costumbre:** que cada función haga una cosa.
+- **Resolver:** cuántos tickets faltan (`tickets_que_faltan`), cuáles se pueden tirar (`los_que_sobran`), si dos tablas dicen lo mismo (`dicen_lo_mismo`) y ajustar una reacción química (`ajustar`).
+- **Rómpelo:** una fila por columna. Falta un caso: una columna sin fila en medio de la tabla.
 
 ### 9.3 Sistemas lineales
 
 `resolver(a, b)`
 
-- **Sabrás explicar por qué** solo puede haber una solución, ninguna o infinitas.
-- **Python nuevo:** nada, solo lo ya visto.
-- **Dibujo:** plano. *Deja tocar:* Mueve una recta hasta que el sistema se quede sin solución.
-- **Cambiar:** comprobar la solución multiplicando.
-- **Al límite:** Los sistemas sin solución y con infinitas dan errores distintos.
+- **Sabrás explicar por qué** hay una solución, ninguna o infinitas, y nunca dos.
+- **Se empieza por** dos tickets con lo que se pagó. El total se pone como una columna más, y al limpiar la tabla la respuesta estaba esperando ahí.
+- **Python nuevo:** `print(*lista)`.
+- **Dibujo:** dos rectas. Al quitar una fila de otra, la recta gira, y sigue pasando por el mismo punto. Se va de un cambio a otro con dos flechas. *Deja tocar:* los totales y los números, hasta que no se crucen. *Pregunta:* ¿Cuánto vale el segundo número?
+- **Cambiar:** decir cuántas soluciones hay (`cuantas_soluciones`).
+- **Al límite:** Si no hay solución, o si hay infinitas, se detiene y dice cuál de las dos. Con medidas de verdad y condiciones de más, casi nunca hay solución.
+- **Se resuelve:** buscar la que menos falla (`mejor_solucion`).
+- **Variantes:** solo hacia abajo, y volver subiendo (`resolver_hacia_atras`), y acercarse a vueltas (`resolver_por_vueltas`).
+- **En la práctica:** `np.linalg.solve`, y `lstsq` si las condiciones no encajan del todo.
+- **Se mide:** 60 condiciones con la tuya y con NumPy.
+- **Una costumbre:** que el error diga qué ha pasado.
+- **Resolver:** una mezcla con el precio justo (`mezcla_justa`), dónde se cruzan dos caminos (`donde_se_cruzan`), si supieras uno (`sabiendo`) y una barra que se calienta por las puntas (`barra_caliente`).
+- **Rómpelo:** no mira si queda una fila imposible.
 
 ### 9.4 Inversa por Gauss-Jordan
 
 `inversa(a)`
 
-- **Sabrás explicar por qué** los mismos pasos que llevan A a la identidad convierten la identidad en la inversa.
-- **Python nuevo:** nada, solo lo ya visto.
-- **Dibujo:** plano. *Enseña el fallo:* Aplasta el plano en una recta: ya no hay vuelta atrás.
-- **Cambiar:** resolver un sistema con la inversa.
-- **Al límite:** Determinante 0: no hay inversa y se avisa.
+- **Sabrás explicar por qué** los pasos que convierten la tabla en la identidad convierten la identidad en la inversa.
+- **Se empieza por** una foto que ha salido torcida. Hay que saber de dónde venía cada uno de sus puntos, y son doce millones. En lugar de resolver doce millones de sistemas se resuelven dos.
+- **Python nuevo:** nada en la ficha. En una variante, `zip(*columnas)`.
+- **Dibujo:** la foto, y la tabla con la identidad pegada a la derecha. Con cada paso la foto se endereza un poco. *Deja tocar:* cuatro fotos, Torcida, Girada, De lado y Aplastada, y los números. *Enseña el fallo:* una tabla que la aplasta en una línea, y de ahí no se vuelve. *Pregunta:* ¿De dónde venía este punto?
+- **Cambiar:** resolver varios sistemas de una vez (`resolver_varios`).
+- **Al límite:** Sin inversa, se detiene. Si casi no la tiene, los errores se multiplican. Si la tabla no es cuadrada, da un resultado sin sentido.
+- **Se resuelve:** comprobar antes que sea cuadrada (`inversa_comprobando`).
+- **Variantes:** columna a columna (`inversa_por_columnas`) y con determinantes (`inversa_con_determinantes`).
+- **En la práctica:** `np.linalg.inv`, y por qué casi nunca hace falta.
+- **Se mide:** una tabla de 60 por 60 con la tuya y con NumPy.
+- **Una costumbre:** pedir lo que quieres, y no un paso de en medio.
+- **Resolver:** enderezar unos puntos (`enderezar`), las que vuelven con enteros (`vuelve_con_enteros`), qué le hiciste a la foto (`que_la_torcio`) y un mensaje en clave (`descifrar`).
+- **Rómpelo:** lleva las dos tablas por separado. Falta un caso: que haya que cambiar dos filas de sitio.
 
 ### 9.5 Potencia de matrices
 
 `potencia_matriz(a, n)`
 
 - **Sabrás explicar por qué** es la potencia rápida de la etapa 1 con otro producto.
+- **Se empieza por** unas bicis de alquiler que cada noche cambian de sitio: del centro a la playa y de la playa al centro. La tabla de dos noches es la de una multiplicada por sí misma.
 - **Python nuevo:** nada, solo lo ya visto.
-- **Dibujo:** comparador. *Compara:* fibonacci sumando, y con una matriz.
-- **Cambiar:** caminos de n pasos en una red.
-- **Al límite:** Con exponente 0 devuelve la identidad.
+- **Dibujo:** dos barras con el reparto que guarda cada tabla, y una línea de noches que se recorre a saltos. *Deja tocar:* el número de noches. *Pregunta:* ¿Cuántas noches llevará ahora?
+- **Cambiar:** quedarse solo con las últimas cifras (`potencia_con_resto`).
+- **Al límite:** Con 0 pasos da la identidad. Con un número negativo también, y eso es mentira.
+- **Se resuelve:** hacia atrás, con la inversa (`potencia_con_vuelta`).
+- **Variantes:** de una en una (`potencia_matriz_de_una_en_una`) y preguntando por la mitad (`potencia_matriz_recursiva`).
+- **En la práctica:** `np.linalg.matrix_power`, que con enteros grandes se da la vuelta sin avisar.
+- **Se mide:** una tabla de 40 por 40 y 100 pasos, con la tuya y con NumPy.
+- **Una costumbre:** no escribir dos veces lo mismo.
+- **Resolver:** las bicis de la playa (`en_la_playa`), las últimas cifras de un Fibonacci enorme (`final_de_fibonacci`), cuántas veces hasta volver (`cuantas_para_volver`) y las páginas más importantes (`reparto_final`).
+- **Rómpelo:** eleva cada número por su cuenta.
 
 
 ## Etapa 10. Restos y secretos

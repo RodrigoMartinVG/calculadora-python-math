@@ -98,12 +98,23 @@ Arriba, la tabla: en azul, la fila que se usa para hacer ceros. Abajo, el terren
 16: En la fila {i + 1 + veces[16] - veces[15]} tiene que poner un 0.
 17: ¿Cuántas veces hay que quitarle la fila {i}? {a[k][i]} entre {a[i][i]}: {a[k][i] / a[i][i]}.
 18 si factor == 0: Ninguna. Se queda igual.
+18 si factor == 1: A la fila {k} le quita la fila {i}, una vez.
 18: A la fila {k} le quita {factor} veces la fila {i}.
 19: Ya ha multiplicado toda la diagonal.
 fin si inicio["a"] == [[4, 2], [2, 3]]: Devuelve {valor}. El terreno mide 8 metros cuadrados, igual que antes de deslizarlo.
 fin si veces[11]: Devuelve {valor}. Los lados no encierran ningún terreno.
 fin si valor < 0: Devuelve {valor}. El tamaño es {-total}, y el signo solo dice en qué orden están los lados.
 fin: Devuelve {valor}. Es lo que ha ido multiplicando por la diagonal.
+```
+
+```pregunta
+17 si veces[17] == 1 and a[k][i] != 0 and abs(a[k][i]) != abs(a[i][i]): La fila {k} empieza por {a[k][i]}, y la {i}, por {a[i][i]}. ¿Cuántas veces hay que quitarle la {i} para que quede un 0?
+opciones: {sorted({a[k][i] / a[i][i], a[i][i] / a[k][i], a[k][i] / 1, a[i][i] - a[k][i]})}
+respuesta: {a[k][i] / a[i][i]}
+comprobar: {factor}
+acierto: Sí. {a[i][i]} × {buena} = {a[k][i]}, y al quitarlo no queda nada.
+fallo si dicha == a[i][i] / a[k][i]: Eso es al revés: cuántas veces cabe la {k} en la {i}.
+fallo: Prueba: {a[i][i]} × {dicha} no es {a[k][i]}, y quedaría algo.
 ```
 
 ## Entender
@@ -116,7 +127,7 @@ fin: Devuelve {valor}. Es lo que ha ido multiplicando por la diagonal.
 
 **Cuánto se ahorra.** En la etapa 6, una tabla de 10 por 10 pedía más de seis millones de llamadas. Aquí, 45 veces se le quita a una fila otra. El primer programa volvía a empezar por cada camino. Este hace un cero y ya no lo toca más.
 
-Los resultados son fracciones. En el laboratorio, 8 se ve como `Fraction(8, 1)`: es como Python escribe una fracción para que la puedas copiar.
+Los resultados son fracciones. Aquí las ves cortas, 8 y 1/2. En el laboratorio, Python las escribe `Fraction(8, 1)` y `Fraction(1, 2)`: es la misma fracción, escrita para que la puedas copiar.
 
 ```lineas
 1: Trae las fracciones de Python, que son como las que hiciste en la etapa anterior.

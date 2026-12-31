@@ -652,6 +652,94 @@ const grupos: Trazo[] = [
 	})
 ];
 
+/** De un plano con el este a la derecha y el norte arriba, a un trazo cerrado. */
+const enElPlano =
+	(x0: number, y0: number, paso: number) =>
+	(...puntos: [number, number][]) =>
+		`M${puntos.map(([x, y]) => `${x0 + x * paso} ${y0 - y * paso}`).join('L')}z`;
+
+/** determinante_rapido([[4, 2], [2, 3]]): el terreno se desliza hasta que es ancho por alto. */
+const terreno: Trazo[] = (() => {
+	const plano = enElPlano(46, 58, 11);
+	const pasos = [
+		plano([0, 0], [4, 2], [6, 5], [2, 3]),
+		plano([0, 0], [4, 2], [4, 4], [0, 2]),
+		plano([0, 0], [4, 0], [4, 2], [0, 2])
+	];
+	return [
+		...pasos.map((d): Trazo => ({ d, desde: 0, clase: 'tenue' })),
+		...pasos.map((d, i): Trazo => ({
+			d,
+			desde: i,
+			hasta: i < 2 ? i + 1 : Infinity,
+			clase: 'tinte'
+		}))
+	];
+})();
+
+/** escalonar de cuatro tickets: cada columna se queda con una fila, y dos acaban en ceros. */
+const escalones: Trazo[] = [0, 1, 2, 3].flatMap((f): Trazo[] => [
+	...[0, 1, 2].flatMap((c): Trazo[] => {
+		const d = caja(26 + c * 38, f * 15.5, 32, 11);
+		if (f === c && c < 2)
+			return [
+				{ d, desde: 0 },
+				{ d, desde: c + 1, clase: 'pleno' }
+			];
+		// Se vacía al limpiar su columna, y las dos últimas filas, enteras.
+		const vacia = c < 2 ? c + 1 : f > 1 ? 2 : Infinity;
+		return [
+			{ d, desde: 0, clase: 'tenue' },
+			{ d, desde: 0, hasta: vacia }
+		];
+	}),
+	...(f > 1 ? [{ d: `M20 ${f * 15.5 + 5.5}h120`, desde: 3 }] : [])
+]);
+
+/** resolver: dos rectas que giran alrededor de su cruce hasta quedar una de pie y otra tumbada. */
+const cruce: Trazo[] = [
+	{ d: 'M52 2L108 58', desde: 0, hasta: 2 },
+	{ d: 'M10 50L150 10', desde: 0, hasta: 1 },
+	{ d: 'M10 30H150', desde: 1 },
+	{ d: 'M80 1V59', desde: 2 },
+	{ d: punto(80, 30, 4), desde: 0, clase: 'pleno' }
+];
+
+/** inversa: la foto torcida, a medio enderezar y derecha. */
+const foto: Trazo[] = [
+	[2, 1, 1, 1],
+	[1, 0.5, 0, 0.5],
+	[1, 0, 0, 1]
+].flatMap(([a = 0, b = 0, c = 0, d = 0], i): Trazo[] => {
+	const plano = enElPlano(32, 57, 8);
+	const lleva = (...puntos: [number, number][]) =>
+		plano(...puntos.map(([x, y]): [number, number] => [a * x + b * y, c * x + d * y]));
+	const cuando = { desde: i, ...(i < 2 && { hasta: i + 1 }) };
+	return [
+		...(i ? [] : [{ d: lleva([0, 0], [4, 0], [4, 3], [0, 3]), desde: 0, clase: 'tenue' as const }]),
+		{ d: lleva([0, 0], [4, 0], [4, 3], [0, 3]), ...cuando, clase: 'tinte' },
+		{ d: lleva([0.8, 0], [3.2, 0], [3.2, 1.4], [2, 2.5], [0.8, 1.4]), ...cuando }
+	];
+});
+
+/** potencia_matriz: las bicis de cada sitio que están en el centro tras 1, 2, 4 y 8 noches. */
+const reparto: Trazo[] = [
+	[80, 30],
+	[70, 45],
+	[62.5, 56.25],
+	[60.2, 59.8]
+].flatMap((partes, i): Trazo[] =>
+	partes.flatMap((parte, f): Trazo[] => [
+		...(i ? [] : [{ d: caja(0, 8 + f * 26, 160, 18), desde: 0, clase: 'tenue' as const }]),
+		{
+			d: caja(0, 8 + f * 26, parte * 1.6, 18),
+			desde: i,
+			...(i < 3 && { hasta: i + 1 }),
+			clase: 'pleno'
+		}
+	])
+);
+
 export const esquemas: Record<string, EsquemaDatos> = {
 	factorizar: { fases: 5, trazos: factorizar },
 	divisores: { fases: 3, trazos: divisores },
@@ -688,6 +776,11 @@ export const esquemas: Record<string, EsquemaDatos> = {
 	dividir: { fases: 2, trazos: division },
 	interseccion: { fases: 7, trazos: cajones },
 	clases: { fases: 3, trazos: grupos },
+	determinante_rapido: { fases: 2, trazos: terreno },
+	escalonar: { fases: 3, trazos: escalones },
+	resolver: { fases: 2, trazos: cruce },
+	inversa: { fases: 2, trazos: foto },
+	potencia_matriz: { fases: 3, trazos: reparto },
 	acumular: { fases: 6, trazos: acumular },
 	mejor_tramo: { fases: 4, trazos: tramo }
 };

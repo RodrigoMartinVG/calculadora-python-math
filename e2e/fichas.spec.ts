@@ -95,6 +95,20 @@ const FICHAS = {
 		'clases(elementos, relacion) = [{23, 24, 27}, {31, 38}, {45}]',
 		'en 6 vueltas, más 18 del bucle de dentro'
 	],
+	'determinante-por-eliminacion': [
+		'determinante_rapido([[4, 2], [2, 3]]) = 8',
+		'en 2 vueltas, más 1 del bucle de dentro'
+	],
+	'forma-escalonada-y-rango': [
+		'= ([[1, 0, 3], [0, 1, -1], [0, 0, 0], [0, 0, 0]], 2)',
+		'en 3 vueltas, más 11 del bucle de dentro'
+	],
+	'sistemas-lineales': ['resolver([[2, 1], [1, 3]], [7, 11]) = [2, 3]', 'en 2 vueltas'],
+	'inversa-por-gauss-jordan': ['inversa([[2, 1], [1, 1]]) = [[1, -1], [-1, 2]]', ''],
+	'potencia-de-matrices': [
+		'potencia_matriz([[8, 3], [2, 7]], 6) = [[606250, 590625], [393750, 409375]]',
+		'en 3 vueltas'
+	],
 	'subarreglo-maximo': ['mejor_tramo([2, -5, 4, -1, 3, -6, 5, -2]) = 6', 'en 8 vueltas'],
 	'juego-de-la-vida': ['vida(tablero) = 5 filas de 5', 'en 5 vueltas, más 25 del bucle de dentro']
 };
@@ -618,7 +632,8 @@ test('una etapa entera no dice que falte nada', async ({ page }) => {
 	for (const [etapa, cuantas] of [
 		[6, 6],
 		[7, 5],
-		[8, 5]
+		[8, 5],
+		[9, 5]
 	] as const) {
 		await page.goto(`aprender/${etapa}`);
 		const fichas = page.locator('main li').filter({ has: page.getByRole('link') });
@@ -812,6 +827,78 @@ test('una regla que no reparte bien se nota en el dibujo @telefono', async ({ pa
 	await regla('Se llevan 5 o menos').click();
 	await paso.press('End');
 	await expect(escena).toContainText('27, en más de una mesa.');
+	expect(await fuera(page)).toEqual([]);
+	await revisar(page);
+});
+
+test('una tabla se limpia fila a fila, y al tocar un número empieza otra vez @telefono', async ({
+	page
+}) => {
+	const paso = page.getByRole('slider', { name: 'Paso' });
+	const escena = page.locator('.escena');
+	const dado = page.locator('p.resultado');
+	const subir = (fila: number, columna: number) =>
+		escena.getByRole('button', { name: `Fila ${fila}, columna ${columna}: ` });
+
+	await page.goto('fichas/determinante-por-eliminacion/ejecutar');
+	await subir(1, 1).click();
+	await expect(dado).toContainText('determinante_rapido([[4, 2], [2, 4]]) = 12');
+	await paso.press('End');
+	await expect(escena.getByRole('img')).toHaveAccessibleName(/Mide 4 de ancho y 3 de alto/);
+	await escena.getByRole('button', { name: '3×3' }).click();
+	await expect(escena).toContainText('Con más de dos filas no hay terreno que dibujar');
+	expect(await fuera(page)).toEqual([]);
+
+	await page.goto('fichas/forma-escalonada-y-rango/ejecutar');
+	await paso.press('End');
+	await expect(escena).toContainText('2 filas dicen algo. 1 columna se queda sin fila.');
+	await subir(1, 2).click();
+	await expect(escena).toContainText('3 filas dicen algo.');
+	expect(await fuera(page)).toEqual([]);
+	await revisar(page);
+});
+
+test('las rectas giran alrededor del punto donde se cruzan, o no se cruzan @telefono', async ({
+	page
+}) => {
+	const paso = page.getByRole('slider', { name: 'Paso' });
+	const escena = page.locator('.escena');
+	await page.goto('fichas/sistemas-lineales/ejecutar');
+	await paso.press('End');
+	await expect(escena).toContainText('escalonar · 4 de 4');
+	await expect(escena).toContainText('Una de pie y otra tumbada: el punto se lee solo.');
+	await escena.getByRole('button', { name: 'Un cambio atrás' }).click();
+	await expect(escena).toContainText('escalonar · 3 de 4');
+
+	await page.getByLabel('a', { exact: true }).fill('[[1, 2], [2, 4]]');
+	await paso.press('End');
+	await expect(page.locator('.frase')).toContainText('no devuelve nada');
+	await expect(escena.getByRole('img')).toHaveAccessibleName(/No hay ningún punto/);
+	expect(await fuera(page)).toEqual([]);
+	await revisar(page);
+});
+
+test('una foto torcida se endereza, y una aplastada no tiene vuelta @telefono', async ({
+	page
+}) => {
+	const paso = page.getByRole('slider', { name: 'Paso' });
+	const escena = page.locator('.escena');
+	await page.goto('fichas/inversa-por-gauss-jordan/ejecutar');
+	const foto = (name: string) => escena.getByRole('button', { name, exact: true });
+	await expect(foto('Torcida')).toHaveAttribute('aria-pressed', 'true');
+	await paso.press('End');
+	await expect(escena.getByRole('img')).toHaveAccessibleName(
+		/La esquina de su ventana está en 3, 1/
+	);
+	await foto('Aplastada').click();
+	await paso.press('End');
+	await expect(escena).toContainText('No se sabe de dónde venía cada punto.');
+	expect(await fuera(page)).toEqual([]);
+
+	await page.goto('fichas/potencia-de-matrices/ejecutar');
+	await escena.getByRole('button', { name: '20', exact: true }).click();
+	await paso.press('End');
+	await expect(escena).toContainText('7 productos. De noche en noche serían 20.');
 	expect(await fuera(page)).toEqual([]);
 	await revisar(page);
 });

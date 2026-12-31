@@ -58,8 +58,7 @@ function conMatriz(una: Nombre, memoria: Nombre[], escrita?: Hallado): Accion[] 
 		? [
 				{
 					texto: `Resolver el sistema con ${resultados.nombre}`,
-					codigo: exacta([una, resultados], ['Matrix', 'linsolve'], (dos) => `linsolve(${dos})`),
-					etapa: 9
+					codigo: exacta([una, resultados], ['Matrix', 'linsolve'], (dos) => `linsolve(${dos})`)
 				}
 			]
 		: [];
@@ -86,7 +85,7 @@ function conMatriz(una: Nombre, memoria: Nombre[], escrita?: Hallado): Accion[] 
 		...(cuadrada
 			? [
 					{ texto: 'Determinante', codigo: suya('.det()') },
-					{ texto: 'Inversa', codigo: suya('.inv().tolist()'), etapa: 9 }
+					{ texto: 'Inversa', codigo: suya('.inv().tolist()') }
 				]
 			: []),
 		...(suyos ? [] : resolver)

@@ -1,7 +1,7 @@
 # Matrices y ecuaciones
 
 resumen: Tablas de números: crearlas, multiplicarlas y resolver sistemas.
-algoritmos: producto_escalar, transpuesta, sumar, traza, producto, determinante
+algoritmos: producto_escalar, transpuesta, sumar, traza, producto, determinante, determinante_rapido, escalonar, resolver, identidad, inversa, potencia_matriz
 librerias: numpy, sympy, scipy
 
 Una matriz es una lista de filas, y cada fila, una lista de números. `A[i][j]` es la fila i y la columna j, contando desde 0. En **Crear**, dentro del laboratorio, se escriben en una cuadrícula.
@@ -100,7 +100,7 @@ print([producto_escalar(fila, v) for fila in A])
 
 ## Resolver un sistema de ecuaciones
 
-2x + y = 5 y x + 3y = 10. `numpy` es el más rápido y `sympy` lo da exacto, con fracciones si hacen falta. Lo construirás en la etapa 9.
+2x + y = 5 y x + 3y = 10. `numpy` es el más rápido. `resolver`, de la etapa 9, y `sympy` lo dan exacto, con fracciones si hacen falta.
 
 ```python
 import numpy as np
@@ -109,11 +109,13 @@ from sympy import Matrix
 A = [[2, 1], [1, 3]]
 b = [5, 10]
 print(np.linalg.solve(A, b))
+print(*resolver(A, b))
 print(list(Matrix(A).solve(Matrix(b))))
 ```
 
 ```salida
 [1. 3.]
+1 3
 [1, 3]
 ```
 
@@ -134,4 +136,36 @@ print(A * A.inv() == Matrix.eye(2))
 5
 [[3/5, -1/5], [-1/5, 2/5]]
 True
+```
+
+## Resolver con más condiciones que números
+
+Con medidas de verdad casi nunca encajan todas. `lstsq` busca los números que menos fallan. Devuelve varias cosas, y los números son la primera.
+
+```python
+import numpy as np
+
+A = [[1, 1], [1, -1], [2, 1]]
+b = [5, 1, 8.1]
+print(np.linalg.lstsq(A, b)[0].round(2))
+```
+
+```salida
+[3.03 2.01]
+```
+
+## Repetir una matriz muchas veces
+
+Una matriz por sí misma son dos pasos seguidos. Con diez, el reparto de las bicis de una ciudad ya casi no cambia: 60 de cada 100 en el centro.
+
+```python
+import numpy as np
+
+A = np.array([[0.8, 0.3], [0.2, 0.7]])
+print(np.linalg.matrix_power(A, 10).round(3))
+```
+
+```salida
+[[0.6 0.599]
+ [0.4 0.401]]
 ```

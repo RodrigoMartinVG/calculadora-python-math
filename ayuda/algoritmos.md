@@ -646,7 +646,7 @@ subconjuntos([1, 2, 5]), list(combinations([1, 2, 5], 2))
 recibe: una matriz cuadrada
 da: un número
 
-En Python, `numpy.linalg.det` si la matriz es grande, y `sympy.Matrix(a).det()` si tiene que ser exacto. Esta es exacta con enteros, pero solo sirve hasta 8 o 9 filas.
+En Python, `numpy.linalg.det` si la matriz es grande, y `sympy.Matrix(a).det()` si tiene que ser exacto. Esta es exacta con enteros, pero solo sirve hasta 8 o 9 filas. Con más, `determinante_rapido`.
 
 ```python
 import numpy
@@ -855,4 +855,124 @@ print(es_equivalencia(edades, lambda x, y: abs(x - y) <= 5))
 ```salida
 True
 False
+```
+
+## determinante_rapido
+
+recibe: una matriz cuadrada
+da: una fracción de Python, aunque sea un número entero
+
+En NumPy, `np.linalg.det`, que va mucho más rápido y da decimales. Exacto y con fórmulas, `Matrix(a).det()`, de `sympy`.
+
+```python
+import numpy as np
+
+a = [[4, 2], [2, 3]]
+print(determinante_rapido(a), np.linalg.det(a))
+```
+
+```salida
+8 7.999999999999998
+```
+
+## escalonar
+
+recibe: una matriz
+da: la matriz limpia y su rango, un entero
+
+En `sympy`, `rref()` da la matriz limpia y en qué columnas empieza cada fila. Para saber solo el rango, `np.linalg.matrix_rank`, que además admite medidas con error.
+
+```python
+import numpy as np
+from sympy import Matrix
+
+tickets = [[1, 1, 2], [2, 2, 4], [1, 2, 1]]
+limpia, rango = escalonar(tickets)
+print([[int(x) for x in fila] for fila in limpia], rango)
+print(Matrix(tickets).rref()[0].tolist(), np.linalg.matrix_rank(tickets))
+```
+
+```salida
+[[1, 0, 3], [0, 1, -1], [0, 0, 0]] 2
+[[1, 0, 3], [0, 1, -1], [0, 0, 0]] 2
+```
+
+## resolver
+
+recibe: una matriz con una fila por condición, y la lista de lo que da cada una
+da: la lista de números que las cumplen
+
+En NumPy, `np.linalg.solve` si hay tantas condiciones como números, y `np.linalg.lstsq` si sobran y no encajan del todo. Esta lo da exacto, y si no hay solución dice por qué.
+
+```python
+import numpy as np
+
+a, b = [[2, 1], [1, 3]], [5, 11]
+print(*resolver(a, b))
+print(np.linalg.solve(a, b))
+```
+
+```salida
+4/5 17/5
+[0.8 3.4]
+```
+
+## identidad
+
+recibe: un entero, cuántas filas
+da: una matriz
+
+En NumPy, `np.eye(n)`, con decimales.
+
+```python
+import numpy as np
+
+print(identidad(3))
+print(np.eye(3, dtype=int).tolist())
+```
+
+```salida
+[[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+[[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+```
+
+## inversa
+
+recibe: una matriz cuadrada
+da: una matriz de fracciones
+
+En NumPy, `np.linalg.inv`. Si lo que quieres es resolver un sistema, no hace falta: `np.linalg.solve` lo hace directamente, y con menos error.
+
+```python
+import numpy as np
+
+a = [[2, 1], [1, 3]]
+print([[str(x) for x in fila] for fila in inversa(a)])
+print(np.linalg.inv(a))
+```
+
+```salida
+[['3/5', '-1/5'], ['-1/5', '2/5']]
+[[ 0.6 -0.2]
+ [-0.2  0.4]]
+```
+
+## potencia_matriz
+
+recibe: una matriz cuadrada y un entero desde 0
+da: una matriz
+
+En NumPy, `np.linalg.matrix_power`. Con enteros muy grandes no caben, y el resultado sale mal sin avisar. Esta no tiene ese límite.
+
+```python
+import numpy as np
+
+a = [[1, 1], [1, 0]]
+print(potencia_matriz(a, 10))
+print(np.linalg.matrix_power(a, 10).tolist())
+```
+
+```salida
+[[89, 55], [55, 34]]
+[[89, 55], [55, 34]]
 ```

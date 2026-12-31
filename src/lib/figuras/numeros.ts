@@ -70,3 +70,19 @@ export function tipoYMedida(tipo: string, forma: string | null | undefined, text
 		return `${tipo} ${filas.length} × ${ancho}`;
 	return forma === 'lista' ? `${tipo} de ${lista(texto).length}` : tipo;
 }
+
+/** Un número o una fracción de Python, `3/2`, como decimal. */
+export function real(texto: string | undefined) {
+	const [num, den = '1'] = (texto ?? '').split('/');
+	return Number(num) / Number(den);
+}
+
+/** Una tabla, escrita como en Python. */
+export const escribirTabla = (filas: (string | number)[][]) =>
+	`[${filas.map((fila) => `[${fila.join(', ')}]`).join(', ')}]`;
+
+/** La tabla con un número más grande. Después del 9 va el 0. */
+export const subir = (filas: string[][], fila: number, columna: number) =>
+	filas.map((suya, f) =>
+		suya.map((x, c) => (f === fila && c === columna ? (Number(x) >= 9 ? 0 : Number(x) + 1) : x))
+	);

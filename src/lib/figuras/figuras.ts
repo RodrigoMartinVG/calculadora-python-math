@@ -6,6 +6,7 @@ import Biseccion from './Biseccion.svelte';
 import Cifras from './Cifras.svelte';
 import Cajones from './Cajones.svelte';
 import Criba from './Criba.svelte';
+import Cruce from './Cruce.svelte';
 import Derivada from './Derivada.svelte';
 import Determinante from './Determinante.svelte';
 import Distancia from './Distancia.svelte';
@@ -16,6 +17,7 @@ import Escalera from './Escalera.svelte';
 import Euclides from './Euclides.svelte';
 import Factorial from './Factorial.svelte';
 import Fibonacci from './Fibonacci.svelte';
+import Foto from './Foto.svelte';
 import Fracciones from './Fracciones.svelte';
 import Hanoi from './Hanoi.svelte';
 import Heron from './Heron.svelte';
@@ -29,6 +31,7 @@ import Mitades from './Mitades.svelte';
 import Monedas from './Monedas.svelte';
 import { decimal, entero, lista, matriz, sinComillas } from './numeros.ts';
 import Newton from './Newton.svelte';
+import Noches from './Noches.svelte';
 import Particiones from './Particiones.svelte';
 import Pascal from './Pascal.svelte';
 import Permutaciones from './Permutaciones.svelte';
@@ -39,6 +42,8 @@ import Puntos from './Puntos.svelte';
 import Simpson from './Simpson.svelte';
 import Subconjuntos from './Subconjuntos.svelte';
 import Subsecuencia from './Subsecuencia.svelte';
+import Terreno from './Terreno.svelte';
+import Tickets from './Tickets.svelte';
 import Tramo from './Tramo.svelte';
 import Trapecio from './Trapecio.svelte';
 import Trasponer from './Trasponer.svelte';
@@ -81,6 +86,15 @@ const tablas = ({ pasos }: Recorrido) => {
 	);
 	return bien ? todas.map((a) => ({ a, alto: a.length, ancho: a[0]!.length })) : [];
 };
+/** Si todos sus números son enteros, y lo que sale por el camino cabe en una casilla. */
+const enteras = (r: Recorrido, cuales: string[], tope = 7) =>
+	r.total_pasos === r.pasos.length &&
+	r.pasos.every(({ variables }) =>
+		cuales.every((cual) => matriz(variables[cual]).every((f) => f.every((x) => x.length <= tope)))
+	) &&
+	matriz(r.pasos.find(({ variables }) => variables.a)?.variables.a)
+		.flat()
+		.every((x) => entero(x) !== null);
 const cortas = (r: Recorrido) => r.total_vueltas <= 12;
 
 /** Una lista de números que cabe en una fila. */
@@ -439,5 +453,73 @@ export const figuras: Record<string, Figura> = {
 			);
 		},
 		aviso: 'El dibujo sale con entre 2 y 10 enteros distintos, de dos cifras como mucho.'
+	},
+	determinante_rapido: {
+		componente: Terreno,
+		cabe: (r) => {
+			const [tabla] = tablas(r);
+			return !!tabla && tabla.alto === tabla.ancho && tabla.alto <= 4 && enteras(r, ['a']);
+		},
+		aviso: 'El dibujo sale con tablas cuadradas de hasta 4 por 4, con enteros cortos.'
+	},
+	escalonar: {
+		componente: Tickets,
+		senala: true,
+		cabe: (r) => tablas(r).some((t) => t.alto <= 6 && t.ancho <= 6) && enteras(r, ['a']),
+		aviso: 'El dibujo sale con hasta 6 filas y 6 columnas, de enteros cortos.'
+	},
+	resolver: {
+		componente: Cruce,
+		cabe: (r) => {
+			const { a, b } = r.pasos[0]!.variables;
+			const [filas, totales] = [matriz(a), lista(b)];
+			return (
+				filas.length > 0 &&
+				filas.length <= 5 &&
+				filas.length === totales.length &&
+				filas.every((f) => f.length === filas[0]!.length && f.length <= 4) &&
+				[...filas.flat(), ...totales].every((x) => x.length < 5 && entero(x) !== null) &&
+				enteras(r, ['reducida'])
+			);
+		},
+		aviso: 'El dibujo sale con hasta 5 filas y 4 números, enteros y cortos.',
+		aunqueFalle: true
+	},
+	inversa: {
+		componente: Foto,
+		cabe: (r) => {
+			const a = matriz(r.pasos.find(({ variables }) => variables.a)?.variables.a);
+			return (
+				a.length > 1 &&
+				a.length <= 3 &&
+				a.every((f) => f.length === a.length && f.every((x) => x.length < 5 && entero(x) !== null))
+			);
+		},
+		aviso: 'El dibujo sale con tablas de 2 por 2 o de 3 por 3, de enteros cortos.',
+		aunqueFalle: true
+	},
+	potencia_matriz: {
+		componente: Noches,
+		cabe: (r) => {
+			const { a, n } = r.pasos.find(({ variables }) => variables.a)?.variables ?? {};
+			const filas = matriz(a);
+			const reparto =
+				filas.length === 2 &&
+				filas.every((f) => f.length === 2 && f.every((x) => (entero(x) ?? -1) >= 0));
+			const noches = entero(n) ?? -1;
+			return (
+				noches >= 0 &&
+				noches <= 31 &&
+				// Los números enormes llegan cortados.
+				r.pasos.every(({ variables }) =>
+					[variables.a, variables.total].every((x) => !x || x.endsWith(']'))
+				) &&
+				filas.length > 0 &&
+				filas.every((f) => f.length === filas.length) &&
+				(reparto || filas.length <= 4) &&
+				r.pasos.length === r.total_pasos
+			);
+		},
+		aviso: 'El dibujo sale con tablas cuadradas de hasta 4 por 4, y hasta 31 noches.'
 	}
 };
