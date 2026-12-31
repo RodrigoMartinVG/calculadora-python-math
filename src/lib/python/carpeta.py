@@ -5,8 +5,12 @@ import os
 import sys
 import tempfile
 
+import algoritmos
+
 MAX_ARCHIVO = 1_000_000  # más grandes no caben en lo que guarda el navegador
 CARPETA = os.path.realpath(tempfile.mkdtemp())
+LIBRERIA = os.path.dirname(os.path.abspath(algoritmos.__file__))
+MAX_ATRIBUTOS = 40
 puestos = {}  # lo que la web sabe que hay en la carpeta
 
 
@@ -69,3 +73,17 @@ def tomar():
     for nombre in [n for n, contenido in cambios.items() if contenido is None]:
         del puestos[nombre]
     return cambios
+
+
+def atributos(valor):
+    """Lo que guarda un objeto, `{"num": 1, "den": 2}`, si su clase es tuya o de los algoritmos.
+
+    Los de otras librerías guardan muchas cosas que no están hechas para leerse.
+    """
+    if isinstance(valor, type) or not hasattr(valor, "__dict__"):
+        return {}
+    clase = type(valor)
+    modulo = sys.modules.get(clase.__module__)
+    archivo = getattr(modulo, "__file__", None) or ""
+    suya = clase.__module__ == "__main__" or os.path.dirname(archivo) in (CARPETA, LIBRERIA)
+    return {**vars(valor)} if suya and len(vars(valor)) <= MAX_ATRIBUTOS else {}

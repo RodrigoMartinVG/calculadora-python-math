@@ -5,6 +5,8 @@ import random
 import pasos
 import pytest
 
+from algoritmos import Fraccion
+
 MEDIA = """def media(xs):
     total = 0
     for i in range(len(xs)):
@@ -194,6 +196,12 @@ c.sacar(30)
     vistos = [v for _, v in recorrer(r)]
     assert vistos[-1] == {"c": "Cuenta(saldo=70)"}
     assert r["resultado"] == "[Cuenta(saldo=70)]"
+    assert pasos.describir(Fraccion(2, 4)) == {
+        "texto": "1/2",
+        "tipo": "Fraccion",
+        "claves": [".num", ".den"],
+        "casillas": ["1", "2"],
+    }
     cuentas = [p.get("cuenta") for p in r["pasos"]]
     assert "self.saldo = 100" in cuentas and "self.saldo = 100 - 30" in cuentas
     nodos = "class N:\n    def __init__(self, v, s):\n        self.v, self.s = v, s\n"

@@ -18,6 +18,8 @@ export interface Nombre {
 	tipo: string;
 	texto: string;
 	forma: Forma | null;
+	/** Lo que lleva dentro un objeto de una clase tuya o de los algoritmos: `{num: '1', den: '2'}`. */
+	guarda?: Record<string, string> | null;
 	/** De qué librería vino, si fue con `import *`. */
 	traido?: string | null;
 	/** Es una función escrita aquí o en un archivo propio: se puede ver paso a paso. */

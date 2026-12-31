@@ -219,6 +219,36 @@ test('una variable se abre: su tipo y todos los valores que tuvo', async ({ page
 	await expect(filas.locator('tbody tr').nth(2)).toHaveText(/3\s*10\s*2/);
 });
 
+test('un objeto se ve por dentro, en la memoria y paso a paso @telefono', async ({
+	page,
+	isMobile
+}) => {
+	await abrir(page, [
+		`class Cuenta:
+    def __init__(self, saldo):
+        self.saldo = saldo
+
+    def sacar(self, n):
+        self.saldo -= n
+
+c = Cuenta(100)
+c.sacar(30)`
+	]);
+	await ejecutar(page, 1);
+	if (isMobile) await page.getByRole('button', { name: 'Memoria' }).click();
+	await memoria(page)
+		.getByRole('button', { name: /^c Cuenta/ })
+		.click();
+	await expect(memoria(page).getByLabel('Lo que guarda c')).toHaveText(/c\.saldo\s*70/);
+	if (isMobile) await page.getByRole('button', { name: 'Cuaderno' }).click();
+	await verPasos(page, 1);
+	await paso(page).press('End');
+	await expect(hecho(page)).toHaveText('línea 9 sacar(30) da None. c.saldo pasa de 100 a 70.');
+	await expect(pieza(page).getByRole('region', { name: 'c, en casillas' })).toHaveText(
+		/\.saldo\s*70/
+	);
+});
+
 test('se para donde se marca: en una línea o cuando se cumple algo', async ({ page }) => {
 	await abrir(page, [COLLATZ]);
 	await verPasos(page, 1);

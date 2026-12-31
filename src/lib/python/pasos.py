@@ -16,6 +16,7 @@ from collections import Counter, deque
 from contextlib import redirect_stdout
 from itertools import islice, pairwise
 
+from carpeta import atributos
 from copias import aparte
 from cuentas import Cuenta
 from motor import texto
@@ -234,6 +235,9 @@ def describir(valor, por_letras=False):
     if type(valor).__module__ == "numpy" and getattr(valor, "ndim", 0) in (1, 2):
         if valor.size <= MAX_LADO**2:
             valor = valor.tolist()
+    if guarda := atributos(valor):
+        claves = [f".{nombre}" for nombre in guarda]
+        return dicho | {"claves": claves, "casillas": [breve(x) for x in guarda.values()]}
     if not isinstance(valor, (list, tuple, dict, str, deque)) or not 0 < len(valor) <= MAX_CASILLAS:
         return dicho
     if isinstance(valor, str):

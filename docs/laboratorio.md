@@ -188,7 +188,7 @@ Si el bloque o el archivo define funciones, arriba se elige entre verlo entero o
 
 - **Cada variable** está en una fila con su valor y, si acaba de cambiar, el que tenía. Al tocarla se abre: el valor entero, su tipo y **todos los que tuvo**. Al tocar uno se va a ese momento.
 - **Una lista, una matriz o un diccionario pequeños** se dibujan en casillas. Si el código usa `lista[i]`, encima se ve dónde está `i`. Un texto también, si el código usa sus letras por su posición. No dice más, porque nadie puede saber qué significa cada número.
-- **Un objeto tuyo** enseña lo que guarda: `Cuenta(saldo=70)`.
+- **Un objeto tuyo o de los algoritmos** enseña lo que guarda, con el nombre que tiene en el código: `.num` y `.den` en una fracción. También en la memoria. De los de otras librerías no se enseña: guardan muchas cosas que no están hechas para leerse.
 - **Dos nombres para la misma lista** se avisan: si cambia una, cambia la otra.
 - **Vigilar** es escribir una expresión, como `hasta - desde` o `suma(xs) > 10`, y ver cuánto da en cada paso. Se calcula aparte, con una copia, así que no estropea nada.
 

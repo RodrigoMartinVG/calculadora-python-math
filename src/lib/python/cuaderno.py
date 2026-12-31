@@ -29,8 +29,10 @@ import carpeta
 import colores
 import pasar
 import pasos
+from carpeta import atributos
 from copias import aparte, funcion_de, nombres_de
 from motor import forma, soltar, texto
+from pasos import breve
 from vistas import vista
 
 import algoritmos
@@ -40,7 +42,6 @@ INICIO = "from algoritmos import *"
 MAX_VISTA = 0.5  # segundos que puede tardar un formulario en probar algo
 MEDIDA = 0.02  # segundos que hay que medir para fiarse del reloj de un navegador
 MAX_SALIDA = 100_000  # caracteres que se guardan de lo que imprime un bloque
-LIBRERIA = os.path.dirname(os.path.abspath(algoritmos.__file__))
 
 # matplotlib dibuja sin abrir una ventana, y cada gráfica se enseña debajo de su bloque.
 os.environ["MPLBACKEND"] = "module://_dibujar"
@@ -197,7 +198,7 @@ def traido(nombre):
 
 def es_propio(origen):
     """Si un código es de un bloque, de un archivo propio o de los algoritmos."""
-    return origen in escritos or os.path.dirname(origen) in (carpeta.CARPETA, LIBRERIA)
+    return origen in escritos or os.path.dirname(origen) in (carpeta.CARPETA, carpeta.LIBRERIA)
 
 
 def describir(nombre, valor):
@@ -206,16 +207,22 @@ def describir(nombre, valor):
         escrito = f"{nombre}{inspect.signature(valor)}"
     elif inspect.ismodule(valor):
         escrito = "una librería"
+    elif isinstance(valor, type):
+        escrito = "una clase"
     else:
         try:
             escrito = texto(valor)
         except Exception:
             escrito = "no se puede mostrar"
+    guarda = {suyo: breve(x) for suyo, x in atributos(valor).items()}
+    if guarda and " object at 0x" in escrito:  # su clase no dice cómo se escribe
+        escrito = breve(valor)
     return {
         "nombre": nombre,
         "tipo": type(valor).__name__,
         "texto": escrito[:5000],
         "forma": forma(valor),
+        "guarda": guarda or None,
         "propia": bool(funcion) and es_propio(funcion.__code__.co_filename),
     }
 
@@ -306,7 +313,7 @@ def buscador(sueltos, entero):
             return pasos.Lugar(nodo, fuente, fuente, nombre=nodo.name)
         visto = pasos.recorte(fuente, nodo, primera)
         # Las líneas llevan el número que tienen en su bloque o en su archivo.
-        de_fuera = os.path.dirname(origen) == LIBRERIA
+        de_fuera = os.path.dirname(origen) == carpeta.LIBRERIA
         return pasos.Lugar(nodo, fuente, visto, primera, nodo.name, de_fuera)
 
     return hallar

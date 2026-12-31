@@ -26,7 +26,7 @@
 	{:else}
 		<ul>
 			{#each nombres as uno (uno.nombre)}
-				{const { nombre, tipo, texto, forma } = $derived(uno)}
+				{const { nombre, tipo, texto, forma, guarda } = $derived(uno)}
 				<li>
 					<button
 						type="button"
@@ -39,7 +39,7 @@
 					</button>
 					{#if mesa.mirado === nombre}
 						<div class="dentro" {@attach (caja) => caja.scrollIntoView({ block: 'nearest' })}>
-							<Valor {nombre} {tipo} {texto} {forma} />
+							<Valor {nombre} {tipo} {texto} {forma} {guarda} />
 							<Hacer {uno} />
 						</div>
 					{/if}

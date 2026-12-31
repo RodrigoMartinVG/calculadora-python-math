@@ -7,7 +7,7 @@ export interface Dicho {
 	texto: string;
 	tipo?: string;
 	casillas?: string[];
-	/** En un diccionario, la clave de cada casilla. */
+	/** En un diccionario, la clave de cada casilla. En un objeto, el nombre de lo que guarda: `.num`. */
 	claves?: string[];
 	filas?: string[][];
 }
@@ -387,10 +387,12 @@ function anunciar(linea: string): Frase {
 	return frase`${resumir(linea.trim(), 90)}`;
 }
 
-/** Las casillas de una lista, un diccionario o una matriz, cada una con su lugar: `[2]` o `[0][1]`. */
+/** Las casillas de un valor, cada una con su lugar: `[2]`, `[0][1]` o, en un objeto, `.num`. */
 const lugares = ({ casillas, claves, filas }: Dicho) =>
-	casillas?.map((valor, i) => [`[${claves?.[i] ?? i}]`, valor] as const) ??
-	filas?.flatMap((fila, i) => fila.map((valor, j) => [`[${i}][${j}]`, valor] as const));
+	casillas?.map((valor, i) => {
+		const clave = claves?.[i] ?? `${i}`;
+		return [clave.startsWith('.') ? clave : `[${clave}]`, valor] as const;
+	}) ?? filas?.flatMap((fila, i) => fila.map((valor, j) => [`[${i}][${j}]`, valor] as const));
 
 /** Qué le pasó a una variable. */
 export function contarCambio(nombre: string, antes: Dicho | undefined, ahora: Dicho): Frase[] {

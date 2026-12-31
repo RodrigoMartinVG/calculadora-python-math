@@ -88,8 +88,22 @@ def test_describe_lo_definido(ejecutar):
     assert tipos["f"] == ("float", "0.5", "numero")
     assert tipos["A"] == ("list", "[[1, 2], [3, 4]]", "matriz")
     assert tipos["d"] == ("dict", "{'a': 1}", "diccionario")
-    assert tipos["r"] == ("Raro", "no se puede mostrar", None)
+    assert tipos["r"] == ("Raro", "un objeto Raro que no se puede escribir", None)
     assert "_oculto" not in tipos
+
+
+def test_un_objeto_se_ve_por_dentro(ejecutar):
+    r = ejecutar(
+        "from fractions import Fraction\nm = Fraccion(2, 4)\np = Fraction(1, 2)\n"
+        "class Cuenta:\n    def __init__(self, saldo):\n        self.saldo = saldo\n"
+        "c = Cuenta(70)\nf = len\nx = 3"
+    )
+    dentro = {n["nombre"]: (n["texto"], n["guarda"]) for n in r["nombres"]}
+    assert dentro["Cuenta"][0] == "una clase"
+    assert dentro["m"] == ("1/2", {"num": "1", "den": "2"})
+    assert dentro["c"] == ("Cuenta(saldo=70)", {"saldo": "70"})  # sin __repr__
+    # De los de otras librerías no se enseña cómo están hechos, ni de una clase, lo que lleva.
+    assert dentro["p"][1] is dentro["Cuenta"][1] is dentro["f"][1] is dentro["x"][1] is None
 
 
 def test_comprobar_la_respuesta(ejecutar, pedir):
