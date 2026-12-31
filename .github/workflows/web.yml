@@ -42,13 +42,16 @@ jobs:
       - run: npm run check
       - run: npm run ejemplos
 
-  navegador:
-    name: Navegador (${{ matrix.navegador }})
+  mitades:
+    name: Pruebas en ${{ matrix.navegador }}, ${{ matrix.parte }} de 2
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
       fail-fast: false
+      # Cada navegador, en dos mitades a la vez: juntas ya no caben en el tiempo que hay.
       matrix:
+        navegador: [chromium, webkit]
+        parte: [1, 2]
         include:
           - navegador: chromium
             proyectos: --project=chromium
@@ -62,13 +65,25 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps ${{ matrix.navegador }}
-      - run: npx playwright test ${{ matrix.proyectos }}
+      - run: npx playwright test ${{ matrix.proyectos }} --shard=${{ matrix.parte }}/2
       - uses: actions/upload-artifact@v7
         if: ${{ failure() }}
         with:
-          name: informe-${{ matrix.navegador }}
+          name: informe-${{ matrix.navegador }}-${{ matrix.parte }}
           path: playwright-report
           retention-days: 7
+
+  # `main` exige estas dos comprobaciones por su nombre. Solo pasan si pasan todas las mitades.
+  navegador:
+    name: Navegador (${{ matrix.navegador }})
+    needs: mitades
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        navegador: [chromium, webkit]
+    steps:
+      - run: test "${{ needs.mitades.result }}" = success
 
   construir:
     name: Construir
