@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Rompible } from '#lib/fichas.ts';
+	import { esClase, type Rompible } from '#lib/fichas.ts';
 	import { explicar, mensajeDe } from '#lib/python/errores.ts';
 	import { python, type Caso, type Mal } from '#lib/python/python.svelte.ts';
 	import Codigo from './Codigo.svelte';
@@ -32,7 +32,10 @@
 			};
 		})
 	);
-	const ejemplo = $derived(acierta[0]!.expresion.slice(funcion.length + 1, -1));
+	/** De una clase se prueba una expresión entera. */
+	const entera = $derived(esClase(funcion));
+	const primera = $derived(acierta[0]!.expresion);
+	const ejemplo = $derived(entera ? primera : primera.slice(funcion.length + 1, -1));
 
 	let datos = $state('');
 	let ocupado = $state(false);
@@ -42,7 +45,9 @@
 
 	const NO: Record<Mal, () => string> = {
 		datos: () =>
-			`Eso no son datos para ${funcion}. Escríbelos como en los otros casos: ${ejemplo}.`,
+			entera
+				? `Escribe algo que use ${funcion}, como en los otros casos: ${ejemplo}.`
+				: `Eso no son datos para ${funcion}. Escríbelos como en los otros casos: ${ejemplo}.`,
 		vale: () => aviso,
 		falla: () => `Con esos datos tampoco puede la ${funcion} de la ficha. Prueba con otros.`,
 		tarda: () => 'Con esos datos tarda demasiado. Prueba con otros más pequeños.',
@@ -91,7 +96,7 @@
 			<div class="fila">
 				{#each candidatos as suyos (suyos)}
 					<button type="button" disabled={ocupado} onclick={() => probar(suyos)}>
-						<code>{funcion}({suyos})</code>
+						<code>{entera ? suyos : `${funcion}(${suyos})`}</code>
 					</button>
 				{/each}
 			</div>
@@ -104,10 +109,10 @@
 				probar(datos);
 			}}
 		>
-			<label for="{id}-datos">¿Con qué datos falla?</label>
+			<label for="{id}-datos">¿Con {entera ? 'qué operación' : 'qué datos'} falla?</label>
 			<div class="fila">
 				<span class="llamada">
-					{funcion}(<input
+					{entera ? '' : `${funcion}(`}<input
 						id="{id}-datos"
 						bind:value={datos}
 						placeholder={ejemplo}
@@ -115,7 +120,7 @@
 						autocapitalize="off"
 						spellcheck="false"
 						required
-					/>)
+					/>{entera ? '' : ')'}
 				</span>
 				<button class="principal" disabled={ocupado}>Probar</button>
 			</div>

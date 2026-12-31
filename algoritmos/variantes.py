@@ -6,15 +6,17 @@ Cada una se enseña en el paso «Variantes» de su ficha. Se traen por su nombre
 """
 
 import math
+from fractions import Fraction
 
 from .ayuda import DE_VARIANTES
-from .etapa_1 import potencia, raiz
-from .etapa_2 import a_base, criba
+from .etapa_1 import mcd, potencia, raiz
+from .etapa_2 import a_base, criba, evaluar
 from .etapa_3 import producto_escalar, sumar, transpuesta, vecinos
 from .etapa_4 import acumular, insercion
 from .etapa_5 import cifras_binarias, derivada, trapecio
 from .etapa_6 import determinante, factorial, mezclar, permutaciones
 from .etapa_7 import distancia, fibonacci, monedas, subsecuencia
+from .etapa_8 import clases, dividir, es_equivalencia
 
 
 def mcd_corto(a, b):
@@ -1705,6 +1707,243 @@ def distancia_con_tope(a, b, tope=2):
     poner = distancia_con_tope(a, b[1:], tope - 1)
     cambiar = distancia_con_tope(a[1:], b[1:], tope - 1)
     return 1 + min(quitar, poner, cambiar)
+
+
+def sumar_fracciones(a, b, c, d):
+    num = a * d + c * b
+    den = b * d
+    comun = mcd(num, den)
+    return [num // comun, den // comun]
+
+
+class FraccionPerezosa:
+    def __init__(self, num, den):
+        if den == 0:
+            raise ZeroDivisionError("el denominador no puede ser 0")
+        self.num = num
+        self.den = den
+
+    def __add__(self, otra):
+        den = self.den * otra.den
+        num = self.num * otra.den + otra.num * self.den
+        return FraccionPerezosa(num, den)
+
+    def simplificada(self):
+        comun = mcd(self.num, self.den)
+        return FraccionPerezosa(self.num // comun, self.den // comun)
+
+    def __repr__(self):
+        return f"{self.num}/{self.den}"
+
+
+class FraccionConEnteros:
+    def __init__(self, num, den):
+        if den == 0:
+            raise ZeroDivisionError("el denominador no puede ser 0")
+        comun = mcd(num, den)
+        self.num = num // comun
+        self.den = den // comun
+
+    def __add__(self, otra):
+        if isinstance(otra, int):
+            otra = FraccionConEnteros(otra, 1)
+        den = self.den * otra.den
+        num = self.num * otra.den + otra.num * self.den
+        return FraccionConEnteros(num, den)
+
+    def __repr__(self):
+        return f"{self.num}/{self.den}"
+
+
+class FraccionDeEnteros:
+    def __init__(self, num, den):
+        if not (isinstance(num, int) and isinstance(den, int)):
+            raise TypeError("los dos tienen que ser enteros")
+        if den == 0:
+            raise ZeroDivisionError("el denominador no puede ser 0")
+        comun = mcd(num, den)
+        self.num = num // comun
+        self.den = den // comun
+
+    def __add__(self, otra):
+        den = self.den * otra.den
+        num = self.num * otra.den + otra.num * self.den
+        return FraccionDeEnteros(num, den)
+
+    def __repr__(self):
+        return f"{self.num}/{self.den}"
+
+
+class PolinomioLimpio:
+    def __init__(self, coeficientes):
+        self.coeficientes = list(coeficientes)
+        while len(self.coeficientes) > 1 and self.coeficientes[0] == 0:
+            self.coeficientes.pop(0)
+
+    def __mul__(self, otro):
+        largo = len(self.coeficientes) + len(otro.coeficientes) - 1
+        total = [0] * largo
+        for i, a in enumerate(self.coeficientes):
+            for j, b in enumerate(otro.coeficientes):
+                total[i + j] += a * b
+        return PolinomioLimpio(total)
+
+    def __repr__(self):
+        return f"PolinomioLimpio({self.coeficientes})"
+
+
+def multiplicar_de_golpe(p, q):
+    mayor = max(p) * max(q) * min(len(p), len(q))
+    sitio = 10 ** len(str(mayor))
+    resultado = evaluar(p, sitio) * evaluar(q, sitio)
+    total = []
+    for _ in range(len(p) + len(q) - 1):
+        total.append(resultado % sitio)
+        resultado = resultado // sitio
+    return total[::-1]
+
+
+def multiplicar_por_columnas(p, q):
+    total = []
+    for k in range(len(p) + len(q) - 1):
+        suma = 0
+        for i in range(len(p)):
+            if 0 <= k - i < len(q):
+                suma += p[i] * q[k - i]
+        total.append(suma)
+    return total
+
+
+def karatsuba(p, q):
+    if len(p) == 1:
+        return [p[0] * q[0]]
+    mitad = len(p) // 2
+    alto = karatsuba(p[:mitad], q[:mitad])
+    bajo = karatsuba(p[mitad:], q[mitad:])
+    de_p = [x + y for x, y in zip(p[:mitad], p[mitad:], strict=True)]
+    de_q = [x + y for x, y in zip(q[:mitad], q[mitad:], strict=True)]
+    juntos = karatsuba(de_p, de_q)
+    total = [0] * (2 * len(p) - 1)
+    for i in range(len(alto)):
+        total[i] += alto[i]
+        total[i + mitad] += juntos[i] - alto[i] - bajo[i]
+        total[i + 2 * mitad] += bajo[i]
+    return total
+
+
+def dividir_recursivo(p, q):
+    if len(p) < len(q):
+        return [], p
+    factor = p[0] / q[0]
+    resto = list(p)
+    for j, c in enumerate(q):
+        resto[j] -= factor * c
+    cociente, final = dividir_recursivo(resto[1:], q)
+    return [factor] + cociente, final
+
+
+def dividir_en_su_sitio(p, q):
+    tabla = list(p)
+    cuantos = len(p) - len(q) + 1
+    for i in range(cuantos):
+        tabla[i] = tabla[i] / q[0]
+        for j in range(1, len(q)):
+            tabla[i + j] -= tabla[i] * q[j]
+    return tabla[:cuantos], tabla[cuantos:]
+
+
+def dividir_sin_ceros(p, q):
+    while len(q) > 1 and q[0] == 0:
+        q = q[1:]
+    return dividir(p, q)
+
+
+def dividir_exacto(p, q):
+    return dividir([Fraction(c) for c in p], q)
+
+
+def interseccion_con_listas(a, b):
+    comunes = []
+    for x in a:
+        for y in b:
+            if x == y and x not in comunes:
+                comunes.append(x)
+    return comunes
+
+
+def interseccion_ordenada(a, b):
+    comunes = []
+    i, j = 0, 0
+    while i < len(a) and j < len(b):
+        if a[i] == b[j]:
+            comunes.append(a[i])
+            i, j = i + 1, j + 1
+        elif a[i] < b[j]:
+            i += 1
+        else:
+            j += 1
+    return comunes
+
+
+def interseccion_de_filas(a, b):
+    buscados = {tuple(fila) for fila in b}
+    comunes = set()
+    for fila in a:
+        if tuple(fila) in buscados:
+            comunes.add(tuple(fila))
+    return comunes
+
+
+def interseccion_en_orden(a, b):
+    buscados = set(b)
+    comunes = []
+    for x in a:
+        if x in buscados:
+            comunes.append(x)
+    return comunes
+
+
+def clases_con_ejemplo(elementos, relacion):
+    grupos, ejemplos = [], []
+    for x in elementos:
+        cual = 0
+        while cual < len(grupos) and not relacion(ejemplos[cual], x):
+            cual += 1
+        if cual == len(grupos):
+            ejemplos.append(x)
+            grupos.append(set())
+        grupos[cual].add(x)
+    return grupos
+
+
+def clases_por_etiqueta(elementos, etiqueta):
+    grupos = {}
+    for x in elementos:
+        suya = etiqueta(x)
+        if suya not in grupos:
+            grupos[suya] = set()
+        grupos[suya].add(x)
+    return list(grupos.values())
+
+
+def clases_revisadas(elementos, relacion):
+    if not es_equivalencia(elementos, relacion):
+        raise ValueError("con esa relación los grupos se pisarían")
+    return clases(elementos, relacion)
+
+
+def clases_en_cadena(elementos, relacion):
+    grupos = []
+    for x in elementos:
+        suyo = {x}
+        otros = []
+        for grupo in grupos:
+            if any(relacion(x, y) for y in grupo):
+                suyo = suyo | grupo
+            else:
+                otros.append(grupo)
+        grupos = otros + [suyo]
+    return grupos
 
 
 __all__ = list(DE_VARIANTES)

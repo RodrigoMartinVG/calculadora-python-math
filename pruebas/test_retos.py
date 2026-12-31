@@ -429,6 +429,11 @@ IGUALES_PROBLEMAS = {
     "con_mayoria": {"ventaja == 0 → ventaja <= 0"},
     "cuantos_multiplos": {"n % de == 0 → n % de <= 0"},
     # El bucle no pasa de la raíz: el pequeño nunca es mayor que su pareja.
+    # Si hay dos iguales, son la misma fracción. Y en la primera vuelta se compara consigo misma.
+    "la_mayor_de": {
+        "f.num * mejor.den > mejor.num * f.den → f.num * mejor.den >= mejor.num * f.den",
+        "mejor = fracciones[0] → mejor = fracciones[-1]",
+    },
     "suma_de_divisores": {"n % d == 0 → n % d <= 0", "d != n // d → d < n // d"},
 }
 
@@ -487,7 +492,7 @@ def se_acepta(codigo, casos):
     signal.setitimer(signal.ITIMER_REAL, 0.25)
     try:
         exec(codigo, ambiente)
-        return all(motor.iguales(eval(caso, ambiente), eval(esperado)) for caso, esperado in casos)
+        return all(motor.coincide(eval(caso, ambiente), esperado) for caso, esperado in casos)
     except Exception:
         return False
     finally:

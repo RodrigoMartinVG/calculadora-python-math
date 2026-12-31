@@ -34,8 +34,11 @@ from .etapa_6 import (
     subconjuntos,
 )
 from .etapa_7 import distancia, fibonacci, monedas, particiones, subsecuencia
+from .etapa_8 import Fraccion, Polinomio, clases, dividir, es_equivalencia, interseccion
 
 __all__ = [
+    "Fraccion",
+    "Polinomio",
     "a_base",
     "acumular",
     "biseccion",
@@ -43,11 +46,14 @@ __all__ = [
     "buscar_maximo",
     "buscar_ordenada",
     "cifras_binarias",
+    "clases",
     "criba",
     "derivada",
     "determinante",
     "distancia",
+    "dividir",
     "divisores",
+    "es_equivalencia",
     "es_perfecto",
     "es_primo",
     "evaluar",
@@ -57,6 +63,7 @@ __all__ = [
     "hanoi",
     "heron",
     "insercion",
+    "interseccion",
     "mcd",
     "mejor_tramo",
     "mergesort",

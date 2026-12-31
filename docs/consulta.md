@@ -6,17 +6,18 @@ Aprender enseña una cosa detrás de otra. En Consulta se entra con una pregunta
 
 ## Ordenada por lo que se quiere hacer
 
-Nueve temas. Cada uno junta sus recetas, sus algoritmos y sus librerías, y cabe en una pantalla: se ven los nombres, y lo demás se abre.
+Diez temas. Cada uno junta sus recetas, sus algoritmos y sus librerías, y cabe en una pantalla: se ven los nombres, y lo demás se abre.
 
 | Tema | Algoritmos | Librerías |
 |---|---|---|
-| **Números y cálculo exacto** | `raiz`, `heron`, `potencia`, `multiplicar`, `a_base`, `cifras_binarias`, `evaluar` | `math`, `fractions`, `decimal`, `gmpy2` |
+| **Números y cálculo exacto** | `raiz`, `heron`, `potencia`, `multiplicar`, `a_base`, `cifras_binarias`, `evaluar`, `Fraccion` | `math`, `fractions`, `decimal`, `gmpy2` |
 | **Divisores y primos** | `mcd`, `es_primo`, `factorizar`, `divisores`, `es_perfecto`, `criba` | `math`, `sympy` |
 | **Listas: buscar y ordenar** | `buscar_maximo`, `buscar`, `buscar_ordenada`, `insercion`, `mezclar`, `mergesort`, `acumular`, `mejor_tramo` | `bisect`, `collections`, `itertools` |
+| **Conjuntos y grupos** | `interseccion`, `clases`, `es_equivalencia` | `collections`, `pandas` |
 | **Textos y palabras** | `subsecuencia`, `distancia` | `difflib`, `collections` |
 | **Combinaciones y azar** | `pascal`, `factorial`, `permutaciones`, `subconjuntos`, `fibonacci`, `particiones`, `monedas` | `random`, `itertools`, `math` |
 | **Matrices y ecuaciones** | `producto_escalar`, `transpuesta`, `sumar`, `traza`, `producto`, `determinante` | `numpy`, `sympy`, `scipy` |
-| **Funciones y gráficas** | `biseccion` | `matplotlib`, `sympy`, `scipy`, `math` |
+| **Funciones y gráficas** | `biseccion`, `newton`, `derivada`, `trapecio`, `punto_medio`, `simpson`, `Polinomio`, `dividir` | `matplotlib`, `sympy`, `scipy`, `math` |
 | **Redes y simulaciones** | `vida`, `vecinos`, `hanoi` | `networkx`, `random` |
 | **Datos y archivos** | | `statistics`, `pandas`, `collections` |
 

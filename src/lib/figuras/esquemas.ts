@@ -554,6 +554,28 @@ const distancia: Trazo[] = [
 	}))
 ];
 
+/** Fraccion(1, 3) + Fraccion(1, 6): las dos en trozos iguales, y juntas, la mitad. */
+const fracciones: Trazo[] = [
+	...[
+		{ y: 2, den: 3, toma: 1 / 3 },
+		{ y: 22, den: 6, toma: 1 / 6 }
+	].flatMap(({ y, den, toma }, i): Trazo[] => [
+		{ d: caja(1, y, 158, 12), desde: i, clase: 'tenue' },
+		{ d: caja(1, y, 158 * toma, 12), desde: i, clase: 'tinte' },
+		...Array.from({ length: den - 1 }, (_, k) => k + 1).map((k): Trazo => ({
+			d: `M${1 + (158 * k) / den} ${y}v12`,
+			desde: i
+		})),
+		...Array.from({ length: 17 }, (_, k) => k + 1).map((k): Trazo => ({
+			d: `M${1 + (158 * k) / 18} ${y}v12`,
+			desde: 2,
+			clase: 'tenue'
+		}))
+	]),
+	{ d: caja(1, 44, 158, 12), desde: 3, clase: 'tenue' },
+	{ d: caja(1, 44, 79, 12), desde: 3, clase: 'pleno' }
+];
+
 export const esquemas: Record<string, EsquemaDatos> = {
 	factorizar: { fases: 5, trazos: factorizar },
 	divisores: { fases: 3, trazos: divisores },
@@ -585,6 +607,7 @@ export const esquemas: Record<string, EsquemaDatos> = {
 	monedas: { fases: 4, trazos: monedas },
 	subsecuencia: { fases: 2, trazos: subsecuencia },
 	distancia: { fases: 5, trazos: distancia },
+	Fraccion: { fases: 3, trazos: fracciones },
 	acumular: { fases: 6, trazos: acumular },
 	mejor_tramo: { fases: 4, trazos: tramo }
 };

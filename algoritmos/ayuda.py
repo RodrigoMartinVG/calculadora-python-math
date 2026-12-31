@@ -319,6 +319,55 @@ AYUDA = {
     Recuerda lo que ya ha calculado. distancia.cache_clear() lo borra.
     Con textos largos se queda sin espacio: aquí, desde unas 500 letras entre los dos.
     Para esos, distancia_con_tabla.""",
+    "Fraccion": """Una fracción exacta, siempre simplificada: Fraccion(numerador, denominador).
+
+    >>> Fraccion(1, 3) + Fraccion(1, 6)
+    1/2
+    >>> Fraccion(2, 4) == Fraccion(1, 2)
+    True
+
+    Sabe sumar, multiplicar y comparar. Por dentro lleva .num y .den.
+    Solo con enteros. Para calcular, Fraction, de fractions, que además resta y divide.""",
+    "Polinomio": """Un polinomio: la lista de sus coeficientes, empezando por el de mayor grado.
+
+    >>> Polinomio([1, 2]) * Polinomio([1, 3])
+    Polinomio([1, 5, 6])
+    >>> Polinomio([1, 5, 6])(10)
+    156
+
+    Se multiplica con * y se evalúa como una función. Los coeficientes están en .coeficientes.
+    Con más de mil coeficientes, multiplicar tarda: para eso, multiplicar_de_golpe.""",
+    "dividir": """El cociente y el resto de dividir dos polinomios, dados como listas.
+
+    >>> dividir([1, 5, 6], [1, 2])
+    ([1.0, 3.0], [0.0])
+
+    Se recogen los dos a la vez: cociente, resto = dividir(p, q).
+    Con decimales el resto puede quedar en 1e-17 y no en 0: para eso, dividir_exacto.
+    El primer coeficiente de q no puede ser 0.""",
+    "interseccion": """Lo que está en las dos listas, en un conjunto.
+
+    >>> interseccion([3, 1, 2], [2, 3, 5]) == {2, 3}
+    True
+
+    No se repite nada ni se guarda el orden. Con dos conjuntos, lo mismo es a & b.
+    Los elementos pueden ser números, textos o tuplas, pero no listas.""",
+    "clases": """Reparte los elementos en grupos: van juntos los que se relacionan.
+
+    >>> clases([1, 2, 3, 4], lambda x, y: x % 2 == y % 2)
+    [{1, 3}, {2, 4}]
+
+    Solo sale un reparto si la relación es de equivalencia: se mira con es_equivalencia.
+    Compara muchas parejas. Si hay una etiqueta por la que agrupar, clases_por_etiqueta.""",
+    "es_equivalencia": """Dice si una relación sirve para repartir los elementos en grupos.
+
+    >>> es_equivalencia([1, 2, 3], lambda x, y: x % 2 == y % 2)
+    True
+    >>> es_equivalencia([1, 2, 3], lambda x, y: abs(x - y) <= 1)
+    False
+
+    Mira que cada uno se relacione consigo mismo, que valga igual al revés, y que si x va
+    con y, e y con z, x vaya con z. Solo lo comprueba con los elementos que le das.""",
 }
 
 # Las de `algoritmos/variantes.py`.
@@ -1236,4 +1285,126 @@ DE_VARIANTES = {
     inf
 
     La que conviene para buscar en una lista larga: con las que están lejos se rinde enseguida.""",
+    "sumar_fracciones": """La suma de a/b y c/d, simplificada: el numerador y el denominador.
+
+    >>> sumar_fracciones(1, 3, 1, 6)
+    [1, 2]
+
+    Sin clase: los cuatro números van sueltos. Para una sola suma, basta.""",
+    "FraccionPerezosa": """Una fracción que solo se simplifica cuando se le pide.
+
+    >>> FraccionPerezosa(1, 3) + FraccionPerezosa(1, 6)
+    9/18
+    >>> (FraccionPerezosa(1, 3) + FraccionPerezosa(1, 6)).simplificada()
+    1/2
+
+    Hace menos divisiones, pero los números crecen con cada suma.""",
+    "FraccionConEnteros": """Como Fraccion, y además se le puede sumar un entero.
+
+    >>> FraccionConEnteros(1, 2) + 1
+    3/2
+
+    El entero tiene que ir detrás: 1 + FraccionConEnteros(1, 2) falla.""",
+    "FraccionDeEnteros": """Como Fraccion, pero no se deja crear con decimales.
+
+    >>> FraccionDeEnteros(1, 3) + FraccionDeEnteros(1, 6)
+    1/2
+
+    Con FraccionDeEnteros(0.1, 1) da TypeError, en lugar de números sin sentido.""",
+    "PolinomioLimpio": """Como Polinomio, sin los ceros que le sobran delante.
+
+    >>> PolinomioLimpio([0, 0, 3, 1])
+    PolinomioLimpio([3, 1])
+
+    También guarda su propia copia de la lista: si cambia la tuya, el polinomio no.""",
+    "multiplicar_de_golpe": """El producto de dos polinomios largos, con una sola multiplicación.
+
+    >>> multiplicar_de_golpe([1, 2], [1, 3])
+    [1, 5, 6]
+
+    Escribe cada lista como un número enorme. Solo con enteros que no sean negativos.""",
+    "multiplicar_por_columnas": """El producto de dos polinomios, coeficiente a coeficiente.
+
+    >>> multiplicar_por_columnas([1, 2], [1, 3])
+    [1, 5, 6]
+
+    Los mismos productos que la oficial, en otro orden.""",
+    "karatsuba": """El producto de dos polinomios, con tres productos donde harían falta cuatro.
+
+    >>> karatsuba([1, 2], [1, 3])
+    [1, 5, 6]
+
+    Las dos listas tienen que medir lo mismo: 1, 2, 4, 8… Conviene con listas largas.""",
+    "dividir_recursivo": """El cociente y el resto de dos polinomios, llamándose a sí misma.
+
+    >>> dividir_recursivo([1, 5, 6], [1, 2])
+    ([1.0, 3.0], [0.0])
+
+    Hace un paso de la división y le deja el resto a la siguiente llamada.""",
+    "dividir_en_su_sitio": """El cociente y el resto de dos polinomios, en una sola lista.
+
+    >>> dividir_en_su_sitio([1, 5, 6], [1, 2])
+    ([1.0, 3.0], [0.0])
+
+    Hace menos restas. El divisor no puede ser más largo que el dividendo.""",
+    "dividir_sin_ceros": """Como dividir, quitando antes los ceros que le sobran delante al divisor.
+
+    >>> dividir_sin_ceros([1, 5, 6], [0, 1, 2])
+    ([1.0, 3.0], [0.0])
+
+    Entre un divisor que es todo ceros da ZeroDivisionError, como debe ser.""",
+    "dividir_exacto": """Como dividir, con fracciones en lugar de decimales.
+
+    >>> dividir_exacto([1, 5, 6], [1, 2])
+    ([Fraction(1, 1), Fraction(3, 1)], [Fraction(0, 1)])
+
+    El resto es 0 si de verdad es 0. Tarda bastante más.""",
+    "interseccion_con_listas": """Lo que está en las dos listas, comparando cada uno con todos.
+
+    >>> interseccion_con_listas([3, 1, 2], [2, 3, 5])
+    [3, 2]
+
+    Con listas largas tarda muchísimo. Vale para lo que no se puede guardar en un conjunto.""",
+    "interseccion_ordenada": """Lo que está en las dos listas, si las dos vienen ordenadas.
+
+    >>> interseccion_ordenada([1, 2, 3], [2, 3, 5])
+    [2, 3]
+
+    Las recorre una sola vez y no guarda nada más. Sin repetidos.""",
+    "interseccion_de_filas": """Las filas que están en las dos tablas, como tuplas.
+
+    >>> interseccion_de_filas([[1, 2], [3, 4]], [[3, 4]])
+    {(3, 4)}
+
+    Una lista no puede estar en un conjunto. Una tupla, sí.""",
+    "interseccion_en_orden": """Lo de la primera lista que está en la segunda, en su orden.
+
+    >>> interseccion_en_orden([3, 1, 2, 3], [2, 3, 5])
+    [3, 2, 3]
+
+    Devuelve una lista, y conserva también las veces que se repite.""",
+    "clases_con_ejemplo": """Reparte en grupos comparando con uno solo de cada grupo.
+
+    >>> clases_con_ejemplo([1, 2, 3, 4], lambda x, y: x % 2 == y % 2)
+    [{1, 3}, {2, 4}]
+
+    Con pocos grupos compara mucho menos. La relación tiene que ser de equivalencia.""",
+    "clases_por_etiqueta": """Reparte en grupos por una etiqueta: la que da la función.
+
+    >>> clases_por_etiqueta([1, 2, 3, 4], lambda x: x % 2)
+    [{1, 3}, {2, 4}]
+
+    Mira cada elemento una sola vez. Es lo que conviene cuando hay una etiqueta.""",
+    "clases_revisadas": """Como clases, pero se niega si la relación no sirve para repartir.
+
+    >>> clases_revisadas([1, 2, 3, 4], lambda x, y: x % 2 == y % 2)
+    [{1, 3}, {2, 4}]
+
+    Comprobarlo mira todos los tríos: con cien elementos ya se nota.""",
+    "clases_en_cadena": """Reparte en grupos: van juntos también los unidos a través de otros.
+
+    >>> clases_en_cadena([1, 2, 3, 5], lambda x, y: abs(x - y) <= 1)
+    [{1, 2, 3}, {5}]
+
+    Siempre sale un reparto, y no depende del orden. La relación tiene que valer al revés.""",
 }

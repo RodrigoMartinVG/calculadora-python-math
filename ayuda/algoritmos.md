@@ -745,3 +745,114 @@ min(ciudades, key=lambda una: distancia("Madird", una)), get_close_matches("Madi
 ```salida
 ('Madrid', ['Madrid'])
 ```
+
+## Fraccion
+
+recibe: dos enteros, el de arriba y el de abajo, que no sea 0
+da: un objeto que se suma, se multiplica y se compara
+
+En Python es `Fraction`, de `fractions`. Además resta, divide, se mezcla con enteros y se crea desde un texto. Para calcular, usa esa.
+
+```python
+from fractions import Fraction
+
+print(Fraccion(1, 3) + Fraccion(1, 6), Fraction(1, 3) + Fraction(1, 6))
+```
+
+```salida
+1/2 1/2
+```
+
+## Polinomio
+
+recibe: la lista de coeficientes, empezando por el de mayor grado
+da: un objeto que se multiplica y se evalúa en un punto
+
+En NumPy se multiplican dos listas con `np.polymul`. Para tratarlo como un objeto está `Polynomial`, que guarda los coeficientes al revés, y para verlo con letras, `sympy`.
+
+```python
+import numpy as np
+
+print(Polinomio([1, 2]) * Polinomio([1, 3]))
+print(np.polymul([1, 2], [1, 3]))
+```
+
+```salida
+Polinomio([1, 5, 6])
+[1 5 6]
+```
+
+## dividir
+
+recibe: dos listas de coeficientes, el dividendo y el divisor
+da: el cociente y el resto, dos listas
+
+En NumPy es `np.polydiv`. Con números exactos, `div`, de `sympy`.
+
+```python
+import numpy as np
+
+cociente, resto = np.polydiv([1, 5, 6], [1, 2])
+print(dividir([1, 5, 6], [1, 2]))
+print(cociente, resto)
+```
+
+```salida
+([1.0, 3.0], [0.0])
+[1. 3.] [0.]
+```
+
+## interseccion
+
+recibe: dos listas
+da: un conjunto
+
+En Python es un signo entre dos conjuntos: `a & b`. Con una lista a la derecha, `a.intersection(lista)`.
+
+```python
+a, b = [12, 27, 5, 40], [27, 3, 40]
+interseccion(a, b), set(a) & set(b)
+```
+
+```salida
+({40, 27}, {40, 27})
+```
+
+## clases
+
+recibe: una lista, y una función que dice si dos van juntos
+da: una lista de conjuntos
+
+Python no lo trae, porque casi siempre hay una etiqueta por la que agrupar, y eso es más rápido. Para eso está `groupby`, de `pandas`, o un diccionario.
+
+```python
+from collections import defaultdict
+
+edades = [23, 31, 27, 45]
+grupos = defaultdict(set)
+for edad in edades:
+    grupos[edad // 10].add(edad)
+clases(edades, lambda x, y: x // 10 == y // 10), list(grupos.values())
+```
+
+```salida
+([{27, 23}, {31}, {45}], [{27, 23}, {31}, {45}])
+```
+
+## es_equivalencia
+
+recibe: una lista, y una función que dice si dos van juntos
+da: `True` o `False`
+
+Python no lo trae. Con muchos elementos tarda, porque mira todos los tríos: conviene probarlo con unos pocos.
+
+```python
+edades = [23, 31, 27, 45]
+print(es_equivalencia(edades, lambda x, y: x // 10 == y // 10))
+print(es_equivalencia(edades, lambda x, y: abs(x - y) <= 5))
+```
+
+```salida
+True
+False
+```

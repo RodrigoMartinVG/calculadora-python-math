@@ -119,6 +119,8 @@ export interface Arreglo {
 /** Uno de los dos métodos que se comparan. */
 export interface Metodo {
 	funcion: string;
+	/** Cómo se llama, con un hueco para cada dato: `mcd({0}, {1})`. */
+	llamada: string;
 	fuente: string;
 	lineas: string[];
 	/** Las líneas que no están en el otro. */
@@ -193,8 +195,18 @@ export interface Parte {
 	nombre: string;
 }
 
+/** Una expresión con sus datos: en `mcd({0}, {1})`, cada uno en su sitio. Igual que `motor.py`. */
+export const llenar = (llamada: string, datos: string[]) =>
+	llamada.replace(/\{(\d+)\}/g, (_, cual) => datos[Number(cual)] ?? '');
+
+/** Las clases empiezan con mayúscula. Sus casos son expresiones enteras: `a + b`. */
+export const esClase = (nombre: string) => /^\p{Lu}/u.test(nombre);
+
 export interface Algoritmo {
+	/** El nombre de la función, o de la clase. */
 	funcion: string;
+	/** Lo que se ejecuta, con un hueco para cada dato: `mcd({0}, {1})`. */
+	llamada: string;
 	/** El código en Python, tal como se ejecuta. */
 	fuente: string;
 	/** El mismo código línea por línea, ya coloreado (HTML). */

@@ -831,61 +831,107 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 
 **Pregunta de apertura.** ¿Cómo se enseña a Python una clase de número o de objeto que no conoce?
 
+**Presentación.** Escribe `1/2 + 1/3 + 1/6 == 1` y Python contesta `False`. No es un fallo: de fracciones no sabe nada, y las convierte en decimales, que se cortan. Python conoce los números, los textos y las listas. De fracciones, polinomios, horas o cartas de una baraja no sabe nada, hasta que alguien se lo enseña. En esta etapa lo haces tú: dices qué lleva dentro cada cosa, cómo se escribe y qué quiere decir `+` entre dos. Después se usan como si hubieran venido con Python.
+
 **Problema de cierre.** Sumar 1 + 1/2 + 1/3 + … + 1/20 de forma exacta, y ver cuánto se equivocan los decimales.
 
-**El laboratorio gana.** Operar con fracciones y polinomios escribiendo `+` y `*`, y con conjuntos.
+**El laboratorio gana.** Operar con fracciones y polinomios escribiendo `+` y `*`, y con conjuntos. «Lo que hay definido» enseña un objeto por dentro.
 
-**La web tiene que aprender.** Código con clases, y mostrar un objeto por dentro.
+**La web tiene que aprender.** Enseñar una clase entera y seguir uno de sus métodos. Ver un objeto por dentro, con los nombres que se escriben en el código: `self.num`. Una ficha cuyo algoritmo es una expresión, como `Fraccion(1, 3) + Fraccion(1, 6)`, y no una llamada. Conjuntos y funciones de dos datos como entrada.
+
+**Respuesta.** Con una clase: se dice qué guarda cada objeto y qué sabe hacer. Lo que guarda se prepara una vez, al crearlo, y ahí se decide que no pueda existir uno mal hecho. Lo que sabe hacer son funciones que reciben el objeto, y algunas tienen nombres que Python reconoce: `__add__` es lo que ejecuta cuando encuentra un `+`. A partir de ahí el resto del programa no necesita saber cómo está hecho. Es la misma idea de siempre, dar nombre a algo para no tener que pensarlo dos veces. Una función le da nombre a unos pasos, y una clase, a unos datos con sus pasos.
+
+**Problemas mezclados.** Una hora que da la vuelta a medianoche (`Hora`), los cromos que faltan (`cromos_que_faltan`), lo que comparten dos polinomios (`mcd_polinomios`), palabras con las mismas letras (`anagramas`), quién ha ganado (`Marcador`) y una hoja de sudoku (`sudoku_sin_fallos`).
 
 ### 8.1 Fracciones exactas
 
 `Fraccion(num, den)`
 
 - **Sabrás explicar por qué** 1/3 + 1/6 da exactamente 1/2.
-- **Python nuevo:** `class`, `self`, `__init__`, `__add__`, `__mul__`, `__eq__`, `__repr__`, textos con datos `f""`, `raise`.
-- **Dibujo:** barras. *Deja tocar:* Parte dos barras hasta que sus piezas midan lo mismo.
-- **Cambiar:** restar y dividir.
-- **Al límite:** El denominador 0 se rechaza; uno negativo se arregla solo, gracias al signo que devuelve `mcd`.
+- **Se empieza por** un reparto: la mitad, un tercio y un sexto de una herencia. Son justo el total, y Python dice que no llega: 0,9999999999999999. Las piezas de un tercio y las de un sexto no miden lo mismo, y hay que partirlas hasta que sí.
+- **Python nuevo:** `class`, `self`, `__init__`, `__add__`, `__mul__`, `__eq__`, `__repr__` y textos con datos `f""`.
+- **Dibujo:** dos barras del mismo largo, partidas en trozos. Se parten las dos hasta que las piezas miden lo mismo, se juntan, y al final se agrupan las que se pueden. *Deja tocar:* más o menos piezas en cada barra. *Pregunta:* ¿En cuántas piezas hay que partir las dos?
+- **Cambiar:** restar y dividir (`__sub__` y `__truediv__`).
+- **Al límite:** El denominador 0 se rechaza. Uno negativo se arregla solo, gracias al signo que devuelve `mcd`. Sumarle un número entero falla, y con decimales sale un disparate.
+- **Se resuelve:** convertir el entero en fracción (`FraccionConEnteros`) y no dejar que se cree con decimales (`FraccionDeEnteros`).
+- **Variantes:** sin clase, con los cuatro números sueltos (`sumar_fracciones`), y simplificando solo al enseñarla (`FraccionPerezosa`).
+- **En la práctica:** `Fraction`, de `fractions`.
+- **Se mide:** sumar muchas fracciones con la tuya y con `Fraction`.
+- **Una costumbre:** que un objeto no pueda existir mal hecho.
+- **Resolver:** qué falta para el total (`que_sobra`), un decimal escrito como fracción (`desde_decimal`), cuál es mayor sin dividir (`la_mayor_de`) y las fracciones de los egipcios (`egipcia`).
+- **Rómpelo:** el divisor común, siempre positivo. Falta un caso: el denominador negativo.
 
 ### 8.2 Suma y producto de polinomios
 
 `Polinomio(coeficientes)`
 
 - **Sabrás explicar por qué** multiplicar polinomios es multiplicar números sin llevar.
+- **Se empieza por** un huerto cuadrado al que se le añaden 2 metros por un lado y 3 por el otro. Su lado no se sabe, y aun así se puede decir cuánto mide todo. 12 × 13 da 156, y (x + 2)(x + 3), 1, 5 y 6.
 - **Python nuevo:** `__call__`, `enumerate`.
-- **Dibujo:** tabla. *Pregunta:* ¿A qué potencia va este producto?
-- **Cambiar:** sumar polinomios de distinto grado.
-- **Al límite:** Los ceros de delante hacen parecer mayor el grado.
+- **Dibujo:** la tabla de todos los productos. Los que van a la misma potencia caen en la misma diagonal, y debajo se van sumando. *Pregunta:* ¿A qué potencia va este producto?
+- **Cambiar:** sumar polinomios de distinto grado (`__add__`).
+- **Al límite:** Los ceros de delante hacen parecer mayor el grado. Con mil coeficientes en cada uno son más de un millón de productos. Y si cambia la lista con la que se creó, cambia el polinomio.
+- **Se resuelve:** quitar los ceros de delante (`PolinomioLimpio`), multiplicar dos números enormes en lugar de dos listas (`multiplicar_de_golpe`) y guardar una copia (`PolinomioConCopia`).
+- **Variantes:** cada coeficiente de una vez (`multiplicar_por_columnas`) y con tres productos en lugar de cuatro (`karatsuba`).
+- **En la práctica:** `polymul`, de NumPy, y las expresiones de SymPy.
+- **Se mide:** multiplicar dos polinomios largos con la tuya y con NumPy.
+- **Una costumbre:** `__repr__` que se pueda copiar y pegar.
+- **Resolver:** el que vale 0 donde le digas (`desde_raices`), de cuántas maneras salen los dados (`dados`), escribirlo como en un libro (`como_se_escribe`) y ahora sí, llevando (`multiplicar_llevando`).
+- **Rómpelo:** guardar en lugar de sumar. Falta un caso: dos productos que van al mismo sitio.
 
 ### 8.3 División de polinomios
 
 `dividir(p, q)`
 
 - **Sabrás explicar por qué** es la división larga del papel.
-- **Python nuevo:** devolver dos cosas, `try` y `except`.
-- **Dibujo:** tabla. *Pregunta:* ¿Por cuánto hay que multiplicar ahora?
-- **Cambiar:** solo el resto, y compararlo con Horner.
-- **Al límite:** Con decimales el resto no llega a 0: con fracciones sí.
+- **Se empieza por** el huerto de antes, al revés: se sabe cuánto mide todo y cuánto un lado. ¿Y el otro?
+- **Python nuevo:** devolver dos cosas, y recogerlas; `try` y `except`.
+- **Dibujo:** la división larga, con una fila por resta. *Pregunta:* ¿Por cuánto hay que multiplicar ahora?
+- **Cambiar:** dividir entre x − a con una sola fila (`dividir_entre`), y ver que el resto es lo que da Horner.
+- **Al límite:** Con decimales el resto no llega a 0: con fracciones sí. Un 0 delante en el divisor lo rompe. Entre uno más largo no hay nada que dividir.
+- **Se resuelve:** quitar los ceros de delante (`dividir_sin_ceros`) y dividir con fracciones (`dividir_exacto`).
+- **Variantes:** llamándose a sí misma (`dividir_recursivo`) y escribiendo el cociente encima del dividendo (`dividir_en_su_sitio`).
+- **En la práctica:** `polydiv`, de NumPy, y `div`, de SymPy.
+- **Se mide:** dividir con la tuya y con NumPy.
+- **Una costumbre:** recoger solo el error que esperas.
+- **Resolver:** quitar una solución que ya se conoce (`las_que_quedan`), probar varias sin que se pare (`cuales_dividen`), un número en otra base (`en_base`) y el código que descubre un mensaje estropeado (`codigo_de_control`).
+- **Rómpelo:** divide solo el primer coeficiente. Falta un caso: que el divisor no empiece por 1.
 
 ### 8.4 Operaciones con conjuntos
 
 `interseccion(a, b)`
 
 - **Sabrás explicar por qué** un conjunto responde si algo está sin mirarlo todo.
-- **Python nuevo:** `set`, unir con `|`.
-- **Dibujo:** comparador. *Compara:* buscar en una lista y en un conjunto.
-- **Cambiar:** diferencia de dos conjuntos.
-- **Al límite:** Una lista no puede ser elemento de un conjunto.
+- **Se empieza por** dos listas de invitados. ¿A quién conocéis los dos? Con listas se mira cada nombre contra todos los demás.
+- **Python nuevo:** `set`, `add`, y las operaciones `|`, `&` y `-`.
+- **Dibujo:** un armario con casillas: a cada cosa le toca una, y se sabe cuál con una cuenta. Al lado, la lista. *Compara:* cuánto mira la lista y cuánto el conjunto. *Pregunta:* ¿En qué casilla hay que mirar?
+- **Cambiar:** lo que está en uno y no en el otro (`diferencia`).
+- **Al límite:** Una lista no puede ser elemento de un conjunto. Se pierden el orden y las veces.
+- **Se resuelve:** con parejas en lugar de listas (`interseccion_de_filas`), y con una lista que conserva el orden (`interseccion_en_orden`).
+- **Variantes:** con listas (`interseccion_con_listas`) y con las dos ordenadas, avanzando con dos dedos (`interseccion_ordenada`).
+- **En la práctica:** `&`, y `intersection`.
+- **Se mide:** buscar en una lista y en un conjunto.
+- **Una costumbre:** elegir dónde se guarda algo por lo que se le va a preguntar.
+- **Resolver:** si hay repetidos (`hay_repetidos`), la racha más larga (`racha_mas_larga`), a quién puedes conocer (`amigos_de_amigos`) y las letras que faltan (`letras_que_faltan`).
+- **Rómpelo:** en lugar de comparar cosas compara cuántas hay. Falta un caso: mismo tamaño y distinto contenido.
 
 ### 8.5 Relaciones
 
 `clases(elementos, relacion)`
 
 - **Sabrás explicar por qué** una equivalencia reparte todo en grupos que no se pisan.
+- **Se empieza por** una caja de tornillos: dos van juntos si miden lo mismo. Y una fiesta: dos van juntos si se conocen. Con los tornillos sale un reparto, y con la fiesta, no.
 - **Python nuevo:** `all`, `any`.
-- **Dibujo:** nodos. *Deja tocar:* Quita una flecha y mira qué propiedad se rompe.
-- **Cambiar:** decir si una relación es de orden.
-- **Al límite:** Si la relación no es transitiva, los grupos se pisan y el resultado engaña.
+- **Dibujo:** los elementos en círculo, con una línea entre los que se relacionan. Los grupos se colorean según se encuentran. *Deja tocar:* quita una línea y mira qué se rompe. *Pregunta:* ¿Quién va en su grupo?
+- **Cambiar:** decir si una relación sirve para ordenar (`es_orden`).
+- **Al límite:** Si la relación no es transitiva, los grupos se pisan y el resultado engaña. Con muchos elementos y muchos grupos se compara demasiado.
+- **Se resuelve:** comprobarlo antes (`clases_revisadas`) y juntar a los que se relacionan a través de otros (`clases_en_cadena`).
+- **Variantes:** comparando con uno de cada grupo (`clases_con_ejemplo`) y con una etiqueta en lugar de una relación (`clases_por_etiqueta`).
+- **En la práctica:** `groupby`, de pandas, y `defaultdict`.
+- **Se mide:** comparar por parejas y agrupar por etiqueta.
+- **Una costumbre:** comprobar lo que un algoritmo da por hecho.
+- **Resolver:** agrupar por lo que tú digas (`agrupar_por`), los que nadie relaciona (`sueltos`), si es una sociedad (`es_reparto`) y las horas del reloj (`misma_hora`).
+- **Rómpelo:** compara cada uno solo con el anterior. Falta un caso: que los del mismo grupo no estén seguidos.
 
 
 # Bloque 3. Herramientas

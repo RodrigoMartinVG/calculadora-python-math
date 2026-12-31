@@ -120,13 +120,13 @@ export type Mal = 'datos' | 'vale' | 'falla' | 'tarda' | 'esperado';
 
 /** Lo que da cada método con los mismos datos, y cuánto trabaja. */
 export interface Comparacion {
-	/** Los datos, como se escriben entre los paréntesis. */
-	datos: string;
+	datos: string[];
 	medidas: (Resumen & { cuenta: number })[];
 }
 
 /** Las clases de datos que se pueden escribir como entrada. */
-export type Forma = 'numero' | 'lista' | 'matriz' | 'funcion' | 'texto' | 'diccionario';
+export type Forma =
+	'numero' | 'lista' | 'matriz' | 'funcion' | 'relacion' | 'texto' | 'diccionario';
 
 type Ordenes = {
 	medir: { argumentos: [fuente: string, orden: string]; salida: string };
@@ -150,8 +150,8 @@ type Ordenes = {
 	};
 	comparar: {
 		argumentos: [
-			/** El código, su función y las líneas que se cuentan. Sin líneas, las vueltas. */
-			metodos: [fuente: string, funcion: string, lineas: number[]][],
+			/** El código, cómo se llama y las líneas que se cuentan. Sin líneas, las vueltas. */
+			metodos: [fuente: string, llamada: string, lineas: number[]][],
 			entradas: string[],
 			ejemplos: string[]
 		];
@@ -161,7 +161,8 @@ type Ordenes = {
 	pasos: {
 		argumentos: [
 			fuente: string,
-			funcion: string,
+			/** Con un hueco para cada dato: `mcd({0}, {1})`. */
+			llamada: string,
 			entradas: string[],
 			ejemplos: string[],
 			guion: Guion

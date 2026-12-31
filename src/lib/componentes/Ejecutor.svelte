@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import FlaskConical from '@lucide/svelte/icons/flask-conical';
-	import type { Algoritmo } from '#lib/fichas.ts';
+	import { llenar, type Algoritmo } from '#lib/fichas.ts';
 	import { cifras, resumir } from '#lib/figuras/numeros.ts';
 	import { llevarAlLaboratorio } from '#lib/llevar.ts';
 	import { avisarDeMiles, explicar, explicarEntrada, mensajeDe } from '#lib/python/errores.ts';
@@ -34,8 +34,8 @@
 		if (!recorrido) return '';
 		const { expresion, resultado } = recorrido;
 		if (expresion.length <= 60) return `${expresion} = ${resultado}`;
-		const nombres = algoritmo.entradas.map(({ nombre }) => nombre).join(', ');
-		return `${algoritmo.funcion}(${nombres}) = ${resumir(resultado ?? '')}`;
+		const nombres = algoritmo.entradas.map(({ nombre }) => nombre);
+		return `${llenar(algoritmo.llamada, nombres)} = ${resumir(resultado ?? '')}`;
 	});
 
 	function cambiar(entradas: string[], final = false) {
@@ -47,12 +47,12 @@
 		ocupado = true;
 		miles = avisarDeMiles(valores);
 		try {
-			const { fuente, funcion, entradas, guion } = algoritmo;
+			const { fuente, llamada, entradas, guion } = algoritmo;
 			const ejemplos = entradas.map((entrada) => entrada.valor);
 			const r = await python.pedir(
 				'pasos',
 				fuente,
-				funcion,
+				llamada,
 				$state.snapshot(valores),
 				ejemplos,
 				guion
@@ -100,7 +100,7 @@
 		<button
 			type="button"
 			class="discreto"
-			onclick={() => llevarAlLaboratorio(`${algoritmo.funcion}(${valores.join(', ')})`)}
+			onclick={() => llevarAlLaboratorio(llenar(algoritmo.llamada, valores))}
 		>
 			<FlaskConical />Abrir en el laboratorio
 		</button>

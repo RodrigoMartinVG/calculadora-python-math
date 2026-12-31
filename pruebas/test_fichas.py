@@ -54,6 +54,19 @@ def separar_datos(datos):
     return [trozo.strip() for trozo in trozos]
 
 
+def con_huecos(expresion, nombres):
+    """Como en la web: `mcd(a, b)` pasa a `mcd({0}, {1})`."""
+    datos = rf"(?<![\w.])({'|'.join(nombres)})(?!\w)"
+    return re.sub(datos, lambda uno: f"{{{nombres.index(uno[1])}}}", expresion)
+
+
+def da_lo_que_dice(valor, escrito):
+    """Un objeto se compara por cómo se escribe."""
+    if motor.lleva_objetos(valor):
+        return motor.texto(valor) == escrito
+    return repr(valor) == repr(eval(escrito))
+
+
 def separar_bloques(texto):
     return re.findall(r"```([\w-]+)\n(.*?)\n```", texto, re.S)
 
@@ -64,7 +77,7 @@ class Problema:
         self.titulo = texto.split("\n")[0]
         bloques = dict(separar_bloques(texto))
         self.inicio, self.solucion = bloques["empieza"], bloques["resuelto"]
-        self.funcion = re.search(r"^def (\w+)", self.inicio, re.M)[1]
+        self.funcion = re.search(r"^(?:def|class) (\w+)", self.inicio, re.M)[1]
         self.datos = campos(bloques["problema"])
         self.casos = self.datos["casos"]
         self.pistas = re.findall(r"^pista: ", bloques["problema"], re.M)
@@ -85,14 +98,25 @@ class Variante:
         con = self.datos["con"].split(", ") if "con" in self.datos else []
         codigos = [motor.extraer(TODOS, *con)] if con else []
         self.fuente = "\n\n".join([*codigos, motor.extraer(VARIANTES, self.funcion)])
-        self.ejemplos = [f"{self.funcion}({x})" for x in self.datos["datos"].split("; ")]
+
+    def llamada(self, nombres):
+        """Cómo se escribe, con los nombres de los datos. La que no pide alguno no lo recibe."""
+        if "llama" in self.datos:
+            return self.datos["llama"]
+        pide = len(motor.parametros(self.fuente, self.funcion).args)
+        return f"{self.funcion}({', '.join(nombres[:pide])})"
 
     def valen(self, datos):
         """Si con esos datos tiene que dar lo mismo que la oficial."""
         return eval(self.datos["iguales"], vars(algoritmos) | datos)
 
     def iguales(self, una, otra):
-        """Las que se acercan por caminos distintos dicen cuánto se pueden separar."""
+        """Las que se acercan por caminos distintos dicen cuánto se pueden separar.
+
+        Las que no devuelven lo mismo que la oficial, cómo se comparan.
+        """
+        if "compara" in self.datos:
+            return eval(self.datos["compara"], {"una": una, "otra": otra})
         if "margen" in self.datos and una is not None and otra is not None:
             margen = float(self.datos["margen"])
             return math.isclose(una, otra, rel_tol=margen, abs_tol=margen)
@@ -131,8 +155,12 @@ class Ficha:
             "entera": self.datos.get("entera"),
             "ademas": self.datos.get("ademas"),
         }
-        entradas = re.findall(r"\w+ = (.+?)(?=, \w+ = |$)", self.datos["entradas"])
-        self.ejemplo = f"{self.datos['funcion']}({', '.join(entradas)})"
+        entradas = re.findall(r"(\w+) = (.+?)(?=, \w+ = |$)", self.datos["entradas"])
+        self.nombres = [nombre for nombre, _ in entradas]
+        self.valores = [valor for _, valor in entradas]
+        por_defecto = f"{self.datos['funcion']}({', '.join(self.nombres)})"
+        self.llamada = self.datos.get("llamada", por_defecto)
+        self.ejemplo = motor.llenar(con_huecos(self.llamada, self.nombres), self.valores)
 
     def limites(self):
         """Los casos límite: expresión, resultado esperado y comentario."""
@@ -293,7 +321,7 @@ def test_los_casos_limite_son_ciertos(ficha):
         if esperado.endswith("Error"):
             assert e.error["tipo"] == esperado, expresion
             continue
-        assert repr(e.valor) == repr(eval(esperado)), expresion
+        assert da_lo_que_dice(e.valor, esperado), expresion
         dicho = re.search(rf"([\d{MILES}]+|Dos) vueltas", comentario)
         if dicho:
             vueltas = 2 if dicho[1] == "Dos" else int(dicho[1].replace(MILES, ""))
@@ -314,14 +342,15 @@ def test_los_limites_se_resuelven(ficha):
             if esperado.endswith("Error"):
                 assert e.error["tipo"] == esperado, expresion
             else:
-                assert repr(e.valor) == repr(eval(esperado)), expresion
+                assert da_lo_que_dice(e.valor, esperado), expresion
 
 
 def test_ningun_otro_codigo_se_llama_como_el_oficial(ficha):
-    oficial = re.findall(r"^def (\w+)", ficha.fuente, re.M)
+    nombres = r"^(?:def|class) (\w+)"
+    oficial = re.findall(nombres, ficha.fuente, re.M)
     # Menos la de «Rómpelo»: se hace pasar por ella, y se comparan las dos.
     demas = ficha.contenido.replace(ficha.romper["rota"], "")
-    assert not {*re.findall(r"^def (\w+)", demas, re.M)} & {*oficial}
+    assert not {*re.findall(nombres, demas, re.M)} & {*oficial}
 
 
 VARIANTES_Y_FICHAS = [(v, f) for f in map(Ficha, RUTAS) for v in f.variantes]
@@ -356,14 +385,26 @@ def de_ejemplo(ejemplo, azar):
     return range(-5, 50)
 
 
+def sin_los_que_sobran(llamada, sobran):
+    return llamada.replace(f", {', '.join(sobran)})", ")") if sobran else llamada
+
+
 def test_una_variante_hace_lo_mismo_con_los_datos_que_dice(par):
     variante, ficha = par
     funcion, ambiente = ficha.datos["funcion"], dict(vars(algoritmos))
     exec(f"{ficha.fuente}\n\n{variante.fuente}", ambiente)
-    nombres = re.findall(r"(\w+) = ", ficha.datos["entradas"])
-    ejemplos = re.findall(r"\w+ = (.+?)(?=, \w+ = |$)", ficha.datos["entradas"])
+    nombres, ejemplos = ficha.nombres, ficha.valores
     # Lo que tiene un valor por defecto se deja como está: es con el que se comparan.
-    pide = len(ejemplos) - len(motor.parametros(ficha.fuente, funcion).defaults)
+    pide = len(ejemplos)
+    if "llamada" not in ficha.datos:
+        pide -= len(motor.parametros(ficha.fuente, funcion).defaults)
+    llama, llama_otra = (
+        eval(f"lambda {', '.join(nombres[:pide])}: {cual}", ambiente)
+        for cual in (
+            sin_los_que_sobran(ficha.llamada, nombres[pide:]),
+            variante.llamada(nombres[:pide]),
+        )
+    )
     azar, probados = random.Random(1), 0
     al_azar = [de_ejemplo(ejemplo, azar) for ejemplo in ejemplos[:pide]]
     # Casi ninguna lista al azar son monedas de verdad: después, las listas que se enseñan.
@@ -383,9 +424,7 @@ def test_una_variante_hace_lo_mismo_con_los_datos_que_dice(par):
             juegos = ([azar.choice(p) for p in posibles] for _ in range(4000))
         for datos in juegos:
             if variante.valen(dict(zip(nombres, datos, strict=False))):
-                suyos = datos[: len(motor.parametros(variante.fuente, variante.funcion).args)]
-                una = ambiente[funcion](*deepcopy(datos))
-                otra = ambiente[variante.funcion](*deepcopy(suyos))
+                una, otra = llama(*deepcopy(datos)), llama_otra(*deepcopy(datos))
                 assert variante.iguales(una, otra), (datos, una, otra)
                 probados += 1
     assert probados >= hacen_falta
@@ -415,18 +454,16 @@ def test_una_variante_se_puede_medir(par):
             for fuente, (_, cuales) in zip((ficha.fuente, variante.fuente), partes, strict=True)
         ]
     assert len(nombres) == 2
-    ejemplos = re.findall(r"\w+ = (.+?)(?=, \w+ = |$)", ficha.datos["entradas"])
     metodos = [
-        (ficha.fuente, ficha.datos["funcion"], lineas[0]),
-        (variante.fuente, variante.funcion, lineas[1]),
+        (ficha.fuente, con_huecos(ficha.llamada, ficha.nombres), lineas[0]),
+        (variante.fuente, con_huecos(variante.llamada(ficha.nombres), ficha.nombres), lineas[1]),
     ]
     for datos in variante.datos["datos"].split("; "):
-        una, otra = motor.pedir_comparar(metodos, separar_datos(datos), ejemplos)["medidas"]
+        una, otra = motor.pedir_comparar(metodos, separar_datos(datos), ficha.valores)["medidas"]
         assert una["resultado"] and otra["resultado"]
-        if una["resultado"] != otra["resultado"]:
-            nombres_datos = re.findall(r"(\w+) = ", ficha.datos["entradas"])
+        if una["resultado"] != otra["resultado"] and "compara" not in variante.datos:
             valores = [eval(dato) for dato in separar_datos(datos)]
-            if not variante.valen(dict(zip(nombres_datos, valores, strict=False))):
+            if not variante.valen(dict(zip(ficha.nombres, valores, strict=False))):
                 continue  # la ficha ya dice que con esos datos no dan lo mismo
             # Con decimales, la última cifra puede cambiar.
             assert variante.iguales(float(una["resultado"]), float(otra["resultado"]))
@@ -449,7 +486,7 @@ def test_todas_las_variantes_se_ensenan():
     for ruta in RUTAS:
         bloques = separar_bloques(ruta.read_text())
         ensenadas |= {contenido for lenguaje, contenido in bloques if lenguaje == "arreglado"}
-    assert ensenadas == {*re.findall(r"^def (\w+)", VARIANTES, re.M)}
+    assert ensenadas == {*re.findall(r"^(?:def|class) (\w+)", VARIANTES, re.M)}
 
 
 def test_en_la_practica_tiene_todas_sus_partes(ficha):
@@ -479,7 +516,9 @@ def test_se_dice_que_pasa_con_cada_limite(ficha):
             if daba == "MEMORIA":
                 continue  # depende de la memoria que da el navegador: se comprueba en e2e
             nombre = expresion.split("(")[0]
-            if f"def {nombre}(" not in fuentes:  # una cuenta de Python, como `0.1 + 0.2 == 0.3`
+            if not re.search(
+                rf"^(def {nombre}\(|class {nombre}:)", fuentes, re.M
+            ):  # una cuenta de Python, como `0.1 + 0.2 == 0.3`
                 assert repr(eval(expresion)) == daba, expresion
                 continue
             es_la_oficial = nombre == ficha.datos["funcion"]  # con las que se enseñan encima
@@ -490,7 +529,7 @@ def test_se_dice_que_pasa_con_cada_limite(ficha):
             elif daba.endswith("Error"):
                 assert e.error["tipo"] == daba, expresion
             else:
-                assert e.valor == ast.literal_eval(daba), expresion
+                assert da_lo_que_dice(e.valor, daba), expresion
     fallan = {datos["caso"] for datos, _ in ficha.arreglos()}
     assert fallan <= {*antes}
 
@@ -547,8 +586,9 @@ def test_los_numeros_de_los_mezclados_son_ciertos():
 
 def test_los_numeros_del_texto_son_ciertos(ficha):
     """El bloque `datos` dice cómo se calcula cada número que se cuenta en el texto."""
-    variantes = motor.extraer(VARIANTES, *re.findall(r"^def (\w+)", VARIANTES, re.M))
+    variantes = motor.extraer(VARIANTES, *re.findall(r"^(?:def|class) (\w+)", VARIANTES, re.M))
     fuente = "\n\n\n".join([*(modulo.read_text() for modulo in MODULOS), variantes])
+    fuente = re.sub(r"^from \..+$", "", fuente, flags=re.M)  # ya van todas juntas
     solo = cache(lambda expresion: motor.extraer(fuente, expresion))
     ambiente = {
         "vueltas": lambda e: motor.Ejecucion(solo(e.split("(")[0]), e).total_vueltas,

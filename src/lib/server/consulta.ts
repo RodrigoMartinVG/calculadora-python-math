@@ -145,6 +145,7 @@ const ORDEN = [
 	'numeros',
 	'primos',
 	'listas',
+	'grupos',
 	'textos',
 	'azar',
 	'matrices',
@@ -234,6 +235,15 @@ export const librerias = carpeta('librerias')
 	.sort((a, b) => a.nombre.localeCompare(b.nombre));
 export type LibreriaExplicada = (typeof librerias)[number];
 
+/** Cómo se escribe para usarlo: `mcd(a, b)`. Una clase recibe lo que pide su `__init__`. */
+function firmar(nombre: string, codigo: string) {
+	const desde = (que: string) => codigo.slice(codigo.indexOf(que));
+	const pide = /^class /m.test(desde(`class ${nombre}:`))
+		? /def __init__\(self, (.+)\):/.exec(desde(`class ${nombre}:`))
+		: /^def \w+\((.*)\):/.exec(desde(`def ${nombre}(`));
+	return `${nombre}(${pide?.[1] ?? ''})`;
+}
+
 /** Lo que dice help(): qué hace, sus ejemplos y de qué no fiarse. */
 const DICE = new Map(
 	[...archivo('/algoritmos/ayuda.py').matchAll(/^ {4}"(\w+)": """([\s\S]*?)""",$/gm)].map(
@@ -298,7 +308,7 @@ export const algoritmos = funciones.map(({ nombre, id: ficha, titulo, codigo }) 
 	if (!datos) throw new Error(`${donde}: falta qué recibe y qué da`);
 	return {
 		nombre,
-		firma: /^def (.+):/m.exec(codigo.slice(codigo.indexOf(`def ${nombre}(`)))?.[1] ?? nombre,
+		firma: firmar(nombre, codigo),
 		...dice(nombre),
 		recibe: enLinea(datos[1] ?? ''),
 		da: enLinea(datos[2] ?? ''),

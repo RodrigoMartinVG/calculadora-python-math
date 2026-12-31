@@ -389,6 +389,84 @@ except ValueError as error:
 No se pudo: el 0 no tiene inverso
 ```
 
+## Seguir adelante aunque algo falle
+
+Si en `try` salta un error, se pasa a `except` y el programa no se para. Se pone el nombre del error que esperas, y no otro: así los demás se siguen viendo.
+
+```python
+def en_numero(texto):
+    try:
+        return float(texto)
+    except ValueError:
+        return None
+
+
+print([en_numero(x) for x in ["3.5", "siete", "12"]])
+```
+
+```salida
+[3.5, None, 12.0]
+```
+
+# Objetos
+
+## Crear una clase
+
+Una clase dice qué lleva dentro cada objeto, en `__init__`, y qué sabe hacer. `self` es el objeto que está trabajando.
+
+```python
+class Cuenta:
+    def __init__(self, nombre, dinero=0):
+        self.nombre = nombre
+        self.dinero = dinero
+
+    def ingresar(self, cuanto):
+        self.dinero += cuanto
+
+    def __repr__(self):
+        return f"{self.nombre}: {self.dinero} €"
+
+
+ana = Cuenta("Ana")
+ana.ingresar(30)
+print(ana, ana.dinero)
+```
+
+```salida
+Ana: 30 € 30
+```
+
+## Que entienda +, == y los demás signos
+
+Cada signo tiene su método. Estos son los que más se usan.
+
+```python
+class Punto:
+    def __init__(self, x, y):
+        self.x, self.y = x, y
+
+    def __add__(self, otro):  # +
+        return Punto(self.x + otro.x, self.y + otro.y)
+
+    def __eq__(self, otro):  # ==
+        return (self.x, self.y) == (otro.x, otro.y)
+
+    def __lt__(self, otro):  # <, y también lo que usa sorted
+        return (self.x, self.y) < (otro.x, otro.y)
+
+    def __repr__(self):  # cómo se escribe
+        return f"Punto({self.x}, {self.y})"
+
+
+print(Punto(1, 2) + Punto(3, 0), Punto(1, 2) == Punto(1, 2))
+print(sorted([Punto(4, 1), Punto(2, 5)]))
+```
+
+```salida
+Punto(4, 2) True
+[Punto(2, 5), Punto(4, 1)]
+```
+
 # Comprobar y medir
 
 ## Comprobar que una función va bien

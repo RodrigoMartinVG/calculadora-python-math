@@ -18,8 +18,12 @@ def pedir(orden, *argumentos):
     return json.loads(motor.atender(orden, json.dumps(argumentos)))
 
 
+def llamada(funcion, entradas):
+    return f"{funcion}({', '.join(f'{{{i}}}' for i in range(len(entradas)))})"
+
+
 def pasos(fuente, funcion, entradas, ejemplos=None, **guion):
-    return pedir("pasos", fuente, funcion, entradas, ejemplos or entradas, guion)
+    return pedir("pasos", fuente, llamada(funcion, entradas), entradas, ejemplos or entradas, guion)
 
 
 def test_anota_pasos_y_vueltas():
@@ -33,10 +37,10 @@ def test_anota_pasos_y_vueltas():
 
 def test_rechaza_lo_que_no_es_como_el_ejemplo():
     for malo in ["0,1", "", "hola", "True", "[1]", "__import__('os')"]:
-        r = pedir("pasos", MCD, "mcd", [malo, "2"], ["48", "18"], {})
+        r = pasos(MCD, "mcd", [malo, "2"], ["48", "18"])
         assert r == {"entrada_mala": malo, "forma": "numero"}
     for malo in ["3", "[1, 'a']", "[1, 2", "1, 2", "[[1]]"]:
-        r = pedir("pasos", "def f(a):\n    return a", "f", [malo], ["[1, 2]"], {})
+        r = pasos("def f(a):\n    return a", "f", [malo], ["[1, 2]"])
         assert r == {"entrada_mala": malo, "forma": "lista"}
     assert pasos("def f(a):\n    return a", "f", ["[ ]"], ["[1, 2]"])["resultado"] == "[]"
 
@@ -65,9 +69,9 @@ def test_una_funcion_puede_ser_un_dato():
 
 def test_pide_una_funcion_de_un_dato():
     for mala in ["x - 1", "3", "lambda: 3", "lambda x, y: x", "lambda x:", "abs"]:
-        r = pedir("pasos", MITAD, "mitad", [mala, "0", "8"], ["lambda x: x", "0", "1"], {})
+        r = pasos(MITAD, "mitad", [mala, "0", "8"], ["lambda x: x", "0", "1"])
         assert r == {"entrada_mala": mala, "forma": "funcion"}
-    r = pedir("pasos", MCD, "mcd", ["lambda x: x", "2"], ["48", "18"], {})
+    r = pasos(MCD, "mcd", ["lambda x: x", "2"], ["48", "18"])
     assert r == {"entrada_mala": "lambda x: x", "forma": "numero"}
 
 
@@ -312,17 +316,17 @@ def test_una_lista_hecha_de_golpe_es_un_solo_paso():
 def test_un_texto_puede_ser_un_dato():
     lema = "def f(n, de):\n    return de * n"
     assert pasos(lema, "f", ["3", "'A'"], ["2", '"B"'])["resultado"] == "'AAA'"
-    r = pedir("pasos", lema, "f", ["3", "A"], ["2", '"B"'], {})
+    r = pasos(lema, "f", ["3", "A"], ["2", '"B"'])
     assert r == {"entrada_mala": "A", "forma": "texto"}
 
 
 def test_un_diccionario_puede_ser_un_dato():
     fuente = "def apunta(n, vistos):\n    vistos[n] = n\n    return vistos"
-    r = motor.pedir_pasos(fuente, "apunta", ["2", "{1: 1}"], ["3", "{}"], {})
+    r = motor.pedir_pasos(fuente, "apunta({0}, {1})", ["2", "{1: 1}"], ["3", "{}"], {})
     assert r["expresion"] == "apunta(2, {1: 1})" and r["resultado"] == "{1: 1, 2: 2}"
     # Cada paso guarda lo que había entonces, aunque el diccionario sea siempre el mismo.
     assert [paso["variables"]["vistos"] for paso in r["pasos"]] == ["{1: 1}"] + ["{1: 1, 2: 2}"] * 2
-    r = motor.pedir_pasos(fuente, "apunta", ["2", "[]"], ["3", "{}"], {})
+    r = motor.pedir_pasos(fuente, "apunta({0}, {1})", ["2", "[]"], ["3", "{}"], {})
     assert r == {"entrada_mala": "[]", "forma": "diccionario"}
     largo = motor.escribir({n: "a" * 50 for n in range(200)})
     assert largo.startswith("{0: 'aaaa") and largo.endswith("} (200 parejas)")
@@ -345,22 +349,26 @@ def test_cuenta_todas_las_llamadas_aunque_guarde_solo_las_primeras():
 
 def test_compara_dos_metodos_con_los_mismos_datos():
     contar = "def f(a, b):\n    while a > 0:\n        a = a - 1\n    return a"
-    metodos = [(MCD, "mcd", [3]), (contar, "f", [])]
+    metodos = [(MCD, "mcd({0}, {1})", [3]), (contar, "f({0}, {1})", [])]
     r = motor.pedir_comparar(metodos, ["48", " 18 "], ["1", "1"])
-    assert r["datos"] == "48, 18"
+    assert r["datos"] == ["48", "18"]
     assert [(m["resultado"], m["cuenta"]) for m in r["medidas"]] == [("6", 3), ("0", 48)]
     assert motor.pedir_comparar(metodos, ["48", "[1]"], ["1", "1"])["entrada_mala"] == "[1]"
-    sin_fin = motor.pedir_comparar([(contar, "f", [])], ["10**9", "1"], ["1", "1"])
+    sin_fin = motor.pedir_comparar([(contar, "f({0}, {1})", [])], ["10**9", "1"], ["1", "1"])
     assert "entrada_mala" in sin_fin
-    largo = motor.pedir_comparar([(contar, "f", [])], ["1000000000", "1"], ["1", "1"])["medidas"][0]
+    largo = motor.pedir_comparar([(contar, "f({0}, {1})", [])], ["1000000000", "1"], ["1", "1"])[
+        "medidas"
+    ][0]
     assert largo["detenido"] and largo["cuenta"] > 100_000
 
 
 def test_a_cada_metodo_se_le_dan_los_datos_que_pide():
     con = "def con(n, vistos):\n    vistos[n] = n\n    return n"
     sin = "def sin(n):\n    return n"
-    r = motor.pedir_comparar([[con, "con", [2]], [sin, "sin", [2]]], ["7", "{}"], ["3", "{}"])
-    assert r["datos"] == "7, {}"
+    r = motor.pedir_comparar(
+        [[con, "con({0}, {1})", [2]], [sin, "sin({0})", [2]]], ["7", "{}"], ["3", "{}"]
+    )
+    assert r["datos"] == ["7", "{}"]
     assert [(una["resultado"], una["cuenta"]) for una in r["medidas"]] == [("7", 1), ("7", 1)]
 
 
@@ -422,3 +430,86 @@ def test_una_funcion_con_un_fallo_se_rompe_con_los_datos_que_lo_sacan():
     sin_fin = romper("-1", "True")
     assert sin_fin["detenido"] and not sin_fin["bien"]
     assert romper("'a'") == romper("") == {"mal": "datos"}
+
+
+CAJA = """class Caja:
+    def __init__(self, lista):
+        if not lista:
+            raise ValueError("vacía")
+        self.lista = lista
+        self.total = sum(lista)
+
+    def __add__(self, otra):
+        juntas = []
+        for x in otra.lista:
+            juntas.append(x)
+        return Caja(self.lista + juntas)
+
+    def cabe(self, x):
+        return self.total + x < 10
+
+    def __repr__(self):
+        return f"caja de {self.total}\""""
+
+
+def test_sigue_el_metodo_que_usa_la_expresion():
+    frases = "9: Empieza con {self.total}.\n5: Guarda {lista}.\nfin: Devuelve {self.total}."
+    r = pedir(
+        "pasos",
+        CAJA,
+        "Caja({0}) + Caja({1})",
+        ["[1]", "[2, 3]"],
+        ["[1]", "[1]"],
+        {"frases": frases},
+    )
+    assert (r["expresion"], r["resultado"]) == ("Caja([1]) + Caja([2, 3])", "caja de 6")
+    assert r["total_vueltas"] == 2
+    # Crear las dos cajas no se cuenta. Sí se para en la tercera, porque la ficha dice algo de ella.
+    lineas = [(p["linea"], p.get("dentro")) for p in r["pasos"]]
+    assert lineas == [
+        *((n, None) for n in (9, 10, 11, 10, 11, 10, 12)),
+        (5, "__init__"),
+        (12, None),
+    ]
+    assert r["pasos"][0]["variables"] == {
+        "self.lista": "[1]",
+        "self.total": "1",
+        "otra.lista": "[2, 3]",
+        "otra.total": "5",
+    }
+    assert r["columnas"][0] == "x" and "self.lista" in r["columnas"]
+    # A medio hacer, un objeto solo tiene lo que ya se le ha dado.
+    assert r["pasos"][-2]["variables"] == {"lista": "[1, 2, 3]"}
+    assert motor.medir(CAJA, "da Caja([1, 2]).cabe(3)") is True
+    assert motor.Ejecucion(CAJA, "Caja([1, 2]).cabe(3)").funcion == "cabe"
+    assert motor.Ejecucion(CAJA, "Caja([])").error["tipo"] == "ValueError"
+
+
+def test_un_objeto_se_compara_por_como_se_escribe():
+    casos = "Caja([1]) + Caja([2]) = caja de 3; Caja([4]).cabe(5) = True; Caja([1]) = caja de 2"
+    assert [caso["bien"] for caso in motor.pedir_casos(CAJA, casos)] == [True, True, False]
+    suyo = motor.pedir_caso(CAJA, "Caja", "Caja([1]) + Caja([5])", "caja de 6")
+    assert suyo == {
+        "mal": None,
+        "expresion": "Caja([1]) + Caja([5])",
+        "esperado": "caja de 6",
+        "bien": True,
+    }
+    for escrita in ("[1]", "mcd(1, 2)", "Caja(["):
+        assert motor.pedir_caso(CAJA, "Caja", escrita, "caja de 6") == {"mal": "datos"}
+    assert motor.pedir_caso(CAJA, "Caja", "Caja([])", "1") == {"mal": "falla"}
+    rota = CAJA.replace("self.lista + juntas", "juntas")
+    for escrita, bien in (("Caja([0]) + Caja([5])", True), ("Caja([1]) + Caja([5])", False)):
+        assert motor.pedir_romper(rota, CAJA, "Caja", escrita, "True")["bien"] is bien
+
+
+def test_los_conjuntos_se_ensenan_en_orden():
+    assert motor.texto({3, 100, 20}) == "{3, 20, 100}"
+    assert motor.texto({"b", "a"}) == "{'a', 'b'}"
+    assert (motor.texto(set()), motor.texto((1,)), motor.texto((1, [2]))) == (
+        "set()",
+        "(1,)",
+        "(1, [2])",
+    )
+    assert motor.texto(set(range(200))) == "{0, 1, 2, 3, 4, …, 197, 198, 199} (200 elementos)"
+    assert motor.leer_entrada("lambda x, y: x < y") == ("lambda x, y: x < y", "relacion")

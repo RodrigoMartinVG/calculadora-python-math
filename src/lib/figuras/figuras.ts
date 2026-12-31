@@ -14,6 +14,7 @@ import Escalera from './Escalera.svelte';
 import Euclides from './Euclides.svelte';
 import Factorial from './Factorial.svelte';
 import Fibonacci from './Fibonacci.svelte';
+import Fracciones from './Fracciones.svelte';
 import Hanoi from './Hanoi.svelte';
 import Heron from './Heron.svelte';
 import Horner from './Horner.svelte';
@@ -375,5 +376,15 @@ export const figuras: Record<string, Figura> = {
 		componente: Distancia,
 		cabe: palabras,
 		aviso: 'El dibujo sale con dos palabras de entre 1 y 10 letras.'
+	},
+	Fraccion: {
+		componente: Fracciones,
+		cabe: (r) => {
+			const [a, b, c, d] = entradas(r);
+			const parte = (num?: number | null, den?: number | null) =>
+				!!num && !!den && num > 0 && num <= den && den <= 8;
+			return parte(a, b) && parte(c, d);
+		},
+		aviso: 'El dibujo sale con dos fracciones de 0 a 1, partidas en 8 trozos como mucho.'
 	}
 };

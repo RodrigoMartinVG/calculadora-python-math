@@ -135,7 +135,7 @@ function extraerFunciones(modulo: string, funciones: string[], donde: string) {
 	const codigo = funciones
 		.map((funcion) => {
 			const suyo = trozos.find((trozo) =>
-				trozo.replace(/^(@.+\n)+/, '').startsWith(`def ${funcion}(`)
+				new RegExp(`^(@.+\\n)*(def ${funcion}\\(|class ${funcion}:)`).test(trozo)
 			);
 			if (!suyo) throw new Error(`${donde}: no existe la función «${funcion}»`);
 			return suyo.trimEnd();
@@ -187,7 +187,7 @@ function leerProblema(texto: string, donde: string): Problema {
 	const c = campos(codigo('problema'), donde);
 	const inicio = codigo('empieza');
 	return {
-		funcion: /^def (\w+)/m.exec(inicio)?.[1] ?? '',
+		funcion: /^(?:def|class) (\w+)/m.exec(inicio)?.[1] ?? '',
 		titulo,
 		clase: c.opcional('clase'),
 		enunciado: antes,
@@ -226,16 +226,32 @@ function leerRompible(texto: string, donde: string, { funcion, fuente }: Algorit
 const separarDatos = (datos: string) =>
 	(datos.match(/(?:\[(?:[^[\]]|\[[^[\]]*\])*\]|[^,[\]])+/g) ?? []).map((dato) => dato.trim());
 
-/** Las líneas de un código que no están en el otro. El nombre de la función no cuenta. */
+/** Las líneas de un código que no están en el otro. El nombre de la función o la clase no cuenta. */
 function distintas(codigo: string, otro: string) {
-	const lineas = (fuente: string) => fuente.replace(/^def \w+/gm, 'def f').split('\n');
+	const lineas = (fuente: string) => {
+		const clase = /^class (\w+)/m.exec(fuente)?.[1];
+		const comun = clase ? fuente.replaceAll(new RegExp(`\\b${clase}\\b`, 'g'), 'C') : fuente;
+		return comun.replace(/^def \w+/gm, 'def f').split('\n');
+	};
 	const suyas = lineas(otro);
 	return lineas(codigo).flatMap((linea, i) => (suyas.includes(linea) ? [] : [i + 1]));
+}
+
+/** Una expresión con los nombres de los datos pasa a tener huecos: `mcd(a, b)`, `mcd({0}, {1})`. */
+function conHuecos(expresion: string, nombres: string[]) {
+	const datos = new RegExp(`(?<![\\w.])(${nombres.join('|')})(?!\\w)`, 'g');
+	return expresion.replace(datos, (nombre) => `{${nombres.indexOf(nombre)}}`);
+}
+/** Cuántos datos pide una función. */
+function cuantosPide(fuente: string, funcion: string) {
+	const pide = new RegExp(`^def ${funcion}\\((.*)\\):`, 'm').exec(fuente)?.[1] ?? '';
+	return pide.split(',').filter((dato) => dato.trim()).length;
 }
 
 function leerVariante(contenido: string, algoritmo: Algoritmo, donde: string): Variante {
 	const c = campos(contenido, donde);
 	const funcion = c.pedir('funcion');
+	const nombres = algoritmo.entradas.map(({ nombre }) => nombre);
 	/** Las funciones que usa y cuyo trabajo también se cuenta. No se repiten en la pantalla. */
 	const con = c.opcional('con')?.split(', ') ?? [];
 	const suya = deVariantes(funcion, donde);
@@ -247,6 +263,9 @@ function leerVariante(contenido: string, algoritmo: Algoritmo, donde: string): V
 		const [nombre = '', lineas] = parte.split(' = ');
 		return { mide: nombre, lineas };
 	});
+	// La que no apunta nada, por ejemplo, no pide el cuaderno: se queda con los primeros datos.
+	const llama =
+		c.opcional('llama') ?? `${funcion}(${nombres.slice(0, cuantosPide(suya, funcion)).join(', ')})`;
 	const metodo = (cual: number, funcion: string, fuente: string, vista: string, otra: string) => {
 		const { mide: nombre = 'vueltas', lineas } = mide[cual] ?? {};
 		const cuenta =
@@ -255,6 +274,7 @@ function leerVariante(contenido: string, algoritmo: Algoritmo, donde: string): V
 				: (lineas?.split(' + ').map(Number) ?? []);
 		return {
 			funcion,
+			llamada: cual ? conHuecos(llama, nombres) : algoritmo.llamada,
 			fuente,
 			lineas: resaltar(vista),
 			distintas: distintas(vista, otra),
@@ -507,8 +527,17 @@ function leerFicha(ruta: string, contenido: string): Ficha {
 		new RegExp(`\`\`\`${nombre}\\n([\\s\\S]*?)\\n\`\`\``).exec(contenido)?.[1] ?? null;
 
 	const explicadas = campos(bloque('lineas') ?? '', ruta);
+	const entradas = datos
+		.pedir('entradas')
+		.split(/, (?=\w+ = )/)
+		.map((entrada) => {
+			const [nombre = '', valor = ''] = entrada.split(' = ');
+			return { nombre, valor };
+		});
+	const nombres = entradas.map(({ nombre }) => nombre);
 	const algoritmo: Algoritmo = {
 		funcion,
+		llamada: conHuecos(datos.opcional('llamada') ?? `${funcion}(${nombres.join(', ')})`, nombres),
 		fuente,
 		lineas,
 		explicaciones: lineas.map((_, i) => {
@@ -519,13 +548,7 @@ function leerFicha(ruta: string, contenido: string): Ficha {
 			const [desde = 0, hasta = desde] = lineas.split('-').map(Number);
 			return { desde, hasta, nombre };
 		}),
-		entradas: datos
-			.pedir('entradas')
-			.split(/, (?=\w+ = )/)
-			.map((entrada) => {
-				const [nombre = '', valor = ''] = entrada.split(' = ');
-				return { nombre, valor };
-			}),
+		entradas,
 		guion: {
 			invariante: datos.opcional('invariante'),
 			observar: datos.opcional('observar'),

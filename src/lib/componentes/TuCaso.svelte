@@ -2,6 +2,7 @@
 	import Plus from '@lucide/svelte/icons/plus';
 	import { tick } from 'svelte';
 	import type { CasoPropio } from '#lib/almacen.svelte.ts';
+	import { esClase } from '#lib/fichas.ts';
 	import { mensajeDe } from '#lib/python/errores.ts';
 	import { python, type Mal } from '#lib/python/python.svelte.ts';
 
@@ -31,7 +32,12 @@
 	let campoDatos = $state<HTMLInputElement>();
 	let campoEsperado = $state<HTMLInputElement>();
 
-	const ejemplo = $derived(/^\w+\((.*?)\) = /.exec(casos)?.[1] ?? '');
+	/** Con una clase no hay una llamada que completar: se escribe la expresión entera. */
+	const entera = $derived(esClase(funcion));
+	const escrita = (datos: string) => (entera ? datos.trim() : `${funcion}(${datos})`);
+	const ejemplo = $derived(
+		entera ? casos.split(' = ')[0]! : (/^\w+\((.*?)\) = /.exec(casos)?.[1] ?? '')
+	);
 	const junto = (texto: string) => texto.replaceAll(' ', '');
 	const repetido = (expresion: string) =>
 		[...casos.split('; ').map((caso) => caso.split(' = ')[0]!), ...propios.map(([e]) => e)].some(
@@ -44,14 +50,16 @@
 		esperado = '';
 		fallado = null;
 		fallos = 0;
-		datos = propuesto && !repetido(`${funcion}(${propuesto})`) ? propuesto : '';
+		datos = propuesto && !repetido(escrita(propuesto)) ? propuesto : '';
 		await tick();
 		(datos ? campoEsperado : campoDatos)?.focus();
 	}
 
 	const NO: Record<Mal, () => string> = {
 		datos: () =>
-			`Eso no son datos para ${funcion}. Escríbelos como en los otros casos: ${ejemplo}.`,
+			entera
+				? `Escribe algo que use ${funcion}, como en los otros casos: ${ejemplo}.`
+				: `Eso no son datos para ${funcion}. Escríbelos como en los otros casos: ${ejemplo}.`,
 		vale: () => '',
 		falla: () => 'Con esos datos tampoco puede la solución. Prueba con otros.',
 		tarda: () => 'Con esos datos la solución tarda demasiado. Prueba con otros más pequeños.',
@@ -62,7 +70,7 @@
 	async function mirar(evento: SubmitEvent) {
 		evento.preventDefault();
 		if (ocupado) return;
-		if (repetido(`${funcion}(${datos})`)) {
+		if (repetido(escrita(datos))) {
 			mensaje = 'Ese ya está. Prueba con otros datos.';
 			return;
 		}
@@ -103,11 +111,11 @@
 			</p>
 			<div class="fila">
 				<label class="llamada">
-					<span>{funcion}(</span>
+					{#if !entera}<span>{funcion}(</span>{/if}
 					<input
 						bind:this={campoDatos}
 						bind:value={datos}
-						aria-label="Los datos"
+						aria-label={entera ? 'La operación' : 'Los datos'}
 						aria-describedby="{id}-que"
 						placeholder={ejemplo}
 						autocomplete="off"
@@ -115,7 +123,7 @@
 						spellcheck="false"
 						required
 					/>
-					<span>)</span>
+					{#if !entera}<span>)</span>{/if}
 				</label>
 				<label>
 					debe dar

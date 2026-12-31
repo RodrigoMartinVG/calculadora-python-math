@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import type { Predecir, Variante } from '#lib/fichas.ts';
+	import { esClase, llenar, type Predecir, type Variante } from '#lib/fichas.ts';
 	import { cifras, resumir } from '#lib/figuras/numeros.ts';
 	import { llevarAlLaboratorio } from '#lib/llevar.ts';
 	import { avisarDeMiles, explicarEntrada, mensajeDe } from '#lib/python/errores.ts';
@@ -25,19 +25,23 @@
 	let fallo = $state('');
 	let miles = $state('');
 
+	/** Con una clase, los datos sueltos no dicen nada: se escribe lo que se hace con ellos. */
+	const escritos = (datos: string[]) =>
+		esClase(variante.oficial.funcion) ? llenar(variante.oficial.llamada, datos) : datos.join(', ');
+
 	async function medir(tandas: string[][]) {
 		ocupado = true;
 		fallo = '';
 		try {
 			for (const entradas of tandas) {
-				const pedidos = metodos.map(({ fuente, funcion, cuenta }): [string, string, number[]] => [
+				const pedidos = metodos.map(({ fuente, llamada, cuenta }): [string, string, number[]] => [
 					fuente,
-					funcion,
+					llamada,
 					cuenta
 				]);
 				const r = await python.pedir('comparar', pedidos, entradas, ejemplos);
 				if ('entrada_mala' in r) fallo = explicarEntrada(r.entrada_mala, r.forma);
-				else filas = [...filas.filter(({ datos }) => datos !== r.datos), r];
+				else filas = [...filas.filter(({ datos }) => escritos(datos) !== escritos(r.datos)), r];
 			}
 		} catch (error) {
 			fallo = mensajeDe(error);
@@ -47,9 +51,9 @@
 
 	function medirOtros(evento: SubmitEvent) {
 		evento.preventDefault();
-		const escritos = $state.snapshot(valores);
-		miles = avisarDeMiles(escritos);
-		void medir([escritos]);
+		const suyos = $state.snapshot(valores);
+		miles = avisarDeMiles(suyos);
+		void medir([suyos]);
 	}
 
 	/** Lo que da una de las dos, o por qué no da nada. */
@@ -57,8 +61,8 @@
 		resultado !== null ? resumir(resultado) : error ? `falla: ${error.tipo}` : 'no terminó';
 
 	function llevar() {
-		const datos = filas.at(-1)?.datos ?? variante.datos[0]?.join(', ');
-		const llamadas = metodos.map(({ funcion }) => `${funcion}(${datos})`).join(', ');
+		const datos = filas.at(-1)?.datos ?? variante.datos[0]!;
+		const llamadas = metodos.map(({ llamada }) => llenar(llamada, datos)).join(', ');
 		return llevarAlLaboratorio(
 			`from algoritmos.variantes import ${variante.otra.funcion}\n\n${llamadas}`
 		);
@@ -94,11 +98,11 @@
 					</tr>
 				</thead>
 				<tbody>
-					{#each filas as { datos, medidas } (datos)}
+					{#each filas as { datos, medidas } (escritos(datos))}
 						{const mayor = $derived(Math.max(1, ...medidas.map(({ cuenta }) => cuenta)))}
 						{const [una, otra] = $derived(medidas)}
 						<tr>
-							<td class="datos"><code><PorFilas texto={datos} /></code></td>
+							<td class="datos"><code><PorFilas texto={escritos(datos)} /></code></td>
 							{#each medidas as { cuenta, detenido }, i (i)}
 								<td class={{ propia: i === 0 }}>
 									{detenido ? 'más de ' : ''}{cifras(cuenta)}

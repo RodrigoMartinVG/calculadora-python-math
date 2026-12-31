@@ -49,6 +49,11 @@ PALABRAS = {
     ast.ListComp: "una lista hecha de golpe",
     ast.Yield: "yield",
     ast.YieldFrom: "yield from",
+    ast.ClassDef: "class",
+    ast.Set: "Un conjunto",
+    ast.SetComp: "un conjunto hecho de golpe",
+    ast.GeneratorExp: "una cuenta hecha de golpe",
+    ast.Try: "try",
 }
 # Lo que se entiende sin explicarlo: nombres, números, sumar y restar.
 SIN_EXPLICAR = (ast.Module, ast.arguments, ast.arg, ast.expr_context, ast.Name, ast.Expr)
@@ -65,7 +70,17 @@ SIN_EXPLICAR += (
     ast.USub,
     ast.Slice,
     ast.comprehension,
+    ast.ExceptHandler,
 )
+
+
+def suyos(arbol):
+    """Los métodos y los atributos de las clases que se escriben."""
+    dentro = [x for c in ast.walk(arbol) if isinstance(c, ast.ClassDef) for x in ast.walk(c)]
+    metodos = {x.name for x in dentro if isinstance(x, ast.FunctionDef)}
+    return metodos | {
+        x.attr for x in dentro if isinstance(x, ast.Attribute) and isinstance(x.ctx, ast.Store)
+    }
 
 
 def usa(codigo):
@@ -90,6 +105,8 @@ def usa(codigo):
     for r in ast.walk(arbol):
         if isinstance(r, ast.ImportFrom) and r.module == "algoritmos.variantes":
             guardados |= {x.name for x in r.names}
+    # Lo que un objeto guarda y sabe hacer lo dice su clase: `self.num` y `f.simplificada()`.
+    guardados |= suyos(arbol)
     explicaciones = [
         f.body[0].value
         for f in ast.walk(arbol)
@@ -147,6 +164,8 @@ def usa(codigo):
                 cosas.add("un tramo de casillas")
             case ast.Attribute(value=ast.Name(id=libreria), attr=nombre) if libreria in librerias:
                 cosas.add(f"{libreria}.{nombre}")
+            case ast.Attribute(attr=nombre) if nombre in guardados:
+                pass
             case ast.Attribute(attr=nombre):
                 cosas.add(f".{nombre}()")
             case ast.Call(func=ast.Attribute()):
@@ -157,7 +176,9 @@ def usa(codigo):
 
 
 def funciones(codigo):
-    return set(re.findall(r"^def (\w+)", codigo, re.M))
+    """Las que se definen, y también las clases, con lo que guardan sus objetos."""
+    nombres = set(re.findall(r"^(?:def|class) (\w+)", codigo, re.M))
+    return nombres | {f".{x}()" for x in re.findall(r"self\.(\w+) = ", codigo)}
 
 
 def explica(ficha):
@@ -227,5 +248,5 @@ def test_los_mezclados_solo_usan_lo_de_su_etapa(etapa):
 
 
 def test_detecta_lo_que_falta_por_explicar():
-    assert usa("def f(a):\n    return {1, a}") >= {"algo que esta prueba no conoce: Set"}
+    assert usa("del a[0]") >= {"algo que esta prueba no conoce: Delete"}
     assert usa("x = len(a)") == {"=", "len"}
