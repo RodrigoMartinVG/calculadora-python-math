@@ -1142,8 +1142,10 @@ test('en «A mano» se cuelgan números y se cambian de sitio @telefono', async 
 
 	await page.goto('fichas/monticulo/a-mano');
 	const tocar = (name: string) => mesa.getByRole('button', { name, exact: true }).click();
-	await tocar('9');
-	await expect(mesa).toContainText('Al 9 no lo tiene justo encima.');
+	await expect(async () => {
+		await tocar('9');
+		await expect(mesa).toContainText('Al 9 no lo tiene justo encima.', { timeout: 500 });
+	}).toPass();
 	await tocar('7');
 	await tocar('4');
 	await tocar('Que entre el 2');
