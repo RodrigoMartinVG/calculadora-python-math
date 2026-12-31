@@ -283,9 +283,9 @@ hasta: 1000000
 importa: from itertools import accumulate
 importa: import random
 prepara: lista = [random.randrange(100) for _ in range(n)]
-da: 1.5 a 20
+da: 1.1 a 2
 al crecer: se detiene
-explicacion: Unas pocas veces, y ahí se queda. Las dos hacen una suma por número y crean la misma lista. Lo que valía la pena ya lo ha hecho el método: el ahorro está en las preguntas que vienen después, que cuestan una resta con cualquiera de las dos.
+explicacion: Poco, y ahí se queda: no llega al doble. Las dos hacen una suma por número y crean la misma lista. Lo que valía la pena ya lo ha hecho el método: el ahorro está en las preguntas que vienen después, que cuestan una resta con cualquiera de las dos.
 ```
 
 ### Qué límites quita

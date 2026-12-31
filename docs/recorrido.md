@@ -425,7 +425,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Se resuelve:** sumar en céntimos, sin decimales. Si los datos cambian a menudo hace falta otra estructura, y se dice cuál.
 - **Variantes:** sumar cada vez desde el principio (`acumular_desde_cero`), y por rondas (`acumular_por_rondas`), que trabaja más y espera menos: es como lo hace una tarjeta gráfica.
 - **En la práctica:** `accumulate`, de `itertools`, y `cumsum`, en `numpy` y `pandas`.
-- **Se mide:** `acumular` y `accumulate`. Gana unas pocas veces, y ahí se queda.
+- **Se mide:** `acumular` y `accumulate`. Gana poco, sin llegar al doble, y ahí se queda.
 - **Una costumbre:** decir si el último cuenta. En `pandas`, `.loc` lo incluye y `.iloc`, no.
 - **Resolver:** la lluvia entre dos fechas (`lluvia`), lo gastado cada día según el contador (`gasto_por_dia`), cuánta gente duerme cada noche en un hotel (`ocupacion`) y los días seguidos en los que más se anduvo (`mejores_dias`).
 - **Rómpelo:** sumar siempre desde la mayor. Falta un caso: algo que baja, y otro detrás.
