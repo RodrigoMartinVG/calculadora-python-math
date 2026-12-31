@@ -64,7 +64,7 @@ Las fichas nacen ya completas, con los nueve pasos y «Rómpelo». No habrá que
   - [x] Una lectura de principio a fin. Encontró 33 cosas, y están corregidas
   - [x] `@cache` ya no deja a Python fuera de juego con textos largos. Lo descubrió la prueba en el navegador
   - [x] Todo comprobado en Chrome, en Safari y en un teléfono simulado. Salieron dos fallos de verdad: detener un cálculo enorme se llevaba por delante a los que esperaban, y en Safari «Comparar dos funciones» daba por medido lo que no había tardado nada. Corregidos
-- [x] [**Tres arreglos del laboratorio que no esperan**](PRURL), entre la 29 y la 30. Por revisar
+- [x] [**Tres arreglos del laboratorio que no esperan**](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/42), entre la 29 y la 30. Por revisar
   - [x] Las cuentas con matrices que tienen decimales son exactas. En un sistema con infinitas soluciones salía una sola, y de una matriz sin inversa, una inversa falsa
   - [x] Seis botones decían «Lo construirás en la etapa 5» o «en la etapa 6», que ya están hechas. Quitado, y una prueba avisa si vuelve a pasar
   - [x] La norma para los botones que vengan: escriben Python y sus librerías directamente. Está en [docs/laboratorio.md](docs/laboratorio.md#qué-hacer-con-algo-que-ya-existe)
