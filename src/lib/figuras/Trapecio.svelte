@@ -86,17 +86,14 @@
 <p class="titulo" id="trozos">Cuánto se equivoca con cada número de trozos</p>
 <div class="barras" role="group" aria-labelledby="trozos">
 	{#each CUANTOS as cuantos, k (cuantos)}
-		<button
-			type="button"
-			aria-pressed={k === elegido}
-			aria-label="{cuantos} {cuantos === 1 ? 'trozo' : 'trozos'}: se equivoca en {escrito(
-				errores[k]!
-			)}"
-			onclick={() => elegir(k)}
-		>
-			<span>{escrito(errores[k]!)}</span>
+		<button type="button" aria-pressed={k === elegido} onclick={() => elegir(k)}>
+			<span><em class="oculto">Se equivoca en </em>{escrito(errores[k]!)}</span>
 			<i style:height="{mayor > 1e-9 ? (errores[k]! / mayor) * ALTO + 2 : 2}px"></i>
-			<b>{cuantos}</b>
+			<b>
+				<em class="oculto">con </em>{cuantos}<em class="oculto">
+					{cuantos === 1 ? 'trozo' : 'trozos'}
+				</em>
+			</b>
 		</button>
 	{/each}
 </div>

@@ -106,13 +106,10 @@
 	{#each CUANTOS as cuantos, k (cuantos)}
 		{const recta = $derived(escrito(ademas.rectas[k]! - ademas.buena))}
 		{const arco = $derived(escrito(ademas.arcos[k]! - ademas.buena))}
-		<button
-			type="button"
-			aria-pressed={cuantos === n}
-			aria-label="{cuantos} trozos: con rectas se equivoca en {recta}, y con arcos, en {arco}"
-			onclick={() => elegir(cuantos)}
-		>
-			<span>{cuantos}</span><span>{recta}</span><span>{arco}</span>
+		<button type="button" aria-pressed={cuantos === n} onclick={() => elegir(cuantos)}>
+			<span>{cuantos}<i class="oculto"> trozos: con rectas se equivoca en </i></span>
+			<span>{recta}<i class="oculto">, y con arcos, en </i></span>
+			<span>{arco}</span>
 		</button>
 	{/each}
 </div>

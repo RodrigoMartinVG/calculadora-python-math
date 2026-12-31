@@ -151,7 +151,7 @@ abs(newton(lambda x: x**3 - 2 * x - 5, 2) - 2.0945514815) < 1e-9 = True
 
 ## Cambiar
 
-El resultado no cuenta cómo se llegó. Escribe `camino`, que devuelve **la lista de todos los puntos** por los que pasa, desde el primero hasta el último. Si no llega, la devuelve igual: ahí es cuando más interesa verla.
+El resultado no cuenta cómo se llegó. Escribe `camino`, que devuelve **la lista de todos los puntos** por los que pasa, desde el primero hasta el último. Si no llega, la devuelve igual: ahí es cuando más interesa verla. El código de partida ya devuelve una lista, pero solo con el último.
 
 ```cambiar
 funcion: camino
@@ -163,9 +163,9 @@ casos: camino(lambda x: x - 3, 3) = [3]; camino(lambda x: x * x - 12, 4) = [4, 3
 def camino(f, x):
     for _ in range(50):
         if abs(f(x)) < 1e-10:
-            return x
+            return [x]
         x = x - f(x) / derivada(f, x)
-    return None
+    return [x]
 ```
 
 ```solucion

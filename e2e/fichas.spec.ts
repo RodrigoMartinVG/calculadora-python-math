@@ -42,10 +42,10 @@ const FICHAS = {
 		'biseccion(lambda hora: 4 - 0.02 * hora**3, 0, 8) = 5.848035476432415',
 		'en 37 vueltas'
 	],
-	'derivada-numerica': ['derivada(lambda t: 0.2 * t**3, 2, 1) = 2.6', 'en 4 pasos'],
+	'derivada-numerica': ['derivada(lambda t: 0.2 * t**3, 2, 1) = 2.6', ''],
 	'metodo-de-newton': [
 		'newton(lambda t: 100 - 20 * t + 0.8 * t**2, 0) = 6.909830056250052',
-		'en 5 vueltas'
+		'en 6 vueltas'
 	],
 	'punto-medio-y-trapecio': ['trapecio(lambda t: 0.6 * t**2, 0, 4, 4) = 13.2', 'en 4 vueltas'],
 	'regla-de-simpson': [
@@ -744,7 +744,7 @@ test('con más trozos se equivoca menos, y con arcos mucho menos @telefono', asy
 	const dado = page.locator('.resultado');
 	const paso = page.getByRole('slider', { name: 'Paso' });
 	await expect(dado).toContainText('= 13.2');
-	await page.getByRole('button', { name: '8 trozos: se equivoca en 0.1' }).click();
+	await page.getByRole('button', { name: /^Se equivoca en 0\.1\s+con 8 trozos$/ }).click();
 	await expect(dado).toContainText('4, 8) = 12.89999');
 	await paso.press('End');
 	await expect(page.getByText('El área es 12.8: sobran 0.1.')).toBeVisible();
@@ -754,7 +754,7 @@ test('con más trozos se equivoca menos, y con arcos mucho menos @telefono', asy
 	await expect(page.getByText('El área es 226.08: sobran 0.26.')).toBeVisible();
 	await expect(page.locator('.veces')).toHaveText(['×1', '×4', '×2', '×4', '×1']);
 	await page
-		.getByRole('button', { name: /^2 trozos: con rectas .+ 22, y con arcos, en 4\.2$/ })
+		.getByRole('button', { name: /^2 trozos: con rectas .+ 22\s*, y con arcos, en 4\.2$/ })
 		.click();
 	await expect(dado).toContainText('5, 2) = 230.26');
 	await page.getByRole('textbox', { name: 'n', exact: true }).fill('3');

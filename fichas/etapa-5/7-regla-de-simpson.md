@@ -76,7 +76,7 @@ explicacion: Se suman los bordes: los de fuera una vez, los impares cuatro y los
 
 Encima de cada punto sale cuántas veces cuenta. La línea a trazos es lo que haría el trapecio con esos mismos puntos.
 
-Cuando termines, mira la tabla de abajo de arriba abajo. Con el doble de trozos, el error de las rectas se queda en la cuarta parte. ¿Y el de los arcos? Toca cada fila para verla dibujada.
+Cuando termines, lee la tabla fila a fila. Con el doble de trozos, el error de las rectas se queda en la cuarta parte. ¿Y el de los arcos? Toca cada fila para verla dibujada.
 
 ```frases
 2: Se va a partir de {a} a {b} en {n} trozos iguales.

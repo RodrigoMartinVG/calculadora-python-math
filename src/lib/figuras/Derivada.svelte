@@ -59,10 +59,11 @@
 	};
 	let barras = $state<HTMLDivElement>();
 	function mover(evento: KeyboardEvent) {
+		const a = { Home: 0, End: buenas.length - 1 }[evento.key];
 		const salto = SALTOS[evento.key];
-		if (!salto) return;
+		if (a === undefined && !salto) return;
 		evento.preventDefault();
-		elegir(elegida + salto);
+		elegir(a ?? elegida + salto!);
 	}
 	function tocar(evento: PointerEvent) {
 		if (evento.type === 'pointermove' && !evento.buttons) return;
