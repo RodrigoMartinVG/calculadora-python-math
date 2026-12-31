@@ -81,7 +81,7 @@ Los límites **se resuelven en las veinte fichas**, dentro de «Llevar al límit
   - [x] Mandos nuevos: «Siguiente» es el botón principal, también en las fichas, y avanzar solo queda al lado. Lo pediste
   - [x] También desde un archivo `.py`, en «Funciones»: el archivo entero, o una de sus funciones. Lo pediste
   - [x] Todo comprobado en Chrome, en Safari y en un teléfono simulado, con ratón y con teclado
-- [x] Entrega 25, primera parte. **Usarla a solas: por dónde vas y qué repasar**. Por revisar. Cómo es, en [docs/plan.md](docs/plan.md#usarla-a-solas)
+- [x] Entrega 25, primera parte. [**Usarla a solas: por dónde vas y qué repasar**](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/35). Por revisar. Cómo es, en [docs/plan.md](docs/plan.md#usarla-a-solas)
   - [x] Una ficha se puede terminar sin escribir código: leída por un lado, y el reto y los problemas por otro
   - [x] «Seguir» lleva a lo que te falta, y no a la última ficha que abriste para mirar. Al acabar una etapa, lleva a su cierre
   - [x] El repaso, en su página: solo de lo que leíste, con otros números cada vez, y cada pregunta vuelve cuando toca
