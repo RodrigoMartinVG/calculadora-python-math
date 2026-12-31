@@ -440,6 +440,94 @@ biseccion(f, 2, 3), brentq(f, 2, 3)
 (2.0945514815684874, 2.094551481542327)
 ```
 
+## derivada
+
+recibe: una función y un punto. Si se quiere, `h`, cuánto apartarse de él
+da: un número con decimales
+
+Si tienes medidas y no una función, `np.gradient`. Si tienes la fórmula, `diff`, de `sympy`, que da otra fórmula sin ningún error.
+
+```python
+from sympy import diff, symbols
+
+x = symbols("x")
+derivada(lambda x: x**3, 2), diff(x**3, x), diff(x**3, x).subs(x, 2)
+```
+
+```salida
+(12.000000000789157, 3*x**2, 12)
+```
+
+## newton
+
+recibe: una función y un primer intento
+da: un número con decimales, o `None` si no llega
+
+En `scipy` se llama igual. Aquí se trae `optimize` entero para no pisar el tuyo.
+
+```python
+from scipy import optimize
+
+def f(x):
+    return x**3 - 2 * x - 5
+
+newton(f, 2), float(optimize.newton(f, 2))
+```
+
+```salida
+(2.0945514815423265, 2.0945514815423265)
+```
+
+## trapecio
+
+recibe: una función, los dos extremos y en cuántos trozos partir
+da: un número con decimales
+
+Con medidas en lugar de una función, `np.trapezoid`: primero las alturas y después dónde se tomaron.
+
+```python
+import numpy as np
+
+x = np.array([0, 1, 2, 3])
+trapecio(lambda x: x**2, 0, 3, 3), float(np.trapezoid(x**2, x))
+```
+
+```salida
+(9.5, 9.5)
+```
+
+## punto_medio
+
+recibe: lo mismo que `trapecio`
+da: un número con decimales
+
+Python no lo trae. Junto con `trapecio` sirve para saber entre qué dos números está el área.
+
+```python
+punto_medio(lambda x: x**2, 0, 3, 3), trapecio(lambda x: x**2, 0, 3, 3)
+```
+
+```salida
+(8.75, 9.5)
+```
+
+## simpson
+
+recibe: una función, los dos extremos y un número **par** de trozos
+da: un número con decimales
+
+En `scipy`, `quad` elige sola dónde mirar. Da dos números: el área y cuánto se puede equivocar.
+
+```python
+from scipy.integrate import quad
+
+simpson(lambda x: x**4, 0, 1, 10), quad(lambda x: x**4, 0, 1)
+```
+
+```salida
+(0.20001333333333338, (0.2, 2.220446049250313e-15))
+```
+
 ## mergesort
 
 recibe: una lista

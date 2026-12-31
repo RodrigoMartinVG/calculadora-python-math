@@ -474,6 +474,8 @@ def iguales(uno, otro):
     try:
         if isinstance(uno, float) or isinstance(otro, float):
             return math.isclose(uno, otro, rel_tol=1e-9, abs_tol=1e-9)
+        if isinstance(uno, list) and isinstance(otro, list) and len(uno) == len(otro):
+            return all(iguales(x, y) for x, y in zip(uno, otro, strict=True))
         return bool(uno == otro)
     except Exception:  # un arreglo de numpy se compara casilla a casilla: se pasa a lista
         uno, otro = (x.tolist() if hasattr(x, "tolist") else x for x in (uno, otro))

@@ -14,6 +14,8 @@ invariante: expresión que no cambia de una vuelta a otra (opcional)
 observar: expresión que interesa ver en cada vuelta (opcional)
 columnas: variables que salen en la tabla de vueltas; sin esto, todas (opcional)
 curva: f, a, b, la función que se dibuja y entre qué dos puntos, con las variables de cada paso (opcional)
+entera: otra curva, que no cambia: f, min(visto["x"]), max(visto["x"]). `visto` son todos los números por los que pasó cada variable, y `ventana(f, visto["x"], x)`, un tramo redondo donde caben (opcional)
+ademas: lo que el dibujo necesita y el programa no calcula, como lo que saldría con otros datos (opcional)
 resumen: qué hace el algoritmo, en una frase
 aprendes: lo que se aprende a programar; completa «Aprendes…», en la página de la etapa, y empieza por «a»
 siguiente: por qué conviene seguir con la ficha que viene después
@@ -43,7 +45,7 @@ Siempre estos títulos y en este orden. Lo que no es un bloque especial es texto
 
 - **`dibujo`**: el nombre de un dibujo de `src/lib/figuras/` que acompaña lo que se hace en papel, como `suelo`. La lista está en `Bloques.svelte`.
 - **`partes`**: el nombre de cada trozo del código, con sus líneas: `4-5: Seguir con la tira`. Dice para qué sirve, con las palabras de «A mano», y no qué hace cada línea.
-- **`predecir`**: `pregunta`, `respuesta`, `comprobar` y `explicacion`. `comprobar` puede ser `vueltas f(1)`, `veces 5 f(1)` (cuántas veces se ejecuta la línea 5), `ultimo d f(1)` (último valor de `d`) o `tras 3 d f(1)` (lo que vale `d` después de tres vueltas). Con `pista`, la primera vez que se falla no se da la respuesta: se puede volver a intentar. `si 3: …` es la pista para quien contesta 3, y contesta a ese error concreto.
+- **`predecir`**: `pregunta`, `respuesta`, `comprobar` y `explicacion`. `comprobar` puede ser `vueltas f(1)`, `veces 5 f(1)` (cuántas veces se ejecuta la línea 5; con `veces 5+7`, las dos sumadas), `ultimo d f(1)` (último valor de `d`) o `tras 3 d f(1)` (lo que vale `d` después de tres vueltas). Los decimales se redondean a la millonésima, como quien contesta a mano. Con `pista`, la primera vez que se falla no se da la respuesta: se puede volver a intentar. `si 3: …` es la pista para quien contesta 3, y contesta a ese error concreto.
 - **`repaso`**: la pregunta que vuelve a los días, en la página de repaso. Lleva `pregunta`, `comprobar`, `con`, `pista` y `explicacion`. Donde van los datos se escribe el nombre de la entrada entre llaves: `mcd({a}, {b})`. `con` son los juegos de datos, separados por punto y coma: al menos seis, ninguno de los que ya salen en «Predecir», y con cuatro respuestas distintas o más. La explicación tiene que valer para todos. La respuesta no se escribe: la calcula Python.
 - **`tuyo`**: solo en la etapa 1, en cada reto y en cada problema. Son los datos que salen ya puestos al añadir el primer caso propio, para que solo haya que pensar qué debería salir. No pueden ser los de otro caso, y la respuesta tiene que poder calcularse a mano.
 - **`frases`**: qué está por hacer cada línea, con los valores del momento. Se explica abajo.
@@ -96,7 +98,7 @@ De uno en uno: {inicio["exp"] - 1}
 Elevando al cuadrado: {veces[5] + veces[7]}
 ```
 
-En los tres bloques, además de las variables, están `inicio`, con lo que recibió la función, y `veces`, con cuántas veces se llegó a cada línea.
+En los tres bloques, además de las variables, están `inicio`, con lo que recibió la función, `veces`, con cuántas veces se llegó a cada línea, y las funciones de `algoritmos`.
 
 Si la función se llama a sí misma, cambian tres cosas. Los pasos entran en cada llamada, con sus propias variables, y `veces` cuenta las de todas. Las líneas de otra función de la ficha, como `mezclar`, también son pasos si hay frases para ellas, y si no se pasan por alto. Y en lugar de vueltas se cuentan llamadas: `veces 15 mergesort([2, 1])`, con la primera línea de la función.
 
@@ -128,6 +130,7 @@ Qué se aprende al compararlas.
 - **`con`** son las funciones que usa y ya se han visto, como `mezclar`. No se vuelven a enseñar, pero lo que trabajan se cuenta: sus líneas van delante, en ese orden, y son las primeras que numera `mide`.
 - **`datos`** son los números con los que empieza la tabla, separados por punto y coma. También listas: `[2, -5], 3; [1, 0], 2`. Quien la usa puede añadir los suyos.
 - **`iguales`** dice con qué datos dan lo mismo las dos. Las pruebas lo comprueban con cientos de ellos.
+- **`margen`**, si las dos se acercan al mismo número por caminos distintos: qué parte de él se pueden separar, como `0.001`. Sin ponerlo, tienen que coincidir en nueve cifras.
 
 El paso termina con una tabla: qué tienes delante y cuál conviene. Ahí entran los arreglos, la que trae Python, que se ve en el paso siguiente, y las que se escriben en «Resolver».
 

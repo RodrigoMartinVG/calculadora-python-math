@@ -23,8 +23,9 @@
 	const vueltas = $derived.by(() => {
 		if (!recorrido) return '';
 		const { total_vueltas: fuera, total_dentro: dentro, total_llamadas: todas } = recorrido;
-		if (recorrido.llamadas) return `${cifras(todas)} ${todas === 1 ? 'llamada' : 'llamadas'}`;
-		const cuenta = `${cifras(fuera)} ${fuera === 1 ? 'vuelta' : 'vueltas'}`;
+		if (recorrido.llamadas) return ` en ${cifras(todas)} ${todas === 1 ? 'llamada' : 'llamadas'}`;
+		if (!recorrido.columnas.length) return ''; // no tiene ningún bucle
+		const cuenta = ` en ${cifras(fuera)} ${fuera === 1 ? 'vuelta' : 'vueltas'}`;
 		return dentro === null ? cuenta : `${cuenta}, más ${cifras(dentro)} del bucle de dentro`;
 	});
 
@@ -110,7 +111,7 @@
 		{:else if recorrido?.resultado === null}
 			<p class="resultado">{explicar(recorrido, algoritmo.funcion)}</p>
 		{:else if recorrido}
-			<p class="resultado"><code>{cuenta}</code> en {vueltas}</p>
+			<p class="resultado"><code>{cuenta}</code>{vueltas}</p>
 		{:else}
 			<p>Ejecutando…</p>
 		{/if}

@@ -42,6 +42,16 @@ const FICHAS = {
 		'biseccion(lambda hora: 4 - 0.02 * hora**3, 0, 8) = 5.848035476432415',
 		'en 37 vueltas'
 	],
+	'derivada-numerica': ['derivada(lambda t: 0.2 * t**3, 2, 1) = 2.6', 'en 4 pasos'],
+	'metodo-de-newton': [
+		'newton(lambda t: 100 - 20 * t + 0.8 * t**2, 0) = 6.909830056250052',
+		'en 5 vueltas'
+	],
+	'punto-medio-y-trapecio': ['trapecio(lambda t: 0.6 * t**2, 0, 4, 4) = 13.2', 'en 4 vueltas'],
+	'regla-de-simpson': [
+		'simpson(lambda x: 3.14 * (3 - 0.04 * x**2)**2, -5, 5, 4) = 226.3416666666667',
+		'en 3 vueltas'
+	],
 	mergesort: ['mergesort([6, 2, 7, 9, 3, 4, 1, 5]) = [1, 2, 3, 4, 5, 6, 7, 9]', 'en 15 llamadas'],
 	'subarreglo-maximo': ['mejor_tramo([2, -5, 4, -1, 3, -6, 5, -2]) = 6', 'en 8 vueltas'],
 	'juego-de-la-vida': ['vida(tablero) = 5 filas de 5', 'en 5 vueltas, más 25 del bucle de dentro']
@@ -686,6 +696,73 @@ test('una función se escribe como un dato más, y se ve su curva @telefono', as
 	await ejecutar.click();
 	await expect(page.locator('.resultado')).toContainText('1 / x, -1, 8)');
 	expect((await page.locator('.curva').first().getAttribute('d'))?.match(/M/g)?.length).toBe(2);
+});
+
+test('dos puntos se acercan hasta que la curva es una escalera @telefono', async ({ page }) => {
+	await page.goto('fichas/derivada-numerica/ejecutar');
+	const dado = page.locator('.resultado');
+	await expect(dado).toContainText('= 2.6');
+	const lejos = page.getByRole('slider', { name: 'Cuánto se apartan los puntos' });
+	await expect(lejos).toHaveAttribute('aria-valuenow', '0');
+	await lejos.press('ArrowRight');
+	await expect(dado).toContainText('2, 0.1) = 2.402');
+	await expect(lejos).toBeFocused();
+	for (let i = 0; i < 4; i++) await lejos.press('ArrowRight');
+	await expect(lejos).toHaveAttribute('aria-valuetext', /^h = 1e-05, 1\d cifras buenas$/);
+	await lejos.press('End');
+	await expect(dado).toContainText('2, 1e-16) = 0.0');
+	await expect(page.getByText('Los dos puntos son ya el mismo número.')).toBeVisible();
+});
+
+test('se cambia el comienzo hasta que la recta lleva a algún sitio @telefono', async ({ page }) => {
+	await page.goto('fichas/metodo-de-newton/ejecutar');
+	const dado = page.locator('.resultado');
+	const paso = page.getByRole('slider', { name: 'Paso' });
+	const f = page.getByRole('textbox', { name: 'f', exact: true });
+	await paso.press('End');
+	const buenas = async () =>
+		(await page.locator('.escena li b').allInnerTexts()).map((x) => x.replace(/\D/g, '').length);
+	expect(await buenas()).toEqual([0, 0, 1, 3, 5, 16]);
+	await f.fill('lambda x: x**3 - 2 * x + 2');
+	await page.getByRole('button', { name: 'Ejecutar' }).click();
+	await expect(dado).toContainText('= None');
+	await paso.press('End');
+	await expect(page.getByText('Después de 50 vueltas no ha llegado.')).toBeVisible();
+	await page.getByRole('slider', { name: 'Empieza en 0' }).press('Home');
+	await expect(dado).toContainText('= -1.769292354');
+	// Donde está llana, la recta no llega a 0: se dice, y no se inventa un resultado.
+	await f.fill('lambda x: x * x - 4');
+	await page.getByRole('textbox', { name: 'x', exact: true }).fill('0');
+	await page.getByRole('button', { name: 'Ejecutar' }).click();
+	await paso.press('End');
+	await expect(page.locator('.frase')).toHaveText('Falla en la línea 10, y no devuelve nada.');
+	await expect(page.getByText('Esta recta no llega a 0 en ningún sitio.')).toBeVisible();
+});
+
+test('con más trozos se equivoca menos, y con arcos mucho menos @telefono', async ({ page }) => {
+	await page.goto('fichas/punto-medio-y-trapecio/ejecutar');
+	const dado = page.locator('.resultado');
+	const paso = page.getByRole('slider', { name: 'Paso' });
+	await expect(dado).toContainText('= 13.2');
+	await page.getByRole('button', { name: '8 trozos: se equivoca en 0.1' }).click();
+	await expect(dado).toContainText('4, 8) = 12.89999');
+	await paso.press('End');
+	await expect(page.getByText('El área es 12.8: sobran 0.1.')).toBeVisible();
+
+	await page.goto('fichas/regla-de-simpson/ejecutar');
+	await paso.press('End');
+	await expect(page.getByText('El área es 226.08: sobran 0.26.')).toBeVisible();
+	await expect(page.locator('.veces')).toHaveText(['×1', '×4', '×2', '×4', '×1']);
+	await page
+		.getByRole('button', { name: /^2 trozos: con rectas .+ 22, y con arcos, en 4\.2$/ })
+		.click();
+	await expect(dado).toContainText('5, 2) = 230.26');
+	await page.getByRole('textbox', { name: 'n', exact: true }).fill('3');
+	await page.getByRole('button', { name: 'Ejecutar' }).click();
+	await paso.press('End');
+	await expect(page.getByText('El último trozo no tiene pareja')).toBeVisible();
+	const ancho = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+	expect(ancho).toBeLessThanOrEqual(0);
 });
 
 test('la pregunta se contesta solo con el teclado', async ({ page }) => {

@@ -270,6 +270,78 @@ const biseccion: Trazo[] = [
 	{ d: punto(5.848 * 20, grados(5.848)), desde: 4, clase: 'pleno' }
 ];
 
+/** Una función dibujada de lado a lado, de punto en punto. */
+const trazo = (desde: number, hasta: number, f: (x: number) => number) =>
+	`M${Array.from({ length: 33 }, (_, k) => {
+		const x = desde + ((hasta - desde) * k) / 32;
+		return `${x} ${f(x).toFixed(1)}`;
+	}).join('L')}`;
+
+/** derivada: la recta entre dos puntos, cada vez más juntos, hasta ser la cuesta de uno solo. */
+const metros = (x: number) => 56 - 0.2 * (x / 40) ** 3 * 4.1;
+const derivada: Trazo[] = [
+	{ d: trazo(0, 160, metros), desde: 0 },
+	...[40, 20, 4].flatMap((h, i): Trazo[] => {
+		const cuesta = (metros(80 + h) - metros(80 - h)) / (2 * h);
+		const en = (x: number) => (metros(80 + h) + cuesta * (x - 80 - h)).toFixed(1);
+		const solo = i < 2 && { hasta: i + 2 };
+		return [
+			{ d: `M20 ${en(20)}L150 ${en(150)}`, desde: i + 1, ...solo, clase: 'tenue' },
+			{ d: punto(80 - h, metros(80 - h)), desde: i + 1, ...solo, clase: 'pleno' },
+			{ d: punto(80 + h, metros(80 + h)), desde: i + 1, ...solo, clase: 'pleno' }
+		];
+	})
+];
+
+/** newton, con la batería: cada recta sigue el ritmo de ahora y dice dónde se llega a 0. */
+const bateria = (x: number) => 48 - 0.44 * (100 - 20 * (x / 20) + 0.8 * (x / 20) ** 2);
+const newton: Trazo[] = [
+	{ d: 'M0 48H160', desde: 0, clase: 'tenue' },
+	{ d: trazo(0, 160, bateria), desde: 0 },
+	{ d: 'M0 4L100 48', desde: 1, hasta: 3, clase: 'tenue' },
+	{ d: punto(100, bateria(100)), desde: 2, hasta: 4, clase: 'pleno' },
+	{ d: `M60 ${bateria(100) - 0.264 * 40}L${(400 / 3).toFixed(1)} 48`, desde: 3, clase: 'tenue' },
+	{ d: punto(6.9098 * 20, 48), desde: 4, clase: 'pleno' }
+];
+
+/** trapecio, con el velocímetro: cada trozo se cierra con una recta, y luego hay el doble. */
+const velocidad = (x: number) => 54 - 50 * (x / 160) ** 2;
+const trapecio: Trazo[] = [
+	{ d: 'M0 54H160', desde: 0, clase: 'tenue' },
+	...[2, 4].flatMap((n, vez) =>
+		Array.from({ length: n }, (_, i): Trazo => {
+			const [x, ancho] = [(i * 160) / n, 160 / n];
+			return {
+				d: `M${x} 54V${velocidad(x)}L${x + ancho} ${velocidad(x + ancho)}V54z`,
+				desde: vez + 1,
+				...(vez === 0 && { hasta: 2 }),
+				clase: 'tinte'
+			};
+		})
+	),
+	{ d: trazo(0, 160, velocidad), desde: 0 }
+];
+
+/** simpson, con medio tonel: dos rectas por tres puntos, y después un solo arco. */
+const rodaja = (x: number) => 54 - 48 * (1 - 0.5556 * ((x - 80) / 80) ** 2) ** 2;
+const tresPuntos = [0, 80, 160].map((x) => ({ x, y: rodaja(x) }));
+const simpson: Trazo[] = [
+	{ d: 'M0 54H160', desde: 0, clase: 'tenue' },
+	{
+		d: `M${tresPuntos.map(({ x, y }) => `${x} ${y}`).join('L')}`,
+		desde: 1,
+		hasta: 2,
+		clase: 'tenue'
+	},
+	{
+		d: `M0 54V${rodaja(0)}Q80 ${2 * rodaja(80) - rodaja(0)} 160 ${rodaja(160)}V54z`,
+		desde: 2,
+		clase: 'tinte'
+	},
+	{ d: trazo(0, 160, rodaja), desde: 0 },
+	...tresPuntos.map(({ x, y }): Trazo => ({ d: punto(x, y), desde: 1, clase: 'pleno' }))
+];
+
 /** acumular([4, 2, 7, 1, 3]): cada total se apoya en el anterior, y un tramo es una diferencia. */
 const acumular: Trazo[] = [
 	{ d: 'M0 58H160', desde: 0, clase: 'tenue' },
@@ -322,6 +394,10 @@ export const esquemas: Record<string, EsquemaDatos> = {
 	heron: { fases: 3, trazos: heron },
 	cifras_binarias: { fases: 6, trazos: binarias },
 	biseccion: { fases: 4, trazos: biseccion },
+	derivada: { fases: 3, trazos: derivada },
+	newton: { fases: 4, trazos: newton },
+	trapecio: { fases: 2, trazos: trapecio },
+	simpson: { fases: 2, trazos: simpson },
 	mergesort: { fases: 3, trazos: mergesort },
 	acumular: { fases: 6, trazos: acumular },
 	mejor_tramo: { fases: 4, trazos: tramo }

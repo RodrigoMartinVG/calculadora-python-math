@@ -89,6 +89,20 @@ def test_la_curva_se_calcula_entre_los_extremos_de_cada_paso():
     assert r["curvas"][0]["valores"][motor.TRAMOS // 2] is None
 
 
+def test_el_dibujo_puede_pedir_algo_que_el_programa_no_calcula():
+    r = pasos(
+        MITAD,
+        "mitad",
+        ["lambda x: 5.5 - x", "0", "8"],
+        entera='f, min(visto["medio"]), max(visto["b"])',
+        ademas='{"doble": [b * 2, 1 / 3], "nada": float("inf")}',
+    )
+    assert (r["entera"]["desde"], r["entera"]["hasta"]) == (4, 8)
+    assert r["ademas"] == {"doble": [16, 1 / 3], "nada": None}
+    r = pasos(MITAD, "mitad", ["lambda x: 5.5 - x", "0", "8"], ademas="b / a", entera="f, a")
+    assert (r["ademas"], r["entera"]) == (None, None)
+
+
 def test_se_distingue_un_salto_de_un_cero():
     def huecos(funcion, desde=-1.1, hasta=2):
         return motor.trazar_curva(funcion, desde, hasta)["huecos"]
@@ -119,12 +133,31 @@ def test_se_detiene_en_un_bucle_infinito():
     assert caso["detenido"] and not caso["bien"]
 
 
+def test_la_ventana_es_redonda_y_caben_todos():
+    def f(x):
+        return x**3 - 2 * x + 2
+
+    assert motor.ventana(lambda t: 100 - 20 * t + 0.8 * t * t, {0, 5.0, 6.9}, 0) == (0, 8)
+    assert motor.ventana(f, {0, 1.0, 2.5e-10}, 0) == (-1.5, 1.5)
+    assert motor.ventana(f, {0.5, -1.0, 900.0, 0.3, 0.1, 2.5}, 0.5) == (-3, 3)
+    assert motor.ventana(lambda x: x * x - 4, {0}, 0) == (0, 4)
+
+
+def test_la_misma_cuenta_en_varias_lineas_y_sin_restos_de_los_decimales():
+    fuente = "def f(a):\n    b = a - 0.9\n    b = b * 10\n    return b"
+    assert motor.medir(fuente, "veces 2+3 f(1)") == 2
+    assert motor.medir(fuente, "da f(1)") == 1
+
+
 def test_con_un_error_no_se_dice_que_devuelve_algo():
     frases = "fin: Devuelve {a}."
     fuente = "def f(a):\n    b = 6 / a\n    return b"
     assert pasos(fuente, "f", ["2"], frases=frases)["pasos"][-1]["frase"] == "Devuelve 2."
     ultimo = pasos(fuente, "f", ["0"], frases=frases)["pasos"][-1]
-    assert (ultimo["devuelve"], ultimo["frase"]) == ("None", None)
+    assert (ultimo["devuelve"], ultimo["frase"]) == (
+        "None",
+        "Falla en la línea 2, y no devuelve nada.",
+    )
 
 
 def test_explica_los_errores_con_su_linea():

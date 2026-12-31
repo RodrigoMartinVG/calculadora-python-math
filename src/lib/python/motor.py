@@ -26,6 +26,7 @@ MAX_PASOS = 2000  # pasos que se guardan para mostrarlos
 MAX_VUELTAS = 200  # vueltas que se guardan para la tabla
 MAX_ELEMENTOS = 120  # listas más largas se muestran abreviadas
 TRAMOS = 64  # en cuántos trozos se parte una curva para dibujarla
+CONOCIDAS = {nombre: getattr(algoritmos, nombre) for nombre in algoritmos.__all__}
 
 
 class Detenido(Exception):
@@ -126,6 +127,34 @@ def trazar_curva(funcion, desde, hasta, tramos=TRAMOS):
     return {"desde": desde, "hasta": hasta, "valores": valores, "huecos": huecos}
 
 
+def ventana(funcion, vistos, empieza):
+    """Un tramo redondo donde caben el comienzo y todo lo que se vio, si no se fue muy lejos.
+
+    Mide siempre 1, 1.5, 2, 3, 4, 6, 8… a cada lado: así no cambia con cada dato. Si no hace
+    falta mirar por debajo de 0, no se mira.
+    """
+    lejos = sorted(map(abs, vistos))
+    # Con saltos enormes, los que se fueron muy lejos no se enseñan.
+    lejos = max(lejos[-1] if lejos[-1] <= 16 else lejos[(len(lejos) - 1) * 4 // 5], abs(empieza))
+    lejos = lejos if lejos > 1e-6 else 3
+    tope = 2.0 ** math.floor(math.log2(lejos))
+    tope = tope * 1.5 if lejos < tope * 1.5 else tope * 2
+    valores = [altura(funcion, tope * k / TRAMOS) for k in range(TRAMOS + 1)]
+    cruza = any(y is not None and y * (valores[0] or 0) < 0 for y in valores)
+    return (0 if cruza and min(vistos) >= 0 else -tope), tope
+
+
+def limpio(valor):
+    """Listo para el dibujo: solo listas, textos y números que existan."""
+    if isinstance(valor, dict):
+        return {str(k): limpio(v) for k, v in valor.items()}
+    if isinstance(valor, (list, tuple)):
+        return [limpio(x) for x in valor]
+    if isinstance(valor, float) and not math.isfinite(valor):
+        return None
+    return valor if isinstance(valor, (int, float, str)) else None
+
+
 def extraer(modulo, *funciones):
     """Devuelve el código de esas funciones, separadas por una línea en blanco."""
     codigos = {
@@ -194,12 +223,12 @@ class Frase:
 
 def elegir(frases, variables):
     """La primera frase cuya condición se cumple, con los valores del momento."""
-    try:
-        for frase in frases:
+    for frase in frases:
+        try:
             if eval(frase.condicion, dict(variables)):
                 return frase.decir(variables)
-    except Exception:
-        pass  # con datos raros una frase puede no tener sentido: se queda sin decir
+        except Exception:
+            pass  # con datos raros una frase puede no tener sentido: se prueba la siguiente
     return None
 
 
@@ -226,6 +255,8 @@ class Ejecucion:
         pregunta=None,
         comparar=None,
         curva=None,
+        entera=None,
+        ademas=None,
     ):
         self.invariante, self.observar = invariante, observar
         self.frases = leer_guion(frases)
@@ -234,6 +265,8 @@ class Ejecucion:
         self.comparar = [compile(x, "<comparar>", "eval") for x in metodos]
         self.curva = compile(f"({curva})", "<curva>", "eval") if curva else None
         self.curvas = []
+        self.entera = self.ademas = None
+        self.visto = {}
         self.lineas = 0
         self.veces = Counter()
         self.inicio = None
@@ -252,7 +285,7 @@ class Ejecucion:
         self.valor = self.error = None
         self.detenido = False
 
-        ambiente = {nombre: getattr(algoritmos, nombre) for nombre in algoritmos.__all__}
+        ambiente = dict(CONOCIDAS)
         ambiente["·nombrar"] = nombrar
         try:
             llamada, self.funcion = preparar(expresion)
@@ -274,6 +307,18 @@ class Ejecucion:
             self.detenido = True
         except Exception as error:
             self.error = explicar_error(error)
+        if self.inicio and not self.detenido:
+            self.entera = self.al_final(entera and f"trazar({entera})")
+            self.ademas = limpio(self.al_final(ademas))
+
+    def al_final(self, expresion):
+        """Lo que un dibujo necesita y el programa no calcula. Sabe por dónde pasó cada variable."""
+        try:
+            sabe = CONOCIDAS | self.inicio
+            sabe |= {"visto": self.visto, "trazar": trazar_curva, "ventana": ventana}
+            return eval(expresion, sabe) if expresion else None
+        except Exception:
+            return None
 
     def seguir(self, marco, evento, dato):
         if marco.f_code.co_filename != ARCHIVO:
@@ -341,16 +386,21 @@ class Ejecucion:
             self.cerrar_vuelta(variables)
             self.finales = dict(variables)
         self.total_pasos += 1
+        for nombre, valor in variables.items():
+            if type(valor) in (int, float):
+                self.visto.setdefault(nombre, set()).add(valor)
         if len(self.pasos) < MAX_PASOS:
             paso = {"linea": linea, "variables": {k: texto(v) for k, v in variables.items()}}
             if self.recursiva:
                 paso["llamada"] = self.pendientes[-1] if self.pendientes else 0
             if dentro:
                 paso["dentro"] = dentro
-            # La ficha puede mirar también con qué se empezó y cuántas veces pasó cada línea.
-            variables = {**variables, "inicio": self.inicio, "veces": self.veces}
+            # La ficha puede mirar también con qué se empezó y cuántas veces pasó cada línea, y
+            # usar los demás algoritmos.
+            variables = {**CONOCIDAS, **variables, "inicio": self.inicio, "veces": self.veces}
             if evento == "return":
-                paso.update(devuelve=texto(dato), frase=None)
+                paso.update(devuelve=texto(dato))
+                paso["frase"] = f"Falla en la línea {linea}, y no devuelve nada."
                 if self.roto is not marco:
                     paso["frase"] = elegir(self.frases.get("fin", []), variables)
             else:
@@ -470,23 +520,30 @@ def separar_casos(bloque):
     return [tuple(caso.strip().rsplit(" = ", 1)) for caso in bloque.split(";")]
 
 
+def entero_si_puede(valor):
+    """Como se contesta a mano: ni 6.0 ni 2.9999999997, sino 6 y 3."""
+    if not isinstance(valor, float):
+        return valor
+    valor = round(valor, 6)
+    return int(valor) if valor.is_integer() else valor
+
+
 def medir(fuente, orden):
-    """'vueltas f(1)', 'veces 5 f(1)', 'ultimo d f(1)', 'tras 2 d f(1)' o 'da f(1)'"""
+    """'vueltas f(1)', 'veces 5+7 f(1)', 'ultimo d f(1)', 'tras 2 d f(1)', 'da f(1)'"""
     que, resto = orden.split(" ", 1)
     if que == "da":
-        return Ejecucion(fuente, resto).valor
+        return entero_si_puede(Ejecucion(fuente, resto).valor)
     if que == "vueltas":
         return Ejecucion(fuente, resto).total_vueltas
     if que == "tras":  # lo que vale una variable después de esas vueltas
         cuantas, nombre, expresion = resto.split(" ", 2)
         escrito = Ejecucion(fuente, expresion).vueltas[int(cuantas)]["valores"][nombre]
-        valor = ast.literal_eval(escrito)
-        return int(valor) if valor == int(valor) else valor
+        return entero_si_puede(ast.literal_eval(escrito))
     dato, expresion = resto.split(" ", 1)
     ejecucion = Ejecucion(fuente, expresion)
     if que == "veces":
-        return ejecucion.veces[int(dato)]
-    return ejecucion.finales[dato]
+        return sum(ejecucion.veces[int(linea)] for linea in dato.split("+"))
+    return entero_si_puede(ejecucion.finales[dato])
 
 
 def forma(valor):
@@ -548,6 +605,8 @@ def pedir_pasos(fuente, funcion, entradas, ejemplos, guion):
         "llamadas": e.llamadas if e.recursiva else None,
         "total_llamadas": e.total_llamadas,
         "curvas": e.curvas,
+        "entera": e.entera,
+        "ademas": e.ademas,
     }
 
 

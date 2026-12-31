@@ -459,7 +459,11 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 
 **Presentación.** Hasta aquí las respuestas eran exactas. Pero la raíz de 20 tiene infinitas cifras, y para muchas ecuaciones no hay ninguna fórmula. En estas siete fichas se empieza por una respuesta mala y se mejora, una vuelta tras otra, hasta que el error ya no importa. Verás por qué un decimal casi nunca es exacto, cómo se busca el punto en el que una función vale 0, y cómo se mide lo que sube una curva y el área que encierra. Y las funciones pasan a ser un dato más, que se le da a otra función.
 
-**Problema de cierre.** Hallar el interés de un préstamo sabiendo solo la cuota: no hay fórmula, pero sí bisección.
+**Respuesta.** Con un intento, una forma de mejorarlo y una forma de saber cuándo parar. Lo que cambia es lo que se aprovecha de la función. Si solo se miran signos, como en la bisección, se gana una cifra cada tres o cuatro vueltas, y siempre se llega. Si se mira también hacia dónde va, como hacen Newton y Herón, las cifras se duplican, y a veces no se llega. Y con las áreas pasa igual: una recta por trozo está bien, y un arco, mucho mejor. Siempre hay un error, pero se sabe cuánto es y se decide cuánto importa. Acercarse más de la cuenta también es un error: los decimales se acaban.
+
+**Problemas mezclados.** Repartir una cuenta sin perder céntimos (`repartir`), cuánto se tarda en llegar al doble (`anos_para_doblar`), la mitad del camino (`mitad_del_camino`), por dónde entra un socorrista en el agua (`por_donde_entra`), una suma que no se acaba (`exponencial`) y lo que mide un lago (`area_del_lago`).
+
+**Problema de cierre.** Hallar el interés de un préstamo sabiendo solo la cuota: no hay fórmula, pero sí bisección. Pides 12 000 euros y pagas 300 al mes durante 48 meses.
 
 **El laboratorio gana.** Resolver ecuaciones, derivar, integrar y dibujar funciones con `matplotlib`.
 
@@ -524,40 +528,72 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 `derivada(f, x, h)`
 
 - **Sabrás explicar por qué** acercar demasiado los puntos empeora el resultado.
-- **Python nuevo:** valores por defecto `h=1e-6`.
-- **Dibujo:** gráfica. *Deja tocar:* Acerca los dos puntos y mira el error bajar y volver a subir.
-- **Cambiar:** derivada con un solo lado, y comparar el error.
-- **Al límite:** En un pico, como el de `abs`, responde 0 aunque no hay derivada.
+- **Se empieza por** un tren que arranca: a los `t` segundos lleva recorridos 0,2 · t³ metros. ¿A qué velocidad va justo a los 2 segundos? En un instante no se mueve nada, así que hay que mirar un poco antes y un poco después.
+- **Python nuevo:** valores por defecto, `h=1e-6`, y nombrar un dato al llamar. En la práctica, `np.gradient()` y `sp.diff()`.
+- **Dibujo:** gráfica. *Deja tocar:* Acerca los dos puntos y mira cuántas cifras buenas hay: suben hasta diez y vuelven a bajar a ninguna. De cerca, la curva se vuelve recta, y más cerca todavía, una escalera: son los decimales que existen.
+- **Cambiar:** derivada con un solo lado (`derivada_hacia_delante`), y comparar el error.
+- **Al límite:** En un pico, como el de `abs`, responde 0 aunque no hay derivada. En un salto da un número enorme. Con x muy grande, sumarle una millonésima no lo mueve, y da 0. Y con `h` igual a 0 no hay nada que dividir.
+- **Se resuelve:** comparar lo que sube a cada lado, y elegir `h` en proporción a `x`.
+- **Variantes:** acercarse hasta que deje de mejorar (`derivada_acercando`), que encuentra `h` sola. Y juntar dos malas para hacer una buena (`derivada_afinada`), la idea que después da Simpson.
+- **En la práctica:** `np.gradient` cuando hay medidas y no una función, y `sympy` cuando hay fórmula y se quiere otra.
+- **Se mide:** las diferencias de una lista larga, con un bucle y con `np.gradient`.
+- **Una costumbre:** un valor por defecto para lo que casi nadie cambia.
+- **Resolver:** la velocidad con una medida por segundo (`velocidades`), cuánto importa medir mal (`margen_de`), dónde sube más deprisa (`mas_empinado`) y el punto más alto (`mas_alto`), con bisección.
+- **Rómpelo:** no mirar nunca por debajo de 0, porque «antes de salir no hay nada». Falta un caso: medir en el 0.
 
 ### 5.5 Método de Newton
 
 `newton(f, x)`
 
 - **Sabrás explicar por qué** cerca de la solución, las cifras correctas se duplican en cada vuelta.
-- **Python nuevo:** nada, solo lo ya visto.
-- **Dibujo:** gráfica. *Enseña el fallo:* Elige un punto de partida desde el que no llega.
-- **Cambiar:** devolver todo el camino.
-- **Al límite:** Sin solución real salta sin parar: se detiene a las 50 vueltas.
+- **Se empieza por** la batería de un móvil. A las 0 horas marca 100 y baja 20 por hora, así que dice que quedan 5 horas. Pero cada vez gasta menos: cuando se mira otra vez, la cuenta cambia. ¿Cuándo se apaga?
+- **Python nuevo:** nada, solo lo ya visto. En la práctica, `optimize.newton()`.
+- **Dibujo:** gráfica. *Enseña el fallo:* La recta que sigue el ritmo de ahora, y dónde llega a 0. Con otra curva da vueltas entre dos puntos sin llegar nunca, y hay que mover el comienzo hasta encontrar uno desde el que sí llegue.
+- **Cambiar:** devolver todo el camino (`camino`).
+- **Al límite:** Sin solución real salta sin parar, y se detiene a las 50 vueltas. Con solución también puede quedarse dando vueltas. Si empieza donde la curva está plana, divide entre 0. Y si la curva toca el 0 sin cruzarlo, va despacio.
+- **Se resuelve:** no dejarle salir de un tramo con cambio de signo (`newton_sin_salirse`), y apartarse un poco si está plano (`newton_con_empujon`).
+- **Variantes:** con la recta de los dos últimos puntos (`secante`), que gasta más vueltas y menos cuentas. Y sin repetir ninguna (`newton_guardando`).
+- **En la práctica:** `newton`, de `scipy`. Si no se le da la pendiente, usa la secante.
+- **Se mide:** diez mil ecuaciones a la vez, una por una y con una lista de `numpy`.
+- **Una costumbre:** un tope de vueltas en todo bucle que podría no acabar, y decir que no se ha llegado.
+- **Resolver:** una raíz cualquiera (`raiz_n`), dividir sin dividir (`inverso`), a cuántos sitios distintos llega (`destinos`) y el cero de un polinomio con Horner (`cero_exacto`).
+- **Rómpelo:** preguntar si vale 0 justo. Falta un caso: una solución que no se pueda guardar.
 
 ### 5.6 Punto medio y trapecio
 
 `trapecio(f, a, b, n)`
 
 - **Sabrás explicar por qué** con el doble de trozos, el error se divide entre cuatro.
-- **Python nuevo:** dibujar con `matplotlib`.
-- **Dibujo:** gráfica. *Deja tocar:* Añade trozos y mira el área que falta.
-- **Cambiar:** regla del punto medio.
-- **Al límite:** Con muy pocos trozos puede saltarse un pico entero.
+- **Se empieza por** el mismo tren, al revés: solo se ve el velocímetro, que marca 0,6 · t². ¿Cuántos metros ha recorrido en 4 segundos? Lo que se recorre es el área que queda debajo de la curva.
+- **Python nuevo:** en la práctica, `np.trapezoid()`, y colorear debajo de una curva con `plt.fill_between()`.
+- **Dibujo:** gráfica. *Deja tocar:* Añade trozos y mira el área que sobra, y cuánto baja el error cada vez.
+- **Cambiar:** regla del punto medio (`punto_medio`), que se equivoca la mitad y hacia el otro lado.
+- **Al límite:** Con muy pocos trozos puede saltarse un pico entero. Si la función se dispara en un extremo, falla o no tiene respuesta. Y con 0 trozos, tampoco.
+- **Se resuelve:** partir en el doble hasta que dos resultados seguidos coincidan (`trapecio_afinando`).
+- **Variantes:** con rectángulos (`area_con_rectangulos`), donde el error solo baja a la mitad. Y mirando una sola vez cada altura (`trapecio_sin_repetir`).
+- **En la práctica:** `np.trapezoid`, que trabaja con medidas, y la gráfica con el área pintada.
+- **Se mide:** un millón de trozos, con un bucle y con `numpy`.
+- **Una costumbre:** probar primero con algo de lo que se sepa la respuesta.
+- **Resolver:** los litros que salieron de un grifo (`litros`), el área entre dos curvas (`area_entre`), cuándo se llega (`cuando_llega`) y lo que mide un camino (`largo`).
+- **Rómpelo:** avanzar sumando el ancho hasta llegar al final. Falta un caso: unos trozos que no se guarden justos.
 
 ### 5.7 Regla de Simpson
 
 `simpson(f, a, b, n)`
 
 - **Sabrás explicar por qué** con los mismos puntos acierta mucho más.
-- **Python nuevo:** nada, solo lo ya visto.
-- **Dibujo:** gráfica. *Compara:* trapecio y Simpson con los mismos puntos.
-- **Cambiar:** avisar si n es impar.
-- **Al límite:** Con un número impar de trozos da un resultado malo sin avisar.
+- **Se empieza por** un tonel. En 1615, Kepler publicó cómo calcular cuánto cabe en uno con tres medidas: arriba, en medio y abajo. La de en medio cuenta cuatro veces.
+- **Python nuevo:** nada, solo lo ya visto. En la práctica, `quad()`, de `scipy`.
+- **Dibujo:** gráfica. *Compara:* trapecio y Simpson con los mismos puntos: rectas contra arcos. Encima de cada punto, cuántas veces cuenta, y debajo, lo que se equivoca cada uno con 2, 4, 8 y 16 trozos.
+- **Cambiar:** avisar si n es impar (`simpson_avisando`).
+- **Al límite:** Con un número impar de trozos da un resultado malo sin avisar. Y con una función que da saltos casi no gana nada a las rectas.
+- **Se resuelve:** poner un trozo más si son impares (`simpson_par`). Los saltos no piden código: se corta en ellos y se mide cada parte.
+- **Variantes:** con dos trapecios (`simpson_con_trapecios`): el mismo número por otro camino. Y eligiendo dónde mirar (`gauss_de_tres`): tres puntos por trozo, y ninguno en el borde.
+- **En la práctica:** `quad`, de `scipy`, que se esfuerza más donde hace falta, da también el error y llega hasta el infinito.
+- **Se mide:** `simpson` con más y más trozos, y `quad`.
+- **Una costumbre:** devolver también cuánto te puedes equivocar.
+- **Resolver:** un tonel con tres medidas (`tonel`), la temperatura media de un día (`media_de`), cuánta gente mide entre dos alturas (`entre`) y cuántos trozos hacen falta (`trozos_para`).
+- **Rómpelo:** dividir el tramo sin decimales. Falta un caso: uno que no se reparta justo.
 
 
 ## Etapa 6. Recursión

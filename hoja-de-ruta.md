@@ -30,7 +30,16 @@ Las fichas nacen ya completas, con los nueve pasos y «Rómpelo». No habrá que
     - [x] Bisección, con la pregunta de qué mitad conserva el cambio de signo
     - [x] Una lectura de principio a fin. Encontró 46 cosas, y están corregidas. La más seria: una variante que se presentaba como más rápida hacía casi el doble de cuentas
     - [x] Todo comprobado en Chrome, en Safari y en un teléfono simulado. Salió un fallo de verdad: buscar «raíz» rompía Consulta. Corregido, y ahora la web no se puede construir si algo se repite ahí
-  - [ ] Derivada, Newton, trapecio y Simpson, los problemas mezclados y el cierre
+  - [ ] Segunda parte: las otras cuatro fichas, los problemas mezclados y el cierre. En marcha
+    - [x] Qué lleva cada una, en [docs/recorrido.md](docs/recorrido.md#54-derivada-numérica)
+    - [x] Derivada, acercando los dos puntos hasta que la curva se vuelve recta, y después una escalera
+    - [x] Newton, con la recta que sigue el ritmo de ahora y un comienzo que se puede mover
+    - [x] Trapecio, con lo que se equivoca según el número de trozos
+    - [x] Simpson, con arcos en lugar de rectas y los mismos puntos
+    - [x] Seis problemas mezclados, y el cierre: el interés de un préstamo sabiendo solo la cuota
+    - [x] Si una función acaba en un error, «Ejecutar» dice en qué línea se para. Antes decía que devolvía `None`
+    - [ ] Una lectura de principio a fin
+    - [ ] Todo comprobado en Chrome, en Safari y en un teléfono simulado
 - [ ] Entrega 28. **La etapa 6, Recursión**: las cinco que faltan, los problemas mezclados y el cierre. Factorial pasa a explicar la recursión, y Mergesort deja de hacerlo
 - [ ] Entrega 29. **La etapa 7, Recordar**: sus cinco fichas, los mezclados y el cierre. La web aprende a dibujar diccionarios, y llamadas que ya no se repiten
 - [ ] Entrega 30. **La etapa 8, Construir objetos**: sus cinco fichas, los mezclados y el cierre. La web aprende a enseñar código con clases, y un objeto por dentro
@@ -250,7 +259,7 @@ Las entregas de cada bloque se detallan al llegar, con lo aprendido en el anteri
 | 2. Listas | 5 de 5 |
 | 3. Tablas | 5 de 5 |
 | 4. Buscar y ordenar | 5 de 5 |
-| 5. Acercarse | 3 de 7 |
+| 5. Acercarse | 7 de 7 |
 | 6. Recursión | 1 de 6 |
 | 7. Recordar | 0 de 5 |
 | 8. Construir objetos | 0 de 5 |

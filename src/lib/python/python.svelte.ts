@@ -66,6 +66,10 @@ export interface Guion {
 	comparar: string | null;
 	/** La función que se dibuja y entre qué extremos: «f, a, b». */
 	curva: string | null;
+	/** Otra curva que no cambia: «f, min(visto['x']), max(visto['x'])». Se calcula al terminar. */
+	entera: string | null;
+	/** Lo que el dibujo necesita y el programa no calcula. */
+	ademas: string | null;
 }
 export interface Vuelta {
 	/** null en la fila final, al salir del bucle. */
@@ -95,6 +99,9 @@ export interface Recorrido extends Resumen {
 	total_llamadas: number;
 	/** Vacía si la ficha no dibuja ninguna. */
 	curvas: Curva[];
+	entera: Curva | null;
+	/** Lo que diga la ficha en «ademas». Cada dibujo sabe qué es. */
+	ademas: unknown;
 }
 /** Un archivo con una función más. Con `linea`, estaba mal escrito y no se tocó. */
 export type Guardada =

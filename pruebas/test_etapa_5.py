@@ -9,8 +9,18 @@ from pathlib import Path
 import motor
 import pytest
 
-from algoritmos import biseccion, cifras_binarias, heron
+from algoritmos import (
+    biseccion,
+    cifras_binarias,
+    derivada,
+    heron,
+    newton,
+    punto_medio,
+    simpson,
+    trapecio,
+)
 from algoritmos.variantes import (
+    area_con_rectangulos,
     biseccion_con_signos,
     biseccion_en_diez,
     biseccion_guardando,
@@ -19,11 +29,24 @@ from algoritmos.variantes import (
     cifras_con_entero,
     cifras_de_un_decimal,
     cifras_de_una_vez,
+    derivada_acercando,
+    derivada_afinada,
+    derivada_con_lados,
+    derivada_en_proporcion,
+    gauss_de_tres,
     heron_seguro,
     heron_sin_margen,
+    newton_con_empujon,
+    newton_guardando,
+    newton_sin_salirse,
     raiz_cifra_a_cifra,
     raiz_por_mitades,
     regla_falsa,
+    secante,
+    simpson_con_trapecios,
+    simpson_par,
+    trapecio_afinando,
+    trapecio_sin_repetir,
 )
 
 azar = random.Random(5)
@@ -186,3 +209,154 @@ def test_con_nueve_preguntas_se_sabe_el_minuto():
     assert (b - a) * 60 < 1
     cero = biseccion(lambda hora: 4 - 0.02 * hora**3, 0, 8)
     assert (int(cero), round(cero % 1 * 60)) == (5, 51)
+
+
+# Derivada
+
+
+def tren(t):
+    return 0.2 * t**3
+
+
+def test_la_cuesta_por_todos_los_caminos():
+    for _ in range(300):
+        a, b, c, x = (azar.uniform(-5, 5) for _ in range(4))
+        de_verdad = pytest.approx(3 * a * x * x + 2 * b * x + c, abs=1e-5)
+
+        def f(t, a=a, b=b, c=c):
+            return a * t**3 + b * t**2 + c * t
+
+        assert derivada(f, x) == de_verdad
+        assert derivada_en_proporcion(f, x) == de_verdad
+        assert derivada_acercando(f, x) == de_verdad
+        assert derivada_afinada(f, x) == de_verdad
+
+
+def test_acercarse_ayuda_y_despues_estorba():
+    errores = [abs(derivada(tren, 2, 10.0**-k) - 2.4) for k in range(17)]
+    assert errores[0] == pytest.approx(100 * errores[1]) == pytest.approx(10000 * errores[2])
+    mejor = errores.index(min(errores))
+    assert 4 <= mejor <= 6
+    assert errores[16] == 2.4  # los dos puntos son ya el mismo número
+
+
+def test_donde_no_hay_cuesta_se_avisa():
+    assert derivada_con_lados(tren, 2) == pytest.approx(2.4)
+    for f, x in ((abs, 0), (lambda t: 1 if t < 2 else 5, 2)):
+        with pytest.raises(ValueError, match="a cada lado"):
+            derivada_con_lados(f, x)
+
+
+# Newton
+
+
+def bateria(t):
+    return 100 - 20 * t + 0.8 * t**2
+
+
+def test_el_mismo_cero_con_newton_y_sin_el():
+    cero = 12.5 - math.sqrt(12.5**2 - 125)  # con la fórmula de segundo grado
+    for metodo in (newton, secante, newton_guardando, newton_con_empujon):
+        assert metodo(bateria, 0) == pytest.approx(cero, abs=1e-9)
+    assert newton_sin_salirse(bateria, 0, 8) == pytest.approx(cero, abs=1e-9)
+    assert biseccion(bateria, 0, 8) == pytest.approx(cero, abs=1e-9)
+    for _ in range(100):
+        x = azar.uniform(1, 1e4)
+        assert newton(lambda r, x=x: r * r - x, x) == pytest.approx(math.sqrt(x), abs=1e-9)
+
+
+def test_newton_dobla_las_cifras_en_cada_vuelta():
+    cero = biseccion(bateria, 0, 8)
+    x, errores = 0, []
+    while abs(bateria(x)) >= 1e-10:
+        errores.append(abs(x - cero))
+        x = x - bateria(x) / derivada(bateria, x)
+    buenas = [-math.log10(error) for error in errores[2:]]
+    assert len(errores) == 5
+    assert all(despues > 1.9 * antes for antes, despues in zip(buenas, buenas[1:], strict=False))
+
+
+def test_newton_a_veces_no_llega():
+    def vueltas_sin_fin(x):
+        return x**3 - 2 * x + 2
+
+    assert newton(vueltas_sin_fin, 0) is None
+    assert newton(vueltas_sin_fin, -1) == pytest.approx(-1.7692923542)
+    assert newton_sin_salirse(vueltas_sin_fin, -3, 0) == pytest.approx(-1.7692923542)
+    with pytest.raises(ZeroDivisionError):
+        newton(lambda x: x * x - 4, 0)
+    assert newton_con_empujon(lambda x: x * x - 4, 0) == pytest.approx(2)
+
+
+# Áreas
+
+
+def test_el_area_por_todos_los_caminos():
+    for _ in range(200):
+        a, b = sorted(azar.uniform(-5, 5) for _ in range(2))
+        p, q, r = (azar.uniform(-3, 3) for _ in range(3))
+
+        def f(x, p=p, q=q, r=r):
+            return p * x**3 + q * x + r
+
+        def hasta(x, p=p, q=q, r=r):
+            return p * x**4 / 4 + q * x * x / 2 + r * x
+
+        justa = pytest.approx(hasta(b) - hasta(a), abs=1e-8)
+        n = 2 * azar.randint(1, 20)
+        assert simpson(f, a, b, n) == justa  # exacta hasta con cubos
+        assert simpson_par(f, a, b, n - 1) == justa
+        assert simpson_con_trapecios(f, a, b, n) == justa
+        assert gauss_de_tres(f, a, b, n) == justa
+        assert trapecio(f, a, b, n) == pytest.approx(trapecio_sin_repetir(f, a, b, n))
+        # El trapecio se equivoca el doble que el punto medio, y hacia el otro lado.
+        mezcla = (2 * punto_medio(f, a, b, n) + trapecio(f, a, b, n)) / 3
+        assert mezcla == justa
+
+
+@pytest.mark.parametrize(
+    ("metodo", "veces"),
+    [(area_con_rectangulos, 2), (trapecio, 4), (punto_medio, 4), (simpson, 16)],
+)
+def test_cuanto_baja_el_error_con_el_doble_de_trozos(metodo, veces):
+    justa = math.e - 1
+    errores = [abs(metodo(math.exp, 0, 1, n) - justa) for n in (16, 32, 64)]
+    assert errores[0] / errores[1] == pytest.approx(veces, rel=0.05)
+    assert errores[1] / errores[2] == pytest.approx(veces, rel=0.03)
+
+
+def test_el_pico_que_nadie_mira():
+    def pico(x):
+        return 1 / (1 + 10000 * (x - 0.3) ** 2)
+
+    de_verdad = (math.atan(70) + math.atan(30)) / 100
+    assert trapecio(pico, 0, 1, 4) < de_verdad / 2
+    assert trapecio_afinando(pico, 0, 1, 4) == pytest.approx(de_verdad, rel=1e-6)
+
+
+def test_el_tonel_de_kepler():
+    def rodaja(x):
+        return 3.14 * (3 - 0.04 * x**2) ** 2
+
+    assert rodaja(-5) == rodaja(5) == pytest.approx(3.14 * 4)
+    assert simpson(rodaja, -5, 5, 2) == pytest.approx(10 / 6 * 3.14 * (4 + 4 * 9 + 4))
+    justa = gauss_de_tres(rodaja, -5, 5, 1)
+    assert justa == pytest.approx(226.08)
+    # Con 8 trozos acierta más que el trapecio con 64.
+    con_rectas, con_arcos = trapecio(rodaja, -5, 5, 64), simpson(rodaja, -5, 5, 8)
+    assert abs(con_arcos - justa) < abs(con_rectas - justa)
+
+
+def test_el_interes_del_prestamo():
+    def queda(interes):
+        debe = 12000
+        for _ in range(48):
+            debe = debe * (1 + interes / 1200) - 300
+        return debe
+
+    interes = biseccion(queda, 0, 20)
+    assert round(interes, 2) == 9.24 and abs(queda(interes)) < 0.01
+    assert queda(5) < 0 < queda(10)
+    # La fórmula de la cuota, que sí existe, lo confirma.
+    mes = interes / 1200
+    assert 12000 * mes / (1 - (1 + mes) ** -48) == pytest.approx(300)

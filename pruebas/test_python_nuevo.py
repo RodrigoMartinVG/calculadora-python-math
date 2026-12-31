@@ -67,7 +67,9 @@ def usa(codigo):
     cosas = set()
     arbol = ast.parse(codigo)
     avisos = [x for r in ast.walk(arbol) if isinstance(r, ast.Raise) for x in ast.walk(r)]
-    traidas = [x for r in ast.walk(arbol) if isinstance(r, ast.Import) for x in r.names]
+    traidas = [
+        x for r in ast.walk(arbol) if isinstance(r, (ast.Import, ast.ImportFrom)) for x in r.names
+    ]
     librerias = {x.asname or x.name for x in traidas}
     # Lo que se guarda en una variable se puede llamar después: `p = Polynomial([1, 2])` y `p(3)`.
     guardados = {

@@ -520,7 +520,9 @@ function leerFicha(ruta: string, contenido: string): Ficha {
 			frases: bloque('frases') ?? '',
 			pregunta: bloque('pregunta'),
 			comparar: bloque('comparar'),
-			curva: datos.opcional('curva')
+			curva: datos.opcional('curva'),
+			entera: datos.opcional('entera'),
+			ademas: datos.opcional('ademas')
 		},
 		comparar: leerComparar(bloque('comparar'), ruta),
 		columnas: datos.opcional('columnas')?.split(', ') ?? null
@@ -601,13 +603,15 @@ export const breves = fichas.map(({ id, etapa, titulo, resumen, aprendes, algori
 		.reduce((n, b) => n + (b.tipo === 'problemas' ? b.problemas.length + (b.romper ? 1 : 0) : 0), 0)
 }));
 
-/** Los algoritmos de la librería, cada uno con la ficha que lo explica. */
-export const funciones = fichas.flatMap(({ id, titulo, algoritmo, acompanan }) => [
-	...algoritmo.fuente
-		.split('\n\n')
-		.map((codigo) => ({ nombre: /^def (\w+)/.exec(codigo)?.[1] ?? '', codigo, id, titulo })),
-	...acompanan.map((funcion) => ({ ...funcion, id, titulo }))
-]);
+/** Los algoritmos de la librería, cada uno con la primera ficha que lo explica. */
+export const funciones = fichas
+	.flatMap(({ id, titulo, algoritmo, acompanan }) => [
+		...algoritmo.fuente
+			.split('\n\n')
+			.map((codigo) => ({ nombre: /^def (\w+)/.exec(codigo)?.[1] ?? '', codigo, id, titulo })),
+		...acompanan.map((funcion) => ({ ...funcion, id, titulo }))
+	])
+	.filter(({ nombre }, i, todas) => todas.findIndex((otra) => otra.nombre === nombre) === i);
 
 function leerCierre(ruta: string, contenido: string): Cierre {
 	const [cabecera = '', ...resto] = contenido.split(/^## /m);

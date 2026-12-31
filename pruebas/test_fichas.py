@@ -1,6 +1,7 @@
 """Todo lo que afirma una ficha se ejecuta para comprobar que es cierto."""
 
 import ast
+import math
 import random
 import re
 from functools import cache
@@ -62,7 +63,7 @@ class Problema:
         self.titulo = texto.split("\n")[0]
         bloques = dict(separar_bloques(texto))
         self.inicio, self.solucion = bloques["empieza"], bloques["resuelto"]
-        self.funcion = re.match(r"def (\w+)", self.inicio)[1]
+        self.funcion = re.search(r"^def (\w+)", self.inicio, re.M)[1]
         self.datos = campos(bloques["problema"])
         self.casos = self.datos["casos"]
         self.pistas = re.findall(r"^pista: ", bloques["problema"], re.M)
@@ -84,6 +85,13 @@ class Variante:
         codigos = [motor.extraer(TODOS, *con)] if con else []
         self.fuente = "\n\n".join([*codigos, motor.extraer(VARIANTES, self.funcion)])
         self.ejemplos = [f"{self.funcion}({x})" for x in self.datos["datos"].split("; ")]
+
+    def iguales(self, una, otra):
+        """Las que se acercan por caminos distintos dicen cuánto se pueden separar."""
+        if "margen" in self.datos and una is not None and otra is not None:
+            margen = float(self.datos["margen"])
+            return math.isclose(una, otra, rel_tol=margen, abs_tol=margen)
+        return motor.iguales(una, otra)
 
 
 MEZCLADOS = {
@@ -115,6 +123,8 @@ class Ficha:
             "pregunta": self.bloques.get("pregunta"),
             "comparar": self.bloques.get("comparar"),
             "curva": self.datos.get("curva"),
+            "entera": self.datos.get("entera"),
+            "ademas": self.datos.get("ademas"),
         }
         entradas = re.findall(r"\w+ = (.+?)(?=, \w+ = |$)", self.datos["entradas"])
         self.ejemplo = f"{self.datos['funcion']}({', '.join(entradas)})"
@@ -196,9 +206,12 @@ def test_el_ejemplo_funciona_y_el_invariante_no_cambia(ficha):
 def test_cada_paso_tiene_su_frase(ficha):
     limites = [e for e, esperado, _ in ficha.limites() if esperado != "MEMORIA"]
     for expresion in [ficha.ejemplo, *limites]:
-        for paso in motor.Ejecucion(ficha.fuente, expresion, **ficha.guion).pasos:
+        e = motor.Ejecucion(ficha.fuente, expresion, **ficha.guion)
+        for paso in e.pasos:
             assert "devuelve" in paso or paso["frase"], (expresion, paso["linea"])
-            if "devuelve" in paso and paso["frase"]:
+            if "devuelve" in paso and e.error:
+                assert paso["frase"].startswith("Falla en la línea")
+            elif "devuelve" in paso and paso["frase"]:
                 valor = paso["devuelve"]
                 if valor.startswith("[["):  # una tabla no se lee en una frase: se dice cuánto mide
                     valor = f"{valor.count(']') - 1} filas"
@@ -337,12 +350,17 @@ def test_una_variante_hace_lo_mismo_con_los_datos_que_dice(par):
     exec(f"{ficha.fuente}\n\n{variante.fuente}", ambiente)
     nombres = re.findall(r"(\w+) = ", ficha.datos["entradas"])
     ejemplos = re.findall(r"\w+ = (.+?)(?=, \w+ = |$)", ficha.datos["entradas"])
+    # Lo que tiene un valor por defecto se deja como está: es con el que se comparan.
+    pide = len(ejemplos) - len(motor.parametros(ficha.fuente, funcion).defaults)
     azar, probados = random.Random(1), 0
-    posibles = [de_ejemplo(ejemplo, azar) for ejemplo in ejemplos]
-    for datos in product(*posibles):
-        if eval(variante.datos["iguales"], dict(zip(nombres, datos, strict=True))):
+    posibles = [de_ejemplo(ejemplo, azar) for ejemplo in ejemplos[:pide]]
+    juegos = product(*posibles)
+    if math.prod(map(len, posibles)) > 20_000:  # con tantos, unos cuantos al azar
+        juegos = ([azar.choice(p) for p in posibles] for _ in range(4000))
+    for datos in juegos:
+        if eval(variante.datos["iguales"], dict(zip(nombres, datos, strict=False))):
             una, otra = ambiente[funcion](*datos), ambiente[variante.funcion](*datos)
-            assert motor.iguales(una, otra), datos
+            assert variante.iguales(una, otra), (datos, una, otra)
             probados += 1
     # Si solo recibe un número y crece muy deprisa, no hay cuarenta que probar.
     assert probados >= (15 if type(posibles[0]) is range and len(posibles) == 1 else 40)
@@ -381,7 +399,7 @@ def test_una_variante_se_puede_medir(par):
         una, otra = motor.pedir_comparar(metodos, separar_datos(datos), ejemplos)["medidas"]
         assert una["resultado"] and otra["resultado"]
         if una["resultado"] != otra["resultado"]:  # con decimales, la última cifra puede cambiar
-            assert motor.iguales(float(una["resultado"]), float(otra["resultado"]))
+            assert variante.iguales(float(una["resultado"]), float(otra["resultado"]))
         assert una["cuenta"] and otra["cuenta"]
 
 
@@ -524,7 +542,9 @@ def test_los_numeros_del_texto_son_ciertos(ficha):
 def test_ningun_numero_lleva_punto_en_los_millares():
     """Para Python 1.000 es uno: quien lo copiara obtendría un resultado falso."""
     for ruta in (RAIZ / "fichas").glob("etapa-*/*.md"):
-        texto = ruta.read_text()
+        # Lo que se ejecuta es de Python, y ahí 6.905 es un decimal como otro cualquiera.
+        ejecutado = r"```(?:datos|problema|cambiar|rompe)\n.*?\n```"
+        texto = re.sub(ejecutado, "", ruta.read_text(), flags=re.S)
         assert not re.findall(r"(?<![\d.])[1-9]\d{0,2}(?:\.\d{3})+(?![\d.])", texto), ruta.name
         assert not re.findall(rf"(?<![\d{MILES}])\d{MILES}\d{{3}}(?![\d{MILES}])", texto), ruta.name
 

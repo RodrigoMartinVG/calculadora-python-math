@@ -14,7 +14,16 @@ from .etapa_3 import (
     vida,
 )
 from .etapa_4 import acumular, buscar, buscar_maximo, buscar_ordenada, insercion, mejor_tramo
-from .etapa_5 import biseccion, cifras_binarias, heron
+from .etapa_5 import (
+    biseccion,
+    cifras_binarias,
+    derivada,
+    heron,
+    newton,
+    punto_medio,
+    simpson,
+    trapecio,
+)
 from .etapa_6 import mergesort, mezclar
 
 __all__ = [
@@ -26,6 +35,7 @@ __all__ = [
     "buscar_ordenada",
     "cifras_binarias",
     "criba",
+    "derivada",
     "divisores",
     "es_perfecto",
     "es_primo",
@@ -38,13 +48,17 @@ __all__ = [
     "mergesort",
     "mezclar",
     "multiplicar",
+    "newton",
     "pascal",
     "potencia",
     "producto",
     "producto_escalar",
+    "punto_medio",
     "raiz",
+    "simpson",
     "sumar",
     "transpuesta",
+    "trapecio",
     "traza",
     "vecinos",
     "vida",

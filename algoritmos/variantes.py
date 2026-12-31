@@ -10,7 +10,7 @@ from .etapa_1 import potencia, raiz
 from .etapa_2 import a_base, criba
 from .etapa_3 import producto_escalar, sumar, transpuesta, vecinos
 from .etapa_4 import acumular, insercion
-from .etapa_5 import cifras_binarias
+from .etapa_5 import cifras_binarias, derivada, trapecio
 from .etapa_6 import mezclar
 
 
@@ -1028,6 +1028,145 @@ def biseccion_sin_margen(f, a, b):
             a = medio
         medio = (a + b) / 2
     return medio
+
+
+def derivada_con_lados(f, x, h=1e-6):
+    izquierda = (f(x) - f(x - h)) / h
+    derecha = (f(x + h) - f(x)) / h
+    if abs(derecha - izquierda) > 0.001 * (1 + abs(derecha)):
+        raise ValueError("a cada lado sube de una forma distinta")
+    return (izquierda + derecha) / 2
+
+
+def derivada_en_proporcion(f, x, h=1e-6):
+    h = h * max(1, abs(x))
+    antes = f(x - h)
+    despues = f(x + h)
+    return (despues - antes) / (2 * h)
+
+
+def derivada_acercando(f, x, h=1):
+    antes = derivada(f, x, 2 * h)
+    ahora = derivada(f, x, h)
+    otra = derivada(f, x, h / 2)
+    while abs(otra - ahora) < abs(ahora - antes):
+        h = h / 2
+        antes = ahora
+        ahora = otra
+        otra = derivada(f, x, h / 2)
+    return ahora
+
+
+def derivada_afinada(f, x, h=1e-3):
+    gruesa = derivada(f, x, h)
+    fina = derivada(f, x, h / 2)
+    return fina + (fina - gruesa) / 3
+
+
+def newton_sin_salirse(f, a, b):
+    x = (a + b) / 2
+    while b - a > 1e-10 and abs(f(x)) > 1e-10:
+        if f(a) * f(x) <= 0:
+            b = x
+        else:
+            a = x
+        pendiente = derivada(f, x)
+        if pendiente != 0:
+            x = x - f(x) / pendiente
+        if not a < x < b:
+            x = (a + b) / 2
+    return x
+
+
+def newton_con_empujon(f, x):
+    for _ in range(50):
+        if abs(f(x)) < 1e-10:
+            return x
+        pendiente = derivada(f, x)
+        if pendiente == 0:
+            x = x + 0.1
+        else:
+            x = x - f(x) / pendiente
+    return None
+
+
+def secante(f, x):
+    antes = x + 0.001
+    en_antes = f(antes)
+    for _ in range(50):
+        valor = f(x)
+        if abs(valor) < 1e-10:
+            return x
+        corte = x - valor * (x - antes) / (valor - en_antes)
+        antes = x
+        en_antes = valor
+        x = corte
+    return None
+
+
+def newton_guardando(f, x):
+    for _ in range(50):
+        valor = f(x)
+        if abs(valor) < 1e-10:
+            return x
+        x = x - valor / derivada(f, x)
+    return None
+
+
+def area_con_rectangulos(f, a, b, n):
+    ancho = (b - a) / n
+    total = 0
+    for i in range(n):
+        x = a + i * ancho
+        total += ancho * f(x)
+    return total
+
+
+def trapecio_sin_repetir(f, a, b, n):
+    ancho = (b - a) / n
+    total = (f(a) + f(b)) / 2
+    for i in range(1, n):
+        total += f(a + i * ancho)
+    return ancho * total
+
+
+def trapecio_afinando(f, a, b, n):
+    antes = trapecio(f, a, b, n)
+    ahora = trapecio(f, a, b, 2 * n)
+    while abs(ahora - antes) > 1e-6 * abs(ahora):
+        n = 2 * n
+        antes = ahora
+        ahora = trapecio(f, a, b, 2 * n)
+    return ahora
+
+
+def simpson_con_trapecios(f, a, b, n):
+    gruesa = trapecio(f, a, b, n // 2)
+    fina = trapecio(f, a, b, n)
+    return fina + (fina - gruesa) / 3
+
+
+def gauss_de_tres(f, a, b, n):
+    ancho = (b - a) / n
+    lado = ancho / 2 * 0.6**0.5
+    total = 0
+    for i in range(n):
+        x = a + (i + 0.5) * ancho
+        total += ancho * (5 * f(x - lado) + 8 * f(x) + 5 * f(x + lado)) / 18
+    return total
+
+
+def simpson_par(f, a, b, n):
+    if n % 2 == 1:
+        n = n + 1
+    ancho = (b - a) / n
+    total = f(a) + f(b)
+    for i in range(1, n):
+        if i % 2 == 1:
+            total += 4 * f(a + i * ancho)
+        else:
+            total += 2 * f(a + i * ancho)
+    return total * ancho / 3
 
 
 def mergesort_de_uno_en_uno(lista):

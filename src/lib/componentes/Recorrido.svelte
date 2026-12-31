@@ -66,7 +66,9 @@
 		)
 	);
 	const figura = $derived(figuras[algoritmo.funcion]);
-	const cabe = $derived(recorrido.resultado !== null && !!figura?.cabe(recorrido));
+	const cabe = $derived(
+		!!figura?.cabe(recorrido) && (recorrido.resultado !== null || !!figura.aunqueFalle)
+	);
 	/** El esquema de Euclides solo admite valores que quepan en sus cajas. */
 	const conFlujo = $derived(
 		algoritmo.funcion === 'mcd' &&
@@ -227,70 +229,72 @@
 		</div>
 	</div>
 
-	<div class="pieza tabla">
-		<h2 id="vueltas" class="cabecera">
-			<Table />{llamadas ? 'Llamada por llamada' : 'Vuelta por vuelta'}
-		</h2>
-		<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-		<div class="rueda" bind:this={rueda} tabindex="0" role="region" aria-labelledby="vueltas">
-			{#if llamadas}
-				<table class="llamadas">
-					<thead><tr><th>Llamada</th><th>Devuelve</th></tr></thead>
-					<tbody>
-						{#each llamadas as { nivel, entra, sale, devuelve }, i (i)}
-							{#if entra <= actual}
-								<tr class={{ activa: i === paso.llamada }}>
-									<td style:--nivel={nivel}>
-										{#if nivel}<CornerDownRight />{/if}<code>{escrita(i)}</code>
-									</td>
-									<td>{sale !== null && sale <= actual ? resumir(devuelve ?? '') : ''}</td>
-								</tr>
-							{/if}
-						{/each}
-					</tbody>
-				</table>
-			{:else}
-				<table>
-					<thead>
-						<tr>
-							<th>Vuelta</th>
-							{#each [...columnas, ...nuevas] as columna (columna)}
-								<th><code>{columna}</code></th>
-							{/each}
-							{#if extra}<th><code>{extra}</code></th>{/if}
-							{#if conDentro}<th>Vueltas de dentro</th>{/if}
-						</tr>
-					</thead>
-					<tbody>
-						{#each visibles as vuelta, i (vuelta.paso)}
-							<tr class={{ activa: i === visibles.length - 1 }}>
-								<td>{vuelta.numero ?? 'fin'}</td>
-								{#each columnas as columna (columna)}
-									{@render celda(vuelta.valores[columna])}
-								{/each}
-								{#each nuevas as columna (columna)}
-									{@render celda(
-										vuelta.cierre !== null && vuelta.cierre <= actual
-											? vuelta.nuevas[columna]
-											: undefined
-									)}
-								{/each}
-								{#if extra}<td>{vuelta.extra ?? ''}</td>{/if}
-								{#if conDentro}
-									{@render celda(
-										vuelta.cierre !== null && vuelta.cierre <= actual
-											? `${vuelta.dentro}`
-											: undefined,
-										true
-									)}
+	{#if llamadas || columnas.length}
+		<div class="pieza tabla">
+			<h2 id="vueltas" class="cabecera">
+				<Table />{llamadas ? 'Llamada por llamada' : 'Vuelta por vuelta'}
+			</h2>
+			<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+			<div class="rueda" bind:this={rueda} tabindex="0" role="region" aria-labelledby="vueltas">
+				{#if llamadas}
+					<table class="llamadas">
+						<thead><tr><th>Llamada</th><th>Devuelve</th></tr></thead>
+						<tbody>
+							{#each llamadas as { nivel, entra, sale, devuelve }, i (i)}
+								{#if entra <= actual}
+									<tr class={{ activa: i === paso.llamada }}>
+										<td style:--nivel={nivel}>
+											{#if nivel}<CornerDownRight />{/if}<code>{escrita(i)}</code>
+										</td>
+										<td>{sale !== null && sale <= actual ? resumir(devuelve ?? '') : ''}</td>
+									</tr>
 								{/if}
+							{/each}
+						</tbody>
+					</table>
+				{:else}
+					<table>
+						<thead>
+							<tr>
+								<th>Vuelta</th>
+								{#each [...columnas, ...nuevas] as columna (columna)}
+									<th><code>{columna}</code></th>
+								{/each}
+								{#if extra}<th><code>{extra}</code></th>{/if}
+								{#if conDentro}<th>Vueltas de dentro</th>{/if}
 							</tr>
-						{/each}
-					</tbody>
-				</table>
-			{/if}
+						</thead>
+						<tbody>
+							{#each visibles as vuelta, i (vuelta.paso)}
+								<tr class={{ activa: i === visibles.length - 1 }}>
+									<td>{vuelta.numero ?? 'fin'}</td>
+									{#each columnas as columna (columna)}
+										{@render celda(vuelta.valores[columna])}
+									{/each}
+									{#each nuevas as columna (columna)}
+										{@render celda(
+											vuelta.cierre !== null && vuelta.cierre <= actual
+												? vuelta.nuevas[columna]
+												: undefined
+										)}
+									{/each}
+									{#if extra}<td>{vuelta.extra ?? ''}</td>{/if}
+									{#if conDentro}
+										{@render celda(
+											vuelta.cierre !== null && vuelta.cierre <= actual
+												? `${vuelta.dentro}`
+												: undefined,
+											true
+										)}
+									{/if}
+								</tr>
+							{/each}
+						</tbody>
+					</table>
+				{/if}
+			</div>
 		</div>
-	</div>
+	{/if}
 {/if}
 
 <style>

@@ -199,6 +199,42 @@ AYUDA = {
     Para resolver ecuaciones que no tienen fórmula. La función tiene que cambiar de signo entre los
     dos extremos: si no, da un número falso sin avisar.
     El error es menor que 0.0000000001. Con números de más de seis cifras puede no terminar.""",
+    "derivada": """Lo deprisa que cambia una función en un punto.
+
+    >>> round(derivada(lambda x: x**2, 3), 6)
+    6.0
+
+    Mira un poco antes y un poco después, a una millonésima. Da unas diez cifras buenas.
+    Se puede cambiar cuánto se aparta: derivada(f, 3, h=0.01). Muy cerca sale peor, no mejor.
+    En un pico o en un salto da un número que no significa nada.""",
+    "newton": """Un número en el que una función vale 0, siguiendo la cuesta de la curva.
+
+    >>> round(newton(lambda x: x**2 - 2, 1), 6)
+    1.414214
+
+    El segundo dato es el primer intento. Cerca de la solución, dobla las cifras en cada vuelta.
+    Si en 50 vueltas no ha llegado, da None. Si la curva está plana, da un ZeroDivisionError.
+    No necesita que cambie de signo, pero no asegura que se llegue. Para eso está biseccion.""",
+    "trapecio": """El área que queda debajo de una curva, entre dos puntos, con trapecios.
+
+    >>> trapecio(lambda x: 2 * x, 0, 3, 6)
+    9.0
+
+    El último dato es en cuántos trozos se parte. Con el doble, el error es cuatro veces menor.
+    Lo que queda por debajo del 0 se resta. Con pocos trozos se puede saltar un pico entero.""",
+    "punto_medio": """El área debajo de una curva, con la altura del centro de cada trozo.
+
+    >>> punto_medio(lambda x: 2 * x, 0, 3, 6)
+    9.0
+
+    Se equivoca más o menos la mitad que trapecio, y hacia el otro lado. No mira los extremos.""",
+    "simpson": """El área debajo de una curva, con arcos en lugar de rectas.
+
+    >>> simpson(lambda x: x**2, 0, 3, 2)
+    9.0
+
+    Con el doble de trozos, el error es dieciséis veces menor.
+    El número de trozos tiene que ser par. Si es impar, da un número falso sin avisar.""",
     "mezclar": """Una lista ordenada, con los elementos de otras dos que ya lo están.
 
     >>> mezclar([2, 5, 8], [1, 6])
@@ -739,6 +775,92 @@ DE_VARIANTES = {
     1.414214
 
     Se para cuando no queda ningún decimal en medio. Termina también con números muy grandes.""",
+    "derivada_acercando": """Lo deprisa que cambia una función, buscando sola cuánto acercarse.
+
+    >>> round(derivada_acercando(lambda x: x**2, 3), 6)
+    6.0
+
+    Junta los puntos mientras mejora. Llama a la función unas cuarenta veces, y derivada, dos.""",
+    "derivada_afinada": """Lo deprisa que cambia una función, con dos medidas que se corrigen.
+
+    >>> round(derivada_afinada(lambda x: x**2, 3), 6)
+    6.0
+
+    Muchas cifras sin tener que acercarse tanto. Con x**3 sale justa.""",
+    "derivada_con_lados": """Lo deprisa que cambia una función, si a los dos lados es igual.
+
+    >>> round(derivada_con_lados(lambda x: x**2, 3), 6)
+    6.0
+
+    En un pico o en un salto da un error, en lugar de un número que no significa nada.""",
+    "derivada_en_proporcion": """Lo deprisa que cambia una función, también en números enormes.
+
+    >>> round(derivada_en_proporcion(lambda x: x**2, 3), 6)
+    6.0
+
+    Se aparta una millonésima parte del punto, y no una millonésima.""",
+    "secante": """Un número en el que una función vale 0, con la recta de los dos últimos puntos.
+
+    >>> round(secante(lambda x: x**2 - 2, 1), 6)
+    1.414214
+
+    Como newton, pero llama a la función una vez por vuelta y no tres.""",
+    "newton_guardando": """Un número en el que una función vale 0, sin repetir cuentas.
+
+    >>> round(newton_guardando(lambda x: x**2 - 2, 1), 6)
+    1.414214
+
+    Lo mismo que newton, con una llamada menos por vuelta.""",
+    "newton_sin_salirse": """Un número en el que una función vale 0, dentro de un tramo.
+
+    >>> round(newton_sin_salirse(lambda x: x**2 - 2, 0, 2), 6)
+    1.414214
+
+    Va como newton, y si se sale del tramo parte por la mitad. Llega siempre que la función cambie
+    de signo entre los extremos y no dé saltos.""",
+    "newton_con_empujon": """Un número en el que una función vale 0, aunque se empiece en llano.
+
+    >>> round(newton_con_empujon(lambda x: x**2 - 4, 0), 6)
+    2.0
+
+    Donde la curva está plana no hay cuesta que seguir: se aparta una décima y sigue.""",
+    "area_con_rectangulos": """El área debajo de una curva, con la altura al empezar cada trozo.
+
+    >>> area_con_rectangulos(lambda x: 2 * x, 0, 3, 6)
+    7.5
+
+    La forma torpe: con el doble de trozos, el error solo baja a la mitad.""",
+    "trapecio_sin_repetir": """El área debajo de una curva, mirando una sola vez cada altura.
+
+    >>> trapecio_sin_repetir(lambda x: 2 * x, 0, 3, 6)
+    9.0
+
+    Lo mismo que trapecio, con la mitad de llamadas.""",
+    "trapecio_afinando": """El área debajo de una curva, con los trozos que hagan falta.
+
+    >>> round(trapecio_afinando(lambda x: x**2, 0, 3, 1), 3)
+    9.0
+
+    Dobla los trozos hasta que dos resultados seguidos coincidan en seis cifras.""",
+    "simpson_con_trapecios": """El área debajo de una curva, juntando dos resultados de trapecio.
+
+    >>> simpson_con_trapecios(lambda x: x**2, 0, 3, 2)
+    9.0
+
+    Da lo mismo que simpson. El número de trozos también tiene que ser par.""",
+    "gauss_de_tres": """El área debajo de una curva, mirando en tres puntos bien elegidos.
+
+    >>> round(gauss_de_tres(lambda x: x**4, 0, 5, 1), 6)
+    625.0
+
+    Con un solo trozo ya sale justa para x**5. No mira los extremos, y vale con cualquier número
+    de trozos.""",
+    "simpson_par": """El área debajo de una curva, con arcos, y siempre con un número par de trozos.
+
+    >>> simpson_par(lambda x: x**2, 0, 3, 1)
+    9.0
+
+    Si se pide un número impar, pone un trozo más.""",
     "mergesort_de_uno_en_uno": """Una lista ordenada, separando cada vez un solo elemento.
 
     >>> mergesort_de_uno_en_uno([5, 2, 4])

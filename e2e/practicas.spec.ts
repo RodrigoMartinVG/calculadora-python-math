@@ -194,7 +194,9 @@ for (const [ficha, titulo] of [
 	['suma-transpuesta-y-traza', 'Dos bucles casi iguales'],
 	['juego-de-la-vida', 'Sin gastar otra hoja'],
 	['busqueda-binaria', 'Un igual que sobraba'],
-	['biseccion', 'Si se pasa, hacia la izquierda']
+	['biseccion', 'Si se pasa, hacia la izquierda'],
+	['derivada-numerica', 'Antes de salir no hay nada'],
+	['regla-de-simpson', 'Todo cuadra']
 ] as const) {
 	test(`${ficha}: quien se rinde ve unos datos que la rompen @telefono`, async ({ page }) => {
 		await page.goto(`fichas/${ficha}/resolver`);

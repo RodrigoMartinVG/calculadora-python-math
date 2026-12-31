@@ -28,6 +28,8 @@ IGUALES = {
     "raiz-por-el-metodo-de-heron": {
         "abs(lado * lado - x) > 1e-10 * x → abs(lado * lado - x) >= 1e-10 * x"
     },
+    "regla-de-simpson": {"i % 2 == 1 → i % 2 >= 1", "n % 2 == 1 → n % 2 >= 1"},
+    "metodo-de-newton": {"abs(f(x)) < 1e-10 → abs(f(x)) <= 1e-10"},
     # Lo que queda nunca es negativo.
     "punto-flotante-por-dentro": {"num == 0 → num <= 0"},
     "factorizacion-por-tanteo": {"n % d == 0 → n % d <= 0"},
@@ -68,6 +70,40 @@ IGUALES_PROBLEMAS = {
     "cabe": {"tablero < diagonal → tablero <= diagonal"},
     "arista": {
         "abs(lado * lado * lado - x) > 1e-10 * x → abs(lado * lado * lado - x) >= 1e-10 * x"
+    },
+    # A Newton le sobran vueltas, o no llega con ninguna.
+    "cero_exacto": {
+        "range(50) → range(49)",
+        "range(50) → range(51)",
+        "abs(valor) < 1e-10 → abs(valor) <= 1e-10",
+    },
+    "inverso": {"abs(1 - a * x) > 1e-12 → abs(1 - a * x) >= 1e-12"},
+    # El primero se compara consigo mismo.
+    "mas_empinado": {"range(1, n + 1) → range(0, n + 1)"},
+    "area_del_lago": {"i % 2 == 1 → i % 2 >= 1"},
+    # La bisección llega al mismo sitio desde cualquier tramo que lo tenga dentro.
+    **{
+        funcion: {f"biseccion({f}, {tramo}) → biseccion({f}, {otro})" for otro in otros}
+        for funcion, f, tramo, otros in [
+            (
+                "anos_para_doblar",
+                "lambda t: (1 + interes / 100) ** t - 2",
+                "0, 100",
+                ["-1, 100", "1, 100", "0, 99", "0, 101"],
+            ),
+            (
+                "por_donde_entra",
+                "lambda x: derivada(tiempo, x)",
+                "0, lado",
+                ["-1, lado", "1, lado"],
+            ),
+            (
+                "cuota",
+                "falta",
+                "0, 2 * prestamo",
+                ["-1, 2 * prestamo", "1, 2 * prestamo", "0, 3 * prestamo"],
+            ),
+        ]
     },
     # Siempre juega alguien, y siempre hay al menos una tienda.
     "rondas": {"personas <= 1 → personas == 1"},

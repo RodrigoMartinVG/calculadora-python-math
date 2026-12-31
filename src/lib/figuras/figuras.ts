@@ -5,6 +5,7 @@ import Binario from './Binario.svelte';
 import Biseccion from './Biseccion.svelte';
 import Cifras from './Cifras.svelte';
 import Criba from './Criba.svelte';
+import Derivada from './Derivada.svelte';
 import Divisores from './Divisores.svelte';
 import Doblar from './Doblar.svelte';
 import Escalera from './Escalera.svelte';
@@ -17,11 +18,14 @@ import Maximo from './Maximo.svelte';
 import Mergesort from './Mergesort.svelte';
 import Mitades from './Mitades.svelte';
 import { decimal, entero, lista, matriz } from './numeros.ts';
+import Newton from './Newton.svelte';
 import Pascal from './Pascal.svelte';
 import Plano from './Plano.svelte';
 import Producto from './Producto.svelte';
 import Puntos from './Puntos.svelte';
+import Simpson from './Simpson.svelte';
 import Tramo from './Tramo.svelte';
+import Trapecio from './Trapecio.svelte';
 import Trasponer from './Trasponer.svelte';
 import Vida from './Vida.svelte';
 
@@ -43,6 +47,8 @@ interface Figura {
 	/** Con qué números se puede dibujar. */
 	cabe: (recorrido: Recorrido) => boolean;
 	aviso: string;
+	/** Si enseña algo también cuando la función acaba en un error. */
+	aunqueFalle?: boolean;
 }
 
 const entradas = ({ pasos }: Recorrido) => Object.values(pasos[0]?.variables ?? {}).map(entero);
@@ -229,6 +235,35 @@ export const figuras: Record<string, Figura> = {
 			curvas[0].valores.some((v) => v !== null) &&
 			curvas.length <= 60,
 		aviso: 'El dibujo sale si «a» es menor que «b» y la función existe entre los dos.'
+	},
+	derivada: {
+		componente: Derivada,
+		cabe: ({ entera, curvas, pasos }) =>
+			!!entera &&
+			entera.desde < entera.hasta &&
+			entera.valores.some((v) => v !== null) &&
+			!!curvas[0] &&
+			Number(pasos[0]?.variables.h) > 0,
+		aviso: 'El dibujo sale si «h» es mayor que 0 y la función existe a los dos lados.'
+	},
+	newton: {
+		componente: Newton,
+		cabe: ({ entera, ademas }) =>
+			!!entera && !!ademas && entera.valores.filter((v) => v !== null).length > 1,
+		aviso: 'El dibujo sale si la función existe alrededor de donde se empieza.',
+		aunqueFalle: true
+	},
+	trapecio: {
+		componente: Trapecio,
+		cabe: ({ entera, ademas, pasos }) =>
+			!!entera && entera.desde < entera.hasta && !!ademas && Number(pasos[0]?.variables.n) <= 32,
+		aviso: 'El dibujo sale de izquierda a derecha, con 32 trozos como mucho.'
+	},
+	simpson: {
+		componente: Simpson,
+		cabe: ({ entera, ademas, pasos }) =>
+			!!entera && entera.desde < entera.hasta && !!ademas && Number(pasos[0]?.variables.n) <= 16,
+		aviso: 'El dibujo sale de izquierda a derecha, con 16 trozos como mucho.'
 	},
 	mergesort: {
 		componente: Mergesort,

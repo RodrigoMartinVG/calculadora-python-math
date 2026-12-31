@@ -44,6 +44,7 @@ def test_lo_que_dicen_las_explicaciones():
         "raiz-por-el-metodo-de-heron": lambda x, lado: (lado + x // lado) // 2,
         "punto-flotante-por-dentro": lambda num, den, cuantas: num * 2**3 % den,
         "biseccion": lambda f, a, b: max(k for k in range(a, b, 2) if f(a) * f(k) > 0),
+        "derivada-numerica": lambda f, x, h: (f(x + h) - f(x - h)) // (2 * h),
         "raiz-cuadrada-entera": lambda n: (n + 1).bit_length() - 1,
         "divisores-y-numeros-perfectos": lambda n: sum(n % d == 0 for d in range(1, n + 1)),
         "triangulo-de-pascal": lambda filas: sum(range(1, filas - 1)),

@@ -1,7 +1,7 @@
 # Funciones y gráficas
 
 resumen: Dibujar una función, ver dónde vale cero, cuánto sube y qué área encierra.
-algoritmos: biseccion
+algoritmos: biseccion, newton, derivada, trapecio, punto_medio, simpson
 librerias: matplotlib, sympy, scipy, math
 
 Aquí están también las formas cortas de hacer lo que todavía no tiene su algoritmo, con el código a la vista. En **Crear**, dentro del laboratorio, se escribe la fórmula y sale la curva.
