@@ -1212,7 +1212,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 
 **Presentación.** Escribes tres letras en el móvil y sale el contacto que buscabas, entre miles. En un montón de tarjetas tardarías una tarde. El móvil no mira más deprisa: es que **casi no mira**. Sabe dónde está cada cosa por cómo la guardó. Hasta ahora todo iba en listas, y una lista sabe hacer muy bien una cosa: ir a la posición 7. Si le preguntas otra, como «¿está Ana?» o «¿quién es la más urgente?», tiene que mirarlo todo. En esta etapa se construyen seis maneras de guardar, y cada una contesta al instante una pregunta distinta. Tres de ellas saben hacer lo mismo, `poner` y `quitar`, y solo cambia quién sale: la última que entró, la primera o la más pequeña.
 
-**Problema de cierre.** Las diez palabras más repetidas de un texto, sin ordenarlas todas. Hacen falta dos estructuras: una para contar y otra para elegir.
+**Problema de cierre.** Las diez palabras más repetidas del principio del *Quijote*, sin ordenarlas todas. Hacen falta dos estructuras: una para contar y otra para elegir.
 
 **El laboratorio gana.** Construir y usar estructuras propias, y las de Python: `deque`, `dict` y `heapq`.
 
@@ -1220,7 +1220,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 
 **Respuesta.** Porque guardar es adelantar trabajo. Una lista lo deja todo para cuando preguntas; una tabla o un árbol hacen un poco cada vez que entra algo, y luego contestan casi sin mirar. No hay una mejor: cada una contesta bien **una** pregunta y mal las demás. Por eso se elige al revés de como parece: primero qué le vas a preguntar, y después cómo guardarlo.
 
-**Problemas mezclados.** Lo que se ha usado hace poco (`recientes`), el tramo más largo sin letras repetidas (`tramo_sin_repetir`), el más alto que se ve en cada momento desde un tren (`el_mas_alto`), quitar cifras para que quede el número más pequeño (`quitar_cifras`), qué se imprime y cuándo (`cuando_se_imprime`) y las dos horas más cercanas de una agenda (`las_mas_cercanas`).
+**Problemas mezclados.** Lo que se ha usado hace poco (`recientes`), el tramo más largo sin letras repetidas (`tramo_sin_repetir`), el más alto que se ve en cada momento desde un tren (`el_mas_alto`), quitar cifras para que quede el número más pequeño (`quitar_cifras`), qué se imprime y cuándo (`cuando_se_imprime`) y cuánto separa a las dos citas más cercanas de una agenda (`lo_mas_cerca`).
 
 ### 11.1 Pila
 

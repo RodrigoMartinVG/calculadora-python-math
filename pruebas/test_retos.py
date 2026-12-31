@@ -136,6 +136,15 @@ IGUALES = {
 
 # Lo mismo para los problemas, por el nombre de su función.
 IGUALES_PROBLEMAS = {
+    # El trabajo que se busca sale siempre: el bucle no llega a dar una vuelta de más.
+    "cuando_se_imprime": {"impresos < len(urgencias) → impresos <= len(urgencias)"},
+    # Nunca hay abiertas más de las que caben.
+    "recientes": {"len(abiertas) == caben → len(abiertas) >= caben"},
+    # De dos iguales se ve lo mismo. Y se mira en cada paso: no da tiempo a quedarse más atrás.
+    "el_mas_alto": {
+        "alturas[posibles[-1]] <= altura → alturas[posibles[-1]] < altura",
+        "posibles[0] <= i - caben → posibles[0] == i - caben",
+    },
     # El que es igual al de en medio puede ir a cualquiera de los dos lados.
     "el_de_en_medio": {"numero <= -abajo.datos[0] → numero < -abajo.datos[0]"},
     # Que entre alguien de más no cambia quién fue el primero en coincidir.

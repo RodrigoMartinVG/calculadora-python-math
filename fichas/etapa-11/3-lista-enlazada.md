@@ -198,6 +198,10 @@ def sin_el(numeros, cual):
 
 Al que se va no hay que borrarlo. En cuanto nadie apunta a él, no se le encuentra, y Python recoge su sitio.
 
+```python-nuevo
+`.remove()`: Lo mismo en una lista normal: quita el primero que sea igual a lo que se le da. Los de detrás se corren un sitio, y si no está, da un error.
+```
+
 ## Llevar al límite
 
 ```limite
