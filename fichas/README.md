@@ -38,12 +38,13 @@ Siempre estos títulos y en este orden. Lo que no es un bloque especial es texto
 | `## Llevar al límite` | `limite`, y por cada caso que falla `arreglo` y `arreglado` |
 | `## Variantes` | Dos o tres, cada una con su `variante` y su `predecir`. Se explican abajo |
 | `## En la práctica` | Seis partes fijas, con `python`, `salida`, `ventaja` y `destinos`. Se explican abajo |
-| `## Resolver` | Cuatro problemas. Se explican abajo |
+| `## Resolver` | Cuatro problemas y una función para romper. Se explican abajo |
 
 - **`dibujo`**: el nombre de un dibujo de `src/lib/figuras/` que acompaña lo que se hace en papel, como `suelo`. La lista está en `Bloques.svelte`.
 - **`partes`**: el nombre de cada trozo del código, con sus líneas: `4-5: Seguir con la tira`. Dice para qué sirve, con las palabras de «A mano», y no qué hace cada línea.
 - **`predecir`**: `pregunta`, `respuesta`, `comprobar` y `explicacion`. `comprobar` puede ser `vueltas f(1)`, `veces 5 f(1)` (cuántas veces se ejecuta la línea 5) o `ultimo d f(1)` (último valor de `d`). Con `pista`, la primera vez que se falla no se da la respuesta: se puede volver a intentar. `si 3: …` es la pista para quien contesta 3, y contesta a ese error concreto.
 - **`repaso`**: la pregunta que vuelve a los días, en la página de repaso. Lleva `pregunta`, `comprobar`, `con`, `pista` y `explicacion`. Donde van los datos se escribe el nombre de la entrada entre llaves: `mcd({a}, {b})`. `con` son los juegos de datos, separados por punto y coma: al menos seis, ninguno de los que ya salen en «Predecir», y con cuatro respuestas distintas o más. La explicación tiene que valer para todos. La respuesta no se escribe: la calcula Python.
+- **`tuyo`**: solo en la etapa 1, en cada reto y en cada problema. Son los datos que salen ya puestos al añadir el primer caso propio, para que solo haya que pensar qué debería salir. No pueden ser los de otro caso, y la respuesta tiene que poder calcularse a mano.
 - **`frases`**: qué está por hacer cada línea, con los valores del momento. Se explica abajo.
 - **`pregunta`**: lo que el dibujo pregunta antes de seguir. Se explica abajo.
 - **`comparar`**: el trabajo de cada método. Se explica abajo.
@@ -202,6 +203,38 @@ Al escribirlos:
 - Los casos tienen que notar una solución a medias: una prueba la estropea de todas las formas sencillas.
 
 Cada etapa tiene además `mezclados.md`, con seis problemas en el mismo formato pero sin `clase`. No dicen de qué ficha salen hasta que se resuelven, y ahí la explicación empieza por «Venía de…».
+
+### Rómpelo
+
+Detrás de los cuatro problemas va una función con un fallo. Acierta en unos casos, y hay que dar con unos datos que lo saquen a la luz.
+
+````markdown
+### Elevar al cuadrado y listo
+
+Qué pensó quien la escribió. No dice dónde está el fallo.
+
+```rompe
+casos: potencia(3, 2) = 9; potencia(2, 8) = 256; potencia(5, 1) = 5
+candidatos: 2, 6; 2, 16; 1, 7; 10, 4
+vale: exp >= 0 | El exponente tiene que ser 0 o más.
+rompe: 2, 6
+pista: …
+pista: …
+```
+
+```rota
+def potencia(base, exp):
+    …
+```
+
+Por qué falla, y qué clase de caso faltaba.
+````
+
+- **`casos`**: al menos tres en los que acierta. Tienen que parecer suficientes.
+- **`candidatos`**: solo en la etapa 1. Cuatro datos para elegir, y solo uno la rompe. No siempre en el mismo sitio.
+- **`vale`**: con qué datos trabaja la función, en Python, y cómo se le dice a quien prueba otros. Se puede dejar sin poner.
+- **`rompe`**: unos datos que la rompen, por si alguien se rinde. Ninguna pista los dice.
+- **`rota`**: se llama igual que la función de la ficha, que es con la que se compara. El fallo tiene que ser de los que comete cualquiera, y la explicación acaba en una idea que valga para otros programas: el cero, el vacío, los repetidos, el último, los negativos, los datos grandes.
 
 ## El dibujo
 

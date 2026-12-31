@@ -1,14 +1,16 @@
 <script lang="ts">
 	import SquarePen from '@lucide/svelte/icons/square-pen';
 	import { onMount, type Snippet } from 'svelte';
-	import { almacen } from '#lib/almacen.svelte.ts';
+	import { almacen, type CasoPropio } from '#lib/almacen.svelte.ts';
 	import { losQueUsa } from '#lib/archivos.ts';
 	import { llevarAlLaboratorio } from '#lib/llevar.ts';
 	import { explicar, mensajeDe } from '#lib/python/errores.ts';
 	import { python, type Caso } from '#lib/python/python.svelte.ts';
 	import Codigo from './Codigo.svelte';
 	import GuardarFuncion from './GuardarFuncion.svelte';
-	import PorFilas from './PorFilas.svelte';
+	import Pruebas from './Pruebas.svelte';
+	import SeguirCaso from './SeguirCaso.svelte';
+	import TuCaso from './TuCaso.svelte';
 
 	/** Un código que hay que escribir, y los casos que tiene que pasar. */
 	interface Props {
@@ -23,6 +25,9 @@
 		casos: string;
 		pistas: string[];
 		solucion: string[];
+		/** La solución, sin colorear, y los datos que se proponen para el primer caso propio. */
+		oficial: string;
+		tuyo: string | null;
 		resuelto: boolean;
 		alResolver: () => void;
 		/** Lo que se lee después de resolverlo. */
@@ -39,6 +44,8 @@
 		casos,
 		pistas,
 		solucion,
+		oficial,
+		tuyo,
 		resuelto,
 		alResolver,
 		children,
@@ -53,7 +60,20 @@
 	/** Un código que no acaba en `return` puede dar None sin querer. */
 	let sinReturn = $state(false);
 
+	/** Lo que se está viendo paso a paso, con el código que se probó. */
+	let seguido = $state.raw<{ llamada: string; codigo: string } | null>(null);
+	let probado = '';
+	/** Se añadió un caso mientras se comprobaban los demás. */
+	let faltaUno = false;
+
+	const funcion = $derived(casos.split('(')[0] ?? '');
+	/** Los casos del reto. Detrás van los que añadió quien lo resuelve. */
+	const deReto = $derived(casos.split('; ').length);
+	const propios = $derived(almacen.casosDe(clave));
 	const cortado = $derived(probados.find((caso) => caso.resultado === null));
+	const pasaElReto = $derived(
+		probados.length >= deReto && probados.slice(0, deReto).every((caso) => caso.bien)
+	);
 
 	onMount(() => {
 		almacen.abrir();
@@ -62,9 +82,8 @@
 
 	/** Pone a la función el nombre de ahora, si todavía tiene el de antes. */
 	function conNombre(guardado: string) {
-		const ahora = casos.split('(')[0] ?? '';
-		if (!antes || new RegExp(`^def ${ahora}\\b`, 'm').test(guardado)) return guardado;
-		return guardado.replace(new RegExp(`\\b${antes}(?=\\()`, 'g'), ahora);
+		if (!antes || new RegExp(`^def ${funcion}\\b`, 'm').test(guardado)) return guardado;
+		return guardado.replace(new RegExp(`\\b${antes}(?=\\()`, 'g'), funcion);
 	}
 
 	function cambiar(nuevo: string) {
@@ -76,23 +95,46 @@
 		cambiar(inicio);
 		probados = [];
 		fallo = '';
+		seguido = null;
 	}
 
 	async function comprobar() {
 		if (ocupado) return;
 		ocupado = true;
 		fallo = '';
+		seguido = null;
 		try {
 			const archivos = losQueUsa(codigo, $state.snapshot(almacen.archivos));
-			const probado = codigo;
-			probados = await python.pedir('casos', probado, casos, archivos);
+			probado = codigo;
+			probados = await python.pedir(
+				'casos',
+				probado,
+				casos,
+				archivos,
+				$state.snapshot(propios) as CasoPropio[]
+			);
 			sinReturn = !/^( {4}|\t)return\b/m.test(probado);
-			if (probados.every((caso) => caso.bien)) alResolver();
+			if (pasaElReto) alResolver();
 		} catch (error) {
 			probados = [];
 			fallo = mensajeDe(error);
 		}
 		ocupado = false;
+		if (faltaUno) {
+			faltaUno = false;
+			comprobar();
+		}
+	}
+
+	const seguir = ({ expresion }: Caso) => (seguido = { llamada: expresion, codigo: probado });
+	function anadir(caso: CasoPropio) {
+		almacen.ponerCaso(clave, caso);
+		if (ocupado) faltaUno = true;
+		else if (probados.length) comprobar();
+	}
+	function quitar({ expresion }: Caso) {
+		almacen.quitarCaso(clave, expresion);
+		probados = probados.filter((caso, i) => i < deReto || caso.expresion !== expresion);
 	}
 </script>
 
@@ -123,41 +165,26 @@
 					{probados.some((caso) => caso.resultado !== null)
 						? `Con ${cortado.expresion} falla.`
 						: ''}
-					{explicar(cortado, cortado.expresion.split('(')[0] ?? '')}
+					{explicar(cortado, funcion)}
 				{:else if probados.every((caso) => caso.bien)}
 					Funciona en todos los casos.
+				{:else if pasaElReto}
+					Pasa los casos del reto, pero no el tuyo: has encontrado un fallo que nadie miraba.
 				{:else}
 					Todavía no.
 				{/if}
 			</p>
-			<div class="rueda">
-				<table>
-					<thead>
-						<tr><th>Prueba</th><th>Debe dar</th><th>Da</th><th></th></tr>
-					</thead>
-					<tbody>
-						{#each probados as caso (caso.expresion)}
-							<tr>
-								<td class="datos"><code><PorFilas texto={caso.expresion} /></code></td>
-								<td class={['datos', { corto: caso.esperado.length < 15 }]}>
-									<code><PorFilas texto={caso.esperado} /></code>
-								</td>
-								<td class={['datos', { corto: (caso.resultado ?? '').length < 15 }]}>
-									{#if caso.resultado === null}—
-									{:else}
-										<code><PorFilas texto={caso.resultado} /></code>
-										{#if sinReturn && caso.resultado === 'None' && !caso.bien}¿Falta el return?{/if}
-									{/if}
-								</td>
-								<td class={{ aviso: !caso.bien }}>{caso.bien ? 'bien' : 'mal'}</td>
-							</tr>
-						{/each}
-					</tbody>
-				</table>
-			</div>
+			<Pruebas {probados} tuyos={deReto} {sinReturn} alSeguir={seguir} alQuitar={quitar} />
 		{/if}
 	</div>
+	<TuCaso {funcion} {casos} {oficial} {propios} propuesto={tuyo} alAnadir={anadir} />
 </div>
+
+{#if seguido}
+	{#key seguido}
+		<SeguirCaso {funcion} {...seguido} titulo="Tu código" alCerrar={() => (seguido = null)} />
+	{/key}
+{/if}
 
 {#each pistas as pista, i (i)}
 	<details>
@@ -188,49 +215,6 @@
 	.mandos {
 		padding: 0.75rem 1rem;
 		border-top: 1px solid var(--linea);
-	}
-	.rueda {
-		container-type: inline-size;
-		margin: 0.75rem 0 0;
-	}
-	tr:last-child td {
-		border: 0;
-	}
-	/* Lo largo se parte, para que quepa todo. Lo corto se lee mejor en un renglón. */
-	.datos:not(.corto) :global(span:only-child) {
-		overflow-wrap: break-word;
-		white-space: normal;
-	}
-	/* Si no cabe en una fila, la llamada va encima, y debajo lo que debe dar y lo que da. */
-	@container (max-width: 34rem) {
-		table,
-		thead,
-		tbody {
-			display: block;
-		}
-		tr {
-			display: grid;
-			grid-template-columns: 1fr 1fr 2.5rem;
-			padding: 0.5rem 0;
-			border-bottom: 1px solid var(--linea);
-		}
-		tbody tr:last-child {
-			border: 0;
-		}
-		tr > * {
-			padding-block: 0.15rem;
-			border: 0;
-		}
-		td:first-child {
-			grid-column: 1 / -1;
-		}
-		th:first-child {
-			display: none;
-		}
-		.datos :global(span) {
-			overflow-wrap: anywhere;
-			white-space: normal;
-		}
 	}
 	.llevar {
 		margin-top: 1.5rem;

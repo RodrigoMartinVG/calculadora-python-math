@@ -8,6 +8,7 @@ Un faro se enciende cada 4 segundos, otro cada 6 y otro cada 10. Se acaban de en
 
 ```problema
 casos: faros(4, 6, 10) = 60; faros(12, 18, 27) = 108; faros(5, 7, 9) = 315; faros(3, 3, 3) = 3; faros(1000003, 1000033, 2) = 2000072000198
+tuyo: 2, 3, 4
 pista: Con tres a la vez es difícil. Resuelve primero dos: los de 4 y 6 segundos coinciden cada 12. ¿Qué queda?
 pista: Queda uno que se enciende cada 12 y otro cada 10. Para dos números, multiplica los dos y quita lo que comparten: `a // mcd(a, b) * b`.
 ```
@@ -31,6 +32,7 @@ def faros(a, b, c):
 
 ```problema
 casos: cuantas_cifras(2024) = 4; cuantas_cifras(7) = 1; cuantas_cifras(10) = 2; cuantas_cifras(999) = 3; cuantas_cifras(2 ** 1000) = 302
+tuyo: 365
 pista: Hay una operación que le quita la última cifra a un número: con 2024 da 202.
 pista: Es dividir entre 10 y olvidar lo que sobra: `n // 10`. ¿Cuántas veces se puede hacer hasta llegar a 0?
 ```
@@ -58,6 +60,7 @@ El primer primo es 2, el segundo es 3 y el cuarto es 7. ¿Cuál es el que hace c
 
 ```problema
 casos: primo_numero(1) = 2; primo_numero(4) = 7; primo_numero(10) = 29; primo_numero(100) = 541
+tuyo: 5
 pista: Hay que recorrer los números y contar solo los primos. ¿Cuándo hay que parar?
 pista: Cuando ya llevas los que te piden. Hacen falta dos variables: el número que miras y cuántos primos has encontrado.
 ```
@@ -88,6 +91,7 @@ Tienes 48 azulejos y quieres hacer un mural rectangular usándolos todos. De 1 p
 
 ```problema
 casos: lado_corto(48) = 6; lado_corto(36) = 6; lado_corto(97) = 1; lado_corto(10403) = 101; lado_corto(10) = 2
+tuyo: 20
 pista: El lado corto nunca pasa de la raíz. ¿Conviene empezar por 1 o por el otro extremo?
 pista: Empieza en `raiz(n)` y baja de uno en uno mientras sobren azulejos.
 ```
@@ -114,6 +118,7 @@ Los días de la semana se repiten cada 7. Si hoy es lunes, dentro de 10 días se
 
 ```problema
 casos: dias_de_mas(2, 100) = 2; dias_de_mas(10, 6) = 1; dias_de_mas(7, 5) = 0; dias_de_mas(10, 1) = 3; dias_de_mas(3, 0) = 1
+tuyo: 5, 3
 pista: Una semana entera no cambia el día. ¿Qué queda de 10 días al quitar todas las semanas que se pueda?
 pista: El resto de dividir entre 7. Y para calcular la potencia tienes `potencia(base, exp)`.
 ```
@@ -142,6 +147,7 @@ Una ayuda: una torre de `f` filas usa `f * (f + 1) // 2` latas.
 
 ```problema
 casos: filas_de_latas(15) = 5; filas_de_latas(20) = 5; filas_de_latas(21) = 6; filas_de_latas(1) = 1; filas_de_latas(0) = 0; filas_de_latas(2 * 10 ** 30) = 1999999999999999
+tuyo: 10
 pista: Sumar fila a fila funciona con 15 latas, pero no con un número de 31 cifras. ¿Puedes saber, con un número de filas cualquiera, si te pasas o no?
 pista: Es «más o menos» otra vez. Copia la búsqueda de la raíz y cambia solo la pregunta.
 ```

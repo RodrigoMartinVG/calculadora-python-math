@@ -370,7 +370,7 @@ Con números de hasta diez cifras, la tuya contesta en centésimas de segundo y 
 
 ## Resolver
 
-Cuatro problemas, de menos a más. No hacen falta para seguir: puedes dejarlos y volver otro día.
+Cuatro problemas, de menos a más, y al final una función con un fallo, para romperla. No hacen falta para seguir: puedes dejarlos y volver otro día.
 
 ### La pieza más grande
 
@@ -504,3 +504,31 @@ len(str(__import__("math").factorial(100))) = 158
 140 * 35 = 4900
 raiz(4900) = 70
 ```
+
+### Pasar siempre al siguiente
+
+Esta función prueba cada número una vez: si divide, lo apunta, y pasa al siguiente. En los tres casos de abajo acierta. Ahora los datos los pones tú: escribe un número con el que falle.
+
+```rompe
+casos: factorizar(30) = [2, 3, 5]; factorizar(77) = [7, 11]; factorizar(13) = [13]
+vale: n > 0 | Es para números desde el 1.
+rompe: 12
+pista: En los tres casos, ¿hay algún factor que salga dos veces?
+pista: Prueba con un número que se pueda partir por la mitad más de una vez.
+```
+
+```rota
+def factorizar(n):
+    factores = []
+    d = 2
+    while d <= n:
+        if n % d == 0:
+            factores.append(d)
+            n = n // d
+        d = d + 1
+    return factores
+```
+
+Falla con todos los que repiten algún factor. Con 12 apunta un 2 y pasa al 3, y el otro 2 se pierde. En la de la ficha, `d` solo avanza cuando ya no divide.
+
+30, 77 y 13 no repiten ninguno. Cuando los datos pueden repetirse, uno de los casos tiene que repetirlos.

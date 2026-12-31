@@ -147,6 +147,7 @@ Para contar se usa una variable que empieza en 0 y sube de uno en uno. `vueltas 
 funcion: vueltas_mcd
 pista: Hay que decidir tres cosas: dónde empieza el contador, dónde sube y qué se devuelve. Si lo pones a 0 dentro del bucle, vuelve a empezar en cada vuelta.
 casos: vueltas_mcd(48, 18) = 3; vueltas_mcd(18, 48) = 4; vueltas_mcd(89, 55) = 9; vueltas_mcd(5, 0) = 0
+tuyo: 90, 36
 ```
 
 ```inicio
@@ -286,7 +287,7 @@ explicacion: Las mismas que la original. Son menos líneas, pero el mismo trabaj
 | Lees un programa de otra persona | Seguramente encuentres `mcd_corto` |
 | Puede haber algún número negativo | `mcd_con_negativos`, el arreglo de «Llevar al límite» |
 | Quieres ver qué hace `%` por dentro | `mcd_restando` |
-| Quieres comprobar otro método con uno que no puede fallar | `mcd_torpe`, que escribirás en «Resolver» |
+| Quieres comprobar otro método con uno muy sencillo | `mcd_torpe`, que escribirás en «Resolver» |
 | Es para un programa tuyo | `math.gcd(48, 18)`, el de Python. Es lo que sigue, «En la práctica» |
 
 ```datos
@@ -385,7 +386,7 @@ Para números enteros, nunca: `math.gcd` hace lo mismo, más deprisa y sin el fa
 
 ## Resolver
 
-Cuatro problemas para usar lo que acabas de aprender, de menos a más. No hacen falta para seguir: puedes dejarlos y volver otro día.
+Cuatro problemas para usar lo que acabas de aprender, de menos a más, y al final una función con un fallo, para romperla. No hacen falta para seguir: puedes dejarlos y volver otro día.
 
 ### Cortar dos cuerdas
 
@@ -396,6 +397,7 @@ Escribe `trozo`, que recibe lo que miden las dos cuerdas. Una función puede usa
 ```problema
 clase: Usarlo
 casos: trozo(84, 60) = 12; trozo(60, 84) = 12; trozo(100, 75) = 25; trozo(7, 5) = 1
+tuyo: 90, 36
 pista: Compáralo con el suelo. ¿Qué tienen en común una baldosa que lo cubre sin cortes y un trozo que reparte la cuerda sin que sobre?
 pista: El trozo tiene que dividir a las dos medidas, y ser el más grande que lo haga. Basta con cambiar lo que devuelve la función.
 ```
@@ -419,6 +421,7 @@ Aparece otra cuerda. Ahora miden 48, 18 y 27 cm, y todos los trozos tienen que s
 ```problema
 clase: Usarlo
 casos: trozo_de_tres(48, 18, 27) = 3; trozo_de_tres(100, 75, 50) = 25; trozo_de_tres(12, 18, 35) = 1; trozo_de_tres(20, 30, 40) = 10
+tuyo: 24, 36, 60
 pista: `mcd` solo admite dos números. Resuelve primero dos cuerdas: con 48 y 18, el trozo es de 6. ¿Qué queda por resolver?
 pista: Quedan un trozo de 6 y una cuerda de 27, que otra vez son dos números. El resultado de un `mcd` puede ir dentro de otro.
 ```
@@ -442,6 +445,7 @@ Al comienzo de la ficha se probaban baldosas de una en una, bajando desde 18. Es
 ```problema
 clase: Darle la vuelta
 casos: mcd_torpe(48, 18) = 6; mcd_torpe(20, 8) = 4; mcd_torpe(7, 5) = 1; mcd_torpe(18, 48) = 6; mcd_torpe(15, 10) = 5
+tuyo: 9, 6
 pista: Hay que seguir bajando mientras sobre algo. Lo que sobra a lo largo es `a % baldosa`, y a lo alto, `b % baldosa`.
 pista: Al dividir medidas, lo que sobra nunca es negativo. Por eso, los dos son 0 solo cuando su suma es 0.
 ```
@@ -462,7 +466,7 @@ def mcd_torpe(a, b):
     return baldosa
 ```
 
-La baldosa de 1 siempre sirve, así que el bucle termina. Un método torpe y seguro es muy útil: sirve para comprobar el rápido. Llévalo al laboratorio y prueba los dos con números de siete cifras.
+La baldosa de 1 siempre sirve, así que el bucle termina. Un método torpe y sencillo es muy útil: sirve para comprobar el rápido. Llévalo al laboratorio y prueba los dos con números de siete cifras.
 
 ### Dos autobuses
 
@@ -471,6 +475,7 @@ Un autobús pasa cada 12 minutos y otro, cada 18. Acaban de salir los dos a la v
 ```problema
 clase: Combinarlo
 casos: coinciden(12, 18) = 36; coinciden(4, 6) = 12; coinciden(5, 7) = 35; coinciden(10, 10) = 10; coinciden(18, 12) = 36
+tuyo: 6, 8
 pista: El primero pasa a los 12, a los 24, a los 36… ¿Cómo sabes, en cada uno de esos minutos, si también pasa el segundo?
 pista: Pasa si los minutos se dividen justo entre 18. Empieza en `a` y, mientras no pase el segundo, suma otra vez `a`.
 ```
@@ -490,3 +495,28 @@ def coinciden(a, b):
 ```
 
 A los 12 y a los 24 sobran minutos; a los 36, no. Es el **mínimo común múltiplo**: el número más chico que se puede dividir entre los dos. Aquí se busca paso a paso. En la ficha siguiente hay una forma de saberlo sin ningún bucle.
+
+### Contar hacia abajo
+
+Aquí no hay que escribir nada. Esta función es la `mcd_torpe` de antes, con el nombre de la rápida: empieza por el segundo número y va bajando de uno en uno, hasta dar con uno que divida a los dos. Es lenta, pero parece imposible que falle. Y falla con uno de los cuatro casos que hay debajo de la tabla.
+
+```rompe
+casos: mcd(48, 18) = 6; mcd(7, 5) = 1; mcd(12, 12) = 12
+candidatos: 18, 48; 0, 9; 9, 0; 1, 9
+vale: a >= 0 and b >= 0 | Es para números desde el 0.
+rompe: 9, 0
+pista: Di por qué número empieza en cada uno de los cuatro. ¿Hay alguno raro?
+pista: `a % d` es el resto de dividir entre `d`. ¿Entre qué número no se puede dividir?
+```
+
+```rota
+def mcd(a, b):
+    d = b
+    while a % d + b % d != 0:
+        d = d - 1
+    return d
+```
+
+Con 9 y 0 empieza por el 0, y dividir entre 0 no se puede. La de la ficha contesta 9 sin dar ni una vuelta, porque mira si es 0 antes de dividir.
+
+Con 0 y 9 acierta. Por eso el 0 hay que probarlo en cada sitio donde puede ir, y no solo en uno.

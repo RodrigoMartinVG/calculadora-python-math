@@ -72,6 +72,12 @@ export interface Caso extends Resumen {
 	bien: boolean;
 }
 
+/**
+ * Por qué no sirven unos datos: no son los que pide la función, no son de los que admite, la
+ * solución tampoco puede con ellos o tarda demasiado. O lo que se espera no es un valor de Python.
+ */
+export type Mal = 'datos' | 'vale' | 'falla' | 'tarda' | 'esperado';
+
 /** Lo que da cada método con los mismos datos, y cuánto trabaja. */
 export interface Comparacion {
 	/** Los datos, como se escriben entre los paréntesis. */
@@ -86,8 +92,21 @@ type Ordenes = {
 	medir: { argumentos: [fuente: string, orden: string]; salida: string };
 	una: { argumentos: [fuente: string, expresion: string]; salida: Resumen };
 	casos: {
-		argumentos: [fuente: string, casos: string, archivos: Archivos];
+		argumentos: [
+			fuente: string,
+			casos: string,
+			archivos: Archivos,
+			propios: [expresion: string, esperado: string][]
+		];
 		salida: Caso[];
+	};
+	caso: {
+		argumentos: [oficial: string, funcion: string, datos: string, esperado: string];
+		salida: { mal: Mal } | { mal: null; expresion: string; esperado: string; bien: boolean };
+	};
+	romper: {
+		argumentos: [rota: string, oficial: string, funcion: string, datos: string, vale: string];
+		salida: { mal: Mal } | ({ mal: null } & Caso);
 	};
 	comparar: {
 		argumentos: [

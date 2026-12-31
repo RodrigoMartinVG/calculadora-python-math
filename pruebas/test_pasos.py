@@ -80,6 +80,16 @@ def test_los_datos_son_los_que_escribe_el_bloque_aunque_ya_cambiaran(seguir, ped
     assert fallo["tipo"] == "NameError"
 
 
+def test_lo_de_una_ficha_no_ve_lo_que_hay_en_el_cuaderno(ejecutar, pedir):
+    """Un reto se sigue como se comprobó: solo con los algoritmos."""
+    ejecutar("sobra = 3\nmcd = 0")
+    codigo = "def trozo(a, b):\n    return mcd(a, b)\n"
+    r = pedir("seguir", "trozo(84, 60)", "trozo", {}, codigo, None, [], True)
+    assert r["pasos"][-1]["devuelve"] == "12"
+    r = pedir("seguir", "trozo(1)", "trozo", {}, "def trozo(a):\n    return sobra", None, [], True)
+    assert r["error"]["tipo"] == "NameError"
+
+
 def test_las_condiciones_dicen_si_se_cumplen(seguir):
     codigo = """def signo(n):
     if n > 0:

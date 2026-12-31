@@ -371,7 +371,7 @@ Nunca en más de una línea: con listas, `zip`, y con arrays, `.T`. Lo que te ll
 
 ## Resolver
 
-Cuatro problemas, de menos a más. No hacen falta para seguir.
+Cuatro problemas, de menos a más, y al final una función con un fallo, para romperla. No hacen falta para seguir.
 
 ### Las entradas de cada día
 
@@ -490,3 +490,30 @@ def es_magico(a):
 ```
 
 El de 4 por 4 está en un grabado de Alberto Durero, *Melancolía I*. En el centro de la última fila puso el año en que lo hizo: 1514.
+
+### Dos bucles casi iguales
+
+Esta `transpuesta` se parece mucho a la de la ficha: solo cambia un detalle en los bucles. En los tres casos de abajo acierta.
+
+```rompe
+casos: transpuesta([[1, 2], [3, 4]]) = [[1, 3], [2, 4]]; transpuesta([[5]]) = [[5]]; transpuesta([[1, 2, 3], [4, 5, 6], [7, 8, 9]]) = [[1, 4, 7], [2, 5, 8], [3, 6, 9]]
+vale: all(len(fila) == len(a[0]) for fila in a) | Todas las filas tienen que medir lo mismo.
+rompe: [[1, 2, 3], [4, 5, 6]]
+pista: ¿Qué forma tienen las tres matrices?
+pista: `len(a)` cuenta las filas. ¿Cuándo no vale para contar también las columnas?
+```
+
+```rota
+def transpuesta(a):
+    nueva = []
+    for j in range(len(a)):
+        fila = []
+        for i in range(len(a)):
+            fila.append(a[i][j])
+        nueva.append(fila)
+    return nueva
+```
+
+Con más columnas que filas se pierden columnas, y no avisa: da una matriz que parece buena. Con más filas que columnas se sale de la fila, y da un error. De los dos fallos, el peor es el primero.
+
+Las matrices con tantas filas como columnas, que se llaman cuadradas, esconden cualquier confusión entre unas y otras. Por eso conviene probar siempre con una que no lo sea.

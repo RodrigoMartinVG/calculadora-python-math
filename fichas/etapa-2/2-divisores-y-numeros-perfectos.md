@@ -370,7 +370,7 @@ Cuando no quieres la lista, sino algo sobre ella, y tienes muchos números. Para
 
 ## Resolver
 
-Cuatro problemas, de menos a más. No hacen falta para seguir.
+Cuatro problemas, de menos a más, y al final una función con un fallo, para romperla. No hacen falta para seguir.
 
 ### Huertos de verdad distintos
 
@@ -492,3 +492,29 @@ def suma_de_divisores(n):
 ```
 
 Una función que hace una sola cosa se puede usar dos veces, y se prueba por separado. Con ella, un número perfecto es el que es amigo de sí mismo.
+
+### Solo hasta la mitad
+
+Ningún divisor pasa de la mitad, sin contar el propio número. Esta función lo aprovecha: pone el 1 y el número, y en medio solo busca hasta la mitad. La idea es buena. ¿Está bien escrita?
+
+```rompe
+casos: divisores(15) = [1, 3, 5, 15]; divisores(9) = [1, 3, 9]; divisores(7) = [1, 7]
+vale: n > 0 | Es para números desde el 1.
+rompe: 10
+pista: ¿Qué tienen en común el 15, el 9 y el 7?
+pista: `range(2, 5)` da 2, 3 y 4. ¿Para qué número importa el que se queda fuera?
+```
+
+```rota
+def divisores(n):
+    encontrados = [1]
+    for d in range(2, n // 2):
+        if n % d == 0:
+            encontrados.append(d)
+    encontrados.append(n)
+    return encontrados
+```
+
+`range` no llega al último. Con 10 prueba el 2, el 3 y el 4, y el 5 se queda fuera. La mitad de un par siempre lo divide, y por eso fallan todos, menos el 2. Los tres casos eran impares.
+
+De los impares solo falla el 1, que sale dos veces: como primero y como último.

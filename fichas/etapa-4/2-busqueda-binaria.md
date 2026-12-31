@@ -369,7 +369,7 @@ Con probar el 30 no te habrías enterado. Por eso se prueban siempre los mismos 
 
 ## Resolver
 
-Cuatro problemas, de menos a más. No hacen falta para seguir.
+Cuatro problemas, de menos a más, y al final una función con un fallo, para romperla. No hacen falta para seguir.
 
 ### La página del diccionario
 
@@ -516,3 +516,34 @@ def viajes_con(pesos, aguanta):
 ```
 
 Se combina con la raíz cuadrada entera. Aquí se busca una **respuesta**, y no un dato: se propone una, se comprueba si sirve y se descarta la mitad. Comprobar es fácil y calcularla directamente no lo es. Cuando te pase eso, prueba con una búsqueda binaria.
+
+### Un igual que sobraba
+
+La de la ficha sigue mientras `desde <= hasta`. A quien escribió esta le pareció que ese igual sobraba, y lo quitó.
+
+```rompe
+casos: buscar_ordenada([1, 3, 5, 7, 9], 5) = 2; buscar_ordenada([10, 20], 10) = 0; buscar_ordenada([4, 6, 9], 7) = None
+vale: lista == sorted(lista) | La lista tiene que estar ordenada.
+rompe: [2, 5, 8], 8
+pista: ¿Cuántos números quedan por mirar cuando `desde` y `hasta` son iguales? ¿Qué hace entonces el bucle?
+pista: Busca un número que no sea de los primeros que se miran: por ejemplo, el último de la lista.
+```
+
+```rota
+def buscar_ordenada(lista, x):
+    desde = 0
+    hasta = len(lista) - 1
+    while desde < hasta:
+        medio = (desde + hasta) // 2
+        if lista[medio] == x:
+            return medio
+        elif lista[medio] < x:
+            desde = medio + 1
+        else:
+            hasta = medio - 1
+    return None
+```
+
+Cuando solo queda uno por mirar, se marcha sin mirarlo. Si era el que se buscaba, contesta que no está. Muchos los encuentra antes, y por eso parece que funciona. Pero falla con más de la tercera parte de la lista.
+
+En una lista conviene buscarlos todos, uno por uno, y no solo el de en medio. Con una lista de un solo elemento, esta falla a la primera.

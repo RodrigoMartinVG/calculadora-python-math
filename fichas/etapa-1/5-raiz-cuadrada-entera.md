@@ -137,6 +137,7 @@ Ahora tienes dados en lugar de baldosas, y quieres el **cubo** más grande posib
 funcion: raiz_cubica
 pista: La búsqueda es exactamente la misma. Solo cambia la pregunta que se hace en la línea 6.
 casos: raiz_cubica(30) = 3; raiz_cubica(27) = 3; raiz_cubica(26) = 2; raiz_cubica(1000) = 10; raiz_cubica(1) = 1; raiz_cubica(0) = 0
+tuyo: 64
 ```
 
 ```inicio
@@ -346,7 +347,7 @@ int(__import__("math").log2(__import__("math").log2(10 ** 40))) = 7
 
 ## Resolver
 
-Cuatro problemas, de menos a más. No hacen falta para seguir.
+Cuatro problemas, de menos a más, y al final una función con un fallo, para romperla. No hacen falta para seguir.
 
 ### ¿Sale un cuadrado justo?
 
@@ -355,6 +356,7 @@ Con 49 baldosas sale un cuadrado de 7 por 7 sin que sobre ninguna. Con 50, no. E
 ```problema
 clase: Usarlo
 casos: es_cuadrado(49) = True; es_cuadrado(50) = False; es_cuadrado(48) = False; es_cuadrado(0) = True; es_cuadrado(2) = False; es_cuadrado(10 ** 40) = True
+tuyo: 36
 pista: `raiz(50)` da 7. ¿Cómo se nota que con 50 sobraba una baldosa?
 pista: 7 × 7 no son 50. Guarda la raíz con un nombre y compara su cuadrado con `n`, usando `==`.
 ```
@@ -380,6 +382,7 @@ La raíz de 2 es 1,41… Tu función solo da enteros: `raiz(2)` es 1. Consigue l
 ```problema
 clase: Usarlo
 casos: raiz_en_centesimas(2) = 141; raiz_en_centesimas(10) = 316; raiz_en_centesimas(4) = 200; raiz_en_centesimas(1000000) = 100000
+tuyo: 9
 pista: Es el truco de medir en una unidad más pequeña. Quieres un resultado 100 veces mayor. ¿Cuánto tiene que crecer `n`?
 pista: Un cuadrado de lado 100 veces mayor tiene 100 × 100 veces más baldosas.
 ```
@@ -403,6 +406,7 @@ Alguien piensa un número entre 1 y 1000. Tú propones uno, y te dice si el suyo
 ```problema
 clase: Darle la vuelta
 casos: preguntas(1000) = 10; preguntas(2) = 1; preguntas(1) = 0; preguntas(1000000) = 20; preguntas(1024) = 10; preguntas(1025) = 11
+tuyo: 8
 pista: Piensa al revés. Con una pregunta distingues 2 números; con dos, 4. ¿Cuántos con tres?
 pista: Cada pregunta dobla los que se pueden distinguir. ¿Cuántas veces hay que doblar, empezando en 1, para llegar a `n`? Es el papel que se doblaba en la ficha de la potencia.
 ```
@@ -433,6 +437,7 @@ Para comprobar que una esquina es recta, un albañil mide 3 metros en una pared 
 ```problema
 clase: Combinarlo
 casos: diagonal(3, 4) = 5; diagonal(1, 1) = 0; diagonal(20, 21) = 29; diagonal(5, 12) = 13; diagonal(2, 3) = 0
+tuyo: 6, 8
 pista: Suma los dos cuadrados. Falta saber si ese número es un cuadrado justo, y eso ya lo has resuelto.
 pista: Con `if` devuelves la raíz si su cuadrado da justo la suma. Con `else`, 0.
 ```
@@ -454,3 +459,33 @@ def diagonal(a, b):
 ```
 
 Es el teorema de Pitágoras. Si guardaste `es_cuadrado` en tus funciones, también vale usarla aquí.
+
+### Un techo más bajo
+
+La de la ficha empieza con `alto` en `n + 1`. A esta otra ese 1 le pareció un descuido: la raíz de un número nunca se pasa del propio número. ¿Era un descuido?
+
+```rompe
+casos: raiz(10) = 3; raiz(16) = 4; raiz(99) = 9
+candidatos: 0; 2; 1000000; 1
+vale: n >= 0 | Un número negativo no tiene raíz.
+rompe: 1
+pista: En la de la ficha, `alto` es siempre un número que se pasa, y por eso nunca se devuelve. ¿Y en esta?
+pista: ¿Con qué número la raíz es igual que el propio número?
+```
+
+```rota
+def raiz(n):
+    bajo = 0
+    alto = n
+    while alto - bajo > 1:
+        medio = (bajo + alto) // 2
+        if medio * medio <= n:
+            bajo = medio
+        else:
+            alto = medio
+    return bajo
+```
+
+La raíz de 1 es 1. Pero aquí `alto` empieza en 1, y `alto` es el que se descarta: solo queda el 0. Con el 0 acierta de casualidad, porque es donde empieza `bajo`. A partir del 2, la raíz ya es menor que el número, y no se nota.
+
+Muchos fallos están en los datos más pequeños. Por eso conviene probar siempre el 0, el 1 y el 2, aunque parezcan demasiado fáciles.

@@ -68,7 +68,8 @@ class Problema:
 
 
 def leer_problemas(texto):
-    return [Problema(trozo) for trozo in re.split(r"^### ", texto, flags=re.M)[1:]]
+    trozos = re.split(r"^### ", texto, flags=re.M)[1:]
+    return [Problema(trozo) for trozo in trozos if "\n```problema\n" in trozo]
 
 
 class Variante:
@@ -92,7 +93,9 @@ class Ficha:
         cabecera, *secciones = re.split(r"^## ", self.contenido, flags=re.M)
         pasos = dict(seccion.split("\n", 1) for seccion in secciones)
         self.datos = campos(cabecera)
-        self.problemas = leer_problemas(pasos.pop("Resolver", ""))
+        resolver = pasos.pop("Resolver", "")
+        self.problemas = leer_problemas(resolver)
+        self.romper = dict(separar_bloques(resolver))
         # La última parte de «Variantes» es la tabla que dice cuál usar.
         *variantes, self.cual = re.split(r"^### ", pasos.pop("Variantes", ""), flags=re.M)
         self.variantes = [Variante(texto) for texto in variantes[1:]]
@@ -291,7 +294,9 @@ def test_los_limites_se_resuelven(ficha):
 
 def test_ningun_otro_codigo_se_llama_como_el_oficial(ficha):
     oficial = re.findall(r"^def (\w+)", ficha.fuente, re.M)
-    assert not {*re.findall(r"^def (\w+)", ficha.contenido, re.M)} & {*oficial}
+    # Menos la de «Rómpelo»: se hace pasar por ella, y se comparan las dos.
+    demas = ficha.contenido.replace(ficha.romper["rota"], "")
+    assert not {*re.findall(r"^def (\w+)", demas, re.M)} & {*oficial}
 
 
 VARIANTES_Y_FICHAS = [(v, f) for f in map(Ficha, RUTAS) for v in f.variantes]

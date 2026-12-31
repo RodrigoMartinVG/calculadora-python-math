@@ -3,6 +3,7 @@
 import json
 
 import motor
+import pytest
 
 MCD = """def mcd(a, b):
     while b != 0:
@@ -152,3 +153,59 @@ def test_compara_dos_metodos_con_los_mismos_datos():
 
 def test_mide_tambien_lo_que_da():
     assert motor.medir(MCD, "da mcd(48, 18)") == 6
+
+
+DOBLE = "def doble(n):\n    return n + n"
+A_MEDIAS = """def doble(n):
+    if n == 0:
+        return 1
+    while n < 0:
+        n = n
+    return n * 2"""
+ENTRE = "def entre(a, b=2):\n    return a / b"
+
+
+def test_un_caso_propio_se_compara_con_lo_que_pide_el_enunciado():
+    bien = {"mal": None, "expresion": "doble(4)", "esperado": "8"}
+    assert motor.pedir_caso(DOBLE, "doble", " 4 ", "8") == {**bien, "bien": True}
+    assert motor.pedir_caso(DOBLE, "doble", "4", " 9") == {**bien, "bien": False}
+    listas = motor.pedir_caso(DOBLE, "doble", '["a",2]', "['a', 2, 'a', 2]")
+    assert listas["bien"] and listas["expresion"] == 'doble(["a",2])'
+    assert motor.pedir_caso(ENTRE, "entre", "1, 3", "0.3333333333")["bien"]
+    assert motor.pedir_caso(ENTRE, "entre", "8", "4")["bien"]
+
+
+@pytest.mark.parametrize(
+    "datos, esperado, mal",
+    [
+        ("", "8", "datos"),
+        ("4, 5, 6", "8", "datos"),
+        ("hola", "8", "datos"),
+        ("4) + entre(3", "8", "datos"),
+        ("a=4", "8", "datos"),
+        ("4,", "", "esperado"),
+        ("4", "ocho", "esperado"),
+        ("4, 0", "8", "falla"),
+    ],
+)
+def test_dice_por_que_no_sirve_un_caso(datos, esperado, mal):
+    assert motor.pedir_caso(ENTRE, "entre", datos, esperado) == {"mal": mal}
+
+
+def test_los_casos_propios_van_detras_de_los_del_reto():
+    casos = motor.pedir_casos(A_MEDIAS, "doble(2) = 4", None, [["doble(0)", "0"]])
+    assert [(caso["expresion"], caso["bien"]) for caso in casos] == [
+        ("doble(2)", True),
+        ("doble(0)", False),
+    ]
+
+
+def test_una_funcion_con_un_fallo_se_rompe_con_los_datos_que_lo_sacan():
+    romper = lambda datos, vale="n >= 0": motor.pedir_romper(A_MEDIAS, DOBLE, "doble", datos, vale)  # noqa: E731
+    assert romper("3")["bien"] and romper("3")["resultado"] == "6"
+    assert not romper("0")["bien"] and romper("0")["esperado"] == "0"
+    assert romper("-1") == {"mal": "vale"}
+    # Si no termina, también está rota.
+    sin_fin = romper("-1", "True")
+    assert sin_fin["detenido"] and not sin_fin["bien"]
+    assert romper("'a'") == romper("") == {"mal": "datos"}

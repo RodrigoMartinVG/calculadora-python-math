@@ -327,7 +327,7 @@ Para sumar, casi nunca. Pero si la entiendes, la puedes cambiar: por ejemplo, pa
 
 ## Resolver
 
-Cuatro problemas, de menos a más. No hacen falta para seguir.
+Cuatro problemas, de menos a más, y al final una función con un fallo, para romperla. No hacen falta para seguir.
 
 ### Cuánto llovió
 
@@ -445,3 +445,26 @@ def mejores_dias(pasos, cuantos):
 ```
 
 Se combina con el mejor hasta ahora. Cuesta lo mismo buscar los mejores 2 días que los mejores 100: una resta por cada final. ¿Y si no te dicen cuántos días? Es la ficha siguiente.
+
+### La última siempre es la mayor
+
+Al ir sumando, el total nunca baja. Por eso esta función toma la mayor de las sumas que lleva, segura de que es la última.
+
+```rompe
+casos: acumular([3, 1, 4]) = [0, 3, 4, 8]; acumular([0, 5]) = [0, 0, 5]; acumular([]) = [0]
+rompe: [5, -2, 1]
+pista: ¿De verdad no baja nunca? Depende de lo que se sume.
+pista: Hace falta un número que haga bajar el total, y otro detrás.
+```
+
+```rota
+def acumular(lista):
+    sumas = [0]
+    for x in lista:
+        sumas.append(max(sumas) + x)
+    return sumas
+```
+
+Con un número negativo el total baja, y la última suma ya no es la mayor: se sigue sumando desde la mayor, y no desde la última. El negativo solo no basta. Si es el último de la lista, no hay nada detrás que salga mal.
+
+La frase «el total nunca baja» era verdad en los casos que se le ocurrieron a quien la escribió. Romper un código es buscar qué está dando por hecho.

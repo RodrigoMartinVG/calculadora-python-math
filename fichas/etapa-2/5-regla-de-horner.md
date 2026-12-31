@@ -353,7 +353,7 @@ Siempre que sea un solo punto, o números enteros que tengan que salir exactos. 
 
 ## Resolver
 
-Cuatro problemas, de menos a más. No hacen falta para seguir.
+Cuatro problemas, de menos a más, y al final una función con un fallo, para romperla. No hacen falta para seguir.
 
 ### Todo a segundos
 
@@ -471,3 +471,27 @@ def donde_da_cero(coeficientes, hasta):
 ```
 
 Fíjate en que 2 y 3 dividen al 6. No es casualidad: con coeficientes enteros, y si el último no es 0, todo entero que hace que dé 0 divide a ese último. Así que en lugar de probarlos todos, basta con los `divisores` de ese número sin su signo, y los mismos con signo menos.
+
+### Los ceros no suman nada
+
+Sumar 0 no cambia nada. Con esa idea, esta función se salta los coeficientes que valen 0 y se ahorra vueltas.
+
+```rompe
+casos: evaluar([2, 1, 3], 5) = 58; evaluar([1, 1], 10) = 11; evaluar([7], 4) = 7
+rompe: [1, 0, 2], 10
+pista: Prueba con un 0 al comienzo de la lista, y después con otro en medio. ¿Pasa lo mismo?
+pista: En cada vuelta se hacen dos cosas: multiplicar y sumar. Al saltarse la vuelta, ¿cuál de las dos hacía falta?
+```
+
+```rota
+def evaluar(coeficientes, x):
+    total = 0
+    for c in coeficientes:
+        if c != 0:
+            total = total * x + c
+    return total
+```
+
+Sumar 0 no cambia nada, pero en esa vuelta también se multiplica por `x`. Al saltársela, `[1, 0, 2]` se convierte en `[1, 2]`: con 10 da 12, en lugar de 102. Es lo mismo que quitarle el 0 al número 102.
+
+El 0 al comienzo sí se puede quitar. Un caso con un 0 delante no habría encontrado el fallo.

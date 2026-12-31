@@ -152,6 +152,7 @@ Es un depurador con una diferencia: primero se ejecuta todo y se graba, y despu�
 | Un bloque que solo define funciones | La última, con la llamada que escribas. Solo con definirla no hay nada que ver |
 | Una función tuya, en la memoria | La función, con la última llamada que escribiste o con la que pongas |
 | Un archivo `.py` | El archivo entero, como al ejecutarlo, o una de sus funciones con la llamada que pongas |
+| Un caso que falla, en un reto o un problema de una ficha | Tu función con esos datos, sin salir de la ficha. Se sigue como se comprobó: ve los algoritmos y tus archivos, y no lo que haya en el cuaderno |
 
 Si el bloque o el archivo define funciones, arriba se elige entre verlo entero o ver solo una.
 

@@ -1,6 +1,6 @@
-/** El Python de Consulta: prueba un ejemplo sin tocar ningún cuaderno. */
+/** El Python de Consulta y de las fichas: prueba un código sin tocar ningún cuaderno. */
 import type { Archivos } from '#lib/almacen.svelte.ts';
-import { nuevoPython, type Resultado } from './cuaderno.svelte.ts';
+import { nuevoPython, type Pedido, type Resultado } from './cuaderno.svelte.ts';
 import { mensajeDe } from './errores.ts';
 import { tema } from '#lib/tema.svelte.ts';
 
@@ -17,4 +17,13 @@ export async function probar(codigo: string, archivos: Archivos): Promise<Result
 	} catch (error) {
 		return { estado: 'hecho', codigo, fallo: mensajeDe(error) };
 	}
+}
+
+/** Sigue paso a paso la llamada a una función. Solo ve la librería y los archivos propios. */
+export async function seguir(
+	{ codigo, nombre, antes = '', vigiladas = [] }: Pedido,
+	archivos: Archivos
+) {
+	await aparte.pedir('preparar', `${antes}\n${codigo}`, archivos, []);
+	return aparte.pedir('seguir', codigo, nombre, archivos, antes, null, vigiladas, true);
 }

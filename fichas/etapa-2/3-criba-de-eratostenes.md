@@ -392,7 +392,7 @@ Hasta un millón, la tuya contesta en menos de un segundo y no necesita nada. Co
 
 ## Resolver
 
-Cuatro problemas, de menos a más. No hacen falta para seguir.
+Cuatro problemas, de menos a más, y al final una función con un fallo, para romperla. No hacen falta para seguir.
 
 ### La suma de los primos
 
@@ -525,3 +525,32 @@ Cuanto más grande es el número, más maneras suele haber. Por eso casi todo el
 ```datos
 sum(criba(2000000)) = 142913828922
 ```
+
+### Con tres primos basta
+
+Esta función solo tacha los múltiplos de 2, de 3 y de 5, y lo que queda lo da por primo. Parece poco. Pero en los tres casos de abajo acierta.
+
+```rompe
+casos: criba(10) = [2, 3, 5, 7]; criba(20) = [2, 3, 5, 7, 11, 13, 17, 19]; criba(30) = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29]
+vale: n >= 0 | El límite no puede ser negativo.
+rompe: 50
+pista: Busca un número que no sea primo y que no se pueda dividir entre 2, ni entre 3, ni entre 5. El límite que pongas tiene que llegar hasta él.
+pista: El primo que viene después del 5 es el 7. ¿Desde qué casilla empieza a tachar el 7 en la ficha?
+```
+
+```rota
+def criba(n):
+    primos = []
+    tachado = [False] * (n + 1)
+    for p in [2, 3, 5]:
+        for multiplo in range(p * p, n + 1, p):
+            tachado[multiplo] = True
+    for i in range(2, n + 1):
+        if not tachado[i]:
+            primos.append(i)
+    return primos
+```
+
+El primero que se escapa es el 49, que es 7 × 7: nadie lo tacha. Hasta el 48 acierta siempre, porque lo que no es primo se puede dividir entre 2, 3 o 5.
+
+Hay fallos que solo salen con datos grandes. Si todos los casos son pequeños, no se ven.

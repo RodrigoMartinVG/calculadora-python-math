@@ -338,7 +338,7 @@ Cuando necesites la tabla entera, o cuando el tablero no sea perfecto. `math.com
 
 ## Resolver
 
-Cuatro problemas, de menos a más. No hacen falta para seguir.
+Cuatro problemas, de menos a más, y al final una función con un fallo, para romperla. No hacen falta para seguir.
 
 ### Caminos hasta la plaza
 
@@ -468,3 +468,30 @@ def sumas_de_dados(dados, total):
 ```
 
 Es el triángulo de Pascal con seis caminos en cada clavo, en lugar de dos. Con cuatro dados hay 6 × 6 × 6 × 6 = 1296 tiradas, y en 146 sale 14, el total que más se repite. Lo del centro siempre tiene más caminos.
+
+### Las dos primeras, ya puestas
+
+Las dos primeras filas son todo unos. Esta función las escribe directamente y empieza a calcular en la tercera.
+
+```rompe
+casos: pascal(2) = [[1], [1, 1]]; pascal(3) = [[1], [1, 1], [1, 2, 1]]; pascal(4) = [[1], [1, 1], [1, 2, 1], [1, 3, 3, 1]]
+vale: filas >= 0 | No puede haber menos de 0 filas.
+rompe: 1
+pista: ¿Cuántas filas hay antes de empezar el bucle?
+pista: ¿Y si se piden menos filas de las que ya están puestas?
+```
+
+```rota
+def pascal(filas):
+    triangulo = [[1], [1, 1]]
+    for n in range(2, filas):
+        fila = [1] * (n + 1)
+        for k in range(1, n):
+            fila[k] = triangulo[n - 1][k - 1] + triangulo[n - 1][k]
+        triangulo.append(fila)
+    return triangulo
+```
+
+Se pide 1 fila y salen 2, y si se piden 0, también. Las que se ponen a mano ya no se pueden quitar. La de la ficha empieza con la tabla vacía y añade todas en el bucle, así que siempre salen las que se piden.
+
+Cuando algo se deja preparado de antemano, el caso que hay que mirar es el que necesita menos que eso.

@@ -71,7 +71,9 @@
 	{:else if bloque.tipo === 'limite'}
 		<div class="lectura"><Limites {algoritmo} casos={bloque.casos} /></div>
 	{:else if bloque.tipo === 'problemas'}
-		<div class="lectura"><Problemas {id} problemas={bloque.problemas} /></div>
+		<div class="lectura">
+			<Problemas {id} problemas={bloque.problemas} romper={bloque.romper} />
+		</div>
 	{/if}
 {/each}
 

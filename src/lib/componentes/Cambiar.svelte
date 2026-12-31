@@ -21,6 +21,8 @@
 	casos={bloque.casos}
 	pistas={[bloque.pista]}
 	solucion={bloque.solucion}
+	oficial={bloque.oficial}
+	tuyo={bloque.tuyo}
 	resuelto={!!almacen.avance(id).resuelta}
 	alResolver={() => almacen.resolver(id)}
 >

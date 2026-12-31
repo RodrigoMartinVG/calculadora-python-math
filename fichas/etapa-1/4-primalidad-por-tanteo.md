@@ -127,6 +127,7 @@ Haz que devuelva **el divisor más chico** mayor que 1, en vez de decir solo si 
 funcion: menor_divisor
 pista: Solo tienes que cambiar lo que devuelven dos de los tres `return`. Piensa qué variable tiene el dato en cada momento.
 casos: menor_divisor(91) = 7; menor_divisor(12) = 2; menor_divisor(97) = 97; menor_divisor(49) = 7; menor_divisor(2) = 2; menor_divisor(1000001) = 101
+tuyo: 35
 ```
 
 ```inicio
@@ -327,7 +328,7 @@ Con pocos números, y de menos de seis cifras, `es_primo` basta y no hay que des
 
 ## Resolver
 
-Cuatro problemas, de menos a más. No hacen falta para seguir.
+Cuatro problemas, de menos a más, y al final una función con un fallo, para romperla. No hacen falta para seguir.
 
 ### El primo que viene después
 
@@ -336,6 +337,7 @@ Para fabricar una clave se elige un número al azar y se busca un primo cerca. E
 ```problema
 clase: Usarlo
 casos: siguiente_primo(100) = 101; siguiente_primo(7) = 11; siguiente_primo(1) = 2; siguiente_primo(1000) = 1009; siguiente_primo(13) = 17
+tuyo: 20
 pista: Empieza en el número siguiente y avanza de uno en uno. ¿Hasta cuándo?
 pista: Mientras no sea primo, que en Python es `while es_primo(n) == False`.
 ```
@@ -363,6 +365,7 @@ El primer paso va antes del bucle: si no, con 7 contestaría 7, que ya es primo.
 ```problema
 clase: Usarlo
 casos: son_gemelos(11) = True; son_gemelos(7) = False; son_gemelos(9) = False; son_gemelos(17) = True; son_gemelos(3) = True; son_gemelos(2) = False
+tuyo: 5
 pista: Hay dos condiciones. Si la primera no se cumple, ya se puede contestar que no.
 pista: Dentro de un `if es_primo(p):` solo queda por saber si `p + 2` es primo, y eso ya es un sí o un no.
 ```
@@ -388,6 +391,7 @@ En 1742, Goldbach sospechó que cualquier número par mayor que 2 es la suma de 
 ```problema
 clase: Darle la vuelta
 casos: goldbach(28) = 5; goldbach(100) = 3; goldbach(4) = 2; goldbach(98) = 19; goldbach(11) = 0
+tuyo: 10
 pista: Si uno es `p`, el otro es `n - p`. Solo hay que buscar uno.
 pista: Prueba `p` desde 2. Un `if` dentro de otro pregunta si son primos los dos. Si no aparece ninguno, al salir del bucle se devuelve 0.
 ```
@@ -424,6 +428,7 @@ Con 10 casillas hay 4 saltos que las pisan todas: de 1, de 3, de 7 y de 9. Escri
 ```problema
 clase: Combinarlo
 casos: saltos_completos(10) = 4; saltos_completos(7) = 6; saltos_completos(36) = 12; saltos_completos(1) = 1; saltos_completos(12) = 4
+tuyo: 8
 pista: De 4 en 4 solo se pisan los pares, porque 4 y 10 comparten el 2. ¿Qué tienen de especial 3 y 10?
 pista: No comparten ningún divisor aparte del 1: `mcd(10, 3)` es 1. Recorre los saltos y cuenta los que cumplen eso.
 ```
@@ -450,3 +455,32 @@ def saltos_completos(casillas):
 ```
 
 Con 7 casillas sirven los 6 primeros saltos: 7 es primo y no comparte nada con ninguno. Este número tiene nombre, la **función de Euler**, y es una pieza del cifrado de la etapa 10.
+
+### Falta un igual
+
+Esta función es la de la ficha, pero al copiarla se perdió un signo: donde ponía `<=` ahora pone `<`. ¿Con qué número se nota?
+
+```rompe
+casos: es_primo(15) = False; es_primo(17) = True; es_primo(12) = False; es_primo(2) = True
+candidatos: 21; 16; 25; 23
+vale: n > 0 | Es para números desde el 1.
+rompe: 25
+pista: `<` y `<=` solo contestan distinto cuando los dos lados son iguales.
+pista: Los dos lados son `d * d` y `n`. ¿Cuál de los cuatro números es otro multiplicado por sí mismo, y no se puede dividir antes?
+```
+
+```rota
+def es_primo(n):
+    if n < 2:
+        return False
+    d = 2
+    while d * d < n:
+        if n % d == 0:
+            return False
+        d = d + 1
+    return True
+```
+
+25 es 5 × 5, y el 5 no llega a probarse: el bucle se detiene justo antes. El 16 también es un cuadrado, pero ya lo descarta el 2.
+
+Cuando en una condición hay un `<` o un `<=`, el dato que la pone a prueba es el que hace iguales los dos lados.

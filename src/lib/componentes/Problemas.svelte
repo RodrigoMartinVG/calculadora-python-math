@@ -2,17 +2,22 @@
 	import Check from '@lucide/svelte/icons/check';
 	import { onMount } from 'svelte';
 	import { almacen } from '#lib/almacen.svelte.ts';
-	import type { Problema } from '#lib/fichas.ts';
+	import type { Problema, Rompible } from '#lib/fichas.ts';
 	import Reto from './Reto.svelte';
+	import Romper from './Romper.svelte';
 
 	interface Props {
 		/** La ficha de la que son, o `mezclados-1`. */
 		id: string;
 		problemas: Problema[];
+		/** Al final, una función con un fallo que hay que sacar a la luz. */
+		romper?: Rompible | null;
 		/** Si empiezan todos cerrados. */
 		plegados?: boolean;
 	}
-	let { id, problemas, plegados = false }: Props = $props();
+	/** Con qué nombre se anota, junto a los de las funciones que se escriben. */
+	const ROMPER = 'rómpelo';
+	let { id, problemas, romper = null, plegados = false }: Props = $props();
 
 	const resueltos = $derived(almacen.avance(id).problemas ?? []);
 	let abiertos = $state<Record<string, boolean>>({});
@@ -21,20 +26,25 @@
 	onMount(() => {
 		almacen.abrir();
 		if (plegados) return;
-		const falta = problemas.find(({ funcion }) => !resueltos.includes(funcion));
-		if (falta) abiertos[falta.funcion] = true;
+		const todos = [...problemas.map(({ funcion }) => funcion), ...(romper ? [ROMPER] : [])];
+		const falta = todos.find((uno) => !resueltos.includes(uno));
+		if (falta) abiertos[falta] = true;
 	});
 </script>
+
+{#snippet cabecera(titulo: string, clase: string, resuelto: boolean)}
+	<summary>
+		<h2>{titulo}</h2>
+		<span class={{ resuelto }}>
+			{#if resuelto}<Check />Resuelto{:else}{clase}{/if}
+		</span>
+	</summary>
+{/snippet}
 
 {#each problemas as problema (problema.funcion)}
 	{const resuelto = $derived(resueltos.includes(problema.funcion))}
 	<details class="problema" bind:open={abiertos[problema.funcion]}>
-		<summary>
-			<h2>{problema.titulo}</h2>
-			<span class={{ resuelto }}>
-				{#if resuelto}<Check />Resuelto{:else}{problema.clase ?? ''}{/if}
-			</span>
-		</summary>
+		{@render cabecera(problema.titulo, problema.clase ?? '', resuelto)}
 		{@html problema.enunciado}
 		{#if abiertos[problema.funcion]}
 			<Reto
@@ -44,6 +54,8 @@
 				casos={problema.casos}
 				pistas={problema.pistas}
 				solucion={problema.solucion}
+				oficial={problema.oficial}
+				tuyo={problema.tuyo}
 				{resuelto}
 				alResolver={() => almacen.resolverProblema(id, problema.funcion)}
 				conSolucion
@@ -53,6 +65,16 @@
 		{/if}
 	</details>
 {/each}
+{#if romper}
+	{const resuelto = $derived(resueltos.includes(ROMPER))}
+	<details class="problema" bind:open={abiertos[ROMPER]}>
+		{@render cabecera(romper.titulo, 'Rómpelo', resuelto)}
+		{@html romper.enunciado}
+		{#if abiertos[ROMPER]}
+			<Romper {romper} {resuelto} alRomper={() => almacen.resolverProblema(id, ROMPER)} />
+		{/if}
+	</details>
+{/if}
 
 <style>
 	.problema {

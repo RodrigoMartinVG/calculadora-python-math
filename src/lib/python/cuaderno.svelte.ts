@@ -171,7 +171,9 @@ type Ordenes = {
 			archivos: Archivos,
 			antes: string,
 			archivo: string | null,
-			vigiladas: string[]
+			vigiladas: string[],
+			/** Sin lo que haya en la memoria. */
+			limpio?: boolean
 		];
 		salida: Seguimiento;
 	};

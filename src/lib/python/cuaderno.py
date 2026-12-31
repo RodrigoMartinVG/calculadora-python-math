@@ -219,12 +219,12 @@ def describir(nombre, valor):
     }
 
 
-def seguir(codigo, nombre, archivos, antes="", archivo=None, vigiladas=()):
+def seguir(codigo, nombre, archivos, antes="", archivo=None, vigiladas=(), limpio=False):
     """Un código, paso a paso: entero o, con un nombre, la llamada a esa función.
 
     `antes` se ejecuta sin verlo: define la función o prepara los datos de la llamada, que en la
     memoria pueden haber cambiado. Con un archivo no se ve lo que hay en el cuaderno, como al
-    ejecutarlo.
+    ejecutarlo. Si es `limpio`, solo se ven los algoritmos de la librería.
     """
     carpeta.poner(archivos)
     origen, nombres = SUELTO, ambiente
@@ -232,6 +232,9 @@ def seguir(codigo, nombre, archivos, antes="", archivo=None, vigiladas=()):
         origen = os.path.join(carpeta.CARPETA, archivo)
         como = Path(archivo).stem if nombre else "__main__"
         nombres = {"__name__": como, "__file__": origen}
+    elif limpio:
+        nombres = {"__name__": "__main__"}
+        exec(INICIO, nombres)
     try:
         previo = compile(antes, origen, "exec")
         # La llamada no es del archivo, aunque use lo que hay en él.

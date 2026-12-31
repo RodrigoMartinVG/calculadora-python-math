@@ -60,9 +60,9 @@ Las fichas ya cuentan una costumbre cada una, en «En la práctica». Aquí se u
 
 | Qué | Cómo | Para qué |
 |---|---|---|
-| **Tu propio caso** | En cualquier reto o problema se añade uno: qué se le da a la función y qué debería salir. Primero se mira si eso es lo que pide el enunciado, y después, si tu código lo cumple. Se queda en la tabla con los demás | Saber qué hay que hacer antes de programarlo. En la etapa 1 los datos ya están puestos |
+| **Tu propio caso** | En cualquier reto o problema se añade uno: qué se le da a la función y qué debería salir. Primero se mira si eso es lo que pide el enunciado: si no, se puede repensar, y a la segunda se enseña la respuesta. Después, si tu código lo cumple. Se queda en la tabla con los demás | Saber qué hay que hacer antes de programarlo. En la etapa 1 los datos ya están puestos |
 | **Del fallo al paso a paso** | Al lado de cada caso que falla, las huellas lo abren ahí mismo, con tu código y esos datos | Ver dónde se tuerce, en lugar de probar cambios a ciegas |
-| **Rómpelo** | Una función que acierta en varios casos y tiene un fallo. Hay que encontrar un dato que lo saque a la luz | Pensar en los bordes: el vacío, el cero, los iguales, el último. En la etapa 1 se elige entre cuatro datos |
+| **Rómpelo** | Detrás de los cuatro problemas, una función que acierta en varios casos y tiene un fallo. Hay que encontrar un dato que lo saque a la luz. Se compara con el algoritmo de la ficha, así que vale cualquiera que la rompa | Pensar en los bordes: el vacío, el cero, los iguales, el último. En la etapa 1 se elige entre cuatro datos |
 
 Lo que se deja fuera a propósito: obligar a escribir las pruebas antes que el código y los avisos de estilo, que cortan cuando se está pensando el algoritmo; las pruebas automáticas, que llegan en la etapa 9; y los tipos y Git, que piden programas más grandes.
 

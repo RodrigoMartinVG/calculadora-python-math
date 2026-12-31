@@ -370,7 +370,7 @@ Para ordenar, nunca. Lo que haces tú es la clave: decidir qué va antes. Y te l
 
 ## Resolver
 
-Cuatro problemas, de menos a más. No hacen falta para seguir.
+Cuatro problemas, de menos a más, y al final una función con un fallo, para romperla. No hacen falta para seguir.
 
 ### De la más corta a la más larga
 
@@ -500,3 +500,29 @@ def mas_parecidos(numeros):
 ```
 
 Ordenar pone juntos los que se parecen, y después basta con mirar a los vecinos. El resto es la primera ficha: recordar la mejor pareja hasta ahora.
+
+### Cada uno en su sitio
+
+Esta función coloca cada número entre los anteriores, como la de la ficha. En los tres casos de abajo la lista sale ordenada.
+
+```rompe
+casos: insercion([1, 4, 2, 3]) = [1, 2, 3, 4]; insercion([0, 5, 5, 2]) = [0, 2, 5, 5]; insercion([7]) = [7]
+rompe: [3, 1, 2]
+pista: ¿Dónde está el más pequeño en los tres casos?
+pista: El bucle sigue mientras `j` es mayor que 1. ¿A qué casilla no llega nunca un número?
+```
+
+```rota
+def insercion(lista):
+    lista = list(lista)
+    for i in range(1, len(lista)):
+        j = i
+        while j > 1 and lista[j - 1] > lista[j]:
+            lista[j - 1], lista[j] = lista[j], lista[j - 1]
+            j = j - 1
+    return lista
+```
+
+Ningún número llega a la primera casilla: el que estaba ahí se queda, sea cual sea. En los tres casos el más pequeño ya estaba el primero.
+
+Para probar algo que ordena hacen falta listas desordenadas de varias maneras. La que está justo al revés es de las mejores, porque obliga a mover todos los números.

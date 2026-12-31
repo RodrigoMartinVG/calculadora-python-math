@@ -42,6 +42,7 @@ const ESCRITURA: [RegExp, string][] = [
 ];
 
 function ayuda(tipo: string, mensaje: string) {
+	if (tipo === 'NameError' && mensaje.includes("'___'")) return 'Queda un hueco ___ por rellenar.';
 	if (tipo !== 'SyntaxError') return AYUDAS[tipo] ?? '';
 	const conocida = ESCRITURA.find(([parte]) => parte.test(mensaje))?.[1];
 	return conocida ?? 'Python no entiende cómo está escrita esa línea.';
@@ -54,8 +55,7 @@ export function explicar(r: Resumen, funcion: string): string {
 	}
 	if (!r.error) return '';
 	const { tipo, mensaje, linea } = r.error;
-	if (tipo === 'NameError' && mensaje.includes("'___'"))
-		return `Línea ${linea}. Queda un hueco ___ por rellenar.`;
+	if (mensaje.includes("'___'")) return `Línea ${linea}. ${ayuda(tipo, mensaje)}`;
 	if (tipo === 'NameError' && linea === null) {
 		return `No encuentro la función ${funcion}. Tiene que seguir llamándose así.`;
 	}
@@ -67,7 +67,9 @@ export function explicar(r: Resumen, funcion: string): string {
 /** Lo mismo para el laboratorio, donde el fallo puede estar en otro bloque o en un archivo. */
 export function explicarBloque(
 	{ tipo, mensaje, linea, bloque, archivo, dentro }: ErrorBloque,
-	numero: number | null
+	numero: number | null,
+	/** Fuera del cuaderno no hay otros bloques. */
+	enCuaderno = true
 ) {
 	const donde = [
 		linea ? `Línea ${linea}` : '',
@@ -76,11 +78,13 @@ export function explicarBloque(
 	].join('');
 	// En el cuaderno, un nombre también puede faltar porque su bloque está sin ejecutar.
 	const porEjecutar =
-		tipo === 'NameError' && !dentro && !archivo
-			? 'O ejecuta antes el bloque que lo define.'
-			: tipo === 'NameError' && archivo
-				? 'Un archivo no ve lo que hay en el cuaderno: tiene que definirlo o importarlo.'
-				: '';
+		!enCuaderno || mensaje.includes("'___'")
+			? ''
+			: tipo === 'NameError' && !dentro && !archivo
+				? 'O ejecuta antes el bloque que lo define.'
+				: tipo === 'NameError' && archivo
+					? 'Un archivo no ve lo que hay en el cuaderno: tiene que definirlo o importarlo.'
+					: '';
 	return {
 		explicacion: [donde && `${donde}.`, ayuda(tipo, mensaje), porEjecutar]
 			.filter(Boolean)

@@ -59,6 +59,33 @@ export interface Problema {
 	casos: string;
 	pistas: string[];
 	solucion: string[];
+	/** La solución, sin colorear: dice si un caso propio es lo que pide el enunciado. */
+	oficial: string;
+	/** Datos para el primer caso propio. Quien empieza solo tiene que pensar qué debería salir. */
+	tuyo: string | null;
+	despues: string;
+}
+
+/** Una función con un fallo, y hay que dar con unos datos que lo saquen. */
+export interface Rompible {
+	funcion: string;
+	titulo: string;
+	/** En HTML. */
+	enunciado: string;
+	/** Llamadas en las que acierta. */
+	casos: string;
+	/** Entre qué datos se elige, para quien empieza. Si no hay, se escriben. */
+	candidatos: string[];
+	/** Con qué datos trabaja, en Python, y cómo se dice. */
+	vale: string;
+	aviso: string;
+	/** Unos datos que la rompen. */
+	rompe: string;
+	pistas: string[];
+	fuente: string;
+	lineas: string[];
+	/** La función con la que se compara. */
+	oficial: string;
 	despues: string;
 }
 
@@ -250,6 +277,8 @@ export type Bloque =
 			casos: string;
 			pista: string;
 			solucion: string[];
+			oficial: string;
+			tuyo: string | null;
 			/** Lo que se lee después de resolverlo. */
 			despues: Bloque[];
 	  }
@@ -258,4 +287,4 @@ export type Bloque =
 			tipo: 'limite';
 			casos: { expresion: string; comentario: string; arreglo: Arreglo | null }[];
 	  }
-	| { tipo: 'problemas'; problemas: Problema[] };
+	| { tipo: 'problemas'; problemas: Problema[]; romper: Rompible | null };

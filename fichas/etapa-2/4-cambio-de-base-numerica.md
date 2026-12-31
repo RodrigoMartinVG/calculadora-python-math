@@ -404,7 +404,7 @@ Para bases de verdad, casi nunca. Pero la misma idea sirve cuando las «cifras»
 
 ## Resolver
 
-Cuatro problemas, de menos a más. No hacen falta para seguir.
+Cuatro problemas, de menos a más, y al final una función con un fallo, para romperla. No hacen falta para seguir.
 
 ### ¿Cuántas pesas?
 
@@ -547,3 +547,29 @@ a_base(16384, 2).count("0") = 14
 a_base(27, 2) = "11011"
 (26).bit_count() = 3
 ```
+
+### Diez cifras son suficientes
+
+Esta función saca las cifras igual que la de la ficha. Solo cambia el texto del que las toma, que es más corto.
+
+```rompe
+casos: a_base(10, 2) = '1010'; a_base(100, 8) = '144'; a_base(255, 10) = '255'
+vale: n >= 0 and 2 <= base <= 16 | La base va de 2 a 16, y el número no puede ser negativo.
+rompe: 255, 16
+pista: ¿Cuántas cifras distintas hacen falta en base 2? ¿Y en base 16?
+pista: No basta con que la base sea grande: alguna cifra tiene que pasarse del 9.
+```
+
+```rota
+def a_base(n, base):
+    cifras = ""
+    while n > 0:
+        cifra = "0123456789"[n % base]
+        cifras = cifra + cifras
+        n = n // base
+    return cifras
+```
+
+255 en base 16 es `FF`, y cada F vale 15. Se pide la casilla 15 de un texto que acaba en la 9, y Python se queja. La base sola no lo decide: con 100 y 16 acierta, porque las cifras son un 6 y un 4.
+
+Cada dato que recibe la función tiene sus extremos, y también hay que probarlos juntos.

@@ -135,6 +135,7 @@ Este código todavía **multiplica**: es el de la ficha anterior con otros nombr
 funcion: mi_potencia
 pista: Cambia dónde empieza `total` y convierte las dos sumas en productos.
 casos: mi_potencia(3, 13) = 1594323; mi_potencia(2, 10) = 1024; mi_potencia(7, 0) = 1; mi_potencia(5, 1) = 5; mi_potencia(-2, 3) = -8
+tuyo: 2, 5
 ```
 
 ```inicio
@@ -379,7 +380,7 @@ int(100000 * __import__("math").log10(7)) + 1 = 84510
 
 ## Resolver
 
-Cuatro problemas, de menos a más. No hacen falta para seguir.
+Cuatro problemas, de menos a más, y al final una función con un fallo, para romperla. No hacen falta para seguir.
 
 ### Un papel hasta la Luna
 
@@ -390,6 +391,7 @@ Para no usar decimales, mide en décimas de milímetro: el papel mide 1 y la Lun
 ```problema
 clase: Usarlo
 casos: dobleces(8) = 3; dobleces(9) = 4; dobleces(1) = 0; dobleces(3844000000000) = 42
+tuyo: 20
 pista: Hacen falta dos variables: el grosor, que empieza en 1, y las veces, que empiezan en 0.
 pista: Mientras el grosor sea menor que la altura, dóblalo y suma 1 a las veces.
 ```
@@ -420,6 +422,7 @@ Cuenta la leyenda que el inventor del ajedrez pidió un grano de trigo por la pr
 ```problema
 clase: Usarlo
 casos: granos(1) = 1; granos(3) = 7; granos(8) = 255; granos(0) = 0; granos(64) = 18446744073709551615
+tuyo: 4
 pista: Lleva dos cuentas a la vez: los granos de la casilla que toca y los que hay en total.
 pista: En cada vuelta suma los de esta casilla, dóblalos para la siguiente y resta una casilla.
 ```
@@ -451,6 +454,7 @@ En «Ejecutar» se contaban los productos: con exponente 13 son 7. Escribe `prod
 ```problema
 clase: Darle la vuelta
 casos: productos(13) = 7; productos(1000) = 16; productos(1) = 2; productos(8) = 5; productos(0) = 0
+tuyo: 5
 pista: En cada vuelta siempre hay un producto, el de elevar al cuadrado. ¿Cuándo hay otro?
 pista: Cuando el exponente es impar. La base no hace falta para nada: basta con las líneas del exponente y un contador.
 ```
@@ -488,6 +492,7 @@ veces(5, "potencia(3, 15)") + veces(7, "potencia(3, 15)") = 8
 ```problema
 clase: Combinarlo
 casos: ultima_cifra(7, 2024) = 1; ultima_cifra(3, 13) = 3; ultima_cifra(5, 0) = 1; ultima_cifra(12, 2) = 4; ultima_cifra(2, 10 ** 100) = 6
+tuyo: 2, 5
 pista: La última cifra de un número es su resto al dividir entre 10. Con el último caso, calcular primero la potencia entera es imposible: no cabría en ningún ordenador.
 pista: La última cifra de 17 × 23 es la misma que la de 7 × 3. Así que, después de cada producto, puedes quedarte solo con la última.
 ```
@@ -513,3 +518,28 @@ Después de la primera vuelta solo se multiplican números de una cifra, por muy
 ```datos
 len(str(7 ** 2024)) = 1711
 ```
+
+### Elevar al cuadrado y listo
+
+Esta es más corta que la de la ficha: solo parte el exponente por la mitad y eleva la base al cuadrado. En los tres casos de abajo acierta.
+
+```rompe
+casos: potencia(3, 2) = 9; potencia(2, 8) = 256; potencia(5, 1) = 5
+candidatos: 2, 6; 2, 16; 1, 7; 10, 4
+vale: exp >= 0 | El exponente tiene que ser 0 o más.
+rompe: 2, 6
+pista: ¿Qué tienen en común los exponentes de los tres casos, 1, 2 y 8?
+pista: Parte por la mitad el exponente de cada uno de los cuatro. ¿En cuáles sale un impar antes de llegar al 1? Fíjate también en la base.
+```
+
+```rota
+def potencia(base, exp):
+    while exp > 1:
+        base = base * base
+        exp = exp // 2
+    return base
+```
+
+La mitad de 6 es 3, que es impar: al partirlo sobra uno, y esta función lo tira. Calcula 2⁴ en lugar de 2⁶. Con 1 y 7 también se pierde algo, pero 1 por 1 siempre es 1, y no se nota.
+
+Los exponentes 1, 2 y 8 se parten por la mitad sin que sobre nada. Los tres casos eran en realidad el mismo. Acertar en muchos casos parecidos dice poco: hay que buscarlos distintos.

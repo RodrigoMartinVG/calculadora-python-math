@@ -339,7 +339,7 @@ Casi nunca: `math.sumprod` viene con Python y hace lo mismo con más cuidado. Lo
 
 ## Resolver
 
-Cuatro problemas, de menos a más. No hacen falta para seguir.
+Cuatro problemas, de menos a más, y al final una función con un fallo, para romperla. No hacen falta para seguir.
 
 ### El balancín
 
@@ -448,3 +448,27 @@ def quien_se_parece(mias, demas):
 ```
 
 Es la idea de muchos programas que recomiendan. Tiene una trampa: quien pone siempre 5 y −5 gana con facilidad, porque sus números son grandes. Para evitarlo se divide entre lo que miden las dos flechas, y queda solo la dirección.
+
+### Con el primero ya sumado
+
+Esta función empieza el total con el primer producto, en lugar de con 0. Después suma los demás.
+
+```rompe
+casos: producto_escalar([1, 2, 3], [4, 5, 6]) = 32; producto_escalar([5], [3]) = 15; producto_escalar([0, 0], [7, 8]) = 0
+vale: len(u) == len(v) | Las dos listas tienen que medir lo mismo.
+rompe: [], []
+pista: ¿Qué línea se ejecuta siempre, midan lo que midan las listas?
+pista: Con listas de un solo número acierta. ¿Hay listas más cortas todavía?
+```
+
+```rota
+def producto_escalar(u, v):
+    total = u[0] * v[0]
+    for i in range(1, len(u)):
+        total += u[i] * v[i]
+    return total
+```
+
+Con dos listas vacías se pide la primera casilla, y no la hay. La de la ficha empieza en 0 y no da ninguna vuelta: contesta 0.
+
+Una lista vacía parece un caso inventado, pero llega sola: es lo que queda cuando se han quitado todos los elementos. Es a las listas lo que el 0 a los números.

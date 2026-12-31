@@ -13,6 +13,7 @@ respuesta: 168
 
 ```problema
 casos: cuantos_multiplos(7, 100) = 14; cuantos_multiplos(7, 7) = 1; cuantos_multiplos(3, 10) = 3; cuantos_multiplos(5, 4) = 0; cuantos_multiplos(1, 6) = 6
+tuyo: 4, 20
 pista: Hay que mirar todos los números hasta el último, también ese. ¿Qué tiene que cumplir `n` para que valga la pena seguir?
 pista: `cuantos` lleva la cuenta. Cada vez que aparece uno, pasa a valer lo que valía y uno más, igual que `n` en la línea de abajo.
 ```

@@ -10,6 +10,9 @@
 	import { cifras } from '#lib/figuras/numeros.ts';
 	import { mesa, type Siguiendo, type Vigilada } from '#lib/laboratorio.svelte.ts';
 	import { contarJuntas, Grabacion, type Dicho, type Marcas } from '#lib/pasos.ts';
+	import { almacen } from '#lib/almacen.svelte.ts';
+	import { losQueUsa } from '#lib/archivos.ts';
+	import { seguir as seguirAparte } from '#lib/python/aparte.svelte.ts';
 	import { enCurso, type Pedido } from '#lib/python/cuaderno.svelte.ts';
 	import { explicarBloque, mensajeDe } from '#lib/python/errores.ts';
 	import CodigoPasos from './CodigoPasos.svelte';
@@ -27,7 +30,7 @@
 		/** Cómo se llama: «El bloque 2» u `ops.py`. */
 		titulo: string;
 		/** Los algoritmos de la librería, con su ficha. */
-		funciones: { nombre: string; id: string }[];
+		funciones?: { nombre: string; id: string }[];
 		/** Si ya hay pasos que ver. Hasta entonces, el código sigue a la vista en su sitio. */
 		grabado?: boolean;
 		alCerrar: () => void;
@@ -36,7 +39,7 @@
 		que,
 		codigo = '',
 		titulo,
-		funciones,
+		funciones = [],
 		grabado = $bindable(false),
 		alCerrar
 	}: Props = $props();
@@ -44,13 +47,16 @@
 	const id = $props.id();
 	const cuaderno = $derived(enCurso());
 	const deMemoria = $derived(que.que === 'memoria' ? que : null);
+	const deCaso = $derived(que.que === 'caso' ? que : null);
 	const archivo = $derived(que.que === 'archivo' ? que.archivo : null);
 	/** Las funciones que define: se pueden ver por separado. */
 	const propias = $derived(deMemoria ? [] : definidas(codigo));
 
 	/** La función que se sigue, o vacío si es el código entero. */
 	let elegida = $state(
-		untrack(() => deMemoria?.nombre ?? (soloDefine(codigo) ? propias.at(-1)!.nombre : ''))
+		untrack(
+			() => (deMemoria ?? deCaso)?.nombre ?? (soloDefine(codigo) ? propias.at(-1)!.nombre : '')
+		)
 	);
 	/** Los datos que pide: `a, b`. */
 	const pide = $derived.by(() => {
@@ -59,7 +65,9 @@
 		return /\((.+)\)/.exec(firma ?? '')?.[1] ?? '';
 	});
 	/** La última vez que se la llama en ese mismo código. */
-	const escrita = $derived(elegida && !deMemoria ? ultimaLlamada(codigo, [elegida]) : null);
+	const escrita = $derived(
+		elegida && !deMemoria && !deCaso ? ultimaLlamada(codigo, [elegida]) : null
+	);
 	let llamada = $state('');
 
 	const clave = $derived(
@@ -137,7 +145,7 @@
 	const error = $derived(g?.seguido.error ? sinLugar(g.seguido.error) : null);
 	/** La línea ya está señalada en el código: del error solo hace falta el motivo. */
 	function sinLugar(fallo: NonNullable<Grabacion['seguido']['error']>) {
-		return explicarBloque({ ...fallo, linea: null, bloque: null, archivo: null }, null);
+		return explicarBloque({ ...fallo, linea: null, bloque: null, archivo: null }, null, !deCaso);
 	}
 	const escrito = $derived(g?.salida.slice(0, g.estados[actual]!.escrito) ?? '');
 	const final = $derived.by(() => {
@@ -165,6 +173,7 @@
 	/** Qué hay que pedirle a Python. */
 	function pedido(): Pedido {
 		if (!elegida) return { codigo, nombre: null, archivo };
+		if (deCaso) return { codigo: llamada, nombre: elegida, antes: codigo };
 		const antes = deMemoria ? deMemoria.antes : codigo.slice(0, escrita?.desde ?? codigo.length);
 		return { codigo: llamada, nombre: elegida, archivo, antes };
 	}
@@ -177,10 +186,10 @@
 		fallo = null;
 		falloVigilar = '';
 		try {
-			const r = await cuaderno.seguir({
-				...pedido(),
-				vigiladas: vigiladas.map(({ texto }) => texto)
-			});
+			const todo = { ...pedido(), vigiladas: vigiladas.map(({ texto }) => texto) };
+			const r = deCaso
+				? await seguirAparte(todo, losQueUsa(codigo, $state.snapshot(almacen.archivos)))
+				: await cuaderno.seguir(todo);
 			if (este !== turno) return;
 			if ('no' in r && r.no === 'expresion') {
 				const mala = vigiladas.at(-1)!.texto;
@@ -191,7 +200,7 @@
 			}
 			grabacion = null;
 			if ('no' in r) fallo = { explicacion: NO[r.no]() };
-			else if (!('pasos' in r)) fallo = explicarBloque({ ...r.error, bloque: null }, null);
+			else if (!('pasos' in r)) fallo = explicarBloque({ ...r.error, bloque: null }, null, !deCaso);
 			else if (r.pasos.length) {
 				const primera = !grabado;
 				grabacion = new Grabacion(r);
@@ -222,7 +231,8 @@
 		grabacion = null;
 		fallo = null;
 		siguiendo = false;
-		llamada = elegida && ((deMemoria ? deMemoria.codigo : escrita?.codigo) || `${elegida}()`);
+		llamada =
+			elegida && ((deCaso?.llamada ?? deMemoria?.codigo ?? escrita?.codigo) || `${elegida}()`);
 		if (!elegida || !pide || !llamada.endsWith('()')) {
 			await seguir();
 			await tick();
@@ -279,7 +289,7 @@
 	<div class="cabecera">
 		<Footprints />
 		<h2 {id}>{titulo}, paso a paso</h2>
-		{#if propias.length}
+		{#if propias.length && !deCaso}
 			<label>
 				<span class="oculto">Qué seguir</span>
 				<select bind:value={elegida} onchange={empezar}>

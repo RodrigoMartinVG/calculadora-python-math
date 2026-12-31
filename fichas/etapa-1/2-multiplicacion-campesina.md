@@ -138,6 +138,7 @@ Prueba `multiplicar(-3, 5)` y verás que da 0: como `a` no es mayor que 0, el bu
 funcion: multiplicar_con_signo
 pista: −3 × 5 es lo mismo que 3 × (−5). Antes del `while`, pregunta `if a < 0:` y, dentro, cambia el signo de los dos números. El signo se cambia así: `a = -a`.
 casos: multiplicar_con_signo(-3, 5) = -15; multiplicar_con_signo(-3, -5) = 15; multiplicar_con_signo(3, -5) = -15; multiplicar_con_signo(13, 24) = 312; multiplicar_con_signo(-1, 7) = -7; multiplicar_con_signo(0, 9) = 0
+tuyo: 4, -6
 ```
 
 ```inicio
@@ -356,7 +357,7 @@ round(vueltas("multiplicar(10 ** 2999, 1)"), -3) = 10000
 
 ## Resolver
 
-Cuatro problemas, de menos a más. No hacen falta para seguir.
+Cuatro problemas, de menos a más, y al final una función con un fallo, para romperla. No hacen falta para seguir.
 
 ### Los autobuses, sin bucle
 
@@ -367,6 +368,7 @@ A los 12 × 18 = 216 minutos seguro que coinciden, pero no es la primera vez. Sa
 ```problema
 clase: Usarlo
 casos: mcm(12, 18) = 36; mcm(4, 6) = 12; mcm(5, 7) = 35; mcm(10, 10) = 10; mcm(1000003, 1000033) = 1000036000099
+tuyo: 6, 8
 pista: 216 es 6 veces 36. ¿Qué es 6 para 12 y 18?
 pista: Es lo que da `mcd(12, 18)`. Quita ese trozo de uno de los dos, con `//`, y multiplica por el otro.
 ```
@@ -390,6 +392,7 @@ Con 13 se guardaron 3 filas; con 8, solo una. Escribe `filas_guardadas`, que rec
 ```problema
 clase: Darle la vuelta
 casos: filas_guardadas(13) = 3; filas_guardadas(8) = 1; filas_guardadas(15) = 4; filas_guardadas(0) = 0; filas_guardadas(1000000) = 7
+tuyo: 5
 pista: El segundo número no importa: que una fila se guarde depende solo de las mitades. ¿Qué líneas del algoritmo sobran?
 pista: Donde antes se sumaba `b`, ahora se suma 1.
 ```
@@ -421,6 +424,7 @@ Se queda el recorrido y se cambia lo que se apunta. Has contado, además, los un
 ```problema
 clase: Darle la vuelta
 casos: vueltas(1000000) = 20; vueltas(3) = 2; vueltas(8) = 4; vueltas(7) = 3; vueltas(0) = 0
+tuyo: 10
 pista: Hay una vuelta por cada mitad. ¿Cuándo se deja de partir?
 pista: Es un contador, como el del reto de Euclides: empieza en 0 y sube en cada vuelta.
 ```
@@ -449,6 +453,7 @@ Mira estas sumas: 1 es 1, 1 + 3 son 4, 1 + 3 + 5 son 9 y 1 + 3 + 5 + 7 son 16. S
 ```problema
 clase: Combinarlo
 casos: cuadrado(4) = 16; cuadrado(7) = 49; cuadrado(1) = 1; cuadrado(0) = 0; cuadrado(100) = 10000
+tuyo: 9
 pista: Hacen falta dos variables además de `n`: lo que llevas sumado y el impar que toca ahora.
 pista: Cada impar es el anterior más 2. En cada vuelta suma el impar, prepara el siguiente y resta 1 a `n`.
 ```
@@ -472,3 +477,29 @@ def cuadrado(n):
 ```
 
 ¿Por qué impares? Para agrandar un cuadrado de 3 por 3 hay que añadir una fila de 3, una columna de 3 y la esquina: 7. Al siguiente, 9. Siempre 2 más que antes.
+
+### Empezar con uno ya puesto
+
+Multiplicar es sumar un número varias veces. Quien escribió esta función pensó que, si la primera vez ya está puesta, se ahorra una vuelta. ¿Con cuál de los cuatro casos se nota?
+
+```rompe
+casos: multiplicar(3, 5) = 15; multiplicar(1, 8) = 8; multiplicar(10, 10) = 100
+candidatos: 9, 1; 0, 6; 6, 0; 2, 2
+vale: a >= 0 | Es para un primer número desde el 0.
+rompe: 0, 6
+pista: Antes del bucle, `total` ya vale `b`. Eso quiere decir que se ha sumado una vez.
+pista: ¿Con qué primer número no habría que sumar ni una vez?
+```
+
+```rota
+def multiplicar(a, b):
+    total = b
+    while a > 1:
+        total = total + b
+        a = a - 1
+    return total
+```
+
+Cero veces 6 es 0, y aquí sale 6: la primera ya estaba sumada cuando se pregunta cuántas hacen falta. Con 6 y 0 acierta: suma seis veces, las que tocan. Solo sobra una cuando el primero es 0.
+
+Pasa mucho cuando algo se hace antes del bucle: se da por hecho que al menos hay una vuelta. El caso que lo descubre es el de ninguna.

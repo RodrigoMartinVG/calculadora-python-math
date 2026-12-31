@@ -6,6 +6,7 @@ las demás de la librería `algoritmos`, que no se anotan.
 
 import ast
 import json
+import math
 import platform
 import re
 import sys
@@ -405,19 +406,110 @@ def pedir_comparar(metodos, entradas, ejemplos):
     return {"datos": datos, "medidas": medidas}
 
 
-def pedir_casos(fuente, casos, archivos=None):
-    """Prueba lo que se escribió, que puede importar los archivos de quien lo escribe."""
+def pedir_casos(fuente, casos, archivos=None, propios=()):
+    """Prueba lo que se escribió, que puede importar los archivos de quien lo escribe.
+
+    `propios` son los casos que añadió, detrás de los del reto.
+    """
     if archivos or carpeta.puestos:
         carpeta.abrir()
         carpeta.poner(archivos or {})
     salida = []
-    for expresion, esperado in separar_casos(casos):
+    for expresion, esperado in [*separar_casos(casos), *propios]:
         e = Ejecucion(fuente, expresion)
         bien = not e.error and not e.detenido and e.valor == eval(esperado)
         salida.append({**e.resumen(), "expresion": expresion, "esperado": esperado, "bien": bien})
         if e.error or e.detenido:
             break
     return salida
+
+
+def parametros(fuente, funcion):
+    """Lo que hay entre los paréntesis de su `def`."""
+    return next(n for n in ast.parse(fuente).body if getattr(n, "name", None) == funcion).args
+
+
+def llamar(oficial, funcion, datos):
+    """La llamada con esos datos, `f(3, 4)`, o None si no son los que pide la función."""
+    escrita = f"{funcion}({datos.strip()})"
+    try:
+        llamada = ast.parse(escrita, mode="eval").body
+    except SyntaxError:
+        return None
+    # Con `1) + f(2` se cerraría el paréntesis antes de tiempo.
+    if not isinstance(llamada, ast.Call) or getattr(llamada.func, "id", None) != funcion:
+        return None
+    pide = parametros(oficial, funcion)
+    faltan = len(pide.args) - len(llamada.args)
+    if llamada.keywords or not 0 <= faltan <= len(pide.defaults):
+        return None
+    suyos = (ast.get_source_segment(escrita, dato) for dato in llamada.args)
+    return f"{funcion}({', '.join(suyos)})"
+
+
+def segun(oficial, expresion):
+    """Lo que da la solución. Es la que dice qué pide el enunciado."""
+    e = Ejecucion(oficial, expresion)
+    if e.detenido:
+        return e, "tarda"
+    if e.error:
+        # Sin línea, el fallo está en los datos: un nombre que no existe, por ejemplo.
+        return e, "datos" if e.error["linea"] is None else "falla"
+    return e, None
+
+
+def iguales(uno, otro):
+    if isinstance(uno, float) and isinstance(otro, (int, float)):
+        return math.isclose(uno, otro, rel_tol=1e-9, abs_tol=1e-9)
+    return uno == otro
+
+
+def pedir_caso(oficial, funcion, datos, esperado):
+    """El caso de quien lee: si lo que espera es lo que pide el enunciado."""
+    expresion = llamar(oficial, funcion, datos)
+    if not expresion:
+        return {"mal": "datos"}
+    try:
+        valor = eval(esperado.strip(), {})
+    except Exception:
+        return {"mal": "esperado"}
+    e, mal = segun(oficial, expresion)
+    if mal:
+        return {"mal": mal}
+    try:
+        da = repr(e.valor)
+    except ValueError:  # un número de miles de cifras
+        return {"mal": "tarda"}
+    return {"mal": None, "expresion": expresion, "esperado": da, "bien": iguales(e.valor, valor)}
+
+
+def pedir_romper(rota, oficial, funcion, datos, vale):
+    """Si con esos datos una función con un fallo da lo mismo que la oficial.
+
+    `vale` dice con qué datos trabaja: `n > 0`. Los demás no sirven para romperla.
+    """
+    expresion = llamar(oficial, funcion, datos)
+    if not expresion:
+        return {"mal": "datos"}
+    pide = parametros(oficial, funcion)
+    try:
+        cumple = eval(f"(lambda {ast.unparse(pide)}: {vale})({expresion[len(funcion) + 1 : -1]})")
+    except Exception:
+        return {"mal": "datos"}
+    if not cumple:
+        return {"mal": "vale"}
+    e, mal = segun(oficial, expresion)
+    if mal:
+        return {"mal": mal}
+    r = Ejecucion(rota, expresion)
+    igual = not r.error and not r.detenido and r.valor == e.valor
+    return {
+        "mal": None,
+        **r.resumen(),
+        "expresion": expresion,
+        "esperado": texto(e.valor),
+        "bien": igual,
+    }
 
 
 def guardar(contenido, codigo):
@@ -435,6 +527,8 @@ ORDENES = {
     "medir": lambda fuente, orden: texto(medir(fuente, orden)),
     "pasos": pedir_pasos,
     "casos": pedir_casos,
+    "caso": pedir_caso,
+    "romper": pedir_romper,
     "comparar": pedir_comparar,
     "guardar": guardar,
     "una": lambda fuente, expresion: Ejecucion(fuente, expresion).resumen(),

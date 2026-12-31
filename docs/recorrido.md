@@ -57,6 +57,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Se mide:** `mcd` y `math.gcd`, con números cada vez más largos. Es el mismo método, y la ventaja se estanca.
 - **Una costumbre:** escribir una prueba. La librería dice qué tendría que dar la tuya.
 - **Resolver:** cortar dos cuerdas (`trozo`), cortar tres (`trozo_de_tres`), la forma torpe (`mcd_torpe`) y dos autobuses que coinciden (`coinciden`).
+- **Rómpelo:** contar hacia abajo desde el segundo número. Falta un caso: el cero, en cada sitio donde puede ir.
 
 ### 1.2 Multiplicación campesina
 
@@ -73,6 +74,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Se mide:** `multiplicar` y `*`. Después, `*` y `gmpy2`, que gana en un ordenador y pierde en el navegador.
 - **Una costumbre:** medir antes de cambiar nada, y donde se va a usar.
 - **Resolver:** los autobuses sin bucle (`mcm`), cuántas filas se guardan (`filas_guardadas`), qué número va primero (`vueltas`) y un cuadrado sumando impares (`cuadrado`).
+- **Rómpelo:** empezar con uno ya sumado. Falta un caso: cero veces.
 
 ### 1.3 Potencia rápida
 
@@ -89,6 +91,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Se mide:** `potencia` y `**`, que se parecen mucho. Después, quedarse con el resto al final o en cada paso, que es otro mundo.
 - **Una costumbre:** decir qué recibe y qué da, para que lo enseñe `help`.
 - **Resolver:** un papel hasta la Luna (`dobleces`), los granos del ajedrez (`granos`), cuántos productos hace (`productos`) y la última cifra de una potencia enorme (`ultima_cifra`).
+- **Rómpelo:** elevar al cuadrado sin mirar los impares. Falta un caso: casos que se parecían demasiado.
 
 ### 1.4 Primalidad por tanteo
 
@@ -105,6 +108,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Se mide:** `es_primo` e `isprime`, con primos cada vez más largos. Con dos cifras gana la tuya, y con doce pierde por miles.
 - **Una costumbre:** leer la documentación, y saber qué promete y qué no.
 - **Resolver:** el primo que viene después (`siguiente_primo`), primos gemelos (`son_gemelos`), la sospecha de Goldbach (`goldbach`) y saltar en una rueda (`saltos_completos`).
+- **Rómpelo:** falta un igual: un `<` donde iba un `<=`. Falta un caso: el dato que iguala los dos lados.
 
 ### 1.5 Raíz cuadrada entera
 
@@ -121,6 +125,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Se mide:** `raiz` y `math.isqrt`. Es otro método, y la ventaja crece sin parar.
 - **Una costumbre:** comprobar lo que entra. `raiz(0.5)` no termina nunca y `es_primo(2.5)` dice que sí, y ninguna avisa.
 - **Resolver:** si sale un cuadrado justo (`es_cuadrado`), dos decimales sin decimales (`raiz_en_centesimas`), adivinar un número (`preguntas`) y una esquina recta (`diagonal`).
+- **Rómpelo:** un techo más bajo. Falta un caso: los números más pequeños.
 
 
 ## Etapa 2. Listas
@@ -155,6 +160,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Se mide:** `factorizar` y `factorint`, con dos primos cada vez más largos. La ventaja se dispara.
 - **Una costumbre:** poner un tope a un trabajo que puede no terminar, y decir hasta dónde se llegó.
 - **Resolver:** la pieza más grande (`pieza_mas_grande`), si un decimal se acaba (`se_acaba`), cajas de baldosas para un cuadrado (`cajas`) y en cuántos ceros acaba un producto (`ceros_finales`).
+- **Rómpelo:** pasar siempre al número siguiente. Falta un caso: los repetidos.
 
 ### 2.2 Divisores y números perfectos
 
@@ -172,6 +178,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Se mide:** `divisores` y `divisors`. La ventaja se dispara.
 - **Una costumbre:** devolver el resultado en lugar de escribirlo en la pantalla.
 - **Resolver:** huertos sin contar los girados (`huertos`), las taquillas que quedan abiertas (`queda_abierta`), bolsas iguales (`bolsas`) y números amigos (`son_amigos`).
+- **Rómpelo:** buscar solo hasta la mitad. Falta un caso: el último, que `range` no da.
 
 ### 2.3 Criba de Eratóstenes
 
@@ -189,6 +196,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Se mide:** `criba` y la de `numpy`: decenas de veces. `primerange` no se mide: recuerda primos de otras cuentas, y tarda más o menos según lo que se haya hecho antes.
 - **Una costumbre:** calcular cuánta memoria hace falta antes de pedirla.
 - **Resolver:** la suma de los primos (`suma_de_primos`), el hueco más largo (`mayor_hueco`), quién tacha a cada número (`quien_tacha`) y cuántas parejas suman un par (`parejas_de_primos`).
+- **Rómpelo:** tachar solo con el 2, el 3 y el 5. Falta un caso: los datos grandes.
 
 ### 2.4 Cambio de base numérica
 
@@ -206,6 +214,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Se mide:** `a_base` y `format`. En binario, la de Python no divide: lee lo que ya está guardado así.
 - **Una costumbre:** ir y volver. Si al deshacer no sale lo del comienzo, algo falla, y así aparece solo el fallo del 0.
 - **Resolver:** cuántas pesas hacen falta (`pesas`), un color de la web (`color`), las columnas de una hoja de cálculo (`columna`) y capicúas en dos bases (`doble_capicua`).
+- **Rómpelo:** un texto con diez cifras. Falta un caso: el extremo de cada dato, y los dos juntos.
 
 ### 2.5 Regla de Horner
 
@@ -223,6 +232,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Se mide:** `evaluar` y `Polynomial`, con cada vez más puntos. Con uno solo gana la tuya.
 - **Una costumbre:** comparar decimales con un margen.
 - **Resolver:** pasar a segundos (`en_segundos`), la casilla de una palabra (`huella`), el mes con más plantas (`record`) y dónde da cero (`donde_da_cero`).
+- **Rómpelo:** saltarse los ceros. Falta un caso: un cero en medio.
 
 
 ## Etapa 3. Tablas
@@ -257,6 +267,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Se mide:** sacar una casilla de `pascal`, o pedírsela a `math.comb`. La ventaja se dispara.
 - **Una costumbre:** buscar algo que tenga que cumplirse siempre, y comprobarlo. Aquí, que cada fila sume el doble que la anterior.
 - **Resolver:** caminos por una ciudad en cuadrícula (`caminos_a_la_plaza`), los mismos con calles cortadas (`caminos_con_obras`), cuántos impares hay en una fila (`impares_en`) y de cuántas maneras suman unos dados (`sumas_de_dados`).
+- **Rómpelo:** las dos primeras filas ya puestas. Falta un caso: pedir menos de lo que se da por hecho.
 
 ### 3.2 Vectores
 
@@ -274,6 +285,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Se mide:** `producto_escalar` y `@`. Con listas cortas gana la tuya.
 - **Una costumbre:** guardar cada dato con su nombre, y no por el lugar que ocupa.
 - **Resolver:** un balancín (`en_equilibrio`), el código de barras (`codigo_valido`), si una esquina es recta (`esquina_recta`) y quién tiene tus gustos (`quien_se_parece`).
+- **Rómpelo:** el primer producto ya sumado. Falta un caso: la lista vacía.
 
 ### 3.3 Suma, transpuesta y traza
 
@@ -291,6 +303,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Se mide:** `transpuesta` y `.T`. La ventaja se dispara, porque la de `numpy` no hace nada.
 - **Una costumbre:** saber si lo que tienes es una copia o el original.
 - **Resolver:** las entradas de cada día (`por_dia`), girar una foto (`girar`), si una tabla es igual a su transpuesta (`es_simetrica`) y el cuadrado mágico (`es_magico`).
+- **Rómpelo:** dos bucles casi iguales: cuentan las filas dos veces. Falta un caso: una matriz que no es cuadrada.
 
 ### 3.4 Producto de matrices
 
@@ -308,6 +321,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Se mide:** `producto` y `@`. La ventaja crece hasta unas cien veces, y ahí se detiene.
 - **Una costumbre:** escribir las medidas al lado de cada matriz.
 - **Resolver:** los ingredientes de un pedido (`ingredientes`), girar una figura (`girar_figura`), la matriz que no cambia nada (`identidad`) y el orden que menos trabaja (`menos_productos`).
+- **Rómpelo:** los factores al revés. Falta un caso: números cualesquiera, y no los cómodos.
 
 ### 3.5 Juego de la vida
 
@@ -325,6 +339,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Se mide:** `vida` y la de `scipy`. Con un tablero de 3 por 3 van igual, y con uno de 100 por 100 gana por decenas de veces.
 - **Una costumbre:** dibujar los datos para verlos.
 - **Resolver:** difuminar una foto (`difuminar`), los números del buscaminas (`buscaminas`), cada cuánto se repite una figura (`cada_cuanto`) y una vida en una sola fila, que dibuja los impares del triángulo de Pascal (`historia`).
+- **Rómpelo:** cambiar el tablero mientras se lee. Falta un caso: una figura en la que algo nace.
 
 
 ## Etapa 4. Buscar y ordenar
@@ -359,6 +374,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Se mide:** `buscar_maximo` y `np.argmax`.
 - **Una costumbre:** distinguir el 0 de la nada. `if lugar` falla justo cuando está el primero.
 - **Resolver:** el más barato de los que quedan (`mas_barato`), qué edificios ven el mar (`con_vistas`), el segundo mejor (`segundo`) y la nota que más se repite (`mas_repetida`).
+- **Rómpelo:** el mayor, empezando por el 0. Falta un caso: los números negativos.
 
 ### 4.2 Búsqueda binaria
 
@@ -376,6 +392,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Se mide:** `buscar_ordenada` y `bisect_left`. Se detiene pronto: el método ya era bueno.
 - **Una costumbre:** probar los bordes. Es donde fallan casi todas las búsquedas binarias mal escritas.
 - **Resolver:** en qué página del diccionario está una palabra (`pagina`), dónde empieza una lista girada (`donde_empieza`), la cima de una montaña (`cima`) y el camión más chico que hace el reparto (`camion`).
+- **Rómpelo:** dejar de mirar cuando solo queda uno. Falta un caso: el último de la lista.
 
 ### 4.3 Orden por inserción
 
@@ -393,6 +410,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Se mide:** `insercion` y `sorted`. La ventaja se dispara.
 - **Una costumbre:** saber qué pasa con los empates. Sirve para ordenar por dos cosas.
 - **Resolver:** ordenar palabras por su largo (`por_largo`), si dos palabras tienen las mismas letras (`son_anagramas`), cuánto desorden hay en una lista (`desorden`) y los dos valores que más se parecen (`mas_parecidos`).
+- **Rómpelo:** el primero no se toca. Falta un caso: una lista desordenada de otra manera.
 
 ### 4.4 Sumas acumuladas
 
@@ -410,6 +428,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Se mide:** `acumular` y `accumulate`. Gana unas pocas veces, y ahí se queda.
 - **Una costumbre:** decir si el último cuenta. En `pandas`, `.loc` lo incluye y `.iloc`, no.
 - **Resolver:** la lluvia entre dos fechas (`lluvia`), lo gastado cada día según el contador (`gasto_por_dia`), cuánta gente duerme cada noche en un hotel (`ocupacion`) y los días seguidos en los que más se anduvo (`mejores_dias`).
+- **Rómpelo:** sumar siempre desde la mayor. Falta un caso: algo que baja, y otro detrás.
 
 ### 4.5 Subarreglo máximo
 
@@ -427,6 +446,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Se mide:** `mejor_tramo` y la de `numpy`, que usa la idea del menor total.
 - **Una costumbre:** comparar con la forma torpe, con mil listas al azar.
 - **Resolver:** la racha más larga (`racha`), un trozo de ADN (`zona_rica`), los trabajos que no se pueden hacer seguidos (`trabajos`) y una pista que da la vuelta (`en_circulo`).
+- **Rómpelo:** cortar en cada número negativo. Falta un caso: un negativo pequeño entre dos grandes.
 
 
 # Bloque 2. Técnicas

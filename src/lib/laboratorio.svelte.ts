@@ -16,10 +16,15 @@ interface Creando {
 	/** Con qué se empieza: el nombre de lo que se va a dibujar. */
 	de?: string;
 }
-/** Lo que se ve paso a paso: un bloque o un archivo, en su sitio, o una función de la memoria. */
+/**
+ * Lo que se ve paso a paso: un bloque o un archivo, en su sitio, una función de la memoria o, en
+ * una ficha, un caso que falla.
+ */
 export type Siguiendo =
 	| { que: 'bloque'; bloque: number }
 	| { que: 'archivo'; archivo: string }
+	/** Un caso de un reto: la función que se escribió y la llamada con sus datos. */
+	| { que: 'caso'; nombre: string; llamada: string }
 	| {
 			que: 'memoria';
 			nombre: string;

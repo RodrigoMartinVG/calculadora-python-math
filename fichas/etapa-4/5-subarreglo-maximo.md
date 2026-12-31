@@ -441,7 +441,7 @@ Aquí, siempre: no hay otra. Pasa más de lo que parece. Las librerías traen lo
 
 ## Resolver
 
-Cuatro problemas, de menos a más. No hacen falta para seguir.
+Cuatro problemas, de menos a más, y al final una función con un fallo, para romperla. No hacen falta para seguir.
 
 ### Días sin fallar
 
@@ -571,3 +571,31 @@ def en_circulo(lista):
 ```
 
 Buscar lo que sobra, en lugar de lo que quieres, es una vuelta que conviene tener a mano. Poner la lista dos veces seguidas parece más fácil, pero con `[1, 2, 3]` daría 12: pasaría dos veces por las mismas casillas.
+
+### Cortar en cada número negativo
+
+Un número negativo siempre resta. Esta función corta el tramo en cuanto encuentra uno.
+
+```rompe
+casos: mejor_tramo([1, 2, 3]) = 6; mejor_tramo([4, -9, 5, 1]) = 6; mejor_tramo([-3, -1]) = 0
+rompe: [4, -1, 5]
+pista: En el segundo caso, ¿cuánto se llevaba al llegar al −9? ¿Convenía seguir?
+pista: Pon entre dos números grandes un negativo que quite poco.
+```
+
+```rota
+def mejor_tramo(lista):
+    mejor = 0
+    actual = 0
+    for x in lista:
+        if x < 0:
+            actual = 0
+        else:
+            actual = actual + x
+        mejor = max(mejor, actual)
+    return mejor
+```
+
+Atravesar el −1 cuesta 1, y al otro lado hay 5: el tramo entero suma 8. Esta función se queda con 5. La de la ficha solo corta cuando lo que lleva baja de 0, porque es lo único que ya no ayuda.
+
+En los casos de arriba, o no había negativos, o quitaban tanto que daba igual cortar. Faltaba el término medio.

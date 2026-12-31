@@ -369,7 +369,7 @@ Para el mayor de una lista, nunca. Lo que te llevas es el recorrido. En cuanto h
 
 ## Resolver
 
-Cuatro problemas, de menos a más. No hacen falta para seguir.
+Cuatro problemas, de menos a más, y al final una función con un fallo, para romperla. No hacen falta para seguir.
 
 ### La tienda más barata
 
@@ -498,3 +498,29 @@ def mas_repetida(notas):
 ```
 
 Aquí la posición no lleva a la respuesta: **es** la respuesta. Y el empate sale solo, porque `buscar_maximo` se queda con el primero, que es la nota más baja. A la que más se repite se la llama **moda**.
+
+### El mayor, desde cero
+
+Esta función apunta el mayor que ha visto. Como todavía no ha visto ninguno, empieza por el 0.
+
+```rompe
+casos: buscar_maximo([3, 9, 4]) = 1; buscar_maximo([5]) = 0; buscar_maximo([]) = None
+rompe: [-5, -2, -8]
+pista: Para que un número se apunte tiene que ser mayor que el apuntado. ¿Cuál es el primero con el que se compara?
+pista: ¿Y si ninguno de la lista es mayor que 0?
+```
+
+```rota
+def buscar_maximo(lista):
+    mejor = None
+    mayor = 0
+    for i in range(len(lista)):
+        if lista[i] > mayor:
+            mayor = lista[i]
+            mejor = i
+    return mejor
+```
+
+Si todos son negativos, ninguno le gana al 0, y contesta que la lista no tiene mayor. Las temperaturas de una semana entera bajo cero la rompen. La de la ficha empieza por el primero de la lista, que siempre es uno de verdad.
+
+Inventarse un valor para empezar es arriesgado, porque puede ganarles a todos.

@@ -14,6 +14,7 @@ import {
 	type Paso,
 	type Predecir,
 	type Problema,
+	type Rompible,
 	type Repasable,
 	type Variante,
 	type Ventaja
@@ -141,7 +142,8 @@ const leerTerminos = (contenido: string, donde: string) =>
 	}));
 
 /** Cada problema empieza con su título, y lo que va detrás de la solución se lee al resolverlo. */
-function leerProblema(texto: string, donde: string): Problema {
+/** Un trozo que empieza por su título, con los códigos que lleva y lo que se lee antes y después. */
+function leerTrozo(texto: string, donde: string) {
 	const corte = texto.indexOf('\n');
 	const partes = marked.lexer(texto.slice(corte));
 	const titulo = texto.slice(0, corte);
@@ -156,18 +158,53 @@ function leerProblema(texto: string, donde: string): Problema {
 			.filter((p) => p.type !== 'code' && p.type !== 'space')
 			.map((p) => aHtml(p, partes))
 			.join('');
+	return {
+		titulo,
+		codigo,
+		antes: html(partes.slice(0, lugar)),
+		despues: html(partes.slice(lugar))
+	};
+}
+const pistasDe = (c: ReturnType<typeof campos>) =>
+	c.pares.filter(([clave]) => clave === 'pista').map(([, pista]) => enLinea(pista));
+
+function leerProblema(texto: string, donde: string): Problema {
+	const { titulo, codigo, antes, despues } = leerTrozo(texto, donde);
 	const c = campos(codigo('problema'), donde);
 	const inicio = codigo('empieza');
 	return {
 		funcion: /^def (\w+)/m.exec(inicio)?.[1] ?? '',
 		titulo,
 		clase: c.opcional('clase'),
-		enunciado: html(partes.slice(0, lugar)),
+		enunciado: antes,
 		inicio,
 		casos: c.pedir('casos'),
-		pistas: c.pares.filter(([clave]) => clave === 'pista').map(([, pista]) => enLinea(pista)),
+		pistas: pistasDe(c),
 		solucion: resaltar(codigo('resuelto')),
-		despues: html(partes.slice(lugar))
+		oficial: codigo('resuelto'),
+		tuyo: c.opcional('tuyo'),
+		despues
+	};
+}
+
+function leerRompible(texto: string, donde: string, { funcion, fuente }: Algoritmo): Rompible {
+	const { titulo, codigo, antes, despues } = leerTrozo(texto, donde);
+	const c = campos(codigo('rompe'), donde);
+	const [vale = '', aviso = ''] = (c.opcional('vale') ?? 'True | ').split(' | ');
+	return {
+		funcion,
+		titulo,
+		enunciado: antes,
+		casos: c.pedir('casos'),
+		candidatos: c.opcional('candidatos')?.split('; ') ?? [],
+		vale,
+		aviso: enLinea(aviso),
+		rompe: c.pedir('rompe'),
+		pistas: pistasDe(c),
+		fuente: codigo('rota'),
+		lineas: resaltar(codigo('rota')),
+		oficial: fuente,
+		despues
 	};
 }
 
@@ -313,6 +350,8 @@ function leerPaso(texto: string, algoritmo: Algoritmo, donde: string): Bloque[] 
 					casos: c.pedir('casos'),
 					pista: enLinea(c.pedir('pista')),
 					solucion: resaltar(codigos.get('solucion') ?? ''),
+					oficial: codigos.get('solucion') ?? '',
+					tuyo: c.opcional('tuyo'),
 					despues
 				});
 				destino = despues;
@@ -486,8 +525,13 @@ function leerFicha(ruta: string, contenido: string): Ficha {
 			return { id, bloques };
 		}
 		const [texto = '', ...suyos] = seccion.split(/^### /m);
-		const problemas = suyos.map((problema) => leerProblema(problema, ruta));
-		return { id, bloques: [...leerPaso(texto, algoritmo, ruta), { tipo: 'problemas', problemas }] };
+		const rota = suyos.find((trozo) => trozo.includes('\n```rompe\n'));
+		const problemas = suyos.filter((trozo) => trozo !== rota).map((p) => leerProblema(p, ruta));
+		const romper = rota ? leerRompible(rota, ruta, algoritmo) : null;
+		return {
+			id,
+			bloques: [...leerPaso(texto, algoritmo, ruta), { tipo: 'problemas', problemas, romper }]
+		};
 	});
 
 	return {
@@ -535,7 +579,7 @@ export const breves = fichas.map(({ id, etapa, titulo, resumen, aprendes, algori
 	funcion: algoritmo.funcion,
 	problemas: pasos
 		.flatMap(({ bloques }) => bloques)
-		.reduce((n, bloque) => n + (bloque.tipo === 'problemas' ? bloque.problemas.length : 0), 0)
+		.reduce((n, b) => n + (b.tipo === 'problemas' ? b.problemas.length + (b.romper ? 1 : 0) : 0), 0)
 }));
 
 /** Los algoritmos de la librería, cada uno con la ficha que lo explica. */

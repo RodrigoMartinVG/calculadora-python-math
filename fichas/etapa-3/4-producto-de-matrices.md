@@ -365,7 +365,7 @@ Casi nunca. Solo si no puedes usar `numpy`, o si tus números son enteros enorme
 
 ## Resolver
 
-Cuatro problemas, de menos a más. No hacen falta para seguir.
+Cuatro problemas, de menos a más, y al final una función con un fallo, para romperla. No hacen falta para seguir.
 
 ### Los ingredientes del pedido
 
@@ -472,3 +472,31 @@ def menos_productos(a, b, c):
 ```
 
 No has multiplicado ninguna matriz: con las medidas basta para saber el trabajo. Es lo que hace `multi_dot` antes de empezar. Pensar un momento qué orden conviene cuesta dos cuentas, y aquí ahorra más de un millón.
+
+### El orden de los factores
+
+Con números, 3 × 5 y 5 × 3 dan lo mismo. Quien escribió esta función cambió el orden de las dos matrices sin darse cuenta, y en los tres casos de abajo acierta.
+
+```rompe
+casos: producto([[1, 0], [0, 1]], [[5, 6], [7, 8]]) = [[5, 6], [7, 8]]; producto([[2, 0], [0, 3]], [[4, 0], [0, 5]]) = [[8, 0], [0, 15]]; producto([[1, 1], [1, 0]], [[1, 1], [1, 0]]) = [[2, 1], [1, 1]]
+vale: len(a[0]) == len(b) | La primera tiene que tener tantas columnas como filas tiene la segunda.
+rompe: [[1, 2], [3, 4]], [[0, 1], [1, 0]]
+pista: En el primer caso, una de las dos no cambia nada. En el segundo, fuera de la diagonal todo son ceros. En el tercero son iguales.
+pista: Prueba con dos matrices distintas, de 2 por 2, y sin tantos ceros.
+```
+
+```rota
+def producto(a, b):
+    columnas = transpuesta(a)
+    resultado = []
+    for fila in b:
+        nueva = []
+        for columna in columnas:
+            nueva.append(producto_escalar(fila, columna))
+        resultado.append(nueva)
+    return resultado
+```
+
+Casi cualquier par de matrices la rompe. Lo raro era acertar: los tres casos son de los pocos en los que el orden da igual.
+
+Los números cómodos, como el 0, el 1 o dos datos iguales, facilitan la cuenta a mano. Pero también tapan los fallos. Al menos un caso tiene que llevar números cualesquiera.

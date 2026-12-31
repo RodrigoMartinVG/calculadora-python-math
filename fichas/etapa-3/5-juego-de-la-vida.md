@@ -410,7 +410,7 @@ Para probar reglas nuevas, siempre: cambiar un `if` es más fácil que pensar en
 
 ## Resolver
 
-Cuatro problemas, de menos a más. No hacen falta para seguir.
+Cuatro problemas, de menos a más, y al final una función con un fallo, para romperla. No hacen falta para seguir.
 
 ### El buscaminas
 
@@ -564,3 +564,31 @@ def historia(fila, pasos):
 ```
 
 Prueba en el laboratorio con una fila de 63 casillas, todas a 0 menos la del centro, y dibuja 31 pasos. Salen triángulos dentro de triángulos: son los impares del triángulo de Pascal. La primera ficha de la etapa y la última dibujan lo mismo.
+
+### Sin gastar otra hoja
+
+Esta función no hace un tablero nuevo: borra y escribe en el mismo. Ahorra memoria, y en los tres casos de abajo acierta.
+
+```rompe
+casos: vida([[0, 0, 0, 0], [0, 1, 1, 0], [0, 1, 1, 0], [0, 0, 0, 0]]) = [[0, 0, 0, 0], [0, 1, 1, 0], [0, 1, 1, 0], [0, 0, 0, 0]]; vida([[0, 0, 0], [0, 1, 0], [0, 0, 0]]) = [[0, 0, 0], [0, 0, 0], [0, 0, 0]]; vida([[0, 0], [0, 0]]) = [[0, 0], [0, 0]]
+vale: all(len(fila) == len(tablero[0]) for fila in tablero) | Todas las filas tienen que medir lo mismo.
+rompe: [[0, 0, 0, 0], [1, 1, 1, 0], [0, 0, 0, 0], [0, 0, 0, 0]]
+pista: En el primer caso no cambia nada, y en el tercero tampoco. ¿Qué pasa cuando una célula nace antes de contar las vecinas de la siguiente?
+pista: Prueba con tres células seguidas en un tablero de 4 por 4.
+```
+
+```rota
+def vida(tablero):
+    for i in range(len(tablero)):
+        for j in range(len(tablero[0])):
+            n = vecinos(tablero, i, j)
+            if n == 3 or (n == 2 and tablero[i][j] == 1):
+                tablero[i][j] = 1
+            else:
+                tablero[i][j] = 0
+    return tablero
+```
+
+En cuanto una casilla cambia, las siguientes cuentan mal: miran una mezcla del turno viejo y del nuevo. Cuando nada cambia, o cuando solo muere una célula sola, no se nota.
+
+Por eso la de la ficha escribe en una hoja aparte. Cambiar unos datos mientras todavía se están leyendo es uno de los fallos que más cuesta encontrar.

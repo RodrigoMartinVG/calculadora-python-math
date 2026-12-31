@@ -45,10 +45,14 @@ export interface Libreria {
 	version: string;
 	modulos: string[];
 }
+/** Una llamada y lo que debería dar. */
+export type CasoPropio = [expresion: string, esperado: string];
 export interface Guardado {
 	formato: number;
 	/** Tu versión del código de cada reto. */
 	codigos: Record<string, string>;
+	/** Los casos que añadiste a cada reto. */
+	casos: Record<string, CasoPropio[]>;
 	fichas: Record<string, Avance>;
 	/** La última ficha que se abrió. */
 	ultima: string | null;
@@ -70,6 +74,7 @@ const ESPERA = 3;
 const vacio = (): Guardado => ({
 	formato: FORMATO,
 	codigos: {},
+	casos: {},
 	fichas: {},
 	ultima: null,
 	cuadernos: [{ id: 1, nombre: 'Cuaderno 1', bloques: [] }],
@@ -153,6 +158,9 @@ export function leerCopia(texto: string): Guardado | null {
 			Object.values(datos.fichas).every(esObjeto) &&
 			esObjeto(datos.codigos) &&
 			Object.values(datos.codigos).every((codigo) => typeof codigo === 'string') &&
+			Object.values(datos.casos)
+				.flat(2)
+				.every((texto) => typeof texto === 'string') &&
 			Array.isArray(datos.cuadernos) &&
 			sinRepetir(datos.cuadernos) &&
 			datos.cuadernos.every(esCuaderno) &&
@@ -233,6 +241,20 @@ class Almacen {
 		this.abrir();
 		if (codigo === null) delete this.#datos.codigos[ficha];
 		else this.#datos.codigos[ficha] = codigo;
+		this.#guardar();
+	}
+
+	/** Los casos que añadiste a un reto. */
+	casosDe(clave: string): CasoPropio[] {
+		return this.#datos.casos[clave] ?? [];
+	}
+	ponerCaso(clave: string, caso: CasoPropio) {
+		this.abrir();
+		this.#datos.casos[clave] = [...this.casosDe(clave), caso];
+		this.#guardar();
+	}
+	quitarCaso(clave: string, expresion: string) {
+		this.#datos.casos[clave] = this.casosDe(clave).filter(([suya]) => suya !== expresion);
 		this.#guardar();
 	}
 
