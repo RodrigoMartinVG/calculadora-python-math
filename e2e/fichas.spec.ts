@@ -624,9 +624,11 @@ test('un rectángulo se estira para empezar con otro lado @telefono', async ({ p
 	await page.mouse.up();
 	expect(Number(await lado.getAttribute('aria-valuenow'))).toBeLessThan(8);
 	// Con 4.5 bastan tres vueltas, y es el único: lo pregunta la ficha.
-	for (let i = 0; i < 40 && (await lado.getAttribute('aria-valuenow')) !== '4.5'; i++) {
-		const falta = 4.5 - Number(await lado.getAttribute('aria-valuenow'));
-		await lado.press(falta < 0 ? 'ArrowLeft' : 'ArrowRight');
+	for (let i = 0; i < 40; i++) {
+		const ahora = (await lado.getAttribute('aria-valuenow'))!;
+		if (ahora === '4.5') break;
+		await lado.press(Number(ahora) > 4.5 ? 'ArrowLeft' : 'ArrowRight');
+		await expect(lado).not.toHaveAttribute('aria-valuenow', ahora); // cada tecla, a su tiempo
 	}
 	await expect(dado).toContainText('en 3 vueltas');
 	await page.getByRole('slider', { name: 'Paso' }).press('End');
