@@ -43,15 +43,15 @@ jobs:
       - run: npm run ejemplos
 
   partes:
-    name: Pruebas en ${{ matrix.navegador }}, ${{ matrix.parte }} de 4
+    name: Pruebas en ${{ matrix.navegador }}, ${{ matrix.parte }} de 6
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
       fail-fast: false
-      # Cada navegador, en cuatro partes a la vez: juntas no caben en el tiempo que hay.
+      # Cada navegador, en seis partes a la vez: juntas no caben en el tiempo que hay.
       matrix:
         navegador: [chromium, webkit]
-        parte: [1, 2, 3, 4]
+        parte: [1, 2, 3, 4, 5, 6]
         include:
           - navegador: chromium
             proyectos: --project=chromium
@@ -65,7 +65,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps ${{ matrix.navegador }}
-      - run: npx playwright test ${{ matrix.proyectos }} --shard=${{ matrix.parte }}/4
+      - run: npx playwright test ${{ matrix.proyectos }} --shard=${{ matrix.parte }}/6
       - uses: actions/upload-artifact@v7
         if: ${{ failure() }}
         with:
