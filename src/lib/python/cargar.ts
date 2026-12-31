@@ -16,12 +16,22 @@ const algoritmos = import.meta.glob<string>('/algoritmos/*.py', {
 
 declare const self: DedicatedWorkerGlobalScope;
 
+/**
+ * `@cache` está escrito en C, y ahí cada llamada ocupa mucho más sitio: con cien seguidas, en
+ * Safari se rompe Python. Sin esa pieza, `functools` usa la que trae escrita en Python.
+ */
+const SIN_ROMPERSE = `
+import _functools, functools, importlib
+del _functools._lru_cache_wrapper
+importlib.reload(functools)`;
+
 type Atender = (orden: string, argumentos: string) => string;
 
 async function encender(modulo: string) {
 	const python = await loadPyodide({
 		indexURL: `https://cdn.jsdelivr.net/pyodide/v${version}/full/`
 	});
+	python.runPython(SIN_ROMPERSE);
 	python.FS.mkdir('algoritmos');
 	for (const [ruta, codigo] of Object.entries(algoritmos))
 		python.FS.writeFile(ruta.slice(1), codigo);

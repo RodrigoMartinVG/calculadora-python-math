@@ -764,13 +764,13 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Python nuevo:** una pareja `(n, mayor)` como clave.
 - **Dibujo:** el cuaderno, puesto como una tabla: una fila por tamaño y una columna por personas. Las llamadas van saltando por ella, y solo se rellenan las casillas que hacen falta. *Pregunta:* ¿Esta llamada ya se calculó?
 - **Cambiar:** solo con mesas de tamaños distintos.
-- **Al límite:** Un negativo cuenta como 0 formas, y eso hace que todo encaje. Con una mesa de tamaño negativo no termina. Con 600 personas se queda sin espacio.
+- **Al límite:** Un negativo cuenta como 0 formas, y eso hace que todo encaje. Con una mesa de tamaño negativo no termina. Con 600 personas son demasiadas casillas, y la página se detiene.
 - **Se resuelve:** cambiar `==` por `<=` (`particiones_comprobando`), y llenar la tabla de abajo arriba, con una sola fila (`particiones_por_tamanos`).
 - **Variantes:** sin apuntar (`particiones_sin_apuntar`) y con la cuenta de Euler (`particiones_de_euler`).
 - **En la práctica:** `partition` y `partitions`, de SymPy.
 - **Se mide:** `particiones` y `partition`.
 - **Una costumbre:** comprobar que las preguntas se repiten antes de apuntarlas.
-- **Resolver:** cajas de botellas (`maneras_de_embalar`), que nadie se siente solo (`sin_nadie_solo`), decir cuáles son (`que_mesas`) y caminos con calles cortadas (`caminos`).
+- **Resolver:** cajas de botellas (`maneras_de_embalar`), que nadie se siente solo (`sin_nadie_solo`), decir cuáles son (`que_mesas`) y caminos con esquinas cortadas (`caminos`).
 - **Rómpelo:** en la clave falta el tamaño. Falta un caso: dos preguntas distintas con la misma clave.
 
 ### 7.3 Cambio de monedas
@@ -817,7 +817,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Se empieza por** una palabra mal escrita. Alguien ha puesto «cero». ¿Quería decir «pero», «cerro» o «perro»? Hay que medir cuál está más cerca, en toques de teclado.
 - **Python nuevo:** `from … import`, `@cache`.
 - **Dibujo:** tabla. *Deja tocar:* Escribe dos palabras y sigue el camino de cambios. Las casillas a las que se llega otra vez se encienden sin volver a calcularse.
-- **Cambiar:** que dos letras cruzadas cuenten como un solo error, que es el más común al teclear. Que cambiar cueste 2, que era lo previsto, pasa a los problemas (`sin_cambiar`): es la ficha anterior con otras palabras.
+- **Cambiar:** que dos letras cruzadas cuenten como un solo error, porque es fácil cometerlo al teclear deprisa. Que cambiar cueste 2, que era lo previsto, pasa a los problemas (`sin_cambiar`): es la ficha anterior con otras palabras.
 - **Al límite:** Dos textos largos agotan las llamadas. Una mayúscula o una tilde ya es un error.
 - **Se resuelve:** la tabla, de abajo arriba (`distancia_con_tabla`), y pasar antes a minúsculas y sin tildes (`distancia_sin_tildes`).
 - **Variantes:** sin recordar (`distancia_sin_apuntar`) y con un tope (`distancia_con_tope`), que no recuerda nada y no le hace falta.
