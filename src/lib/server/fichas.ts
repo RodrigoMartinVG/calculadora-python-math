@@ -101,7 +101,9 @@ export interface Ficha {
 	algoritmo: Algoritmo;
 	repaso: Repasable;
 	/** Las otras funciones de la librería que promete el título. */
-	acompanan: { nombre: string; codigo: string }[];
+	acompanan: string[];
+	/** Todas las que enseña de la librería, cada una con su código. */
+	funciones: { nombre: string; codigo: string }[];
 	/** Los que tiene, en el orden de PASOS. */
 	pasos: { id: Paso; bloques: Bloque[] }[];
 }
@@ -127,15 +129,24 @@ function campos(bloque: string, donde: string) {
 	};
 }
 
+/** El código de esas funciones y, encima, lo que traen de otras librerías. Igual que `motor.py`. */
 function extraerFunciones(modulo: string, funciones: string[], donde: string) {
 	const trozos = modulo.split(/\n{3,}/);
-	return funciones
+	const codigo = funciones
 		.map((funcion) => {
-			const codigo = trozos.find((trozo) => trozo.startsWith(`def ${funcion}(`));
-			if (!codigo) throw new Error(`${donde}: no existe la función «${funcion}»`);
-			return codigo.trimEnd();
+			const suyo = trozos.find((trozo) =>
+				trozo.replace(/^(@.+\n)+/, '').startsWith(`def ${funcion}(`)
+			);
+			if (!suyo) throw new Error(`${donde}: no existe la función «${funcion}»`);
+			return suyo.trimEnd();
 		})
 		.join('\n\n');
+	const encima = [...modulo.matchAll(/^(?:from [a-z]\w* )?import (.+)$/gm)]
+		.filter(([, nombres = '']) =>
+			nombres.split(', ').some((nombre) => new RegExp(`\\b${nombre}\\b`).test(codigo))
+		)
+		.map(([linea]) => linea);
+	return [...new Set(encima)].join('\n') + (encima.length ? '\n\n' : '') + codigo;
 }
 
 const leerTerminos = (contenido: string, donde: string) =>
@@ -489,6 +500,7 @@ function leerFicha(ruta: string, contenido: string): Ficha {
 	const datos = campos(cabecera, ruta);
 	const funcion = datos.pedir('funcion');
 	const funciones = [...(datos.opcional('con')?.split(', ') ?? []), funcion];
+	const acompanan = datos.opcional('acompañan')?.split(', ') ?? [];
 	const fuente = extraerFunciones(modulos[`/algoritmos/etapa_${etapa}.py`] ?? '', funciones, ruta);
 	const lineas = resaltar(fuente);
 	const bloque = (nombre: string) =>
@@ -579,7 +591,8 @@ function leerFicha(ruta: string, contenido: string): Ficha {
 			fuente,
 			lineas
 		},
-		acompanan: (datos.opcional('acompañan')?.split(', ') ?? []).map((nombre) => ({
+		acompanan,
+		funciones: [...funciones, ...acompanan].map((nombre) => ({
 			nombre,
 			codigo: extraerFunciones(modulos[`/algoritmos/etapa_${etapa}.py`] ?? '', [nombre], ruta)
 		})),
@@ -605,12 +618,7 @@ export const breves = fichas.map(({ id, etapa, titulo, resumen, aprendes, algori
 
 /** Los algoritmos de la librería, cada uno con la primera ficha que lo explica. */
 export const funciones = fichas
-	.flatMap(({ id, titulo, algoritmo, acompanan }) => [
-		...algoritmo.fuente
-			.split('\n\n')
-			.map((codigo) => ({ nombre: /^def (\w+)/.exec(codigo)?.[1] ?? '', codigo, id, titulo })),
-		...acompanan.map((funcion) => ({ ...funcion, id, titulo }))
-	])
+	.flatMap(({ id, titulo, funciones }) => funciones.map((una) => ({ ...una, id, titulo })))
 	.filter(({ nombre }, i, todas) => todas.findIndex((otra) => otra.nombre === nombre) === i);
 
 function leerCierre(ruta: string, contenido: string): Cierre {

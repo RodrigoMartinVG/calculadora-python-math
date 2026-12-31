@@ -126,7 +126,7 @@ export interface Comparacion {
 }
 
 /** Las clases de datos que se pueden escribir como entrada. */
-export type Forma = 'numero' | 'lista' | 'matriz' | 'funcion' | 'texto';
+export type Forma = 'numero' | 'lista' | 'matriz' | 'funcion' | 'texto' | 'diccionario';
 
 type Ordenes = {
 	medir: { argumentos: [fuente: string, orden: string]; salida: string };

@@ -10,7 +10,7 @@ import variantes from '../../algoritmos/variantes.py?raw';
 const PALABRA = /^[\p{L}\p{N}_]*$/u;
 /** Las que más se importan. Escribir otra no está mal: solo que no se propone. */
 const LIBRERIAS =
-	'algoritmos algoritmos.variantes bisect collections csv decimal fractions functools itertools json math matplotlib networkx numpy pandas random runpy scipy statistics sympy time'.split(
+	'algoritmos algoritmos.variantes bisect collections csv decimal difflib fractions functools itertools json math matplotlib networkx numpy pandas random runpy scipy statistics sympy time'.split(
 		' '
 	);
 

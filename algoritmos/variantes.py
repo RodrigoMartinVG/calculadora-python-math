@@ -5,6 +5,8 @@ Cada una se enseña en el paso «Variantes» de su ficha. Se traen por su nombre
     from algoritmos.variantes import mcd_restando
 """
 
+import math
+
 from .ayuda import DE_VARIANTES
 from .etapa_1 import potencia, raiz
 from .etapa_2 import a_base, criba
@@ -12,6 +14,7 @@ from .etapa_3 import producto_escalar, sumar, transpuesta, vecinos
 from .etapa_4 import acumular, insercion
 from .etapa_5 import cifras_binarias, derivada, trapecio
 from .etapa_6 import determinante, factorial, mezclar, permutaciones
+from .etapa_7 import distancia, fibonacci, monedas, subsecuencia
 
 
 def mcd_corto(a, b):
@@ -1473,6 +1476,235 @@ def mergesort_segun(lista, medida):
             juntas.append(b[j])
             j += 1
     return juntas + a[i:] + b[j:]
+
+
+def fibonacci_sin_apuntar(n):
+    if n < 2:
+        return n
+    con_uno = fibonacci_sin_apuntar(n - 1)
+    con_dos = fibonacci_sin_apuntar(n - 2)
+    return con_uno + con_dos
+
+
+def fibonacci_de_abajo_arriba(n):
+    antes, ahora = 0, 1
+    for _ in range(n):
+        antes, ahora = ahora, antes + ahora
+    return antes
+
+
+def fibonacci_doblando(n, vistos):
+    if n < 2:
+        return n
+    if n == 2:
+        return 1
+    if n not in vistos:
+        mitad = n // 2
+        a = fibonacci_doblando(mitad, vistos)
+        b = fibonacci_doblando(mitad + 1, vistos)
+        if n % 2 == 0:
+            vistos[n] = a * (2 * b - a)
+        else:
+            vistos[n] = a * a + b * b
+    return vistos[n]
+
+
+def fibonacci_comprobando(n, vistos):
+    if n < 0:
+        raise ValueError("Los peldaños se cuentan desde 0")
+    if n < 2:
+        return n
+    if n not in vistos:
+        con_uno = fibonacci_comprobando(n - 1, vistos)
+        con_dos = fibonacci_comprobando(n - 2, vistos)
+        vistos[n] = con_uno + con_dos
+    return vistos[n]
+
+
+def fibonacci_por_tramos(n, vistos):
+    for k in range(0, n, 100):
+        fibonacci(k, vistos)
+    return fibonacci(n, vistos)
+
+
+def fibonacci_con_su_cuaderno(n):
+    return fibonacci(n, {})
+
+
+def particiones_sin_apuntar(n, mayor):
+    if n == 0:
+        return 1
+    if n < 0 or mayor == 0:
+        return 0
+    con = particiones_sin_apuntar(n - mayor, mayor)
+    sin = particiones_sin_apuntar(n, mayor - 1)
+    return con + sin
+
+
+def particiones_por_tamanos(n, mayor):
+    formas = [1] + [0] * n
+    for tamano in range(1, mayor + 1):
+        for gente in range(tamano, n + 1):
+            formas[gente] += formas[gente - tamano]
+    return formas[n]
+
+
+def particiones_de_euler(n):
+    formas = [1]
+    for gente in range(1, n + 1):
+        total, signo, k = 0, 1, 1
+        while k * (3 * k - 1) // 2 <= gente:
+            total += signo * formas[gente - k * (3 * k - 1) // 2]
+            if k * (3 * k + 1) // 2 <= gente:
+                total += signo * formas[gente - k * (3 * k + 1) // 2]
+            signo = -signo
+            k += 1
+        formas.append(total)
+    return formas[n]
+
+
+def particiones_comprobando(n, mayor, vistos):
+    if n == 0:
+        return 1
+    if n < 0 or mayor <= 0:
+        return 0
+    if (n, mayor) not in vistos:
+        con = particiones_comprobando(n - mayor, mayor, vistos)
+        sin = particiones_comprobando(n, mayor - 1, vistos)
+        vistos[n, mayor] = con + sin
+    return vistos[n, mayor]
+
+
+def monedas_la_mayor_primero(total, valores):
+    cuantas = 0
+    for valor in sorted(valores, reverse=True):
+        cuantas += total // valor
+        total = total % valor
+    if total > 0:
+        return math.inf
+    return cuantas
+
+
+def monedas_por_rondas(total, valores):
+    vistas = {0: 0}
+    ahora = [0]
+    while total not in vistas and ahora != []:
+        luego = []
+        for cantidad in ahora:
+            for valor in valores:
+                nueva = cantidad + valor
+                if nueva <= total and nueva not in vistas:
+                    vistas[nueva] = vistas[cantidad] + 1
+                    luego.append(nueva)
+        ahora = luego
+    if total in vistas:
+        return vistas[total]
+    return math.inf
+
+
+def monedas_en_centimos(total, valores):
+    centimos = [round(valor * 100) for valor in valores]
+    return monedas(round(total * 100), centimos)
+
+
+def monedas_de_una_vez(total, valores):
+    mayor = max(valores)
+    grandes = max(0, (total - mayor * mayor) // mayor)
+    return grandes + monedas(total - grandes * mayor, valores)
+
+
+def subsecuencia_sin_apuntar(a, b):
+    if a == "" or b == "":
+        return ""
+    if a[-1] == b[-1]:
+        return subsecuencia_sin_apuntar(a[:-1], b[:-1]) + a[-1]
+    sin_a = subsecuencia_sin_apuntar(a[:-1], b)
+    sin_b = subsecuencia_sin_apuntar(a, b[:-1])
+    if len(sin_a) >= len(sin_b):
+        return sin_a
+    return sin_b
+
+
+def subsecuencia_en_dos_filas(a, b):
+    arriba = [""] * (len(b) + 1)
+    for letra in a:
+        fila = [""]
+        for j in range(1, len(b) + 1):
+            if letra == b[j - 1]:
+                fila.append(arriba[j - 1] + letra)
+            elif len(arriba[j]) >= len(fila[j - 1]):
+                fila.append(arriba[j])
+            else:
+                fila.append(fila[j - 1])
+        arriba = fila
+    return arriba[-1]
+
+
+def subsecuencia_sin_mayusculas(a, b):
+    return subsecuencia(a.lower(), b.lower())
+
+
+def subsecuencia_recortando(a, b):
+    i = 0
+    while i < min(len(a), len(b)) and a[i] == b[i]:
+        i += 1
+    comienzo, a, b = a[:i], a[i:], b[i:]
+    k = 0
+    while k < min(len(a), len(b)) and a[len(a) - 1 - k] == b[len(b) - 1 - k]:
+        k += 1
+    en_medio = subsecuencia(a[: len(a) - k], b[: len(b) - k])
+    return comienzo + en_medio + a[len(a) - k :]
+
+
+def distancia_sin_apuntar(a, b):
+    if a == "" or b == "":
+        return len(a) + len(b)
+    if a[0] == b[0]:
+        return distancia_sin_apuntar(a[1:], b[1:])
+    quitar = distancia_sin_apuntar(a[1:], b)
+    poner = distancia_sin_apuntar(a, b[1:])
+    cambiar = distancia_sin_apuntar(a[1:], b[1:])
+    return 1 + min(quitar, poner, cambiar)
+
+
+def distancia_sin_tildes(a, b):
+    a, b = a.lower(), b.lower()
+    for con, sin in [("á", "a"), ("é", "e"), ("í", "i"), ("ó", "o"), ("ú", "u")]:
+        a = a.replace(con, sin)
+        b = b.replace(con, sin)
+    return distancia(a, b)
+
+
+def distancia_con_tabla(a, b):
+    cuesta = [[0] * (len(b) + 1) for _ in range(len(a) + 1)]
+    for i in range(len(a) + 1):
+        for j in range(len(b) + 1):
+            if i == 0 or j == 0:
+                cuesta[i][j] = i + j
+            elif a[i - 1] == b[j - 1]:
+                cuesta[i][j] = cuesta[i - 1][j - 1]
+            else:
+                quitar = cuesta[i - 1][j]
+                poner = cuesta[i][j - 1]
+                cambiar = cuesta[i - 1][j - 1]
+                cuesta[i][j] = 1 + min(quitar, poner, cambiar)
+    return cuesta[-1][-1]
+
+
+def distancia_con_tope(a, b, tope=2):
+    if tope < 0:
+        return math.inf
+    if a == "" or b == "":
+        faltan = len(a) + len(b)
+        if faltan > tope:
+            return math.inf
+        return faltan
+    if a[0] == b[0]:
+        return distancia_con_tope(a[1:], b[1:], tope)
+    quitar = distancia_con_tope(a[1:], b, tope - 1)
+    poner = distancia_con_tope(a, b[1:], tope - 1)
+    cambiar = distancia_con_tope(a[1:], b[1:], tope - 1)
+    return 1 + min(quitar, poner, cambiar)
 
 
 __all__ = list(DE_VARIANTES)

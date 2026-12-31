@@ -114,7 +114,8 @@ const FORMAS: Record<Forma, string> = {
 	lista: 'no es una lista de números. Escribe algo como [3, 1, 2], con corchetes y comas.',
 	matriz: 'no es una matriz. Escribe una lista de filas, como [[1, 2], [3, 4]].',
 	funcion: 'no es una función de un dato. Escribe algo como lambda x: x**2 - 2.',
-	texto: 'no es un texto. Escríbelo entre comillas, como "A".'
+	texto: 'no es un texto. Escríbelo entre comillas, como "A".',
+	diccionario: 'no es un diccionario. Para empezar con uno vacío, escribe {}.'
 };
 
 /** Cuenta por qué no se pudo leer lo que se escribió como entrada. */

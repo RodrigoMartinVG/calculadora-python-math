@@ -33,6 +33,7 @@ from .etapa_6 import (
     permutaciones,
     subconjuntos,
 )
+from .etapa_7 import distancia, fibonacci, monedas, particiones, subsecuencia
 
 __all__ = [
     "a_base",
@@ -45,12 +46,14 @@ __all__ = [
     "criba",
     "derivada",
     "determinante",
+    "distancia",
     "divisores",
     "es_perfecto",
     "es_primo",
     "evaluar",
     "factorial",
     "factorizar",
+    "fibonacci",
     "hanoi",
     "heron",
     "insercion",
@@ -58,8 +61,10 @@ __all__ = [
     "mejor_tramo",
     "mergesort",
     "mezclar",
+    "monedas",
     "multiplicar",
     "newton",
+    "particiones",
     "pascal",
     "permutaciones",
     "potencia",
@@ -69,6 +74,7 @@ __all__ = [
     "raiz",
     "simpson",
     "subconjuntos",
+    "subsecuencia",
     "sumar",
     "transpuesta",
     "trapecio",

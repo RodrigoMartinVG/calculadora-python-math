@@ -145,6 +145,7 @@ const ORDEN = [
 	'numeros',
 	'primos',
 	'listas',
+	'textos',
 	'azar',
 	'matrices',
 	'funciones',

@@ -68,10 +68,115 @@ IGUALES = {
     },
     # Con un empate, los dos tramos suman lo mismo.
     "subarreglo-maximo": {"actual < 0 → actual <= 0", "actual < 0 → actual < 1"},
+    # Con menos gente de la que cabe también se acaba en 0, por un camino más largo.
+    "particiones-de-un-entero": {
+        "n < 0 or mayor == 0 → mayor == 0",
+        "n < 0 → n < -1",
+        "n < 0 → n < 1",
+        "n < 0 → n <= 0",
+        "mayor == 0 → mayor <= 0",
+        "mayor == 0 → mayor == -1",
+    },
+    # A la casilla 0 no se llega con ninguna moneda.
+    "cambio-de-monedas": {"range(1, total + 1) → range(0, total + 1)"},
+    # Una casilla de más.
+    "subsecuencia-comun": {
+        "largo = [[0] * (len(b) + 1) for _ in range(len(a) + 1)]"
+        " → largo = [[0] * (len(b) + 2) for _ in range(len(a) + 1)]",
+        "range(len(a) + 1) → range(len(a) + 2)",
+    },
+    "distancia-de-edicion": {"a == '' → a <= ''", "b == '' → b <= ''"},
 }
 
 # Lo mismo para los problemas, por el nombre de su función.
 IGUALES_PROBLEMAS = {
+    # Contar mal los pasos de los impares no cambia cuál es la cuenta más larga.
+    "la_mas_larga": {
+        "n % 2 == 0 → n % 2 <= 0",
+        "n == 1 → n <= 1",
+        "range(2, hasta + 1) → range(1, hasta + 1)",
+        "return 0 → return -1",
+        "return 0 → return 1",
+        "vistos[n] = 1 + pasos(3 * n + 1, vistos) → vistos[n] = 0 + pasos(3 * n + 1, vistos)",
+        "vistos[n] = 1 + pasos(3 * n + 1, vistos) → vistos[n] = 2 + pasos(3 * n + 1, vistos)",
+        "vistos[n] = 1 + pasos(n // 2, vistos) → vistos[n] = 2 + pasos(n // 2, vistos)",
+    },
+    # El tope puede ser mayor que el grupo.
+    "sin_nadie_solo": {
+        "particiones(gente - 1, gente - 1, {}) → particiones(gente - 1, gente - 0, {})"
+    },
+    # Con menos gente de la que cabe también se acaba en nada, por un camino más largo.
+    "que_mesas": {
+        "gente < 0 → gente < -1",
+        "gente < 0 → gente < 1",
+        "gente < 0 → gente <= 0",
+        "mayor == 0 → mayor <= 0",
+    },
+    # Desde fuera de la ciudad no se vuelve a entrar.
+    "caminos": {
+        "columna < 0 → columna < -1",
+        "columna == 0 → columna <= 0",
+        "fila < 0 → fila < -1",
+        "fila == 0 → fila <= 0",
+    },
+    # Un mosaico de 0 baldosas no ayuda, y uno que no cabe no se usa.
+    "cuadrados": {
+        "range(1, raiz(baldosas) + 1) → range(0, raiz(baldosas) + 1)",
+        "range(1, raiz(baldosas) + 1) → range(1, raiz(baldosas) + 2)",
+    },
+    # Solo importa qué casilla tiene menos, y con un empate da igual con cuál quedarse.
+    "cuales": {
+        "minimo = [0] + [math.inf] * total → minimo = [-1] + [math.inf] * total",
+        "minimo = [0] + [math.inf] * total → minimo = [1] + [math.inf] * total",
+        "minimo[cantidad - valor] + 1 < minimo[cantidad]"
+        " → minimo[cantidad - valor] + 0 < minimo[cantidad]",
+        "minimo[cantidad - valor] + 1 < minimo[cantidad]"
+        " → minimo[cantidad - valor] + 1 <= minimo[cantidad]",
+        "minimo[cantidad] = minimo[cantidad - valor] + 1"
+        " → minimo[cantidad] = minimo[cantidad - valor] + 2",
+        "minimo[total] == math.inf → minimo[total] >= math.inf",
+        "range(1, total + 1) → range(0, total + 1)",
+        "ultima = [None] * (total + 1) → ultima = [None] * (total + 2)",
+    },
+    # La mayor primero nunca usa menos monedas. Y nunca falla por primera vez tan lejos.
+    "donde_falla": {
+        "mayor_primero(total, valores) != monedas(total, valores)"
+        " → mayor_primero(total, valores) > monedas(total, valores)",
+        "range(1, 2 * max(valores) + 1) → range(0, 2 * max(valores) + 1)",
+        "range(1, 2 * max(valores) + 1) → range(1, 2 * max(valores) + 0)",
+        "range(1, 2 * max(valores) + 1) → range(1, 2 * max(valores) + 2)",
+        "range(1, 2 * max(valores) + 1) → range(1, 3 * max(valores) + 1)",
+        "range(1, 2 * max(valores) + 1) → range(2, 2 * max(valores) + 1)",
+    },
+    "mientras_escribe": {"a == '' → a <= ''", "b == '' → b <= ''"},
+    "que_cambiar": {"a == '' → a <= ''", "b == '' → b <= ''"},
+    # Contar de dos en dos, o empezar todas en lo mismo, no cambia cuál es la mayor.
+    "la_mas_usada": {
+        "cuantas[palabra] += 1 → cuantas[palabra] += 2",
+        "cuantas[palabra] = 0 → cuantas[palabra] = -1",
+        "cuantas[palabra] = 0 → cuantas[palabra] = 1",
+    },
+    # La primera mira a la última de su fila, que todavía es un 0.
+    "paso_mas_barato": {
+        "i == 0 → i <= 0",
+        "i == 0 → i == -1",
+        "j == 0 → j <= 0",
+        "j == 0 → j == -1",
+        "len(cuesta[0]) → len(cuesta[-1])",
+        "mejor = [[0] * len(cuesta[0]) for _ in cuesta]"
+        " → mejor = [[-1] * len(cuesta[0]) for _ in cuesta]",
+        "mejor = [[0] * len(cuesta[0]) for _ in cuesta]"
+        " → mejor = [[1] * len(cuesta[0]) for _ in cuesta]",
+    },
+    "mejor_carga_grande": {"i == len(pesos) → i >= len(pesos)"},
+    "maneras_de_separar": {"texto == '' → texto <= ''"},
+    # La última casilla es la de hoy o una que todavía vale 0.
+    "abonos": {
+        "dias == [] → dias <= []",
+        "max(0, dia - 30) → max(-1, dia - 30)",
+        "max(0, dia - 7) → max(-1, dia - 7)",
+        "range(1, dias[-1] + 1) → range(0, dias[-1] + 1)",
+    },
     # Con datos que valen, no se baja nunca de 0.
     "saludos": {"personas == 0 → personas <= 0"},
     "pliegues": {"veces == 0 → veces <= 0"},

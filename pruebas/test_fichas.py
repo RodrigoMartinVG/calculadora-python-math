@@ -4,6 +4,7 @@ import ast
 import math
 import random
 import re
+from copy import deepcopy
 from functools import cache
 from itertools import pairwise, product
 from pathlib import Path
@@ -85,6 +86,10 @@ class Variante:
         codigos = [motor.extraer(TODOS, *con)] if con else []
         self.fuente = "\n\n".join([*codigos, motor.extraer(VARIANTES, self.funcion)])
         self.ejemplos = [f"{self.funcion}({x})" for x in self.datos["datos"].split("; ")]
+
+    def valen(self, datos):
+        """Si con esos datos tiene que dar lo mismo que la oficial."""
+        return eval(self.datos["iguales"], vars(algoritmos) | datos)
 
     def iguales(self, una, otra):
         """Las que se acercan por caminos distintos dicen cuánto se pueden separar."""
@@ -232,7 +237,7 @@ def test_las_preguntas_se_contestan_con_lo_que_pasa_despues(ficha):
 
     def valores(paso):
         """Los valores de las variables. Una función está escrita con su `lambda`."""
-        return {k: eval(v, {}) for k, v in paso["variables"].items()}
+        return {k: eval(v, {"inf": math.inf}) for k, v in paso["variables"].items()}
 
     def luego(linea):
         """Las variables la próxima vez que se llega a esa línea."""
@@ -243,9 +248,9 @@ def test_las_preguntas_se_contestan_con_lo_que_pasa_despues(ficha):
         assert pregunta["respuesta"] in pregunta["contesta"]
         if como := comprobar[pregunta["cual"]]:
             fin = valores(pasos[-1])
-            pasa = eval(
-                como[1], {**valores(despues), "linea": despues["linea"], "fin": fin, "luego": luego}
-            )
+            sabe = {"linea": despues["linea"], "devuelve": despues.get("devuelve")}
+            sabe |= {"fin": fin, "luego": luego}
+            pasa = eval(como[1], vars(algoritmos) | valores(despues) | sabe)
             assert pregunta["respuesta"] == str(pasa)
         elif pregunta["respuesta"] != "None":
             assert pregunta["respuesta"] in despues["variables"].values()
@@ -332,8 +337,12 @@ def de_ejemplo(ejemplo, azar):
     if ejemplo.startswith("lambda"):
         # Cruzan el 0 una sola vez, en un número que no es entero.
         return [lambda x: 7.3 - x, lambda x: x**3 - 100, lambda x: 41 - 0.1 * x * x]
+    if ejemplo.startswith("{"):
+        return [{}]
     if ejemplo.startswith('"'):
-        return ["A", "B", "C"]
+        if len(ejemplo) == 3:
+            return ["A", "B", "C"]
+        return ["".join(azar.choices("abc", k=largo % 7)) for largo in range(70)]
     if ejemplo.startswith("[["):
         # Donde la ficha solo pone unos y ceros, como en un tablero, van unos y ceros.
         menor, mayor = (-9, 9) if re.search(r"[2-9]", ejemplo) else (0, 1)
@@ -356,17 +365,30 @@ def test_una_variante_hace_lo_mismo_con_los_datos_que_dice(par):
     # Lo que tiene un valor por defecto se deja como está: es con el que se comparan.
     pide = len(ejemplos) - len(motor.parametros(ficha.fuente, funcion).defaults)
     azar, probados = random.Random(1), 0
-    posibles = [de_ejemplo(ejemplo, azar) for ejemplo in ejemplos[:pide]]
-    juegos = product(*posibles)
-    if math.prod(map(len, posibles)) > 20_000:  # con tantos, unos cuantos al azar
-        juegos = ([azar.choice(p) for p in posibles] for _ in range(4000))
-    for datos in juegos:
-        if eval(variante.datos["iguales"], dict(zip(nombres, datos, strict=False))):
-            una, otra = ambiente[funcion](*datos), ambiente[variante.funcion](*datos)
-            assert variante.iguales(una, otra), (datos, una, otra)
-            probados += 1
+    al_azar = [de_ejemplo(ejemplo, azar) for ejemplo in ejemplos[:pide]]
+    # Casi ninguna lista al azar son monedas de verdad: después, las listas que se enseñan.
+    ensenan = zip(*map(separar_datos, variante.datos["datos"].split("; ")), strict=True)
+    ensenadas = [
+        [eval(x) for x in suyos] if suyos[0].startswith("[") else posibles
+        for posibles, suyos in zip(al_azar, ensenan, strict=False)
+    ]
     # Si solo recibe un número y crece muy deprisa, no hay cuarenta que probar.
-    assert probados >= (15 if type(posibles[0]) is range and len(posibles) == 1 else 40)
+    solo_uno = type(al_azar[0]) is range and all(p == [{}] for p in al_azar[1:])
+    hacen_falta = 15 if solo_uno else 40
+    for posibles in (al_azar, ensenadas):
+        if probados >= hacen_falta:
+            break
+        juegos = product(*posibles)
+        if math.prod(map(len, posibles)) > 20_000:  # con tantos, unos cuantos al azar
+            juegos = ([azar.choice(p) for p in posibles] for _ in range(4000))
+        for datos in juegos:
+            if variante.valen(dict(zip(nombres, datos, strict=False))):
+                suyos = datos[: len(motor.parametros(variante.fuente, variante.funcion).args)]
+                una = ambiente[funcion](*deepcopy(datos))
+                otra = ambiente[variante.funcion](*deepcopy(suyos))
+                assert variante.iguales(una, otra), (datos, una, otra)
+                probados += 1
+    assert probados >= hacen_falta
 
 
 def test_lo_que_se_predice_de_una_variante_es_correcto(par):
@@ -404,7 +426,7 @@ def test_una_variante_se_puede_medir(par):
         if una["resultado"] != otra["resultado"]:
             nombres_datos = re.findall(r"(\w+) = ", ficha.datos["entradas"])
             valores = [eval(dato) for dato in separar_datos(datos)]
-            if not eval(variante.datos["iguales"], dict(zip(nombres_datos, valores, strict=False))):
+            if not variante.valen(dict(zip(nombres_datos, valores, strict=False))):
                 continue  # la ficha ya dice que con esos datos no dan lo mismo
             # Con decimales, la última cifra puede cambiar.
             assert variante.iguales(float(una["resultado"]), float(otra["resultado"]))

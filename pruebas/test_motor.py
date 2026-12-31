@@ -316,6 +316,18 @@ def test_un_texto_puede_ser_un_dato():
     assert r == {"entrada_mala": "A", "forma": "texto"}
 
 
+def test_un_diccionario_puede_ser_un_dato():
+    fuente = "def apunta(n, vistos):\n    vistos[n] = n\n    return vistos"
+    r = motor.pedir_pasos(fuente, "apunta", ["2", "{1: 1}"], ["3", "{}"], {})
+    assert r["expresion"] == "apunta(2, {1: 1})" and r["resultado"] == "{1: 1, 2: 2}"
+    # Cada paso guarda lo que había entonces, aunque el diccionario sea siempre el mismo.
+    assert [paso["variables"]["vistos"] for paso in r["pasos"]] == ["{1: 1}"] + ["{1: 1, 2: 2}"] * 2
+    r = motor.pedir_pasos(fuente, "apunta", ["2", "[]"], ["3", "{}"], {})
+    assert r == {"entrada_mala": "[]", "forma": "diccionario"}
+    largo = motor.escribir({n: "a" * 50 for n in range(200)})
+    assert largo.startswith("{0: 'aaaa") and largo.endswith("} (200 parejas)")
+
+
 def test_entra_en_la_funcion_que_ayuda_si_hay_algo_que_decir():
     r = pasos(SUMA, "suma", ["[4]"], frases="2: La primera es {lista[0]}.")
     dentro = [paso for paso in r["pasos"] if paso.get("dentro")]
@@ -342,6 +354,14 @@ def test_compara_dos_metodos_con_los_mismos_datos():
     assert "entrada_mala" in sin_fin
     largo = motor.pedir_comparar([(contar, "f", [])], ["1000000000", "1"], ["1", "1"])["medidas"][0]
     assert largo["detenido"] and largo["cuenta"] > 100_000
+
+
+def test_a_cada_metodo_se_le_dan_los_datos_que_pide():
+    con = "def con(n, vistos):\n    vistos[n] = n\n    return n"
+    sin = "def sin(n):\n    return n"
+    r = motor.pedir_comparar([[con, "con", [2]], [sin, "sin", [2]]], ["7", "{}"], ["3", "{}"])
+    assert r["datos"] == "7, {}"
+    assert [(una["resultado"], una["cuenta"]) for una in r["medidas"]] == [("7", 1), ("7", 1)]
 
 
 def test_mide_tambien_lo_que_da():

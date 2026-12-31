@@ -56,6 +56,12 @@ def escribir(valor):
             return f"[{', '.join(map(escribir, valor))}]"
         puntas = ", ".join(map(escribir, valor[:5])), ", ".join(map(escribir, valor[-3:]))
         return f"[{', …, '.join(puntas)}] ({len(valor)} elementos)"
+    if type(valor) is dict and valor:
+        parejas = [f"{escribir(clave)}: {escribir(uno)}" for clave, uno in valor.items()]
+        if len(parejas) > MAX_ELEMENTOS:
+            puntas = ", ".join(parejas[:5]), ", ".join(parejas[-3:])
+            return f"{{{', …, '.join(puntas)}}} ({len(valor)} parejas)"
+        return f"{{{', '.join(parejas)}}}"
     if isinstance(valor, FunctionType) and valor.__name__.startswith("lambda "):
         return valor.__name__
     return repr(valor)
@@ -157,23 +163,31 @@ def limpio(valor):
 
 
 def extraer(modulo, *funciones):
-    """Devuelve el código de esas funciones, separadas por una línea en blanco."""
-    codigos = {
-        nodo.name: ast.get_source_segment(modulo, nodo)
-        for nodo in ast.parse(modulo).body
-        if isinstance(nodo, ast.FunctionDef) and nodo.name in funciones
-    }
-    return "\n\n".join(codigos[funcion] for funcion in funciones)
+    """El código de esas funciones, separadas por una línea en blanco, y encima lo que traen."""
+    lineas, codigos, trae = modulo.split("\n"), {}, {}
+    for nodo in ast.parse(modulo).body:
+        if isinstance(nodo, ast.FunctionDef) and nodo.name in funciones:
+            empieza = min([nodo.lineno, *(uno.lineno for uno in nodo.decorator_list)])
+            codigos[nodo.name] = "\n".join(lineas[empieza - 1 : nodo.end_lineno])
+        elif isinstance(nodo, ast.Import) or (isinstance(nodo, ast.ImportFrom) and not nodo.level):
+            trae[ast.unparse(nodo)] = {uno.asname or uno.name for uno in nodo.names}
+    codigo = "\n\n".join(codigos[funcion] for funcion in funciones)
+    usa = {nodo.id for nodo in ast.walk(ast.parse(codigo)) if isinstance(nodo, ast.Name)}
+    encima = "\n".join(linea for linea, nombres in trae.items() if nombres & usa)
+    return f"{encima}\n\n{codigo}" if encima else codigo
 
 
 def buscar_bucles(fuente, funcion):
-    """Los bucles, empezando por el de fuera: su línea, la primera de dentro y lo que recorre."""
+    """El primer bucle y los que tiene dentro: su línea, la primera de dentro y lo que recorre."""
+
+    def bucles(nodo):
+        return [hijo for hijo in ast.walk(nodo) if isinstance(hijo, (ast.While, ast.For))]
+
     for nodo in ast.parse(fuente).body:
-        if isinstance(nodo, ast.FunctionDef) and nodo.name == funcion:
+        if isinstance(nodo, ast.FunctionDef) and nodo.name == funcion and bucles(nodo):
             return [
-                (hijo.lineno, hijo.body[0].lineno, nombres(getattr(hijo, "target", None)))
-                for hijo in ast.walk(nodo)
-                if isinstance(hijo, (ast.While, ast.For))
+                (uno.lineno, uno.body[0].lineno, nombres(getattr(uno, "target", None)))
+                for uno in bucles(bucles(nodo)[0])
             ]
     return []
 
@@ -614,6 +628,8 @@ def forma(valor):
         return "lista"
     if type(valor) is list and all(forma(fila) == "lista" for fila in valor):
         return "matriz"
+    if type(valor) is dict:
+        return "diccionario"
     return None
 
 
@@ -631,7 +647,7 @@ def leer_entrada(escrita):
 
 
 def leer_entradas(entradas, ejemplos):
-    """Los datos listos para una llamada, y cuál está mal escrito, si hay alguno.
+    """La lista de datos, listos para una llamada, y cuál está mal escrito, si hay alguno.
 
     Cada uno tiene que ser de la misma clase que su ejemplo.
     """
@@ -640,9 +656,9 @@ def leer_entradas(entradas, ejemplos):
         dato, suya = leer_entrada(escrita)
         _, pedida = leer_entrada(ejemplo)
         if suya != pedida:
-            return "", {"entrada_mala": escrita, "forma": pedida}
+            return [], {"entrada_mala": escrita, "forma": pedida}
         datos.append(dato)
-    return ", ".join(datos), None
+    return datos, None
 
 
 def pedir_pasos(fuente, funcion, entradas, ejemplos, guion):
@@ -650,7 +666,7 @@ def pedir_pasos(fuente, funcion, entradas, ejemplos, guion):
     datos, mala = leer_entradas(entradas, ejemplos)
     if mala:
         return mala
-    expresion = f"{funcion}({datos})"
+    expresion = f"{funcion}({', '.join(datos)})"
     e = Ejecucion(fuente, expresion, **guion)
     return {
         **e.resumen(),
@@ -677,10 +693,12 @@ def pedir_comparar(metodos, entradas, ejemplos):
         return mala
     medidas = []
     for fuente, funcion, lineas in metodos:
-        e = Ejecucion(fuente, f"{funcion}({datos})")
+        # La que no apunta nada no pide el cuaderno: se queda con los primeros datos.
+        suyos = datos[: len(parametros(fuente, funcion).args)]
+        e = Ejecucion(fuente, f"{funcion}({', '.join(suyos)})")
         cuenta = sum(e.veces[n] for n in lineas) if lineas else e.total_vueltas
         medidas.append({**e.resumen(), "cuenta": cuenta})
-    return {"datos": datos, "medidas": medidas}
+    return {"datos": ", ".join(datos), "medidas": medidas}
 
 
 def iguales(uno, otro):

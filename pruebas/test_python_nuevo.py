@@ -16,6 +16,8 @@ SIMBOLOS = {
     ast.GtE: ">=",
     ast.Is: "is",
     ast.IsNot: "is not",
+    ast.In: "in",
+    ast.NotIn: "not in",
     ast.Mult: "*",
     ast.MatMult: "@",
     ast.Mod: "%",
@@ -121,7 +123,9 @@ def usa(codigo):
                 cosas.add("repartir una lista")
             case ast.Subscript(value=ast.Subscript()):
                 cosas.add("dos índices")
-            case ast.Subscript(slice=ast.Name() | ast.BinOp() | ast.Constant() | ast.Subscript()):
+            case ast.Subscript(
+                slice=ast.Name() | ast.BinOp() | ast.Constant() | ast.Subscript() | ast.Call()
+            ):
                 cosas.add("una casilla")
             case ast.Constant(value=bool() | None):
                 cosas.add(str(nodo.value))

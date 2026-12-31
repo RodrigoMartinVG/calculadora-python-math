@@ -87,7 +87,7 @@ def test_describe_lo_definido(ejecutar):
     assert tipos["math"] == ("module", "una librería", None)
     assert tipos["f"] == ("float", "0.5", "numero")
     assert tipos["A"] == ("list", "[[1, 2], [3, 4]]", "matriz")
-    assert tipos["d"] == ("dict", "{'a': 1}", None)
+    assert tipos["d"] == ("dict", "{'a': 1}", "diccionario")
     assert tipos["r"] == ("Raro", "no se puede mostrar", None)
     assert "_oculto" not in tipos
 

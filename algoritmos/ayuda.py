@@ -283,6 +283,41 @@ AYUDA = {
 
     La parte en dos, ordena cada mitad igual y las mezcla. Aguanta listas de miles de elementos.
     En un programa tuyo usa sorted(lista), que parte de la misma idea y es más rápida.""",
+    "fibonacci": """De cuántas maneras se llega al peldaño n subiendo de uno en uno o de dos en dos.
+
+    >>> fibonacci(6, {})
+    8
+
+    vistos es un diccionario, donde apunta lo que ya sabe. Se le da vacío: {}.
+    Desde unos 1000, se queda sin espacio. fibonacci_por_tramos llega más lejos.""",
+    "particiones": """De cuántas maneras se reparte un grupo en mesas de `mayor` o menos.
+
+    >>> particiones(5, 5, {})
+    7
+
+    Es también de cuántas maneras se escribe n como una suma. vistos se da vacío: {}.
+    Para números grandes y sin tope, sympy.partition.""",
+    "monedas": """Con cuántas monedas se paga una cantidad, como mínimo.
+
+    >>> monedas(6, [1, 3, 4])
+    2
+
+    Hay tantas de cada como hagan falta. Si no se puede pagar, da infinito.
+    Solo con enteros: los precios con decimales, en céntimos.""",
+    "subsecuencia": """Lo más largo que comparten dos textos en el mismo orden, seguido o no.
+
+    >>> subsecuencia("ABCD", "BXDA")
+    'BD'
+
+    Para ver qué ha cambiado entre dos versiones. Si hay varias igual de largas, da una.
+    Con textos de mil letras tarda. En un programa tuyo usa difflib.""",
+    "distancia": """Cuántas letras hay que quitar, poner o cambiar para pasar de una palabra a otra.
+
+    >>> distancia("cero", "perro")
+    2
+
+    Recuerda lo que ya ha calculado. distancia.cache_clear() lo borra.
+    Con textos de más de mil letras se queda sin espacio. Usa distancia_con_tabla.""",
 }
 
 # Las de `algoritmos/variantes.py`.
@@ -1066,4 +1101,138 @@ DE_VARIANTES = {
     ['9', '10', '100']
 
     Es el key de sorted. Los que empatan se quedan en el orden en que estaban.""",
+    "fibonacci_sin_apuntar": """De cuántas maneras se sube una escalera, sin apuntar nada.
+
+    >>> fibonacci_sin_apuntar(6)
+    8
+
+    Para ver lo que cuesta repetir. Desde 30 tarda demasiado.""",
+    "fibonacci_de_abajo_arriba": """De cuántas maneras se sube una escalera, desde el comienzo.
+
+    >>> fibonacci_de_abajo_arriba(6)
+    8
+
+    La que conviene casi siempre: no se llama a sí misma y solo guarda dos números.""",
+    "fibonacci_doblando": """De cuántas maneras se sube una escalera, saltando de la mitad al final.
+
+    >>> fibonacci_doblando(100, {})
+    354224848179261915075
+
+    Con números enormes hace muy pocas llamadas. vistos se da vacío: {}.""",
+    "fibonacci_comprobando": """De cuántas maneras se sube una escalera. Con negativos, avisa.
+
+    >>> fibonacci_comprobando(6, {})
+    8
+
+    Con menos de 0 da un ValueError.""",
+    "fibonacci_por_tramos": """De cuántas maneras se sube una escalera de miles de peldaños.
+
+    >>> fibonacci_por_tramos(6, {})
+    8
+
+    Usa fibonacci, y le llena el cuaderno poco a poco para que no se quede sin espacio.""",
+    "fibonacci_con_su_cuaderno": """De cuántas maneras se sube una escalera, con su cuaderno.
+
+    >>> fibonacci_con_su_cuaderno(6)
+    8
+
+    La que conviene dar a otra persona: no hay nada que pueda llegar mal escrito.""",
+    "particiones_sin_apuntar": """De cuántas maneras se reparte un grupo en mesas, sin apuntar nada.
+
+    >>> particiones_sin_apuntar(5, 5)
+    7
+
+    Encuentra cada reparto uno a uno. Desde unas 50 personas no termina.""",
+    "particiones_por_tamanos": """De cuántas maneras se reparte un grupo, tamaño a tamaño.
+
+    >>> particiones_por_tamanos(5, 5)
+    7
+
+    Sin llamadas y con una sola fila. Aguanta grupos de cientos de personas.""",
+    "particiones_de_euler": """De cuántas maneras se reparte un grupo en mesas de cualquier tamaño.
+
+    >>> particiones_de_euler(5)
+    7
+
+    Cada número sale de unos pocos anteriores, sumando y restando. No admite un tope.""",
+    "particiones_comprobando": """De cuántas maneras se reparte un grupo, con cualquier tope.
+
+    >>> particiones_comprobando(5, -1, {})
+    0
+
+    Lo mismo que particiones, que con un tope negativo no termina.""",
+    "monedas_la_mayor_primero": """Con cuántas monedas se paga, cogiendo siempre la mayor que cabe.
+
+    >>> monedas_la_mayor_primero(6, [1, 3, 4])
+    3
+
+    No siempre es lo mínimo: aquí bastan dos. Con las monedas de euro sí acierta.""",
+    "monedas_por_rondas": """Con cuántas monedas se paga: hasta dónde se llega con una, con dos…
+
+    >>> monedas_por_rondas(6, [1, 3, 4])
+    2
+
+    Conviene cuando hacen falta pocas monedas y son grandes.""",
+    "monedas_en_centimos": """Con cuántas monedas se paga un precio con decimales.
+
+    >>> monedas_en_centimos(0.3, [0.1, 0.2])
+    2
+
+    Lo pasa todo a céntimos. Lo que no llega a un céntimo se redondea.""",
+    "monedas_de_una_vez": """Con cuántas monedas se paga una cantidad muy grande.
+
+    >>> monedas_de_una_vez(1000000, [1, 5, 10, 25])
+    40000
+
+    Da de una vez las mayores que seguro hacen falta, y usa monedas para el resto.""",
+    "subsecuencia_sin_apuntar": """Lo más largo que comparten dos textos en orden, sin apuntar nada.
+
+    >>> subsecuencia_sin_apuntar("ABCD", "BXDA")
+    'BD'
+
+    Con dos textos muy parecidos es rapidísima. Con dos distintos no termina.""",
+    "subsecuencia_en_dos_filas": """Lo más largo que comparten dos textos, con solo dos filas.
+
+    >>> subsecuencia_en_dos_filas("ABCD", "BXDA")
+    'BD'
+
+    No tiene que volver por la tabla: en cada casilla lleva el texto.""",
+    "subsecuencia_sin_mayusculas": """Lo que comparten dos textos, sin mirar las mayúsculas.
+
+    >>> subsecuencia_sin_mayusculas("Casa", "casa")
+    'casa'
+
+    La respuesta sale en minúsculas.""",
+    "subsecuencia_recortando": """Lo que comparten dos textos largos y casi iguales.
+
+    >>> subsecuencia_recortando("ABCD", "ABXD")
+    'ABD'
+
+    Quita antes el comienzo y el final que coinciden, como hacen diff y git.""",
+    "distancia_sin_apuntar": """Cuántos toques hay de una palabra a otra, sin recordar nada.
+
+    >>> distancia_sin_apuntar("cero", "perro")
+    2
+
+    Para ver lo que ahorra @cache. Con palabras de diez letras puede no terminar.""",
+    "distancia_sin_tildes": """Cuántos toques hay entre dos palabras, sin contar las tildes.
+
+    >>> distancia_sin_tildes("Árbol", "arbol")
+    0
+
+    Para buscar un nombre en una lista. La ñ no es una n.""",
+    "distancia_con_tabla": """Cuántos toques hay de un texto a otro, rellenando una tabla.
+
+    >>> distancia_con_tabla("cero", "perro")
+    2
+
+    Aguanta textos largos: no se llama a sí misma.""",
+    "distancia_con_tope": """Cuántos toques hay de una palabra a otra. Si pasan del tope, infinito.
+
+    >>> distancia_con_tope("cero", "perro")
+    2
+    >>> distancia_con_tope("sol", "mar")
+    inf
+
+    La que conviene para buscar en una lista larga: con las que están lejos se rinde enseguida.""",
 }

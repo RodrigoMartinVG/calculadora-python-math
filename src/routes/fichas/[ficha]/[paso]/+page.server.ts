@@ -21,7 +21,7 @@ export const load: PageServerLoad = ({ params }) => {
 		numero,
 		bloques: paso.bloques,
 		oficial: oficial(ficha.algoritmo.funcion),
-		acompanan: ficha.acompanan.map(({ nombre }) => nombre),
+		acompanan: ficha.acompanan,
 		siguiente:
 			siguiente?.etapa === ficha.etapa
 				? { id: siguiente.id, titulo: siguiente.titulo, motivo: ficha.siguiente }
