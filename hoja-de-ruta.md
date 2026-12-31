@@ -40,7 +40,7 @@ Las fichas nacen ya completas, con los nueve pasos y «Rómpelo». No habrá que
     - [x] Si una función acaba en un error, «Ejecutar» dice en qué línea se para. Antes decía que devolvía `None`
     - [x] Una lectura de principio a fin. Encontró 45 cosas, y están corregidas. Las más serias: Newton encontraba la solución con números grandes y no se daba cuenta, y lo que la ficha de Simpson aconsejaba para los saltos no era verdad
     - [x] Todo comprobado en Chrome, en Safari y en un teléfono simulado
-- [x] Entrega 28. **La etapa 6, Recursión**: las cinco que faltaban, los problemas mezclados y el cierre. Por revisar
+- [x] [Entrega 28](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/40). **La etapa 6, Recursión**: las cinco que faltaban, los problemas mezclados y el cierre. Por revisar
   - [x] Qué lleva cada una, en [docs/recorrido.md](docs/recorrido.md#61-factorial-y-conteo)
   - [x] Lo que la web tiene que aprender: letras como dato, y las llamadas como una pila, un árbol y una rejilla
   - [x] Factorial, que pasa a explicar la recursión. Mergesort deja de hacerlo
