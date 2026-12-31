@@ -42,7 +42,9 @@
 		color: var(--gris);
 	}
 	span {
-		min-width: 13rem;
+		/* Siempre lo mismo, para que las flechas no se muevan, y menos si no cabe. */
+		flex: 0 1 13rem;
+		min-width: 0;
 	}
 	b {
 		font: 500 0.8125rem var(--mono);

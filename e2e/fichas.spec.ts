@@ -100,7 +100,7 @@ const FICHAS = {
 		'en 2 vueltas, más 1 del bucle de dentro'
 	],
 	'forma-escalonada-y-rango': [
-		'= ([[1, 0, 3], [0, 1, -1], [0, 0, 0], [0, 0, 0]], 2)',
+		'escalonar([[1, 1, 2], [2, 2, 4], [1, 2, 1], [2, 3, 3]]) = ([[1, 0, 3], [0, 1, -1], [0, 0, 0], [0, 0, 0]], 2)',
 		'en 3 vueltas, más 11 del bucle de dentro'
 	],
 	'sistemas-lineales': ['resolver([[2, 1], [1, 3]], [7, 11]) = [2, 3]', 'en 2 vueltas'],
@@ -147,7 +147,8 @@ async function fuera(page: Page) {
 				for (let vez = 0; vez < 4; vez++) await new Promise(requestAnimationFrame);
 				const borde = panel.getBoundingClientRect().right;
 				return [...panel.querySelectorAll('*')]
-					.filter((cosa) => cosa.getBoundingClientRect().right > borde && !cosa.closest('.rueda'))
+					.filter((cosa) => cosa.getBoundingClientRect().right > borde)
+					.filter((cosa) => !cosa.closest('.rueda, [clip-path]')) // lo recortado no se ve
 					.map((cosa) => `${innerWidth}: ${cosa.outerHTML.slice(0, 80)}`);
 			}))
 		);
@@ -250,10 +251,15 @@ for (const [ficha, [resultado, vueltas]] of Object.entries(FICHAS)) {
 				expect(await fuera(page)).toEqual([]);
 			}
 		}
-		// De una tabla se dice cuántas filas tiene: entera está debajo del dibujo.
+		// De una tabla grande se dice cuántas filas tiene: entera está debajo del dibujo.
 		const da = resultado?.split(' = ')[1] ?? '';
-		const dicho = da.startsWith('[[') ? `${JSON.parse(da).length} filas` : `${da}.`;
-		await expect(frase).toContainText(`Devuelve ${dicho}`);
+		const filas = da.startsWith('[[') ? `${JSON.parse(da).length} filas` : da;
+		await expect
+			.poll(async () => {
+				const dicho = await frase.innerText();
+				return dicho.includes(`Devuelve ${filas}`) || dicho.includes(`Devuelve ${da}.`);
+			})
+			.toBe(true);
 
 		await page.getByRole('link', { name: 'Cambiar', exact: true }).click();
 		await expect(editor(page)).toBeVisible();
@@ -872,7 +878,10 @@ test('las rectas giran alrededor del punto donde se cruzan, o no se cruzan @tele
 	await escena.getByRole('button', { name: 'Un cambio atrás' }).click();
 	await expect(escena).toContainText('escalonar · 3 de 4');
 
-	await page.getByLabel('a', { exact: true }).fill('[[1, 2], [2, 4]]');
+	const a = page.getByRole('textbox', { name: 'a', exact: true });
+	await a.fill('[[1, 2], [2, 4]]');
+	await a.press('Enter');
+	await expect(page.locator('p.resultado')).toContainText('ValueError');
 	await paso.press('End');
 	await expect(page.locator('.frase')).toContainText('no devuelve nada');
 	await expect(escena.getByRole('img')).toHaveAccessibleName(/No hay ningún punto/);

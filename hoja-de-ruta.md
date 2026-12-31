@@ -6,7 +6,30 @@ Qué está hecho, qué se está haciendo y qué viene. Cambia a medida que se av
 
 ## Ahora
 
-**Bloque 2. Técnicas** · En marcha
+**Bloque 3. Herramientas** · En marcha
+
+Las etapas 9 a 12, con 25 fichas. Al terminarlo podrás resolver sistemas de ecuaciones, cifrar un mensaje, guardar datos para encontrarlos al momento y buscar el camino más corto. Qué lleva cada ficha está en [docs/recorrido.md](docs/recorrido.md#bloque-3-herramientas).
+
+Va una entrega por etapa y en orden. Las fichas nacen completas, como en el segundo bloque.
+
+- [ ] Entrega 31. **La etapa 9, Transformar**: sus cinco fichas, los mezclados y el cierre. En marcha
+  - [x] Qué lleva cada una, en [docs/recorrido.md](docs/recorrido.md#etapa-9-transformar)
+  - [x] Lo que la web tiene que aprender: las fracciones se leen `1/2`, como en un papel, y una función que se detiene a propósito cuenta como respuesta buena en «Rómpelo»
+  - [x] Determinante por eliminación, con un terreno que se desliza y mide lo mismo
+  - [x] Forma escalonada y rango, con unos tickets que se tachan cuando no dicen nada nuevo
+  - [x] Sistemas lineales, con dos rectas que giran alrededor del punto donde se cruzan
+  - [x] Inversa, con una foto torcida que se endereza
+  - [x] Potencia de matrices, con las bicis que cada noche cambian de sitio
+  - [x] Seis problemas mezclados, y el cierre: con tres fotos de una pelota, saber cuándo llega al suelo
+  - [x] En Consulta, seis algoritmos y dos ejemplos más en «Matrices y ecuaciones»
+  - [ ] Una lectura de principio a fin
+  - [ ] Todo comprobado en Chrome, en Safari y en un teléfono simulado
+- [ ] Entrega 32. **La etapa 10, Restos y secretos**: ocho fichas, los mezclados y el cierre
+- [ ] Entrega 33. **La etapa 11, Estructuras por dentro**: seis fichas, los mezclados y el cierre
+- [ ] Entrega 34. **La etapa 12, Explorar**: seis fichas, los mezclados y el cierre
+- [ ] Recoger lo que digas del bloque
+
+**Bloque 2. Técnicas** · Por revisar
 
 Las etapas 5 a 8, con 23 fichas. Al terminarlo podrás resolver ecuaciones para las que no hay fórmula, y partir un problema en otros más chicos. Qué lleva cada ficha está en [docs/recorrido.md](docs/recorrido.md#bloque-2-técnicas).
 
@@ -277,6 +300,15 @@ Cada una es un pull request que se publica terminado.
 | 29 | **Etapa 7 completa** | Fibonacci, particiones, monedas, subsecuencia y distancia, los mezclados y el cierre | Por revisar |
 | 30 | **Etapa 8 completa** | Fracciones, polinomios, división, conjuntos y relaciones, los mezclados y el cierre | Por revisar |
 
+## Entregas del tercer bloque
+
+| | Entrega | Qué incluye | Estado |
+|---|---|---|---|
+| 31 | **Etapa 9 completa** | Determinante por eliminación, forma escalonada, sistemas, inversa y potencia de matrices, los mezclados y el cierre | En marcha |
+| 32 | **Etapa 10 completa** | Restos, congruencias, primos grandes y cifrado, los mezclados y el cierre | |
+| 33 | **Etapa 11 completa** | Pilas, colas, árboles y tablas por dentro, los mezclados y el cierre | |
+| 34 | **Etapa 12 completa** | Redes y caminos, los mezclados y el cierre | |
+
 ## Los cuatro bloques
 
 Cada bloque empieza por la ficha que más exige a la web, terminada como cualquier otra. Así, si el formato no aguanta, se sabe con una ficha y no con veinte.
@@ -285,7 +317,7 @@ Cada bloque empieza por la ficha que más exige a la web, terminada como cualqui
 |---|---|---|---|
 | **1. Lo básico** | 1 a 4 | Criba de Eratóstenes | Listas, tablas, bucles anidados, comparar trabajo |
 | **2. Técnicas** | 5 a 8 | Mergesort | Recursión, funciones como entrada, gráficas, clases |
-| **3. Herramientas** | 9 a 12 | Árbol binario de búsqueda | Objetos que apuntan a otros, relojes, redes |
+| **3. Herramientas** | 9 a 12 | La etapa 9, en orden | Objetos que apuntan a otros, relojes, redes |
 | **4. Simular y analizar** | 13 a 16 | Método de Euler | Fórmulas, azar, `numpy`, animación y sonido |
 
 Las entregas de cada bloque se detallan al llegar, con lo aprendido en el anterior.
@@ -320,7 +352,7 @@ El orden del 3 al 7 puede cambiar con lo que diga tu prueba. La regla es la de s
 | 6. Recursión | 6 de 6 |
 | 7. Recordar | 5 de 5 |
 | 8. Construir objetos | 5 de 5 |
-| 9. Transformar | 0 de 5 |
+| 9. Transformar | 5 de 5 |
 | 10. Restos y secretos | 0 de 8 |
 | 11. Estructuras por dentro | 0 de 6 |
 | 12. Explorar | 0 de 6 |
@@ -335,6 +367,8 @@ Lo que se decidió distinto de lo previsto, y por qué.
 
 | Fecha | Cambio | Motivo |
 |---|---|---|
+| 31 dic 2026 | El bloque 3 va en orden, desde la etapa 9, y no empieza por el árbol binario de búsqueda | Se empezaba por ahí para saber si la web podía con objetos que apuntan a otros. La etapa 8 ya enseñó objetos por dentro, y las entregas van ahora una detrás de otra |
+| 31 dic 2026 | En la etapa 9, las tablas pequeñas se limpian con fracciones, y no con decimales | Con decimales, lo que tendría que ser 0 sale casi 0, y una fila que no dice nada nuevo parece que sí. Se explica en la primera ficha, y «En la práctica» cuenta por qué las librerías lo hacen al revés |
 | 31 dic 2026 | Un [bloque 5](#bloque-5-calcular-cada-día-y-conocer-python), después de la etapa 16: calcular cada día y un paseo por Python | Salió de analizar tus ideas para más adelante. Lo decidiste así, y no repartido entre las etapas, para terminar antes lo que está empezado |
 | 31 dic 2026 | El cierre de la etapa 8 es una torre de libros que sobresale de la mesa, y no la suma suelta de 1 + 1/2 + … + 1/20 | Es la misma cuenta, pero con algo que se quiere saber: cuánto se puede asomar sin que se caiga |
 | 31 dic 2026 | Tres arreglos del laboratorio van ya, entre la entrega 29 y la 30 | Dos son errores: cuentas falsas con decimales y avisos que ya no eran verdad. El tercero es una norma, y si espera, habría que rehacer lo que se añada de aquí a la etapa 16 |

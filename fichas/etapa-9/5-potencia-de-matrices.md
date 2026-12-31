@@ -281,14 +281,14 @@ import numpy as np
 
 una_noche = np.array([[0.8, 0.3], [0.2, 0.7]])
 seis = np.linalg.matrix_power(una_noche, 6)
-print(seis.round(4))
-print((seis @ [100, 0]).round(2))
+print(seis.round(3))
+print((seis @ [100, 0]).round(1))
 ```
 
 ```salida
-[[0.6062 0.5906]
- [0.3937 0.4094]]
-[60.62 39.38]
+[[0.606 0.591]
+ [0.394 0.409]]
+[60.6 39.4]
 ```
 
 ```python-nuevo
@@ -317,7 +317,7 @@ importa: import random
 importa: import numpy as np
 prepara: random.seed(1)
 prepara: a = [[random.random() / n for _ in range(n)] for _ in range(n)]
-da: 100 a 20000
+da: 20 a 1000
 al crecer: se dispara
 explicacion: Los dos hacen diez productos. Cada uno, con 40 por 40, son 64 000 multiplicaciones: en Python van de una en una.
 ```
