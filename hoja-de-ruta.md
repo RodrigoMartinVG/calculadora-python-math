@@ -14,7 +14,7 @@ Empieza por Mergesort, aunque sea la última de su etapa, porque es la que más 
 
 Las fichas nacen ya completas, con los nueve pasos y «Rómpelo». No habrá que volver a abrirlas.
 
-- [x] Entrega 26. **Mergesort**. Por revisar
+- [x] Entrega 26. [**Mergesort**](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/37). Por revisar
   - [x] Qué lleva la ficha, en [docs/recorrido.md](docs/recorrido.md#66-mergesort), y el plan del bloque, aquí
   - [x] «Ejecutar» sigue una función que se llama a sí misma: cada llamada con sus variables, un botón para pasar por alto la que no interesa y una tabla con lo que recibe y devuelve cada una
   - [x] El dibujo de las llamadas: las cartas bajan al partir y suben al juntar
