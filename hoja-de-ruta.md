@@ -40,7 +40,7 @@ Las fichas nacen ya completas, con los nueve pasos y «Rómpelo». No habrá que
     - [x] Si una función acaba en un error, «Ejecutar» dice en qué línea se para. Antes decía que devolvía `None`
     - [x] Una lectura de principio a fin. Encontró 45 cosas, y están corregidas. Las más serias: Newton encontraba la solución con números grandes y no se daba cuenta, y lo que la ficha de Simpson aconsejaba para los saltos no era verdad
     - [x] Todo comprobado en Chrome, en Safari y en un teléfono simulado
-- [ ] Entrega 28. **La etapa 6, Recursión**: las cinco que faltan, los problemas mezclados y el cierre. En marcha
+- [x] Entrega 28. **La etapa 6, Recursión**: las cinco que faltaban, los problemas mezclados y el cierre. Por revisar
   - [x] Qué lleva cada una, en [docs/recorrido.md](docs/recorrido.md#61-factorial-y-conteo)
   - [x] Lo que la web tiene que aprender: letras como dato, y las llamadas como una pila, un árbol y una rejilla
   - [x] Factorial, que pasa a explicar la recursión. Mergesort deja de hacerlo
@@ -49,8 +49,8 @@ Las fichas nacen ya completas, con los nueve pasos y «Rómpelo». No habrá que
   - [x] Subconjuntos, con una rejilla que se copia a sí misma
   - [x] Determinante, con la tabla que se va tapando
   - [x] Seis problemas mezclados, y el cierre: los cuadrados mágicos
-  - [ ] Una lectura de principio a fin
-  - [ ] Todo comprobado en Chrome, en Safari y en un teléfono simulado
+  - [x] Una lectura de principio a fin. Encontró 42 cosas, y están corregidas. La más seria: la variante que se proponía para las tablas grandes tampoco podía con ellas
+  - [x] Todo comprobado en Chrome, en Safari y en un teléfono simulado. Salió un fallo de verdad: en Safari, una función que se llama a sí misma sin parar dejaba Python sin funcionar hasta recargar. Corregido
 - [ ] Entrega 29. **La etapa 7, Recordar**: sus cinco fichas, los mezclados y el cierre. La web aprende a dibujar diccionarios, y llamadas que ya no se repiten
 - [ ] Entrega 30. **La etapa 8, Construir objetos**: sus cinco fichas, los mezclados y el cierre. La web aprende a enseñar código con clases, y un objeto por dentro
 - [ ] Recoger lo que digas del bloque
