@@ -112,7 +112,7 @@ Cambia el salto. ¿Con cuáles no se pasa nunca por el 1? Prueba después con un
 
 **Cuándo no hay.** Con saltos de 4 en una rueda de 26 se cae siempre en números pares. Los dos se dividen entre 2, así que el 1 no aparece nunca. **Hay inverso justo cuando los dos números no comparten ningún divisor**, y eso es lo que mira la línea 13.
 
-**Las ruedas con un número primo de casillas.** Un primo no comparte divisores con nadie más pequeño. En ellas se puede dividir entre todo, menos entre 0, igual que con los números de siempre. Por eso todo lo que viene ahora prefiere los primos.
+**Las ruedas con un número primo de casillas.** Un primo no comparte divisores con nadie más pequeño. En ellas se puede dividir entre todo, menos entre 0, igual que con los números de siempre. Por eso el reloj de la próxima ficha tiene un número primo de horas.
 
 ```python
 vuelta = inverso(7, 26)
@@ -426,7 +426,7 @@ En la rueda de letras solo hay doce claves: es todavía peor que César. Esta cu
 
 Un cifrado algo mejor hace las dos cosas: multiplica el lugar por un número y le suma otro. Has interceptado un mensaje, y sabes que «NO» se ha convertido en «QX». Con eso se averiguan las dos claves.
 
-Escribe `clave_doble`, que recibe las dos letras de antes y las dos de después, y devuelve por cuánto se multiplicó y cuánto se sumó.
+Escribe `clave_doble`, que recibe las dos letras de antes y las dos de después, y devuelve por cuánto se multiplicó y cuánto se sumó. Las letras que recibe sirven siempre: la resta de las dos primeras tiene inverso en la rueda de 26.
 
 ```problema
 clase: Darle la vuelta
@@ -455,7 +455,7 @@ Es un sistema de dos ecuaciones, de la etapa 9, resuelto en una rueda. Hay 312 c
 
 ### La tabla que descifra
 
-En la etapa 9 cifraste con una tabla de dos por dos, y los números que salían crecían. En la rueda se quedan entre 0 y 25, y vuelven a ser letras: es como se hacía de verdad.
+En la etapa 9 descifraste un mensaje escrito con una tabla de dos por dos, y sus números crecían. En la rueda se quedan entre 0 y 25, y vuelven a ser letras: así lo propuso Lester Hill en 1929.
 
 La inversa de `[[a, b], [c, d]]` se escribe de cabeza: `[[d, -b], [-c, a]]`, y todo dividido entre `a * d - b * c`. Escribe `tabla_que_descifra`, que recibe la tabla y las casillas de la rueda, y devuelve la inversa. Si no la hay, `None`.
 
@@ -483,11 +483,11 @@ def tabla_que_descifra(tabla, m):
     return [[d * vuelta % m, -b * vuelta % m], [-c * vuelta % m, a * vuelta % m]]
 ```
 
-`[[1, 2], [3, 4]]` tiene determinante −2. En la rueda de 26 no sirve, y con la Ñ, que hace 27 letras, sí. Los que cifraban así tenían que comprobarlo antes de elegir la tabla.
+`[[1, 2], [3, 4]]` tiene determinante −2. En la rueda de 26 no sirve, y con la Ñ, que hace 27 letras, sí. Quien cifra así tiene que comprobarlo antes de elegir la tabla.
 
 ### Una cuenta de menos
 
-A quien escribió esta versión le pareció que el último resto sobraba: Euclides ya da el número de saltos. En los tres casos de abajo acierta.
+Quien escribió esta versión pensó: Euclides ya da el número de saltos, así que se devuelve y listo. En los tres casos de abajo acierta.
 
 ```rompe
 casos: inverso(5, 12) = 5; inverso(4, 12) = None; inverso(7, 20) = 3

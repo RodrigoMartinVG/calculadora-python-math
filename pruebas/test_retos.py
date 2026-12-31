@@ -133,10 +133,14 @@ IGUALES = {
 
 # Lo mismo para los problemas, por el nombre de su función.
 IGUALES_PROBLEMAS = {
-    # Entre −b y b están todas las buenas, y sobra alguna.
+    # Entre los dos extremos están todas las buenas, y sobra alguna.
     "la_mas_corta": {
-        "range(-b, b + 1) → range(-b, b + 2)",
-        "range(-b, b + 1) → range(-b, b + 0)",
+        "range(-b, b + litros // a + 1) → range(-b, b + litros // a + 0)",
+        "range(-b, b + litros // a + 1) → range(-b, b + litros // a + 2)",
+    },
+    # Se avanza de uno en uno: no se puede pasar de largo.
+    "primo_de_cifras": {
+        "numero == 10 * primero → numero >= 10 * primero",
     },
     # Nunca hay más agua de la que cabe ni menos que nada, y de vueltas se pone de sobra.
     "pasos_con_jarras": {

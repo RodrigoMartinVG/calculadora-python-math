@@ -15,18 +15,21 @@
 	);
 	const x = $derived(Number(v.x ?? 0));
 	const fin = $derived(paso.devuelve !== undefined && !recorrido.error);
-	/** El que no se puede arreglar: con esos saltos nunca pasa por su hora. */
+	/** El que no se puede arreglar: no hay inverso, y la cuenta se detiene. */
 	const roto = $derived(paso.devuelve !== undefined && !!recorrido.error);
+	/** Las horas por las que pasa un reloj con esos saltos. */
+	const pasa = $derived((k: number) =>
+		Array.from({ length: horas[k]! }, (_, i) => (x + i * Number(v.salto)) % horas[k]!)
+	);
 	/** Los que ya marcan su hora y no se van a volver a mover. */
 	const hechos = $derived(
 		recorrido.pasos.slice(0, actual).filter(({ linea }) => linea === 6).length
 	);
 	const marcas = $derived((k: number) => {
 		const [hora, meta] = [x % horas[k]!, restos[k]!];
-		const pasa = Array.from({ length: horas[k]! }, (_, i) => (x + i * Number(v.salto)) % horas[k]!);
 		return new Map<number, Marca>([
 			[meta, 'meta'],
-			...(roto && k === hechos ? pasa.map((h): [number, Marca] => [h, 'vista']) : []),
+			...(roto && k === hechos ? pasa(k).map((h): [number, Marca] => [h, 'vista']) : []),
 			...(hora === meta || k < hechos ? [] : [[hora, 'vista'] as [number, Marca]]),
 			...(hora === meta ? [[hora, 'ahora'] as [number, Marca]] : [])
 		]);
@@ -63,7 +66,13 @@
 	{#if fin}
 		Todos marcan lo suyo.
 	{:else if roto}
-		En el de {horas[hechos]}, con saltos de {v.salto}, no se pasa nunca por el {restos[hechos]}.
+		En el de {horas[hechos]}, con saltos de {v.salto},
+		{#if pasa(hechos).includes(restos[hechos]!)}
+			sí se pasa por el {restos[hechos]}, pero la cuenta no lo encuentra: en ese reloj no se puede
+			dividir entre {v.salto}.
+		{:else}
+			no se pasa nunca por el {restos[hechos]}.
+		{/if}
 	{/if}
 	{#if alCambiar}Toca una hora para cambiar la que tiene que marcar.{/if}
 </p>

@@ -52,7 +52,7 @@ Es el código de la potencia rápida, de la etapa 1. Solo ha cambiado una cosa: 
 ```
 
 ```predecir
-pregunta: En un reloj de 23 horas, ¿cuál es el número más grande que puede salir de `base * base`, por muy grande que sea el exponente?
+pregunta: En un reloj de 23 horas, y si `base` empieza siendo una de ellas, ¿cuál es el número más grande que puede salir de `base * base`, por muy grande que sea el exponente?
 respuesta: 484
 comprobar: da max(base * base for base in range(23))
 si 22: Eso es después de dar la vuelta. ¿Y justo antes?
@@ -112,7 +112,9 @@ fallo: Quítale {m} hasta que no puedas más.
 
 **Por qué se puede en cada paso.** Un número son unas vueltas enteras y lo que sobra. 64 son dos vueltas de 23, y 18. Al multiplicarlo por otro, las vueltas enteras siguen siendo vueltas enteras, solo que más. Lo que sobra al final depende nada más de lo que sobraba antes. Así que las vueltas se pueden tirar en cuanto aparecen.
 
-**Por qué nadie más lo sabe.** Quien escucha ha oído 5, 23, 21 y 8. Le falta tu 13. Tendría que averiguar a cuánto se elevó el 5 para que sobren 21. Y en un reloj los resultados van saltando: 5, 2, 10, 4, 20… No hay un «más alto» o «más bajo» que diga si se acerca. Con 23 horas prueba todas y ya está. Con un reloj de seiscientas cifras no acabaría, y no se conoce ningún atajo que lo cambie.
+**Por qué nadie más lo sabe.** Quien escucha ha oído 5, 23, 21 y 8. Le falta tu 13. Tendría que averiguar a cuánto se elevó el 5 para que sobren 21. Y en un reloj los resultados van saltando: 5, 2, 10, 4, 20… No hay un «más alto» o «más bajo» que diga si se acerca. Con 23 horas prueba todas y ya está. Con un reloj de seiscientas cifras no acabaría. Hay maneras mejores que probar una por una, pero ninguna que se conozca llega tan lejos.
+
+**De qué no protege.** Todo esto vale contra quien solo escucha. Si alguien puede **cambiar** los gritos por los suyos, acordará un número contigo y otro con la otra persona, y ninguna de las dos lo notará. Para saber con quién hablas hace falta una firma, y saldrá en la 10.8.
 
 **Cuánto cuesta a cada uno.** Con un exponente de seiscientas cifras, tú das unas 2000 vueltas: menos de un segundo. Quien escucha se enfrenta a más pruebas que átomos hay en el universo. **Ir es fácil y volver no**: casi todo lo que se cifra hoy se apoya en una cuenta así.
 
@@ -267,7 +269,7 @@ pista: 1024 es 2¹⁰. Uno menos es como 9999 antes de 10 000: todo lleno.
 explicacion: 1023 son diez unos seguidos. Un exponente un poco más pequeño da casi el doble de trabajo.
 ```
 
-La base no cambia nunca, y si es pequeña, como 2 o 5, multiplicar por ella no cuesta nada. Y hay exponentes elegidos para esto. El más usado para cifrar es 65537, que en binario tiene solo dos unos: 19 productos.
+La base no cambia nunca, y si es pequeña, como 2 o 5, multiplicar por ella no cuesta nada. Y hay exponentes elegidos para que las dos vayan deprisa. El más usado para cifrar es 65 537, que en binario tiene solo dos unos: 19 productos.
 
 ```datos
 bin(1024) == "0b10000000000" = True
@@ -281,7 +283,7 @@ veces(4, "potencia_por_bits(5, 65537, 1009)") + veces(6, "potencia_por_bits(5, 6
 |---|---|
 | Quieres seguir la cuenta paso a paso | `potencia_modular` |
 | Quieres comprobar otra con números pequeños | `potencia_y_resto` |
-| La base es pequeña, o el exponente tiene pocos unos | `potencia_por_bits` |
+| La base es pequeña | `potencia_por_bits` |
 | Puede haber exponentes negativos | `potencia_modular_completa`, el arreglo de «Llevar al límite» |
 | Es para un programa de verdad | `pow(base, exp, m)`. Es lo que sigue, «En la práctica» |
 
@@ -351,7 +353,7 @@ la clave tiene 4 letras, y hacen falta 8
 
 Lo cómodo habría sido escribir «la clave gato es corta». Pero los errores se guardan en un archivo, se mandan por correo y se pegan en un foro para pedir ayuda. **Di qué le pasa al secreto, y no cuál es.**
 
-A veces se escapa por donde no se mira. El código de esta ficha hace un producto más cuando el exponente es impar. Si el exponente es tu secreto, quien mida muchas veces cuánto tardas puede ir averiguándolo. En 1996 se demostró que funcionaba, y desde entonces los programas que cifran tardan lo mismo con un 0 que con un 1.
+A veces se escapa por donde no se mira. El código de esta ficha hace un producto más cuando el exponente es impar. Si el exponente es tu secreto, quien mida muchas veces cuánto tardas puede ir averiguándolo. En 1996 se demostró que funcionaba, y desde entonces los programas que cifran procuran tardar lo mismo con un 0 que con un 1.
 
 ### Cuándo escribir la tuya
 
@@ -385,7 +387,7 @@ def torre_de_potencias(a, b, c, m):
     return potencia_modular(a, b**c, m)
 ```
 
-(7⁷)⁷ es solo 7⁴⁹. Con otro piso más ya no serviría: el exponente no cabría en la memoria. Tendrías que saber cada cuánto se repiten las potencias en ese reloj, y de eso va el último problema de esta página.
+(7⁷)⁷ es solo 7⁴⁹. Con otro piso más, el exponente ya tiene casi setecientas mil cifras, y todavía se puede. Con dos más no cabría en ninguna memoria. Tendrías que saber cada cuánto se repiten las potencias en ese reloj, y de eso va el último problema de esta página.
 
 ```datos
 7**7 = 823543
@@ -423,7 +425,7 @@ def espiar(base, m, dicho):
     return None
 ```
 
-Cada cifra más que tenga el reloj multiplica por diez las pruebas de quien escucha, y a ti te cuesta tres o cuatro vueltas más. Por eso, si algún día los ordenadores van mil veces más deprisa, bastará con alargar un poco los números.
+Cada cifra más que tenga el reloj multiplica por diez las pruebas de quien escucha, y a ti te cuesta tres o cuatro vueltas más. Por eso, si algún día los ordenadores van mil veces más deprisa, bastará con alargar los números.
 
 ### Seguro que no es primo
 
@@ -484,7 +486,7 @@ def huella_de(clave):
     return potencia_modular(5, numero, 1_000_003)
 ```
 
-GATO y GATA solo cambian en una letra, y sus huellas no se parecen en nada. Pero quien tenga la huella puede ir probando palabras hasta dar con ella, y las cortas se prueban enseguida. Por eso las webs usan cuentas **lentas a propósito**, y mezclan cada contraseña con un texto distinto: así, dos personas con la misma no dejan la misma huella.
+GATO y GATA solo cambian en una letra, y sus huellas no se parecen en nada. Pero quien tenga la huella puede ir probando palabras hasta dar con ella, y las cortas se prueban enseguida. Por eso las webs usan cuentas **lentas a propósito**, y mezclan cada contraseña con un texto distinto: así, dos personas con la misma no dejan la misma huella. Y este reloj es de juguete: con un millón de horas, muchas palabras acaban en la misma, y todas abrirían la puerta. Python trae una cuenta hecha para esto, `hashlib.scrypt`.
 
 ### El exponente también da vueltas
 

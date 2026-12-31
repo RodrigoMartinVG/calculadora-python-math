@@ -1092,7 +1092,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Se resuelve:** el divisor siempre positivo (`euclides_ordenado`).
 - **Variantes:** recursiva (`euclides_extendido_recursivo`), y probando cuántas jarras llenar (`euclides_probando`).
 - **En la práctica:** `gcdex`, de SymPy.
-- **Se mide:** nada que ganar con números normales: se compara con probar, que se dispara.
+- **Se mide:** números de hasta 300 cifras, con la tuya y con SymPy.
 - **Una costumbre:** devolver algo que demuestre la respuesta. Con las dos cuentas de jarras se comprueba el divisor sin volver a buscarlo.
 - **Resolver:** dos reglas mal divididas, con las que se marca una medida mucho más pequeña (`con_dos_reglas`), lo que no se puede pagar con dos sellos (`no_se_paga`), la pareja con menos jarras (`la_mas_corta`) y cuántos pasos hay que dar con una bomba y dos garrafas (`pasos_con_jarras`).
 - **Rómpelo:** cambia `x` y `otra_x` una detrás de otra, y no a la vez.
@@ -1110,7 +1110,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Se resuelve:** todas las soluciones cuando hay varias (`todas_las_que_valen`).
 - **Variantes:** dando los saltos de uno en uno (`inverso_a_saltos`), y de una vez para todos los números de un reloj primo (`todos_los_inversos`).
 - **En la práctica:** `pow(a, -1, m)`.
-- **Se mide:** con números de 6 cifras, a saltos y con `pow`.
+- **Se mide:** números de hasta 300 cifras, con la tuya y con `pow`.
 - **Una costumbre:** si caben todos, probarlos todos.
 - **Resolver:** descifrar el mensaje de la apertura (`descifrar_multiplicado`), cuántos se pueden deshacer (`cuantos_se_deshacen`), la clave de un cifrado que multiplica y suma, con dos letras que se conozcan (`clave_doble`), y la tabla que descifra lo que cifra otra (`tabla_que_descifra`).
 - **Rómpelo:** no se queda con el resto al final, y da la respuesta en negativo.
@@ -1146,7 +1146,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Se resuelve:** relojes que comparten un divisor, y decir si se contradicen (`desde_restos_cualquiera`).
 - **Variantes:** saltando hasta que cuadre, sin inversos (`desde_restos_a_saltos`), y sumando una pieza por reloj (`desde_restos_por_piezas`).
 - **En la práctica:** `crt`, de SymPy.
-- **Se mide:** relojes cada vez más grandes, con la oficial y a saltos.
+- **Se mide:** cada vez más relojes, con la tuya y con el `crt` de SymPy.
 - **Una costumbre:** hacer una sola vez lo que no cambia.
 - **Resolver:** cuándo se encienden dos faros a la vez (`los_dos_encendidos`), los días sin nadie de guardia (`sin_guardia`), números seguidos con un divisor a medida (`seguidos`) y multiplicar números enormes por trozos (`multiplicar_por_relojes`).
 - **Rómpelo:** salta tanto como el último reloj, y estropea los de antes. Con el ejemplo de la excursión acierta por casualidad.
@@ -1175,8 +1175,8 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 
 - **Sabrás explicar por qué** basta un testigo para saber que un número no es primo.
 - **Se empieza por** un número de 40 cifras. Dividiendo no se acaba nunca, y aun así se sabe en un instante si es primo.
-- **Python nuevo:** `for` con `else`.
-- **Dibujo:** la cadena de cuadrados de cada testigo, hasta que llega a `n − 1` o lo delata. *Compara:* las cuentas de dividir y las de los testigos. *Pregunta:* ¿Lo delata?
+- **Python nuevo:** nada, solo lo ya visto.
+- **Dibujo:** la cadena de cuadrados de cada testigo, hasta que llega a `n − 1` o lo delata. *Compara:* las cuentas de dividir y las de los testigos. *Pregunta:* Si fuera primo, ¿por qué hora pasaría justo antes del 1?
 - **Cambiar:** decir qué testigo delató al número (`quien_lo_delata`).
 - **Al límite:** Un primo de 39 cifras, al instante. Con decimales se detiene. Y 341 550 071 728 321 no es primo y engaña a los veinte testigos.
 - **Se resuelve:** con trece testigos bien elegidos, sin ninguna duda hasta 24 cifras (`es_primo_seguro`).
@@ -1194,7 +1194,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Sabrás explicar por qué** conocer la clave que cierra no alcanza para abrir.
 - **Se empieza por** un candado abierto. Lo repartes a todo el mundo, cualquiera cierra una caja con él, y solo tú tienes la llave.
 - **Python nuevo:** bytes, `encode`, `decode`, `int.from_bytes` y `to_bytes`.
-- **Dibujo:** dos relojes, el que cierra y el que abre. El número da vueltas con la clave pública y vuelve a su sitio con la privada. *Deja tocar:* los dos primos, el número que se cierra y con qué clave se abre. *Pregunta:* ¿a cuánto hay que elevar para abrir?
+- **Dibujo:** dos relojes, el que cierra y el que abre. El número da vueltas con la clave pública y vuelve a su sitio con la privada. *Deja tocar:* los dos primos, el número que se cierra y con qué clave se abre. *Pregunta:* ¿Cuál hay que guardar en secreto?
 - **Cambiar:** abrir un mensaje, que es la vuelta de cerrarlo (`descifrar`).
 - **Al límite:** Con un número que no es primo hace unas claves que no abren. Un mensaje más largo que la clave se pierde sin avisar. El mismo mensaje da siempre lo mismo, y eso también cuenta algo.
 - **Se resuelve:** mirar los primos antes de hacer las claves (`crear_claves_estandar`), y partir el mensaje en trozos que quepan, con un poco de azar en cada uno (`cifrar_por_trozos`, `descifrar_por_trozos`).

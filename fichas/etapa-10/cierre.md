@@ -53,7 +53,7 @@ Todo lo que hay aquí lo puede hacer cualquiera menos una línea: la de `factori
 
 Hay que separar 21 000 128 000 051 en dos primos. `factorizar`, de la etapa 2, prueba divisores de uno en uno hasta la raíz, que tiene siete cifras: tarda un momento.
 
-Con los dos primos, `vuelta` es una multiplicación, y la llave, `pow(5, -1, vuelta)`. Después, `descifrar` hace el resto.
+Con los dos primos, la llave se fabrica como en el escalón. ¿Qué función de la última ficha la usa?
 
 ## Solución
 
@@ -74,6 +74,6 @@ Pero había otro camino, sin separar nada. El mensaje es una hora, y solo hay 14
 
 `[f"{h:02}:{m:02}" for h in range(24) for m in range(60) if cifrar(f"{h:02}:{m:02}", publica) == cerrado]`
 
-Ese camino funciona igual con primos de trescientas cifras. Romper la cerradura y entrar por la ventana son dos cosas distintas, y casi todos los secretos que se han perdido en la vida real se han perdido por la ventana.
+Ese camino funciona igual con primos de trescientas cifras. Romper la cerradura y entrar por la ventana son dos cosas distintas, y muchos de los secretos que se han perdido en la vida real se han perdido por la ventana.
 
 En esta etapa se preguntaba cómo se manda un secreto por un canal que todos escuchan. **Con una cuenta fácil de hacer y muy difícil de deshacer.** Multiplicar dos primos es un momento; separarlos, no. Quien escucha tiene todos los datos menos uno. Y fíjate en qué es lo que se guarda: no el método, que lo conoce todo el mundo y lo acabas de escribir tú, sino **un número**. Por eso lo han podido revisar miles de personas, y por eso te puedes fiar.

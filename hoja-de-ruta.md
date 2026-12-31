@@ -37,7 +37,7 @@ Va una entrega por etapa y en orden. Las fichas nacen completas, como en el segu
   - [x] RSA, con un número que se cierra con una clave y se abre con la otra
   - [x] Seis problemas mezclados, y el cierre: leer un mensaje interceptado, a partir de la clave que todos conocen
   - [x] En Consulta, un tema nuevo, «Restos y secretos», con once algoritmos
-  - [ ] Una lectura de principio a fin, y corregir lo que encuentre
+  - [x] Una lectura de principio a fin: 48 cosas corregidas. La más seria no era de esta etapa sola: en las fichas de la 9 y de la 10, la última frase del paso a paso no salía nunca
   - [ ] Comprobarlo todo en Chrome, en Safari y en un teléfono simulado
 - [ ] Entrega 33. **La etapa 11, Estructuras por dentro**: seis fichas, los mezclados y el cierre
 - [ ] Entrega 34. **La etapa 12, Explorar**: seis fichas, los mezclados y el cierre
