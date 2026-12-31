@@ -67,7 +67,7 @@ Los límites **se resuelven en las veinte fichas**, dentro de «Llevar al límit
   - [x] Veinte problemas, cuatro por ficha, y seis mezclados
   - [x] Al comprobar un problema, se ve siempre lo que da tu código y si está bien. En el teléfono, una prueba larga lo empujaba fuera de la pantalla. No estaba previsto, y salió al mirar esta etapa
   - [x] Todo comprobado en el navegador, con ratón, teclado y teléfono. La lectura de principio a fin encontró 41 cosas, y están corregidas. La más seria: la pista del problema de cierre regalaba la respuesta
-- [ ] Entrega 24. **«Ver paso a paso», más cerca de un depurador**. En marcha
+- [x] Entrega 24. [**«Ver paso a paso», más cerca de un depurador**](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/34). Por revisar
   - [x] Un repaso de toda la función, usándola con códigos distintos. Además de lo que habías visto tú, salió esto. Lo que lleva ahora está en [docs/laboratorio.md](docs/laboratorio.md#ver-paso-a-paso)
     - El botón faltaba en tres de seis códigos normales, también en uno que define una función y la usa
     - Unas veces seguía el bloque y otras solo una función, sin decirlo ni dejar elegir
@@ -80,7 +80,7 @@ Los límites **se resuelven en las veinte fichas**, dentro de «Llevar al límit
   - [x] Marcar una línea o una condición, e ir de marca en marca
   - [x] Mandos nuevos: «Siguiente» es el botón principal, también en las fichas, y avanzar solo queda al lado. Lo pediste
   - [x] También desde un archivo `.py`, en «Funciones»: el archivo entero, o una de sus funciones. Lo pediste
-  - [ ] Todo comprobado en el navegador, con ratón, teclado y teléfono
+  - [x] Todo comprobado en Chrome, en Safari y en un teléfono simulado, con ratón y con teclado
 - [ ] Entrega 25. Que se pueda usar a solas: avance, repaso y un escalón antes de cada problema de cierre
   - [ ] Avance y repaso
   - [ ] Un escalón antes de cada problema de cierre
@@ -178,7 +178,7 @@ Cada una es un pull request que se publica terminado.
 | 21 | **Etapa 2 completa** | Contexto, límites resueltos, variantes y «En la práctica» en las cinco fichas de listas, con 20 problemas y seis mezclados | Por revisar |
 | 22 | **Etapa 3 completa** | Lo mismo en las cinco fichas de tablas: contexto, límites resueltos, variantes, «En la práctica», 20 problemas y seis mezclados | Por revisar |
 | 23 | **Etapa 4 completa** | Lo mismo en las cinco de buscar y ordenar, con 20 problemas y seis mezclados | Por revisar |
-| 24 | **Paso a paso, como un depurador** | Seguir cualquier bloque, entrar y salir de una función, la cuenta de cada condición, inspeccionar, parar donde se quiera y usarlo también en los archivos `.py` | En marcha |
+| 24 | **Paso a paso, como un depurador** | Seguir cualquier bloque, entrar y salir de una función, la cuenta de cada condición, inspeccionar, parar donde se quiera y usarlo también en los archivos `.py` | Por revisar |
 | 25 | **Usarla a solas** | Avance, repaso, un escalón antes del cierre y buenas prácticas en los problemas: tu propio caso, romper un código y del fallo al paso a paso | |
 
 ## Los cuatro bloques
