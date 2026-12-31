@@ -103,3 +103,9 @@ def test_la_hoja_de_ruta_cuenta_bien_las_fichas():
         assert int(publicadas) == len(list((RAIZ / "fichas").glob(f"etapa-{n}/[0-9]*.md")))
         assert int(total) == sum(etapa == int(n) for etapa, _ in CAMINO)
     assert hoja.count("| En curso |") <= 1
+
+
+def test_ningun_boton_promete_una_etapa_que_ya_esta():
+    acciones = (RAIZ / "src/lib/crear/hacer.ts").read_text()
+    for etapa in re.findall(r"etapa: (\d+)", acciones):
+        assert not (RAIZ / f"fichas/etapa-{etapa}").exists(), etapa

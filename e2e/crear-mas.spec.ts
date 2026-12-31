@@ -350,6 +350,23 @@ test('comparar dos funciones: si dan lo mismo, y cuánto tardan', async ({ page 
 	await expect(bloque(page, 2).getByRole('button', { name: /^Editar/ })).toHaveCount(0);
 });
 
+test('con decimales, las cuentas con matrices siguen siendo exactas', async ({ page }) => {
+	test.slow(); // descarga sympy
+	await abrir(page, ['A = [[0.1, 0.3], [0.3, 0.9]]\nb = [0.4, 1.2]']);
+	await ejecutar(page, 1);
+	await memoria(page)
+		.getByRole('button', { name: /^A list/ })
+		.click();
+	const pulsar = (nombre: RegExp) => memoria(page).getByRole('button', { name: nombre }).click();
+	// Son la misma ecuación dos veces. Sin pasar a fracciones salía solo (4.0, 0).
+	await pulsar(/^Resolver el sistema con b/);
+	await expect(bloque(page, 2).locator('.salida')).toContainText('4 - 3*', { timeout: 90_000 });
+	await pulsar(/^Determinante/);
+	await expect(bloque(page, 3).locator('.salida')).toHaveText(/^\s*0\s*$/);
+	await pulsar(/^Inversa/);
+	await expect(bloque(page, 4)).toContainText('Esa matriz no tiene inversa');
+});
+
 test('lo que se ofrece hacer con tablas, redes, polinomios y sistemas funciona', async ({
 	page
 }) => {

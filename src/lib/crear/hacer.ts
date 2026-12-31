@@ -22,6 +22,21 @@ const medidas = ({ forma, texto }: Nombre) => {
 	const ancho = filas[0]?.length ?? 0;
 	return filas.every((fila) => fila.length === ancho) ? [filas.length, ancho] : [0, 0];
 };
+const conDecimales = ({ texto }: Nombre) => /\d(\.|e[+-])/.test(texto);
+
+/**
+ * Una cuenta exacta con matrices. Un 0.1 no es una décima justa, y con él se dan por buenas una
+ * inversa que no existe o una sola solución donde hay infinitas. Antes se pasa a fracción.
+ */
+function exacta(datos: Nombre[], trae: string[], cuenta: (matrices: string) => string) {
+	const matrices = datos.map(({ nombre }) => `Matrix(${nombre})`).join(', ');
+	const varias = datos.length > 1 ? `(${matrices})` : matrices;
+	if (!datos.some(conDecimales)) return `from sympy import ${trae.join(', ')}\n\n${cuenta(varias)}`;
+	return `from sympy import ${[...trae, 'nsimplify'].join(', ')}
+
+# Los decimales se pasan a fracciones, para que la cuenta sea exacta.
+${cuenta(`nsimplify(${varias}, rational=True)`)}`;
+}
 
 function conMatriz(una: Nombre, memoria: Nombre[], escrita?: Hallado): Accion[] {
 	const [alto, ancho] = medidas(una) as [number, number];
@@ -37,18 +52,18 @@ function conMatriz(una: Nombre, memoria: Nombre[], escrita?: Hallado): Accion[] 
 	const resultados = otras.find(
 		({ nombre, forma, texto }) =>
 			forma === 'lista' && lista(texto).length === alto && (!suyos || nombre === suyos)
-	)?.nombre;
+	);
 	const cuadrada = alto === ancho;
 	const resolver: Accion[] = resultados
 		? [
 				{
-					texto: `Resolver el sistema con ${resultados}`,
-					codigo: `from sympy import Matrix, linsolve\n\nlinsolve((Matrix(${A}), Matrix(${resultados})))`,
+					texto: `Resolver el sistema con ${resultados.nombre}`,
+					codigo: exacta([una, resultados], ['Matrix', 'linsolve'], (dos) => `linsolve(${dos})`),
 					etapa: 9
 				}
 			]
 		: [];
-	const conSympy = (que: string) => `from sympy import Matrix\n\nMatrix(${A})${que}`;
+	const suya = (que: string) => exacta([una], ['Matrix'], (matriz) => `${matriz}${que}`);
 	return [
 		...(suyos ? resolver : []),
 		{ texto: 'Trasponer', codigo: `transpuesta(${A})` },
@@ -70,8 +85,8 @@ function conMatriz(una: Nombre, memoria: Nombre[], escrita?: Hallado): Accion[] 
 		},
 		...(cuadrada
 			? [
-					{ texto: 'Determinante', codigo: conSympy('.det()'), etapa: 6 },
-					{ texto: 'Inversa', codigo: conSympy('.inv().tolist()'), etapa: 9 }
+					{ texto: 'Determinante', codigo: suya('.det()') },
+					{ texto: 'Inversa', codigo: suya('.inv().tolist()'), etapa: 9 }
 				]
 			: []),
 		...(suyos ? [] : resolver)
@@ -89,20 +104,17 @@ function conFuncion({ nombre: f }: Nombre): Accion[] {
     (k / 10, (k + 1) / 10)
     for k in range(-50, 50)
     if ${f}(k / 10) * ${f}((k + 1) / 10) <= 0
-]`,
-			etapa: 5
+]`
 		},
 		{
 			texto: 'Pendiente en un punto',
 			codigo: `# Cuánto sube entre dos puntos muy juntos, alrededor de 2.
-(${f}(2.001) - ${f}(1.999)) / 0.002`,
-			etapa: 5
+(${f}(2.001) - ${f}(1.999)) / 0.002`
 		},
 		{
 			texto: 'Área debajo',
 			codigo: `# De 0 a 2: mil rectángulos muy finos por unidad.
-sum(${f}(k / 1000) for k in range(2000)) / 1000`,
-			etapa: 5
+sum(${f}(k / 1000) for k in range(2000)) / 1000`
 		}
 	];
 }
@@ -145,13 +157,11 @@ function conPolinomio({ nombre: p }: Nombre, memoria: Nombre[]): Accion[] {
 		{
 			texto: 'Derivarlo',
 			codigo: `# Cada número se multiplica por su potencia, que baja uno. El suelto desaparece.
-[c * (len(${p}) - 1 - i) for i, c in enumerate(${p}[:-1])]`,
-			etapa: 5
+[c * (len(${p}) - 1 - i) for i, c in enumerate(${p}[:-1])]`
 		},
 		{
 			texto: 'Dónde vale cero',
-			codigo: `import numpy as np\n\nnp.roots(${p})`,
-			etapa: 5
+			codigo: `import numpy as np\n\nnp.roots(${p})`
 		}
 	];
 }

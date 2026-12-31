@@ -64,6 +64,11 @@ Las fichas nacen ya completas, con los nueve pasos y «Rómpelo». No habrá que
   - [x] Una lectura de principio a fin. Encontró 33 cosas, y están corregidas
   - [x] `@cache` ya no deja a Python fuera de juego con textos largos. Lo descubrió la prueba en el navegador
   - [x] Todo comprobado en Chrome, en Safari y en un teléfono simulado. Salieron dos fallos de verdad: detener un cálculo enorme se llevaba por delante a los que esperaban, y en Safari «Comparar dos funciones» daba por medido lo que no había tardado nada. Corregidos
+- [x] [**Tres arreglos del laboratorio que no esperan**](PRURL), entre la 29 y la 30. Por revisar
+  - [x] Las cuentas con matrices que tienen decimales son exactas. En un sistema con infinitas soluciones salía una sola, y de una matriz sin inversa, una inversa falsa
+  - [x] Seis botones decían «Lo construirás en la etapa 5» o «en la etapa 6», que ya están hechas. Quitado, y una prueba avisa si vuelve a pasar
+  - [x] La norma para los botones que vengan: escriben Python y sus librerías directamente. Está en [docs/laboratorio.md](docs/laboratorio.md#qué-hacer-con-algo-que-ya-existe)
+  - [x] Todo comprobado en Chrome, en Safari y en un teléfono simulado
 - [ ] Entrega 30. **La etapa 8, Construir objetos**: sus cinco fichas, los mezclados y el cierre. La web aprende a enseñar código con clases, y un objeto por dentro
 - [ ] Recoger lo que digas del bloque
 
@@ -273,6 +278,24 @@ Cada bloque empieza por la ficha que más exige a la web, terminada como cualqui
 
 Las entregas de cada bloque se detallan al llegar, con lo aprendido en el anterior.
 
+## Bloque 5. Calcular cada día y conocer Python
+
+Empieza al terminar la etapa 16, cuando el recorrido esté completo. Son dos cosas distintas de Aprender: tener un resultado sin buscar cómo se escribe, y dar un paseo corto por Python.
+
+Va al final por dos motivos. Ningún botón llega así antes que la ficha que lo explica. Y las etapas que quedan ya construyen una parte: la 8 enseña a la web a mostrar objetos, y la 13, a recibir fórmulas.
+
+| Orden | Qué | Para qué |
+|---|---|---|
+| 1 | **Una prueba tuya de veinte minutos**, con diez cuentas corrientes y la web completa | Saber qué falta de verdad, antes de tocar nada |
+| 2 | **Repasar este plan** y quitar lo que ya esté hecho | |
+| 3 | **La fórmula**, como una cosa más que se crea: x²·sen x. Un buscador que encuentra «invertir una matriz» o «raíces de un polinomio». Una memoria que reconoce fórmulas, fracciones, números complejos y conjuntos. Y los botones de hoy, pasados a Python | De una fórmula salen derivar, integrar, límites y ecuaciones, y hoy no se puede crear ninguna |
+| 4 | **Un catálogo de operaciones.** Primero eliges qué tienes, y después, qué quieres saber. Entran todas las ramas de las matemáticas por igual, dos operaciones de cada una en cada tanda | Rellenar los datos y que salga el código |
+| 5 | **Un paseo por Python**, en páginas muy cortas: el primer bloque, desde cero | Llegar a Aprender sabiendo qué es cada cosa |
+| 6 | Los otros dos bloques del paseo, y la segunda tanda de operaciones si usas la primera | |
+| 7 | El bloque extra del paseo, con temas sueltos que se leen en cualquier orden | |
+
+El orden del 3 al 7 puede cambiar con lo que diga tu prueba. La regla es la de siempre: nada por encima de Python. Cada botón escribe un código que funciona en cualquier otro sitio.
+
 ## Fichas terminadas
 
 | Etapa | Fichas |
@@ -300,6 +323,8 @@ Lo que se decidió distinto de lo previsto, y por qué.
 
 | Fecha | Cambio | Motivo |
 |---|---|---|
+| 31 dic 2026 | Un [bloque 5](#bloque-5-calcular-cada-día-y-conocer-python), después de la etapa 16: calcular cada día y un paseo por Python | Salió de analizar tus ideas para más adelante. Lo decidiste así, y no repartido entre las etapas, para terminar antes lo que está empezado |
+| 31 dic 2026 | Tres arreglos del laboratorio van ya, entre la entrega 29 y la 30 | Dos son errores: cuentas falsas con decimales y avisos que ya no eran verdad. El tercero es una norma, y si espera, habría que rehacer lo que se añada de aquí a la etapa 16 |
 | 31 dic 2026 | En la distancia de edición, «Cambiar» pide que cambiar dos letras de sitio cueste 1, y no que cambiar una cueste 2 | Que cueste 2 es la ficha de antes con otras palabras: pasa a los problemas. Escribir «teh» por «the» es un fallo muy común, y cuesta uno arreglarlo |
 | 31 dic 2026 | En la subsecuencia, lo que se rompe es mirar solo qué letras comparten, sin el orden | Lo previsto, ir cogiendo la primera que coincide, puede dar otra respuesta igual de buena, y no se sabría si es un fallo |
 | 31 dic 2026 | En tres fichas de la etapa 6, «Cambiar» pide otra cosa de la prevista | Elegir `k` entre `n` necesita dos llamadas, y en el factorial solo hay una: ahora se reparten medallas. Las permutaciones que empiezan por un número se sacan con una línea: ahora se hacen solo algunos recados. Y el determinante da lo mismo por filas que por columnas, así que no habría nada que comprobar: ahora se cuentan repartos |

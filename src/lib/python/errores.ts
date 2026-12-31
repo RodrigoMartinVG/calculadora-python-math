@@ -13,6 +13,8 @@ const AYUDAS: Record<string, string> = {
 	AttributeError: 'Ese dato no tiene lo que le pides. Mira si está bien escrito.',
 	MemoryError: 'No hay memoria para guardar tantos datos.',
 	ZeroDivisionError: 'En esa línea se divide entre 0.',
+	NonInvertibleMatrixError:
+		'Esa matriz no tiene inversa: su determinante es 0. Alguna fila sale de sumar y multiplicar las otras.',
 	ValueError: 'Ese valor no sirve para lo que se le pide.',
 	KeyError: 'Se busca una clave que no está en el diccionario.',
 	RecursionError: 'Una función se llama a sí misma demasiadas veces.',

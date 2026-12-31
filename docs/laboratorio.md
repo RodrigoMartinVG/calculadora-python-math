@@ -125,7 +125,11 @@ En la fórmula de una función:
 
 ### Qué hacer con algo que ya existe
 
-Al elegir un nombre en la memoria salen sus operaciones, y cada una añade un bloque con el código a la vista. Primero se usan los algoritmos del recorrido: trasponer escribe `transpuesta(A)`. Si todavía no está construido, como el determinante, se usa una librería y se dice en qué etapa se hará.
+Al elegir un nombre en la memoria salen sus operaciones, y cada una añade un bloque con el código a la vista.
+
+- **Un botón nuevo escribe Python y sus librerías, directamente:** `sorted(v)`, y no `insercion(v)`. Así lo que se ve sirve en cualquier Python. La librería `algoritmos` es para Aprender, y para usarla cuando se quiera. Los botones que ya la usan, como trasponer, que escribe `transpuesta(A)`, se cambian en el [bloque 5](../hoja-de-ruta.md#bloque-5-calcular-cada-día-y-conocer-python).
+- **Si el algoritmo tendrá su ficha y todavía no la tiene,** se dice en qué etapa se construye. Al hacer la ficha, se quita.
+- **Con decimales, las matrices se pasan antes a fracciones.** Un 0.1 no es una décima justa. Con él, `sympy` da por buena la inversa de una matriz que no tiene, y una sola solución donde hay infinitas.
 
 | Si es… | Ofrece |
 |---|---|
