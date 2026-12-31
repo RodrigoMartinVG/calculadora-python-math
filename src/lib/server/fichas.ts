@@ -285,7 +285,11 @@ function leerVariante(contenido: string, algoritmo: Algoritmo, donde: string): V
 		} satisfies Metodo;
 	};
 	const entera = [...(con.length ? [extraerFunciones(todos, con, donde)] : []), suya].join('\n\n');
-	const oficial = metodo(0, algoritmo.funcion, algoritmo.fuente, deLaFicha, suya);
+	/** Lo que usa la oficial, cuando casi todo su trabajo lo hace otra ya vista. */
+	const usa = c.opcional('la-oficial-usa')?.split(', ') ?? [];
+	const ayudas = usa.length ? [extraerFunciones(todos, usa, donde)] : [];
+	const suFuente = [...ayudas, algoritmo.fuente].join('\n\n');
+	const oficial = metodo(0, algoritmo.funcion, suFuente, deLaFicha, suya);
 	const otra = metodo(1, funcion, entera, suya, deLaFicha);
 	const cuantas = (que: 'lineas' | 'distintas') => oficial[que].length + otra[que].length;
 	// Si casi todo es distinto, marcarlo no dice nada.

@@ -81,6 +81,7 @@ Arriba, la tabla: en azul, la fila que se usa para hacer ceros. Abajo, el terren
 6: Le toca a la columna {veces[6] - 1}.
 7: Mira primero la fila {i}, que es la que va en ese lugar.
 8 si p == len(a): No quedan filas donde buscar.
+8 si i == len(a[0]): Busca la columna {i}, y no la hay: cada fila tiene {len(a[0])} números.
 8 si a[p][i] == 0: La fila {p} tiene ahí un 0. Con un 0 no se puede quitar nada: hay que buscar otra.
 8: La fila {p} tiene ahí {a[p][i]}. Sirve.
 9: Pasa a la fila siguiente.
@@ -99,10 +100,10 @@ Arriba, la tabla: en azul, la fila que se usa para hacer ceros. Abajo, el terren
 18 si factor == 0: Ninguna. Se queda igual.
 18: A la fila {k} le quita {factor} veces la fila {i}.
 19: Ya ha multiplicado toda la diagonal.
-fin si inicio["a"] == [[4, 2], [2, 3]]: Devuelve {total}. El terreno mide 8 metros cuadrados, igual que antes de deslizarlo.
-fin si 'total' not in dir(): Devuelve 0.
-fin si total < 0: Devuelve {total}. El tamaño es {-total}, y el signo solo dice en qué orden están los lados.
-fin: Devuelve {total}.
+fin si inicio["a"] == [[4, 2], [2, 3]]: Devuelve {valor}. El terreno mide 8 metros cuadrados, igual que antes de deslizarlo.
+fin si veces[11]: Devuelve {valor}. Los lados no encierran ningún terreno.
+fin si valor < 0: Devuelve {valor}. El tamaño es {-total}, y el signo solo dice en qué orden están los lados.
+fin: Devuelve {valor}. Es lo que ha ido multiplicando por la diagonal.
 ```
 
 ## Entender
@@ -200,7 +201,7 @@ Una de 10 pide 450. Una de 20, que en la etapa 6 habría tardado más de cien mi
 ```limite
 determinante_rapido([[(i * i + 3 * j + i * j * j) % 5 + (i == j) for j in range(12)] for i in range(12)]) = 2514 | Correcto. Es la tabla de 12 por 12 que no terminaba en la etapa 6.
 determinante_rapido([[0, 1], [0, 5]]) = 0 | Correcto. Los dos lados van al norte: no encierran ningún terreno.
-determinante_rapido([[1, 2], [3, 4], [5, 6]]) = IndexError | Falla, pero avisa. Son tres filas de dos números, y busca una tercera columna que no existe.
+determinante_rapido([[1, 2], [3, 4], [5, 6]]) = IndexError | Avisa, aunque no explica nada. Son tres filas de dos números, y busca una tercera columna que no existe.
 determinante_rapido([[0.1, 0.7], [0.3, 2.1]]) = 3/72057594037927936 | Falla. El segundo lado es tres veces el primero, y tendría que dar 0. Usa fracciones, y aun así se equivoca.
 ```
 
@@ -337,7 +338,7 @@ Matrix(a).det()
 
 ### Qué hace distinto
 
-`np.linalg.det` es `determinante_con_decimales`: hace ceros y elige en cada columna el número más grande. Las cuentas las hace un programa que se llama LAPACK, que lleva más de treinta años mejorándose. Trabaja por bloques, para que el procesador tenga siempre a mano los números que le tocan.
+`np.linalg.det` hace lo mismo que `determinante_con_decimales`: ceros, eligiendo en cada columna el número más grande. Las cuentas las hace un programa que se llama LAPACK, que lleva más de treinta años mejorándose. Trabaja por bloques, para que el procesador tenga siempre a mano los números que le tocan.
 
 Por eso da 7,999999999999998 y no 8. Redondea en cada cuenta, también cuando todo son enteros.
 
@@ -363,7 +364,7 @@ explicacion: Miles de veces. Una parte es por estar hecha en otro lenguaje. La o
 ### Qué límites quita
 
 ```destinos
-determinante_rapido([[1, 2], [3, 4], [5, 6]]) = IndexError → np.linalg.det([[1, 2], [3, 4], [5, 6]]) = LinAlgError | Avisa | Y dice lo que pasa: la última matriz tiene que ser cuadrada.
+determinante_rapido([[1, 2], [3, 4], [5, 6]]) = IndexError → np.linalg.det([[1, 2], [3, 4], [5, 6]]) = LinAlgError | Sigue | También falla, pero dice por qué: la última matriz tiene que ser cuadrada.
 determinante_rapido([[0.1, 0.7], [0.3, 2.1]]) = 3/72057594037927936 → abs(float(np.linalg.det([[0.1, 0.7], [0.3, 2.1]]))) < 1e-15 = True | Sigue | Tampoco da 0. Con decimales no se puede preguntar si es 0: hay que preguntar si es casi 0.
 round(float(np.linalg.det([[4, 2], [2, 3]])), 15) == 8 = False | Aparece | Con enteros, el tuyo da 8 justo. Este da 7.999999999999998.
 ```
@@ -403,7 +404,8 @@ bien:  test_cambiar_dos_filas_da_la_vuelta_al_signo
 ```
 
 ```python-nuevo
-`prueba.__name__`: El nombre de una función, como texto.
+`prueba()`: Una función se puede guardar en una lista. Con los paréntesis detrás, se la llama.
+`.__name__`: El nombre de una función, como texto.
 ```
 
 Se ejecutan todas cada vez que alguien toca algo. Así, quien arregla una cosa se entera de si ha roto otra. Fíjate en que solo una dice un resultado. Las otras dos dicen **algo que tiene que pasar siempre**, y para eso no hay que saber cuánto da.
@@ -457,7 +459,7 @@ Si das la vuelta al triángulo, el punto te queda siempre al mismo lado cuando e
 
 ```problema
 clase: Usarlo
-casos: esta_dentro([1, 1], [[0, 0], [6, 0], [0, 6]]) = True; esta_dentro([4, 4], [[0, 0], [6, 0], [0, 6]]) = False; esta_dentro([3, 3], [[0, 0], [6, 0], [0, 6]]) = True; esta_dentro([1, 1], [[0, 6], [6, 0], [0, 0]]) = True; esta_dentro([-1, 2], [[0, 6], [6, 0], [0, 0]]) = False; esta_dentro([7, 0], [[0, 0], [6, 0], [0, 6]]) = False
+casos: esta_dentro([1, 1], [[0, 0], [6, 0], [0, 6]]) = True; esta_dentro([4, 4], [[0, 0], [6, 0], [0, 6]]) = False; esta_dentro([3, 3], [[0, 0], [6, 0], [0, 6]]) = True; esta_dentro([1, 1], [[0, 6], [6, 0], [0, 0]]) = True; esta_dentro([-1, 2], [[0, 6], [6, 0], [0, 0]]) = False; esta_dentro([7, 0], [[0, 0], [6, 0], [0, 6]]) = False; esta_dentro([3, 3], [[0, 6], [6, 0], [0, 0]]) = True; esta_dentro([1, 1], [[0, 0], [1, 0], [0, 1]]) = False; esta_dentro([1, 1], [[0, 0], [0, 1], [1, 0]]) = False; esta_dentro([1, 6], [[0, 0], [3, 0], [0, 7]]) = False
 pista: `signos` tiene tres números. Este código solo acepta que ninguno sea negativo. ¿Qué pasa si las esquinas van en el otro sentido?
 pista: Entonces los de dentro salen todos negativos. Vale que no haya ninguno negativo, **o** que no haya ninguno positivo.
 ```
@@ -495,26 +497,30 @@ No pruebes números al azar. Cuando sube 1 el de la esquina, el determinante cam
 ```problema
 clase: Darle la vuelta
 casos: el_que_anula([[2, 1], [4, 0]]) = 2; el_que_anula([[1, 2, 3], [4, 5, 6], [7, 8, 0]]) = 9; el_que_anula([[2, 0], [1, 5]]) = 0; el_que_anula([[1, 1, 0], [0, 2, 1], [3, 1, 7]]) = -1; el_que_anula([[4, 1], [2, 3]]) == 0.5 = True
-pista: `con(0)` es lo que da con un 0 en la esquina, y `con(1)`, con un 1. ¿Cuánto sube al pasar de 0 a 1?
-pista: Empieza en `con(0)`, y por cada 1 que pones sube `con(1) - con(0)`. ¿Cuántas veces tiene que subir eso para llegar a 0?
+pista: `con_esquina(a, 0)` es lo que da con un 0 en la esquina, y `con_esquina(a, 1)`, con un 1. ¿Cuánto sube al pasar de 0 a 1?
+pista: Empieza en lo que da con un 0, y por cada 1 que pones sube la diferencia entre los dos. ¿Cuántas veces tiene que subir eso para llegar a 0?
 ```
 
 ```empieza
-def el_que_anula(a):
-    def con(x):
-        ultima = a[-1][:-1] + [x]
-        return determinante_rapido(a[:-1] + [ultima])
+def con_esquina(a, x):
+    ultima = a[-1][:-1] + [x]
+    return determinante_rapido(a[:-1] + [ultima])
 
-    return con(0) + con(1)
+
+def el_que_anula(a):
+    return con_esquina(a, 0) + con_esquina(a, 1)
 ```
 
 ```resuelto
-def el_que_anula(a):
-    def con(x):
-        ultima = a[-1][:-1] + [x]
-        return determinante_rapido(a[:-1] + [ultima])
+def con_esquina(a, x):
+    ultima = a[-1][:-1] + [x]
+    return determinante_rapido(a[:-1] + [ultima])
 
-    return -con(0) / (con(1) - con(0))
+
+def el_que_anula(a):
+    empieza = con_esquina(a, 0)
+    sube = con_esquina(a, 1) - empieza
+    return -empieza / sube
 ```
 
 Es la recta que usaba Newton en la etapa 5, y aquí no hay que repetir nada: la función ya es una recta, así que acierta a la primera.

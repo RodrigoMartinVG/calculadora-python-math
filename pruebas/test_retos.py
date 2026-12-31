@@ -17,6 +17,27 @@ import algoritmos
 
 # Cambios que dan siempre lo mismo que la solución, o algo igual de bueno.
 IGUALES = {
+    # Todas las filas miden lo mismo. Y para saber cuáles quedan libres basta con ceros debajo.
+    "forma-escalonada-y-rango": {
+        "len(a[0]) → len(a[1])",
+        "len(a[0]) → len(a[-1])",
+        "i != rango → i > rango",
+        # La fila que se pierde ya había dado su columna.
+        "rango = 0 → rango = -1",
+    },
+    # Al limpiar, lo que queda al final de una fila imposible es siempre un 1.
+    "sistemas-lineales": {"len(a[0]) → len(a[-1])", "fila[-1] != 0 → fila[-1] > 0"},
+    # Solo cambia con una tabla sin inversa, y detenerse no puede ser un caso.
+    "inversa-por-gauss-jordan": {
+        "[fila[:n] for fila in reducida] != identidad(n)"
+        " → [fila[:n] for fila in reducida] > identidad(n)",
+        "[fila[:n] for fila in reducida] != identidad(n)"
+        " → [fila[:n] for fila in reducida] < identidad(n)",
+    },
+    # El resto de dividir entre 2 es 0 o 1.
+    "potencia-de-matrices": {"n % 2 == 1 → n % 2 >= 1"},
+    # Se busca desde `i` hacia abajo, y no se pasa nunca de la última.
+    "determinante-por-eliminacion": {"p != i → p > i", "p == len(a) → p >= len(a)"},
     # El `==` viene ya escrito: el reto es restar y dividir.
     "fracciones-exactas": {
         "self.num == otra.num → self.num <= otra.num",
@@ -101,6 +122,20 @@ IGUALES = {
 
 # Lo mismo para los problemas, por el nombre de su función.
 IGUALES_PROBLEMAS = {
+    # Todas las filas miden lo mismo.
+    "sabiendo": {"len(a[0]) → len(a[-1])"},
+    "tickets_que_faltan": {"len(tickets[0]) → len(tickets[-1])"},
+    # Con uno más, el rango no puede bajar.
+    "los_que_sobran": {
+        "escalonar(utiles + [ticket])[1] == len(utiles)"
+        " → escalonar(utiles + [ticket])[1] <= len(utiles)"
+    },
+    # Recorrer los lados al revés le da la vuelta a los tres signos.
+    "esta_dentro": {
+        "a, b = (triangulo[i - 1], triangulo[i]) → a, b = (triangulo[i - 2], triangulo[i])"
+    },
+    # Solo puede dar 1 o −1.
+    "se_puede_ordenar": {"determinante_rapido(tabla) == 1 → determinante_rapido(tabla) >= 1"},
     # No hay coeficientes negativos, ni exponentes, ni letras que vayan antes que nada.
     "como_se_escribe": {
         "exp == 0 → exp <= 0",

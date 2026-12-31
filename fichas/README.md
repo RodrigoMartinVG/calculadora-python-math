@@ -143,6 +143,7 @@ Qué se aprende al compararlas.
 - **`tipo`** es uno de estos: `Punto de partida`, la forma torpe de la que se viene; `Escrita de otra forma`, el mismo trabajo con otro código; `Otra idea`, otro camino, y `Para casos difíciles`, que aguanta lo que la oficial no.
 - **`mide`** dice qué se cuenta de cada una, y en qué líneas: primero la oficial. `productos = 5 + 7` suma dos líneas. También valen las de una función que se enseña encima, como `vecinos`. Con `todas` se cuentan todas las líneas que se ejecutan. Sin `mide`, se cuentan las vueltas.
 - **`con`** son las funciones que usa y ya se han visto, como `mezclar`. No se vuelven a enseñar, pero lo que trabajan se cuenta: sus líneas van delante, en ese orden, y son las primeras que numera `mide`.
+- **`la-oficial-usa`** es lo mismo para la de la ficha, cuando casi todo su trabajo lo hace otra ya vista: `resolver` se lo deja a `escalonar`. Sus líneas también van delante.
 - **`datos`** son los números con los que empieza la tabla, separados por punto y coma. También listas: `[2, -5], 3; [1, 0], 2`. Quien la usa puede añadir los suyos.
 - **`iguales`** dice con qué datos dan lo mismo las dos. Las pruebas lo comprueban con cientos de ellos. Si el trabajo crece muy deprisa, dice también hasta dónde: `0 <= n <= 10`.
 - **`margen`**, si las dos se acercan al mismo número por caminos distintos: qué parte de él se pueden separar, como `0.001`. Sin ponerlo, tienen que coincidir en nueve cifras.

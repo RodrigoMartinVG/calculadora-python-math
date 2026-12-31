@@ -64,7 +64,8 @@ def da_lo_que_dice(valor, escrito):
     """Un objeto se compara por cómo se escribe."""
     if motor.lleva_objetos(valor):
         return motor.texto(valor) == escrito
-    return motor.texto(valor) == motor.texto(eval(escrito))  # un conjunto no tiene orden
+    # Una fracción de Python se lee `1/2`, y un conjunto no tiene orden.
+    return motor.en_corto(valor) == escrito or motor.texto(valor) == motor.texto(eval(escrito))
 
 
 def separar_bloques(texto):
@@ -98,6 +99,12 @@ class Variante:
         con = self.datos["con"].split(", ") if "con" in self.datos else []
         codigos = [motor.extraer(TODOS, *con)] if con else []
         self.fuente = "\n\n".join([*codigos, motor.extraer(VARIANTES, self.funcion)])
+        usa = self.datos.get("la-oficial-usa")
+        self.usa_la_oficial = [motor.extraer(TODOS, *usa.split(", "))] if usa else []
+
+    def oficial(self, ficha):
+        """El código de la ficha, con lo que usa y cuyo trabajo también se cuenta, encima."""
+        return "\n\n".join([*self.usa_la_oficial, ficha.fuente])
 
     def llamada(self, nombres):
         """Cómo se escribe, con los nombres de los datos. La que no pide alguno no lo recibe."""
@@ -119,6 +126,9 @@ class Variante:
             return eval(self.datos["compara"], {"una": una, "otra": otra})
         if "margen" in self.datos and una is not None and otra is not None:
             margen = float(self.datos["margen"])
+            if isinstance(una, list):
+                parejas = zip(una, otra, strict=True)
+                return all(math.isclose(x, y, rel_tol=margen, abs_tol=margen) for x, y in parejas)
             return math.isclose(una, otra, rel_tol=margen, abs_tol=margen)
         return motor.iguales(una, otra)
 
@@ -259,7 +269,8 @@ def test_las_preguntas_se_contestan_con_lo_que_pasa_despues(ficha):
         pytest.skip("esta ficha no pregunta")
     bloques = ficha.guion["pregunta"].split("\n\n")
     comprobar = [re.search(r"^comprobar: \{(.+)\}$", bloque, re.M) for bloque in bloques]
-    pasos = motor.Ejecucion(ficha.fuente, ficha.ejemplo, **ficha.guion).pasos
+    ejecucion = motor.Ejecucion(ficha.fuente, ficha.ejemplo, **ficha.guion)
+    pasos = ejecucion.pasos
     preguntas = [(p["pregunta"], despues) for p, despues in pairwise(pasos) if p["pregunta"]]
     assert {pregunta["cual"] for pregunta, _ in preguntas} == set(range(len(bloques)))
 
@@ -277,7 +288,7 @@ def test_las_preguntas_se_contestan_con_lo_que_pasa_despues(ficha):
         if como := comprobar[pregunta["cual"]]:
             fin = valores(pasos[-1])
             sabe = {"linea": despues["linea"], "devuelve": despues.get("devuelve")}
-            sabe |= {"fin": fin, "luego": luego}
+            sabe |= {"fin": fin, "luego": luego, "inicio": ejecucion.inicio}
             pasa = eval(como[1], vars(algoritmos) | valores(despues) | sabe)
             assert pregunta["respuesta"] == str(pasa)
         elif pregunta["respuesta"] != "None":
@@ -381,7 +392,7 @@ def de_ejemplo(ejemplo, azar):
         return [
             [[azar.randint(menor, mayor) for _ in range(ancho)] for _ in range(alto)]
             for alto, ancho in product(range(1, 6), repeat=2)
-            for _ in range(8)
+            for _ in range(12)
         ]
     if ejemplo.startswith("["):
         return [[azar.randint(-9, 9) for _ in range(largo % 8)] for largo in range(160)]
@@ -424,7 +435,7 @@ def test_una_variante_hace_lo_mismo_con_los_datos_que_dice(par):
             break
         juegos = product(*posibles)
         if math.prod(map(len, posibles)) > 20_000:  # con tantos, unos cuantos al azar
-            juegos = ([azar.choice(p) for p in posibles] for _ in range(4000))
+            juegos = ([azar.choice(p) for p in posibles] for _ in range(8000))
         for datos in juegos:
             if variante.valen(dict(zip(nombres, datos, strict=False))):
                 una, otra = llama(*deepcopy(datos)), llama_otra(*deepcopy(datos))
@@ -454,11 +465,13 @@ def test_una_variante_se_puede_medir(par):
             [n for n, linea in enumerate(fuente.split("\n"), 1) if linea.startswith(" ")]
             if cuales == "todas"
             else [int(n) for n in cuales.split(" + ")]
-            for fuente, (_, cuales) in zip((ficha.fuente, variante.fuente), partes, strict=True)
+            for fuente, (_, cuales) in zip(
+                (variante.oficial(ficha), variante.fuente), partes, strict=True
+            )
         ]
     assert len(nombres) == 2
     metodos = [
-        (ficha.fuente, con_huecos(ficha.llamada, ficha.nombres), lineas[0]),
+        (variante.oficial(ficha), con_huecos(ficha.llamada, ficha.nombres), lineas[0]),
         (variante.fuente, con_huecos(variante.llamada(ficha.nombres), ficha.nombres), lineas[1]),
     ]
     for datos in variante.datos["datos"].split("; "):
@@ -469,7 +482,7 @@ def test_una_variante_se_puede_medir(par):
             if not variante.valen(dict(zip(ficha.nombres, valores, strict=False))):
                 continue  # la ficha ya dice que con esos datos no dan lo mismo
             # Con decimales, la última cifra puede cambiar.
-            assert variante.iguales(float(una["resultado"]), float(otra["resultado"]))
+            assert variante.iguales(eval(una["resultado"]), eval(otra["resultado"]))
         assert una["cuenta"] and otra["cuenta"]
 
 

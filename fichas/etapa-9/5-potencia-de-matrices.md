@@ -93,6 +93,7 @@ Al principio las dos barras no se parecen en nada. Mira qué les pasa.
 8: Pone detrás de lo que llevaba las noches de `a`, que ahora vale por {2 ** (veces[7] - 1)}.
 9: Pasa a la mitad, sin contar lo que sobra.
 10: Multiplica `a` por sí misma. Valía por {2 ** (veces[10] - 1)}, y ahora vale por {2 ** veces[10]}.
+11: Aquí están todas las noches.
 fin si inicio["a"] == [[8, 3], [2, 7]] and inicio["n"] == 6: Devuelve {valor}. De cada millón de bicis del centro, 606 250 están en el centro a la sexta noche. De cada millón de la playa, 590 625.
 fin: Devuelve {valor}. Es la tabla de {inicio["n"]} pasos.
 ```
@@ -217,9 +218,9 @@ Una noche detrás de otra, sin saltos.
 ```variante
 funcion: potencia_matriz_de_una_en_una
 tipo: Punto de partida
-mide: productos = 8 + 10; productos = todas
+mide: productos = 8 + 10; productos = 4
 datos: [[8, 3], [2, 7]], 6; [[1, 1], [1, 0]], 100; [[1, 1], [1, 0]], 1000
-iguales: n >= 0
+iguales: n >= 0 and len(a) == len(a[0])
 ```
 
 ```predecir
@@ -243,17 +244,17 @@ funcion: potencia_matriz_recursiva
 tipo: Escrita de otra forma
 mide: productos = 8 + 10; productos = 5 + 7
 datos: [[8, 3], [2, 7]], 6; [[1, 1], [1, 0]], 100; [[1, 1], [1, 0]], 1000
-iguales: n >= 0
+iguales: n >= 0 and len(a) == len(a[0])
 ```
 
 ```predecir
-pregunta: ¿Cuántas veces se llama a sí misma para llegar al paso 1000, contando la de `n = 0`?
-respuesta: 10
-comprobar: da __import__("math").floor(__import__("math").log2(1000)) + 1
+pregunta: Para llegar al paso 1000, ¿cuántas llamadas hace, contando la primera y la de `n = 0`?
+respuesta: 11
+comprobar: abiertas potencia_matriz_recursiva([[1, 1], [1, 0]], 1000)
 si 1000: Cada vez se queda en la mitad, no en uno menos.
 si 16: Esos son los productos: en cada llamada hay uno o dos.
 pista: 1000, 500, 250, 125, 62… ¿Cuántas hasta el 0?
-explicacion: 500, 250, 125, 62, 31, 15, 7, 3, 1 y 0.
+explicacion: 1000, 500, 250, 125, 62, 31, 15, 7, 3, 1 y 0.
 ```
 
 Hace los mismos productos. Muchos la entienden antes, porque dice lo que hace: «la mitad, dos veces, y una más si es impar».
@@ -499,7 +500,7 @@ Con las bicis, 60 y 40, sin pasar ninguna noche. El último caso son dos página
 Quien escribió esta versión pensó que elevar una tabla es elevar todos sus números. En los tres casos de abajo acierta.
 
 ```rompe
-casos: potencia_matriz([[2, 0], [0, 3]], 3) == [[8, 0], [0, 27]] = True; potencia_matriz([[8, 3], [2, 7]], 1) == [[8, 3], [2, 7]] = True; potencia_matriz([[1, 0], [0, 1]], 5) == [[1, 0], [0, 1]] = True
+casos: potencia_matriz([[2, 0], [0, 3]], 3) = [[8, 0], [0, 27]]; potencia_matriz([[8, 3], [2, 7]], 1) = [[8, 3], [2, 7]]; potencia_matriz([[1, 0], [0, 1]], 5) = [[1, 0], [0, 1]]
 rompe: [[1, 1], [0, 1]], 2
 vale: n >= 0 and len(a) > 0 and all(len(f) == len(a) for f in a) | La tabla tiene que tener tantas filas como columnas, y el exponente no puede ser negativo.
 pista: En las tres, los sitios no se mezclan, o solo pasa una noche.

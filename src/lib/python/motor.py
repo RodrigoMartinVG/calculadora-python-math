@@ -812,7 +812,10 @@ def coincide(valor, esperado):
     """
     if lleva_objetos(valor):
         return texto(valor) == esperado.strip()
-    return iguales(valor, eval(esperado, {"math": math, **CONOCIDAS}))
+    # Un tercio no es ningún decimal: `1/3` se compara por cómo se lee.
+    return en_corto(valor) == esperado.strip() or iguales(
+        valor, eval(esperado, {"math": math, **CONOCIDAS})
+    )
 
 
 def pedir_casos(fuente, casos, archivos=None, propios=()):
@@ -895,6 +898,11 @@ def pedir_caso(oficial, funcion, datos, esperado):
     return {"mal": None, "expresion": expresion, "esperado": da, "bien": bien}
 
 
+def se_detiene(oficial, error):
+    """Si se detuvo a propósito, con un `raise` suyo. Entonces eso es lo que debe pasar."""
+    return oficial.split("\n")[error["linea"] - 1].strip().startswith("raise ")
+
+
 def pedir_romper(rota, oficial, funcion, datos, vale):
     """Si con esos datos una función con un fallo da lo mismo que la oficial.
 
@@ -913,6 +921,17 @@ def pedir_romper(rota, oficial, funcion, datos, vale):
         if not cumple:
             return {"mal": "vale"}
     e, mal = segun(oficial, expresion)
+    if mal == "falla" and se_detiene(oficial, e.error):
+        r = Ejecucion(rota, expresion)
+        tipo = e.error["tipo"]
+        igual = r.error is not None and r.error["tipo"] == tipo
+        return {
+            "mal": None,
+            **r.resumen(),
+            "expresion": expresion,
+            "esperado": tipo,
+            "bien": igual,
+        }
     if mal:
         return {"mal": mal}
     r = Ejecucion(rota, expresion)

@@ -163,7 +163,7 @@ La función se detiene si no hay exactamente una solución. A veces lo que se qu
 ```cambiar
 funcion: cuantas_soluciones
 pista: Los tres finales ya están separados. Solo hay que devolver algo en lugar de parar. Ten cuidado con el orden: una fila imposible gana a todo lo demás.
-casos: cuantas_soluciones([[2, 1], [1, 3]], [7, 11]) = 1; cuantas_soluciones([[1, 2], [2, 4]], [3, 7]) = 0; cuantas_soluciones([[1, 2], [2, 4]], [3, 6]) = "infinitas"; cuantas_soluciones([[1, 1, 1]], [6]) = "infinitas"; cuantas_soluciones([[1, 1], [1, -1], [2, 1]], [5, 1, 8]) = 1; cuantas_soluciones([[1, 1, 1], [1, 1, 1]], [6, 7]) = 0
+casos: cuantas_soluciones([[2, 1], [1, 3]], [7, 11]) = 1; cuantas_soluciones([[1, 2], [2, 4]], [3, 7]) = 0; cuantas_soluciones([[1, 2], [2, 4]], [4, 7]) = 0; cuantas_soluciones([[1, 2], [2, 4]], [3, 6]) = "infinitas"; cuantas_soluciones([[1, 1, 1]], [6]) = "infinitas"; cuantas_soluciones([[1, 1], [1, -1], [2, 1]], [5, 1, 8]) = 1; cuantas_soluciones([[1, 1, 1], [1, 1, 1]], [6, 7]) = 0
 ```
 
 ```inicio
@@ -230,10 +230,10 @@ Con ceros debajo de la diagonal, la última fila ya da el último número. Con �
 ```variante
 funcion: resolver_hacia_atras
 tipo: Escrita de otra forma
-con: escalonar
+la-oficial-usa: escalonar
 mide: restas de filas = 17; restas de filas = 13
 datos: [[2, 1], [1, 3]], [7, 11]; [[3, 2, 1], [2, 3, 1], [1, 2, 3]], [39, 34, 26]; [[0, 1], [1, 0]], [3, 4]
-iguales: len(a) == len(a[0]) and escalonar(a)[1] == len(a)
+iguales: len(b) == len(a) == len(a[0]) == escalonar(a)[1]
 ```
 
 ```predecir
@@ -255,10 +255,10 @@ Empieza suponiendo que todo vale 0. Con la primera fila corrige el primer númer
 ```variante
 funcion: resolver_por_vueltas
 tipo: Para casos difíciles
-con: escalonar
+la-oficial-usa: escalonar
 mide: restas de filas = 17; restas de un número = 8
 datos: [[2, 1], [1, 3]], [7, 11]; [[4, 1], [1, 5]], [6, 11]; [[5, 1, 1], [1, 6, 2], [0, 1, 4]], [7, 9, 5]
-iguales: len(a) == len(a[0]) and all(2 * abs(f[i]) > sum(abs(x) for x in f) for i, f in enumerate(a))
+iguales: len(b) == len(a) == len(a[0]) and all(2 * abs(f[i]) > sum(abs(x) for x in f) for i, f in enumerate(a))
 margen: 0.000001
 ```
 
@@ -538,7 +538,7 @@ Sin mechero, la temperatura va de una punta a otra en línea recta. Una pieza de
 Quien escribió esta versión pensó que bastaba con contar: si hay tantas filas que dicen algo como números que buscar, hay solución. En los tres casos de abajo acierta.
 
 ```rompe
-casos: resolver([[2, 1], [1, 3]], [7, 11]) == [2, 3] = True; resolver([[1, 1], [1, -1], [2, 1]], [5, 1, 8]) == [3, 2] = True; resolver([[1, 2], [2, 4]], [3, 6]) = ValueError
+casos: resolver([[2, 1], [1, 3]], [7, 11]) = [2, 3]; resolver([[1, 1], [1, -1], [2, 1]], [5, 1, 8]) = [3, 2]; resolver([[1, 1, 1], [0, 1, 2], [0, 0, 1]], [6, 8, 3]) = [1, 2, 3]
 rompe: [[1, 2], [2, 4]], [3, 7]
 vale: len(a) == len(b) and len(a) > 0 and all(len(f) == len(a[0]) for f in a) | Tiene que haber un total por cada fila, y todas las filas tienen que medir lo mismo.
 pista: ¿Qué comprobación le falta? Busca unos datos en los que esa sea la única que se queja.

@@ -104,9 +104,9 @@ Es la tabla de los tickets. En azul, la fila que se usa para hacer ceros. La lí
 17: A la fila {i} le quita {factor} veces la {rango}.
 18: Una fila colocada más. Van {rango + 1}.
 19: Ya está limpia.
-fin si inicio["a"] == [[1, 1, 2], [2, 2, 4], [1, 2, 1], [2, 3, 3]]: Devuelve la tabla y un {rango}. Solo dos tickets decían algo: falta uno para saber los tres precios.
-fin si rango == len(a): Devuelve la tabla y un {rango}. Todas las filas decían algo.
-fin: Devuelve la tabla y un {rango}. Las demás filas no decían nada nuevo.
+fin si inicio["a"] == [[1, 1, 2], [2, 2, 4], [1, 2, 1], [2, 3, 3]]: Devuelve {valor}. Solo dos tickets decían algo: falta uno para saber los tres precios.
+fin si rango == len(a): Devuelve {valor}. Todas las filas decían algo.
+fin: Devuelve {valor}. Las filas de ceros no decían nada nuevo.
 ```
 
 ```pregunta
@@ -170,7 +170,7 @@ En los tickets del bar, si alguien te dijera el precio del zumo, sabrías los ot
 ```cambiar
 funcion: columnas_libres
 pista: La función ya sabe cuándo una columna se queda sin fila. Es cuando no se cumple el `if` de la línea 10. ¿Qué se pone para hacer algo en ese caso?
-casos: columnas_libres([[1, 1, 2], [2, 2, 4], [1, 2, 1], [2, 3, 3]]) = [2]; columnas_libres([[1, 2], [3, 6]]) = [1]; columnas_libres([[1, 0], [0, 1]]) = []; columnas_libres([[0, 0], [0, 0]]) = [0, 1]; columnas_libres([[0, 2, 4], [0, 1, 3]]) = [0]; columnas_libres([[1, 2, 0, 3], [0, 0, 1, 4]]) = [1, 3]
+casos: columnas_libres([[1, 1, 2], [2, 2, 4], [1, 2, 1], [2, 3, 3]]) = [2]; columnas_libres([[1, 2], [3, 6]]) = [1]; columnas_libres([[1, 0], [0, 1]]) = []; columnas_libres([[0, 0], [0, 0]]) = [0, 1]; columnas_libres([[0, 2, 4], [0, 1, 3]]) = [0]; columnas_libres([[1, 2, 0, 3], [0, 0, 1, 4]]) = [1, 3]; columnas_libres([[0, 1], [-1, 0]]) = []
 ```
 
 ```inicio
@@ -227,15 +227,15 @@ Las columnas con fila y las libres suman siempre todas las columnas. Dicho con l
 ```limite
 escalonar([[0, 0], [0, 0]])[1] = 0 | Correcto. Dos tickets en blanco no dicen nada.
 escalonar([[0, 2, 4], [0, 1, 3]])[1] = 2 | Correcto. Nadie pidió café. La primera columna se queda sin fila, y se sigue por la siguiente.
-escalonar([[1, 2, 3], [2, 4]]) = ValueError | Falla, pero avisa. A la segunda fila le falta un número.
+escalonar([[1, 2, 3], [2, 4]]) = ValueError | Avisa. A la segunda fila le falta un número.
 escalonar([[0.1, 0.7], [0.3, 2.1]])[1] = 2 | Falla. La segunda fila es tres veces la primera, y el rango tendría que ser 1.
 ```
 
 ```arreglo
-caso: escalonar([[0.1, 0.7], [0.3, 2.1]])
+caso: escalonar([[0.1, 0.7], [0.3, 2.1]])[1]
 pista: Mira la tabla justo antes del último paso. ¿Qué queda donde tendría que haber un 0?
 idea: Queda algo como 0.0000000000000001. Con decimales no se pregunta si es 0, sino si es tan pequeño que se puede tomar por 0. Y ya que se compara, se coge en cada columna el número más grande.
-prueba: rango_con_margen([[0.1, 0.7], [0.3, 2.1]], 0.000000001) = 1; rango_con_margen([[1.0, 2.001], [2.0, 4.0]], 0.01) = 1; rango_con_margen([[1, 1, 2], [2, 2, 4], [1, 2, 1], [2, 3, 3]], 0.01) = 2; rango_con_margen([[1, 2], [1, 3]], 0.01) = 2
+prueba: rango_con_margen([[0.1, 0.7], [0.3, 2.1]], 0.000000001) = 1; rango_con_margen([[1.0, 2.0001], [2.0, 4.0]], 0.01) = 1; rango_con_margen([[1, 1, 2], [2, 2, 4], [1, 2, 1], [2, 3, 3]], 0.01) = 2; rango_con_margen([[1, 2], [1, 3]], 0.01) = 2
 cuesta: Hay que decidir el margen, y nadie lo puede decidir por ti. Con 0.01, dos medidas que se diferencian en un milímetro son la misma. Con un margen menor, no.
 ```
 
@@ -438,17 +438,17 @@ Es lo primero que hay que mirar antes de resolver un sistema: si hay bastantes d
 
 ### Los que se pueden tirar
 
-Quieres quedarte solo con los tickets que sirven. Escribe `sobran`, que devuelve la posición de cada ticket que no dice nada que no dijeran ya **los de antes**.
+Quieres quedarte solo con los tickets que sirven. Escribe `los_que_sobran`, que devuelve la posición de cada ticket que no dice nada que no dijeran ya **los de antes**.
 
 ```problema
 clase: Usarlo
-casos: sobran([[1, 1, 2], [2, 2, 4], [1, 2, 1], [2, 3, 3]]) = [1, 3]; sobran([[1, 2], [2, 4], [0, 1], [3, 3]]) = [1, 3]; sobran([[0, 0], [1, 1]]) = [0]; sobran([[1, 0], [0, 1]]) = []; sobran([[1, 2, 3], [4, 5, 6], [7, 8, 9]]) = [2]
+casos: los_que_sobran([[1, 1, 2], [2, 2, 4], [1, 2, 1], [2, 3, 3]]) = [1, 3]; los_que_sobran([[1, 2], [2, 4], [0, 1], [3, 3]]) = [1, 3]; los_que_sobran([[0, 0], [1, 1]]) = [0]; los_que_sobran([[1, 0], [0, 1]]) = []; los_que_sobran([[1, 2, 3], [4, 5, 6], [7, 8, 9]]) = [2]
 pista: Este código compara cada uno con los guardados, y solo ve los repetidos exactos. ¿Cómo se sabe si uno dice algo que los guardados no decían?
 pista: Si al añadirlo el rango sube, decía algo. Compara `escalonar(utiles + [ticket])[1]` con cuántos hay guardados.
 ```
 
 ```empieza
-def sobran(tickets):
+def los_que_sobran(tickets):
     utiles = []
     fuera = []
     for i, ticket in enumerate(tickets):
@@ -460,7 +460,7 @@ def sobran(tickets):
 ```
 
 ```resuelto
-def sobran(tickets):
+def los_que_sobran(tickets):
     utiles = []
     fuera = []
     for i, ticket in enumerate(tickets):
@@ -479,7 +479,7 @@ Dos personas han apuntado el consumo del bar por su cuenta, y sus tablas no se p
 
 ```problema
 clase: Darle la vuelta
-casos: dicen_lo_mismo([[2, 1], [1, 3]], [[3, 4], [1, -2]]) = True; dicen_lo_mismo([[1, 2]], [[2, 4], [3, 6]]) = True; dicen_lo_mismo([[1, 2]], [[1, 3]]) = False; dicen_lo_mismo([[1, 0, 1], [0, 1, 1]], [[1, 1, 2], [1, -1, 0]]) = True; dicen_lo_mismo([[1, 0, 1], [0, 1, 1]], [[1, 1, 2], [1, -1, 1]]) = False
+casos: dicen_lo_mismo([[2, 1], [1, 3]], [[3, 4], [1, -2]]) = True; dicen_lo_mismo([[1, 2]], [[2, 4], [3, 6]]) = True; dicen_lo_mismo([[1, 2]], [[1, 3]]) = False; dicen_lo_mismo([[1, 3]], [[1, 2]]) = False; dicen_lo_mismo([[1, 0, 1], [0, 1, 1]], [[1, 1, 2], [1, -1, 0]]) = True; dicen_lo_mismo([[1, 0, 1], [0, 1, 1]], [[1, 1, 2], [1, -1, 1]]) = False
 pista: En «Entender» hay una frase sobre la tabla limpia que lo resuelve casi todo. Este código compara las tablas limpias enteras, y falla en un caso. ¿Cuántas filas tiene cada una?
 pista: Una tiene una fila de más, que se queda en ceros. Compara solo las que dicen algo: `limpia[:rango]`.
 ```
@@ -517,29 +517,30 @@ La última columna se queda siempre libre: se puede elegir. Con 1 en la última 
 ```problema
 clase: Combinarlo
 casos: ajustar([[3, 0, -1, 0], [8, 0, 0, -2], [0, 2, -2, -1]]) = [1, 5, 3, 4]; ajustar([[2, 0, -2], [0, 2, -1]]) = [2, 1, 2]; ajustar([[1, 0, -1, 0], [4, 0, 0, -2], [0, 2, -2, -1]]) = [1, 2, 1, 2]; ajustar([[2, 0, -1, 0], [3, 1, 0, -2], [0, 1, 0, -1]]) = [1, 3, 2, 3]
-pista: Este código deja un 1 en la última y saca las demás. Imprime `partes` con el propano: 1/4, 5/4, 3/4 y 1. ¿Por cuánto hay que multiplicarlas para que todas sean enteras?
-pista: Por el múltiplo común más pequeño de los números de abajo, `x.denominator`. Es `lcm`, de `math`, y admite varios a la vez: `lcm(*lista)`.
+pista: Este código deja un 1 en la última y saca las demás. Con el propano da 1/4, 5/4, 3/4 y 1. ¿Por cuánto hay que multiplicarlas para que todas sean enteras?
+pista: Por el múltiplo común más pequeño de los números de abajo, `x.denominator`. El de dos números es `a * b // mcd(a, b)`. Empieza con 1, y ve juntándolos uno a uno.
 ```
 
 ```empieza
 from fractions import Fraction
-from math import lcm
-
-def ajustar(tabla):
-    limpia, rango = escalonar(tabla)
-    partes = [-fila[-1] for fila in limpia[:rango]] + [1]
-    return partes
-```
-
-```resuelto
-from fractions import Fraction
-from math import lcm
 
 def ajustar(tabla):
     limpia, rango = escalonar(tabla)
     partes = [-fila[-1] for fila in limpia[:rango]] + [Fraction(1)]
-    veces = lcm(*[x.denominator for x in partes])
-    return [int(x * veces) for x in partes]
+    veces = 1
+    return [x * veces for x in partes]
+```
+
+```resuelto
+from fractions import Fraction
+
+def ajustar(tabla):
+    limpia, rango = escalonar(tabla)
+    partes = [-fila[-1] for fila in limpia[:rango]] + [Fraction(1)]
+    veces = 1
+    for x in partes:
+        veces = veces * x.denominator // mcd(veces, x.denominator)
+    return [x * veces for x in partes]
 ```
 
 En clase de química se hace a tanteo. Con tres elementos se puede. Los programas de laboratorio lo hacen así, y no les importa que haya diez.
@@ -549,7 +550,7 @@ En clase de química se hace a tanteo. Con tres elementos se puede. Los programa
 Esta versión se ahorra una variable: en vez de `rango` usa `j` para saber dónde va cada fila. En los tres casos de abajo acierta.
 
 ```rompe
-casos: escalonar([[2, 1], [1, 3]])[1] = 2; escalonar([[1, 2, 3], [4, 5, 6], [7, 8, 9]])[1] = 2; escalonar([[1, 2], [3, 6]])[1] = 1
+casos: escalonar([[2, 1], [1, 3]]) = ([[1, 0], [0, 1]], 2); escalonar([[1, 2, 3], [4, 5, 6], [7, 8, 9]]) = ([[1, 0, -1], [0, 1, 2], [0, 0, 0]], 2); escalonar([[1, 2], [3, 6]]) = ([[1, 2], [0, 0]], 1)
 rompe: [[1, 2, 3], [2, 4, 1]]
 vale: len(a) > 0 and len(a[0]) > 0 and all(len(f) == len(a[0]) for f in a) | Todas las filas tienen que medir lo mismo, y tiene que haber alguna.
 pista: En los tres casos, si una columna se queda sin fila es la última. ¿Y si se queda sin fila una de en medio?

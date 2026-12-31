@@ -90,8 +90,8 @@ Cuando la tabla de la izquierda se limpia, la foto se endereza. Lo que ha hecho 
 8: La izquierda no ha llegado a ser la identidad: hay una fila de ceros.
 9: La tabla lo aplastaba todo en una línea, y no se sabe de dónde venía cada punto. Se detiene.
 10: Se queda con la parte de la derecha.
-fin si inicio["a"] == [[2, 1], [1, 1]]: Devuelve la que endereza la foto: quien está en (x, y) venía de (x − y, 2y − x).
-fin: Devuelve la que lo deshace.
+fin si inicio["a"] == [[2, 1], [1, 1]]: Devuelve {valor}. Es la que endereza la foto: quien está en (x, y) venía de (x − y, 2y − x).
+fin: Devuelve {valor}. Es la que lo deshace.
 ```
 
 ```pregunta
@@ -144,7 +144,7 @@ La identidad de la derecha son preguntas: de dónde venía el (1, 0) y de dónde
 ```cambiar
 funcion: resolver_varios
 pista: Hay una sola línea que decide qué se pega a la derecha.
-casos: resolver_varios([[2, 1], [1, 1]], [[7, 5], [4, 3]]) = [[3, 2], [1, 1]]; resolver_varios([[2, 1], [1, 3]], [[7], [11]]) = [[2], [3]]; resolver_varios([[2, 1], [1, 1]], [[1, 0], [0, 1]]) = [[1, -1], [-1, 2]]; resolver_varios([[1, 2], [2, 4]], [[1], [1]]) = ValueError
+casos: resolver_varios([[2, 1], [1, 1]], [[7, 5], [4, 3]]) = [[3, 2], [1, 1]]; resolver_varios([[2, 1], [1, 3]], [[7], [11]]) = [[2], [3]]; resolver_varios([[2, 1], [1, 1]], [[1, 0], [0, 1]]) = [[1, -1], [-1, 2]]; resolver_varios([[0, 1], [2, 0]], [[3, 0, 1], [4, 2, 6]]) = [[2, 1, 3], [3, 0, 1]]
 ```
 
 ```inicio
@@ -175,11 +175,11 @@ Con esto, las tres funciones son la misma. Si a la derecha va una columna, es `r
 inversa([[1, 2], [2, 4]]) = ValueError | Correcto. Aplasta todos los puntos en una línea, y de ahí no se vuelve.
 inversa([[0, 1], [1, 0]]) == [[0, 1], [1, 0]] = True | Correcto. Cambia x por y. Si lo haces dos veces, vuelves a estar como al principio: es su propia inversa.
 round(float(inversa([[1, 1], [1, 1.001]])[0][0])) = 1001 | Correcto, pero ojo. La tabla casi aplasta los puntos. Para deshacerlo hay que multiplicar por mil, y también se multiplica por mil cualquier error que traigan los datos.
-[len(fila) for fila in inversa([[1, 2], [3, 4], [5, 6]])] = [2, 2, 2] | Falla. No es cuadrada, y devuelve una tabla sin sentido. No avisa.
+inversa([[1, 2], [3, 4], [5, 6]])[0] = [-3, 2] | Falla. No es cuadrada, y devuelve una tabla sin sentido. No avisa.
 ```
 
 ```arreglo
-caso: [len(fila) for fila in inversa([[1, 2], [3, 4], [5, 6]])]
+caso: inversa([[1, 2], [3, 4], [5, 6]])[0]
 pista: Con tres filas pega una identidad de 3. ¿Qué son entonces las tres primeras columnas?
 idea: Son las dos tuyas y una de la identidad, y al limpiarlas parece que todo ha ido bien. Hay que mirar antes que sea cuadrada, y negarse.
 prueba: inversa_comprobando([[1, 2], [3, 4], [5, 6]]) = ValueError; inversa_comprobando([[2, 1], [1, 1]]) == [[1, -1], [-1, 2]] = True; inversa_comprobando([[1, 2, 3], [4, 5, 6]]) = ValueError
@@ -207,13 +207,14 @@ tipo: Punto de partida
 con: escalonar, resolver
 mide: restas de filas = 17; restas de filas = 17
 datos: [[2, 1], [1, 1]]; [[1, 2, 3], [0, 1, 4], [5, 6, 0]]; [[4, 2], [2, 3]]
-iguales: len(a) == len(a[0]) and escalonar(a)[1] == len(a)
+la-oficial-usa: escalonar
+iguales: len(a) == len(a[0]) == escalonar(a)[1]
 ```
 
 ```predecir
 pregunta: Con una tabla de 3 por 3, la oficial resta 6 veces una fila de otra. ¿Y esta?
 respuesta: 18
-comprobar: veces 1 [escalonar([[0, 0], [0, 0]]) for _ in range(3) for _ in range(6)]
+comprobar: veces 17 inversa_por_columnas([[2, 1, 1], [1, 3, 2], [1, 0, 4]])
 si 6: Eso es para una columna. ¿Cuántas hay?
 si 9: Son tres sistemas. ¿Cuántas restas hace cada uno?
 pista: Limpia la misma tabla una vez por cada columna.
@@ -233,7 +234,8 @@ Cada número de la inversa es un determinante dividido entre otro. Se tapa una f
 ```variante
 funcion: inversa_con_determinantes
 tipo: Otra idea
-mide: vueltas = todas; determinantes = 10
+la-oficial-usa: escalonar
+mide: restas de filas = 17; determinantes = 9
 datos: [[2, 1], [1, 1]]; [[1, 2, 3], [0, 1, 4], [5, 6, 0]]; [[4, 2], [2, 3]]
 iguales: len(a) == len(a[0]) > 1 and determinante_rapido(a) != 0
 ```
@@ -317,7 +319,7 @@ explicacion: Miles de veces. Y las fracciones de la tuya llegan a tener más de 
 ### Qué límites quita
 
 ```destinos
-[len(fila) for fila in inversa([[1, 2], [3, 4], [5, 6]])] = [2, 2, 2] → np.linalg.inv([[1, 2], [3, 4], [5, 6]]) = LinAlgError | Avisa | Dice que la última matriz tiene que ser cuadrada.
+inversa([[1, 2], [3, 4], [5, 6]])[0] = [-3, 2] → np.linalg.inv([[1, 2], [3, 4], [5, 6]]) = LinAlgError | Avisa | Dice que la última matriz tiene que ser cuadrada.
 float(abs(np.linalg.inv([[0.1, 0.7], [0.3, 2.1]])).max()) > 1e15 = True | Aparece | La segunda fila es tres veces la primera: no hay inversa. Pero en decimales no lo son del todo, y devuelve números con dieciséis cifras. No hay ningún aviso.
 ```
 
@@ -342,6 +344,10 @@ de_mas > 100 * directo
 
 ```salida
 True
+```
+
+```python-nuevo
+`timeit.timeit`: Ejecuta algo tantas veces como diga `number` y devuelve cuántos segundos ha tardado.
 ```
 
 `any` ha parado en el primero. El otro ha mirado los doscientos mil, ha guardado casi todos y los ha contado, para acabar diciendo que hay más de cero.
@@ -478,7 +484,7 @@ Una misma letra no se convierte siempre en el mismo número: depende de cuál le
 Quien escribió esta versión no quiso pegar las dos tablas: las lleva aparte, y repite cada paso en las dos. En los tres casos de abajo acierta.
 
 ```rompe
-casos: inversa([[2, 1], [1, 1]]) == [[1, -1], [-1, 2]] = True; inversa([[1, 0], [2, 1]]) == [[1, 0], [-2, 1]] = True; inversa([[1, 2], [2, 4]]) = ValueError
+casos: inversa([[2, 1], [1, 1]]) = [[1, -1], [-1, 2]]; inversa([[1, 0], [2, 1]]) = [[1, 0], [-2, 1]]; inversa([[1, 2, 0], [0, 1, 0], [0, 0, 1]]) = [[1, -2, 0], [0, 1, 0], [0, 0, 1]]
 rompe: [[0, 1], [1, 0]]
 vale: len(a) > 0 and all(len(f) == len(a) for f in a) | La tabla tiene que tener tantas filas como columnas.
 pista: Hay tres cosas que se hacen con las filas. ¿Se hacen las tres en las dos tablas?

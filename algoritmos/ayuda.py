@@ -393,7 +393,9 @@ AYUDA = {
     "identidad": """La tabla que no cambia nada: un 1 en la diagonal y ceros en lo demás.
 
     >>> identidad(2)
-    [[1, 0], [0, 1]]""",
+    [[1, 0], [0, 1]]
+
+    Multiplicar por ella es como multiplicar por 1.""",
     "inversa": """La tabla que deshace lo que hace otra.
 
     >>> inversa([[2, 1], [1, 1]]) == [[1, -1], [-1, 2]]

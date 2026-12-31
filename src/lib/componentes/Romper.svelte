@@ -71,7 +71,9 @@
 					mensaje =
 						resultado === null
 							? `¡Rota! Con ${expresion} falla. ${explicar(r, funcion)}`
-							: `¡Rota! Con ${expresion} da ${resultado}, y debe dar ${r.esperado}.`;
+							: `¡Rota! Con ${expresion} da ${resultado}, y debe ${
+									/^\w+Error$/.test(r.esperado) ? 'detenerse con' : 'dar'
+								} ${r.esperado}.`;
 					alRomper();
 				}
 			}
