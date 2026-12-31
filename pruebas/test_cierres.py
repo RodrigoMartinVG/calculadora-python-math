@@ -21,10 +21,13 @@ def bloque(texto, nombre):
 @pytest.mark.parametrize("archivo", CIERRES, ids=lambda archivo: archivo.parent.name)
 def test_la_solucion_da_la_respuesta(archivo):
     texto = archivo.read_text()
-    respuesta = ast.literal_eval(re.search(r"^respuesta: (.+)$", texto, re.MULTILINE)[1])
+    escrita = re.search(r"^respuesta: (.+)$", texto, re.MULTILINE)[1]
     ambiente = {nombre: getattr(algoritmos, nombre) for nombre in algoritmos.__all__}
     exec(bloque(texto, "solucion"), ambiente)
-    assert ambiente["respuesta"] == respuesta
+    try:
+        assert ambiente["respuesta"] == ast.literal_eval(escrita)
+    except ValueError:  # un objeto, como una fracción, va como se escribe
+        assert str(ambiente["respuesta"]) == escrita
     if inicio := bloque(texto, "inicio"):
         assert bloque(texto, "solucion").startswith(inicio)
     for titulo in ("Enunciado", "Escalón", "Pista", "Solución", "Después"):

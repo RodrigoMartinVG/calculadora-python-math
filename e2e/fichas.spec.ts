@@ -78,6 +78,23 @@ const FICHAS = {
 		'en 4 vueltas, más 16 del bucle de dentro'
 	],
 	'distancia-de-edicion': ["distancia('cero', 'perro') = 2", 'en 30 llamadas'],
+	'fracciones-exactas': ['Fraccion(1, 3) + Fraccion(1, 6) = 1/2', ''],
+	'suma-y-producto-de-polinomios': [
+		'Polinomio([1, 2]) * Polinomio([1, 3]) = Polinomio([1, 5, 6])',
+		'en 2 vueltas, más 4 del bucle de dentro'
+	],
+	'division-de-polinomios': [
+		'dividir([1, 5, 6], [1, 2]) = ([1.0, 3.0], [0.0])',
+		'en 2 vueltas, más 4 del bucle de dentro'
+	],
+	'operaciones-con-conjuntos': [
+		'interseccion([12, 27, 5, 40, 33], [27, 3, 40, 19, 8]) = {27, 40}',
+		'en 5 vueltas'
+	],
+	relaciones: [
+		'clases(elementos, relacion) = [{23, 24, 27}, {31, 38}, {45}]',
+		'en 6 vueltas, más 18 del bucle de dentro'
+	],
 	'subarreglo-maximo': ['mejor_tramo([2, -5, 4, -1, 3, -6, 5, -2]) = 6', 'en 8 vueltas'],
 	'juego-de-la-vida': ['vida(tablero) = 5 filas de 5', 'en 5 vueltas, más 25 del bucle de dentro']
 };
@@ -600,7 +617,8 @@ test('se siguen las llamadas de una función que se llama a sí misma @telefono'
 test('una etapa entera no dice que falte nada', async ({ page }) => {
 	for (const [etapa, cuantas] of [
 		[6, 6],
-		[7, 5]
+		[7, 5],
+		[8, 5]
 	] as const) {
 		await page.goto(`aprender/${etapa}`);
 		await expect(page.locator('main li')).toHaveCount(cuantas);
@@ -741,6 +759,60 @@ test('las tablas de comparar textos se rellenan con lo que se escribe @telefono'
 	await revisar(page);
 	await ejecutar('ordenador', 'computadora');
 	await expect(page.getByText('El dibujo sale con dos palabras de entre 1 y 10')).toBeVisible();
+});
+
+test('los dibujos de los objetos cambian al tocarlos y cuentan otra vez @telefono', async ({
+	page
+}) => {
+	const paso = page.getByRole('slider', { name: 'Paso' });
+	const dado = page.locator('p.resultado');
+	const tocar = (name: string | RegExp) => page.locator('.dibujo').getByRole('button', { name });
+
+	await page.goto('fichas/fracciones-exactas/ejecutar');
+	await tocar('La segunda: 3 de 6').click();
+	await expect(dado).toHaveText('Fraccion(1, 3) + Fraccion(3, 6) = 5/6');
+	await paso.press('End');
+	await expect(page.locator('.escena').getByRole('img')).toHaveAccessibleName(/Juntas, 5 de 6/);
+	expect(await fuera(page)).toEqual([]);
+
+	await page.goto('fichas/suma-y-producto-de-polinomios/ejecutar');
+	await tocar('otro, posición 1: 3').click();
+	await expect(dado).toContainText('Polinomio([1, 2]) * Polinomio([1, 4]) = Polinomio([1, 6, 8])');
+	await paso.press('End');
+	await expect(page.locator('.escena')).toContainText('x² + 6x + 8');
+	expect(await fuera(page)).toEqual([]);
+
+	await page.goto('fichas/division-de-polinomios/ejecutar');
+	await tocar('p, posición 2: 6').click();
+	await expect(dado).toContainText('dividir([1, 5, 7], [1, 2]) = ([1.0, 3.0], [1.0])');
+	await paso.press('End');
+	await expect(page.locator('.escena')).toContainText('(x + 2) · (x + 3) + 1');
+	expect(await fuera(page)).toEqual([]);
+
+	await page.goto('fichas/operaciones-con-conjuntos/ejecutar');
+	await tocar('b, posición 0: 27').click();
+	await expect(dado).toContainText('[28, 3, 40, 19, 8]) = {40}');
+	await paso.press('End');
+	await expect(page.locator('.escena')).toContainText(/con los cajones\s*5 miradas/);
+	await expect(page.locator('.escena')).toContainText(/buscando en la lista\s*23 miradas/);
+	expect(await fuera(page)).toEqual([]);
+	await revisar(page);
+});
+
+test('una regla que no reparte bien se nota en el dibujo @telefono', async ({ page }) => {
+	await page.goto('fichas/relaciones/ejecutar');
+	const paso = page.getByRole('slider', { name: 'Paso' });
+	const regla = (name: string) => page.getByRole('button', { name, exact: true });
+	const escena = page.locator('.escena');
+	await expect(regla('Misma década')).toHaveAttribute('aria-pressed', 'true');
+	await regla('Los dos pares o los dos impares').click();
+	await paso.press('End');
+	await expect(page.locator('.frase')).toContainText('Devuelve [{23, 27, 31, 45}, {24, 38}].');
+	await regla('Se llevan 5 o menos').click();
+	await paso.press('End');
+	await expect(escena).toContainText('27, en más de una mesa.');
+	expect(await fuera(page)).toEqual([]);
+	await revisar(page);
 });
 
 test('un texto se escribe entre comillas, y si no, se dice', async ({ page }) => {

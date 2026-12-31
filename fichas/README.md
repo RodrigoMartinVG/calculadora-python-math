@@ -102,6 +102,21 @@ En los tres bloques, además de las variables, están `inicio`, con lo que recib
 
 Si la función se llama a sí misma, cambian tres cosas. Los pasos entran en cada llamada, con sus propias variables, y `veces` cuenta las de todas. Las líneas de otra función de la ficha, como `mezclar`, también son pasos si hay frases para ellas, y si no se pasan por alto. Y en lugar de vueltas se cuentan llamadas: `veces 15 mergesort([2, 1])`, con la primera línea de la función.
 
+## Cuando el algoritmo es una clase
+
+`funcion` es el nombre de la clase, y el código se enseña entero, con sus líneas en blanco, que también se cuentan. Como no se la llama igual que a una función, la cabecera dice qué se ejecuta:
+
+```
+funcion: Fraccion
+llamada: Fraccion(a, b) + Fraccion(c, d)
+entradas: a = 1, b = 3, c = 1, d = 6
+```
+
+- **`llamada`** es una expresión con los nombres de `entradas`. Es lo que se sigue en «Ejecutar» y lo que se escribe encima. Cada método es una llamada más, con sus pasos.
+- **Un objeto se ve por dentro**, con lo que se lee en el código. Las frases usan `{self.num}`, y no `{self}`.
+- **Una variante** puede ser otra clase o una función suelta. `llama` dice cómo se la llama, si no es como a la oficial, y `compara`, cuándo dan lo mismo: `una` es lo que da la oficial y `otra`, lo que da la variante. Por ejemplo, `compara: [una.num, una.den] == otra`.
+- **Un problema** también puede pedir una clase. Cada caso crea lo que necesita, y el resultado va como lo escribe `str`: `Hora(23, 50) + 15 = 00:05`.
+
 ## Las variantes
 
 Van después de «Llevar al límite», cuando ya se entiende la oficial y se sabe dónde falla. Se enseñan de dos en dos: la oficial a un lado, la variante al otro y las líneas distintas marcadas. Las dos se ejecutan con los mismos datos.

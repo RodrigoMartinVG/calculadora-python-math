@@ -833,7 +833,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 
 **Presentación.** Escribe `1/2 + 1/3 + 1/6 == 1` y Python contesta `False`. No es un fallo: de fracciones no sabe nada, y las convierte en decimales, que se cortan. Python conoce los números, los textos y las listas. De fracciones, polinomios, horas o cartas de una baraja no sabe nada, hasta que alguien se lo enseña. En esta etapa lo haces tú: dices qué lleva dentro cada cosa, cómo se escribe y qué quiere decir `+` entre dos. Después se usan como si hubieran venido con Python.
 
-**Problema de cierre.** Sumar 1 + 1/2 + 1/3 + … + 1/20 de forma exacta, y ver cuánto se equivocan los decimales.
+**Problema de cierre.** Una torre de libros que sobresale de la mesa: cuánto se puede asomar con veinte. Es la mitad de 1 + 1/2 + 1/3 + … + 1/20, que hay que sumar de forma exacta para ver cuánto se equivocan los decimales.
 
 **El laboratorio gana.** Operar con fracciones y polinomios escribiendo `+` y `*`, y con conjuntos. «Lo que hay definido» enseña un objeto por dentro.
 
@@ -841,7 +841,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 
 **Respuesta.** Con una clase: se dice qué guarda cada objeto y qué sabe hacer. Lo que guarda se prepara una vez, al crearlo, y ahí se decide que no pueda existir uno mal hecho. Lo que sabe hacer son funciones que reciben el objeto, y algunas tienen nombres que Python reconoce: `__add__` es lo que ejecuta cuando encuentra un `+`. A partir de ahí el resto del programa no necesita saber cómo está hecho. Es la misma idea de siempre, dar nombre a algo para no tener que pensarlo dos veces. Una función le da nombre a unos pasos, y una clase, a unos datos con sus pasos.
 
-**Problemas mezclados.** Una hora que da la vuelta a medianoche (`Hora`), los cromos que faltan (`cromos_que_faltan`), lo que comparten dos polinomios (`mcd_polinomios`), palabras con las mismas letras (`anagramas`), quién ha ganado (`Marcador`) y una hoja de sudoku (`sudoku_sin_fallos`).
+**Problemas mezclados.** Una hora que da la vuelta a medianoche (`Hora`), quién no ha contestado (`sin_contestar`), lo que comparten dos polinomios (`mcd_polinomios`), palabras con las mismas letras (`anagramas`), quién va primero en una liga (`Equipo`) y una hoja de sudoku (`sudoku_sin_fallos`).
 
 ### 8.1 Fracciones exactas
 
@@ -868,10 +868,10 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Sabrás explicar por qué** multiplicar polinomios es multiplicar números sin llevar.
 - **Se empieza por** un huerto cuadrado al que se le añaden 2 metros por un lado y 3 por el otro. Su lado no se sabe, y aun así se puede decir cuánto mide todo. 12 × 13 da 156, y (x + 2)(x + 3), 1, 5 y 6.
 - **Python nuevo:** `__call__`, `enumerate`.
-- **Dibujo:** la tabla de todos los productos. Los que van a la misma potencia caen en la misma diagonal, y debajo se van sumando. *Pregunta:* ¿A qué potencia va este producto?
+- **Dibujo:** los productos, uno por fila, como en una multiplicación a mano. Los que van a la misma potencia caen en la misma columna, y debajo se van sumando. *Pregunta:* ¿A qué potencia va este producto?
 - **Cambiar:** sumar polinomios de distinto grado (`__add__`).
-- **Al límite:** Los ceros de delante hacen parecer mayor el grado. Con mil coeficientes en cada uno son más de un millón de productos. Y si cambia la lista con la que se creó, cambia el polinomio.
-- **Se resuelve:** quitar los ceros de delante (`PolinomioLimpio`), multiplicar dos números enormes en lugar de dos listas (`multiplicar_de_golpe`) y guardar una copia (`PolinomioConCopia`).
+- **Al límite:** Los ceros de delante hacen parecer mayor el grado. Con mil coeficientes en cada uno son más de un millón de productos.
+- **Se resuelve:** quitar los ceros de delante (`PolinomioLimpio`) y multiplicar dos números enormes en lugar de dos listas (`multiplicar_de_golpe`).
 - **Variantes:** cada coeficiente de una vez (`multiplicar_por_columnas`) y con tres productos en lugar de cuatro (`karatsuba`).
 - **En la práctica:** `polymul`, de NumPy, y las expresiones de SymPy.
 - **Se mide:** multiplicar dos polinomios largos con la tuya y con NumPy.
@@ -892,9 +892,9 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Se resuelve:** quitar los ceros de delante (`dividir_sin_ceros`) y dividir con fracciones (`dividir_exacto`).
 - **Variantes:** llamándose a sí misma (`dividir_recursivo`) y escribiendo el cociente encima del dividendo (`dividir_en_su_sitio`).
 - **En la práctica:** `polydiv`, de NumPy, y `div`, de SymPy.
-- **Se mide:** dividir con la tuya y con NumPy.
+- **Se mide:** dividir con la tuya y con NumPy, que aquí apenas gana.
 - **Una costumbre:** recoger solo el error que esperas.
-- **Resolver:** quitar una solución que ya se conoce (`las_que_quedan`), probar varias sin que se pare (`cuales_dividen`), un número en otra base (`en_base`) y el código que descubre un mensaje estropeado (`codigo_de_control`).
+- **Resolver:** quitar una solución que ya se conoce (`las_que_quedan`), probar varias sin que se pare (`cuales_dividen`), pasar un polinomio a otro punto de partida (`desde_otro_momento`) y el código que descubre un mensaje estropeado (`codigo_de_control`).
 - **Rómpelo:** divide solo el primer coeficiente. Falta un caso: que el divisor no empiece por 1.
 
 ### 8.4 Operaciones con conjuntos
@@ -902,10 +902,10 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 `interseccion(a, b)`
 
 - **Sabrás explicar por qué** un conjunto responde si algo está sin mirarlo todo.
-- **Se empieza por** dos listas de invitados. ¿A quién conocéis los dos? Con listas se mira cada nombre contra todos los demás.
+- **Se empieza por** un cambio de cromos: los que te faltan y los que a otra persona le sobran. Con dos listas se mira cada cromo contra todos los demás.
 - **Python nuevo:** `set`, `add`, y las operaciones `|`, `&` y `-`.
-- **Dibujo:** un armario con casillas: a cada cosa le toca una, y se sabe cuál con una cuenta. Al lado, la lista. *Compara:* cuánto mira la lista y cuánto el conjunto. *Pregunta:* ¿En qué casilla hay que mirar?
-- **Cambiar:** lo que está en uno y no en el otro (`diferencia`).
+- **Dibujo:** una cajonera con diez cajones: a cada cromo le toca el de su última cifra. Debajo, dos barras. *Compara:* cuánto se mira con los cajones y cuánto buscando en la lista. *Pregunta:* ¿En qué cajón hay que mirar?
+- **Cambiar:** los que están en una sola de las dos listas (`en_una_sola`).
 - **Al límite:** Una lista no puede ser elemento de un conjunto. Se pierden el orden y las veces.
 - **Se resuelve:** con parejas en lugar de listas (`interseccion_de_filas`), y con una lista que conserva el orden (`interseccion_en_orden`).
 - **Variantes:** con listas (`interseccion_con_listas`) y con las dos ordenadas, avanzando con dos dedos (`interseccion_ordenada`).
@@ -913,16 +913,16 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Se mide:** buscar en una lista y en un conjunto.
 - **Una costumbre:** elegir dónde se guarda algo por lo que se le va a preguntar.
 - **Resolver:** si hay repetidos (`hay_repetidos`), la racha más larga (`racha_mas_larga`), a quién puedes conocer (`amigos_de_amigos`) y las letras que faltan (`letras_que_faltan`).
-- **Rómpelo:** en lugar de comparar cosas compara cuántas hay. Falta un caso: mismo tamaño y distinto contenido.
+- **Rómpelo:** junta las dos listas y se queda con lo que sale dos veces. Falta un caso: uno repetido en la misma lista.
 
 ### 8.5 Relaciones
 
 `clases(elementos, relacion)`
 
 - **Sabrás explicar por qué** una equivalencia reparte todo en grupos que no se pisan.
-- **Se empieza por** una caja de tornillos: dos van juntos si miden lo mismo. Y una fiesta: dos van juntos si se conocen. Con los tornillos sale un reparto, y con la fiesta, no.
-- **Python nuevo:** `all`, `any`.
-- **Dibujo:** los elementos en círculo, con una línea entre los que se relacionan. Los grupos se colorean según se encuentran. *Deja tocar:* quita una línea y mira qué se rompe. *Pregunta:* ¿Quién va en su grupo?
+- **Se empieza por** una cena para seis personas de distintas edades, repartidas en mesas. Con la regla «son de la misma década» sale un reparto. Con «se llevan 5 años o menos», no hay ninguno bueno.
+- **Python nuevo:** `lambda` con dos datos, `all`, `any` y, en una variante, `break`.
+- **Dibujo:** las personas en círculo, con una línea entre las que van juntas, y las mesas debajo. *Deja tocar:* cambia la regla y mira quién acaba en dos mesas, o en ninguna. *Pregunta:* ¿Quién se sienta con esta persona?
 - **Cambiar:** decir si una relación sirve para ordenar (`es_orden`).
 - **Al límite:** Si la relación no es transitiva, los grupos se pisan y el resultado engaña. Con muchos elementos y muchos grupos se compara demasiado.
 - **Se resuelve:** comprobarlo antes (`clases_revisadas`) y juntar a los que se relacionan a través de otros (`clases_en_cadena`).

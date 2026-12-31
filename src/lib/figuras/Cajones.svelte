@@ -88,6 +88,7 @@
 				aria-label="Cajón {c}: {repartidos ? suyos.join(', ') || 'vacío' : 'sin llenar'}"
 				onclick={() => alElegir?.(`${c}`)}
 			>
+				<small>{c}</small>
 				<span class="dentro">
 					{#if repartidos}
 						{#each suyos as n (n)}
@@ -95,11 +96,10 @@
 								class={{ hallado: c === abierto && n === ahora, comun: fin && comunes.includes(n) }}
 							>
 								{n}
-							</i>
+							</i>{' '}
 						{/each}
 					{/if}
 				</span>
-				<small>{c}</small>
 			</button>
 		{/each}
 	</div>
@@ -211,7 +211,9 @@
 		border-radius: 3px;
 		animation: cae 0.4s ease-out;
 	}
+	/* Va antes en el texto, para leer primero qué cajón es, y se ve debajo. */
 	.cajon small {
+		grid-row: 2;
 		font: 500 0.6875rem var(--mono);
 		color: var(--gris);
 		border-top: 1px solid var(--linea);

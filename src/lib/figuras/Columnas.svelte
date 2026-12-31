@@ -72,6 +72,7 @@
 					class={[hueco.estado, { dicho: hueco.dicho, largo: (hueco.texto?.length ?? 0) > 4 }]}
 					disabled={!hueco.alPulsar}
 					aria-label={hueco.nombre}
+					aria-hidden={!hueco.nombre && hueco.texto === undefined}
 					onclick={hueco.alPulsar}
 				>
 					{#if hueco.posicion !== undefined}<small>{hueco.posicion}</small>{/if}

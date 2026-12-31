@@ -69,7 +69,19 @@ Las fichas nacen ya completas, con los nueve pasos y «Rómpelo». No habrá que
   - [x] Seis botones decían «Lo construirás en la etapa 5» o «en la etapa 6», que ya están hechas. Quitado, y una prueba avisa si vuelve a pasar
   - [x] La norma para los botones que vengan: escriben Python y sus librerías directamente. Está en [docs/laboratorio.md](docs/laboratorio.md#qué-hacer-con-algo-que-ya-existe)
   - [x] Todo comprobado en Chrome, en Safari y en un teléfono simulado
-- [ ] Entrega 30. **La etapa 8, Construir objetos**: sus cinco fichas, los mezclados y el cierre. La web aprende a enseñar código con clases, y un objeto por dentro
+- [ ] Entrega 30. **La etapa 8, Construir objetos**: sus cinco fichas, los mezclados y el cierre. En marcha
+  - [x] Qué lleva cada una, en [docs/recorrido.md](docs/recorrido.md#etapa-8-construir-objetos)
+  - [x] Lo que la web tiene que aprender: código con clases, un algoritmo que se llama con `+` o con `*`, y reglas y conjuntos como dato
+  - [x] Fracciones, con dos barras que se parten hasta que sus trozos miden lo mismo
+  - [x] Producto de polinomios, con cada producto en la columna de su potencia
+  - [x] División de polinomios, con una fila por resta, como en el papel
+  - [x] Conjuntos, con una cajonera, y al lado lo que costaría buscar en la lista
+  - [x] Relaciones, con seis personas y las mesas que salen de cada regla
+  - [x] Seis problemas mezclados, y el cierre: cuánto puede sobresalir una torre de libros
+  - [x] El laboratorio enseña un objeto por dentro, en la memoria y en el paso a paso: `c.saldo` pasa de 100 a 70
+  - [x] En Consulta, un tema nuevo: «Conjuntos y grupos»
+  - [ ] Una lectura de principio a fin
+  - [ ] Todo comprobado en Chrome, en Safari y en un teléfono simulado
 - [ ] Recoger lo que digas del bloque
 
 **Una estética más industrial, y un laboratorio más directo** · Por revisar
@@ -307,7 +319,7 @@ El orden del 3 al 7 puede cambiar con lo que diga tu prueba. La regla es la de s
 | 5. Acercarse | 7 de 7 |
 | 6. Recursión | 6 de 6 |
 | 7. Recordar | 5 de 5 |
-| 8. Construir objetos | 0 de 5 |
+| 8. Construir objetos | 5 de 5 |
 | 9. Transformar | 0 de 5 |
 | 10. Restos y secretos | 0 de 8 |
 | 11. Estructuras por dentro | 0 de 6 |
@@ -324,6 +336,7 @@ Lo que se decidió distinto de lo previsto, y por qué.
 | Fecha | Cambio | Motivo |
 |---|---|---|
 | 31 dic 2026 | Un [bloque 5](#bloque-5-calcular-cada-día-y-conocer-python), después de la etapa 16: calcular cada día y un paseo por Python | Salió de analizar tus ideas para más adelante. Lo decidiste así, y no repartido entre las etapas, para terminar antes lo que está empezado |
+| 31 dic 2026 | El cierre de la etapa 8 es una torre de libros que sobresale de la mesa, y no la suma suelta de 1 + 1/2 + … + 1/20 | Es la misma cuenta, pero con algo que se quiere saber: cuánto se puede asomar sin que se caiga |
 | 31 dic 2026 | Tres arreglos del laboratorio van ya, entre la entrega 29 y la 30 | Dos son errores: cuentas falsas con decimales y avisos que ya no eran verdad. El tercero es una norma, y si espera, habría que rehacer lo que se añada de aquí a la etapa 16 |
 | 31 dic 2026 | En la distancia de edición, «Cambiar» pide que cambiar dos letras de sitio cueste 1, y no que cambiar una cueste 2 | Que cueste 2 es la ficha de antes con otras palabras: pasa a los problemas. Escribir «teh» por «the» es un fallo muy común, y cuesta uno arreglarlo |
 | 31 dic 2026 | En la subsecuencia, lo que se rompe es mirar solo qué letras comparten, sin el orden | Lo previsto, ir cogiendo la primera que coincide, puede dar otra respuesta igual de buena, y no se sabría si es un fallo |
