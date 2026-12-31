@@ -990,7 +990,7 @@ test('en un reloj se salta hasta caer en el 1, o se ve que no se puede @telefono
 	await page.getByRole('textbox', { name: 'restos', exact: true }).fill('[1, 0]');
 	await page.getByRole('textbox', { name: 'modulos', exact: true }).fill('[4, 6]');
 	await page.getByRole('button', { name: 'Ejecutar' }).click();
-	await expect(page.locator('p.resultado')).toContainText('[1, 0], [4, 6]'); // ya ha llegado lo nuevo
+	await expect(page.locator('p.resultado')).toContainText('ValueError'); // ya ha llegado lo nuevo
 	await paso.press('End');
 	await expect(escena).toContainText('En el de 6, con saltos de 4, no se pasa nunca por el 0.');
 	expect(await fuera(page)).toEqual([]);
@@ -1327,6 +1327,7 @@ test('se cambia el comienzo hasta que la recta lleva a algún sitio @telefono', 
 	await f.fill('lambda x: x * x - 4');
 	await page.getByRole('textbox', { name: 'x', exact: true }).fill('0');
 	await page.getByRole('button', { name: 'Ejecutar' }).click();
+	await expect(dado).toContainText('ZeroDivisionError');
 	await paso.press('End');
 	await expect(page.locator('.frase')).toHaveText('Falla en la línea 10, y no devuelve nada.');
 	await expect(page.getByText('Esta recta no llega a 0 en ningún sitio.')).toBeVisible();
@@ -1352,6 +1353,7 @@ test('con más trozos se equivoca menos, y con arcos mucho menos @telefono', asy
 	await expect(dado).toContainText('5, 2) = 230.26');
 	await page.getByRole('textbox', { name: 'n', exact: true }).fill('3');
 	await page.getByRole('button', { name: 'Ejecutar' }).click();
+	await expect(dado).toContainText('5, 3) =');
 	await paso.press('End');
 	await expect(page.getByText('El último trozo no tiene pareja')).toBeVisible();
 	const ancho = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
