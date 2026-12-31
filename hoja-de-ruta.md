@@ -22,14 +22,14 @@ Las fichas nacen ya completas, con los nueve pasos y «Rómpelo». No habrá que
   - [x] Una lectura de principio a fin. Encontró 29 cosas, y están corregidas. La más seria: la ficha decía que te fíes de la función, y no por qué puedes
   - [x] Todo comprobado en Chrome, en Safari y en un teléfono simulado
 - [ ] Entrega 27. **La etapa 5, Acercarse**, en dos partes. En marcha
-  - [ ] Primera parte: lo que la web tiene que aprender, y las tres primeras fichas
+  - [x] [Primera parte](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/38): lo que la web tiene que aprender, y las tres primeras fichas. Por revisar
     - [x] Qué lleva cada una, en [docs/recorrido.md](docs/recorrido.md#etapa-5-acercarse)
     - [x] Escribir una función como dato, ver el error de un decimal y dibujar una curva de lejos y de cerca
     - [x] Herón, con un rectángulo que se estira y las cifras buenas en azul
     - [x] Punto flotante, con las pesas que nunca llegan a una décima
     - [x] Bisección, con la pregunta de qué mitad conserva el cambio de signo
     - [x] Una lectura de principio a fin. Encontró 46 cosas, y están corregidas. La más seria: una variante que se presentaba como más rápida hacía casi el doble de cuentas
-    - [ ] Todo comprobado en Chrome, en Safari y en un teléfono simulado
+    - [x] Todo comprobado en Chrome, en Safari y en un teléfono simulado. Salió un fallo de verdad: buscar «raíz» rompía Consulta. Corregido, y ahora la web no se puede construir si algo se repite ahí
   - [ ] Derivada, Newton, trapecio y Simpson, los problemas mezclados y el cierre
 - [ ] Entrega 28. **La etapa 6, Recursión**: las cinco que faltan, los problemas mezclados y el cierre. Factorial pasa a explicar la recursión, y Mergesort deja de hacerlo
 - [ ] Entrega 29. **La etapa 7, Recordar**: sus cinco fichas, los mezclados y el cierre. La web aprende a dibujar diccionarios, y llamadas que ya no se repiten
@@ -223,8 +223,8 @@ Cada una es un pull request que se publica terminado.
 | | Entrega | Qué incluye | Estado |
 |---|---|---|---|
 | 26 | **Mergesort** | La ficha completa. Con ella llegan la recursión, seguir las llamadas y el dibujo que las enseña | Por revisar |
-| 27, primera parte | **Etapa 5** | Funciones como entrada, decimales con su error y curvas. Herón, punto flotante y bisección | En marcha |
-| 27, segunda parte | **Etapa 5 completa** | Derivada, Newton, trapecio y Simpson, los mezclados y el cierre | |
+| 27, primera parte | **Etapa 5** | Funciones como entrada, decimales con su error y curvas. Herón, punto flotante y bisección | Por revisar |
+| 27, segunda parte | **Etapa 5 completa** | Derivada, Newton, trapecio y Simpson, los mezclados y el cierre | En marcha |
 | 28 | **Etapa 6 completa** | Factorial, Hanoi, permutaciones, subconjuntos y determinante, los mezclados y el cierre | |
 | 29 | **Etapa 7 completa** | Fibonacci, particiones, monedas, subsecuencia y distancia, los mezclados y el cierre | |
 | 30 | **Etapa 8 completa** | Fracciones, polinomios, división, conjuntos y relaciones, los mezclados y el cierre | |
