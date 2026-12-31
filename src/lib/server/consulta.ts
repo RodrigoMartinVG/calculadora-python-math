@@ -146,6 +146,7 @@ const ORDEN = [
 	'primos',
 	'restos',
 	'listas',
+	'estructuras',
 	'grupos',
 	'textos',
 	'azar',

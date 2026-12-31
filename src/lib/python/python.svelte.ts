@@ -27,6 +27,11 @@ export interface Paso {
 	llamada?: number;
 	/** La función de encima en la que se está, si no es la de la ficha. */
 	dentro?: string;
+	/** Los objetos creados hasta ahora, y a cuáles apuntan las variables. Cada uno es su número. */
+	objetos?: {
+		todos: { clase: string; datos: Record<string, string | number> }[];
+		variables: Record<string, number>;
+	};
 	/** Cuál de las curvas es la de ahora. */
 	curva?: number;
 }

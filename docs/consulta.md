@@ -6,7 +6,7 @@ Aprender enseña una cosa detrás de otra. En Consulta se entra con una pregunta
 
 ## Ordenada por lo que se quiere hacer
 
-Once temas. Cada uno junta sus recetas, sus algoritmos y sus librerías, y cabe en una pantalla: se ven los nombres, y lo demás se abre.
+Doce temas. Cada uno junta sus recetas, sus algoritmos y sus librerías, y cabe en una pantalla: se ven los nombres, y lo demás se abre.
 
 | Tema | Algoritmos | Librerías |
 |---|---|---|
@@ -14,6 +14,7 @@ Once temas. Cada uno junta sus recetas, sus algoritmos y sus librerías, y cabe 
 | **Divisores y primos** | `mcd`, `es_primo`, `es_primo_probable`, `delata`, `factorizar`, `divisores`, `es_perfecto`, `criba` | `math`, `sympy` |
 | **Restos y secretos** | `euclides_extendido`, `inverso`, `potencia_modular`, `desde_restos`, `cesar`, `crear_claves`, `cifrar`, `descifrar` | `sympy`, `math` |
 | **Listas: buscar y ordenar** | `buscar_maximo`, `buscar`, `buscar_ordenada`, `insercion`, `mezclar`, `mergesort`, `acumular`, `mejor_tramo` | `bisect`, `collections`, `itertools` |
+| **Guardar y encontrar** | `Pila`, `equilibrados`, `Cola`, `quien_queda`, `Nodo`, `poner_en_orden`, `desenlazar`, `ordenar_enlazando`, `Tabla`, `contar`, `ArbolBusqueda`, `ordenar_con_arbol`, `Monticulo`, `los_menores` | `collections`, `heapq`, `bisect` |
 | **Conjuntos y grupos** | `interseccion`, `clases`, `es_equivalencia` | `collections`, `pandas` |
 | **Textos y palabras** | `subsecuencia`, `distancia` | `difflib`, `collections` |
 | **Combinaciones y azar** | `pascal`, `factorial`, `permutaciones`, `subconjuntos`, `fibonacci`, `particiones`, `monedas`, `azar` | `random`, `itertools`, `math` |

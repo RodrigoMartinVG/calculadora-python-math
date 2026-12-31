@@ -77,7 +77,7 @@ print(sorted(palabras, key=len, reverse=True))
 
 ## Quedarse con los tres mayores
 
-Si solo quieres unos pocos, `heapq` no necesita ordenar toda la lista.
+Si solo quieres unos pocos, [heapq](libreria/heapq) no necesita ordenar toda la lista.
 
 ```python
 import heapq

@@ -18,17 +18,15 @@ Ahora imagina un camino con cruces. En cada cruce hay un cartel con un número: 
 4. El 1 llega al 8 y va a la izquierda. Llega al 3, y otra vez a la izquierda.
 5. El 6 va a la izquierda en el 8 y a la derecha en el 3.
 
-```
-      8
-    /   \
-   3     10
-  / \
- 1   6
-```
-
 El 6 se ha comparado con el 8 y con el 3. Con el 10, no: en cuanto fue a la izquierda, **todo lo de la derecha dejó de importar**.
 
-**Ahora tú.** Llega el 14. ¿Dónde pone su cartel? Y una cosa más: ¿cómo recorrerías los cruces para leerlos todos de menor a mayor?
+**Ahora tú.** Así ha quedado. Llega el 14.
+
+```dibujo
+arbol
+```
+
+Y una cosa más: ¿cómo recorrerías los cruces para leerlos todos de menor a mayor?
 
 ```datos
 ordenar_con_arbol([8, 3, 10, 1, 6]) == [1, 3, 6, 8, 10] = True

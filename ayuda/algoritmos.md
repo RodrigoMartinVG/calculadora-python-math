@@ -1178,3 +1178,259 @@ print(descifrar(cifrar("HOY", publica), privada))
 ```salida
 HOY
 ```
+
+## Pila
+
+recibe: nada
+da: un objeto con `poner(dato)`, `quitar()` y `len()`
+
+En Python es una lista: `append` pone encima y `pop` quita de encima.
+
+```python
+pila, lista = Pila(), []
+for plato in ["llano", "hondo", "postre"]:
+    pila.poner(plato)
+    lista.append(plato)
+pila.quitar(), lista.pop()
+```
+
+```salida
+('postre', 'postre')
+```
+
+## equilibrados
+
+recibe: un texto
+da: `True` o `False`
+
+Python no lo trae, pero lo hace cada vez que lee un programa. Para saber si un código está bien escrito, `ast.parse` da un `SyntaxError` que dice dónde falla.
+
+```python
+equilibrados("(2 + [3 * 4])"), equilibrados("(2 + [3 * 4)]"), equilibrados("((2 + 3)")
+```
+
+```salida
+(True, False, False)
+```
+
+## Cola
+
+recibe: cuántos sitios tiene
+da: un objeto con `poner(dato)`, `quitar()` y `len()`
+
+En Python es `deque`, de `collections`. Crece sola y avisa si está vacía.
+
+```python
+from collections import deque
+
+cola, otra = Cola(5), deque()
+for persona in ["Ana", "Leo", "Eva"]:
+    cola.poner(persona)
+    otra.append(persona)
+cola.quitar(), otra.popleft(), len(cola), len(otra)
+```
+
+```salida
+('Ana', 'Ana', 2, 2)
+```
+
+## quien_queda
+
+recibe: una lista y hasta cuánto se cuenta
+da: el que queda al final
+
+Con un `deque`, `rotate` pasa de golpe a varios de delante atrás.
+
+```python
+from collections import deque
+
+corro = deque(["Ana", "Leo", "Eva", "Hugo", "Iris"])
+while len(corro) > 1:
+    corro.rotate(-2)
+    corro.popleft()
+corro[0], quien_queda(["Ana", "Leo", "Eva", "Hugo", "Iris"], 3)
+```
+
+```salida
+('Hugo', 'Hugo')
+```
+
+## Nodo
+
+recibe: un valor y el nodo siguiente, o `None` si es el último
+da: un objeto con `valor` y `siguiente`
+
+Python no trae listas enlazadas para usarlas así. `deque` está hecho por dentro con trozos enlazados.
+
+```python
+cadena = Nodo("lunes", Nodo("martes", Nodo("jueves", None)))
+martes = cadena.siguiente
+martes.siguiente = Nodo("miércoles", martes.siguiente)
+desenlazar(cadena)
+```
+
+```salida
+['lunes', 'martes', 'miércoles', 'jueves']
+```
+
+## poner_en_orden
+
+recibe: el primer nodo de una cadena en orden, o `None`, y un valor
+da: el primer nodo
+
+En una lista normal lo hace `insort`, de `bisect`. Encuentra el sitio antes, aunque luego tiene que correr a los de detrás.
+
+```python
+import bisect
+
+lista = [10, 20, 40]
+bisect.insort(lista, 30)
+lista, desenlazar(poner_en_orden(Nodo(10, Nodo(20, Nodo(40, None))), 30))
+```
+
+```salida
+([10, 20, 30, 40], [10, 20, 30, 40])
+```
+
+## desenlazar
+
+recibe: el primer nodo de una cadena, o `None`
+da: una lista con los valores
+
+Con las listas de Python no hace falta: ya están en una lista.
+
+```python
+desenlazar(Nodo(3, Nodo(1, Nodo(2, None)))), desenlazar(None)
+```
+
+```salida
+([3, 1, 2], [])
+```
+
+## ordenar_enlazando
+
+recibe: una lista de números
+da: otra lista, en orden
+
+En Python es `sorted`. Aquí cada número recorre la cadena desde el principio, y con muchos se nota.
+
+```python
+numeros = [12, 9, 17, 10, 15]
+ordenar_enlazando(numeros), sorted(numeros)
+```
+
+```salida
+([9, 10, 12, 15, 17], [9, 10, 12, 15, 17])
+```
+
+## Tabla
+
+recibe: cuántas casillas tiene
+da: un objeto con `poner(palabra, valor)` y `buscar(palabra)`
+
+En Python es un diccionario: `{}`. Crece solo, y sirven de clave los textos, los números y las tuplas.
+
+```python
+tabla, diccionario = Tabla(10), {}
+for nombre, edad in [("Ana", 34), ("Leo", 29), ("Ana", 35)]:
+    tabla.poner(nombre, edad)
+    diccionario[nombre] = edad
+tabla.buscar("Ana"), diccionario["Ana"], tabla.buscar("Eva"), diccionario.get("Eva")
+```
+
+```salida
+(35, 35, None, None)
+```
+
+## contar
+
+recibe: una lista de palabras y cuántas casillas usar
+da: una lista de parejas, cada palabra con sus veces
+
+En Python es `Counter`, de `collections`. Además los da ordenados por cuántas veces salen.
+
+```python
+from collections import Counter
+
+palabras = ["sol", "mar", "pan", "sol", "luz", "mar", "sol"]
+print(sorted(contar(palabras, 5)))
+print(Counter(palabras).most_common())
+```
+
+```salida
+[['luz', 1], ['mar', 2], ['pan', 1], ['sol', 3]]
+[('sol', 3), ('mar', 2), ('pan', 1), ('luz', 1)]
+```
+
+## ArbolBusqueda
+
+recibe: el primer valor
+da: un objeto con `insertar(valor)` y `en_orden()`
+
+Python no trae ninguno. Con una lista en orden y `bisect` se busca igual de rápido. Si además entran y salen muchos, está `sortedcontainers`.
+
+```python
+arbol = ArbolBusqueda("melón")
+for fruta in ["uva", "pera", "coco", "pera"]:
+    arbol.insertar(fruta)
+arbol.en_orden(), arbol.menor.valor, arbol.mayor.valor
+```
+
+```salida
+(['coco', 'melón', 'pera', 'uva'], 'coco', 'uva')
+```
+
+## ordenar_con_arbol
+
+recibe: una lista con al menos un número
+da: otra lista, en orden y sin repetidos
+
+En Python es `sorted(set(numeros))`.
+
+```python
+numeros = [8, 3, 10, 1, 6, 3]
+ordenar_con_arbol(numeros), sorted(set(numeros)), sorted(numeros)
+```
+
+```salida
+([1, 3, 6, 8, 10], [1, 3, 6, 8, 10], [1, 3, 3, 6, 8, 10])
+```
+
+## Monticulo
+
+recibe: nada
+da: un objeto con `poner(dato)`, `quitar()` y `len()`
+
+En Python es `heapq`, que trabaja sobre una lista normal. Por dentro es esto mismo.
+
+```python
+import heapq
+
+monticulo, lista = Monticulo(), []
+for urgencia in [5, 2, 8, 1]:
+    monticulo.poner(urgencia)
+    heapq.heappush(lista, urgencia)
+monticulo.quitar(), heapq.heappop(lista), monticulo.datos, lista
+```
+
+```salida
+(1, 1, [2, 5, 8], [2, 5, 8])
+```
+
+## los_menores
+
+recibe: una lista de números y cuántos se quieren
+da: los más pequeños, en orden
+
+En Python es `nsmallest`, de `heapq`. Para los mayores, `nlargest`.
+
+```python
+import heapq
+
+precios = [7, 4, 9, 2, 6, 3]
+los_menores(precios, 2), heapq.nsmallest(2, precios), heapq.nlargest(2, precios)
+```
+
+```salida
+([2, 3], [2, 3], [9, 7])
+```

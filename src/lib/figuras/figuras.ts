@@ -2,11 +2,13 @@ import type { Component } from 'svelte';
 import type { Recorrido } from '#lib/python/python.svelte.ts';
 import Acumulados from './Acumulados.svelte';
 import Azar from './Azar.svelte';
+import Bajada from './Bajada.svelte';
 import Binario from './Binario.svelte';
 import Biseccion from './Biseccion.svelte';
 import Candado from './Candado.svelte';
 import Cifras from './Cifras.svelte';
 import Cajones from './Cajones.svelte';
+import Corro from './Corro.svelte';
 import Criba from './Criba.svelte';
 import Cruce from './Cruce.svelte';
 import Derivada from './Derivada.svelte';
@@ -19,6 +21,7 @@ import Escalera from './Escalera.svelte';
 import Euclides from './Euclides.svelte';
 import Factorial from './Factorial.svelte';
 import Fibonacci from './Fibonacci.svelte';
+import Flechas from './Flechas.svelte';
 import Foto from './Foto.svelte';
 import Fracciones from './Fracciones.svelte';
 import Hanoi from './Hanoi.svelte';
@@ -33,7 +36,8 @@ import Mergesort from './Mergesort.svelte';
 import Mesas from './Mesas.svelte';
 import Mitades from './Mitades.svelte';
 import Monedas from './Monedas.svelte';
-import { decimal, entero, lista, matriz, sinComillas } from './numeros.ts';
+import Monton from './Monton.svelte';
+import { decimal, entero, leer, lista, matriz, sinComillas } from './numeros.ts';
 import Newton from './Newton.svelte';
 import Noches from './Noches.svelte';
 import Particiones from './Particiones.svelte';
@@ -46,9 +50,11 @@ import Puntos from './Puntos.svelte';
 import Relojes from './Relojes.svelte';
 import Ruedas from './Ruedas.svelte';
 import Saltos from './Saltos.svelte';
+import Signos from './Signos.svelte';
 import Simpson from './Simpson.svelte';
 import Subconjuntos from './Subconjuntos.svelte';
 import Subsecuencia from './Subsecuencia.svelte';
+import TablaHash from './TablaHash.svelte';
 import Terreno from './Terreno.svelte';
 import Testigos from './Testigos.svelte';
 import Tickets from './Tickets.svelte';
@@ -112,6 +118,25 @@ const tira = ({ pasos }: Recorrido, tope: number, hasta = 16) => {
 		numeros.length > 0 &&
 		numeros.length <= hasta &&
 		numeros.every((n) => n !== null && Math.abs(n) <= tope)
+	);
+};
+
+/** Una lista de textos de 1 a `letras` letras, y cuántos tiene. Si no lo es, 0. */
+const textos = (texto: string | undefined, letras: number) => {
+	const todos = leer(texto);
+	return Array.isArray(todos) &&
+		todos.every((uno) => typeof uno === 'string' && uno.length > 0 && uno.length <= letras)
+		? todos.length
+		: 0;
+};
+/** Los números que se ordenan metiéndolos de uno en uno. */
+const llegan = (r: Recorrido, hasta: number) => {
+	const numeros = lista(r.pasos[0]!.variables.numeros).map(entero);
+	return (
+		r.total_pasos === r.pasos.length &&
+		numeros.length > 0 &&
+		numeros.length <= hasta &&
+		numeros.every((n) => n !== null && Math.abs(n) < 1000)
 	);
 };
 
@@ -604,5 +629,54 @@ export const figuras: Record<string, Figura> = {
 		componente: Candado,
 		cabe: (r) => entradas(r).every((n) => n !== null && n > 1 && n < 1e7),
 		aviso: 'El dibujo sale con primos de hasta siete cifras.'
+	},
+	equilibrados: {
+		componente: Signos,
+		cabe: (r) => {
+			const texto = leer(r.pasos[0]!.variables.texto);
+			return typeof texto === 'string' && texto.length > 0 && texto.length <= 24;
+		},
+		aviso: 'El dibujo sale con textos de 1 a 24 letras.'
+	},
+	quien_queda: {
+		componente: Corro,
+		senala: true,
+		cabe: (r) => {
+			const { personas, cada } = r.pasos[0]!.variables;
+			const cuantas = textos(personas, 6);
+			return (
+				cuantas > 0 && cuantas <= 10 && (entero(cada) ?? 0) > 0 && r.total_pasos === r.pasos.length
+			);
+		},
+		aviso: 'El dibujo sale con hasta 10 personas, de nombre corto, y contando de 1 en adelante.'
+	},
+	ordenar_enlazando: {
+		componente: Flechas,
+		senala: true,
+		cabe: (r) => llegan(r, 10),
+		aviso: 'El dibujo sale con hasta 10 enteros de tres cifras como mucho.'
+	},
+	contar: {
+		componente: TablaHash,
+		senala: true,
+		cabe: (r) => {
+			const { palabras: todas, cuantas } = r.pasos[0]!.variables;
+			const n = textos(todas, 12);
+			const casillas = entero(cuantas) ?? 0;
+			return n > 0 && n <= 20 && casillas > 0 && casillas <= 12 && r.total_pasos === r.pasos.length;
+		},
+		aviso: 'El dibujo sale con hasta 20 palabras cortas, y de 1 a 12 casillas.'
+	},
+	ordenar_con_arbol: {
+		componente: Bajada,
+		senala: true,
+		cabe: (r) => llegan(r, 12),
+		aviso: 'El dibujo sale con hasta 12 enteros de tres cifras como mucho.'
+	},
+	los_menores: {
+		componente: Monton,
+		senala: true,
+		cabe: (r) => llegan(r, 15),
+		aviso: 'El dibujo sale con hasta 15 enteros de tres cifras como mucho.'
 	}
 };

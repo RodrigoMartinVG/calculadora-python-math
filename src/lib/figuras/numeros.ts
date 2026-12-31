@@ -43,6 +43,22 @@ export const diccionario = (texto: string | undefined) =>
 		([, clave = '', valor = '']): [string, string] => [clave, valor]
 	);
 
+/** Cualquier lista de Python, con textos y listas dentro: "['a', None]" pasa a ['a', null]. */
+export function leer(texto: string | undefined): unknown {
+	const literales: Record<string, string> = { None: 'null', True: 'true', False: 'false' };
+	const json = (texto ?? '').replace(
+		/'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"|None|True|False|[()]/g,
+		(todo, simple?: string, doble?: string) =>
+			literales[todo] ??
+			(todo === '(' ? '[' : todo === ')' ? ']' : JSON.stringify(simple ?? doble ?? ''))
+	);
+	try {
+		return JSON.parse(json);
+	} catch {
+		return null; // una lista muy larga, que llega abreviada
+	}
+}
+
 /** Un texto de Python, sin sus comillas. */
 export const sinComillas = (texto: string | null | undefined) =>
 	(texto ?? '').replace(/^(['"])(.*)\1$/, '$2');
@@ -92,6 +108,12 @@ export const enorme = (texto: string) =>
 	texto.length <= 12
 		? texto.replace(/\B(?=(\d{3})+$)/g, texto.length > 4 ? '\u00a0' : '')
 		: `${texto.slice(0, 3)}…${texto.slice(-3)} (${texto.length} cifras)`;
+
+/** El sitio `i` de un montículo, visto como árbol: dónde cae a lo ancho, de 0 a 1, y en qué piso. */
+export function enMonton(i: number) {
+	const piso = Math.floor(Math.log2(i + 1));
+	return { piso, x: (i + 1 - 2 ** piso + 0.5) / 2 ** piso };
+}
 
 /** base elevado a exp, en un reloj de m horas. Con enteros de cualquier tamaño. */
 export function elevar(base: bigint, exp: bigint, m: bigint) {

@@ -13,29 +13,13 @@ En urgencias, a cada persona le dan un número al entrar: el 1 es lo más grave.
 
 Así que se sientan en forma de árbol, con una sola regla: **nadie tiene debajo a alguien más urgente**. Entre los que están al lado, no hay regla.
 
-```
-      4
-    /   \
-   7     9
+```dibujo
+monticulo
 ```
 
-Llega un 2. Se sienta en el primer sitio libre, debajo del 7:
+Cuando el 2 llega, sube cambiándose con quien tenga encima, mientras sea más urgente. Al 9 ni se le pregunta.
 
-1. El 2 es más urgente que el 7. Se cambian.
-2. Ahora tiene encima al 4. También se cambian.
-3. Está arriba del todo. Ya está.
-
-```
-      2
-    /   \
-   4     9
-  /
- 7
-```
-
-Al 9 ni se le ha preguntado. Y cuando el 2 entra a la consulta, su sitio queda vacío. Para no dejar un hueco en medio, sube **el último**, el 7, y después baja hasta donde le toque.
-
-**Ahora tú.** Haz ese último paso. El 7 tiene debajo al 4 y al 9: ¿con cuál se cambia?
+**Ahora tú.** Que entre el 2 a la consulta. Para no dejar un hueco arriba, sube **el último**, el 7, y desde ahí baja hasta donde le toque. Tiene debajo a dos: ¿con cuál se cambia, y por qué no vale el otro?
 
 ```datos
 los_menores([4, 7, 9, 2], 1) == [2] = True
