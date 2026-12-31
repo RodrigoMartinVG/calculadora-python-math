@@ -520,7 +520,7 @@ def test_se_dice_que_pasa_con_cada_limite(ficha):
                 continue  # depende de la memoria que da el navegador: se comprueba en e2e
             nombre = expresion.split("(")[0]
             if not re.search(
-                rf"^(def {nombre}\(|class {nombre}:)", fuentes, re.M
+                rf"^(def {re.escape(nombre)}\(|class {re.escape(nombre)}:)", fuentes, re.M
             ):  # una cuenta de Python, como `0.1 + 0.2 == 0.3`
                 assert repr(eval(expresion)) == daba, expresion
                 continue

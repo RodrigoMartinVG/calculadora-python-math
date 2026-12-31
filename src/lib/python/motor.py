@@ -804,7 +804,7 @@ def coincide(valor, esperado):
     """
     if lleva_objetos(valor):
         return texto(valor) == esperado.strip()
-    return iguales(valor, eval(esperado, dict(CONOCIDAS)))
+    return iguales(valor, eval(esperado, {"math": math, **CONOCIDAS}))
 
 
 def pedir_casos(fuente, casos, archivos=None, propios=()):

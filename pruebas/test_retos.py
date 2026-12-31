@@ -17,6 +17,15 @@ import algoritmos
 
 # Cambios que dan siempre lo mismo que la solución, o algo igual de bueno.
 IGUALES = {
+    # El `==` viene ya escrito: el reto es restar y dividir.
+    "fracciones-exactas": {
+        "self.num == otra.num → self.num <= otra.num",
+        "self.num == otra.num → self.num >= otra.num",
+        "self.den == otra.den → self.den <= otra.den",
+        "self.den == otra.den → self.den >= otra.den",
+        "self.num == otra.num and self.den == otra.den → self.num == otra.num",
+        "self.num == otra.num and self.den == otra.den → self.den == otra.den",
+    },
     # Cada pareja se mira en los dos sentidos: basta con una de las dos veces.
     "relaciones": {"x != y → x > y", "x != y → x < y"},
     "euclides": {"b != 0 → b > 0"},
@@ -177,6 +186,8 @@ IGUALES_PROBLEMAS = {
         "range(1, 2 * max(valores) + 1) → range(1, 3 * max(valores) + 1)",
         "range(1, 2 * max(valores) + 1) → range(2, 2 * max(valores) + 1)",
     },
+    # Una vuelta de más apunta en la casilla de antes una paga que nunca sale a cuenta.
+    "una_de_cada": {"range(total, valor - 1, -1) → range(total, valor - 2, -1)"},
     "mientras_escribe": {"a == '' → a <= ''", "b == '' → b <= ''"},
     "que_cambiar": {"a == '' → a <= ''", "b == '' → b <= ''"},
     # Contar de dos en dos, o empezar todas en lo mismo, no cambia cuál es la mayor.
