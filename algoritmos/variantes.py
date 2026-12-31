@@ -28,6 +28,7 @@ from .etapa_10 import (
     inverso,
     potencia_modular,
 )
+from .etapa_11 import ArbolBusqueda, Cola, Monticulo, Nodo, Pila, desenlazar
 
 
 def mcd_corto(a, b):
@@ -2366,6 +2367,287 @@ def descifrar_por_trozos(trozos, privada):
         largo = (numero.bit_length() + 7) // 8
         letras += numero.to_bytes(largo)[1:]
     return letras.decode()
+
+
+def equilibrados_con_lista(texto):
+    pareja = {")": "(", "]": "[", "}": "{"}
+    abiertos = []
+    for letra in texto:
+        if letra in "([{":
+            abiertos.append(letra)
+        elif letra in pareja:
+            if not abiertos or abiertos.pop() != pareja[letra]:
+                return False
+    return not abiertos
+
+
+def equilibrados_borrando(texto):
+    quedan = "".join(letra for letra in texto if letra in "([{}])")
+    antes = None
+    while quedan != antes:
+        antes = quedan
+        for pareja in ("()", "[]", "{}"):
+            quedan = quedan.replace(pareja, "")
+    return quedan == ""
+
+
+def equilibrados_en_codigo(texto):
+    pareja = {")": "(", "]": "[", "}": "{"}
+    abiertos = Pila()
+    comillas = None
+    for letra in texto:
+        if comillas is not None:
+            if letra == comillas:
+                comillas = None
+        elif letra in "\"'":
+            comillas = letra
+        elif letra in "([{":
+            abiertos.poner(letra)
+        elif letra in pareja:
+            if len(abiertos) == 0 or abiertos.quitar() != pareja[letra]:
+                return False
+    return len(abiertos) == 0 and comillas is None
+
+
+def quien_queda_con_lista(personas, cada):
+    corro = list(personas)
+    while len(corro) > 1:
+        for vez in range(cada - 1):
+            corro.append(corro.pop(0))
+        corro.pop(0)
+    return corro.pop(0)
+
+
+def quien_queda_sin_corro(personas, cada):
+    lugar = 0
+    for cuantos in range(2, len(personas) + 1):
+        lugar = (lugar + cada) % cuantos
+    return personas[lugar]
+
+
+def quien_queda_contando_mucho(personas, cada):
+    corro = Cola(len(personas))
+    for persona in personas:
+        corro.poner(persona)
+    while len(corro) > 1:
+        for vez in range((cada - 1) % len(corro)):
+            corro.poner(corro.quitar())
+        corro.quitar()
+    return corro.quitar()
+
+
+class ColaQueCrece:
+    def __init__(self, sitios=1):
+        self.datos = [None] * sitios
+        self.primero = 0
+        self.cuantos = 0
+
+    def poner(self, dato):
+        if self.cuantos == len(self.datos):
+            delante, detras = self.datos[self.primero :], self.datos[: self.primero]
+            self.datos = delante + detras + [None] * self.cuantos
+            self.primero = 0
+        sitio = (self.primero + self.cuantos) % len(self.datos)
+        self.datos[sitio] = dato
+        self.cuantos += 1
+
+    def quitar(self):
+        if self.cuantos == 0:
+            raise IndexError("la cola está vacía")
+        dato = self.datos[self.primero]
+        self.primero = (self.primero + 1) % len(self.datos)
+        self.cuantos -= 1
+        return dato
+
+    def __len__(self):
+        return self.cuantos
+
+
+def ordenar_con_nodo_falso(numeros):
+    falso = Nodo(None, None)
+    for numero in numeros:
+        antes = falso
+        while antes.siguiente is not None and antes.siguiente.valor < numero:
+            antes = antes.siguiente
+        antes.siguiente = Nodo(numero, antes.siguiente)
+    return desenlazar(falso.siguiente)
+
+
+def ordenar_con_posiciones(numeros):
+    siguiente = [None] * len(numeros)
+    primero = None
+    for nuevo in range(len(numeros)):
+        antes, i = None, primero
+        while i is not None and numeros[i] < numeros[nuevo]:
+            antes, i = i, siguiente[i]
+        siguiente[nuevo] = i
+        if antes is None:
+            primero = nuevo
+        else:
+            siguiente[antes] = nuevo
+    salida, i = [], primero
+    while i is not None:
+        salida.append(numeros[i])
+        i = siguiente[i]
+    return salida
+
+
+def ordenar_con_dedo(numeros):
+    falso = Nodo(None, None)
+    dedo = falso
+    for numero in numeros:
+        if dedo is not falso and numero < dedo.valor:
+            dedo = falso
+        while dedo.siguiente is not None and dedo.siguiente.valor < numero:
+            dedo = dedo.siguiente
+        dedo.siguiente = Nodo(numero, dedo.siguiente)
+        dedo = dedo.siguiente
+    return desenlazar(falso.siguiente)
+
+
+def contar_buscando(palabras):
+    pares = []
+    for palabra in palabras:
+        for par in pares:
+            if par[0] == palabra:
+                par[1] += 1
+                break
+        else:
+            pares.append([palabra, 1])
+    return pares
+
+
+def contar_ordenando(palabras):
+    pares = []
+    for palabra in sorted(palabras):
+        if pares and pares[-1][0] == palabra:
+            pares[-1][1] += 1
+        else:
+            pares.append([palabra, 1])
+    return pares
+
+
+def contar_a_saltos(palabras, cuantas):
+    casillas = [None] * cuantas
+    for palabra in palabras:
+        lugar = 0
+        for letra in palabra:
+            lugar = (lugar * 31 + ord(letra)) % cuantas
+        while casillas[lugar] is not None and casillas[lugar][0] != palabra:
+            lugar = (lugar + 1) % cuantas
+        if casillas[lugar] is None:
+            casillas[lugar] = [palabra, 0]
+        casillas[lugar][1] += 1
+    return [par for par in casillas if par is not None]
+
+
+class TablaQueCrece:
+    def __init__(self, cuantas=8):
+        self.casillas = [[] for _ in range(cuantas)]
+        self.cuantos = 0
+
+    def casilla(self, clave):
+        return self.casillas[hash(clave) % len(self.casillas)]
+
+    def poner(self, clave, valor):
+        casilla = self.casilla(clave)
+        for par in casilla:
+            if par[0] == clave:
+                par[1] = valor
+                return
+        casilla.append([clave, valor])
+        self.cuantos += 1
+        if self.cuantos > len(self.casillas):
+            pares = [par for casilla in self.casillas for par in casilla]
+            self.casillas = [[] for _ in range(2 * len(self.casillas))]
+            for par in pares:
+                self.casilla(par[0]).append(par)
+
+    def buscar(self, clave, si_no=None):
+        for otra, valor in self.casilla(clave):
+            if otra == clave:
+                return valor
+        return si_no
+
+
+def contar_con_tabla_que_crece(cosas):
+    tabla = TablaQueCrece()
+    for cosa in cosas:
+        lleva = tabla.buscar(cosa, 0)
+        tabla.poner(cosa, lleva + 1)
+    return [par for casilla in tabla.casillas for par in casilla]
+
+
+def ordenar_con_arbol_bajando(numeros):
+    arbol = ArbolBusqueda(numeros[0])
+    for numero in numeros[1:]:
+        rama = arbol
+        while rama is not None and numero != rama.valor:
+            encima = rama
+            rama = rama.menor if numero < rama.valor else rama.mayor
+        if rama is None:
+            if numero < encima.valor:
+                encima.menor = ArbolBusqueda(numero)
+            else:
+                encima.mayor = ArbolBusqueda(numero)
+    return arbol.en_orden()
+
+
+def ordenar_con_mitades(numeros):
+    puestos = []
+    for numero in numeros:
+        desde, hasta = 0, len(puestos)
+        while desde < hasta:
+            medio = (desde + hasta) // 2
+            if puestos[medio] < numero:
+                desde = medio + 1
+            else:
+                hasta = medio
+        if desde == len(puestos) or puestos[desde] != numero:
+            puestos.insert(desde, numero)
+    return puestos
+
+
+def ordenar_con_arbol_barajando(numeros):
+    if len(numeros) == 0:
+        return []
+    barajados = list(numeros)
+    random.shuffle(barajados)
+    arbol = ArbolBusqueda(barajados[0])
+    veces = {}
+    for numero in barajados:
+        arbol.insertar(numero)
+        veces[numero] = veces.get(numero, 0) + 1
+    return [numero for numero in arbol.en_orden() for vez in range(veces[numero])]
+
+
+def los_menores_ordenando(numeros, cuantos):
+    return sorted(numeros)[:cuantos]
+
+
+def los_menores_de_paso(numeros, cuantos):
+    guardados = Monticulo()
+    for numero in numeros:
+        if len(guardados) < cuantos:
+            guardados.poner(-numero)
+        elif -numero > guardados.datos[0]:
+            guardados.quitar()
+            guardados.poner(-numero)
+    salida = []
+    while len(guardados) > 0:
+        salida.append(-guardados.quitar())
+    return salida[::-1]
+
+
+def atender_por_llegada(personas):
+    espera = Monticulo()
+    for llegada, (urgencia, nombre) in enumerate(personas):
+        espera.poner((urgencia, llegada, nombre))
+    salida = []
+    while len(espera) > 0:
+        urgencia, llegada, nombre = espera.quitar()
+        salida.append(nombre)
+    return salida
 
 
 __all__ = list(DE_VARIANTES)

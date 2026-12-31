@@ -67,33 +67,31 @@ class Nodo:
         self.siguiente = siguiente
 
 
-class ListaEnlazada:
-    def __init__(self):
-        self.primero = None
+def poner_en_orden(primero, valor):
+    antes, nodo = None, primero
+    while nodo is not None and nodo.valor < valor:
+        antes, nodo = nodo, nodo.siguiente
+    nuevo = Nodo(valor, nodo)
+    if antes is None:
+        return nuevo
+    antes.siguiente = nuevo
+    return primero
 
-    def insertar(self, valor):
-        antes, nodo = None, self.primero
-        while nodo is not None and nodo.valor < valor:
-            antes, nodo = nodo, nodo.siguiente
-        nuevo = Nodo(valor, nodo)
-        if antes is None:
-            self.primero = nuevo
-        else:
-            antes.siguiente = nuevo
 
-    def valores(self):
-        salida, nodo = [], self.primero
-        while nodo is not None:
-            salida.append(nodo.valor)
-            nodo = nodo.siguiente
-        return salida
+def desenlazar(primero):
+    valores = []
+    nodo = primero
+    while nodo is not None:
+        valores.append(nodo.valor)
+        nodo = nodo.siguiente
+    return valores
 
 
 def ordenar_enlazando(numeros):
-    lista = ListaEnlazada()
+    primero = None
     for numero in numeros:
-        lista.insertar(numero)
-    return lista.valores()
+        primero = poner_en_orden(primero, numero)
+    return desenlazar(primero)
 
 
 class Tabla:

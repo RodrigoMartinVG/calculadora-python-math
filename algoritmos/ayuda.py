@@ -490,6 +490,116 @@ AYUDA = {
     'HOY'
 
     Hace falta la clave privada, la segunda de las que da crear_claves.""",
+    "Pila": """Guarda cosas y devuelve siempre la última: poner(dato) y quitar().
+
+    >>> pila = Pila()
+    >>> pila.poner("azul")
+    >>> pila.poner("rojo")
+    >>> pila.quitar()
+    'rojo'
+
+    len(pila) dice cuántas hay. Vacía, quitar da IndexError. Una lista de Python hace lo mismo,
+    con append y pop.""",
+    "equilibrados": """Dice si cada paréntesis, corchete o llave se cierra con su pareja y en orden.
+
+    >>> equilibrados("[2 * (3 + 4)]")
+    True
+    >>> equilibrados("[(])")
+    False
+
+    También mira los que van entre comillas. Para no contarlos, equilibrados_en_codigo.""",
+    "Cola": """Guarda cosas y devuelve siempre la primera que entró: Cola(sitios).
+
+    >>> cola = Cola(10)
+    >>> cola.poner("Ana")
+    >>> cola.poner("Leo")
+    >>> cola.quitar()
+    'Ana'
+
+    Llena, poner da OverflowError. Vacía, quitar devuelve algo viejo sin avisar. Para que crezca y
+    avise, ColaQueCrece. En Python se usa deque.""",
+    "quien_queda": """Quién queda en un corro donde se cuenta y se va uno: quien_queda(quienes, cada).
+
+    >>> quien_queda(["Ana", "Leo", "Eva", "Hugo"], 3)
+    'Ana'
+
+    Hace falta alguien en el corro. Si se cuenta hasta un número enorme, no acaba: para eso,
+    quien_queda_contando_mucho.""",
+    "Nodo": """Un eslabón de una cadena: Nodo(valor, siguiente). El último lleva None.
+
+    >>> cadena = Nodo(1, Nodo(2, None))
+    >>> cadena.siguiente.valor
+    2
+
+    Para ver la cadena entera, desenlazar.""",
+    "poner_en_orden": """Pone un valor en su sitio de una cadena ordenada. Devuelve el primer nodo.
+
+    >>> desenlazar(poner_en_orden(Nodo(1, Nodo(5, None)), 3))
+    [1, 3, 5]
+
+    Hay que recoger lo que devuelve: el primero puede ser otro. Cambia la cadena que recibe.""",
+    "desenlazar": """Los valores de una cadena de nodos, en una lista.
+
+    >>> desenlazar(Nodo("a", Nodo("b", None)))
+    ['a', 'b']
+
+    Si la cadena se muerde la cola, no acaba nunca.""",
+    "ordenar_enlazando": """Ordena poniendo cada número en su sitio de una cadena.
+
+    >>> ordenar_enlazando([5, 2, 8])
+    [2, 5, 8]
+
+    Con miles tarda mucho, sobre todo si ya vienen en orden. Para ordenar, mergesort o sorted.""",
+    "Tabla": """Guarda un valor para cada palabra: poner(palabra, valor) y buscar(palabra).
+
+    >>> edades = Tabla(20)
+    >>> edades.poner("Ana", 34)
+    >>> edades.buscar("Ana")
+    34
+
+    Si no está, buscar da None, o lo que se le diga: buscar("Leo", 0). Solo con textos. En Python se
+    usa un diccionario, que es esto mismo.""",
+    "contar": """Cuántas veces sale cada palabra: contar(palabras, casillas).
+
+    >>> sorted(contar(["sol", "mar", "sol"], 10))
+    [['mar', 1], ['sol', 2]]
+
+    El orden depende de las casillas. Pon tantas como palabras distintas esperes. En Python,
+    Counter.""",
+    "ArbolBusqueda": """Un árbol que guarda en orden: insertar(valor) y en_orden().
+
+    >>> arbol = ArbolBusqueda(5)
+    >>> arbol.insertar(2)
+    >>> arbol.insertar(8)
+    >>> arbol.en_orden()
+    [2, 5, 8]
+
+    Los repetidos no se guardan. Si llegan ya ordenados se vuelve una lista, y con más de mil da
+    RecursionError.""",
+    "ordenar_con_arbol": """Ordena sin repetidos, metiendo los números en un árbol.
+
+    >>> ordenar_con_arbol([5, 2, 8, 2])
+    [2, 5, 8]
+
+    Con números que ya vienen en orden falla si son más de mil. Para no perder los repetidos ni
+    fallar, ordenar_con_arbol_barajando.""",
+    "Monticulo": """Guarda cosas y devuelve siempre la menor: poner(dato) y quitar().
+
+    >>> monticulo = Monticulo()
+    >>> monticulo.poner(5)
+    >>> monticulo.poner(2)
+    >>> monticulo.quitar()
+    2
+
+    Vacío, quitar da IndexError. Con parejas compara lo primero: (urgencia, nombre). En Python,
+    heapq.""",
+    "los_menores": """Los más pequeños, en orden: los_menores(numeros, cuantos).
+
+    >>> los_menores([9, 4, 7, 1, 8], 2)
+    [1, 4]
+
+    Si hay menos de los que pides, da los que hay. Con muchísimos números, los_menores_de_paso ocupa
+    menos.""",
 }
 
 # Las de `algoritmos/variantes.py`.
@@ -1789,4 +1899,139 @@ DE_VARIANTES = {
     'HOY A LAS SEIS'
 
     Hace falta la clave privada.""",
+    "equilibrados_con_lista": """Dice si los paréntesis se cierran bien, con una lista por pila.
+
+    >>> equilibrados_con_lista("(a[b]c)")
+    True
+
+    Es la oficial sin la clase Pila.""",
+    "equilibrados_borrando": """Dice si los paréntesis se cierran bien, borrando parejas juntas.
+
+    >>> equilibrados_borrando("(a[b]c)")
+    True
+
+    Muy lenta si hay muchos unos dentro de otros.""",
+    "equilibrados_en_codigo": """Dice si los paréntesis se cierran bien, sin mirar entre comillas.
+
+    >>> equilibrados_en_codigo('print(":)")')
+    True
+
+    También da False si unas comillas se quedan abiertas. No entiende las comillas triples ni los
+    comentarios.""",
+    "quien_queda_con_lista": """Quién queda en el corro, con una lista normal.
+
+    >>> quien_queda_con_lista(["Ana", "Leo", "Eva", "Hugo"], 3)
+    'Ana'
+
+    Cada pop(0) mueve a todos los demás. Con miles de personas se nota.""",
+    "quien_queda_sin_corro": """Quién queda en el corro, con una cuenta y sin corro.
+
+    >>> quien_queda_sin_corro(["Ana", "Leo", "Eva", "Hugo"], 3)
+    'Ana'
+
+    La más rápida. Solo dice quién queda, y no en qué orden se van.""",
+    "quien_queda_contando_mucho": """Quién queda en el corro, aunque se cuente hasta un millón.
+
+    >>> quien_queda_contando_mucho(["Ana", "Leo", "Eva", "Hugo"], 1000000000)
+    'Leo'
+
+    No da vueltas enteras: solo lo que sobra.""",
+    "ColaQueCrece": """Una cola que se hace más grande cuando se llena, y avisa si está vacía.
+
+    >>> cola = ColaQueCrece()
+    >>> for persona in ["Ana", "Leo", "Eva"]:
+    ...     cola.poner(persona)
+    >>> cola.quitar()
+    'Ana'
+
+    Al crecer lo copia todo, pero cada vez hace falta la mitad de veces. Vacía, quitar da
+    IndexError.""",
+    "ordenar_con_nodo_falso": """Ordena enlazando, con un nodo de mentira delante.
+
+    >>> ordenar_con_nodo_falso([5, 2, 8])
+    [2, 5, 8]
+
+    Con él no hace falta mirar aparte si uno va el primero.""",
+    "ordenar_con_posiciones": """Ordena enlazando, con las flechas apuntadas en una lista.
+
+    >>> ordenar_con_posiciones([5, 2, 8])
+    [2, 5, 8]
+
+    No crea ningún objeto: una flecha es la posición del siguiente.""",
+    "ordenar_con_dedo": """Ordena enlazando, y empieza a buscar donde puso el último.
+
+    >>> ordenar_con_dedo([5, 2, 8])
+    [2, 5, 8]
+
+    Con números que ya vienen casi en orden es muy rápida. Desordenados, igual de lenta.""",
+    "contar_buscando": """Cuántas veces sale cada palabra, buscándola en una lista.
+
+    >>> contar_buscando(["sol", "mar", "sol"])
+    [['sol', 2], ['mar', 1]]
+
+    Las da en el orden en que salieron. Con muchas palabras distintas tarda mucho.""",
+    "contar_ordenando": """Cuántas veces sale cada palabra, ordenándolas primero.
+
+    >>> contar_ordenando(["sol", "mar", "sol"])
+    [['mar', 1], ['sol', 2]]
+
+    Las da por orden alfabético.""",
+    "contar_a_saltos": """Cuántas veces sale cada palabra, con una sola en cada casilla.
+
+    >>> sorted(contar_a_saltos(["sol", "mar", "sol"], 10))
+    [['mar', 1], ['sol', 2]]
+
+    Hacen falta más casillas que palabras distintas. Si no, no acaba nunca.""",
+    "TablaQueCrece": """Una tabla que se hace más grande al llenarse, y sirve también con números.
+
+    >>> edades = TablaQueCrece()
+    >>> edades.poner("Ana", 34)
+    >>> edades.buscar("Ana")
+    34
+
+    Elige la casilla con hash, como los diccionarios de Python.""",
+    "contar_con_tabla_que_crece": """Cuántas veces sale cada cosa, sin decir cuántas casillas.
+
+    >>> sorted(contar_con_tabla_que_crece(["sol", "mar", "sol"]))
+    [['mar', 1], ['sol', 2]]
+
+    El orden cambia cada vez que se abre Python. Sirve con todo lo que pueda ser clave de un
+    diccionario.""",
+    "ordenar_con_arbol_bajando": """Ordena con un árbol, bajando con un bucle.
+
+    >>> ordenar_con_arbol_bajando([5, 2, 8, 2])
+    [2, 5, 8]
+
+    Insertar no se llama a sí misma. Recorrerlo, sí: con mil en orden falla igual.""",
+    "ordenar_con_mitades": """Ordena sin repetidos, buscando el sitio por mitades en una lista.
+
+    >>> ordenar_con_mitades([5, 2, 8, 2])
+    [2, 5, 8]
+
+    Pregunta lo mismo que un árbol. Meter uno obliga a mover los de detrás.""",
+    "ordenar_con_arbol_barajando": """Ordena con un árbol, lleguen como lleguen y con repetidos.
+
+    >>> ordenar_con_arbol_barajando([5, 2, 8, 2])
+    [2, 2, 5, 8]
+
+    Los baraja antes de meterlos, para que el árbol no salga torcido.""",
+    "los_menores_ordenando": """Los más pequeños, ordenándolo todo.
+
+    >>> los_menores_ordenando([9, 4, 7, 1, 8], 2)
+    [1, 4]
+
+    La más corta. Si los números caben en la memoria, suele bastar.""",
+    "los_menores_de_paso": """Los más pequeños, guardando solo los que hacen falta.
+
+    >>> los_menores_de_paso([9, 4, 7, 1, 8], 2)
+    [1, 4]
+
+    Sirve aunque los números lleguen de uno en uno y no quepan todos. Solo con números, y hay que
+    pedir al menos uno.""",
+    "atender_por_llegada": """En qué orden se atiende: lo más urgente y, en empate, por llegada.
+
+    >>> atender_por_llegada([(2, "Leo"), (1, "Zoe"), (2, "Ana")])
+    ['Zoe', 'Leo', 'Ana']
+
+    Cada persona es una pareja: urgencia y nombre. El 1 es lo más urgente.""",
 }

@@ -26,6 +26,7 @@ MAX_PASOS = 2000  # pasos que se guardan para mostrarlos
 MAX_VUELTAS = 200  # vueltas que se guardan para la tabla
 HONDO = 100  # llamadas esperando a partir de las que hay que cuidar el sitio
 MAX_ELEMENTOS = 120  # listas más largas se muestran abreviadas
+MAX_OBJETOS = 80  # objetos que se dibujan con sus flechas
 TRAMOS = 64  # en cuántos trozos se parte una curva para dibujarla
 FRACCION = re.compile(r"\bFraction\((-?\d+), (\d+)\)")
 CONOCIDAS = {nombre: getattr(algoritmos, nombre) for nombre in algoritmos.__all__}
@@ -103,6 +104,19 @@ def es_objeto(valor):
     )
 
 
+def sin_escribir(valor):
+    """Si es un objeto que no dice cómo se escribe: Python da su dirección, que no cuenta nada."""
+    return es_objeto(valor) and type(valor).__repr__ is object.__repr__
+
+
+def nombrado(valor):
+    """Un objeto dentro de otro, por su clase y lo primero que guarda: `Nodo(5)`."""
+    if not sin_escribir(valor):
+        return en_corto(valor)
+    primero = next(iter(vars(valor).values()), "")
+    return f"{type(valor).__name__}({'…' if sin_escribir(primero) else en_corto(primero)})"
+
+
 def lleva_objetos(valor):
     if isinstance(valor, (list, tuple, set)):
         return any(map(lleva_objetos, valor))
@@ -114,7 +128,7 @@ def por_dentro(variables):
     vistas = {}
     for nombre, valor in variables.items():
         if es_objeto(valor):
-            vistas |= {f"{nombre}.{suyo}": en_corto(uno) for suyo, uno in vars(valor).items()}
+            vistas |= {f"{nombre}.{suyo}": nombrado(uno) for suyo, uno in vars(valor).items()}
         else:
             vistas[nombre] = en_corto(valor)
     return vistas
@@ -405,6 +419,7 @@ class Ejecucion:
         self.llamadas, self.pendientes = [], []
         self.total_llamadas = 0
         self.finales = {}
+        self.objetos = {}
         self.apretadas, self.seguida = set(), {}
         self.marco = self.roto = None
         self.valor = self.error = None
@@ -440,6 +455,27 @@ class Ejecucion:
         if self.inicio and not self.detenido:
             self.entera = self.al_final(entera and f"trazar({entera})")
             self.ademas = limpio(self.al_final(ademas))
+
+    def dibujar_objetos(self, variables):
+        """Los objetos que han salido hasta ahora, y a cuáles apuntan ellos y las variables.
+
+        Se guardan todos: uno al que ya nadie apunta sigue en el dibujo, suelto. Cada uno es su
+        número, siempre el mismo.
+        """
+
+        def cual(objeto):
+            return self.objetos.setdefault(id(objeto), (len(self.objetos), objeto))[0]
+
+        def flecha(valor):
+            return cual(valor) if sin_escribir(valor) else en_corto(valor)
+
+        apuntan = {nombre: cual(uno) for nombre, uno in variables.items() if sin_escribir(uno)}
+        dibujados = []
+        while len(dibujados) < len(self.objetos) <= MAX_OBJETOS:
+            objeto = [uno for _, uno in self.objetos.values()][len(dibujados)]
+            datos = {nombre: flecha(valor) for nombre, valor in vars(objeto).items()}
+            dibujados.append({"clase": type(objeto).__name__, "datos": datos})
+        return {"todos": dibujados, "variables": apuntan} if dibujados else None
 
     def al_final(self, expresion):
         """Lo que un dibujo necesita y el programa no calcula. Sabe por dónde pasó cada variable."""
@@ -548,6 +584,8 @@ class Ejecucion:
                 paso["llamada"] = self.pendientes[-1] if self.pendientes else 0
             if dentro:
                 paso["dentro"] = dentro
+            if dibujo := self.dibujar_objetos(variables):
+                paso["objetos"] = dibujo
             # La ficha puede mirar también con qué se empezó y cuántas veces pasó cada línea, y
             # usar los demás algoritmos.
             variables = {**CONOCIDAS, **variables, "inicio": self.inicio, "veces": self.veces}

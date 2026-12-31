@@ -1260,7 +1260,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 
 ### 11.3 Lista enlazada
 
-`ordenar_enlazando(numeros)`, con `Nodo(valor, siguiente)`
+`ordenar_enlazando(numeros)`, con `Nodo(valor, siguiente)`, `poner_en_orden(primero, valor)` y `desenlazar(primero)`
 
 - **Sabrás explicar por qué** insertar no mueve nada, pero buscar el sitio obliga a recorrer.
 - **Se empieza por** una sala de espera sin números: cada persona solo sabe quién va detrás de ella. Llega otra, y hay que colarla en su hora.
@@ -1286,7 +1286,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Dibujo:** las casillas, con lo que ha caído en cada una. *Deja tocar:* cuántas casillas hay, y mira cuándo empiezan los choques. *Compara:* las palabras que se miran con la tabla y con una lista. *Pregunta:* ¿En qué casilla cae?
 - **Cambiar:** la primera palabra que se repite (`primera_repetida`).
 - **Al límite:** Con una sola casilla vuelve a ser una lista. Hay palabras hechas a propósito para caer todas en la misma. Con números no sabe qué hacer.
-- **Se resuelve:** agrandarla cuando se llena y empezar en un número al azar (`contar_con_tabla_que_crece`).
+- **Se resuelve:** agrandarla cuando se llena y elegir la casilla con `hash`, que nadie puede preparar de antemano (`TablaQueCrece`).
 - **Variantes:** buscando en una lista (`contar_buscando`), ordenando primero (`contar_ordenando`), y sin cadenas: si la casilla está ocupada, a la siguiente (`contar_a_saltos`).
 - **En la práctica:** `dict`, `set` y `Counter`, que por dentro son esto.
 - **Se mide:** contar un texto largo, con la tuya y con `Counter`.
@@ -1304,7 +1304,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Dibujo:** el árbol, y por dónde baja cada número. *Enseña el fallo:* con datos ya ordenados se vuelve una lista. *Pregunta:* ¿Hacia qué lado va? *Deja tocar:* el orden de llegada.
 - **Cambiar:** en cuántas preguntas se encuentra un número (`preguntas_hasta`).
 - **Al límite:** 500 datos al azar caben en unos 20 pisos; ordenados, ocupan 500, y con más de mil se queda sin sitio. Los repetidos se pierden. Sin números, falla.
-- **Se resuelve:** barajar antes, bajar sin llamarse a sí misma y contar los repetidos (`ordenar_con_arbol_barajando`).
+- **Se resuelve:** barajar antes y contar los repetidos (`ordenar_con_arbol_barajando`).
 - **Variantes:** bajando con un bucle (`ordenar_con_arbol_bajando`), y partiendo por la mitad una lista ordenada (`ordenar_con_mitades`).
 - **En la práctica:** `bisect`, y los índices de las bases de datos, que son árboles más anchos.
 - **Se mide:** guardar en orden, con el árbol y con `insort`.
