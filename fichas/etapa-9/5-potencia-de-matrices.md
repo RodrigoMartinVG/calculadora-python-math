@@ -23,7 +23,7 @@ Hoy están las 100 en el centro. Mañana habrá 80, y 20 en la playa. **¿Y pasa
 2. De las 20 de la playa vuelven 6.
 3. Son **70** en el centro, y 30 en la playa.
 
-Con esa cuenta se llega a la noche que quieras, de una en una. Pero también se puede hacer una tabla **de dos noches**: de cada 100 del centro, a los dos días hay 70 en el centro y 30 en la playa; de cada 100 de la playa, 45 y 55. Y con esa, otra de cuatro noches. Esa tabla es la primera multiplicada por sí misma.
+Con esa cuenta se llega a la noche que quieras, de una en una. Pero también se puede hacer una tabla **de dos noches**: de cada 100 del centro, a los dos días hay 70 en el centro y 30 en la playa; de cada 100 de la playa, 45 y 55. Esa tabla es la primera multiplicada por sí misma. Y si multiplicas la de dos noches por sí misma, sale la de cuatro.
 
 **Ahora tú.** Tienes la tabla de una noche, la de dos y la de cuatro. ¿Cuáles usas para saber qué pasa en seis noches?
 
@@ -48,7 +48,7 @@ Ya conoces este código. Es la **potencia rápida** de la etapa 1: elevar al cua
 ```
 
 ```predecir
-pregunta: Con 50 bicis en cada sitio, ¿cuántas habrá en el centro la primera noche?
+pregunta: Con 50 bicis en cada sitio, ¿cuántas habrá en el centro después de la primera noche?
 respuesta: 55
 comprobar: da (8 * 50 + 3 * 50) // 10
 si 40: Esas son las que se quedan. ¿Y las que vuelven de la playa?
@@ -90,7 +90,8 @@ Al principio las dos barras no se parecen en nada. Mira qué les pasa.
 6: No queda nada. Ha terminado.
 7 si n % 2 == 1: {n} es impar: las noches de `a` hacen falta.
 7: {n} es par: las noches de `a` no hacen falta ahora.
-8: Pone detrás de lo que llevaba las noches de `a`, que ahora vale por {2 ** (veces[7] - 1)}.
+8 si veces[7] == 1: A las noches que llevaba les añade las de `a`, que es una.
+8: A las noches que llevaba les añade las de `a`, que son {2 ** (veces[7] - 1)}.
 9: Pasa a la mitad, sin contar lo que sobra.
 10: Multiplica `a` por sí misma. Valía por {2 ** (veces[10] - 1)}, y ahora vale por {2 ** veces[10]}.
 11: Aquí están todas las noches.
@@ -114,7 +115,7 @@ Prueba con `[[0, 1], [1, 0]]`, que cada noche las cambia todas de sitio. ¿Se ig
 
 **Por qué se puede.** En la etapa 1, 3¹³ se hacía con tres trozos, 3¹, 3⁴ y 3⁸, y daba lo mismo cómo se agruparan. Para eso solo hace falta que la operación deje agrupar: que (a × b) × c sea lo mismo que a × (b × c). Las tablas dejan. Lo que no dejan es cambiar el orden, y aquí no importa, porque todas son la misma.
 
-**Por qué se igualan.** La diferencia entre las dos barras empieza siendo de 100, y cada noche se queda en la mitad: 50, 25, 12.5… A la décima ya no llega a una bici entre mil. Lo que hubiera al principio se olvida, y solo queda la tabla.
+**Por qué se igualan.** La diferencia entre las dos barras empieza siendo de 100, y cada noche se queda en la mitad: 50, 25, 12 y media… A la décima ya no llega a una bici entre mil. Lo que hubiera al principio se olvida, y solo queda la tabla.
 
 ```python
 una_noche = [[8, 3], [2, 7]]
@@ -148,7 +149,7 @@ Esto se llama **cadena de Márkov**. Andréi Márkov la probó en 1913 con un li
 
 ## Cambiar
 
-Los números crecen muy deprisa: con mil pasos tienen cientos de cifras. A menudo solo interesan las últimas. Escribe `potencia_con_resto`, que recibe además un número `m`, y devuelve la tabla con lo que sobra al dividir cada número entre `m`.
+Los números crecen muy deprisa: con mil pasos tienen cientos de cifras. A menudo solo interesan las últimas. Escribe `potencia_con_resto`, que recibe además un número `m`, mayor que 1, y devuelve la tabla con lo que sobra al dividir cada número entre `m`.
 
 Quitarlo al final no arregla nada: habrías calculado antes los números enormes.
 
@@ -319,7 +320,7 @@ prepara: random.seed(1)
 prepara: a = [[random.random() / n for _ in range(n)] for _ in range(n)]
 da: 20 a 1000
 al crecer: se dispara
-explicacion: Los dos hacen diez productos. Cada uno, con 40 por 40, son 64 000 multiplicaciones: en Python van de una en una.
+explicacion: Los dos hacen casi los mismos productos: la tuya, diez, y NumPy, ocho, porque se ahorra la identidad y el último cuadrado. Cada uno, con 40 por 40, son 64 000 multiplicaciones: en Python van de una en una.
 ```
 
 ### Qué límites quita
@@ -460,7 +461,7 @@ El último caso baraja cinco cartas: dos se cambian entre sí y tres dan vueltas
 
 ### Las páginas más importantes
 
-Internet, en pequeño: tres páginas que se enlazan. Imagina a mucha gente que va de una a otra pulsando enlaces al azar. A la larga, el reparto deja de moverse, como las bicis. **La página con más gente es la más importante.** Con esto empezó Google.
+Internet, en pequeño: tres páginas que se enlazan. Imagina a mucha gente que va de una a otra pulsando enlaces al azar. A la larga, el reparto deja de moverse, como el de las bicis. **La página con más gente es la más importante.** Con esto empezó Google.
 
 La tabla dice a dónde va la gente de cada página, por columnas, y todas las columnas suman lo mismo. Escribe `reparto_final`, que devuelve de cada 100 personas cuántas acaban en cada página. Sin esperar: con un sistema.
 
@@ -468,7 +469,7 @@ Si no se mueve, lo que llega a cada página, menos lo que había, es 0.
 
 ```problema
 clase: Combinarlo
-casos: reparto_final([[8, 3], [2, 7]]) = [60, 40]; reparto_final([[0, 0, 2], [1, 0, 0], [1, 2, 0]]) = [40, 20, 40]; reparto_final([[5, 5], [5, 5]]) = [50, 50]; reparto_final([[0, 0, 2, 1], [0, 0, 0, 1], [1, 2, 0, 0], [1, 0, 0, 0]]) = [40, 10, 30, 20]
+casos: reparto_final([[8, 3], [2, 7]]) = [60, 40]; reparto_final([[0, 0, 2], [1, 0, 0], [1, 2, 0]]) = [40, 20, 40]; reparto_final([[5, 5], [5, 5]]) = [50, 50]; reparto_final([[0, 2, 2, 0], [0, 0, 0, 1], [1, 0, 0, 1], [1, 0, 0, 0]]) = [40, 10, 30, 20]
 pista: Las filas del sistema están bien, y todas dan 0. Pero también las cumple que no haya nadie en ninguna parte. ¿Qué falta por decir?
 pista: Que entre todas suman 100. Es una fila más, con un 1 en cada columna: `filas + [[1] * n]`, y `[0] * n + [100]`.
 ```
@@ -495,6 +496,8 @@ def reparto_final(a):
 
 Con las bicis, 60 y 40, sin pasar ninguna noche. ¿Y con dos páginas que solo se enlazan a sí mismas, `[[1, 0], [0, 1]]`? Cada uno se queda donde estaba, y el reparto depende de cómo empezara. `resolver` se detiene y lo dice: hay infinitas soluciones.
 
+Y con dos que solo se enlazan entre sí, `[[0, 1], [1, 0]]`, da 50 y 50, aunque la gente vaya y venga sin parar nunca. Es el reparto que no se movería, si se llegara a él.
+
 ### Cada número por su cuenta
 
 Quien escribió esta versión pensó que elevar una tabla es elevar todos sus números. En los tres casos de abajo acierta.
@@ -502,9 +505,9 @@ Quien escribió esta versión pensó que elevar una tabla es elevar todos sus n�
 ```rompe
 casos: potencia_matriz([[2, 0], [0, 3]], 3) = [[8, 0], [0, 27]]; potencia_matriz([[8, 3], [2, 7]], 1) = [[8, 3], [2, 7]]; potencia_matriz([[1, 0], [0, 1]], 5) = [[1, 0], [0, 1]]
 rompe: [[1, 1], [0, 1]], 2
-vale: n >= 0 and len(a) > 0 and all(len(f) == len(a) for f in a) | La tabla tiene que tener tantas filas como columnas, y el exponente no puede ser negativo.
+vale: n >= 1 and len(a) > 0 and all(len(f) == len(a) for f in a) | La tabla tiene que tener tantas filas como columnas, y el exponente tiene que ser 1 o más.
 pista: En las tres, los sitios no se mezclan, o solo pasa una noche.
-pista: Pon algo fuera de la diagonal, y dos pasos.
+pista: Haz que algo pueda ir de un sitio a otro, y dale tiempo a volver.
 ```
 
 ```rota

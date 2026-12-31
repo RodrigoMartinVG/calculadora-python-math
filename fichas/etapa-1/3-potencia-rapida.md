@@ -371,7 +371,7 @@ Con tres cosas basta: qué da, qué admite y un ejemplo. Los algoritmos de la we
 
 ### Cuándo escribir la tuya
 
-Para números, nunca. Sí cuando lo que se multiplica es otra cosa. En la etapa 9 elevarás una tabla entera con estas mismas líneas, y servirá para contar los caminos de una red.
+Para números, nunca. Sí cuando lo que se multiplica es otra cosa. En la etapa 9 elevarás una tabla entera con estas mismas líneas, y servirá para saber dónde acaban cien bicis después de muchas noches.
 
 ```datos
 vueltas("potencia(7, 10000)") = 14

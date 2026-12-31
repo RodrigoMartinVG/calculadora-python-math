@@ -32,7 +32,7 @@ escalonar([[2, 1], [4, 2], [1, 3]])[1] = 2
 
 ## Predecir
 
-La función recibe la tabla y devuelve dos cosas. La primera es la tabla limpia: cada fila que dice algo empieza por un 1, y en esa columna todas las demás tienen un 0. Se llama **forma escalonada**. La segunda es cuántas filas dicen algo. Se llama **rango**.
+La función recibe la tabla y devuelve dos cosas. La primera es la tabla limpia: cada fila que dice algo empieza por un 1, y en esa columna todas las demás tienen un 0. Se llama **forma escalonada**, y en los libros, para no confundirla con otra a medio limpiar, «escalonada reducida». La segunda es cuántas filas dicen algo. Se llama **rango**.
 
 ```partes
 4-5: Una copia con fracciones, y ninguna fila colocada
@@ -125,7 +125,7 @@ Cambia ahora los tickets. ¿Puedes hacer que los tres precios se sepan cambiando
 
 ## Entender
 
-**Por qué no se pierde nada.** Hay tres cosas que se hacen con las filas: cambiarlas de sitio, multiplicar una por un número y quitarle a una las veces que sea de otra. Las tres se pueden deshacer. Si se puede volver atrás, no se ha perdido ni inventado nada. La tabla limpia dice lo mismo que los tickets, dicho de otra manera.
+**Por qué no se pierde nada.** Hay tres cosas que se hacen con las filas: cambiarlas de sitio, multiplicar una por un número que no sea 0 y quitarle a una las veces que sea de otra. Las tres se pueden deshacer. Si se puede volver atrás, no se ha perdido ni inventado nada. La tabla limpia dice lo mismo que los tickets, dicho de otra manera.
 
 **Qué dice la tabla limpia.** Quedan dos filas: 1, 0, 3 y 0, 1, −1. La primera es un café y tres zumos, y su precio se puede saber. El del café solo, no. Si alguien te dijera lo que vale el zumo, con eso saldrían los otros dos.
 
@@ -237,7 +237,7 @@ caso: escalonar([[0.1, 0.7], [0.3, 2.1]])[1]
 pista: Mira la tabla justo antes del último paso. ¿Qué queda donde tendría que haber un 0?
 idea: Queda algo como 0.0000000000000001. Con decimales no se pregunta si es 0, sino si es tan pequeño que se puede tomar por 0. Y ya que se compara, se coge en cada columna el número más grande.
 prueba: rango_con_margen([[0.1, 0.7], [0.3, 2.1]], 0.000000001) = 1; rango_con_margen([[1.0, 2.0001], [2.0, 4.0]], 0.01) = 1; rango_con_margen([[1, 1, 2], [2, 2, 4], [1, 2, 1], [2, 3, 3]], 0.01) = 2; rango_con_margen([[1, 2], [1, 3]], 0.01) = 2
-cuesta: Hay que decidir el margen, y nadie lo puede decidir por ti. Con 0.01, dos medidas que se diferencian en un milímetro son la misma. Con un margen menor, no.
+cuesta: Hay que decidir el margen, y nadie lo puede decidir por ti. Si mides en metros, con 0,01 dos medidas que se diferencian en un milímetro son la misma. Con 0,0001, no.
 ```
 
 ```arreglado
@@ -340,7 +340,7 @@ con_fila
 
 ```python-nuevo
 `np.linalg.matrix_rank()`: Cuántas filas dicen algo nuevo.
-`.rref()`: La forma escalonada de una matriz de SymPy, y las columnas que tienen fila.
+`.rref()`: La forma escalonada reducida de una matriz de SymPy: la primera `r` es de «reducida», y las columnas que tienen fila.
 `.tolist()`: Pasa una matriz a una lista de listas.
 ```
 
@@ -365,13 +365,13 @@ prepara: random.seed(1)
 prepara: a = [[random.randint(-9, 9) for _ in range(n)] for _ in range(n)]
 da: 200 a 10000
 al crecer: se dispara
-explicacion: Cientos o miles de veces, aunque hace una cuenta más larga. Con cinco filas tardan parecido. Lo que cuesta en la tuya son las fracciones, que se llenan de cifras.
+explicacion: Cientos o miles de veces, aunque hace una cuenta más larga. Con cinco filas la diferencia es pequeña. Lo que cuesta en la tuya son las fracciones, que se llenan de cifras.
 ```
 
 ### Qué límites quita
 
 ```destinos
-escalonar([[0.1, 0.7], [0.3, 2.1]])[1] = 2 → int(np.linalg.matrix_rank([[0.1, 0.7], [0.3, 2.1]])) = 1 | Desaparece | Trae un margen puesto, en proporción al número más grande de la tabla.
+escalonar([[0.1, 0.7], [0.3, 2.1]])[1] = 2 → int(np.linalg.matrix_rank([[0.1, 0.7], [0.3, 2.1]])) = 1 | Desaparece | Trae un margen puesto, que crece con el tamaño de la tabla y de sus números.
 escalonar([[1, 2, 3], [2, 4]]) = ValueError → np.linalg.matrix_rank([[1, 2, 3], [2, 4]]) = ValueError | Sigue | Todas las filas tienen que medir lo mismo.
 int(np.linalg.matrix_rank([[1, 0], [0, 1e-17]])) = 1 | Aparece | Son dos filas distintas de verdad, y una le parece un error de redondeo. La tuya dice 2.
 ```
@@ -381,31 +381,31 @@ int(np.linalg.matrix_rank([[1, 0], [0, 1e-17]])) = 1 | Aparece | Son dos filas d
 Es fácil acabar con una función que calcula, decide y escribe, todo seguido. Funciona, pero no se puede usar una parte sin las otras, ni probarla. Sepáralas:
 
 ```python
-def cuantos_faltan(tickets):
-    return len(tickets[0]) - escalonar(tickets)[1]
+def cuantos_sobran(tickets):
+    return len(tickets) - escalonar(tickets)[1]
 
-def aviso(faltan):
-    if faltan == 0:
-        return "Ya se pueden saber todos los precios."
-    return f"Faltan {faltan} tickets."
+def aviso(sobran):
+    if sobran == 0:
+        return "Cada ticket dice algo nuevo."
+    return f"Sobran {sobran} tickets."
 
-tickets = [[1, 1, 2], [2, 2, 4]]
-print(aviso(cuantos_faltan(tickets)))
+tickets = [[1, 1, 2], [2, 2, 4], [1, 2, 1], [2, 3, 3]]
+print(aviso(cuantos_sobran(tickets)))
 ```
 
 ```salida
-Faltan 2 tickets.
+Sobran 2 tickets.
 ```
 
 La primera se prueba con un número, sin leer ninguna frase. La segunda, sin ningún ticket. Y si mañana el aviso va en otro idioma, la cuenta no se toca.
 
 Una pista para saber si hace una cosa: intenta decir lo que hace sin usar la palabra «y». `escalonar` no lo cumple del todo: limpia la tabla **y** cuenta. Se le perdona, porque al limpiarla ya se ha contado.
 
-Y fíjate en un fallo pequeño: con uno solo diría «Faltan 1 tickets». Ahora ya sabes en cuál de las dos está.
+Y fíjate en un fallo pequeño: con uno solo diría «Sobran 1 tickets». Ahora ya sabes en cuál de las dos está.
 
 ### Cuándo escribir la tuya
 
-Casi nunca. Con números exactos, `rref`. Con medidas, `matrix_rank`. La excepción es la de los datos que llegan de uno en uno: la variante de ticket a ticket son catorce líneas, y no tiene que guardarlos todos.
+Casi nunca. Con números exactos, `rref`. Con medidas, `matrix_rank`. La excepción es la de los datos que llegan de uno en uno: la variante de ticket a ticket son doce líneas, y no tiene que guardarlos todos.
 
 ## Resolver
 
@@ -476,7 +476,7 @@ Si los barajas pueden sobrar otros. Lo que no cambia es **cuántos** sobran.
 
 ### Dicen lo mismo
 
-Dos personas han apuntado el consumo del bar por su cuenta, y sus tablas no se parecen. Pero quizá de las dos se sacan los mismos precios. Escribe `dicen_lo_mismo`, que recibe dos tablas y lo comprueba.
+Dos personas han apuntado el consumo del bar por su cuenta, y sus tablas no se parecen. Pero quizá dicen lo mismo, y las dos sirven para averiguar las mismas cosas. Escribe `dicen_lo_mismo`, que recibe dos tablas y lo comprueba.
 
 ```problema
 clase: Darle la vuelta
@@ -513,7 +513,7 @@ Escribe `ajustar`, que recibe una tabla con una fila por elemento y una columna 
 | **Hidrógeno** | 8 | 0 | 0 | −2 |
 | **Oxígeno** | 0 | 2 | −2 | −1 |
 
-La última columna se queda siempre libre: se puede elegir. Con 1 en la última salen las demás, pero pueden ser fracciones, y no hay medias moléculas. Devuelve los números enteros más pequeños.
+Aquí solo hay reacciones que se ajustan de una manera. En esas, la última columna se queda libre: se puede elegir. Con 1 en la última salen las demás, pero pueden ser fracciones, y no hay medias moléculas. Devuelve los números enteros más pequeños.
 
 ```problema
 clase: Combinarlo
@@ -555,7 +555,7 @@ casos: escalonar([[2, 1], [1, 3]]) = ([[1, 0], [0, 1]], 2); escalonar([[1, 2, 3]
 rompe: [[1, 2, 3], [2, 4, 1]]
 vale: len(a) > 0 and len(a[0]) > 0 and all(len(f) == len(a[0]) for f in a) | Todas las filas tienen que medir lo mismo, y tiene que haber alguna.
 pista: En los tres casos, si una columna se queda sin fila es la última. ¿Y si se queda sin fila una de en medio?
-pista: Haz que las dos primeras columnas de la segunda fila sean el doble que las de la primera, y la tercera no.
+pista: Hacen falta tres columnas y dos filas. Al limpiar la segunda fila, tienen que irse dos números de golpe, y quedar el tercero.
 ```
 
 ```rota

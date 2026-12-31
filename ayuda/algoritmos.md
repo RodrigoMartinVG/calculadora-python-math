@@ -860,7 +860,7 @@ False
 ## determinante_rapido
 
 recibe: una matriz cuadrada
-da: una fracción de Python, aunque sea un número entero
+da: una fracción de Python, aunque sea un número entero, o un 0
 
 En NumPy, `np.linalg.det`, que va mucho más rápido y da decimales. Exacto y con fórmulas, `Matrix(a).det()`, de `sympy`.
 

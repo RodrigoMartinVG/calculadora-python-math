@@ -36,7 +36,7 @@ inversa([[2, 1], [1, 1]]) == [[1, -1], [-1, 2]] = True
 
 ## Predecir
 
-La función recibe la tabla y devuelve otra, que se llama su **inversa**: la que lo deshace. Al lado de la tabla pega la **identidad**, que son los puntos (1, 0) y (0, 1) de antes, y las limpia juntas.
+La función recibe la tabla y devuelve otra, que se llama su **inversa**: la que lo deshace. Al lado de la tabla pega la **identidad**, que son los puntos (1, 0) y (0, 1) de antes, y las limpia juntas. Es la tabla que no cambia nada, de la etapa 3.
 
 ```partes
 1-2: Unos en la diagonal, y lo demás, ceros
@@ -221,7 +221,7 @@ pista: Limpia la misma tabla una vez por cada columna.
 explicacion: 6 restas en cada uno de los tres sistemas. Son siempre las mismas restas, hechas tres veces.
 ```
 
-Se entiende mejor, y cuesta tantas veces más como columnas haya.
+Se entiende mejor, y hace las mismas restas tantas veces como columnas haya.
 
 ```python-nuevo
 `zip(*columnas)`: Coge el primero de cada columna, después el segundo de cada una, y así hasta el final. Le da la vuelta a la tabla, como `transpuesta`.
@@ -229,13 +229,14 @@ Se entiende mejor, y cuesta tantas veces más como columnas haya.
 
 ### Tapando filas y columnas
 
-Cada número de la inversa es un determinante dividido entre otro. Se tapa una fila y una columna, se calcula lo que queda, y se divide entre el de la tabla entera. Con 2 por 2 lo que queda es un solo número, y sale una fórmula que se hace de cabeza: **cambia los de la diagonal entre sí, dale la vuelta al signo de los otros dos, y divide todo entre el determinante.**
+Cada número de la inversa es un determinante dividido entre otro. Para la casilla de la fila 1 y la columna 2 se tapan la **columna** 1 y la **fila** 2, al revés de lo que parece. Se calcula lo que queda, y se divide entre el de la tabla entera. El signo se va alternando, como en la etapa 6. Con 2 por 2 lo que queda es un solo número, y sale una fórmula que se hace de cabeza: **cambia los de la diagonal entre sí, dale la vuelta al signo de los otros dos, y divide todo entre el determinante.**
 
 ```variante
 funcion: inversa_con_determinantes
 tipo: Otra idea
+con: determinante_rapido
 la-oficial-usa: escalonar
-mide: restas de filas = 17; determinantes = 9
+mide: restas de filas = 17; restas de filas = 18
 datos: [[2, 1], [1, 1]]; [[1, 2, 3], [0, 1, 4], [5, 6, 0]]; [[4, 2], [2, 3]]
 iguales: len(a) == len(a[0]) > 1 and determinante_rapido(a) != 0
 ```
@@ -243,14 +244,14 @@ iguales: len(a) == len(a[0]) > 1 and determinante_rapido(a) != 0
 ```predecir
 pregunta: ¿Cuántos determinantes calcula con una tabla de 4 por 4, sin contar el de la tabla entera?
 respuesta: 16
-comprobar: veces 9 inversa_con_determinantes([[int(i >= j) for j in range(4)] for i in range(4)])
+comprobar: veces 29 inversa_con_determinantes([[int(i >= j) for j in range(4)] for i in range(4)])
 si 4: Uno por cada número de una fila. ¿Y las demás filas?
 si 24: Ese es el factorial de 4. Aquí no se ordena nada: hay uno por cada casilla.
 pista: Cada casilla de la inversa necesita el suyo.
 explicacion: Uno por casilla: 4 × 4. Y cada uno es de una tabla de 3 por 3.
 ```
 
-Para 2 por 2 es la mejor, y es la que llevan escrita los programas de dibujo. Para 10 por 10 son cien determinantes, y la oficial hace menos trabajo que dos de ellos.
+Para 2 por 2 es la mejor, y es la que llevan escrita los programas de dibujo. Para 10 por 10 son cien determinantes, y la oficial hace menos trabajo que seis de ellos.
 
 ### Cuál usar
 
@@ -313,7 +314,7 @@ prepara: random.seed(1)
 prepara: a = [[random.randint(-9, 9) for _ in range(n)] for _ in range(n)]
 da: 500 a 20000
 al crecer: se dispara
-explicacion: Miles de veces. Y las fracciones de la tuya llegan a tener más de cien cifras.
+explicacion: Miles de veces. Y las fracciones de la tuya llegan a tener más de ochenta cifras arriba y otras tantas abajo.
 ```
 
 ### Qué límites quita
@@ -348,13 +349,14 @@ True
 
 ```python-nuevo
 `timeit.timeit`: Ejecuta algo tantas veces como diga `number` y devuelve cuántos segundos ha tardado.
+`200_000`: Es 200000. El guion bajo separa los miles, para leerlo mejor, y Python no le hace caso.
 ```
 
 `any` ha parado en el primero. El otro ha mirado los doscientos mil, ha guardado casi todos y los ha contado, para acabar diciendo que hay más de cero.
 
 ### Cuándo escribir la tuya
 
-Cuando la inversa tenga que ser exacta. En la etapa siguiente cifrarás mensajes con tablas, y ahí un decimal casi entero no vale. Si no, `solve`. Y si de verdad necesitas la inversa, `np.linalg.inv`.
+Cuando la inversa tenga que ser exacta. Más abajo descifrarás un mensaje con una tabla, y ahí un 7 que sale como 6,999999 da otra letra. Si no, `solve`. Y si de verdad necesitas la inversa, `np.linalg.inv`.
 
 ## Resolver
 
@@ -382,11 +384,11 @@ def enderezar(a, puntos):
     return [[producto_escalar(fila, punto) for fila in vuelta] for punto in puntos]
 ```
 
-Si pones `inversa(a)` dentro de la lista también funciona, y con doce millones de puntos la calcularía veinticuatro millones de veces.
+Si pones `inversa(a)` dentro de la lista también funciona, y con doce millones de puntos la calcularía doce millones de veces.
 
 ### Volver con enteros
 
-Para cifrar un mensaje con una tabla, la inversa tiene que ser toda de números enteros. Si no, al descifrar salen fracciones. Escribe `vuelve_con_enteros`, que dice si una tabla sirve.
+Una foto de móvil está hecha de cuadros pequeños. Si al torcerla cada cuadro cae justo en el sitio de otro, y al enderezarla también, no se estropea nada. Para eso, la tabla y su inversa tienen que ser de números enteros. Las que recibes ya lo son: falta mirar la inversa. Escribe `vuelve_con_enteros`, que dice si una tabla sirve.
 
 ```problema
 clase: Usarlo
@@ -410,7 +412,7 @@ def vuelve_con_enteros(a):
     return all(x.denominator == 1 for fila in vuelta for x in fila)
 ```
 
-Si la tabla es de enteros, hay un atajo: pasa justo cuando el determinante es 1 o −1. El terreno que forman mide lo mismo que un cuadrado de la cuadrícula, y ninguno se queda sin punto ni con dos.
+Si la tabla es de enteros, hay un atajo: pasa justo cuando el determinante es 1 o −1. El terreno que forman mide lo mismo que un cuadrado de la cuadrícula, y a cada cuadro le llega uno, y solo uno.
 
 ### ¿Qué le hiciste a la foto?
 

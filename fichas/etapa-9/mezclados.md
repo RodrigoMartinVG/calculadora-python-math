@@ -28,18 +28,19 @@ def raciones(alimentos, objetivo):
 
 ### ¿Están en línea?
 
-Un dron pasa por varios puntos, cada uno con sus coordenadas, que pueden ser dos, tres o las que sean. Escribe `en_linea`, que dice si todos están en la misma recta.
+Un dron pasa por varios puntos, cada uno con sus coordenadas, en metros enteros. Pueden ser dos, tres o las que sean. Escribe `en_linea`, que dice si todos están en la misma recta.
 
 ```problema
 casos: en_linea([[1, 1], [2, 3], [3, 5]]) = True; en_linea([[1, 1], [2, 3], [3, 6]]) = False; en_linea([[1, 2, 3], [2, 4, 6], [4, 8, 12]]) = True; en_linea([[1, 0, 0], [0, 1, 0], [0, 0, 1]]) = False; en_linea([[5, 5], [5, 5], [7, 1]]) = True; en_linea([[4, 9], [4, 9]]) = True; en_linea([[0, 1], [1, 1], [2, 1], [3, 2]]) = False
-pista: Mira los puntos desde el primero: cuánto hay que moverse para llegar a cada uno. Si están en línea, ¿en qué se parecen todos esos movimientos?
-pista: Todos van en la misma dirección, así que dicen lo mismo: su rango es 1, o 0 si no hay que moverse. Este código calcula el rango de los puntos, y no el de los movimientos. Réstale a cada uno el primero.
+pista: Este código solo entiende puntos de dos coordenadas, y si los dos primeros son el mismo dice que sí a todo. Mira los puntos desde el primero: cuánto hay que moverse para llegar a cada uno. Si están en línea, ¿en qué se parecen esos movimientos?
+pista: Todos van en la misma dirección, así que dicen lo mismo: su rango es 1, o 0 si no hay que moverse. Réstale a cada punto el primero, y pásale esa tabla a `escalonar`.
 ```
 
 ```empieza
 def en_linea(puntos):
-    reducida, rango = escalonar(puntos)
-    return rango <= 1
+    x, y = puntos[0]
+    a, b = puntos[1]
+    return all((a - x) * (d - y) == (b - y) * (c - x) for c, d in puntos)
 ```
 
 ```resuelto
@@ -54,7 +55,7 @@ def en_linea(puntos):
 
 ### El ticket equivocado
 
-Tienes varios tickets del mismo bar, y uno está mal copiado. Escribe `ticket_equivocado`, que recibe la tabla y los totales, y dice qué fila es la mala, contando desde 0. Si todas cuadran, `None`.
+Tienes tickets de sobra del mismo bar para saber los precios, y uno está mal copiado. Solo uno puede ser el malo. Escribe `ticket_equivocado`, que recibe la tabla y los totales, y dice qué fila es la mala, contando desde 0. Si todas cuadran, `None`.
 
 ```problema
 casos: ticket_equivocado([[2, 1], [1, 3], [1, 1], [3, 1]], [7, 11, 5, 10]) = 3; ticket_equivocado([[2, 1], [1, 3], [1, 1], [3, 1]], [8, 11, 5, 9]) = 0; ticket_equivocado([[2, 1], [1, 3], [1, 1], [3, 1]], [7, 11, 5, 9]) = None; ticket_equivocado([[1, 0], [0, 1], [1, 1], [1, 2]], [4, 1, 6, 8]) = 1
@@ -126,7 +127,7 @@ def parejas(jovenes, adultas, meses):
 
 ### Desde los ojos del robot
 
-Un robot está en un punto del campo y mira en una dirección. Sabes dónde está la pelota en el mapa, pero el robot necesita otra cosa: cuánto hacia delante, y cuánto hacia su izquierda.
+Un robot está en un punto del campo y mira en una dirección. Sabes dónde está la pelota en el mapa, pero el robot necesita otra cosa: cuánto hacia delante, y cuánto hacia su izquierda. Lo mide en pasos, y un paso suyo es como la flecha que dice hacia dónde mira: con `[3, 4]`, avanza 3 y 4 de una vez.
 
 Escribe `desde_el_robot`, que recibe dónde está, hacia dónde mira y dónde está la pelota. Si mira hacia `[0, 1]`, su izquierda es `[-1, 0]`.
 
@@ -151,7 +152,7 @@ def desde_el_robot(robot, frente, pelota):
     return resolver(tabla, lejos)
 ```
 
-**Venía de Inversa por Gauss-Jordan.** Esa tabla pasa de lo que ve el robot al mapa, y aquí había que ir al revés. Con una sola pelota basta con un sistema. Un videojuego lo hace con cada punto de la pantalla, sesenta veces por segundo, y ahí se calcula la inversa una vez y se usa para todos.
+**Venía de Inversa por Gauss-Jordan**, aunque se resuelva con un sistema. Esa tabla pasa de lo que ve el robot al mapa, y aquí había que ir al revés. Con una sola pelota basta con un sistema. Un videojuego lo hace con cada punto de la pantalla, sesenta veces por segundo, y ahí se calcula la inversa una vez y se usa para todos.
 
 ### Una pieza que llega a todas partes
 
@@ -161,13 +162,15 @@ Escribe `llega_a_todas`, que recibe los dos movimientos y dice si puede ir a cua
 
 ```problema
 casos: llega_a_todas([1, 0], [0, 1]) = True; llega_a_todas([2, 0], [0, 1]) = False; llega_a_todas([2, 1], [1, 1]) = True; llega_a_todas([1, 2], [2, 1]) = False; llega_a_todas([1, 2], [2, 4]) = False; llega_a_todas([1, 1], [2, 1]) = True; llega_a_todas([5, 3], [3, 2]) = True
-pista: Los dos movimientos forman un terreno, como el de la primera ficha, y las casillas a las que llega son sus esquinas, repetidas. ¿Cuánto puede medir para que no quede ninguna en medio?
+pista: Este código mira cada dirección por separado, y con `[1, 2]` y `[2, 1]` se equivoca. Los dos movimientos forman un terreno, como el de la primera ficha, y las casillas a las que llega son sus esquinas, repetidas. ¿Cuánto puede medir para que no quede ninguna en medio?
 pista: Lo mismo que una casilla: 1. Pero el determinante lleva signo, y según el orden sale 1 o −1. Usa `abs`.
 ```
 
 ```empieza
 def llega_a_todas(uno, otro):
-    return determinante_rapido([uno, otro]) != 0
+    x, y = uno
+    a, b = otro
+    return mcd(x, a) == 1 and mcd(y, b) == 1
 ```
 
 ```resuelto

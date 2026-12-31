@@ -950,9 +950,9 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 
 **La web tiene que aprender.** Tablas con fracciones que se lean: `3/2`, y no `Fraction(3, 2)`. Una tabla en la que se ve qué fila cambia, cuál se le quita y cuántas veces. Y ver una tabla como un movimiento: una foto que se tuerce y vuelve.
 
-**Respuesta.** Sin resolverlas. Se cambian por otras que dicen lo mismo, y cada cambio es siempre el mismo: quitarle a una fila otra, las veces justas para que salga un 0. Una máquina lo hace sin pensar, y por eso no se equivoca. Lo que hay que demostrar es una sola cosa, que ese cambio no toca la respuesta, y se demuestra una vez. Es una de las ideas más usadas de la programación: **no resolver un problema difícil, sino convertirlo, paso a paso, en uno fácil**, y estar seguro de que cada paso conserva lo que importa. De regalo, el mismo proceso avisa cuando no hay respuesta, cuando hay infinitas y cuando un dato sobra.
+**Respuesta.** Sin resolverlas. Se cambian por otras que dicen lo mismo, y casi siempre el cambio es el mismo: quitarle a una fila otra, las veces justas para que salga un 0. Una máquina lo hace sin pensar, y por eso no se equivoca. Lo que hay que demostrar es una sola cosa, que ese cambio no toca la respuesta, y se demuestra una vez. Es una de las ideas más usadas de la programación: **no resolver un problema difícil, sino convertirlo, paso a paso, en uno fácil**, y estar seguro de que cada paso conserva lo que importa. De regalo, el mismo proceso avisa cuando no hay respuesta, cuando hay infinitas y cuando un dato sobra.
 
-**Problemas mezclados.** Cuánto poner de cada alimento (`raciones`), si unos puntos están en línea (`en_linea`), el ticket mal copiado (`ticket_equivocado`), de cuántas maneras se llena un pasillo (`parejas`), dónde está algo visto desde un robot (`desde_el_robot`) y si unos movimientos llegan a todas las casillas (`llega_a_todas`).
+**Problemas mezclados.** Cuánto poner de cada alimento (`raciones`), si unos puntos están en línea (`en_linea`), el ticket mal copiado (`ticket_equivocado`), cuántos conejos habrá (`parejas`), dónde está algo visto desde un robot (`desde_el_robot`) y si unos movimientos llegan a todas las casillas (`llega_a_todas`).
 
 ### 9.1 Determinante por eliminación
 
@@ -960,11 +960,11 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 
 - **Sabrás explicar por qué** quitarle a una fila otra no cambia el determinante.
 - **Se empieza por** un terreno de cuatro lados, torcido. Si se desliza un lado en la dirección del otro, mide lo mismo, como una baraja que se inclina. Cuando va recto al norte, se mide con una multiplicación.
-- **Python nuevo:** `zip`, `strict` y `Fraction`, que es la clase de la ficha 8.1.
+- **Python nuevo:** en la ficha, nada: `zip` y `Fraction` ya se han visto. En la costumbre, una lista de funciones y `__name__`.
 - **Dibujo:** la tabla y, al lado, el terreno. Al quitar una fila, el lado se desliza y el terreno mide lo mismo. *Deja tocar:* los números de la tabla, y tablas de 2, 3 y 4 filas. *Pregunta:* ¿Cuántas veces hay que quitar la fila de arriba para que aquí quede un 0?
 - **Cambiar:** contar cuántas multiplicaciones hace (`multiplicaciones`).
-- **Al límite:** La tabla de 12 por 12 que no terminaba en la etapa 6 sale al momento. Con decimales da casi 0 en lugar de 0, aunque use fracciones. Si no es cuadrada, falla sin explicarlo.
-- **Se resuelve:** leer cada decimal como está escrito (`determinante_de_lo_escrito`).
+- **Al límite:** La tabla de 12 por 12 que no terminaba en la etapa 6 sale al momento. Con decimales da casi 0 en lugar de 0, aunque use fracciones. Si le faltan columnas, falla sin explicarlo; si le sobran, devuelve un número falso.
+- **Se resuelve:** leer cada decimal como está escrito (`determinante_de_lo_escrito`), y mirar antes que sea cuadrada (`determinante_rapido_comprobando`).
 - **Variantes:** restando como Euclides, sin una sola fracción (`determinante_con_euclides`), y con decimales, eligiendo en cada columna el número más grande (`determinante_con_decimales`).
 - **En la práctica:** `np.linalg.det`, y `det`, de SymPy.
 - **Se mide:** una tabla de 60 por 60 con la tuya y con NumPy.
@@ -996,7 +996,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 
 - **Sabrás explicar por qué** hay una solución, ninguna o infinitas, y nunca dos.
 - **Se empieza por** dos tickets con lo que se pagó. El total se pone como una columna más, y al limpiar la tabla la respuesta estaba esperando ahí.
-- **Python nuevo:** `print(*lista)`.
+- **Python nuevo:** `print(*lista)`, y en la costumbre, `except … as error`.
 - **Dibujo:** dos rectas. Al quitar una fila de otra, la recta gira, y sigue pasando por el mismo punto. Se va de un cambio a otro con dos flechas. *Deja tocar:* los totales y los números, hasta que no se crucen. *Pregunta:* ¿Cuánto vale el segundo número?
 - **Cambiar:** decir cuántas soluciones hay (`cuantas_soluciones`).
 - **Al límite:** Si no hay solución, o si hay infinitas, se detiene y dice cuál de las dos. Con medidas de verdad y condiciones de más, casi nunca hay solución.
@@ -1005,7 +1005,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **En la práctica:** `np.linalg.solve`, y `lstsq` si las condiciones no encajan del todo.
 - **Se mide:** 60 condiciones con la tuya y con NumPy.
 - **Una costumbre:** que el error diga qué ha pasado.
-- **Resolver:** una mezcla con el precio justo (`mezcla_justa`), dónde se cruzan dos caminos (`donde_se_cruzan`), si supieras uno (`sabiendo`) y una barra que se calienta por las puntas (`barra_caliente`).
+- **Resolver:** una leche con la grasa justa (`mezcla_justa`), cuándo cuestan lo mismo dos tarifas (`donde_se_cruzan`), si supieras uno (`sabiendo`) y una barra que se calienta por las puntas (`barra_caliente`).
 - **Rómpelo:** no mira si queda una fila imposible.
 
 ### 9.4 Inversa por Gauss-Jordan
@@ -1014,7 +1014,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 
 - **Sabrás explicar por qué** los pasos que convierten la tabla en la identidad convierten la identidad en la inversa.
 - **Se empieza por** una foto que ha salido torcida. Hay que saber de dónde venía cada uno de sus puntos, y son doce millones. En lugar de resolver doce millones de sistemas se resuelven dos.
-- **Python nuevo:** nada en la ficha. En una variante, `zip(*columnas)`.
+- **Python nuevo:** en la ficha, nada. En la costumbre, `timeit` y `200_000`.
 - **Dibujo:** la foto, y la tabla con la identidad pegada a la derecha. Con cada paso la foto se endereza un poco. *Deja tocar:* cuatro fotos, Torcida, Girada, De lado y Aplastada, y los números. *Enseña el fallo:* una tabla que la aplasta en una línea, y de ahí no se vuelve. *Pregunta:* ¿De dónde venía este punto?
 - **Cambiar:** resolver varios sistemas de una vez (`resolver_varios`).
 - **Al límite:** Sin inversa, se detiene. Si casi no la tiene, los errores se multiplican. Si la tabla no es cuadrada, da un resultado sin sentido.
@@ -1023,7 +1023,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **En la práctica:** `np.linalg.inv`, y por qué casi nunca hace falta.
 - **Se mide:** una tabla de 60 por 60 con la tuya y con NumPy.
 - **Una costumbre:** pedir lo que quieres, y no un paso de en medio.
-- **Resolver:** enderezar unos puntos (`enderezar`), las que vuelven con enteros (`vuelve_con_enteros`), qué le hiciste a la foto (`que_la_torcio`) y un mensaje en clave (`descifrar`).
+- **Resolver:** enderezar unos puntos (`enderezar`), las que no estropean la foto (`vuelve_con_enteros`), qué le hiciste a la foto (`que_la_torcio`) y un mensaje en clave (`descifrar`).
 - **Rómpelo:** lleva las dos tablas por separado. Falta un caso: que haya que cambiar dos filas de sitio.
 
 ### 9.5 Potencia de matrices

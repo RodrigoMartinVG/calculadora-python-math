@@ -249,7 +249,7 @@ pista: Son tres vueltas. En cada una, ¿qué resta se sabe ya cuánto va a dar?
 explicacion: La del primero siempre da 0, porque el número se eligió para eso. Se ahorra una en cada una de las tres vueltas.
 ```
 
-Pide que el divisor no sea más largo que lo que se divide. Escribir el resultado encima de los datos es lo normal cuando hay mucho que guardar: en la etapa 9 se resuelven así los sistemas de ecuaciones.
+Pide que el divisor no sea más largo que lo que se divide. Escribir el resultado encima de los datos es lo normal cuando hay mucho que guardar. Los programas que resuelven sistemas de miles de ecuaciones, que son la etapa siguiente, lo hacen así.
 
 ### Cuál usar
 

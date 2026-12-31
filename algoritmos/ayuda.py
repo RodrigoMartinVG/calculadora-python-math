@@ -373,8 +373,9 @@ AYUDA = {
     >>> int(determinante_rapido([[4, 2], [2, 3]]))
     8
 
-    Da una fracción, aunque sea un número entero. Con decimales, lo que tendría que ser 0
-    puede quedar en casi 0: para eso, determinante_de_lo_escrito.""",
+    Da una fracción, aunque sea un número entero, o un 0. Solo con tablas cuadradas: si sobran
+    columnas, no avisa. Con decimales, lo que tendría que ser 0 puede quedar en casi 0: para eso,
+    determinante_de_lo_escrito.""",
     "escalonar": """La tabla limpia, con un 1 en cada escalón, y cuántas filas dicen algo nuevo.
 
     >>> reducida, rango = escalonar([[1, 2], [2, 4]])
@@ -1455,6 +1456,12 @@ DE_VARIANTES = {
     True
 
     Para números escritos a mano. Si salen de una cuenta, ya no son justos.""",
+    "determinante_rapido_comprobando": """El determinante, mirando antes que la tabla sea cuadrada.
+
+    >>> determinante_rapido_comprobando([[4, 2], [2, 3]]) == 8
+    True
+
+    Si no lo es, da ValueError en lugar de un número sin sentido.""",
     "determinante_con_euclides": """El determinante de una tabla de enteros, sin una sola fracción.
 
     >>> determinante_con_euclides([[4, 2], [2, 3]])
@@ -1490,7 +1497,7 @@ DE_VARIANTES = {
     >>> mejor_solucion([[1], [1], [1]], [4, 5, 9]) == [6]
     True
 
-    Son los mínimos cuadrados. Siempre da algo: mira después cuánto falla.""",
+    Son los mínimos cuadrados. Da algo aunque falle mucho: mira después cuánto.""",
     "resolver_hacia_atras": """Resuelve un sistema haciendo ceros solo hacia abajo.
 
     >>> resolver_hacia_atras([[2, 1], [1, 3]], [7, 11]) == [2, 3]

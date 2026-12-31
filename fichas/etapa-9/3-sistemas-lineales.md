@@ -206,7 +206,7 @@ caso: resolver([[1, 1], [1, -1], [2, 1]], [5, 1, 8.1])
 pista: Con medidas de verdad las tres rectas casi se cruzan, y nunca del todo. ¿Qué se le puede pedir entonces al punto?
 idea: Que se equivoque lo menos posible: que la suma de los cuadrados de lo que falla cada fila sea la más pequeña. Se consigue juntando las filas en tantas como números hay que buscar. En la tabla nueva, cada casilla es el producto escalar de dos columnas.
 prueba: [round(float(x), 2) for x in mejor_solucion([[1, 1], [1, -1], [2, 1]], [5, 1, 8.1])] = [3.03, 2.01]; mejor_solucion([[1, 1], [1, -1], [2, 1]], [5, 1, 8]) == [3, 2] = True; mejor_solucion([[1], [1], [1]], [4, 5, 9]) == [6] = True
-cuesta: Siempre da algo, también cuando las condiciones no tienen nada que ver entre sí. Hay que mirar después cuánto falla cada una.
+cuesta: Da algo aunque las condiciones no tengan nada que ver entre sí. Hay que mirar después cuánto falla cada una. Si faltan datos, se sigue negando.
 ```
 
 ```arreglado
@@ -217,7 +217,7 @@ Se llama **mínimos cuadrados**. El último ejemplo es el caso más sencillo: un
 
 **Ya sabes** apoyarte en una función para hacer otra: `resolver` tiene nueve líneas porque el trabajo ya estaba hecho.
 
-**Hoy** los programas que calculan si aguanta un puente plantean una fila por cada nudo de la estructura, con decenas de miles de números que buscar, y resuelven el sistema. Lo mismo hace SPICE, el programa con el que se prueban los circuitos antes de fabricarlos.
+**Hoy** los programas que calculan si aguanta un puente plantean varias filas por cada nudo de la estructura, con decenas de miles de números que buscar, y resuelven el sistema. Lo mismo hace SPICE, el programa con el que se prueban los circuitos antes de fabricarlos.
 
 ## Variantes
 
@@ -246,7 +246,7 @@ pista: Debajo de la primera hay 3. ¿Y debajo de la segunda?
 explicacion: 3 + 2 + 1. Al subir hace otras seis restas, pero cada una de un solo número y no de una fila entera.
 ```
 
-Pide que haya tantas condiciones como números, y una sola solución. Si no, da un error que no explica nada.
+Pide que haya tantas condiciones como números, y una sola solución. Si no, da un error que no explica nada. O algo peor: si faltan condiciones, puede devolver números sin sentido.
 
 ### Acercarse, vuelta a vuelta
 
@@ -288,7 +288,7 @@ resolver_por_vueltas([[1, 3], [2, 1]], [11, 7], 10)
 [90699266.0, -181398525.0]
 ```
 
-Son los mismos dos tickets, en otro orden.
+Son los mismos dos tickets, en otro orden. No avisa, así que después de usarla hay que probar la respuesta en las filas.
 
 ### Cuál usar
 
@@ -296,7 +296,7 @@ Son los mismos dos tickets, en otro orden.
 |---|---|
 | Quieres la respuesta exacta, o saber por qué no la hay | `resolver` |
 | Sabes que hay una y solo una | `resolver_hacia_atras` |
-| Es enorme y casi todo son ceros | `resolver_por_vueltas` |
+| Es enorme, casi todo son ceros y en cada fila manda la diagonal | `resolver_por_vueltas` |
 | Los datos son medidas, y sobran condiciones | `mejor_solucion`, el arreglo de «Llevar al límite» |
 | Solo quieres saber cuántas hay | `cuantas_soluciones`, la de «Cambiar» |
 | Es para un programa de verdad | `np.linalg.solve`. Es lo que sigue, «En la práctica» |
@@ -328,7 +328,7 @@ print(mejor[0].round(2))
 
 ### Qué hace distinto
 
-`solve` es la primera variante, con decimales, y eligiendo en cada columna el número más grande. Es lo que viste en el determinante. La gracia está en que guarda lo que ha hecho: si después llegan otros totales con la misma tabla, no hay que volver a hacer ceros.
+`solve` es la primera variante, con decimales, y eligiendo en cada columna el número más grande. Es lo que viste en el determinante. Si tienes varios totales para la misma tabla, dáselos juntos, como columnas: los ceros se hacen una sola vez. Y si van llegando después, `lu_factor`, de `scipy.linalg`, guarda los que ya están hechos.
 
 `lstsq` hace lo mismo que `mejor_solucion`, pero sin multiplicar las columnas entre sí. Al hacerlo, los números grandes se harían mucho más grandes, y se perderían cifras.
 
@@ -357,10 +357,10 @@ explicacion: Miles de veces. Como en las dos fichas anteriores, casi todo lo que
 ```destinos
 resolver([[1, 1], [1, -1], [2, 1]], [5, 1, 8.1]) = ValueError → np.linalg.lstsq([[1, 1], [1, -1], [2, 1]], [5, 1, 8.1])[0].round(2).tolist() = [3.03, 2.01] | Desaparece | Busca el punto que menos falla, y lo encuentra siempre.
 np.linalg.solve([[1, 1, 1]], [6]) = LinAlgError | Aparece | Solo admite tablas cuadradas. Tu función dice que hay infinitas soluciones, y esta, que la tabla no vale.
-round(float(np.linalg.solve([[1 / (i + j + 1) for j in range(12)] for i in range(12)], [sum(1 / (i + j + 1) for j in range(12)) for i in range(12)])[7]), 1) == 1 = False | Aparece | La respuesta es doce unos, y en su lugar salen números como 0.3 o 1.8. Hay tablas en las que un redondeo mínimo cambia todo, y **no siempre avisa**.
+round(float(np.linalg.solve([[1 / (i + j + 1) for j in range(12)] for i in range(12)], [sum(1 / (i + j + 1) for j in range(12)) for i in range(12)])[7]), 1) == 1 = False | Aparece | La respuesta es doce unos, y en su lugar salen números como 0,3 o 1,8. Hay tablas en las que un redondeo mínimo cambia todo, y **no siempre avisa**.
 ```
 
-La última es la tabla de Hilbert: 1, 1/2, 1/3… en la primera fila, 1/2, 1/3, 1/4… en la segunda. Con tus fracciones salen los doce unos.
+La última es la tabla de Hilbert: 1, 1/2, 1/3… en la primera fila, 1/2, 1/3, 1/4… en la segunda. Si la escribes con `Fraction(1, i + j + 1)`, `resolver` da los doce unos. Con estos decimales, tampoco acierta: el redondeo ya venía en los datos.
 
 ### Una costumbre: que el error diga qué ha pasado
 
@@ -433,7 +433,7 @@ Si pides más grasa de la que tiene la mejor de las dos, sale un número negativ
 
 Una compañía de móvil cobra 10 € fijos y 2 € por giga. Otra, 4 € fijos y 3 € por giga. ¿Con cuántos gigas cuestan lo mismo? Cada tarifa es una recta: lo que sube y lo que cuesta al empezar.
 
-Escribe `donde_se_cruzan`, que recibe dos rectas así, `[2, 10]` y `[3, 4]`, y devuelve los gigas y el precio. Si no se cruzan en un único punto, devuelve `None`.
+Escribe `donde_se_cruzan`, que recibe dos rectas así, `[2, 10]` y `[3, 4]`, y devuelve los gigas y el precio. Si no se cruzan en un único punto, devuelve `None`. Aquí no es un fallo que esconder: «nunca cuestan lo mismo» también es una respuesta.
 
 ```problema
 clase: Usarlo
@@ -490,7 +490,7 @@ Lo que sabes y lo que buscas se escriben igual, y por eso da lo mismo por dónde
 
 ### Una barra que se calienta
 
-Una barra de metal tiene las dos puntas a una temperatura fija. En cada punto de en medio, la temperatura es la media de sus dos vecinos, más lo que le den con un mechero. Escribe `barra_caliente`, que recibe las temperaturas de las puntas y la lista con el calor de cada punto, y devuelve la temperatura de cada uno.
+Una barra de metal tiene las dos puntas a una temperatura fija. En cada punto de en medio, la temperatura es la media de sus dos vecinos, más la mitad de lo que le den con un mechero. Escribe `barra_caliente`, que recibe las temperaturas de las puntas y la lista con el calor de cada punto, que tiene uno por lo menos, y devuelve la temperatura de cada uno.
 
 Puesto en una fila: dos veces el punto, menos el de la izquierda, menos el de la derecha, es su calor.
 
@@ -531,7 +531,7 @@ def barra_caliente(izquierda, derecha, calor):
     return resolver(a, b)
 ```
 
-Sin mechero, la temperatura va de una punta a otra en línea recta. Una pieza de un motor se calcula así, con cientos de miles de puntos y sus vecinos. En cada fila hay tres o cuatro números, y todo lo demás son ceros.
+Sin mechero, la temperatura va de una punta a otra en línea recta. Una pieza de un motor se calcula así, con cientos de miles de puntos y sus vecinos. En cada fila hay menos de diez números, y todo lo demás son ceros. Y no vale `resolver_por_vueltas` tal como está: aquí la diagonal pesa igual que los demás juntos, no más, y se acercaría muy despacio.
 
 ### Una comprobación de menos
 
@@ -542,7 +542,7 @@ casos: resolver([[2, 1], [1, 3]], [7, 11]) = [2, 3]; resolver([[1, 1], [1, -1], 
 rompe: [[1, 2], [2, 4]], [3, 7]
 vale: len(a) == len(b) and len(a) > 0 and all(len(f) == len(a[0]) for f in a) | Tiene que haber un total por cada fila, y todas las filas tienen que medir lo mismo.
 pista: ¿Qué comprobación le falta? Busca unos datos en los que esa sea la única que se queja.
-pista: Dos tickets iguales, con distinto total. Uno de los dos miente.
+pista: Es la que busca tickets que se llevan la contraria. ¿Cómo tienen que ser dos tickets para que uno de los dos mienta?
 ```
 
 ```rota

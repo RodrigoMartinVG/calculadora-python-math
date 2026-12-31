@@ -71,7 +71,7 @@ Mira hasta dónde subió. En otro bloque, debajo de la solución:
 
 `max([a * t**2 + b * t + c for t in [k / 10 for k in range(43)]])`
 
-Tres puntos deciden una parábola, y cuatro, una curva con `t³`. Siempre hay **una y solo una**, y por eso se puede guardar un secreto así: se elige una parábola, se da un punto a cada persona, y hacen falta tres para recuperarla. Con dos no se sabe nada.
+Tres puntos deciden una parábola, y cuatro, una curva con `t³`. Siempre hay **una y solo una**, y por eso se puede guardar un secreto así: se elige una parábola, se da un punto a cada persona, y hacen falta tres para recuperarla. Con dos no basta. Si además se calcula con restos, como en la etapa siguiente, con dos no se sabe nada de nada.
 
 Con fotos de verdad las alturas no serían exactas. Entonces no se hacen tres: se hacen treinta, y se busca la parábola que menos se equivoca con todas. Es el arreglo de la ficha de los sistemas, y es lo que hacen las cámaras que deciden en el tenis si la pelota ha botado dentro.
 

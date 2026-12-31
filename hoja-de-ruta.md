@@ -22,7 +22,7 @@ Va una entrega por etapa y en orden. Las fichas nacen completas, como en el segu
   - [x] Potencia de matrices, con las bicis que cada noche cambian de sitio
   - [x] Seis problemas mezclados, y el cierre: con tres fotos de una pelota, saber cuándo llega al suelo
   - [x] En Consulta, seis algoritmos y dos ejemplos más en «Matrices y ecuaciones»
-  - [ ] Una lectura de principio a fin
+  - [x] Una lectura de principio a fin. Encontró unas sesenta cosas, y están corregidas. La más seria: el enunciado de un problema pedía una temperatura, y sus casos daban por buena otra
   - [ ] Todo comprobado en Chrome, en Safari y en un teléfono simulado
 - [ ] Entrega 32. **La etapa 10, Restos y secretos**: ocho fichas, los mezclados y el cierre
 - [ ] Entrega 33. **La etapa 11, Estructuras por dentro**: seis fichas, los mezclados y el cierre

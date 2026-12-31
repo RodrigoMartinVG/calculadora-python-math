@@ -1954,6 +1954,12 @@ def determinante_de_lo_escrito(a):
     return determinante_rapido([[Fraction(str(x)) for x in fila] for fila in a])
 
 
+def determinante_rapido_comprobando(a):
+    if any(len(fila) != len(a) for fila in a):
+        raise ValueError("tiene que tener tantas filas como columnas")
+    return determinante_rapido(a)
+
+
 def determinante_con_euclides(a):
     a = [list(fila) for fila in a]
     total = 1

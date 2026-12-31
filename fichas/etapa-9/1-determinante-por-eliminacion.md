@@ -121,7 +121,7 @@ fallo: Prueba: {a[i][i]} × {dicha} no es {a[k][i]}, y quedaría algo.
 
 **Por qué da lo mismo.** Quitarle a un lado un trozo del otro es deslizarlo, y deslizar no cambia lo que mide. Se puede hacer todas las veces que quieras. Así que en lugar de calcular lo que mide un terreno torcido, se busca otro que mida igual y sea fácil. Es una idea que vas a usar en toda la etapa: **cambiar la pregunta por otra que tiene la misma respuesta**.
 
-**Por qué al final se multiplica.** Con ceros debajo de la diagonal, la última fila tiene un solo número. Si lo tapas todo menos su fila y su columna, como en la etapa 6, queda una tabla igual con una fila menos. Y así hasta que no queda ninguna: se han multiplicado todos los de la diagonal.
+**Por qué al final se multiplica.** Con ceros debajo de la diagonal, en la primera columna solo queda el número de arriba. En la etapa 6 se tapaban la fila y la columna de cada número de la primera fila. Si aquí tapas las de cualquier otro, lo que queda tiene una columna de ceros, y no suma nada. Solo cuenta el primero, multiplicado por el determinante de una tabla igual con una fila menos. Y así hasta que no queda ninguna: se han multiplicado todos los de la diagonal.
 
 **Por qué cambia el signo.** El signo dice en qué orden se recorren los lados. Si cambias uno por otro, das la vuelta al terreno en el sentido contrario. Mide lo mismo, pero el número sale con el otro signo.
 
@@ -135,7 +135,7 @@ Los resultados son fracciones. Aquí las ves cortas, 8 y 1/2. En el laboratorio,
 4: Hace una copia, con cada número convertido en fracción. La tuya no se toca.
 5: Lo que se lleva multiplicado.
 6: Por cada columna. En la diagonal, la columna `i` es también la fila `i`.
-7: `p` es la fila que se va a usar para hacer ceros. Se llama **pivote**.
+7: `p` es la fila que se va a usar para hacer ceros. Su número en esta columna se llama **pivote**.
 8: Mientras queden filas y la que mira tenga ahí un 0…
 9: …pasa a la siguiente.
 10: ¿Se han acabado las filas?
@@ -145,7 +145,7 @@ Los resultados son fracciones. Aquí las ves cortas, 8 y 1/2. En el laboratorio,
 14: Cambiar dos filas da la vuelta al signo.
 15: Multiplica por el número de la diagonal, que ya no va a cambiar.
 16: Por cada fila que queda debajo:
-17: Cuántas veces hay que quitarle el pivote para que su número sea 0.
+17: Cuántas veces hay que quitarle la fila de arriba para que su número sea 0: el suyo entre el pivote.
 18: Se lo quita a la fila entera, número por número.
 19: Entrega lo que ha multiplicado.
 ```
@@ -214,6 +214,7 @@ determinante_rapido([[(i * i + 3 * j + i * j * j) % 5 + (i == j) for j in range(
 determinante_rapido([[0, 1], [0, 5]]) = 0 | Correcto. Los dos lados van al norte: no encierran ningún terreno.
 determinante_rapido([[1, 2], [3, 4], [5, 6]]) = IndexError | Avisa, aunque no explica nada. Son tres filas de dos números, y busca una tercera columna que no existe.
 determinante_rapido([[0.1, 0.7], [0.3, 2.1]]) = 3/72057594037927936 | Falla. El segundo lado es tres veces el primero, y tendría que dar 0. Usa fracciones, y aun así se equivoca.
+determinante_rapido([[1, 2, 3], [4, 5, 6]]) = -3 | Falla. Sobra una columna. No la mira, y devuelve lo que daría sin ella. Una tabla que no es cuadrada no tiene determinante.
 ```
 
 ```arreglo
@@ -228,7 +229,16 @@ cuesta: Se fía de lo que ve. Si un número salió de una cuenta y pone 0.300000
 determinante_de_lo_escrito
 ```
 
-El otro caso ya lo sabes arreglar: mirar antes que haya tantas filas como columnas, como hacía `determinante_comprobando`.
+```arreglo
+caso: determinante_rapido([[1, 2, 3], [4, 5, 6]])
+pista: En la etapa 6 ya hiciste esto con `determinante`. ¿Qué hay que mirar antes de empezar?
+idea: Que cada fila mida lo mismo que la tabla entera. Si no, no hay respuesta que dar, y lo honrado es negarse.
+prueba: determinante_rapido_comprobando([[1, 2, 3], [4, 5, 6]]) = ValueError; determinante_rapido_comprobando([[1, 2], [3, 4], [5, 6]]) = ValueError; determinante_rapido_comprobando([[4, 2], [2, 3]]) = 8
+```
+
+```arreglado
+determinante_rapido_comprobando
+```
 
 **Ya sabes** convertir un problema difícil en otro fácil con la misma respuesta, y decir cuánto crece el trabajo.
 
@@ -260,7 +270,7 @@ pista: Solo importa la primera columna, 48 y 18. ¿Cuántas vueltas daba `mcd(48
 explicacion: Las mismas que `mcd(48, 18)`: 48 y 18, 18 y 12, 12 y 6. Al final queda un 6 arriba, que es su divisor común, y un 0 debajo.
 ```
 
-Resta más veces, pero todos los números que salen son enteros. Es la mejor cuando los datos lo son y no quieres ver ni una fracción.
+Resta más veces, pero todos los números que salen son enteros. Con tablas pequeñas se lee muy bien, y no hay ni una fracción. Con grandes no conviene: sus números crecen todavía más que las fracciones. Con 20 filas llegan a tener miles de cifras.
 
 ### Con decimales, y eligiendo
 
@@ -311,15 +321,19 @@ sin_elegir(tabla), determinante_con_decimales(tabla)
 
 El bueno es 2. Los dos programas hacen las mismas cuentas, y solo cambia por qué fila empiezan.
 
+Tiene un límite: con unas doscientas filas, el resultado ya no cabe en un decimal, y sale `inf`.
+
 ### Cuál usar
 
 | Si… | Usa |
 |---|---|
 | Tiene que ser exacto | `determinante_rapido` |
 | La tabla es de 2 o de 3, y quieres verlo | `determinante`, la de la etapa 6 |
-| Son enteros, y no quieres fracciones | `determinante_con_euclides` |
+| Son pocos enteros, y no quieres fracciones | `determinante_con_euclides` |
+| Son muchos enteros, y tiene que ser exacto | `determinante_condensando`, de la etapa 6 |
+| No sabes si la tabla que llega es cuadrada | `determinante_rapido_comprobando`, el otro arreglo |
 | Hay decimales escritos a mano | `determinante_de_lo_escrito`, el arreglo |
-| Es muy grande, y basta con unas quince cifras | `determinante_con_decimales` |
+| Es grande, y basta con unas doce cifras | `determinante_con_decimales` |
 | Es para un programa de verdad | `np.linalg.det`. Es lo que sigue, «En la práctica» |
 
 ## En la práctica
@@ -349,9 +363,9 @@ Matrix(a).det()
 
 ### Qué hace distinto
 
-`np.linalg.det` hace lo mismo que `determinante_con_decimales`: ceros, eligiendo en cada columna el número más grande. Las cuentas las hace un programa que se llama LAPACK, que lleva más de treinta años mejorándose. Trabaja por bloques, para que el procesador tenga siempre a mano los números que le tocan.
+`np.linalg.det` hace los mismos ceros que `determinante_con_decimales`, eligiendo en cada columna el número más grande. Las cuentas las hace un programa que se llama LAPACK, que lleva más de treinta años mejorándose. Trabaja por bloques, para que el procesador tenga siempre a mano los números que le tocan.
 
-Por eso da 7,999999999999998 y no 8. Redondea en cada cuenta, también cuando todo son enteros.
+La diferencia está al final. No multiplica los de la diagonal: suma sus logaritmos, que son números mucho más pequeños, y después deshace el cambio. Así, si la tabla es grande, el número no se sale por el camino. Ahí se pierde la última cifra, y por eso da 7,999999999999998 y no 8.
 
 ### Cuánto se gana
 
@@ -369,13 +383,14 @@ prepara: random.seed(1)
 prepara: a = [[random.randint(-9, 9) for _ in range(n)] for _ in range(n)]
 da: 1000 a 20000
 al crecer: se dispara
-explicacion: Miles de veces. Una parte es por estar hecha en otro lenguaje. La otra, porque sus números no crecen: tus fracciones acaban teniendo más de cien cifras arriba y otras tantas abajo.
+explicacion: Miles de veces. Una parte es por estar hecha en otro lenguaje. La otra, porque sus números no crecen: tus fracciones acaban teniendo más de ochenta cifras arriba y otras tantas abajo.
 ```
 
 ### Qué límites quita
 
 ```destinos
 determinante_rapido([[1, 2], [3, 4], [5, 6]]) = IndexError → np.linalg.det([[1, 2], [3, 4], [5, 6]]) = LinAlgError | Sigue | También falla, pero dice por qué: la última matriz tiene que ser cuadrada.
+determinante_rapido([[1, 2, 3], [4, 5, 6]]) = -3 → np.linalg.det([[1, 2, 3], [4, 5, 6]]) = LinAlgError | Avisa | Mira la tabla antes de empezar.
 determinante_rapido([[0.1, 0.7], [0.3, 2.1]]) = 3/72057594037927936 → abs(float(np.linalg.det([[0.1, 0.7], [0.3, 2.1]]))) < 1e-15 = True | Sigue | Tampoco da 0. Con decimales no se puede preguntar si es 0: hay que preguntar si es casi 0.
 round(float(np.linalg.det([[4, 2], [2, 3]])), 15) == 8 = False | Aparece | Con enteros, el tuyo da 8 justo. Este da 7.999999999999998.
 ```
@@ -419,13 +434,13 @@ bien:  test_cambiar_dos_filas_da_la_vuelta_al_signo
 `.__name__`: El nombre de una función, como texto.
 ```
 
-Se ejecutan todas cada vez que alguien toca algo. Así, quien arregla una cosa se entera de si ha roto otra. Fíjate en que solo una dice un resultado. Las otras dos dicen **algo que tiene que pasar siempre**, y para eso no hay que saber cuánto da.
+Mientras trabajas, ejecutas las de lo que estás tocando. Antes de dar el cambio por bueno, todas: así, quien arregla una cosa se entera de si ha roto otra. Fíjate en que solo una dice un resultado. Las otras dos dicen **algo que tiene que pasar siempre**, y para eso no hay que saber cuánto da.
 
 En los proyectos grandes no se escribe la lista a mano. Un programa como `pytest` busca las funciones que empiezan por `test_` y las ejecuta. La web que estás usando se comprueba así.
 
 ### Cuándo escribir la tuya
 
-Para un número, nunca: si basta con decimales, NumPy, y si tiene que ser exacto, SymPy. Pero lo que has aprendido no es a calcular un determinante. Es a hacer ceros, y las tres fichas que siguen son esto mismo con otro final.
+Para calcular uno, nunca: si basta con decimales, NumPy, y si tiene que ser exacto, SymPy. Pero lo que has aprendido no es a calcular un determinante. Es a hacer ceros, y las tres fichas que siguen son esto mismo con otro final.
 
 ## Resolver
 
@@ -464,7 +479,7 @@ Así se mide una finca con un mapa, y lo que hacen los programas de planos cuand
 
 ### ¿Has tocado dentro?
 
-La pantalla de un juego está hecha de triángulos. Cuando tocas un punto, hay que saber si está dentro de uno. Escribe `esta_dentro`, que recibe el punto y las tres esquinas. El borde cuenta como dentro.
+La pantalla de un juego está hecha de triángulos. Cuando tocas un punto, hay que saber si está dentro de uno. Escribe `esta_dentro`, que recibe el punto y las tres esquinas, que no están en línea. El borde cuenta como dentro.
 
 Si das la vuelta al triángulo, el punto te queda siempre al mismo lado cuando está dentro. Y de qué lado queda lo dice el signo de un determinante: el del lado que recorres y lo que hay desde la esquina hasta el punto.
 
@@ -501,7 +516,7 @@ Un 0 quiere decir que el punto está justo en la línea de ese lado. No hay que 
 
 ### El número que lo estropea
 
-En una tabla, el último número no se lee bien. Se sabe que con ese número el determinante era 0. Escribe `el_que_anula`, que recibe la tabla con cualquier cosa en esa esquina, y devuelve cuál era.
+En una tabla, el último número no se lee bien. Se sabe que con ese número el determinante era 0, y que con ningún otro lo sería. Escribe `el_que_anula`, que recibe la tabla con cualquier cosa en esa esquina, y devuelve cuál era.
 
 No pruebes números al azar. Cuando sube 1 el de la esquina, el determinante cambia siempre lo mismo. Con dos pruebas ya lo sabes todo.
 
@@ -572,9 +587,9 @@ def se_puede_ordenar(fichas):
 
 De todas las maneras de desordenar las fichas, la mitad tiene solución y la otra mitad no. Si alguien las saca de la caja y las vuelve a meter sin mirar, hay las mismas posibilidades de que ya no se pueda acabar.
 
-### La fila que cambió de sitio
+### Tres terrenos bien medidos
 
-Esta versión hace todo igual menos una cosa. En los tres casos de abajo acierta.
+Quien escribió esta versión la probó con terrenos que había medido antes a mano, y los tres le salían bien. Son los casos de abajo.
 
 ```rompe
 casos: determinante_rapido([[4, 2], [2, 3]]) = 8; determinante_rapido([[2, 1, 1], [1, 3, 2], [1, 0, 4]]) = 19; determinante_rapido([[0, 1], [0, 5]]) = 0
