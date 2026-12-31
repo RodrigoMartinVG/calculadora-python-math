@@ -25,7 +25,7 @@
 		return (k: number) => {
 			if (fin || k < hechas - 1) return 3;
 			if (k > hechas - 1) return 0;
-			return { 5: 1, 6: 2, 3: 3 }[paso.linea] ?? 0;
+			return { 5: 1, 6: 2, 3: 3, 7: 3 }[paso.linea] ?? 0;
 		};
 	});
 

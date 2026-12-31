@@ -28,7 +28,7 @@ Las fichas nacen ya completas, con los nueve pasos y «Rómpelo». No habrá que
     - [x] Herón, con un rectángulo que se estira y las cifras buenas en azul
     - [x] Punto flotante, con las pesas que nunca llegan a una décima
     - [x] Bisección, con la pregunta de qué mitad conserva el cambio de signo
-    - [ ] Una lectura de principio a fin, y corregir lo que salga
+    - [x] Una lectura de principio a fin. Encontró 46 cosas, y están corregidas. La más seria: una variante que se presentaba como más rápida hacía casi el doble de cuentas
     - [ ] Todo comprobado en Chrome, en Safari y en un teléfono simulado
   - [ ] Derivada, Newton, trapecio y Simpson, los problemas mezclados y el cierre
 - [ ] Entrega 28. **La etapa 6, Recursión**: las cinco que faltan, los problemas mezclados y el cierre. Factorial pasa a explicar la recursión, y Mergesort deja de hacerlo

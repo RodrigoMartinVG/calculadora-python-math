@@ -4,7 +4,7 @@ entradas: x = 20, lado = 10
 columnas: lado, otro
 resumen: Calcula una raíz cuadrada con sus decimales, a partir de un intento cualquiera.
 aprendes: a mejorar una respuesta mala hasta que ya no importe lo que falta, y a decidir cuándo parar.
-siguiente: Has usado un margen porque los decimales nunca dan justo. Ahora verás por qué, con las cifras delante.
+siguiente: Has usado un margen porque los decimales casi nunca dan justo. Ahora verás por qué, con las cifras delante.
 
 ## A mano
 
@@ -12,7 +12,7 @@ Quieres un huerto cuadrado que mida 20 metros cuadrados. ¿Cuánto tiene de lado
 
 Con 4 metros salen 16, y falta terreno. Con 5 salen 25, y sobra. En la etapa 1 bastaba con decir 4. Ahora también importa lo que hay detrás de la coma.
 
-La forma torpe es ir cifra a cifra. Pruebas 4,1, 4,2, 4,3… hasta pasarte; después 4,41, 4,42… y así con cada una. Para tener diez cifras hay que hacer más de 70 pruebas.
+La forma torpe es ir cifra a cifra. Pruebas 4,1, 4,2, 4,3… hasta pasarte; después 4,41, 4,42… y así con cada una. Para tener diez cifras hacen falta 49 pruebas.
 
 **Hay otra forma, y empieza por equivocarse.** Marca un rectángulo cualquiera que mida 20: por ejemplo, 10 de largo por 2 de ancho. No es un cuadrado, pero ya dice algo: 10 es demasiado y 2 es demasiado poco. El lado que buscas está entre los dos. Pues prueba con el promedio, 6, y repite:
 
@@ -28,7 +28,7 @@ En cuatro cuentas tienes 4,4721, y las cinco cifras son buenas.
 **Ahora tú**, en papel: un huerto de 12 metros cuadrados, empezando con un lado de 6. Haz dos vueltas. Te tiene que salir 3,5.
 
 ```datos
-veces(4, "raiz_cifra_a_cifra(20, 10)") + veces(6, "raiz_cifra_a_cifra(20, 10)") > 70 = True
+sum(int(c) + 1 for c in f"{20 ** 0.5:.15f}"[2:11]) = 49
 ((6 + 12 / 6) / 2 + 12 / ((6 + 12 / 6) / 2)) / 2 = 3.5
 ```
 
@@ -69,10 +69,10 @@ Después vuelve al principio y **arrastra su lado**. Con 10 son 5 vueltas. ¿Con
 
 ```frases
 2 si abs(lado * lado - x) > 1e-10 * x: {round(lado, 6)} × {round(lado, 6)} = {round(lado * lado, 6)}. Se busca {x}: hay que seguir.
-2: {round(lado, 6)} × {round(lado, 6)} da {x}, o le falta tan poco que no importa. El bucle termina.
+2: {round(lado, 6)} × {round(lado, 6)} da {x}, o se aleja tan poco que no importa. El bucle termina.
 3 si lado * lado > x > 0: Un lado de {round(lado, 6)} es demasiado largo. Para que mida {x}, el otro será demasiado corto.
 3: Con un lado de {round(lado, 6)}, ¿cuánto tiene que medir el otro para que salgan {x}?
-4 si x > 0: La raíz está entre {round(otro, 6)} y {round(lado, 6)}. Se prueba con el promedio.
+4 si x > 0: La raíz está entre {round(min(otro, lado), 6)} y {round(max(otro, lado), 6)}. Se prueba con el promedio.
 4: Se prueba con el promedio de {round(otro, 6)} y {round(lado, 6)}.
 5: Los dos lados ya son casi iguales. El resultado está en lado.
 fin si x == 0 < lado: Devuelve {lado}. Es casi 0, pero no es 0.
@@ -86,16 +86,20 @@ fin si lado > 0: Devuelve {lado}. Un huerto cuadrado de {x} metros cuadrados mid
 
 **Por qué al final llega de golpe.** Cuando los dos lados ya se parecen, el promedio acierta mucho más que la mitad. En la segunda vuelta el error es de unas 2 décimas; en la tercera, de 4 milésimas, y en la cuarta, de 2 millonésimas. En cada vuelta hay más o menos el **doble de cifras buenas**.
 
+El motivo es que cada vuelta multiplica el error **por sí mismo**, y luego lo divide entre el doble del lado. Con un error de 6 eso no ayuda gran cosa. Pero una centésima por una centésima es una diezmilésima: donde había dos ceros, ahora hay cuatro.
+
 **Por qué hace falta un margen.** Python guarda unas 16 cifras de cada decimal. Con esas, el número que mejor sirve es 4,47213595499958, y multiplicado por sí mismo da 20,000000000000004. Si el bucle esperara a que diera 20 justo, no acabaría nunca.
 
 **Cuánto cuesta.** Empezando en 10, 5 vueltas. Empezando en 1000, 12: al estar lejos, cada vuelta solo parte por la mitad.
 
-Herón de Alejandría lo explicó hace casi dos mil años con la raíz de 720. Como 27 × 27 son 729, empezó por 27, y en una sola vuelta llegó a 26 y cinco sextos: multiplicado por sí mismo se pasa en 1/36. Sabía que empezar cerca es la mitad del trabajo.
+Herón de Alejandría lo explicó hace casi dos mil años con la raíz de 720. Como 27 × 27 son 729, empezó por 27, y en una sola vuelta llegó a 26 y cinco sextos: multiplicado por sí mismo se pasa en 1/36. Si se quiere afinar más, dice, se repite la cuenta con el número nuevo. Eso es el bucle.
 
 ```datos
 round(heron(20, 10) - 20 ** 0.5, 9) = 0.0
 vueltas("heron(20, 10)") = 5
 vueltas("heron(20, 1000)") = 12
+abs((14 / 3 - 20 ** 0.5) ** 2 / (2 * 14 / 3) - (94 / 21 - 20 ** 0.5)) < 1e-12 = True
+abs((27 + 720 / 27) / 2 - 26 - 5 / 6) < 1e-12 = True
 ```
 
 ```lineas
@@ -143,7 +147,7 @@ Para la raíz de un millón, empezar en 1 cuesta 14 vueltas y empezar en 900, so
 
 ## Llevar al límite
 
-Este algoritmo aguanta números enormes. Lo que no aguanta es que no haya respuesta.
+Este algoritmo aguanta números de hasta unas 300 cifras. Lo que no aguanta es que no haya respuesta.
 
 ```limite
 heron(9, 3) = 3 | Correcto, sin entrar en el bucle: el primer intento ya era un cuadrado.
@@ -176,7 +180,7 @@ prueba: heron_seguro(-4, 1) = ValueError
 heron_seguro
 ```
 
-**Ya sabes** mejorar una respuesta mala una y otra vez, y pararte cuando el error ya no importa. Todas las fichas de esta etapa hacen lo mismo: cambia cómo se mejora.
+**Ya sabes** mejorar una respuesta mala una y otra vez, y pararte cuando el error ya no importa. Casi todas las fichas de esta etapa hacen lo mismo: cambia cómo se mejora.
 
 **Hoy** la raíz es una operación más del procesador, como sumar. Pero la idea de Herón sirve para muchas otras ecuaciones, y volverá dentro de unas fichas con el nombre de Newton.
 
@@ -197,12 +201,13 @@ iguales: x > 0 and lado > 0
 ```
 
 ```predecir
-pregunta: Cada vuelta del bucle de fuera encuentra una cifra, y `paso` se divide entre 10. Empieza en 1 y para al bajar de 0,0000000001. ¿Cuántas vueltas da?
-respuesta: 11
-comprobar: vueltas raiz_cifra_a_cifra(20, 10)
-si 10: Esas son las cifras de detrás de la coma. Falta la vuelta en la que `paso` vale 1.
-pista: Una para la parte entera, y una por cada lugar detrás de la coma.
-explicacion: La primera vuelta encuentra el 4, y las otras diez, los decimales. Pero en cada una hay varias pruebas.
+pregunta: En `raiz_cifra_a_cifra(20, 10)`, `paso` vale 1 en la primera vuelta del bucle de fuera. ¿Cuánto vale `lado` cuando se acaba esa vuelta?
+respuesta: 4
+comprobar: tras 1 lado raiz_cifra_a_cifra(20, 10)
+si 5: 5 × 5 son 25, que se pasa de 20.
+si 9: Solo ha bajado una vez. El `while` de la línea 4 repite hasta que deja de pasarse.
+pista: Baja de uno en uno desde 10 mientras su cuadrado se pase de 20.
+explicacion: Baja 9, 8, 7, 6, 5 y 4, y ahí se queda, porque 4 × 4 ya no se pasa. La parte entera es 4. Las otras diez vueltas buscan un decimal cada una.
 ```
 
 Con 20 y 10, Herón da 5 vueltas y esta hace 77 pruebas. Aquí cada cifra cuesta lo mismo que la anterior. Con Herón, la última vuelta trae más cifras que todas las demás juntas.
@@ -213,7 +218,7 @@ veces(4, "raiz_cifra_a_cifra(20, 10)") + veces(6, "raiz_cifra_a_cifra(20, 10)") 
 
 ### Por mitades
 
-La búsqueda de la etapa 1, ahora con decimales. La raíz está entre 0 y `lado`. Se prueba el del medio y se descarta una mitad.
+La búsqueda de la etapa 1, ahora con decimales. La raíz está entre 0 y `lado`, así que aquí `lado` tiene que pasarse. Se prueba el del medio y se descarta una mitad.
 
 ```variante
 funcion: raiz_por_mitades
@@ -258,7 +263,7 @@ pista: Calcula `lado` y `mejor` con las líneas 2 y 3. ¿Es `mejor` menor que `l
 explicacion: El otro lado también mide 4, y el promedio de 4 y 4 es 4. Como `mejor` no es menor que `lado`, no entra.
 ```
 
-La primera cuenta va fuera del bucle porque es la única que puede subir: si se empieza en 1, el promedio con 20 es 10,5. A partir de ahí se está siempre por encima de la raíz. Llega hasta la última cifra que Python puede guardar, sin que nadie diga cuántas quiere.
+La primera cuenta va fuera del bucle porque es la única que puede subir: si se empieza en 1, el promedio con 20 es 10,5. A partir de ahí se está siempre por encima de la raíz. Llega hasta la última cifra que Python puede guardar, o hasta la de al lado, sin que nadie diga cuántas quiere.
 
 ```datos
 heron_sin_margen(20, 10) = 4.47213595499958
@@ -317,7 +322,7 @@ importa: import math
 prepara: x = 10.0**n
 da: 300 a 20000
 al crecer: se dispara
-explicacion: Más de mil veces. Python tarda lo mismo con todos, y la tuya empieza cada vez más lejos: con 300 ceros da 502 vueltas, y casi todas son para acercarse. Un buen primer intento lo arreglaría.
+explicacion: Unas mil veces. Python tarda lo mismo con todos, y la tuya empieza cada vez más lejos: con 300 ceros da 502 vueltas, y casi todas son para acercarse. Un buen primer intento lo arreglaría.
 ```
 
 ```datos
@@ -351,7 +356,9 @@ heron_con_margen_fijo(1e-12, 1), heron(1e-12, 1)
 (7.673035239652207e-06, 1.0000000000000052e-06)
 ```
 
-La raíz buena es una millonésima, 0,000001. Con el margen fijo sale casi ocho veces más, sin ningún aviso: el margen era más grande que el propio número. Un milímetro es poco error al medir un campo, y muchísimo al medir una hormiga. Cambia `heron_con_margen_fijo(1e-12, 1)` por `heron_con_margen_fijo(20, 10)` y las dos vuelven a coincidir.
+La raíz buena es una millonésima, 0,000001. Con el margen fijo sale casi ocho veces más, sin ningún aviso: el margen era más grande que el propio número. Un milímetro es poco error al medir un campo, y muchísimo al medir una hormiga. Cambia `heron_con_margen_fijo(1e-12, 1), heron(1e-12, 1)` por `heron_con_margen_fijo(20, 10), heron(20, 10)` y las dos dan lo mismo.
+
+Con un número enorme pasa lo contrario: el margen fijo pide más cifras de las que caben en un decimal. `heron_con_margen_fijo(2e10, 1)` no termina nunca.
 
 ### Cuándo escribir la tuya
 
@@ -387,7 +394,7 @@ Hay una forma más corta, sin ninguna raíz: comparar los cuadrados, `tablero * 
 
 ### Lo que crece cada año
 
-Una web tuvo un año el doble de visitas que el anterior. Al siguiente, ocho veces más. ¿Por cuánto se multiplicó **de media** cada año? No es 5: con dos años multiplicando por 5 tendría 25 veces más, y solo tiene 2 × 8 = 16. Escribe `crecimiento_medio`.
+Una web tuvo un año el doble de visitas que el anterior. Al siguiente, se multiplicaron por ocho. ¿Por cuánto se multiplicaron **de media** cada año? No es 5: con dos años multiplicando por 5 tendría 25 veces más, y solo tiene 2 × 8 = 16. Escribe `crecimiento_medio`, que recibe por cuánto se multiplicaron el primer año y el segundo, y devuelve la media.
 
 ```problema
 clase: Usarlo
@@ -460,10 +467,12 @@ def dispersion(notas):
     total = 0
     for nota in notas:
         total += (nota - media) ** 2
-    return heron(total / len(notas), media)
+    return heron(total / len(notas), 1)
 ```
 
 Se llama **desviación típica**, y Python la trae en `statistics.pstdev`. Se eleva al cuadrado para que los que se quedan cortos no se compensen con los que se pasan. Y se saca la raíz para volver a hablar en puntos, y no en puntos al cuadrado.
+
+Con todas las notas iguales sale casi 0, y no 0. Es el límite que ya conoces, y se quita igual: con `heron_seguro`.
 
 ### Se acerca desde arriba
 

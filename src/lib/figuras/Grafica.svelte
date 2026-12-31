@@ -36,7 +36,7 @@
 		const en = (parte: number) => todas[Math.round((todas.length - 1) * parte)] ?? 0;
 		let [a, b] = [en(0), en(1)];
 		const [c, d] = [en(0.05), en(0.95)];
-		if (curva.huecos.length && d > c) [a, b] = [c, d];
+		if (curva.huecos.length && b - a > 3 * (d - c) && d > c) [a, b] = [c, d];
 		[a, b] = [Math.min(a, 0), Math.max(b, 0)];
 		return a === b ? [-1, 1] : [a, b];
 	});

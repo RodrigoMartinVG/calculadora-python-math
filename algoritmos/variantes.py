@@ -882,7 +882,7 @@ def mejor_racha(lista, normal):
 
 def raiz_cifra_a_cifra(x, lado):
     paso = 1
-    while paso > 1e-10:
+    for _ in range(11):
         while lado * lado > x:
             lado = lado - paso
         while (lado + paso) * (lado + paso) <= x:
@@ -976,13 +976,20 @@ def biseccion_guardando(f, a, b):
 
 
 def regla_falsa(f, a, b):
+    en_a = f(a)
+    en_b = f(b)
+    margen = 1e-12 * abs(en_b - en_a)
     corte = a
-    while abs(f(corte)) > 1e-10:
-        corte = b - f(b) * (b - a) / (f(b) - f(a))
-        if f(a) * f(corte) <= 0:
+    valor = en_a
+    while abs(valor) > margen:
+        corte = b - en_b * (b - a) / (en_b - en_a)
+        valor = f(corte)
+        if en_a * valor <= 0:
             b = corte
+            en_b = valor
         else:
             a = corte
+            en_a = valor
     return corte
 
 

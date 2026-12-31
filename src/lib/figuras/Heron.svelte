@@ -19,7 +19,9 @@
 	const mayor = $derived(Math.floor((raiz * 5) / SALTO) * SALTO);
 
 	let caja = $state(374);
-	const LARGO = $derived(Math.min(340, caja - 56));
+	/** A la derecha se escribe el otro lado, y tiene que caber. */
+	const ETIQUETA = 84;
+	const LARGO = $derived(Math.min(330, caja - ETIQUETA));
 	const ALTO = 190;
 	/** Mientras se arrastra, la escala no cambia: si no, el borde se escaparía del ratón. */
 	let fija = $state<number | null>(null);
@@ -84,8 +86,8 @@
 <div class="todo" bind:clientWidth={caja}>
 	<div class="terreno" bind:this={dibujo}>
 		<svg
-			viewBox="0 0 {LARGO + 56} {suelo + 24}"
-			style:width="{LARGO + 56}px"
+			viewBox="0 0 {LARGO + ETIQUETA} {suelo + 24}"
+			style:width="{LARGO + ETIQUETA}px"
 			role="img"
 			aria-label="Un rectángulo de {corto(lado)} por {corto(otro)}, que mide {inicio.x}"
 		>
@@ -99,7 +101,9 @@
 				<path class="tumbado" d="M1 {suelo}H{1 + alto}" />
 				<circle cx={1 + (ancho + alto) / 2} cy={suelo} r="4.5" />
 			{/if}
-			<text x={1 + ancho / 2} y={suelo + 17}>{corto(lado)}</text>
+			<text x={Math.max(1 + ancho / 2, corto(lado).length * 4.4)} y={suelo + 17}>
+				{corto(lado)}
+			</text>
 			<text class="junto" x={ancho + (actual ? 9 : 17)} y={suelo - alto / 2} dy="0.35em">
 				{corto(otro)}
 			</text>
@@ -113,7 +117,7 @@
 				aria-valuemax={mayor}
 				aria-valuenow={lado}
 				style:left="{1 + ancho}px"
-				style:top="{suelo - alto}px"
+				style:top="{suelo - alto / 2}px"
 				style:height="{alto}px"
 				onpointerdown={(evento) => {
 					evento.currentTarget.setPointerCapture(evento.pointerId);
@@ -189,7 +193,7 @@
 		min-height: 2.75rem;
 		padding: 0;
 		border: 0;
-		transform: translateX(-50%);
+		transform: translate(-50%, -50%);
 		cursor: ew-resize;
 		touch-action: none;
 	}

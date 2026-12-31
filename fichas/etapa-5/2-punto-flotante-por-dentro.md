@@ -10,7 +10,7 @@ siguiente: Ya sabes cuánto te puedes fiar de un decimal. Ahora los vas a usar p
 
 Escribe `0.1 + 0.2` en Python y contesta 0.30000000000000004. No es un fallo de Python: hace lo mismo casi cualquier lenguaje. Para ver de dónde sale ese 4 del final, hace falta una balanza.
 
-Las pesas son como el binario de la etapa 2, pero hacia abajo: una de **medio** kilo, una de un **cuarto**, una de un **octavo**, una de un dieciseisavo… Hay una sola de cada, y todas las que quieras. Con ellas tienes que pesar una **décima** de kilo, 100 gramos justos.
+Las pesas son como el binario de la etapa 2, pero hacia abajo: una de **medio** kilo, una de un **cuarto**, una de un **octavo**, una de un dieciseisavo… Hay una de cada tamaño, y los tamaños no se acaban nunca. Con ellas tienes que pesar una **décima** de kilo, 100 gramos justos.
 
 Se prueban de mayor a menor. Si la pesa cabe, se pone y se apunta un 1. Si se pasa, se apunta un 0.
 
@@ -25,9 +25,9 @@ Se prueban de mayor a menor. Si la pesa cabe, se pone y se apunta un 1. Si se pa
 
 Ya van 93,75 gramos. La siguiente también se pasa, y la otra deja la balanza en 97,65625. Cada vez falta menos, pero **siempre falta algo**.
 
-**Un truco, para no partir pesas.** En lugar de comparar con una pesa cada vez más pequeña, se deja la pesa quieta y se **dobla lo que queda**. Es lo mismo: si 1 no llega a la mitad de 10, el doble de 1 no llega a 10. Así todo son números enteros.
+**Un truco, para no partir pesas.** Imagina el kilo partido en 10 trozos iguales: hay que pesar 1, y la pesa de medio kilo son 5. Preguntar si 1 llega a la mitad de 10 es lo mismo que preguntar si **el doble de 1** llega a 10. Así que, en lugar de partir la pesa, se dobla lo que queda, y siempre se compara con 10. Todo son números enteros.
 
-**Ahora tú**, en papel: un tercio de kilo. Queda 1 y hay que llegar a 3. Dobla, mira si llega y, si llega, réstale 3. Te tiene que salir 0101, y verás que podrías seguir así toda la tarde.
+**Ahora tú**, en papel: un tercio de kilo. Son 3 trozos, queda 1 y hay que llegar a 3. Dobla, mira si llega y, si llega, réstale 3. Te tiene que salir 0101, y verás que podrías seguir así toda la tarde.
 
 ```datos
 1000 / 16 + 1000 / 32 = 93.75
@@ -94,16 +94,18 @@ fin si den > 0: Devuelve {repr(cifras)}. {inicio["num"]}/{den} no está entre 0 
 
 **Por qué no se acaba nunca.** Lo que queda es siempre un número menor que 10, así que solo puede haber diez distintos. Si nunca sale 0, antes o después vuelve uno que ya había salido, y desde ahí todo se repite. Con 1/10 es 2, 4, 8, 6 y otra vez 2: las cifras 0011, para siempre.
 
-**No es culpa del binario.** Con las cifras de siempre pasa igual: 1/3 es 0,3333… y no termina. Con diez dedos se pueden hacer mitades y quintos, porque 10 es 2 × 5. Con el binario, solo mitades. Un tercio no lo pesa ninguno de los dos, y a una décima le sobra el 5.
+**No es culpa del binario.** Con las cifras de siempre pasa igual: 1/3 es 0,3333… y no termina. Con diez dedos se pueden hacer mitades y quintos, porque 10 es 2 × 5. Con el binario, solo mitades. Un tercio no lo pesa ninguno de los dos. Y una décima es la mitad de un quinto, así que con mitades solas no sale.
 
-**Lo que hace Python.** Corta. De cada decimal guarda 53 cifras, contando desde el primer 1, y aparte dónde va la coma. Como la coma se mueve, se llama **punto flotante**. Con 53 cifras, tu 0.1 es en realidad 0,10000000000000000555… No se ve, porque Python enseña solo las cifras que hacen falta para distinguirlo del siguiente.
+**Lo que hace Python.** Corta, y **redondea** la última cifra. De cada decimal guarda 53, contando desde el primer 1, y aparte dónde va la coma. Como la coma se mueve, se llama **punto flotante**. Con 0.1 toca redondear hacia arriba, y lo que se guarda se pasa un poco: es 0,10000000000000000555… No se ve, porque Python enseña solo las cifras que hacen falta para distinguirlo del siguiente.
 
-**De dónde sale el 4.** El 0.1 está un poco pasado, y el 0.2 también. Al sumarlos, los dos errores van en la misma dirección, y el resultado cae en el decimal que hay justo después del 0.3.
+**De dónde sale el 4.** El 0.1 está un poco pasado, y el 0.2 también. El 0.3, en cambio, se guarda un poco corto. La suma de los dos primeros cae entre ese decimal y el siguiente, y Python se queda con el siguiente.
 
-**Un error así ha costado vidas.** En 1991, el ordenador de una batería antimisiles Patriot contaba décimas de segundo, y guardaba esa décima con 24 cifras binarias. Después de 100 horas encendido, el error acumulado era de 0,34 segundos. Buscó un misil donde no estaba, y murieron 28 soldados. Lo cuenta el informe que pidió el Congreso de Estados Unidos.
+**Un error así ha costado vidas.** En 1991, el ordenador de una batería antimisiles Patriot contaba décimas de segundo, y guardaba esa décima con 23 cifras detrás de la coma, cortadas sin redondear. Después de 100 horas encendido, el error acumulado era de 0,34 segundos. Buscó un misil donde no estaba, y murieron 28 soldados. Lo cuenta el informe que pidió el Congreso de Estados Unidos.
 
 ```datos
 0.1 + 0.2 = 0.30000000000000004
+0.1 .as_integer_ratio()[0] * 10 > 0.1 .as_integer_ratio()[1] = True
+0.3 .as_integer_ratio()[0] * 10 < 3 * 0.3 .as_integer_ratio()[1] = True
 f"{0.1:.20f}" = '0.10000000000000000555'
 round(100 * 3600 * 10 * (0.1 - int(0.1 * 2**23) / 2**23), 2) = 0.34
 ```
@@ -150,7 +152,7 @@ def es_exacta(num, den):
     return num == 0
 ```
 
-3/12 parece de las que no acaban, porque 12 no es una potencia de 2. Pero es lo mismo que 1/4. En decimal, 0,25 y 0,5 se guardan justos. 0,1, 0,2 y 0,3, no.
+3/12 parece de las que no acaban, porque 12 es 4 × 3. Pero es lo mismo que 1/4. Esa es la regla: una vez simplificada, una fracción se acaba si abajo solo quedan doses multiplicados, como 2, 4 u 8. Por eso 0.25 y 0.5 se guardan justos, y 0.1, 0.2 y 0.3, no.
 
 ## Llevar al límite
 
@@ -198,7 +200,7 @@ False
 9007199254740992.0 9007199254740992.0
 ```
 
-El primero ya sabes de dónde sale. El segundo es lo mismo por el otro lado: con 53 cifras se puede contar de uno en uno hasta 9 007 199 254 740 992. A partir de ahí ya no hay sitio para la última, y sumar 1 no cambia nada. Los dos se resuelven en «En la práctica».
+El primero ya sabes de dónde sale. El segundo es lo mismo por el otro lado: con 53 cifras se puede contar de uno en uno hasta 9 007 199 254 740 992. A ese número, sumarle 1 no le hace nada: a partir de ahí solo caben los pares. Los dos se resuelven en «En la práctica».
 
 **Ya sabes** qué hay dentro de un decimal: unas pocas cifras binarias y el sitio de la coma. No es un número con error, es un número exacto que está muy cerca del que querías.
 
@@ -206,7 +208,7 @@ El primero ya sabes de dónde sale. El segundo es lo mismo por el otro lado: con
 
 ## Variantes
 
-La oficial trabaja con dos enteros y no se equivoca nunca. Las otras dos usan lo que de verdad hay en la memoria.
+La oficial trabaja con dos enteros, y saca tantas cifras como se le pidan. La primera variante parte del decimal que hay de verdad en la memoria. La segunda, de un solo entero.
 
 ### Con el decimal de Python
 
@@ -228,7 +230,7 @@ pista: En cada vuelta se gasta una cifra. ¿Cuántas tiene guardadas `x`?
 explicacion: Vale 0. Solo había 53 cifras guardadas, y en 60 vueltas se han gastado todas. Las últimas que salen son ceros.
 ```
 
-Las dos coinciden hasta la cifra 54. En la 55, la oficial tiene un 0 y esta un 1: Python no corta sin más, sino que **redondea**, y por eso su 0.1 se pasa un poco.
+Los ceros de delante no gastan sitio: las 53 se cuentan desde el primer 1, que es la cuarta cifra. Las dos funciones coinciden hasta la 54. En la 55, la oficial tiene un 0 y esta un 1. Ahí se ve el **redondeo**, y por eso el 0.1 de Python se pasa un poco.
 
 Doblar un decimal y restarle 1 no pierde nada, porque es mover la coma. Así que lo que se ve es de verdad lo que hay guardado.
 
@@ -274,9 +276,9 @@ Es como se guarda un decimal en la memoria: **un entero y una potencia de 2**. T
 | Quieres ver por qué una fracción no acaba | `cifras_binarias`. No tiene ningún error |
 | Quieres ver qué guarda Python | `cifras_de_un_decimal` |
 | La fracción pasa de 1, o es negativa | `cifras_con_entero` |
-| Hacen falta muchas cifras | `cifras_de_una_vez`. Python hace casi todo el trabajo |
+| Quieres el entero que se guarda | `cifras_de_una_vez` |
 | Solo quieres saber si se guarda justa | `es_exacta`, la de «Cambiar» |
-| Es dinero, o hay que comparar | Lo que viene ahora: `Decimal` y `math.isclose` |
+| Hay que comparar, o es dinero | Lo que viene ahora: `math.isclose` y `Decimal` |
 
 ## En la práctica
 
@@ -300,7 +302,7 @@ True
 ```
 
 ```python-nuevo
-`math.isclose()`: Dice si dos números son casi iguales. El margen es una milmillonésima parte del más grande.
+`math.isclose()`: Ya la viste con Horner. Si no se le dice otra cosa, el margen es una milmillonésima parte del número más grande.
 `Decimal`: Un número con las cifras de siempre, en base 10. Se escribe entre comillas: `Decimal("0.1")` es una décima justa.
 `f"{x:.2f}"`: Un decimal con dos cifras detrás de la coma, para enseñarlo: `f"{2 / 3:.2f}"` es `'0.67'`.
 ```
@@ -309,7 +311,9 @@ True
 
 `math.isclose` no arregla el número: solo deja de pedir que sea idéntico. Es el margen en proporción de la ficha anterior.
 
-`Decimal` sí cambia lo que se guarda. Usa pesas de una décima, una centésima, una milésima… y con ellas 0,1 es una sola. Un tercio sigue sin poder, y ahí también corta, a las 28 cifras. Fíjate en las comillas: cambia `Decimal("0.1")` por `Decimal(0.1)` y le das el decimal de Python, con su error ya dentro. Saldrán todas sus cifras.
+`Decimal` sí cambia lo que se guarda. Usa pesas de una décima, una centésima, una milésima… y con ellas 0,1 es una sola. Un tercio sigue sin poder, y ahí también corta, a las 28 cifras. Fíjate en las comillas: cambia `Decimal("0.1")` por `Decimal(0.1)` y le das el decimal de Python, con su error ya dentro. Al final del resultado lo verás asomar.
+
+Para el dinero hay dos caminos buenos: `Decimal`, o contar en céntimos, que son enteros, como en la etapa 4.
 
 ### Cuánto se gana
 
@@ -340,6 +344,7 @@ explicacion: Unas pocas veces, y siempre las mismas. Los decimales normales los 
 2.0**53 + 1 = 9007199254740992.0 → Decimal(2) ** 53 + 1 = Decimal('9007199254740993') | Desaparece | `Decimal` guarda 28 cifras. Los enteros de Python, todas.
 cifras_binarias(5, 4, 4) = '2100' → (5 / 4).hex() = '0x1.4000000000000p+0' | Desaparece | Las cifras que guarda Python, en base 16. Delante, el 1 entero.
 cifras_binarias(-1, 10, 6) = '-111001' → (-0.1).hex() = '-0x1.999999999999ap-4' | Desaparece | El signo va aparte. El 9 es 1001 en binario: ahí está lo que se repite.
+math.isclose(0.1 + 0.2 - 0.3, 0) = False | Aparece | Al lado de 0, un margen en proporción no perdona nada. Con `abs_tol=1e-9` da `True`.
 Decimal(1) / Decimal(3) * 3 = Decimal('0.9999999999999999999999999999') | Aparece | Con `Decimal`, el tercio es el que no cabe. Con decimales normales da 1.0.
 ```
 
@@ -365,7 +370,7 @@ print(f"{en_cada_uno:.2f} y {al_final:.2f}")
 `round(x, 2)`: Redondear dejando dos cifras detrás de la coma: `round(3.14159, 2)` es `3.14`.
 ```
 
-Son 18 céntimos de diferencia. Redondear en cada paso tira un poco cada vez, y siempre hacia el mismo lado. Guarda todas las cifras hasta el final, y redondea solo lo que se va a enseñar. A veces una ley manda redondear en cada línea de la factura: entonces se hace, pero sabiendo que el total será otro.
+Son 18 céntimos de diferencia. Redondear en cada paso tira un poco cada vez. Aquí, siempre hacia el mismo lado, porque el precio se repite. Guarda todas las cifras hasta el final, y redondea solo lo que se va a enseñar. A veces una ley manda redondear en cada línea de la factura: entonces se hace, pero sabiendo que el total será otro.
 
 ```datos
 round((20.58 - 20.4) * 100) = 18
@@ -373,7 +378,7 @@ round((20.58 - 20.4) * 100) = 18
 
 ### Cuándo escribir la tuya
 
-Nunca, salvo para mirar dentro. Lo que se queda es la costumbre: no comparar decimales con `==`, `Decimal` para el dinero y redondear al final. Y cuando un resultado acabe en 0000000004, sabrás qué es y que no hay nada roto.
+Nunca, salvo para mirar dentro. Lo que se queda es la costumbre: no comparar decimales con `==`, `Decimal` o céntimos para el dinero, y redondear al final. Y cuando un resultado acabe en 0000000004, sabrás qué es y que no hay nada roto.
 
 ## Resolver
 
@@ -410,11 +415,11 @@ def decimales(num, den, cuantas):
     return cifras
 ```
 
-Es la división que se aprende en la escuela: bajar un cero es multiplicar por 10 lo que sobra. Solo cambia un número, y con 16 saldrían las cifras de `.hex()`.
+Es la división que se aprende en la escuela: bajar un cero es multiplicar por 10 lo que sobra. Solo cambia un número.
 
 ### El tique cuadra
 
-Una caja compara la suma de los precios con el total del tique, y avisa si no coinciden. Pero avisa también cuando están bien: `1.1 + 2.2` no da 3.3. Escribe `cuadra`, que recibe la lista de precios y el total, y solo se queja si hay **medio céntimo o más** de diferencia.
+Una caja compara la suma de los precios con el total del tique, y avisa si no coinciden. Pero avisa también cuando están bien: `1.1 + 2.2` no da 3.3. Escribe `cuadra`, que recibe la lista de precios y el total. Contesta `False` si hay **medio céntimo o más** de diferencia, y `True` si no.
 
 ```problema
 clase: Darle la vuelta
@@ -501,7 +506,7 @@ El bucle termina seguro: lo que queda es siempre menor que `den`, así que no pu
 
 ### Llegar o pasarse
 
-Quien escribió esta versión puso un `if`, para que se entendiera mejor: si lo que queda **pasa** de `den`, un 1; si no, un 0. La probó con las fracciones de esta ficha.
+Quien escribió esta versión puso un `if`, para que se entendiera mejor: si lo que queda **pasa** de `den`, un 1; si no, un 0. La probó con tres fracciones.
 
 ```rompe
 casos: cifras_binarias(1, 10, 12) = '000110011001'; cifras_binarias(1, 3, 6) = '010101'; cifras_binarias(2, 7, 9) = '010010010'
@@ -524,6 +529,6 @@ def cifras_binarias(num, den, cuantas):
     return cifras
 ```
 
-Con 1/2, el doble de 1 es 2, que es justo lo que hace falta. Pero no se pasa, así que apunta un 0, y después va siempre por detrás: 0111. Se queda a una pesa de medio kilo.
+Con 1/2, el doble de 1 es 2, que es justo lo que hace falta. Pero no se pasa, así que apunta un 0, y después va siempre por detrás: 0111. Le falta la última pesa, y le faltará siempre, por muchas que se añadan.
 
 El empate es el caso que más se olvida. Si hay un `>` o un `<`, conviene probar con dos números iguales, y aquí solo los hay en las fracciones que se acaban.

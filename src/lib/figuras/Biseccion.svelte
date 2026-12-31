@@ -23,7 +23,11 @@
 	]);
 	const ancho = $derived(b - a);
 	/** Con el tramo ya muy estrecho, los extremos solo se distinguen con muchas cifras. */
-	const escrito = $derived((v: number) => corto(v, 7));
+	const cuantas = $derived(
+		Math.min(17, Math.max(7, Math.ceil(Math.log10(Math.max(-a, b) / ancho)) + 3))
+	);
+	const escrito = $derived((v: number) => corto(v, cuantas));
+	const hallado = $derived(enCurva(0.5) ?? 0);
 </script>
 
 <Grafica
@@ -37,7 +41,9 @@
 		<path class="borde" d="M{x(a)} {arriba - 12}V{abajo + 12}M{x(b)} {arriba - 12}V{abajo + 12}" />
 	{/snippet}
 	{#snippet children({ x, y })}
-		{#if fin}<circle class="hallado" cx={x((a + b) / 2)} cy={y(0)} r="5" />{/if}
+		{#if fin && y(hallado) > 0 && y(hallado) < 140}
+			<circle class="hallado" cx={x((a + b) / 2)} cy={y(hallado)} r="5" />
+		{/if}
 	{/snippet}
 </Grafica>
 <p class="titulo">El mismo tramo, de cerca</p>

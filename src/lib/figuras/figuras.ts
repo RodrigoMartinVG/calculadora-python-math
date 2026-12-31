@@ -223,7 +223,11 @@ export const figuras: Record<string, Figura> = {
 	biseccion: {
 		componente: Biseccion,
 		cabe: ({ curvas, pasos }) =>
-			pasos.length > 1 && !!curvas[0]?.valores.some((v) => v !== null) && curvas.length <= 60,
+			pasos.length > 1 &&
+			!!curvas[0] &&
+			curvas[0].desde < curvas[0].hasta &&
+			curvas[0].valores.some((v) => v !== null) &&
+			curvas.length <= 60,
 		aviso: 'El dibujo sale si «a» es menor que «b» y la función existe entre los dos.'
 	},
 	mergesort: {

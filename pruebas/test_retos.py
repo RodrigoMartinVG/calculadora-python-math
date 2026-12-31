@@ -59,8 +59,8 @@ IGUALES = {
 
 # Lo mismo para los problemas, por el nombre de su función.
 IGUALES_PROBLEMAS = {
-    # Un 0 justo en la unión de dos trozos no lo ve, y la ficha lo dice.
-    "ceros": {"f(x) * f(x + paso) < 0 → f(x) * f(x + paso) <= 0"},
+    # Herón llega igual desde cualquier primer intento.
+    "dispersion": {"heron(total / len(notas), 1) → heron(total / len(notas), 2)"},
     "cuantas_se_repiten": {"num == 0 → num <= 0"},
     "valor_de": {"cifra == '1' → cifra >= '1'"},
     # Con decimales, justo igual no pasa.

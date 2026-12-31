@@ -510,8 +510,8 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Python nuevo:** funciones como datos, `lambda`. En la práctica, `brentq()`, de `scipy`.
 - **Dibujo:** gráfica. *Pregunta:* ¿Qué mitad conserva el cambio de signo? Debajo, el tramo visto de cerca: cada vez se parece más a una recta.
 - **Cambiar:** parar por número de vueltas.
-- **Al límite:** Sin cambio de signo devuelve un extremo que no es solución; con 1/x encuentra un falso cero. Y con números muy grandes no termina: entre dos decimales seguidos ya hay más distancia que el margen.
-- **Se resuelve:** comprobar los signos al empezar, comprobar al final que de verdad vale casi 0, y parar cuando ya no quede ningún decimal en medio.
+- **Al límite:** Sin cambio de signo devuelve un extremo que no es solución; con 1/x encuentra un falso cero. Desde medio millón no termina: entre dos decimales seguidos ya hay más distancia que el margen. Y con los extremos al revés contesta sin mirar nada.
+- **Se resuelve:** comprobar los signos al empezar, comprobar al final que de verdad vale casi 0, parar cuando ya no quede ningún decimal en medio, y ordenar los extremos.
 - **Variantes:** partir en diez (`biseccion_en_diez`), que parece mejor y no lo es. Sin repetir cuentas (`biseccion_guardando`). Y por donde corta la recta (`regla_falsa`), que suele ir más deprisa y a veces se atasca.
 - **En la práctica:** `brentq`, de `scipy`, que junta las dos ideas: la recta cuando va bien, y las mitades cuando no. Con 1/x da un error, pero por casualidad: mira justo en 0.
 - **Se mide:** `biseccion` y `brentq`. La ventaja se queda quieta aunque la función cueste más.

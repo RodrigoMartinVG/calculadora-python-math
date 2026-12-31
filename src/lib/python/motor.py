@@ -12,6 +12,7 @@ import re
 import sys
 from collections import Counter
 from copy import deepcopy
+from itertools import pairwise
 from types import FunctionType
 
 import carpeta
@@ -94,32 +95,35 @@ def altura(funcion, x):
 
 
 def salta(funcion, a, b):
-    """Si entre dos puntos con signos distintos da un salto, en lugar de pasar por 0."""
+    """Si entre dos puntos da un salto. Se busca de cerca dónde cambia: si es una curva, cuanto
+    más cerca se mira, menos cambia."""
     una, otra = altura(funcion, a), altura(funcion, b)
-    if una is None or otra is None or una * otra >= 0:
-        return False
-    antes = max(abs(una), abs(otra))
+    cambia, mitad = abs(una - otra), 0 if una * otra < 0 else (una + otra) / 2
     for _ in range(30):
         medio = (a + b) / 2
         valor = altura(funcion, medio)
         if valor is None:
             return True
-        if una * valor <= 0:
+        if (una > mitad) != (valor > mitad):
             b, otra = medio, valor
         else:
             a, una = medio, valor
-    return max(abs(una), abs(otra)) > antes / 100
+    return abs(una - otra) > cambia / 100
 
 
 def trazar_curva(funcion, desde, hasta, tramos=TRAMOS):
     """Los valores a lo largo de un tramo, y entre cuáles no se puede dibujar una línea."""
     puntos = [desde + (hasta - desde) * k / tramos for k in range(tramos + 1)]
-    return {
-        "desde": desde,
-        "hasta": hasta,
-        "valores": [altura(funcion, x) for x in puntos],
-        "huecos": [k for k in range(tramos) if salta(funcion, puntos[k], puntos[k + 1])],
-    }
+    valores = [altura(funcion, x) for x in puntos]
+    hay = [y for y in valores if y is not None]
+    mucho = (max(hay) - min(hay)) / 10 if hay else 0
+    huecos = []
+    for k, (una, otra) in enumerate(pairwise(valores)):
+        # Mirarlo de cerca cuesta: solo donde cruza el 0 o cambia de golpe.
+        if una is not None and otra is not None and (una * otra < 0 or abs(una - otra) > mucho):
+            if salta(funcion, puntos[k], puntos[k + 1]):
+                huecos.append(k)
+    return {"desde": desde, "hasta": hasta, "valores": valores, "huecos": huecos}
 
 
 def extraer(modulo, *funciones):

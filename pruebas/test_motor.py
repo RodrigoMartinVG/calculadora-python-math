@@ -95,7 +95,9 @@ def test_se_distingue_un_salto_de_un_cero():
 
     assert huecos(lambda x: x**3 - x) == huecos(lambda x: x**2 + 1) == []
     assert huecos(lambda x: 1000 * x) == huecos(lambda x: 1e-9 * x) == []
+    assert huecos(lambda x: x**10 - 1) == huecos(lambda x: 5) == []
     assert len(huecos(lambda x: 1 / x)) == len(huecos(lambda x: 1 if x > 0.3 else -1)) == 1
+    assert len(huecos(lambda x: x // 1 + 7)) == 4  # un salto sin cruzar el 0 también lo es
 
 
 def test_con_decimales_no_se_pide_la_misma_ultima_cifra():

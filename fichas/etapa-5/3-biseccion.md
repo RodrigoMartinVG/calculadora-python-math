@@ -76,16 +76,21 @@ Arriba, la noche entera, con el tramo que queda en azul. Debajo, **ese tramo vis
 Fíjate en el dibujo de abajo. Al principio es una curva. Unas vueltas después es casi una recta, y ya no se distingue de ella. Lo vas a usar en las próximas fichas.
 
 ```frases
-2 si b - a > 1e-10 and veces[2] == 1 and f(a) * f(b) < 0: En {a} vale {round(f(a), 4)}, y en {b}, {round(f(b), 4)}. Entre los dos ha tenido que pasar por 0.
+2 si b - a > 1e-10 and veces[2] == 1 and f(a) * f(b) < 0: En {a} vale {round(f(a), 4)}, y en {b}, {round(f(b), 4)}. Si no da saltos, entre los dos ha pasado por 0.
+2 si 1e-5 > b - a > 1e-10: Lo que queda ya mide menos de una cienmilésima. Todavía es más que el margen.
 2 si b - a > 1e-10: Quedan por mirar de {round(a, 6)} a {round(b, 6)}. Todavía es más que el margen.
 2: El tramo ya es más estrecho que el margen. El bucle termina.
+3 si b - a < 1e-5: Se busca otra vez la mitad.
 3: Se busca la mitad entre {round(a, 6)} y {round(b, 6)}.
+4 si b - a < 1e-5: En medio vale {f(medio)}. ¿Tiene el mismo signo que en a?
 4: En {round(medio, 6)} vale {round(f(medio), 6)}. ¿Tiene el mismo signo que en {round(a, 6)}?
+5 si b - a < 1e-5: Entre a y medio cambia de signo. El 0 está ahí, y la otra mitad sobra.
 5: Entre {round(a, 6)} y {round(medio, 6)} cambia de signo. El 0 está ahí, y la otra mitad sobra.
+7 si b - a < 1e-5: En a y en medio tiene el mismo signo. El 0 está en la otra mitad.
 7: En {round(a, 6)} y en {round(medio, 6)} tiene el mismo signo. El 0 está en la otra mitad.
 8: Cualquier punto de lo que queda sirve. Se contesta con el centro.
 fin si abs(f((a + b) / 2)) > 0.001: Devuelve {(a + b) / 2}. Pero ahí la función vale {f((a + b) / 2)}, y eso no es 0.
-fin si f.__code__.co_varnames[0] == "hora": Devuelve {(a + b) / 2}. Empezó a helar a las {int(a)} y {round(a % 1 * 60)} minutos.
+fin si f.__code__.co_varnames[0] == "hora": Devuelve {(a + b) / 2}. Empezó a helar a las {round((a + b) * 30) // 60} y {round((a + b) * 30) % 60} minutos.
 fin: Devuelve {(a + b) / 2}. Ahí la función ya vale casi 0.
 ```
 
@@ -94,7 +99,7 @@ fin: Devuelve {(a + b) / 2}. Ahí la función ya vale casi 0.
 opciones: {["La de la izquierda", "La de la derecha"]}
 respuesta: {"La de la izquierda" if f(a) * f(medio) <= 0 else "La de la derecha"}
 comprobar: {"La de la izquierda" if linea == 5 else "La de la derecha"}
-acierto si dicha == "La de la izquierda": Sí. En {a} tiene un signo y en {medio}, el otro: ha pasado por 0 entre los dos.
+acierto si dicha == "La de la izquierda": Sí. En {a} tiene un signo y en {medio}, el otro: el cambio está entre los dos.
 acierto: Sí. En {a} y en {medio} tiene el mismo signo, así que el cambio está entre {medio} y {b}.
 fallo si buena == "La de la izquierda": Mira los signos de esa mitad: en {medio} y en {b} es el mismo. Ahí no hay ningún cambio seguro.
 fallo: Mira los signos de esa mitad: en {a} y en {medio} es el mismo. Ahí no hay ningún cambio seguro.
@@ -108,7 +113,7 @@ fallo: Mira los signos de esa mitad: en {a} y en {medio} es el mismo. Ahí no ha
 
 **Por qué la función es un dato.** `biseccion` no sabe nada de termómetros. Pide una función, la usa las veces que necesita y no le importa qué hace. El mismo programa vale para temperaturas, préstamos y barcos. Es la idea más útil de esta etapa, y en Python no hay que hacer nada especial: una función es un valor como otro cualquiera.
 
-**Cuánto cuesta.** 37 vueltas para bajar de 8 horas a menos de una diezmilmillonésima. Cada una parte el error por la mitad, así que hacen falta tres o cuatro para tener una cifra más. En realidad, cada vuelta descubre **una cifra binaria** del resultado: a la izquierda, un 0; a la derecha, un 1.
+**Cuánto cuesta.** 37 vueltas para bajar de 8 horas a menos de una diezmilmillonésima. Cada una parte el error por la mitad, así que hacen falta tres o cuatro para tener una cifra más. Y en un tramo de 0 a 8, cada vuelta descubre además **una cifra binaria** del resultado: a la izquierda, un 0; a la derecha, un 1.
 
 ```datos
 vueltas("biseccion(lambda hora: 4 - 0.02 * hora**3, 0, 8)") = 37
@@ -173,7 +178,8 @@ La bisección promete una respuesta si la función cambia de signo sin dar salto
 biseccion(lambda x: 4 - x, 0, 8) = 3.999999999970896 | Correcto, dentro del margen. En la primera vuelta miró en 4, donde vale 0 justo, y no se enteró: solo mira signos.
 biseccion(lambda x: x**2 + 1, -1, 2) = 1.9999999999563443 | Falla. Esa función nunca vale 0. Contesta uno de los extremos, como si nada.
 biseccion(lambda x: 1 / x, -1, 2) = -1.4551915228366852e-11 | Falla. En 0 salta de muy abajo a muy arriba, sin pasar por 0. Encuentra el salto y lo da por bueno.
-biseccion(lambda x: x - 1e7, 0, 1e8) = LIMITE | No termina nunca. Cerca de diez millones, entre un decimal y el siguiente hay más distancia que el margen. El tramo ya no se puede partir.
+biseccion(lambda x: x - 600000, 0, 1000000) = LIMITE | No termina nunca. A partir de medio millón, más o menos, entre un decimal y el siguiente hay más distancia que el margen. El tramo ya no se puede partir.
+biseccion(lambda x: 11 - x, 16, 0) = 8.0 | Falla. Con los extremos al revés, `b - a` es negativo. Cree que ya ha terminado, y contesta sin mirar nada.
 ```
 
 ```arreglo
@@ -193,6 +199,7 @@ caso: biseccion(lambda x: 1 / x, -1, 2)
 pista: Los signos son distintos, así que mirarlos no sirve. ¿Qué tendría que pasar en el punto que se ha encontrado?
 idea: Se comprueba la respuesta. Cerca de un 0 de verdad la función vale muy poco. Cerca de un salto así, muchísimo más que en los extremos.
 prueba: biseccion_que_comprueba(lambda x: 1 / x, -1, 2) = ValueError; biseccion_que_comprueba(lambda x: 11 - x, 0, 16) = 10.999999999970896
+cuesta: Solo nota los saltos que se disparan. Uno pequeño, de −1 a 1, se le escapa.
 ```
 
 ```arreglado
@@ -200,10 +207,10 @@ biseccion_que_comprueba
 ```
 
 ```arreglo
-caso: biseccion(lambda x: x - 1e7, 0, 1e8)
+caso: biseccion(lambda x: x - 600000, 0, 1000000)
 pista: ¿Cuánto vale `medio` cuando entre `a` y `b` ya no hay ningún decimal?
 idea: Vale lo mismo que uno de los dos. En lugar de un margen, se pregunta si `medio` está de verdad en medio.
-prueba: biseccion_sin_margen(lambda x: x - 1e7, 0, 1e8) = 10000000.0; biseccion_sin_margen(lambda x: 11 - x, 0, 16) = 11.0
+prueba: biseccion_sin_margen(lambda x: x - 600000, 0, 1000000) = 600000.0; biseccion_sin_margen(lambda x: 11 - x, 0, 16) = 11.0
 ```
 
 ```arreglado
@@ -212,6 +219,13 @@ biseccion_sin_margen
 
 ```python-nuevo
 `a < medio < b`: Dos preguntas en una: que `medio` sea mayor que `a` y menor que `b`.
+```
+
+```arreglo
+caso: biseccion(lambda x: 11 - x, 16, 0)
+pista: La función está bien. Lo que está mal es el orden de los datos.
+idea: Se ordenan antes de dárselos: primero el menor y después el mayor.
+prueba: biseccion(lambda x: 11 - x, min(16, 0), max(16, 0)) = 10.999999999970896
 ```
 
 **Ya sabes** resolver casi cualquier ecuación. Se pasa todo a un lado, para que al otro quede un 0, y se buscan dos puntos con signos distintos.
@@ -230,7 +244,7 @@ Si partir en dos da una cifra binaria, partir en diez dará una cifra de las de 
 funcion: biseccion_en_diez
 tipo: Otra idea
 mide: miradas = 4 + 4; miradas = 5 + 5
-datos: lambda hora: 4 - 0.02 * hora**3, 0, 8; lambda x: 7.3 - x, 0, 10; lambda x: x**2 - 2, 0, 2
+datos: lambda hora: 4 - 0.02 * hora**3, 0, 8; lambda x: x - 0.5, 0, 1; lambda x: x**2 - 2, 0, 2
 iguales: 0 <= a < b and f(a) * f(b) < 0
 ```
 
@@ -277,6 +291,7 @@ La mitad se elige a ciegas. Si en `a` la función vale 4 y en `b` vale −0,1, e
 ```variante
 funcion: regla_falsa
 tipo: Otra idea
+mide: miradas = 4 + 4; miradas = 2 + 3 + 8
 datos: lambda hora: 4 - 0.02 * hora**3, 0, 8; lambda x: x**2 - 2, 0, 2; lambda x: x**10 - 1, 0, 1.3
 iguales: 0 <= a < b <= 20 and f(a) * f(b) < 0
 ```
@@ -285,18 +300,21 @@ iguales: 0 <= a < b <= 20 and f(a) * f(b) < 0
 pregunta: Prueba con una función que ya es una recta, `7.3 - x`, entre 0 y 10. ¿Cuántas vueltas dará?
 respuesta: 1
 comprobar: vueltas regla_falsa(lambda x: 7.3 - x, 0, 10)
-si 0: Se empieza con `corte` igual que `a`, y ahí la función vale 7,3. Hay que entrar al menos una vez.
+si 0: Se empieza con `valor` igual que en `a`, que es 7,3. Hay que entrar al menos una vez.
 si 2: En la segunda miraría si ya vale 0, y para eso no hace falta entrar en el bucle.
 pista: ¿Dónde corta al 0 la recta que une dos puntos de una recta?
 explicacion: Una. La recta trazada es la propia función, y acierta a la primera. La bisección daría 37.
 ```
 
-Con el termómetro son 22 vueltas en lugar de 37. Pero mira la última fila: con una curva casi plana que al final sube de golpe, da 104, y la bisección 34. La recta se queda siempre corta, y uno de los extremos no se mueve nunca. Es más lista cuando la curva ayuda, y **no promete nada** cuando no.
+También se guarda lo que ya ha mirado. Con el termómetro llama a `f` 26 veces, y la oficial, 74. Pero mira la última fila: con una curva casi plana que al final sube de golpe, son 113, y la oficial, 68. La recta se queda siempre corta, y uno de los extremos no se mueve nunca. Es más lista cuando la curva ayuda, y **no promete nada** cuando no.
+
+Fíjate en cuándo se para. Aquí el tramo no se estrecha por los dos lados, así que no se puede mirar cuánto mide: se mira si la función ya vale casi 0, comparado con lo que valía en los extremos.
 
 ```datos
-vueltas("regla_falsa(lambda hora: 4 - 0.02 * hora**3, 0, 8)") = 22
-vueltas("regla_falsa(lambda x: x**10 - 1, 0, 1.3)") = 104
-vueltas("biseccion(lambda x: x**10 - 1, 0, 1.3)") = 34
+2 + vueltas("regla_falsa(lambda hora: 4 - 0.02 * hora**3, 0, 8)") = 26
+2 * vueltas("biseccion(lambda hora: 4 - 0.02 * hora**3, 0, 8)") = 74
+2 + vueltas("regla_falsa(lambda x: x**10 - 1, 0, 1.3)") = 113
+2 * vueltas("biseccion(lambda x: x**10 - 1, 0, 1.3)") = 68
 vueltas("biseccion(lambda x: 7.3 - x, 0, 10)") = 37
 ```
 
@@ -306,8 +324,8 @@ vueltas("biseccion(lambda x: 7.3 - x, 0, 10)") = 37
 |---|---|
 | Quieres entenderla, o escribirla de memoria | `biseccion` |
 | No sabes si la función cambia de signo | `biseccion_con_signos` |
-| Puede tener saltos, como 1/x | `biseccion_que_comprueba` |
-| Los números son enormes, o quieres todas las cifras | `biseccion_sin_margen` |
+| Puede tener saltos que se disparan, como 1/x | `biseccion_que_comprueba` |
+| Los números pasan de medio millón, o quieres todas las cifras | `biseccion_sin_margen` |
 | La función tarda mucho en contestar | `biseccion_guardando` |
 | La curva es casi una recta | `regla_falsa` |
 | Quieres convencerte de que partir en más trozos no ayuda | `biseccion_en_diez` |
@@ -362,8 +380,9 @@ explicacion: Unas pocas veces, y crece poco. Las dos gastan casi todo el tiempo 
 
 ```destinos
 biseccion(lambda x: x**2 + 1, -1, 2) = 1.9999999999563443 → brentq(lambda x: x**2 + 1, -1, 2) = ValueError | Avisa | Comprueba los signos antes de empezar, igual que tu arreglo.
-biseccion(lambda x: 1 / x, -1, 2) = -1.4551915228366852e-11 → brentq(lambda x: 1 / x, -1, 2) = ZeroDivisionError | Avisa | Por casualidad: ha mirado justo en 0. Con otros extremos cae en el salto y no dice nada, así que conviene comprobar lo que contesta.
-biseccion(lambda x: x - 1e7, 0, 1e8) = LIMITE → brentq(lambda x: x - 1e7, 0, 1e8) = 10000000.0 | Desaparece | Además del margen fijo tiene otro en proporción, como el de Herón.
+biseccion(lambda x: 1 / x, -1, 2) = -1.4551915228366852e-11 → brentq(lambda x: 1 / x, -1, 2) = ZeroDivisionError | Avisa | Por casualidad: ha mirado justo en 0. Entre −9 y 5 no cae en él y contesta casi 0, sin decir nada. Conviene comprobar la respuesta.
+biseccion(lambda x: x - 600000, 0, 1000000) = LIMITE → brentq(lambda x: x - 600000, 0, 1000000) = 600000.0 | Desaparece | Además del margen fijo tiene otro en proporción, como el de Herón.
+biseccion(lambda x: 11 - x, 16, 0) = 8.0 → brentq(lambda x: 11 - x, 16, 0) = 11.0 | Desaparece | Le da igual cuál de los dos es el mayor.
 ```
 
 ### Una costumbre: ponerle nombre a la función
@@ -404,7 +423,7 @@ Una bola de madera de un metro de radio flota en el agua. Se hunde hasta que el 
 ```problema
 clase: Usarlo
 casos: hundida(0.5) = 1; hundida(0.25) = 0.6527036446786951; hundida(0.9) = 1.6083997887035366; hundida(0.97) = 1.7927103215188254; hundida(0.03) = 0.20728967848117463
-pista: Despejar `h` es casi imposible. Pero puedes escribir una función que valga 0 justo cuando los dos lados son iguales: uno menos el otro.
+pista: Despejar `h` da una fórmula larguísima. Pero puedes escribir una función que valga 0 justo cuando los dos lados son iguales: uno menos el otro.
 pista: ¿Entre qué valores puede estar `h`? Como poco, 0. Como mucho, la bola entera, que mide 2 metros de alto.
 ```
 
@@ -445,13 +464,13 @@ Has recibido dos funciones y has fabricado otra con ellas. Es un truco que sirve
 
 ### Todos los ceros
 
-`biseccion` da un solo 0, y una curva puede tener varios. `x**3 - 6 * x + 2` tiene tres entre −4 y 4. Escribe `ceros(f, a, b)`, que parte el tramo en **100 trozos** iguales, mira en cuáles cambia de signo y busca en cada uno de ellos. Devuelve la lista.
+`biseccion` da un solo 0, y una curva puede tener varios. `x**3 - 6 * x + 2` tiene tres entre −4 y 4. Escribe `ceros(f, a, b)`, que parte el tramo en **100 trozos** iguales, mira en cuáles cambia de signo y busca en cada uno de ellos. Un 0 también puede caer justo donde empieza un trozo. Devuelve la lista.
 
 ```problema
 clase: Darle la vuelta
-casos: ceros(lambda x: x**3 - 6 * x + 2, -4, 4) = [-2.6016791318729515, 0.3398768866434696, 2.261802245266736]; ceros(lambda x: x * x + 1, -4, 4) = []; ceros(lambda x: x * x - 2, -3, 3) = [-1.414213562373095, 1.414213562373095]; ceros(lambda x: 9.95 - x, 0, 10) = [9.95]; ceros(lambda x: 10.05 - x, 0, 10) = []
+casos: ceros(lambda x: x**3 - 6 * x + 2, -4, 4) = [-2.6016791318729515, 0.3398768866434696, 2.261802245266736]; ceros(lambda x: x * x + 1, -4, 4) = []; ceros(lambda x: x * x - 1, -2, 2) = [-1, 1]; ceros(lambda x: x * x - 2, -3, 3) = [-1.414213562373095, 1.414213562373095]; ceros(lambda x: 9.95 - x, 0, 10) = [9.95]; ceros(lambda x: 10.05 - x, 0, 10) = []
 pista: Cada trozo mide `(b - a) / 100`. El que hace el número `k` empieza en `a + k * paso`.
-pista: Si `f` tiene signos distintos en los dos extremos de un trozo, ahí hay un 0, y `biseccion` ya sabe encontrarlo.
+pista: Si `f` tiene signos distintos en los dos extremos de un trozo, ahí hay un 0, y `biseccion` ya sabe encontrarlo. Si al empezar el trozo ya vale 0, no hay nada que buscar.
 ```
 
 ```empieza
@@ -469,12 +488,14 @@ def ceros(f, a, b):
     paso = (b - a) / 100
     for k in range(100):
         x = a + k * paso
+        if f(x) == 0:
+            encontrados.append(x)
         if f(x) * f(x + paso) < 0:
             encontrados.append(biseccion(f, x, x + paso))
     return encontrados
 ```
 
-No es seguro del todo. Dos ceros dentro del mismo trozo se esconden: la curva cruza y vuelve a cruzar, y el signo es el mismo. Tampoco ve los que caen justo entre dos trozos. Por eso, antes de fiarse, se dibuja la curva.
+No es seguro del todo. Dos ceros dentro del mismo trozo se esconden: la curva cruza y vuelve a cruzar, y el signo es el mismo. Y si la curva toca el 0 y se da la vuelta, solo lo ve si cae justo en un borde. Por eso, antes de fiarse, se dibuja la curva.
 
 ### El cero de un polinomio
 
@@ -497,7 +518,7 @@ def cero_del_polinomio(coeficientes, a, b):
     return biseccion(lambda x: evaluar(coeficientes, x), a, b)
 ```
 
-Para un polinomio de grado 2 hay una fórmula. Para los de grado 5 o más no existe ninguna que valga siempre, hecha con sumas, productos y raíces. No es que nadie la haya encontrado: está demostrado que no puede haberla. Y sin embargo la respuesta se encuentra así, con todas las cifras que hagan falta.
+Para un polinomio de grado 2 hay una fórmula. Para los de grado 3 y 4 también, larguísimas. Para los de grado 5 o más no existe ninguna que valga siempre, hecha con sumas, productos y raíces. No es que nadie la haya encontrado: está demostrado que no puede haberla. Y sin embargo la respuesta se encuentra así, con diez decimales.
 
 ### Si se pasa, hacia la izquierda
 
