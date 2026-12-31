@@ -516,6 +516,8 @@ def test_el_reto_no_acepta_soluciones_a_medias(ruta):
 
 @pytest.mark.parametrize("problema", PROBLEMAS, ids=lambda problema: problema.funcion)
 def test_un_problema_no_viene_resuelto_ni_acepta_soluciones_a_medias(problema):
-    assert not se_acepta(problema.inicio, separar(problema.casos))
+    # Un ordenador rápido puede acabar lo que la web detiene por contar demasiadas líneas.
+    if se_acepta(problema.inicio, separar(problema.casos)):
+        assert not all(caso["bien"] for caso in motor.pedir_casos(problema.inicio, problema.casos))
     aceptadas = a_medias(problema.solucion, problema.casos)
     assert aceptadas == IGUALES_PROBLEMAS.get(problema.funcion, set())
