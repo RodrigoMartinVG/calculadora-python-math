@@ -111,7 +111,9 @@ async function fuera(page: Page) {
 	for (const width of [320, 700, 1000, 1280]) {
 		await page.setViewportSize({ width, height: 800 });
 		salen.push(
-			...(await page.locator('.lienzo').evaluate((panel) => {
+			...(await page.locator('.lienzo').evaluate(async (panel) => {
+				// El dibujo se ajusta al panel después de que cambie la ventana, no a la vez.
+				for (let vez = 0; vez < 4; vez++) await new Promise(requestAnimationFrame);
 				const borde = panel.getBoundingClientRect().right;
 				return [...panel.querySelectorAll('*')]
 					.filter((cosa) => cosa.getBoundingClientRect().right > borde && !cosa.closest('.rueda'))
