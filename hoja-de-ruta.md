@@ -81,14 +81,14 @@ Los límites **se resuelven en las veinte fichas**, dentro de «Llevar al límit
   - [x] Mandos nuevos: «Siguiente» es el botón principal, también en las fichas, y avanzar solo queda al lado. Lo pediste
   - [x] También desde un archivo `.py`, en «Funciones»: el archivo entero, o una de sus funciones. Lo pediste
   - [x] Todo comprobado en Chrome, en Safari y en un teléfono simulado, con ratón y con teclado
-- [ ] Entrega 25, primera parte. **Usarla a solas: por dónde vas y qué repasar**. En marcha. Cómo es, en [docs/plan.md](docs/plan.md#usarla-a-solas)
+- [x] Entrega 25, primera parte. **Usarla a solas: por dónde vas y qué repasar**. Por revisar. Cómo es, en [docs/plan.md](docs/plan.md#usarla-a-solas)
   - [x] Una ficha se puede terminar sin escribir código: leída por un lado, y el reto y los problemas por otro
   - [x] «Seguir» lleva a lo que te falta, y no a la última ficha que abriste para mirar. Al acabar una etapa, lleva a su cierre
   - [x] El repaso, en su página: solo de lo que leíste, con otros números cada vez, y cada pregunta vuelve cuando toca
   - [x] Un escalón antes de cada problema de cierre: un programa más corto, con dos huecos
   - [x] «No entendí esto» prometía ayuda y abría un formulario: dice lo que hace
   - [x] En el teléfono, «Ejecutar» empieza por el dibujo y sus botones, y el código va justo debajo
-  - [ ] Todo comprobado en el navegador
+  - [x] Todo comprobado en Chrome, en Safari y en un teléfono simulado
 - [ ] Entrega 25, segunda parte. **Buenas prácticas en los problemas**, y no solo contadas en las fichas. Lo pediste. Nada bloquea: se puede resolver y avanzar sin tocarlas. Van de una en una, y en la etapa 1 vienen casi hechas
   - [ ] «Tu propio caso»: añadir uno, con lo que se le da a la función y lo que debería salir
   - [ ] Del caso que falla, al paso a paso, en la misma página. Hoy el paso a paso solo está en el laboratorio
