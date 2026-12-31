@@ -50,8 +50,9 @@ def campos(bloque):
 
 
 def separar_datos(datos):
-    """«[2, 5], 3» son dos datos: las comas de dentro de una lista o de un lambda no separan."""
-    trozos = re.findall(r"(?:lambda [\w, ]+:|\[(?:[^\[\]]|\[[^\[\]]*\])*\]|[^,\[\]])+", datos)
+    """«[2, 5], 3» son dos datos: las comas de una lista, un lambda o un texto no separan."""
+    lista = r"\[(?:[^\[\]]|\[[^\[\]]*\])*\]"
+    trozos = re.findall(rf"""(?:"[^"]*"|lambda [\w, ]+:|{lista}|[^,\[\]])+""", datos)
     return [trozo.strip() for trozo in trozos]
 
 

@@ -133,6 +133,8 @@ IGUALES = {
 
 # Lo mismo para los problemas, por el nombre de su función.
 IGUALES_PROBLEMAS = {
+    # Quedan dos operaciones, y de las dos solo el `-` llega ahí.
+    "calcular_al_reves": {"parte == '-' → parte >= '-'"},
     # Entre los dos extremos están todas las buenas, y sobra alguna.
     "la_mas_corta": {
         "range(-b, b + litros // a + 1) → range(-b, b + litros // a + 0)",
@@ -653,7 +655,10 @@ def separar(casos):
 
 
 def compara_un_resto(que):
-    """Si solo cambia `x % n == 0` por `x % n <= 0`: un resto nunca es negativo, y da lo mismo."""
+    """Si solo cambia `x % n == 0` por `x % n <= 0`: un resto nunca es negativo, y da lo mismo.
+
+    Y lo que mide algo, `len(x)`, tampoco.
+    """
     try:
         antes, despues = (ast.parse(lado, mode="eval").body for lado in que.split(" → "))
     except SyntaxError:
@@ -661,6 +666,7 @@ def compara_un_resto(que):
     if not (isinstance(antes, ast.Compare) and isinstance(despues, ast.Compare)):
         return False
     es_resto = isinstance(antes.left, ast.BinOp) and isinstance(antes.left.op, ast.Mod)
+    es_resto = es_resto or ast.unparse(antes.left).startswith("len(")
     cambios = {(ast.Eq, ast.LtE), (ast.NotEq, ast.Gt)}
     mismo = ast.unparse(antes.left) == ast.unparse(despues.left)
     con_cero = ast.unparse(antes.comparators[0]) == ast.unparse(despues.comparators[0]) == "0"
