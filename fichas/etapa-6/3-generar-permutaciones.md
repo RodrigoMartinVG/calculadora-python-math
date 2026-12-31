@@ -103,7 +103,7 @@ acierto: El {dicha} es el que se apartó para que fuese el primero.
 fallo: El {dicha} ya está en {orden}. Falta el que se apartó antes de preguntar.
 ```
 
-Prueba después con `[1, 2, 3, 4]`, y mira solo el dibujo final. Cada vez que añades un recado, el árbol gana un piso, y el último piso es más ancho que todos los anteriores juntos.
+Desde el último paso, toca el 4 en «Recados». El árbol gana una columna, y en la última hay más cajas que en todas las demás juntas. Con cada recado que añadas volverá a pasar.
 
 ## Entender
 

@@ -19,6 +19,7 @@
 	import PythonNuevo from './PythonNuevo.svelte';
 	import Ventaja from './Ventaja.svelte';
 	import Suelo from '#lib/figuras/Suelo.svelte';
+	import TorresAMano from '#lib/figuras/TorresAMano.svelte';
 
 	interface Props {
 		id: string;
@@ -28,7 +29,7 @@
 	let { id, algoritmo, bloques }: Props = $props();
 
 	/** Los dibujos de «A mano», por el nombre que les da la ficha. */
-	const DIBUJOS: Record<string, Component> = { suelo: Suelo };
+	const DIBUJOS: Record<string, Component> = { suelo: Suelo, torres: TorresAMano };
 </script>
 
 {#each bloques as bloque, i (i)}

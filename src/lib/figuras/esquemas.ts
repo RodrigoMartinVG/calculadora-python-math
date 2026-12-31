@@ -378,6 +378,89 @@ const tramo: Trazo[] = [
 	})
 ];
 
+/** factorial(4): cada fila repite la de abajo, una vez por cada cosa que puede ir primero. */
+const repetido = [[0], [0, 6], [0, 13, 26], [0, 41, 82, 123]].reduce<number[][]>(
+	(filas, copias) => [...filas, copias.flatMap((x) => (filas.at(-1) ?? [0]).map((y) => x + y))],
+	[]
+);
+const factorial = repetido.flatMap((lugares, fila) =>
+	lugares.map((x): Trazo => ({
+		d: caja(x, 48 - fila * 16, 4.5, 10),
+		desde: fila + 1,
+		...(fila === 3 ? { clase: 'pleno' } : {})
+	}))
+);
+
+/** hanoi(3): los de encima al palo de en medio, el grande a su sitio, y los demás otra vez encima. */
+const disco = (palo: number, altura: number, medida: number) =>
+	caja(27 + palo * 53 - medida * 7, 46 - altura * 11, medida * 14, 9);
+const hanoi: Trazo[] = [
+	{ d: 'M0 56H160M27 14V56M80 14V56M133 14V56', desde: 0, clase: 'tenue' },
+	{ d: disco(0, 0, 3), desde: 0, hasta: 2 },
+	{ d: disco(2, 0, 3), desde: 2, hasta: 3 },
+	...[2, 1].flatMap((medida, i): Trazo[] => [
+		{ d: disco(0, i + 1, medida), desde: 0, hasta: 1 },
+		{ d: disco(1, i, medida), desde: 1, hasta: 3, clase: 'tinte' }
+	]),
+	...[3, 2, 1].map((medida, i): Trazo => ({ d: disco(2, i, medida), desde: 3, clase: 'pleno' }))
+];
+
+/** permutaciones([1, 2, 3]): se decide el primero, después el segundo, y salen los seis. */
+const permutaciones: Trazo[] = [
+	{ d: caja(0, 25, 34, 10), desde: 0 },
+	...[0, 1, 2].flatMap((i): Trazo[] => [
+		{ d: `M34 30H44V${10 + i * 20}H58`, desde: 1, clase: 'tenue' },
+		{ d: caja(58, 5 + i * 20, 34, 10), desde: 1 },
+		{ d: caja(58, 5 + i * 20, 11, 10), desde: 1, clase: 'tinte' },
+		...[0, 1].flatMap((j): Trazo[] => [
+			{ d: `M92 ${10 + i * 20}H104V${5 + i * 20 + j * 10}H118`, desde: 2, clase: 'tenue' },
+			{ d: caja(118, 1 + i * 20 + j * 10, 40, 7), desde: 2, clase: 'pleno' }
+		])
+	])
+];
+
+/** subconjuntos([1, 2, 5]): con cada moneda, todas las filas que había se copian. */
+const subconjuntos = Array.from({ length: 8 }, (_, fila) => fila).flatMap((fila): Trazo[] =>
+	[0, 1, 2].flatMap((columna): Trazo[] => {
+		const [x, y] = [44 + columna * 26, fila * 7.4];
+		const desde = fila ? Math.floor(Math.log2(fila)) + 1 : 0;
+		const entra = Math.floor(fila / 2 ** (2 - columna)) % 2 === 1;
+		return [
+			{ d: caja(x, y, 20, 5), desde: Math.max(desde, 3 - columna), clase: 'tenue' },
+			...(entra ? [{ d: caja(x, y, 20, 5), desde, clase: 'pleno' as const }] : [])
+		];
+	})
+);
+
+/** determinante 3 × 3: con cada número de la primera fila se tapa su columna, y queda una más chica. */
+const determinante: Trazo[] = [
+	...[0, 1, 2].flatMap((f) =>
+		[0, 1, 2].map((c): Trazo => ({
+			d: caja(4 + c * 17, 5 + f * 17, 14, 14),
+			desde: 0,
+			clase: 'tenue'
+		}))
+	),
+	...[0, 1, 2].flatMap((j): Trazo[] => {
+		const [desde, hasta] = [j + 1, j < 2 ? j + 2 : Infinity];
+		const quedan = [0, 1, 2].filter((c) => c !== j);
+		return [
+			{ d: caja(4 + j * 17, 5, 14, 14), desde, hasta, clase: 'pleno' },
+			...[1, 2].flatMap((f) =>
+				quedan.map((c): Trazo => ({
+					d: caja(4 + c * 17, 5 + f * 17, 14, 14),
+					desde,
+					hasta,
+					clase: 'tinte'
+				}))
+			),
+			...[0, 1].flatMap((f) =>
+				[0, 1].map((c): Trazo => ({ d: caja(70 + j * 32 + c * 13, 17 + f * 13, 11, 11), desde }))
+			)
+		];
+	})
+];
+
 export const esquemas: Record<string, EsquemaDatos> = {
 	factorizar: { fases: 5, trazos: factorizar },
 	divisores: { fases: 3, trazos: divisores },
@@ -398,6 +481,11 @@ export const esquemas: Record<string, EsquemaDatos> = {
 	newton: { fases: 4, trazos: newton },
 	trapecio: { fases: 2, trazos: trapecio },
 	simpson: { fases: 2, trazos: simpson },
+	factorial: { fases: 4, trazos: factorial },
+	hanoi: { fases: 3, trazos: hanoi },
+	permutaciones: { fases: 2, trazos: permutaciones },
+	subconjuntos: { fases: 3, trazos: subconjuntos },
+	determinante: { fases: 3, trazos: determinante },
 	mergesort: { fases: 3, trazos: mergesort },
 	acumular: { fases: 6, trazos: acumular },
 	mejor_tramo: { fases: 4, trazos: tramo }

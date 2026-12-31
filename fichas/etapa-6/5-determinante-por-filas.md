@@ -77,7 +77,7 @@ explicacion: Cada número de la primera fila se multiplica por el determinante d
 
 ## Ejecutar
 
-A la izquierda, la tabla entera, con lo que se tapa en gris. Cada línea hacia la derecha es una llamada con lo que quedó sin tapar, y su resultado vuelve por la misma línea.
+A la izquierda, la tabla entera, con lo que se tapa en gris. Cada línea hacia la derecha es una llamada con lo que quedó sin tapar, y encima de la línea se va escribiendo lo que aporta a la cuenta.
 
 ```frases
 2 si veces[2] == 1 and len(a) == 1: Recibe una tabla con un solo número.
@@ -116,7 +116,7 @@ acierto: Van alternando: se suma, se resta, se suma…
 fallo: Van alternando, y el que se acaba de contar era {"de sumar" if signo == 1 else "de restar"}.
 ```
 
-Prueba con una tabla de cuatro por cuatro. ¿Cuántas llamadas más salen? Y prueba a poner ceros en la primera fila: la función pide igual el determinante de lo que queda, y después lo multiplica por 0.
+Desde el último paso, toca 4×4. ¿Cuántas llamadas más salen? Y prueba a poner ceros en la primera fila: la función pide igual el determinante de lo que queda, y después lo multiplica por 0.
 
 ## Entender
 

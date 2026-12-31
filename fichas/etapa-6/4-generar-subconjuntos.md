@@ -74,6 +74,7 @@ Cada fila es una manera de elegir, y cada columna, una moneda. Las filas aparece
 2: Otra llamada, sin la que se apartó. Recibe {lista}.
 3: Sin monedas hay una sola manera de elegir: no poner nada.
 4: Aparta la de {lista[0]}. Pide todas las maneras de elegir entre las demás, {lista[1:]}, y espera.
+5 si len(sin) == 1: Le han devuelto una sola, la de no poner nada. A una copia le pone la de {lista[0]}.
 5: Le han devuelto {len(sin)}. A una copia de cada una le pone la de {lista[0]}.
 6: Junta las que no llevan la de {lista[0]} con las que sí: {len(sin)} y {len(con)}.
 fin si lista == []: Devuelve 1 fila. Es la lista vacía, metida en otra.
@@ -90,7 +91,7 @@ fallo si dicha == len(sin) + 1: Esa sería la de ponerla sola. Pero también se 
 fallo: Son demasiadas. Cada una de las {len(sin)} se copia una sola vez, con la moneda nueva.
 ```
 
-Al terminar, lee las filas de arriba abajo como si «entra» fuese un 1 y «no entra» un 0. ¿Te suena? Prueba también con una moneda más: `[1, 2, 5, 10]`.
+Al terminar, lee las filas de arriba abajo como si «entra» fuese un 1 y «no entra» un 0. ¿Te suena? Prueba también con una moneda más: toca el 4.
 
 ## Entender
 

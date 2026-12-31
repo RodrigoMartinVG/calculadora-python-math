@@ -67,6 +67,7 @@ Los puntos son los órdenes. En cada fila, los de la fila de abajo se repiten un
 2: Otra llamada. Esta recibe un {n}, y no sabe nada de las que esperan.
 3: Con 0 canciones hay una sola manera. Contesta 1, y no pregunta a nadie.
 4 si n == 1: Primero va la única que hay. ¿Y con 0? Lo pregunta, y se queda esperando.
+4 si n == 2: Primero va una de las 2. ¿Cuántos órdenes hay con la que queda? Lo pregunta, y se queda esperando.
 4: Primero va una de las {n}. ¿Cuántos órdenes hay con las {n - 1} que quedan? Lo pregunta, y se queda esperando.
 5 si n == 1: Le han contestado: con 0 hay {las_demas}. Con 1 canción es 1 × {las_demas}.
 5: Le han contestado: con {n - 1} hay {las_demas}. Con {n} son {n} × {las_demas}.

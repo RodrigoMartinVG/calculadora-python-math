@@ -6,10 +6,13 @@ import Biseccion from './Biseccion.svelte';
 import Cifras from './Cifras.svelte';
 import Criba from './Criba.svelte';
 import Derivada from './Derivada.svelte';
+import Determinante from './Determinante.svelte';
 import Divisores from './Divisores.svelte';
 import Doblar from './Doblar.svelte';
 import Escalera from './Escalera.svelte';
 import Euclides from './Euclides.svelte';
+import Factorial from './Factorial.svelte';
+import Hanoi from './Hanoi.svelte';
 import Heron from './Heron.svelte';
 import Horner from './Horner.svelte';
 import Insercion from './Insercion.svelte';
@@ -17,13 +20,15 @@ import Intervalos from './Intervalos.svelte';
 import Maximo from './Maximo.svelte';
 import Mergesort from './Mergesort.svelte';
 import Mitades from './Mitades.svelte';
-import { decimal, entero, lista, matriz } from './numeros.ts';
+import { decimal, entero, lista, matriz, sinComillas } from './numeros.ts';
 import Newton from './Newton.svelte';
 import Pascal from './Pascal.svelte';
+import Permutaciones from './Permutaciones.svelte';
 import Plano from './Plano.svelte';
 import Producto from './Producto.svelte';
 import Puntos from './Puntos.svelte';
 import Simpson from './Simpson.svelte';
+import Subconjuntos from './Subconjuntos.svelte';
 import Tramo from './Tramo.svelte';
 import Trapecio from './Trapecio.svelte';
 import Trasponer from './Trasponer.svelte';
@@ -264,6 +269,50 @@ export const figuras: Record<string, Figura> = {
 		cabe: ({ entera, ademas, pasos }) =>
 			!!entera && entera.desde < entera.hasta && !!ademas && Number(pasos[0]?.variables.n) <= 16,
 		aviso: 'El dibujo sale de izquierda a derecha, con 16 trozos como mucho.'
+	},
+	factorial: {
+		componente: Factorial,
+		cabe: (r) => entre(r, 0, 5),
+		aviso: 'El dibujo sale hasta con 5 canciones. Con 6 ya serían 720 puntos.'
+	},
+	hanoi: {
+		componente: Hanoi,
+		cabe: ({ pasos }) => {
+			const { n, desde, hasta, libre } = pasos[0]?.variables ?? {};
+			const palos = [desde, hasta, libre].map(sinComillas);
+			const discos = entero(n) ?? 0;
+			return (
+				discos > 0 &&
+				discos <= 6 &&
+				new Set(palos).size === 3 &&
+				palos.every((palo) => palo.length > 0 && palo.length <= 6)
+			);
+		},
+		aviso: 'El dibujo sale con entre 1 y 6 discos, y con tres palos de nombre corto y distinto.'
+	},
+	permutaciones: {
+		componente: Permutaciones,
+		cabe: ({ pasos }) => {
+			const cosas = lista(pasos[0]?.variables.lista);
+			return cosas.length > 0 && cosas.length <= 4 && cosas.every((x) => x.length <= 2);
+		},
+		aviso: 'El dibujo sale con entre 1 y 4 números de una o dos cifras.'
+	},
+	subconjuntos: {
+		componente: Subconjuntos,
+		cabe: ({ pasos }) => {
+			const cosas = lista(pasos[0]?.variables.lista);
+			return cosas.length > 0 && cosas.length <= 4 && cosas.every((x) => x.length <= 3);
+		},
+		aviso: 'El dibujo sale con entre 1 y 4 números de hasta 3 cifras.'
+	},
+	determinante: {
+		componente: Determinante,
+		cabe: (r) => {
+			const [tabla] = tablas(r);
+			return !!tabla && tabla.alto === tabla.ancho && tabla.alto <= 4;
+		},
+		aviso: 'El dibujo sale con tablas cuadradas de hasta 4 por 4, con números cortos.'
 	},
 	mergesort: {
 		componente: Mergesort,
