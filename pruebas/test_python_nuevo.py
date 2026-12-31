@@ -57,6 +57,7 @@ PALABRAS = {
     ast.Try: "try",
     ast.Continue: "continue",
     ast.Break: "break",
+    ast.IfExp: "elegir en una línea",
 }
 # Lo que se entiende sin explicarlo: nombres, números, sumar y restar.
 SIN_EXPLICAR = (ast.Module, ast.arguments, ast.arg, ast.expr_context, ast.Name, ast.Expr)
@@ -224,6 +225,8 @@ def explica(ficha):
         cosas.add("Un conjunto")
     if any(re.fullmatch(r"\{.+ for \w+ in \w+\}", cosa) for cosa in cosas):
         cosas.add("un conjunto hecho de golpe")
+    if any(re.fullmatch(r"\w+ if .+ else \w+", cosa) for cosa in cosas):
+        cosas.add("elegir en una línea")
     for cosa in [*cosas]:
         if error := re.match(r"raise (\w+)", cosa):
             cosas |= {"raise", error[1]}

@@ -35,8 +35,8 @@ Nadie se ha levantado de su silla. Se han escrito dos papeles, y habrían sido d
 **Ahora tú.** Llega alguien con cita a las 8. ¿Qué papeles cambian?
 
 ```datos
-ordenar_enlazando([9, 12, 17, 10]) = [9, 10, 12, 17]
-ordenar_enlazando([9, 12, 17, 10, 8]) = [8, 9, 10, 12, 17]
+ordenar_enlazando([9, 12, 17, 10]) == [9, 10, 12, 17] = True
+ordenar_enlazando([9, 12, 17, 10, 8]) == [8, 9, 10, 12, 17] = True
 ```
 
 ## Predecir
@@ -233,10 +233,8 @@ El caso raro es ir delante de todos, porque entonces no hay `antes`. ¿Y si siem
 
 ```variante
 funcion: ordenar_con_nodo_falso
-la-oficial-usa: Nodo, poner_en_orden, desenlazar
-con: Nodo, desenlazar
 tipo: Escrita de otra forma
-mide: vueltas = 9; vueltas = 6
+mide: preguntas = 8; preguntas = 5
 datos: [12, 9, 17, 10, 15]; [1, 2, 3, 4, 5, 6]; [6, 5, 4, 3, 2, 1]
 iguales: True
 ```
@@ -259,9 +257,8 @@ Una flecha puede ser un número: en qué posición de la lista está el siguient
 
 ```variante
 funcion: ordenar_con_posiciones
-la-oficial-usa: Nodo, poner_en_orden, desenlazar
 tipo: Otra idea
-mide: vueltas = 9; vueltas = 7
+mide: preguntas = 8; preguntas = 6
 datos: [12, 9, 17, 10, 15]; [1, 2, 3, 4, 5, 6]; [6, 5, 4, 3, 2, 1]
 iguales: True
 ```
@@ -310,6 +307,7 @@ con_insort([12, 9, 17, 10, 15])
 ```
 
 ```salida
+[9, 10, 12, 15, 17]
 ```
 
 ```python-nuevo
@@ -367,6 +365,7 @@ print(nuevo.siguiente is nuevo)
 ```
 
 ```salida
+True
 ```
 
 ```python-nuevo
@@ -470,7 +469,7 @@ Alguien se equivocó con una flecha, y ahora la última apunta a una de las de a
 
 ```problema
 clase: Darle la vuelta
-casos: da_vueltas([1, 2, 3], 0) = True; da_vueltas([1, 2, 3], None) = False; da_vueltas([1, 2, 3, 4], 2) = True; da_vueltas([5, 5, 5], None) = False; da_vueltas([7], 0) = True; da_vueltas([7, 8], 1) = True
+casos: da_vueltas([1, 2, 3], 0) = True; da_vueltas([1, 2, 3], None) = False; da_vueltas([1, 2], None) = False; da_vueltas([1, 2, 3, 4], 2) = True; da_vueltas([5, 5, 5], None) = False; da_vueltas([7], 0) = True; da_vueltas([7, 8], 1) = True
 pista: Este código se fía de los valores, y dos nodos distintos pueden guardar el mismo. ¿Cómo se pregunta si dos nodos son **el mismo**?
 pista: Con `is`. Y se puede hacer sin guardar nada: dos caminantes, y uno da dos pasos cada vez. Si hay vuelta, el rápido acaba alcanzando al lento por detrás.
 ```
@@ -552,7 +551,10 @@ def juntar_cadenas(unos, otros):
         else:
             ultimo.siguiente, otra = otra, otra.siguiente
         ultimo = ultimo.siguiente
-    ultimo.siguiente = una if una is not None else otra
+    if una is not None:
+        ultimo.siguiente = una
+    else:
+        ultimo.siguiente = otra
     return desenlazar(falso.siguiente)
 ```
 
@@ -560,7 +562,7 @@ Con listas, lo que queda hay que copiarlo dato a dato. Aquí, aunque quede un mi
 
 ### Sin el caso raro
 
-Quien la escribió vio que con el primer número ya hay cadena, y así se ahorra preguntar si `antes` es `None`. En los tres casos de abajo acierta.
+Quien la escribió vio que con el primer número ya hay cadena, y así se ahorra preguntar si hay alguien delante. En los tres casos de abajo acierta.
 
 ```rompe
 casos: ordenar_enlazando([9, 12, 17, 10]) = [9, 10, 12, 17]; ordenar_enlazando([5, 5]) = [5, 5]; ordenar_enlazando([3]) = [3]

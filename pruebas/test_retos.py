@@ -17,6 +17,9 @@ import algoritmos
 
 # Cambios que dan siempre lo mismo que la solución, o algo igual de bueno.
 IGUALES = {
+    # El primero se vuelve a colgar, y como ya está, no va a ningún lado. Y si es el que se busca,
+    # el bucle ya se ha parado antes de elegir el lado.
+    "arbol-de-busqueda": {"1 → 0", "cual < nodo.valor → cual <= nodo.valor"},
     # Los textos que caben en esa clave ocupan cuatro bytes, y ninguno empieza por un byte 1.
     "rsa": {
         "largo = (numero.bit_length() + 7) // 8 → largo = (numero.bit_length() + 6) // 8",
@@ -133,6 +136,14 @@ IGUALES = {
 
 # Lo mismo para los problemas, por el nombre de su función.
 IGUALES_PROBLEMAS = {
+    # Que entre alguien de más no cambia quién fue el primero en coincidir.
+    "primer_choque": {"azar(semilla, dias + 1) → azar(semilla, dias + 2)"},
+    # Si hay vuelta, desde la última también se cae en ella. Y si no, también se acaba.
+    "da_vueltas": {"lento = rapido = nodos[0] → lento = rapido = nodos[-1]"},
+    # Dos valores iguales no se distinguen: da igual cuál se engancha antes.
+    "juntar_cadenas": {"una.valor <= otra.valor → una.valor < otra.valor"},
+    # Se cuenta también desde el segundo día, y sale menos. O el primero se cuenta en el bucle.
+    "mejor_racha": {"dia - 1 not in dias → dia - 2 not in dias", "racha = 1 → racha = 0"},
     # Se quita una antes de poner otra: nunca hay más de las que se piden.
     "las_ultimas": {"len(cola) == cuantas → len(cola) >= cuantas"},
     # Nadie llega antes del minuto 0: lo que queda libre antes, da igual desde cuándo.

@@ -28,7 +28,7 @@ Va muy bien hasta que llegan veinte García. Todos caen en la G, y en la G hay q
 **Ahora tú.** Van llegando sol, mar, pan, sol, luz y mar. Haz cinco casillas en un papel y ve contando. ¿Qué queda en cada una?
 
 ```datos
-contar(["sol", "mar", "pan", "sol", "luz", "mar"], 5) = [["mar", 2], ["luz", 1], ["sol", 2], ["pan", 1]]
+contar(["sol", "mar", "pan", "sol", "luz", "mar"], 5) == [["mar", 2], ["luz", 1], ["sol", 2], ["pan", 1]] = True
 Tabla(5).casilla("sol") == [] = True
 ```
 
@@ -70,8 +70,8 @@ explicacion: Una vez al buscar y otra al poner. Que las palabras se repitan da i
 ```
 
 ```repaso
-pregunta: ¿En qué casilla cae {letra}, si hay {cuantas}? `ord("a")` es 97, y las demás letras van seguidas.
-comprobar: da ord({letra}) % {cuantas}
+pregunta: ¿En qué casilla cae {palabras}, si hay {cuantas}? `ord("a")` es 97, y las demás letras van seguidas.
+comprobar: da ord({palabras}) % {cuantas}
 con: "a", 10; "c", 5; "b", 7; "d", 8; "e", 10; "f", 4
 pista: Busca su número contando desde la `a`. Con una letra sola, la casilla es el resto de dividirlo entre las que hay.
 explicacion: Con una letra no hay nada que multiplicar: `(0 * 31 + ord(letra)) % casillas`.
@@ -85,6 +85,7 @@ Las casillas, y lo que va cayendo en cada una. Cuando llega una palabra solo se 
 26: Prepara {cuantas} {"casilla vacía" if cuantas == 1 else "casillas vacías"}.
 27 si veces[27] > len(palabras): No quedan palabras.
 27: La siguiente es «{palabras[veces[27] - 1]}».
+28 si not isinstance(palabra, str): Quiere recorrer las letras de {palabra}, y no tiene.
 28: ¿Cuántas van de «{palabra}»? Sus letras la mandan a la casilla {[c is tabla.casilla(palabra) for c in tabla.casillas].index(True)}.
 21 si otra == clave: En la casilla está «{otra}». Es la que busca.
 21: En la casilla está «{otra}», que no es «{clave}». Han caído juntas: mira la siguiente.
@@ -110,7 +111,7 @@ fallo: Busca en el dibujo dónde cayó la primera vez. La cuenta no ha cambiado.
 
 ```comparar
 mide: palabras con las que se compara
-con una lista: {sum(list(dict.fromkeys(palabras[:i])).index(p) + 1 if p in palabras[:i] else len(set(palabras[:i])) for i, p in enumerate(palabras[:veces[30] and len(palabras) or max(veces[27] - 1, 0)]))}
+con una lista: {sum(list(dict.fromkeys(inicio["palabras"][:i])).index(p) + 1 if p in inicio["palabras"][:i] else len(set(inicio["palabras"][:i])) for i, p in enumerate(inicio["palabras"][:max(veces[27] - 1, 0)]))}
 con la tabla: {veces[21] + veces[14]}
 ```
 
@@ -193,12 +194,12 @@ Aquí el valor da igual: solo interesa si la clave está. Una tabla sin valores 
 ```limite
 contar([], 5) = [] | Correcto. Cinco casillas vacías.
 contar(["AaAa", "AaBB", "BBAa", "BBBB"], 1000) = [['AaAa', 1], ['AaBB', 1], ['BBAa', 1], ['BBBB', 1]] | Correcto, pero mira bien: hay mil casillas, y las cuatro han caído **en la misma**. «Aa» y «BB» dan la misma cuenta, y con ellas se hacen todas las que se quieran.
-len(contar([str(n) for n in range(3000)], 1)) = LIMITE | Falla. Con una casilla para tres mil palabras, la tabla vuelve a ser una lista.
+contar([str(n) for n in range(3000)], 1) = LIMITE | Falla. Con una casilla para tres mil palabras, la tabla vuelve a ser una lista.
 contar([3, 5, 3], 10) = TypeError | Falla. Un número no tiene letras que recorrer.
 ```
 
 ```arreglo
-caso: len(contar([str(n) for n in range(3000)], 1))
+caso: contar([str(n) for n in range(3000)], 1)
 pista: Quien usa la tabla no tiene por qué saber cuántas palabras van a llegar. ¿Quién sí se entera de que se está llenando?
 idea: Que la tabla cuente cuántas tiene. Cuando haya más que casillas, el doble de casillas, y se reparten todas otra vez.
 prueba: contar_con_tabla_que_crece([]) = []; contar_con_tabla_que_crece(["sol", "sol", "sol"]) = [["sol", 3]]; len(contar_con_tabla_que_crece([str(n) for n in range(3000)])) = 3000
@@ -206,7 +207,7 @@ cuesta: Al crecer hay que repartirlas todas, porque con otro número de casillas
 ```
 
 ```arreglado
-contar_con_tabla_que_crece
+TablaQueCrece, contar_con_tabla_que_crece
 ```
 
 ```arreglo
@@ -217,7 +218,7 @@ prueba: contar_con_tabla_que_crece([3, 5, 3]) = [[3, 2], [5, 1]]; contar_con_tab
 ```
 
 ```arreglado
-TablaQueCrece
+TablaQueCrece, contar_con_tabla_que_crece
 ```
 
 ```python-nuevo
@@ -238,13 +239,11 @@ Una lista de parejas. Con cada palabra, se recorre hasta encontrarla, y si no es
 
 ```variante
 funcion: contar_buscando
-la-oficial-usa: Tabla
-llama: contar_buscando({palabras})
 tipo: Punto de partida
 mide: comparaciones = 14 + 21; comparaciones = 5
-datos: ["sol", "mar", "pan", "sol", "luz", "mar"], 5; ["a", "b", "c", "d", "e", "f", "g", "h"], 8; ["a", "a", "a", "b"], 5
-iguales: False
-compara: sorted(contar({palabras}, {cuantas})) == sorted(contar_buscando({palabras}))
+datos: ["sol", "mar", "pan", "sol", "luz", "mar"], 5; ["a", "b", "c", "d", "e", "f", "g", "a", "b"], 8; ["a", "a", "a", "b"], 5
+iguales: cuantas > 0
+compara: sorted(una) == sorted(otra)
 ```
 
 ```predecir
@@ -266,13 +265,11 @@ Si se ordenan, las iguales quedan juntas. Basta con comparar cada una con la ant
 
 ```variante
 funcion: contar_ordenando
-la-oficial-usa: Tabla
-llama: contar_ordenando({palabras})
 tipo: Otra idea
 mide: comparaciones = 14 + 21; comparaciones = 4
-datos: ["sol", "mar", "pan", "sol", "luz", "mar"], 5; ["a", "b", "c", "d", "e", "f", "g", "h"], 8; ["a", "a", "a", "b"], 5
-iguales: False
-compara: sorted(contar({palabras}, {cuantas})) == contar_ordenando({palabras})
+datos: ["sol", "mar", "pan", "sol", "luz", "mar"], 5; ["a", "b", "c", "d", "e", "f", "g", "a", "b"], 8; ["a", "a", "a", "b"], 5
+iguales: cuantas > 0
+compara: sorted(una) == otra
 ```
 
 ```predecir
@@ -293,12 +290,11 @@ Sin listas dentro: en cada casilla cabe una pareja. Si está ocupada por otra, s
 
 ```variante
 funcion: contar_a_saltos
-la-oficial-usa: Tabla
 tipo: Otra idea
 mide: comparaciones = 14 + 21; comparaciones = 7
-datos: ["sol", "mar", "pan", "sol", "luz", "mar"], 5; ["a", "b", "c", "d", "e", "f", "g", "h"], 8; ["a", "a", "a", "b"], 5
-iguales: False
-compara: len(set({palabras})) > {cuantas} or sorted(contar({palabras}, {cuantas})) == sorted(contar_a_saltos({palabras}, {cuantas}))
+datos: ["sol", "mar", "pan", "sol", "luz", "mar"], 5; ["a", "b", "c", "d", "e", "f", "g", "a", "b"], 8; ["a", "a", "a", "b"], 5
+iguales: len(set(palabras)) <= cuantas and cuantas > 0
+compara: sorted(una) == sorted(otra)
 ```
 
 ```predecir
@@ -312,7 +308,7 @@ pista: Detrás de la 4 viene la 0. Es un reloj.
 explicacion: Prueba la 4, la 0 y la 1, que están ocupadas, y se queda en la 2.
 ```
 
-Todo está seguido en la memoria, y eso es muy rápido. A cambio, si se llena, **no acaba nunca** de buscar un sitio libre: siempre tiene que sobrar alguno. Los diccionarios de Python funcionan así.
+Todo está seguido en la memoria, y eso es muy rápido. A cambio, si está llena y llega una palabra nueva, **no acaba nunca** de buscar sitio. Por eso siempre se deja de sobra. Los diccionarios de Python funcionan así.
 
 ### Cuál usar
 
@@ -322,7 +318,7 @@ Todo está seguido en la memoria, y eso es muy rápido. A cambio, si se llena, *
 | Hay muy pocas palabras distintas | `contar_buscando` |
 | Ya están ordenadas, o las quieres en orden | `contar_ordenando` |
 | Sabes cuántas habrá, y sobra sitio | `contar_a_saltos` |
-| No sabes cuántas habrá, o no son textos | `contar_con_tabla_que_crece`, con la `TablaQueCrece` de «Llevar al límite» |
+| No sabes cuántas habrá, o no son textos | `TablaQueCrece`, el arreglo de «Llevar al límite» |
 | Es para un programa de verdad | `dict` y `Counter`. Es lo que sigue, «En la práctica» |
 
 ## En la práctica
@@ -341,6 +337,8 @@ cuenta.most_common(2)
 ```
 
 ```salida
+3 0
+[('sol', 3), ('mar', 2)]
 ```
 
 ```python-nuevo
@@ -357,7 +355,7 @@ Solo admite como clave lo que **no puede cambiar**: números, textos, parejas. S
 
 ```ventaja
 pregunta: Con 50 000 palabras, de las que 2000 son distintas, ¿cuánto más rápido será `Counter`?
-una: contar(palabras, 2000)
+una: dict(contar(palabras, 2000))
 otra: Counter(palabras)
 crece: palabras
 con: 1000, 10000, 50000
@@ -373,7 +371,7 @@ explicacion: Unas decenas de veces. Las dos hacen lo mismo, y las dos tardan el 
 ### Qué límites quita
 
 ```destinos
-len(contar([str(n) for n in range(3000)], 1)) = LIMITE → len(Counter([str(n) for n in range(3000)])) = 3000 | Desaparece | Crece sola. No hay que decirle cuántas casillas.
+contar([str(n) for n in range(3000)], 1) = LIMITE → len(Counter([str(n) for n in range(3000)])) = 3000 | Desaparece | Crece sola. No hay que decirle cuántas casillas.
 contar([3, 5, 3], 10) = TypeError → Counter([3, 5, 3])[3] = 2 | Desaparece | Sirve para cualquier dato que no pueda cambiar.
 Counter([[1, 2], [1, 2]]) = TypeError | Aparece | Una lista sí puede cambiar, y no se admite. Conviértela antes en una pareja: `tuple([1, 2])`.
 ```
@@ -400,6 +398,7 @@ sum(precio[cosa] for cosa in ["pan", "pan", "queso"])
 ```
 
 ```salida
+8.9
 ```
 
 ```python-nuevo
@@ -524,7 +523,7 @@ Van entrando personas en una fiesta. ¿Cuántas hacen falta para que **dos cumpl
 
 ```problema
 clase: Combinarlo
-casos: primer_choque(1, 365) = 0; primer_choque(2, 365) = 0; primer_choque(3, 365) = 0; primer_choque(7, 1) = 2; primer_choque(5, 10) = 0
+casos: primer_choque(1, 365) = 9; primer_choque(3, 365) = 20; primer_choque(2026, 365) = 32; primer_choque(5, 10) = 4; primer_choque(7, 1) = 2
 pista: Este código dice cuántas han entrado, pero no para nunca cuando hay un choque. ¿Qué hay que recordar de quienes ya están?
 pista: Sus días, en un conjunto. Si el del que entra ya está, devuelve cuántas van, contándole. Si no, añádelo.
 ```
@@ -546,10 +545,9 @@ def primer_choque(semilla, dias):
         if dia in vistos:
             return len(vistos) + 1
         vistos.add(dia)
-    return None
 ```
 
-Lo normal es que baste con **veintitantas**, y no con cientos. Es lo que pasa en tu tabla: con 365 casillas, los choques empiezan cuando está casi vacía. Por eso toda tabla tiene que saber qué hacer con ellos, por muchas casillas que tenga.
+Cada semilla es otra fiesta. Lo normal es que baste con **veintitantas**, y no con cientos. Es lo que pasa en tu tabla: con 365 casillas, los choques empiezan cuando está casi vacía. Por eso toda tabla tiene que saber qué hacer con ellos, por muchas casillas que tenga.
 
 ### Una por casilla
 

@@ -1301,7 +1301,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Sabrás explicar por qué** el orden de llegada decide si es rápido.
 - **Se empieza por** adivinar un número preguntando «¿es más alto?». Cada respuesta quita la mitad. El árbol son las preguntas ya puestas.
 - **Python nuevo:** recursión con objetos, `max` de una lista que puede estar vacía.
-- **Dibujo:** el árbol, y por dónde baja cada número. *Enseña el fallo:* con datos ya ordenados se vuelve una lista. *Pregunta:* ¿Hacia qué lado va? *Deja tocar:* el orden de llegada.
+- **Dibujo:** el árbol, y por dónde baja cada número. *Enseña el fallo:* con datos ya ordenados se vuelve una lista. *Pregunta:* ¿Debajo de quién se queda? *Deja tocar:* el orden de llegada.
 - **Cambiar:** en cuántas preguntas se encuentra un número (`preguntas_hasta`).
 - **Al límite:** 500 datos al azar caben en unos 20 pisos; ordenados, ocupan 500, y con más de mil se queda sin sitio. Los repetidos se pierden. Sin números, falla.
 - **Se resuelve:** barajar antes y contar los repetidos (`ordenar_con_arbol_barajando`).
@@ -1309,7 +1309,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **En la práctica:** `bisect`, y los índices de las bases de datos, que son árboles más anchos.
 - **Se mide:** guardar en orden, con el árbol y con `insort`.
 - **Una costumbre:** dibujar un caso muy pequeño antes de escribir.
-- **Resolver:** todo lo que hay entre dos valores sin mirar el resto (`entre`), saber si un árbol está bien hecho (`bien_puesto`), el más plano posible (`el_mas_bajo`) y cuántos hay por debajo de uno (`cuantos_menores`).
+- **Resolver:** todo lo que hay entre dos precios sin mirar el resto (`entre`), en qué puesto va cada persona según llega a la meta (`puesto_al_llegar`), saber si un árbol está bien hecho (`bien_puesto`) y en qué orden colgar los números para que quede lo más bajo posible (`en_que_orden`).
 - **Rómpelo:** al bajar por un lado compara siempre con el de arriba del todo.
 
 ### 11.6 Montículo
@@ -1319,7 +1319,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Sabrás explicar por qué** tener a mano el menor no exige ordenarlo todo.
 - **Se empieza por** una sala de urgencias. No importa el orden de los demás: solo quién entra ahora.
 - **Python nuevo:** `heapq`.
-- **Dibujo:** el árbol y, debajo, la misma lista. Son la misma cosa. *Pregunta:* ¿Con quién se cambia? *Compara:* los cambios de sitio con los de ordenarlo todo. *Deja tocar:* los números.
+- **Dibujo:** el árbol y, debajo, la misma lista. Son la misma cosa. *Pregunta:* ¿Con quién se cambia? *Deja tocar:* los números.
 - **Cambiar:** los mayores, sin tocar el montículo (`los_mayores`).
 - **Al límite:** Pedir más de los que hay da los que hay. Con dos igual de urgentes entra antes quien va antes en el abecedario. Vacío, da un error que no se entiende.
 - **Se resuelve:** apuntar en qué orden llegó cada uno (`atender_por_llegada`).
@@ -1327,7 +1327,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **En la práctica:** `heapq`, con `nsmallest` y `merge`.
 - **Se mide:** los diez menores de un millón, con la tuya, con `sorted` y con `heapq`.
 - **Una costumbre:** no hacer más de lo que te han pedido.
-- **Resolver:** juntar muchas listas ordenadas (`juntar_listas`), el de en medio según van llegando (`el_de_en_medio`), cuántas salas hacen falta (`salas`) y unir tablones pagando lo menos posible (`unir_tablones`).
+- **Resolver:** juntar muchas listas ordenadas (`juntar_listas`), cuántas salas hacen falta (`salas`), unir tablones pagando lo menos posible (`unir_tablones`) y el de en medio según van llegando (`el_de_en_medio`).
 - **Rómpelo:** al bajar se cambia siempre con el de la izquierda.
 
 

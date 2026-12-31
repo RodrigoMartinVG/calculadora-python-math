@@ -31,8 +31,8 @@ El 6 se ha comparado con el 8 y con el 3. Con el 10, no: en cuanto fue a la izqu
 **Ahora tú.** Llega el 14. ¿Dónde pone su cartel? Y una cosa más: ¿cómo recorrerías los cruces para leerlos todos de menor a mayor?
 
 ```datos
-ordenar_con_arbol([8, 3, 10, 1, 6]) = [1, 3, 6, 8, 10]
-ordenar_con_arbol([8, 3, 10, 1, 6, 14]) = [1, 3, 6, 8, 10, 14]
+ordenar_con_arbol([8, 3, 10, 1, 6]) == [1, 3, 6, 8, 10] = True
+ordenar_con_arbol([8, 3, 10, 1, 6, 14]) == [1, 3, 6, 8, 10, 14] = True
 7 == len(bin(100)) - 2 = True
 ```
 
@@ -151,6 +151,10 @@ Escribe los mismos números en orden, de menor a mayor. ¿Qué forma tiene ahora
 28: Lee el árbol entero.
 ```
 
+```python-nuevo
+`a if x < y else b`: Elige entre dos valores sin escribir un `if` de varias líneas. Se lee tal cual: esto, si pasa aquello; si no, lo otro.
+```
+
 Las líneas 12, 17, 20 y 21 llaman a la misma función sobre un árbol más chico. Es la recursión de la etapa 6, y aquí el caso base es no tener a nadie debajo.
 
 ## Cambiar
@@ -211,6 +215,10 @@ prueba: ordenar_con_arbol_barajando([3, 1, 3]) = [1, 3, 3]; ordenar_con_arbol_ba
 ordenar_con_arbol_barajando
 ```
 
+```python-nuevo
+`random.shuffle()`: Baraja una lista. No devuelve otra: cambia la que recibe.
+```
+
 ```arreglo
 caso: ordenar_con_arbol([])
 pista: Es el único caso en que no hay raíz.
@@ -248,8 +256,6 @@ Para colgar un número solo se baja. Con un `while` basta, y no se acumulan llam
 
 ```variante
 funcion: ordenar_con_arbol_bajando
-la-oficial-usa: ArbolBusqueda
-con: ArbolBusqueda
 tipo: Escrita de otra forma
 mide: pisos bajados = 8; pisos bajados = 7
 datos: [8, 3, 10, 1, 6, 14]; [1, 2, 3, 4, 5, 6]; [4, 2, 6, 1, 3, 5, 7]
@@ -275,7 +281,6 @@ Si la lista está siempre en orden, el árbol sobra: el de en medio hace de raí
 
 ```variante
 funcion: ordenar_con_mitades
-la-oficial-usa: ArbolBusqueda
 tipo: Otra idea
 mide: comparaciones = 8; comparaciones = 7
 datos: [8, 3, 10, 1, 6, 14]; [1, 2, 3, 4, 5, 6]; [4, 2, 6, 1, 3, 5, 7]
@@ -321,6 +326,7 @@ orden[desde:hasta]
 ```
 
 ```salida
+[3, 6, 8]
 ```
 
 Todos los que hay entre 3 y 8, sin mirar los demás.
@@ -381,6 +387,11 @@ dibujar(arbol)
 ```
 
 ```salida
+    10
+8
+        6
+    3
+        1
 ```
 
 Está tumbado: gira la cabeza a la izquierda y verás el de «A mano». Son cinco líneas, y ahorran horas.

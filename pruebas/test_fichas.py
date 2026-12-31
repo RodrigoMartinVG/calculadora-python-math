@@ -423,6 +423,9 @@ def de_ejemplo(ejemplo, azar):
             for alto, ancho in product(range(1, 6), repeat=2)
             for _ in range(12)
         ]
+    if ejemplo.startswith('["'):
+        palabras = ["".join(azar.choices("abc", k=largo)) for largo in (1, 1, 2, 2, 3, 3)]
+        return [azar.choices(palabras, k=largo % 8) for largo in range(160)]
     if ejemplo.startswith("["):
         return [[azar.randint(-9, 9) for _ in range(largo % 8)] for largo in range(160)]
     return range(-5, 50)
