@@ -12,7 +12,7 @@ Las etapas 9 a 12, con 25 fichas. Al terminarlo podrás resolver sistemas de ecu
 
 Va una entrega por etapa y en orden. Las fichas nacen completas, como en el segundo bloque.
 
-- [ ] Entrega 31. **La etapa 9, Transformar**: sus cinco fichas, los mezclados y el cierre. En marcha
+- [x] [Entrega 31](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/44). **La etapa 9, Transformar**: sus cinco fichas, los mezclados y el cierre. Por revisar
   - [x] Qué lleva cada una, en [docs/recorrido.md](docs/recorrido.md#etapa-9-transformar)
   - [x] Lo que la web tiene que aprender: las fracciones se leen `1/2`, como en un papel, y una función que se detiene a propósito cuenta como respuesta buena en «Rómpelo»
   - [x] Determinante por eliminación, con un terreno que se desliza y mide lo mismo
@@ -23,8 +23,8 @@ Va una entrega por etapa y en orden. Las fichas nacen completas, como en el segu
   - [x] Seis problemas mezclados, y el cierre: con tres fotos de una pelota, saber cuándo llega al suelo
   - [x] En Consulta, seis algoritmos y dos ejemplos más en «Matrices y ecuaciones»
   - [x] Una lectura de principio a fin. Encontró unas sesenta cosas, y están corregidas. La más seria: el enunciado de un problema pedía una temperatura, y sus casos daban por buena otra
-  - [ ] Todo comprobado en Chrome, en Safari y en un teléfono simulado
-- [ ] Entrega 32. **La etapa 10, Restos y secretos**: ocho fichas, los mezclados y el cierre
+  - [x] Todo comprobado en Chrome, en Safari y en un teléfono simulado
+- [ ] Entrega 32. **La etapa 10, Restos y secretos**: ocho fichas, los mezclados y el cierre. En marcha
 - [ ] Entrega 33. **La etapa 11, Estructuras por dentro**: seis fichas, los mezclados y el cierre
 - [ ] Entrega 34. **La etapa 12, Explorar**: seis fichas, los mezclados y el cierre
 - [ ] Recoger lo que digas del bloque
@@ -304,8 +304,8 @@ Cada una es un pull request que se publica terminado.
 
 | | Entrega | Qué incluye | Estado |
 |---|---|---|---|
-| 31 | **Etapa 9 completa** | Determinante por eliminación, forma escalonada, sistemas, inversa y potencia de matrices, los mezclados y el cierre | En marcha |
-| 32 | **Etapa 10 completa** | Restos, congruencias, primos grandes y cifrado, los mezclados y el cierre | |
+| 31 | **Etapa 9 completa** | Determinante por eliminación, forma escalonada, sistemas, inversa y potencia de matrices, los mezclados y el cierre | Por revisar |
+| 32 | **Etapa 10 completa** | Restos, congruencias, primos grandes y cifrado, los mezclados y el cierre | En marcha |
 | 33 | **Etapa 11 completa** | Pilas, colas, árboles y tablas por dentro, los mezclados y el cierre | |
 | 34 | **Etapa 12 completa** | Redes y caminos, los mezclados y el cierre | |
 
