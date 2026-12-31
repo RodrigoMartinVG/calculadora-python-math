@@ -214,7 +214,8 @@ def test_cada_paso_tiene_su_frase(ficha):
             elif "devuelve" in paso and paso["frase"]:
                 valor = paso["devuelve"]
                 if valor.startswith("[["):  # una tabla no se lee en una frase: se dice cuánto mide
-                    valor = f"{valor.count(']') - 1} filas"
+                    filas = valor.count("]") - 1
+                    valor = f"{filas} {'fila' if filas == 1 else 'filas'}"
                     assert re.match(rf"Devuelve {valor}( de \d+)?\. \S", paso["frase"])
                 else:
                     assert paso["frase"].startswith(f"Devuelve {valor}.")
@@ -331,16 +332,18 @@ def de_ejemplo(ejemplo, azar):
     if ejemplo.startswith("lambda"):
         # Cruzan el 0 una sola vez, en un número que no es entero.
         return [lambda x: 7.3 - x, lambda x: x**3 - 100, lambda x: 41 - 0.1 * x * x]
+    if ejemplo.startswith('"'):
+        return ["A", "B", "C"]
     if ejemplo.startswith("[["):
         # Donde la ficha solo pone unos y ceros, como en un tablero, van unos y ceros.
         menor, mayor = (-9, 9) if re.search(r"[2-9]", ejemplo) else (0, 1)
         return [
             [[azar.randint(menor, mayor) for _ in range(ancho)] for _ in range(alto)]
             for alto, ancho in product(range(1, 6), repeat=2)
-            for _ in range(4)
+            for _ in range(8)
         ]
     if ejemplo.startswith("["):
-        return [[azar.randint(-9, 9) for _ in range(largo % 8)] for largo in range(60)]
+        return [[azar.randint(-9, 9) for _ in range(largo % 8)] for largo in range(160)]
     return range(-5, 50)
 
 
@@ -398,7 +401,12 @@ def test_una_variante_se_puede_medir(par):
     for datos in variante.datos["datos"].split("; "):
         una, otra = motor.pedir_comparar(metodos, separar_datos(datos), ejemplos)["medidas"]
         assert una["resultado"] and otra["resultado"]
-        if una["resultado"] != otra["resultado"]:  # con decimales, la última cifra puede cambiar
+        if una["resultado"] != otra["resultado"]:
+            nombres_datos = re.findall(r"(\w+) = ", ficha.datos["entradas"])
+            valores = [eval(dato) for dato in separar_datos(datos)]
+            if not eval(variante.datos["iguales"], dict(zip(nombres_datos, valores, strict=False))):
+                continue  # la ficha ya dice que con esos datos no dan lo mismo
+            # Con decimales, la última cifra puede cambiar.
             assert variante.iguales(float(una["resultado"]), float(otra["resultado"]))
         assert una["cuenta"] and otra["cuenta"]
 

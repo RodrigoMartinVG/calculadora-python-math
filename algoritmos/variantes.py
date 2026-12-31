@@ -11,7 +11,7 @@ from .etapa_2 import a_base, criba
 from .etapa_3 import producto_escalar, sumar, transpuesta, vecinos
 from .etapa_4 import acumular, insercion
 from .etapa_5 import cifras_binarias, derivada, trapecio
-from .etapa_6 import mezclar
+from .etapa_6 import determinante, factorial, mezclar, permutaciones
 
 
 def mcd_corto(a, b):
@@ -1176,6 +1176,239 @@ def simpson_par(f, a, b, n):
         else:
             total += 2 * f(a + i * ancho)
     return total * ancho / 3
+
+
+def factorial_acumulando(n, hecho=1):
+    if n == 0:
+        return hecho
+    return factorial_acumulando(n - 1, hecho * n)
+
+
+def factorial_por_mitades(n, desde=1):
+    if n < desde:
+        return 1
+    if n == desde:
+        return n
+    mitad = (desde + n) // 2
+    return factorial_por_mitades(mitad, desde) * factorial_por_mitades(n, mitad + 1)
+
+
+def factorial_con_bucle(n):
+    total = 1
+    for k in range(2, n + 1):
+        total *= k
+    return total
+
+
+def factorial_comprobando(n):
+    if n != int(n) or n < 0:
+        raise ValueError("Hace falta un número entero, desde 0")
+    if n == 0:
+        return 1
+    return n * factorial_comprobando(n - 1)
+
+
+def hanoi_con_pila(n, desde, hasta, libre):
+    movimientos = []
+    pendientes = [[n, desde, hasta, libre]]
+    while pendientes != []:
+        n, desde, hasta, libre = pendientes.pop()
+        if n == 1:
+            movimientos.append(desde + hasta)
+        elif n > 1:
+            pendientes.append([n - 1, libre, hasta, desde])
+            pendientes.append([1, desde, hasta, libre])
+            pendientes.append([n - 1, desde, libre, hasta])
+    return movimientos
+
+
+def hanoi_si_hace_falta(n, desde, hasta, libre):
+    if n == 0 or desde == hasta:
+        return []
+    movimientos = hanoi_si_hace_falta(n - 1, desde, libre, hasta)
+    movimientos.append(desde + hasta)
+    return movimientos + hanoi_si_hace_falta(n - 1, libre, hasta, desde)
+
+
+def hanoi_girando(n, desde, hasta, libre):
+    ruta = [desde, hasta, libre]
+    if n % 2 == 0:
+        ruta = [desde, libre, hasta]
+    torres = [list(range(n + 1, 0, -1)), [n + 1], [n + 1]]
+    movimientos = []
+    chico = 0
+    for turno in range(1, 2**n):
+        if turno % 2 == 1:
+            sale = chico
+            chico = (chico + 1) % 3
+            llega = chico
+        else:
+            sale = (chico + 1) % 3
+            llega = (chico + 2) % 3
+            if torres[sale][-1] > torres[llega][-1]:
+                sale, llega = llega, sale
+        torres[llega].append(torres[sale].pop())
+        movimientos.append(ruta[sale] + ruta[llega])
+    return movimientos
+
+
+def hanoi_movimiento(k, n, desde, hasta, libre):
+    medio = 2 ** (n - 1)
+    if k == medio:
+        return desde + hasta
+    if k < medio:
+        return hanoi_movimiento(k, n - 1, desde, libre, hasta)
+    return hanoi_movimiento(k - medio, n - 1, libre, hasta, desde)
+
+
+def permutaciones_insertando(lista):
+    if len(lista) <= 1:
+        return [lista]
+    todas = []
+    for orden in permutaciones_insertando(lista[1:]):
+        for i in range(len(lista)):
+            todas.append(orden[:i] + [lista[0]] + orden[i:])
+    return todas
+
+
+def permutaciones_una_tras_otra(lista):
+    actual = sorted(lista)
+    todas = [actual]
+    while True:
+        i = len(actual) - 2
+        while i >= 0 and actual[i] >= actual[i + 1]:
+            i -= 1
+        if i < 0:
+            return todas
+        j = len(actual) - 1
+        while actual[j] <= actual[i]:
+            j -= 1
+        actual = actual[:i] + [actual[j]] + sorted(actual[i:j] + actual[j + 1 :])
+        todas.append(actual)
+
+
+def permutaciones_sin_repetir(lista):
+    if len(lista) <= 1:
+        return [lista]
+    todas = []
+    for i in range(len(lista)):
+        if lista[:i].count(lista[i]) == 0:
+            resto = lista[:i] + lista[i + 1 :]
+            for orden in permutaciones_sin_repetir(resto):
+                todas.append([lista[i]] + orden)
+    return todas
+
+
+def permutacion_numero(k, lista):
+    if lista == []:
+        return []
+    cada_una = factorial(len(lista) - 1)
+    i = k // cada_una
+    return [lista[i]] + permutacion_numero(k % cada_una, lista[:i] + lista[i + 1 :])
+
+
+def subconjuntos_con_bucle(lista):
+    todos = [[]]
+    for x in reversed(lista):
+        todos = todos + [[x] + elegidos for elegidos in todos]
+    return todos
+
+
+def subconjuntos_contando(lista):
+    todos = []
+    for numero in range(2 ** len(lista)):
+        elegidos = []
+        for x in reversed(lista):
+            if numero % 2 == 1:
+                elegidos = [x] + elegidos
+            numero //= 2
+        todos.append(elegidos)
+    return todos
+
+
+def subconjuntos_cambiando_una(lista):
+    if lista == []:
+        return [[]]
+    sin = subconjuntos_cambiando_una(lista[1:])
+    con = [[lista[0]] + elegidos for elegidos in reversed(sin)]
+    return sin + con
+
+
+def subconjuntos_sin_repetir(lista):
+    if lista == []:
+        return [[]]
+    primera = lista[0]
+    demas = [x for x in lista if x != primera]
+    todos = []
+    for cuantas in range(lista.count(primera) + 1):
+        for elegidos in subconjuntos_sin_repetir(demas):
+            todos.append([primera] * cuantas + elegidos)
+    return todos
+
+
+def subconjunto_numero(numero, lista):
+    elegidos = []
+    for x in reversed(lista):
+        if numero % 2 == 1:
+            elegidos = [x] + elegidos
+        numero //= 2
+    return elegidos
+
+
+def determinante_comprobando(a):
+    for fila in a:
+        if len(fila) != len(a):
+            raise ValueError("Hacen falta tantas filas como columnas")
+    return determinante(a)
+
+
+def determinante_exacto(a, decimales):
+    veces = 10**decimales
+    enteros = [[round(x * veces) for x in fila] for fila in a]
+    return determinante(enteros) / veces ** len(a)
+
+
+def determinante_condensando(a):
+    if len(a) == 1:
+        return a[0][0]
+    i = 0
+    while i < len(a) and a[i][0] == 0:
+        i += 1
+    if i == len(a):
+        return 0
+    arriba = a[0]
+    if i > 0:
+        arriba = [a[0][j] + a[i][j] for j in range(len(a))]
+    chica = []
+    for fila in a[1:]:
+        chica.append([arriba[0] * fila[j] - fila[0] * arriba[j] for j in range(1, len(a))])
+    return determinante_condensando(chica) // arriba[0] ** (len(a) - 2)
+
+
+def determinante_saltando_ceros(a):
+    if len(a) == 1:
+        return a[0][0]
+    total = 0
+    signo = 1
+    for j in range(len(a)):
+        if a[0][j] != 0:
+            menor = [fila[:j] + fila[j + 1 :] for fila in a[1:]]
+            total += signo * a[0][j] * determinante_saltando_ceros(menor)
+        signo = -signo
+    return total
+
+
+def determinante_con_permutaciones(a):
+    total = 0
+    for orden in permutaciones(list(range(len(a)))):
+        producto = 1
+        for i in range(len(a)):
+            producto *= a[i][orden[i]]
+            for k in range(i):
+                if orden[k] > orden[i]:
+                    producto = -producto
+        total += producto
+    return total
 
 
 def mergesort_de_uno_en_uno(lista):

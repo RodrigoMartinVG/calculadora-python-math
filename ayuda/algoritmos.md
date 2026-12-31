@@ -574,3 +574,81 @@ mejor_tramo([2, -5, 4, -1, 3]), sum([4, -1, 3])
 ```salida
 (6, 6)
 ```
+
+## factorial
+
+recibe: un entero desde 0
+da: un entero
+
+En Python es `math.factorial`. Las dos cuentas para las que más se usa también vienen hechas: `math.perm`, si importa el orden, y `math.comb`, si no.
+
+```python
+import math
+
+factorial(5), math.factorial(5), math.perm(8, 3), math.comb(5, 3)
+```
+
+```salida
+```
+
+## hanoi
+
+recibe: cuántos discos, y tres palos: de dónde sale, a dónde llega y cuál queda libre
+da: una lista de textos, un movimiento cada uno
+
+Python no trae nada para esto. `len(hanoi(n, …))` siempre es `2**n - 1`: si solo quieres saber cuántos son, no hagas la lista.
+
+```python
+hanoi(3, "A", "C", "B"), 2**3 - 1
+```
+
+```salida
+```
+
+## permutaciones
+
+recibe: una lista
+da: una lista de listas, todos los órdenes posibles
+
+En Python es `permutations`, de `itertools`. Da los mismos y en el mismo orden, pero de uno en uno: conviene desde 8 o 9 elementos.
+
+```python
+from itertools import permutations
+
+permutaciones([1, 2, 3]), list(permutations([1, 2, 3], 2))
+```
+
+```salida
+```
+
+## subconjuntos
+
+recibe: una lista
+da: una lista de listas, todas las maneras de elegir
+
+En Python se usa `combinations`, de `itertools`, que da las de un tamaño. Para tenerlas todas se pide tamaño a tamaño.
+
+```python
+from itertools import combinations
+
+subconjuntos([1, 2, 5]), list(combinations([1, 2, 5], 2))
+```
+
+```salida
+```
+
+## determinante
+
+recibe: una matriz cuadrada
+da: un número
+
+En Python, `numpy.linalg.det` si la matriz es grande, y `sympy.Matrix(a).det()` si tiene que ser exacto. Esta es exacta con enteros, pero solo sirve hasta 8 o 9 filas.
+
+```python
+import numpy
+
+determinante([[1, 2, 3], [4, 5, 6], [7, 8, 9]]), abs(numpy.linalg.det([[1, 2, 3], [4, 5, 6], [7, 8, 9]])) < 1e-9
+```
+
+```salida
+```

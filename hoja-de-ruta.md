@@ -40,7 +40,17 @@ Las fichas nacen ya completas, con los nueve pasos y «Rómpelo». No habrá que
     - [x] Si una función acaba en un error, «Ejecutar» dice en qué línea se para. Antes decía que devolvía `None`
     - [x] Una lectura de principio a fin. Encontró 45 cosas, y están corregidas. Las más serias: Newton encontraba la solución con números grandes y no se daba cuenta, y lo que la ficha de Simpson aconsejaba para los saltos no era verdad
     - [x] Todo comprobado en Chrome, en Safari y en un teléfono simulado
-- [ ] Entrega 28. **La etapa 6, Recursión**: las cinco que faltan, los problemas mezclados y el cierre. Factorial pasa a explicar la recursión, y Mergesort deja de hacerlo
+- [ ] Entrega 28. **La etapa 6, Recursión**: las cinco que faltan, los problemas mezclados y el cierre. En marcha
+  - [x] Qué lleva cada una, en [docs/recorrido.md](docs/recorrido.md#61-factorial-y-conteo)
+  - [ ] Lo que la web tiene que aprender: letras como dato, y las llamadas como una pila, un árbol y una rejilla
+  - [ ] Factorial, que pasa a explicar la recursión. Mergesort deja de hacerlo
+  - [ ] Torres de Hanoi, con un juego que se puede tocar
+  - [ ] Permutaciones, con el árbol de todo lo que puede pasar
+  - [ ] Subconjuntos, con una rejilla que se copia a sí misma
+  - [ ] Determinante, con la tabla que se va tapando
+  - [ ] Seis problemas mezclados, y el cierre: los cuadrados mágicos
+  - [ ] Una lectura de principio a fin
+  - [ ] Todo comprobado en Chrome, en Safari y en un teléfono simulado
 - [ ] Entrega 29. **La etapa 7, Recordar**: sus cinco fichas, los mezclados y el cierre. La web aprende a dibujar diccionarios, y llamadas que ya no se repiten
 - [ ] Entrega 30. **La etapa 8, Construir objetos**: sus cinco fichas, los mezclados y el cierre. La web aprende a enseñar código con clases, y un objeto por dentro
 - [ ] Recoger lo que digas del bloque
@@ -234,7 +244,7 @@ Cada una es un pull request que se publica terminado.
 | 26 | **Mergesort** | La ficha completa. Con ella llegan la recursión, seguir las llamadas y el dibujo que las enseña | Por revisar |
 | 27, primera parte | **Etapa 5** | Funciones como entrada, decimales con su error y curvas. Herón, punto flotante y bisección | Por revisar |
 | 27, segunda parte | **Etapa 5 completa** | Derivada, Newton, trapecio y Simpson, los mezclados y el cierre | Por revisar |
-| 28 | **Etapa 6 completa** | Factorial, Hanoi, permutaciones, subconjuntos y determinante, los mezclados y el cierre | |
+| 28 | **Etapa 6 completa** | Factorial, Hanoi, permutaciones, subconjuntos y determinante, los mezclados y el cierre | En marcha |
 | 29 | **Etapa 7 completa** | Fibonacci, particiones, monedas, subsecuencia y distancia, los mezclados y el cierre | |
 | 30 | **Etapa 8 completa** | Fracciones, polinomios, división, conjuntos y relaciones, los mezclados y el cierre | |
 
@@ -260,7 +270,7 @@ Las entregas de cada bloque se detallan al llegar, con lo aprendido en el anteri
 | 3. Tablas | 5 de 5 |
 | 4. Buscar y ordenar | 5 de 5 |
 | 5. Acercarse | 7 de 7 |
-| 6. Recursión | 1 de 6 |
+| 6. Recursión | 6 de 6 |
 | 7. Recordar | 0 de 5 |
 | 8. Construir objetos | 0 de 5 |
 | 9. Transformar | 0 de 5 |
@@ -278,6 +288,7 @@ Lo que se decidió distinto de lo previsto, y por qué.
 
 | Fecha | Cambio | Motivo |
 |---|---|---|
+| 31 dic 2026 | En tres fichas de la etapa 6, «Cambiar» pide otra cosa de la prevista | Elegir `k` entre `n` necesita dos llamadas, y en el factorial solo hay una: ahora se reparten medallas. Las permutaciones que empiezan por un número se sacan con una línea: ahora se hacen solo algunos recados. Y el determinante da lo mismo por filas que por columnas, así que no habría nada que comprobar: ahora se cuentan repartos |
 | 31 dic 2026 | Las entregas que quedan van una detrás de otra, sin parar entre medias, y cada una con todos sus pasos | Lo pediste así. Lo que digas al probarlas se recoge igual, al final de cada bloque |
 | 31 dic 2026 | La raíz de la etapa 5 se llama `heron`, y recibe el primer intento | `raiz_heron` ya era una variante de la etapa 1, con enteros. Y el dibujo empieza por el rectángulo que tú elijas |
 | 31 dic 2026 | En punto flotante, `==` y 2⁵³ se ven en un ejemplo de Python, y no como fallos de la función | No lo son: `cifras_binarias` trabaja con enteros y no se equivoca. Lo que engaña es el decimal que guarda Python |

@@ -13,10 +13,10 @@ Ocho temas. Cada uno junta sus recetas, sus algoritmos y sus librerías, y cabe 
 | **Números y cálculo exacto** | `raiz`, `heron`, `potencia`, `multiplicar`, `a_base`, `cifras_binarias`, `evaluar` | `math`, `fractions`, `decimal`, `gmpy2` |
 | **Divisores y primos** | `mcd`, `es_primo`, `factorizar`, `divisores`, `es_perfecto`, `criba` | `math`, `sympy` |
 | **Listas: buscar y ordenar** | `buscar_maximo`, `buscar`, `buscar_ordenada`, `insercion`, `mezclar`, `mergesort`, `acumular`, `mejor_tramo` | `bisect`, `collections`, `itertools` |
-| **Combinaciones y azar** | `pascal` | `random`, `itertools`, `math` |
-| **Matrices y ecuaciones** | `producto_escalar`, `transpuesta`, `sumar`, `traza`, `producto` | `numpy`, `sympy`, `scipy` |
+| **Combinaciones y azar** | `pascal`, `factorial`, `permutaciones`, `subconjuntos` | `random`, `itertools`, `math` |
+| **Matrices y ecuaciones** | `producto_escalar`, `transpuesta`, `sumar`, `traza`, `producto`, `determinante` | `numpy`, `sympy`, `scipy` |
 | **Funciones y gráficas** | `biseccion` | `matplotlib`, `sympy`, `scipy`, `math` |
-| **Redes y simulaciones** | `vida`, `vecinos` | `networkx`, `random` |
+| **Redes y simulaciones** | `vida`, `vecinos`, `hanoi` | `networkx`, `random` |
 | **Datos y archivos** | | `statistics`, `pandas`, `collections` |
 
 **Python básico va aparte.** Son las piezas del lenguaje, por grupos y en el orden en que se aprenden, y cada palabra que explican las fichas, con el sitio donde sale.

@@ -24,6 +24,7 @@ ARCHIVO = "<ficha>"
 LIMITE = 1_000_000  # líneas ejecutadas antes de detenerse
 MAX_PASOS = 2000  # pasos que se guardan para mostrarlos
 MAX_VUELTAS = 200  # vueltas que se guardan para la tabla
+HONDO = 100  # llamadas esperando a partir de las que hay que cuidar el sitio
 MAX_ELEMENTOS = 120  # listas más largas se muestran abreviadas
 TRAMOS = 64  # en cuántos trozos se parte una curva para dibujarla
 CONOCIDAS = {nombre: getattr(algoritmos, nombre) for nombre in algoritmos.__all__}
@@ -160,7 +161,7 @@ def extraer(modulo, *funciones):
     codigos = {
         nodo.name: ast.get_source_segment(modulo, nodo)
         for nodo in ast.parse(modulo).body
-        if isinstance(nodo, ast.FunctionDef)
+        if isinstance(nodo, ast.FunctionDef) and nodo.name in funciones
     }
     return "\n\n".join(codigos[funcion] for funcion in funciones)
 
@@ -175,6 +176,12 @@ def buscar_bucles(fuente, funcion):
                 if isinstance(hijo, (ast.While, ast.For))
             ]
     return []
+
+
+def buscar_apretadas(fuente):
+    """Las líneas con una lista hecha de golpe, como `[x * 2 for x in lista]`."""
+    listas = [n for n in ast.walk(ast.parse(fuente)) if isinstance(n, ast.ListComp)]
+    return {linea for n in listas for linea in range(n.lineno, n.end_lineno + 1)}
 
 
 def se_llama(fuente, funcion):
@@ -192,12 +199,15 @@ def nombres(destino):
 
 
 def explicar_error(error):
-    linea = getattr(error, "lineno", None)
+    lineas = [getattr(error, "lineno", None)]
     tramo = error.__traceback__
     while tramo and not isinstance(error, SyntaxError):
         if tramo.tb_frame.f_code.co_filename == ARCHIVO:
-            linea = tramo.tb_lineno
+            lineas.append(tramo.tb_lineno)
         tramo = tramo.tb_next
+    # Con demasiadas llamadas abiertas, lo que interesa es quién hizo la última, y no dónde acabó.
+    de_mas = isinstance(error, RecursionError) and len(lineas) > 2
+    linea = lineas[-2 if de_mas else -1]
     mensaje = error.msg if isinstance(error, SyntaxError) else str(error)
     return {"tipo": type(error).__name__, "mensaje": mensaje, "linea": linea}
 
@@ -281,9 +291,11 @@ class Ejecucion:
         self.llamadas, self.pendientes = [], []
         self.total_llamadas = 0
         self.finales = {}
+        self.apretadas, self.seguida = set(), {}
         self.marco = self.roto = None
         self.valor = self.error = None
         self.detenido = False
+        self.tope = sys.getrecursionlimit()
 
         ambiente = dict(CONOCIDAS)
         ambiente["·nombrar"] = nombrar
@@ -292,6 +304,7 @@ class Ejecucion:
             ambiente.pop(self.funcion, None)  # se prueba la que se escribió, no la de la librería
             codigo = compile(fuente, ARCHIVO, "exec")
             self.recursiva = se_llama(fuente, self.funcion)
+            self.apretadas = buscar_apretadas(fuente)
             # Cuando se llama a sí misma, lo que se cuenta son las llamadas.
             bucles = [] if self.recursiva else buscar_bucles(fuente, self.funcion)
             if bucles:
@@ -303,6 +316,7 @@ class Ejecucion:
                 self.valor = eval(llamada, ambiente)
             finally:
                 sys.settrace(None)
+                sys.setrecursionlimit(self.tope)
         except Detenido:
             self.detenido = True
         except Exception as error:
@@ -327,6 +341,13 @@ class Ejecucion:
             self.lineas += 1
             if self.lineas > LIMITE:
                 raise Detenido
+        # Una lista hecha de golpe pasa por su línea una vez por elemento: se cuenta como una.
+        if self.apretadas and evento != "call":
+            antes = self.seguida.pop(marco, None)
+            if evento != "return":
+                self.seguida[marco] = marco.f_lineno
+                if evento == "line" and marco.f_lineno == antes and antes in self.apretadas:
+                    return self.seguir
         # Una función que sale con un error no devuelve nada, aunque aquí llegue un None.
         if evento != "return":
             self.roto = marco if evento == "exception" else None
@@ -349,6 +370,17 @@ class Ejecucion:
             if evento in ("line", "return"):
                 self.anotar(marco, evento, dato)
         return self.seguir
+
+    def anotar(self, marco, evento, dato, dentro=None):
+        """Con la pila casi llena no queda sitio para escribir la frase: se le deja uno aparte."""
+        if len(self.pendientes) < HONDO:
+            return self.apuntar(marco, evento, dato, dentro)
+        sys.setrecursionlimit(self.tope + HONDO)
+        try:
+            self.apuntar(marco, evento, dato, dentro)
+        finally:
+            # Si ya no queda sitio, esto da el mismo error que daría la llamada siguiente.
+            sys.setrecursionlimit(self.tope)
 
     def abrir_llamada(self, variables):
         """Quién la hizo, con qué datos y en qué paso empieza."""
@@ -373,7 +405,7 @@ class Ejecucion:
         if cual is not None and len(self.pasos) < MAX_PASOS:
             self.llamadas[cual].update(sale=len(self.pasos), devuelve=texto(dato))
 
-    def anotar(self, marco, evento, dato, dentro=None):
+    def apuntar(self, marco, evento, dato, dentro):
         """Un paso. `dentro` es la función a la que se ha entrado, si no es la de la ficha."""
         linea, variables = marco.f_lineno, marco.f_locals
         if self.inicio is None:
@@ -567,7 +599,7 @@ def leer_entrada(escrita):
         valor = ast.literal_eval(nodo)
     except ValueError, SyntaxError:
         return escrita, None
-    return repr(valor), forma(valor)
+    return repr(valor), "texto" if isinstance(valor, str) else forma(valor)
 
 
 def leer_entradas(entradas, ejemplos):

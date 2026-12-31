@@ -606,57 +606,101 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 
 **El laboratorio gana.** Enumerar permutaciones y subconjuntos, y calcular determinantes.
 
-**La web tiene que aprender.** Seguir las llamadas de una función a sí misma, y las listas que devuelve cada una.
+**La web tiene que aprender.** Seguir las llamadas de una función a sí misma, y las listas que devuelve cada una. Dibujar esas llamadas como una pila, como un árbol y como una rejilla. Y aceptar un texto como dato: los palos de Hanoi se llaman con letras.
+
+**Respuesta.** Con una función que se llama a sí misma. Hace falta un caso tan fácil que se contesta sin llamar a nadie, y que cada llamada esté más cerca de él. No hay que seguir las llamadas por dentro: basta con fiarse de lo que promete cada una. Lo que cambia de un problema a otro es cuánto cuesta, y se sabe antes de ejecutar nada. Si se quita un elemento y se pregunta una vez, como en el factorial, va deprisa. Si se pregunta dos o más veces, el trabajo se dobla con cada elemento, o crece todavía más, y con unas decenas ya no termina. Y si se parte por la mitad, como en Mergesort, vuelve a ir deprisa.
+
+**Problemas mezclados.** Lo que ocupa una carpeta con carpetas dentro (`ocupa`), los pliegues de una tira de papel (`pliegues`), en qué orden puedes vestirte (`maneras_de_vestirse`), qué cajas llevar en la furgoneta (`mejor_carga`), quién hace cada trabajo (`mas_barato_posible`) y qué clientes están en dos tiendas (`en_las_dos`).
 
 ### 6.1 Factorial y conteo
 
 `factorial(n)`
 
 - **Sabrás explicar por qué** una función puede usarse a sí misma si hay un caso que la detiene.
-- **Python nuevo:** recursión.
-- **Dibujo:** llamadas. *Enseña el fallo:* Quita el caso que detiene y mira lo que pasa.
-- **Cambiar:** elegir k cosas entre n.
-- **Al límite:** Con -1 Python se queda sin espacio para más llamadas.
+- **Se empieza por** una lista de 4 canciones en modo aleatorio: ¿en cuántos órdenes pueden sonar? Suena una, y quedan 3, con la misma pregunta.
+- **Python nuevo:** recursión. En la práctica, `math.factorial()`, `math.perm()` y `math.comb()`, que ya salió con Pascal.
+- **Dibujo:** llamadas. *Pregunta:* ¿Qué número recibe la llamada nueva? ¿Cuál sigue cuando esta termina? Una fila por llamada, con la cuenta a medias, «4 × ▢», que se rellena al volver. Al lado, los órdenes como puntos: los de la fila de abajo, repetidos.
+- **Cambiar:** repartir tres medallas entre ocho personas. Solo cambia cuándo se para. Elegir `k` cosas entre `n`, que era lo previsto, necesita dos llamadas, y pasa a los subconjuntos.
+- **Al límite:** El 0 da 1. Con -1 Python se queda sin espacio para más llamadas. Y con 1000 también, aunque ese sí tiene factorial.
+- **Se resuelve:** negarse con los negativos y los decimales, y hacerlo con un bucle.
+- **Variantes:** multiplicar al bajar (`factorial_acumulando`), que enseña dónde se hacen las cuentas. Y partir por la mitad (`factorial_por_mitades`), que tiene 11 llamadas abiertas donde la oficial tiene 1001.
+- **En la práctica:** `math.factorial`, `math.perm` y `math.comb`.
+- **Se mide:** `factorial` y `math.factorial`.
+- **Una costumbre:** probar desde el caso más chico.
+- **Resolver:** equipos de tres (`equipos`), saludos en una reunión (`saludos`), un orden de canciones para cada persona del mundo (`canciones_para`) y las letras de una palabra (`ordenes_de_letras`).
+- **Rómpelo:** un caso base que se come el 0. Falta un caso: el más chico.
 
 ### 6.2 Torres de Hanoi
 
 `hanoi(n, desde, hasta, libre)`
 
 - **Sabrás explicar por qué** mover n discos es mover dos veces n − 1.
-- **Python nuevo:** unir listas con `+`.
-- **Dibujo:** llamadas. *Pregunta:* ¿Qué disco se mueve ahora?
+- **Se empieza por** el juguete, que se puede jugar en la misma página. El truco es mirar el disco grande y no los chicos.
+- **Python nuevo:** unir listas con `+`. En las variantes, `.pop()`. En la práctica, `yield`.
+- **Dibujo:** los palos y, debajo, las llamadas que esperan. *Pregunta:* ¿A qué palo se apartan los de encima? ¿Qué disco mueve esta llamada?
 - **Cambiar:** contar movimientos sin listarlos.
-- **Al límite:** Con 64 discos la lista no cabría en ningún ordenador.
+- **Al límite:** Si ya está donde se pide, la mueve igual. Con 64 discos la lista no cabría en ningún ordenador.
+- **Se resuelve:** otro caso base, y preguntar solo por el movimiento número `k`.
+- **Variantes:** con una lista de lo pendiente (`hanoi_con_pila`), que es lo que guarda Python. Y mirando los palos (`hanoi_girando`), que es como se hace a mano.
+- **En la práctica:** un generador, que da los movimientos de uno en uno.
+- **Se mide:** cuánto se tarda en tener el primero.
+- **Una costumbre:** llamar por su nombre a los datos que se confunden.
+- **Resolver:** las veces que se mueve cada disco (`veces_que_se_mueve`), un botón de deshacer (`deshacer`), un árbitro (`es_valida`) y otra regla: solo al palo de al lado (`hanoi_de_al_lado`).
+- **Rómpelo:** se apartan los de encima al palo que no es. Falta un caso: dos discos.
 
 ### 6.3 Generar permutaciones
 
 `permutaciones(lista)`
 
 - **Sabrás explicar por qué** hay n! ordenaciones.
-- **Python nuevo:** partes de una lista `lista[1:]`.
-- **Dibujo:** llamadas. *Pregunta:* ¿Qué ramas faltan en este nivel?
-- **Cambiar:** solo las que empiezan por un elemento dado.
-- **Al límite:** Con 10 elementos ya son 3 628 800.
+- **Se empieza por** tres recados, y el camino más corto para hacerlos. Hay que mirar todos los órdenes sin olvidar ninguno.
+- **Python nuevo:** partes de una lista `lista[:i]`. En la práctica, `permutations` y las tuplas.
+- **Dibujo:** un árbol, de izquierda a derecha. *Pregunta:* ¿Cuántos órdenes le van a devolver? ¿Qué número pone delante?
+- **Cambiar:** solo da tiempo a hacer dos de los recados. Quedarse con los que empiezan por uno dado, que era lo previsto, se resuelve con una línea y no enseña nada nuevo.
+- **Al límite:** Una lista vacía tiene un orden. Con dos elementos iguales, los repite. Con 10 ya son 3 628 800.
+- **Se resuelve:** no abrir la rama de un número que ya fue delante, y saltar directamente al orden número `k`.
+- **Variantes:** meter el primero en todos los huecos (`permutaciones_insertando`), y sacar cada orden del anterior, sin recursión (`permutaciones_una_tras_otra`).
+- **En la práctica:** `permutations`, de `itertools`.
+- **Se mide:** `permutaciones` y `permutations`.
+- **Una costumbre:** mirar de uno en uno, sin guardar.
+- **Resolver:** el camino más corto (`ruta_mas_corta`), una mesa redonda (`en_mesa_redonda`), una clave de la que solo se saben las cifras (`claves_posibles`) y damas que no se atacan (`damas`).
+- **Rómpelo:** quitar al elegido por su valor. Falta un caso: los repetidos.
 
 ### 6.4 Generar subconjuntos
 
 `subconjuntos(lista)`
 
 - **Sabrás explicar por qué** cada elemento duplica el total.
-- **Python nuevo:** comprensiones `[… for …]`.
-- **Dibujo:** llamadas. *Deja tocar:* Añade un elemento y mira duplicarse las hojas.
-- **Cambiar:** solo los de tamaño k.
-- **Al límite:** Con 20 elementos hay más de un millón.
+- **Se empieza por** las monedas del bolsillo, y qué cantidades se pueden pagar justas. Con cada moneda hay dos opciones: entra o no entra.
+- **Python nuevo:** comprensiones `[… for …]`. En la práctica, `combinations`.
+- **Dibujo:** una rejilla que se copia a sí misma. *Pregunta:* ¿Cuántas habrá con esta moneda? Leída con unos y ceros, es contar en binario.
+- **Cambiar:** solo los de tamaño k, sin hacer los demás.
+- **Al límite:** Una lista vacía tiene un subconjunto. Con dos monedas iguales, los repite. Con 40 no caben en ningún ordenador.
+- **Se resuelve:** preguntar cuántas de las iguales entran, y sacar uno solo por su número.
+- **Variantes:** con un bucle (`subconjuntos_con_bucle`), contando en binario (`subconjuntos_contando`) y cambiando una sola cosa cada vez (`subconjuntos_cambiando_una`), que es el orden en que se mueven los discos de Hanoi.
+- **En la práctica:** `combinations`, de `itertools`.
+- **Se mide:** elegir a 3 entre 15, haciéndolos todos o solo esos.
+- **Una costumbre:** saber cuántos tienen que salir.
+- **Resolver:** lo que se puede pagar (`cantidades`), los partidos de una liguilla (`partidos`), con qué monedas (`con_que_pagar`) y dos maletas que pesen parecido (`diferencia_menor`).
+- **Rómpelo:** poner el primero solo, y no con los demás. Falta un caso: dos elementos.
 
 ### 6.5 Determinante por filas
 
 `determinante(a)`
 
 - **Sabrás explicar por qué** nadie lo calcula así con matrices grandes.
-- **Python nuevo:** nada, solo lo ya visto.
-- **Dibujo:** llamadas. *Deja tocar:* Agranda la matriz y mira crecer el árbol.
-- **Cambiar:** desarrollar por la primera columna.
-- **Al límite:** Una matriz de 12 × 12 ya es demasiado.
+- **Se empieza por** los tickets de un bar, en los que solo pone el total. ¿Se puede saber lo que vale cada cosa? Hay un número que lo dice.
+- **Python nuevo:** nada, solo lo ya visto. En la práctica, `numpy.linalg.det` y `sympy.Matrix`.
+- **Dibujo:** la tabla tapada y su árbol. *Pregunta:* ¿Cuál es el determinante de lo que queda? ¿Se suma o se resta? *Deja tocar:* Agranda la matriz y mira crecer el árbol.
+- **Cambiar:** contar de cuántas maneras se reparten unos turnos. Es la misma función sin restar. Desarrollar por la primera columna, que era lo previsto, da siempre el mismo resultado, y no hay nada que comprobar.
+- **Al límite:** Con una tabla que no es cuadrada da un número cualquiera. Con decimales no llega a 0. Una matriz de 12 × 12 ya es demasiado.
+- **Se resuelve:** mirar antes si es cuadrada, pasar los decimales a enteros, y restar filas para que haya una sola llamada (`determinante_condensando`).
+- **Variantes:** saltarse los ceros (`determinante_saltando_ceros`), y sumar una multiplicación por cada permutación (`determinante_con_permutaciones`).
+- **En la práctica:** `det`, de NumPy y de SymPy.
+- **Se mide:** `determinante` y `numpy.linalg.det`. La ventaja se dispara.
+- **Una costumbre:** calcular cuánto va a tardar algo antes de lanzarlo.
+- **Resolver:** si bastan unos tickets (`hay_precios`), lo que ocupa un triángulo (`area_del_triangulo`), el número que lo estropea (`valor_que_estropea`) y los precios (`precios`).
+- **Rómpelo:** al saltar los ceros se olvida cambiar el signo. Falta un caso: un 0 que no está al final.
 
 ### 6.6 Mergesort
 
@@ -664,7 +708,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 
 - **Sabrás explicar por qué** partir y unir cuesta menos que comparar todos con todos.
 - **Se empieza por** dos montones de cartas que ya vienen en orden: para juntarlos basta con mirar el de arriba de cada uno.
-- **Python nuevo:** nada, solo lo ya visto. Pero se hace la primera de su etapa, y hasta que lleguen las otras explica ella la recursión. En la práctica, `merge()`, de `heapq`.
+- **Python nuevo:** nada, solo lo ya visto. En la práctica, `merge()`, de `heapq`. Se hizo la primera de su etapa, y explicaba ella la recursión. Ahora la explica el factorial, y aquí se cuenta por qué partir por la mitad cuesta tan poco.
 - **Dibujo:** llamadas. *Compara:* inserción y mergesort con los mismos datos. Las cartas bajan al partir y suben al juntar. *Pregunta:* ¿Con cuántas comparaciones se juntan estos dos montones?
 - **Cambiar:** quedarse con cada número una sola vez. Contar comparaciones pide devolver dos cosas a la vez, y pasa a los problemas.
 - **Al límite:** Con listas muy cortas gana la inserción. Una lista que ya venía en orden se parte entera igual. Y los números leídos de un archivo son textos: «10» va antes que «9».

@@ -44,6 +44,9 @@ PALABRAS = {
     ast.Assert: "assert",
     ast.Import: "import",
     ast.ImportFrom: "from … import",
+    ast.ListComp: "una lista hecha de golpe",
+    ast.Yield: "yield",
+    ast.YieldFrom: "yield from",
 }
 # Lo que se entiende sin explicarlo: nombres, números, sumar y restar.
 SIN_EXPLICAR = (ast.Module, ast.arguments, ast.arg, ast.expr_context, ast.Name, ast.Expr)
@@ -59,6 +62,7 @@ SIN_EXPLICAR += (
     ast.Sub,
     ast.USub,
     ast.Slice,
+    ast.comprehension,
 )
 
 
@@ -176,6 +180,8 @@ def explica(ficha):
         cosas.add("repartir una lista")
     if any(re.search(r"\w\[\w*:.*\]", cosa) for cosa in cosas):
         cosas.add("un tramo de casillas")
+    if any(re.fullmatch(r"\[.+ for \w+ in \w+\]", cosa) for cosa in cosas):
+        cosas.add("una lista hecha de golpe")
     for cosa in [*cosas]:
         if error := re.match(r"raise (\w+)", cosa):
             cosas |= {"raise", error[1]}

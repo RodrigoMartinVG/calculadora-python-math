@@ -1,6 +1,7 @@
 """El motor que ejecuta código y anota sus pasos."""
 
 import json
+import sys
 
 import motor
 import pytest
@@ -279,6 +280,33 @@ def test_sigue_las_llamadas_de_una_funcion_a_si_misma():
     assert [paso["linea"] for paso in r["pasos"]] == [6, 8, 6, 8, 6, 7, 8]
     assert [paso["llamada"] for paso in r["pasos"]] == [0, 0, 1, 1, 2, 2, 0]
     assert pasos(MCD, "mcd", ["48", "18"])["llamadas"] is None
+
+
+def test_con_demasiadas_llamadas_se_dice_quien_hizo_la_ultima():
+    hondo = "def f(n):\n    if n == 0:\n        return 0\n    return 1 + f(n - 1)"
+    cabian = sys.getrecursionlimit()
+    for _ in range(3):  # el sitio que se deja para la frase se devuelve siempre
+        r = pasos(hondo, "f", ["5000"], frases="2: Quedan {n}.")
+        assert (r["error"]["tipo"], r["error"]["linea"]) == ("RecursionError", 4)
+        assert all(paso["frase"] for paso in r["pasos"] if paso["linea"] == 2)
+    assert sys.getrecursionlimit() == cabian
+    assert pasos(hondo, "f", ["500"], frases="2: Quedan {n}.")["resultado"] == "500"
+
+
+def test_una_lista_hecha_de_golpe_es_un_solo_paso():
+    dobles = "def f(lista):\n    dobles = [2 * x for x in lista]\n    return dobles"
+    r = pasos(dobles, "f", ["[1, 2, 3, 4]"])
+    assert [paso["linea"] for paso in r["pasos"]] == [2, 3, 3]
+    # Pero lo que se tarda en hacerla sí cuenta para detenerse.
+    sumas = "def f(n):\n    return sum([x for x in range(n)])"
+    assert pasos(sumas, "f", ["2000000"])["detenido"]
+
+
+def test_un_texto_puede_ser_un_dato():
+    lema = "def f(n, de):\n    return de * n"
+    assert pasos(lema, "f", ["3", "'A'"], ["2", '"B"'])["resultado"] == "'AAA'"
+    r = pedir("pasos", lema, "f", ["3", "A"], ["2", '"B"'], {})
+    assert r == {"entrada_mala": "A", "forma": "texto"}
 
 
 def test_entra_en_la_funcion_que_ayuda_si_hay_algo_que_decir():

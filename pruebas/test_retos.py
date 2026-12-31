@@ -55,12 +55,72 @@ IGUALES = {
     },
     # Los iguales ya se han mirado antes.
     "mergesort": {"a[i] < b[j] → a[i] <= b[j]"},
+    # Con datos que valen, no se baja nunca de 0.
+    "factorial-y-conteo": {"medallas == 0 → medallas <= 0"},
+    "torres-de-hanoi": {"n == 0 → n <= 0"},
+    "generar-permutaciones": {"cuantos == 0 → cuantos <= 0"},
+    "generar-subconjuntos": {"cuantos == 0 → cuantos <= 0"},
+    # Con una sola fila y una sola columna, la última es también la primera.
+    "determinante-por-filas": {
+        "len(a) == 1 → len(a) <= 1",
+        "return a[0][0] → return a[0][-1]",
+        "return a[0][0] → return a[-1][0]",
+    },
     # Con un empate, los dos tramos suman lo mismo.
     "subarreglo-maximo": {"actual < 0 → actual <= 0", "actual < 0 → actual < 1"},
 }
 
 # Lo mismo para los problemas, por el nombre de su función.
 IGUALES_PROBLEMAS = {
+    # Con datos que valen, no se baja nunca de 0.
+    "saludos": {"personas == 0 → personas <= 0"},
+    "pliegues": {"veces == 0 → veces <= 0"},
+    "partidos": {"equipos == [] → equipos <= []"},
+    "hanoi_de_al_lado": {"n == 0 → n <= 0"},
+    "cantidades": {"todas.count(suma) == 0 → todas.count(suma) <= 0"},
+    "claves_posibles": {
+        "claves.count(numero) == 0 → claves.count(numero) <= 0",
+        "numero % 7 == 0 → numero % 7 <= 0",
+    },
+    "veces_que_se_mueve": {"disco == n → disco >= n"},
+    # Una torre vacía no es menor que otra, dos discos no miden lo mismo y ninguna pasa de la llena.
+    "es_valida": {
+        "torres[sale] == [] → torres[sale] <= []",
+        "torres[llega] != [] → torres[llega] > []",
+        "torres[llega][-1] < torres[sale][-1] → torres[llega][-1] <= torres[sale][-1]",
+        "torres[2] == list(range(n, 0, -1)) → torres[2] >= list(range(n, 0, -1))",
+    },
+    # Con un empate, los dos caminos son igual de cortos. Y pasar otra vez por casa no acorta.
+    "ruta_mas_corta": {
+        "largo < mejor → largo <= mejor",
+        "range(1, len(distancias)) → range(0, len(distancias))",
+    },
+    "con_que_pagar": {"len(elegidas) < len(mejor) → len(elegidas) <= len(mejor)"},
+    # Todas las filas miden lo mismo, y nunca hay más tickets que cosas.
+    "hay_precios": {"len(a[0]) → len(a[-1])", "len(a) == len(a[0]) → len(a) >= len(a[0])"},
+    # Si las filas y dos columnas suman 15, la tercera también.
+    "todo_suma_15": {
+        "range(3) → range(2)",
+        "filas = [c[0:3], c[3:6], c[6:9]] → filas = [c[0:3], c[3:6], c[6:10]]",
+    },
+    # Una prenda no va antes que ella misma.
+    "maneras_de_vestirse": {
+        "orden.index(primera) > orden.index(segunda) → orden.index(primera) >= orden.index(segunda)"
+    },
+    "mejor_carga": {"gana = 0 → gana = -1"},  # no llevar nada ya da 0
+    # Con un empate, los dos repartos cuestan lo mismo. Y con una sola casilla, todas son esa.
+    "mas_barato_posible": {
+        "cuesta < mejor → cuesta <= mejor",
+        "len(a) == 1 → len(a) <= 1",
+        "return a[0][0] → return a[0][-1]",
+        "return a[0][0] → return a[-1][0]",
+    },
+    # Si no avanza en las dos, la que falta avanza en la vuelta siguiente.
+    "en_las_dos": {
+        "i += 1 → i += 0",
+        "j += 1 → j += 0",
+        "una[i] < otra[j] → una[i] <= otra[j]",
+    },
     # Herón llega igual desde cualquier primer intento.
     "dispersion": {"heron(total / len(notas), 1) → heron(total / len(notas), 2)"},
     "cuantas_se_repiten": {"num == 0 → num <= 0"},
@@ -312,7 +372,8 @@ def nombrar(antes, despues, k):
         for i, nodo in enumerate(viejos)
         if isinstance(nodo, enteros) and any(hijo is viejos[k] for hijo in ast.walk(nodo))
     ]
-    return f"{ast.unparse(viejos[rodean[-1]])} → {ast.unparse(nuevos[rodean[-1]])}"
+    cual = rodean[-1] if rodean else k
+    return f"{ast.unparse(viejos[cual])} → {ast.unparse(nuevos[cual])}"
 
 
 def se_acepta(codigo, casos):

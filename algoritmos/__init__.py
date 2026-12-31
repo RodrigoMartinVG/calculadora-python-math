@@ -24,7 +24,15 @@ from .etapa_5 import (
     simpson,
     trapecio,
 )
-from .etapa_6 import mergesort, mezclar
+from .etapa_6 import (
+    determinante,
+    factorial,
+    hanoi,
+    mergesort,
+    mezclar,
+    permutaciones,
+    subconjuntos,
+)
 
 __all__ = [
     "a_base",
@@ -36,11 +44,14 @@ __all__ = [
     "cifras_binarias",
     "criba",
     "derivada",
+    "determinante",
     "divisores",
     "es_perfecto",
     "es_primo",
     "evaluar",
+    "factorial",
     "factorizar",
+    "hanoi",
     "heron",
     "insercion",
     "mcd",
@@ -50,12 +61,14 @@ __all__ = [
     "multiplicar",
     "newton",
     "pascal",
+    "permutaciones",
     "potencia",
     "producto",
     "producto_escalar",
     "punto_medio",
     "raiz",
     "simpson",
+    "subconjuntos",
     "sumar",
     "transpuesta",
     "trapecio",

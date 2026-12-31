@@ -235,6 +235,41 @@ AYUDA = {
 
     Con el doble de trozos, el error es dieciséis veces menor.
     El número de trozos tiene que ser par. Si es impar, da un número falso sin avisar.""",
+    "factorial": """En cuántos órdenes se pueden poner n cosas distintas.
+
+    >>> factorial(4)
+    24
+
+    Se llama a sí misma n veces: con unos mil da un RecursionError, y con un negativo también.
+    En un programa tuyo usa math.factorial(n).""",
+    "hanoi": """Los movimientos para pasar una torre de n discos de un palo a otro.
+
+    >>> hanoi(2, "A", "C", "B")
+    ['AB', 'AC', 'BC']
+
+    Los palos son textos: de dónde sale, a dónde llega y cuál queda libre. "AB" es de A a B.
+    Con cada disco más hay el doble de movimientos, y uno. Con 20 ya pasan del millón.""",
+    "permutaciones": """Todos los órdenes de una lista.
+
+    >>> permutaciones([1, 2, 3])
+    [[1, 2, 3], [1, 3, 2], [2, 1, 3], [2, 3, 1], [3, 1, 2], [3, 2, 1]]
+
+    Los hace todos antes de entregarlos: con 10 cosas son más de tres millones.
+    itertools.permutations los da de uno en uno, en el mismo orden.""",
+    "subconjuntos": """Todas las maneras de elegir cosas de una lista, desde ninguna a todas.
+
+    >>> subconjuntos([1, 2, 5])
+    [[], [5], [2], [2, 5], [1], [1, 5], [1, 2], [1, 2, 5]]
+
+    Con cada cosa más hay el doble. Con 20 son más de un millón.
+    Si solo hacen falta las de un tamaño, itertools.combinations va directa a ellas.""",
+    "determinante": """El determinante de una matriz cuadrada.
+
+    >>> determinante([[2, 1], [1, 3]])
+    5
+
+    Si es 0, las ecuaciones con esos números no tienen una solución única. Con enteros es exacto.
+    Solo sirve con matrices chicas. Desde 10 filas usa numpy.linalg.det, que redondea.""",
     "mezclar": """Una lista ordenada, con los elementos de otras dos que ya lo están.
 
     >>> mezclar([2, 5, 8], [1, 6])
@@ -868,6 +903,139 @@ DE_VARIANTES = {
     9.0
 
     Si se pide un número impar, pone un trozo más.""",
+    "factorial_acumulando": """El factorial, multiplicando al bajar en lugar de al volver.
+
+    >>> factorial_acumulando(4)
+    24
+
+    El segundo dato es lo que ya está multiplicado. Falla con los mismos números que factorial.""",
+    "factorial_por_mitades": """El factorial, partiendo la multiplicación en dos mitades.
+
+    >>> factorial_por_mitades(5)
+    120
+
+    La mejor de estas con números de miles: gasta pocas llamadas a la vez y multiplica deprisa.""",
+    "factorial_con_bucle": """El factorial, con un bucle.
+
+    >>> factorial_con_bucle(5)
+    120
+
+    No se llama a sí misma, así que no le afecta el límite de llamadas de Python.""",
+    "factorial_comprobando": """El factorial, que se niega si el número no es entero o es negativo.
+
+    >>> factorial_comprobando(5)
+    120
+
+    Con -1 o con 2.5 da un ValueError que dice qué hace falta.""",
+    "hanoi_con_pila": """Los movimientos de Hanoi, con una lista de lo que queda pendiente.
+
+    >>> hanoi_con_pila(2, "A", "C", "B")
+    ['AB', 'AC', 'BC']
+
+    Para ver qué guarda Python cuando una función se llama a sí misma.""",
+    "hanoi_si_hace_falta": """Los movimientos de Hanoi, o ninguno si la torre ya está en su sitio.
+
+    >>> hanoi_si_hace_falta(2, "A", "A", "B")
+    []
+
+    Con dos palos distintos da lo mismo que hanoi.""",
+    "hanoi_girando": """Los movimientos de Hanoi, decididos mirando los palos.
+
+    >>> hanoi_girando(2, "A", "C", "B")
+    ['AB', 'AC', 'BC']
+
+    Un turno mueve el disco más chico, siempre hacia el mismo lado, y el siguiente, el único que
+    se puede mover. Así se hace a mano.""",
+    "hanoi_movimiento": """Qué toca en el movimiento número k, contando desde 1.
+
+    >>> hanoi_movimiento(1000000, 64, "A", "C", "B")
+    'AB'
+
+    No calcula los anteriores, y por eso vale para torres enormes.""",
+    "permutaciones_insertando": """Todos los órdenes, metiendo el primero en cada hueco.
+
+    >>> permutaciones_insertando([1, 2, 3])[:4]
+    [[1, 2, 3], [2, 1, 3], [2, 3, 1], [1, 3, 2]]
+
+    Da los mismos que permutaciones, en otro orden.""",
+    "permutaciones_una_tras_otra": """Todos los órdenes, sacando cada uno del anterior.
+
+    >>> permutaciones_una_tras_otra([2, 1, 1])
+    [[1, 1, 2], [1, 2, 1], [2, 1, 1]]
+
+    Si hay elementos iguales, no repite órdenes. Empieza por la lista ordenada.""",
+    "permutaciones_sin_repetir": """Los órdenes distintos de una lista con elementos iguales.
+
+    >>> permutaciones_sin_repetir([1, 1, 2])
+    [[1, 1, 2], [1, 2, 1], [2, 1, 1]]
+
+    No abre las ramas repetidas. Si son todos distintos, es igual que permutaciones.""",
+    "permutacion_numero": """El orden que hace el número k, contando desde 0, sin hacer los demás.
+
+    >>> permutacion_numero(5, [1, 2, 3])
+    [3, 2, 1]
+
+    Con k al azar entre 0 y factorial(n) - 1, sirve para barajar.""",
+    "subconjuntos_con_bucle": """Todas las maneras de elegir, con un bucle.
+
+    >>> subconjuntos_con_bucle([1, 2])
+    [[], [2], [1], [1, 2]]
+
+    Da las mismas que subconjuntos y en el mismo orden.""",
+    "subconjuntos_contando": """Todas las maneras de elegir, contando en binario.
+
+    >>> subconjuntos_contando([1, 2])
+    [[], [2], [1], [1, 2]]
+
+    Cada una sale de su número, sin mirar las demás.""",
+    "subconjuntos_cambiando_una": """Todas las maneras de elegir, cambiando una sola cosa cada vez.
+
+    >>> subconjuntos_cambiando_una([1, 2])
+    [[], [2], [1, 2], [1]]
+
+    Es el código Gray. Conviene cuando meter o sacar algo cuesta trabajo.""",
+    "subconjuntos_sin_repetir": """Las maneras distintas de elegir, si hay elementos iguales.
+
+    >>> subconjuntos_sin_repetir([2, 2])
+    [[], [2], [2, 2]]
+
+    En lugar de preguntar cuál de los iguales entra, pregunta cuántos.""",
+    "subconjunto_numero": """La manera de elegir que hace ese número, contando desde 0.
+
+    >>> subconjunto_numero(5, [1, 2, 5])
+    [1, 5]
+
+    No hace las demás, y por eso vale para listas largas. Van de la 0 a la 2**n - 1.""",
+    "determinante_comprobando": """El determinante, que se niega si la matriz no es cuadrada.
+
+    >>> determinante_comprobando([[2, 1], [1, 3]])
+    5
+
+    Si las filas no miden lo mismo que el número de filas, da un ValueError.""",
+    "determinante_exacto": """El determinante de una matriz con decimales, sin errores de redondeo.
+
+    >>> determinante_exacto([[0.1, 0.7], [0.3, 2.1]], 1)
+    0.0
+
+    El segundo dato es cuántos decimales llevan los números, como mucho.""",
+    "determinante_condensando": """El determinante de una matriz de enteros, en pocas llamadas.
+
+    >>> determinante_condensando([[2, 1, 1], [1, 3, 2], [1, 0, 4]])
+    19
+
+    Mucho más rápido que determinante. Solo con enteros: al final divide con //.""",
+    "determinante_saltando_ceros": """El determinante, sin mirar lo que se va a multiplicar por 0.
+
+    >>> determinante_saltando_ceros([[2, 0], [1, 3]])
+    6
+
+    Conviene si la matriz tiene muchos ceros. Si no los tiene, tarda lo mismo.""",
+    "determinante_con_permutaciones": """El determinante, sumando un producto por cada orden.
+
+    >>> determinante_con_permutaciones([[2, 1], [1, 3]])
+    5
+
+    Para ver qué se está sumando. Es la más lenta de todas.""",
     "mergesort_de_uno_en_uno": """Una lista ordenada, separando cada vez un solo elemento.
 
     >>> mergesort_de_uno_en_uno([5, 2, 4])

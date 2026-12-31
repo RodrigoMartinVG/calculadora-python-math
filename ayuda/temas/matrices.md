@@ -1,7 +1,7 @@
 # Matrices y ecuaciones
 
 resumen: Tablas de números: crearlas, multiplicarlas y resolver sistemas.
-algoritmos: producto_escalar, transpuesta, sumar, traza, producto
+algoritmos: producto_escalar, transpuesta, sumar, traza, producto, determinante
 librerias: numpy, sympy, scipy
 
 Una matriz es una lista de filas, y cada fila, una lista de números. `A[i][j]` es la fila i y la columna j, contando desde 0. En **Crear**, dentro del laboratorio, se escriben en una cuadrícula.

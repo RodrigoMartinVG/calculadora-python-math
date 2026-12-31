@@ -3,7 +3,7 @@ funcion: mergesort
 con: mezclar
 entradas: lista = [6, 2, 7, 9, 3, 4, 1, 5]
 resumen: Parte la lista por la mitad, ordena cada mitad de la misma manera y las junta.
-aprendes: a escribir una función que se llama a sí misma, y a fiarte de ella sin seguirla por dentro.
+aprendes: a partir un problema por la mitad, y por qué eso cambia tanto las cuentas.
 
 ## A mano
 
@@ -37,7 +37,7 @@ veces(6, "mezclar([2, 5, 8], [1, 6, 7])") = 5
 
 ## Predecir
 
-Esas instrucciones, en Python, son una función que **se llama a sí misma**. Cada llamada es una persona más: tiene su propio montón, lo parte, espera a que se lo devuelvan y lo junta.
+Esas instrucciones, en Python, son una función que se llama a sí misma dos veces, como la de las torres de Hanoi. Cada llamada es una persona más: tiene su propio montón, lo parte, espera a que se lo devuelvan y lo junta.
 
 ```partes
 1-4: Dos montones en orden, y uno nuevo vacío
@@ -139,17 +139,13 @@ Bajo el dibujo hay tres barras. Las dos primeras ya son el total de otras formas
 
 ## Entender
 
-**Fíate de la llamada.** Para entender la línea 18 no hace falta seguir todo lo que pasa dentro. Basta con saber qué promete la función: recibe una lista y la devuelve en orden. Si lo cumple con las dos mitades, y `mezclar` las junta bien, también lo cumple con la lista entera.
+**Por qué ordena.** Una carta sola ya está en orden. Desde ahí hacia arriba, cada llamada recibe dos montones bien ordenados, y `mezclar` los junta en uno. Si las mitades vuelven en orden, la lista entera también.
 
-¿Y por qué lo cumple con las mitades? Por lo mismo, con mitades más cortas. Y así hasta una sola carta, que ya está en orden sin hacer nada. Desde ahí hacia arriba, cada llamada recibe dos montones bien ordenados, y los junta.
-
-**Por qué no sigue para siempre.** Cada llamada recibe una lista más corta que la de quien la llamó. Tarde o temprano llega una sola carta, y esa se devuelve sin llamar a nadie. Es el **caso base**, y sin él no habría final.
-
-**Cada llamada tiene sus variables.** Todas llaman `lista` a lo suyo, y ninguna ve la de las demás. Mientras una espera, sus variables se quedan como estaban.
+**Partir por la mitad.** En las torres de Hanoi cada llamada también hace dos, y con 64 discos no se acaba nunca. Aquí, con un millón de cartas, termina enseguida. La diferencia es lo que recibe cada una. Allí se quita **un** disco, y el trabajo se dobla en cada piso. Aquí se queda con **la mitad**: hay el doble de llamadas, pero cada una tiene la mitad de cartas, y en cada piso hay el mismo trabajo.
 
 **Cuánto cuesta.** Cada comparación coloca una carta, y la última no tiene con quién compararse. Por eso los dos montones del principio, con 6 cartas, se juntan con 5 comparaciones.
 
-Ahora mira el dibujo por pisos. En cada uno están las 8 cartas, y subirlas al de arriba cuesta menos de 8 comparaciones. Los pisos que hay que subir son las veces que 8 se puede partir por la mitad: 3. En total, menos de 3 × 8, que son 24. Con 1000 cartas son 10 pisos: menos de 10 000 comparaciones.
+Ahora mira el dibujo por pisos. En cada uno están las 8 cartas, y subirlas al de arriba cuesta menos de 8 comparaciones. Los pisos que hay que subir son las veces que 8 se puede partir por la mitad: 3. En total, menos de 3 × 8, que son 24. Con 1000 cartas son 10 pisos: menos de 10 000 comparaciones.
 
 | Cartas, al revés | Inserción | Mergesort |
 |---|---|---|
@@ -188,10 +184,6 @@ sum(range(1000)) = 499500
 18: Se ordena la primera mitad, con esta misma función.
 19: Se ordena la segunda.
 20: Se juntan las dos, y eso es lo que devuelve.
-```
-
-```python-nuevo
-Recursión: Una función que se llama a sí misma. Necesita dos cosas: un caso base, que contesta sin llamar a nadie, y que cada llamada esté más cerca de él que la que la hizo.
 ```
 
 ## Cambiar
@@ -266,7 +258,7 @@ caso: mergesort(list(range(30000)))[:5]
 pista: Las dos mitades han vuelto en orden. Mira la última de la primera y la primera de la segunda. ¿Cuándo no hace falta juntarlas carta a carta?
 idea: Si la mayor de la izquierda no pasa de la menor de la derecha, todo lo de la izquierda va delante. Basta con poner una lista detrás de la otra.
 prueba: mergesort_mirando_antes(list(range(30000)))[:5] = [0, 1, 2, 3, 4]; mergesort_mirando_antes([6, 2, 7, 9, 3, 4, 1, 5]) = [1, 2, 3, 4, 5, 6, 7, 9]; mergesort_mirando_antes([]) = []
-cuesta: Una comparación más cada vez que se junta. Si la lista viene revuelta, solo acierta con los trozos muy cortos, y se gana poco: con 30 000 números revueltos la página se detiene igual.
+cuesta: Una comparación más cada vez que se junta. Si la lista viene revuelta, solo acierta con los trozos muy cortos, y se gana poco: con 30 000 números revueltos la página se detiene igual.
 ```
 
 ```arreglado
@@ -285,7 +277,7 @@ cuesta: Cada comparación vuelve a medir las dos. Si medir es lento, conviene ha
 mergesort_segun
 ```
 
-**Ya sabes** escribir una función que se llama a sí misma, con su caso base, y ordenar listas de miles de cartas sin que se haga eterno.
+**Ya sabes** partir un problema por la mitad, resolver cada parte igual y juntar las respuestas. Y ordenar miles de cartas sin que se haga eterno.
 
 **Hoy** se ordena así lo que no cabe en la memoria. Una base de datos como PostgreSQL ordena un trozo, lo guarda en el disco, sigue con otro y al final los junta. La idea es de las primeras que hubo: John von Neumann la escribió en 1945, para un ordenador que solo existía en papel.
 
