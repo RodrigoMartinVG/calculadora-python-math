@@ -144,7 +144,12 @@ def usa(codigo):
             case ast.Subscript(value=ast.Subscript()):
                 cosas.add("dos índices")
             case ast.Subscript(
-                slice=ast.Name() | ast.BinOp() | ast.Constant() | ast.Subscript() | ast.Call()
+                slice=ast.Name()
+                | ast.BinOp()
+                | ast.Constant()
+                | ast.Subscript()
+                | ast.Call()
+                | ast.Attribute()
             ):
                 cosas.add("una casilla")
             case ast.Constant(value=bool() | None):

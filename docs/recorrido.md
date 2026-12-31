@@ -1291,7 +1291,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **En la práctica:** `dict`, `set` y `Counter`, que por dentro son esto.
 - **Se mide:** contar un texto largo, con la tuya y con `Counter`.
 - **Una costumbre:** antes de elegir cómo guardar, escribir qué le vas a preguntar.
-- **Resolver:** dos números que sumen lo que se pide (`dos_que_suman`), palabras con las mismas letras (`mismas_letras`), los días seguidos sin fallar (`mejor_racha`) y cuántas personas hacen falta para que dos cumplan el mismo día (`primer_choque`).
+- **Resolver:** dos números que sumen lo que se pide (`dos_que_suman`), una canción que suena demasiado pronto (`demasiado_pronto`), los días seguidos sin fallar (`mejor_racha`) y cuántas personas hacen falta para que dos cumplan el mismo día (`primer_choque`).
 - **Rómpelo:** mira solo si la casilla está ocupada, y no por quién.
 
 ### 11.5 Árbol binario de búsqueda

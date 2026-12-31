@@ -133,6 +133,10 @@ IGUALES = {
 
 # Lo mismo para los problemas, por el nombre de su función.
 IGUALES_PROBLEMAS = {
+    # Se quita una antes de poner otra: nunca hay más de las que se piden.
+    "las_ultimas": {"len(cola) == cuantas → len(cola) >= cuantas"},
+    # Nadie llega antes del minuto 0: lo que queda libre antes, da igual desde cuándo.
+    "esperas": {"libres.poner(0) → libres.poner(-1)"},
     # Quedan dos operaciones, y de las dos solo el `-` llega ahí.
     "calcular_al_reves": {"parte == '-' → parte >= '-'"},
     # Entre los dos extremos están todas las buenas, y sobra alguna.

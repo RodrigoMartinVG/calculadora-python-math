@@ -9,6 +9,7 @@ from fractions import Fraction
 from functools import cache
 from itertools import pairwise, product
 from pathlib import Path
+from types import SimpleNamespace
 
 import motor
 import pytest
@@ -261,7 +262,7 @@ def test_cada_paso_tiene_su_frase(ficha):
     siempre = re.search("^fin: ", ficha.guion["frases"], re.M)
     for expresion in [ficha.ejemplo, *limites]:
         fuente = ficha.fuente_de(expresion)
-        if fuente != ficha.fuente:
+        if fuente != ficha.fuente or f"{ficha.datos['funcion']}(" not in expresion:
             continue  # las frases son de la oficial
         e = motor.Ejecucion(fuente, expresion, **ficha.guion)
         for paso in e.pasos:
@@ -296,8 +297,15 @@ def test_las_preguntas_se_contestan_con_lo_que_pasa_despues(ficha):
         exacto = {
             k: re.sub(r"(-?\d+)/(\d+)", r"Fraction(\1, \2)", v)
             for k, v in paso["variables"].items()
+            if "." not in k  # lo que guarda un objeto se mira en él
         }
-        return {k: eval(v, sabe) for k, v in exacto.items()}
+        dibujo = paso.get("objetos") or {"todos": [], "variables": {}}
+        objetos = [SimpleNamespace() for _ in dibujo["todos"]]
+        for objeto, uno in zip(objetos, dibujo["todos"], strict=True):
+            for suyo, v in uno["datos"].items():
+                setattr(objeto, suyo, objetos[v] if isinstance(v, int) else eval(v, sabe))
+        señalados = {k: objetos[cual] for k, cual in dibujo["variables"].items()}
+        return {k: eval(v, sabe) for k, v in exacto.items()} | señalados
 
     def luego(linea):
         """Las variables la próxima vez que se llega a esa línea."""
@@ -561,7 +569,7 @@ def test_se_dice_que_pasa_con_cada_limite(ficha):
                 )
                 and nombre not in ficha.suyas
             ):  # una cuenta de Python, como `0.1 + 0.2 == 0.3`
-                assert repr(eval(expresion)) == daba, expresion
+                assert repr(eval(expresion, vars(algoritmos))) == daba, expresion
                 continue
             es_la_oficial = nombre == ficha.datos["funcion"]  # con las que se enseñan encima
             suya = ficha.suyas.get(nombre) or motor.extraer(fuentes, nombre)

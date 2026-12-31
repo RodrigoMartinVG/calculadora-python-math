@@ -776,6 +776,8 @@ def leer_entrada(escrita):
         valor = ast.literal_eval(nodo)
     except ValueError, SyntaxError:
         return escrita, None
+    if isinstance(valor, list) and valor and all(isinstance(x, str) for x in valor):
+        return repr(valor), "textos"
     return repr(valor), "texto" if isinstance(valor, str) else forma(valor)
 
 
@@ -788,7 +790,8 @@ def leer_entradas(entradas, ejemplos):
     for escrita, ejemplo in zip(entradas, ejemplos, strict=True):
         dato, suya = leer_entrada(escrita)
         _, pedida = leer_entrada(ejemplo)
-        if suya != pedida:
+        vacia = dato == "[]" and pedida == "textos"  # una lista sin nada vale por las dos
+        if suya != pedida and not vacia:
             return [], {"entrada_mala": escrita, "forma": pedida}
         datos.append(dato)
     return datos, None

@@ -318,6 +318,13 @@ def test_un_texto_puede_ser_un_dato():
     assert pasos(lema, "f", ["3", "'A'"], ["2", '"B"'])["resultado"] == "'AAA'"
     r = pasos(lema, "f", ["3", "A"], ["2", '"B"'])
     assert r == {"entrada_mala": "A", "forma": "texto"}
+    # Y también una lista de textos.
+    junta = "def f(nombres):\n    return nombres"
+    assert pasos(junta, "f", ["['Ana']"], ['["Leo", "Eva"]'])["resultado"] == "['Ana']"
+    assert pasos(junta, "f", ["[]"], ['["Leo", "Eva"]'])["resultado"] == "[]"
+    for mala in ("[Ana, Leo]", "[1, 2]", "'Ana'", '["Ana", 3]'):
+        r = pasos(junta, "f", [mala], ['["Leo", "Eva"]'])
+        assert r == {"entrada_mala": mala, "forma": "textos"}
 
 
 def test_un_diccionario_puede_ser_un_dato():
