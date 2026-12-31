@@ -247,7 +247,8 @@ def test_solo_usa_lo_ya_explicado(lugar):
 
 @pytest.mark.parametrize("etapa", MEZCLADOS)
 def test_los_mezclados_solo_usan_lo_de_su_etapa(etapa):
-    vistas = [ficha for ficha, ruta in zip(FICHAS, RUTAS, strict=True) if ruta.parent.name <= etapa]
+    ultima = max(lugar for lugar, ruta in enumerate(RUTAS) if ruta.parent.name == etapa)
+    vistas = FICHAS[: ultima + 1]
     explicado = set().union(*map(explica, vistas))
     problemas = leer_problemas(MEZCLADOS[etapa])
     codigos = [codigo for p in problemas for codigo in (p.inicio, p.solucion)]

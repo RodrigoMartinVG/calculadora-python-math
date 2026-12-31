@@ -411,6 +411,77 @@ AYUDA = {
 
     Con 0 da la identidad. Con un número negativo, también, y no avisa: para ir hacia atrás,
     potencia_con_vuelta.""",
+    "cesar": """Cambia cada letra por la que va unos lugares más allá en el alfabeto.
+
+    >>> cesar("VOY YA", 3)
+    'YRB BD'
+    >>> cesar("YRB BD", -3)
+    'VOY YA'
+
+    Con la clave en negativo se descifra. Solo cambia de la A a la Z, en mayúsculas.
+    No protege nada: solo hay 26 claves.""",
+    "euclides_extendido": """El máximo común divisor, y cuántas veces hay que coger cada uno.
+
+    >>> euclides_extendido(7, 5)
+    (1, -2, 3)
+
+    Son el divisor, x e y, y se cumple que a * x + b * y es el divisor: 7 * -2 + 5 * 3 es 1.
+    Hay más parejas que lo cumplen, y devuelve una.""",
+    "inverso": """El número que deshace una multiplicación en un reloj de m horas.
+
+    >>> inverso(7, 26)
+    15
+    >>> print(inverso(4, 26))
+    None
+
+    7 * 15 deja resto 1 al dividirlo entre 26. Si a y m comparten un divisor, no hay ninguno.""",
+    "potencia_modular": """El resto de dividir base ** exp entre m, sin calcular la potencia.
+
+    >>> potencia_modular(3, 13, 100)
+    23
+
+    Para exponentes de cientos de cifras. Para calcular, usa pow(base, exp, m), que hace lo mismo.
+    El exponente no puede ser negativo: no avisa.""",
+    "desde_restos": """El número más chico que deja esos restos al dividirlo entre esos módulos.
+
+    >>> desde_restos([2, 3, 2], [3, 5, 7])
+    23
+
+    23 deja 2 entre 3, 3 entre 5 y 2 entre 7. Los módulos no pueden compartir divisores.""",
+    "azar": """Números que parecen al azar, y salen de una cuenta que empieza en la semilla.
+
+    >>> azar(1, 3)
+    [1103527590, 377401575, 662824084]
+
+    Con la misma semilla salen siempre los mismos. Sirve para juegos y para probar.
+    Para secretos no: se adivina el siguiente. Ahí se usa secrets.""",
+    "es_primo_probable": """Dice si un número es primo, también si tiene cientos de cifras.
+
+    >>> es_primo_probable(2**127 - 1)
+    True
+    >>> es_primo_probable(561)
+    False
+
+    Si dice que no, es seguro. Si dice que sí, casi: se equivoca menos de una vez en un billón.""",
+    "crear_claves": """Las dos claves de RSA: la que se da a todos y la que se guarda.
+
+    >>> crear_claves(1000003, 1000033)
+    ((1000036000099, 65537), (1000036000099, 983264276609))
+
+    Recibe dos primos distintos, que se tiran después. Con primos tan chicos, se rompe.""",
+    "cifrar": """Cifra un mensaje con la clave pública de otra persona.
+
+    >>> cifrar("HOY", (1000036000099, 65537))
+    962071249129
+
+    Solo quien tenga la clave privada puede leerlo, con descifrar.
+    El mensaje tiene que caber en la clave. Si es más largo, se pierde y no avisa.""",
+    "descifrar": """Lee un mensaje cifrado con tu clave pública.
+
+    >>> descifrar(962071249129, (1000036000099, 983264276609))
+    'HOY'
+
+    Hace falta la clave privada, la segunda de las que da crear_claves.""",
 }
 
 # Las de `algoritmos/variantes.py`.
@@ -1547,4 +1618,168 @@ DE_VARIANTES = {
     [[89, 55], [55, 34]]
 
     Los mismos productos que la oficial, escritos de otra manera.""",
+    "cesar_con_alfabeto": """Como cesar, con la Ñ, y también con minúsculas y tildes.
+
+    >>> cesar_con_alfabeto("mañana", 3)
+    'ODQDPD'
+
+    Pasa todo a mayúsculas y quita las tildes. El alfabeto se puede cambiar.""",
+    "cesar_buscando": """Como cesar, buscando cada letra en el alfabeto escrito.
+
+    >>> cesar_buscando("VOY YA", 3)
+    'YRB BD'
+
+    El alfabeto está a la vista, y se puede cambiar por otro.""",
+    "cesar_con_tabla": """Como cesar, preparando antes en qué se convierte cada letra.
+
+    >>> cesar_con_tabla("VOY YA", 3)
+    'YRB BD'
+
+    Con textos largos conviene: la cuenta se hace una sola vez.""",
+    "euclides_ordenado": """Como euclides_extendido, sin negativos en el divisor ni en x.
+
+    >>> euclides_ordenado(7, 5)
+    (1, 3, -4)
+    >>> euclides_ordenado(-6, 4)
+    (2, 1, 2)
+
+    La x es siempre la más chica que vale sin ser negativa.""",
+    "euclides_extendido_recursivo": """Como euclides_extendido, contestando a la vuelta.
+
+    >>> euclides_extendido_recursivo(7, 5)
+    (1, -2, 3)
+
+    Lleva la misma cuenta, pero la hace al volver de cada llamada.""",
+    "euclides_probando": """Lo mismo que euclides_ordenado, probando con x = 0, 1, 2…
+
+    >>> euclides_probando(7, 5)
+    (1, 3, -4)
+
+    Se entiende enseguida, y con números grandes no termina.""",
+    "inverso_a_saltos": """El inverso, dando saltos por el reloj hasta caer en el 1.
+
+    >>> inverso_a_saltos(7, 26)
+    15
+
+    Es lo que significa, hecho tal cual. Con relojes grandes tarda demasiado.""",
+    "todos_los_inversos": """Los inversos de todas las horas de un reloj, si tiene un número primo.
+
+    >>> todos_los_inversos(7)
+    [None, 1, 4, 5, 2, 3, 6]
+
+    Cada uno sale de otro que ya está. El 0 no tiene.""",
+    "todas_las_que_valen": """Todas las horas x de un reloj de m en las que a * x cae en b.
+
+    >>> todas_las_que_valen(4, 2, 26)
+    [7, 20]
+    >>> todas_las_que_valen(4, 1, 26)
+    []
+
+    Para cuando a no se puede deshacer: puede haber varias, o ninguna.""",
+    "potencia_modular_completa": """Como potencia_modular, con exponentes negativos y con m = 1.
+
+    >>> potencia_modular_completa(7, -1, 26)
+    15
+    >>> potencia_modular_completa(5, 0, 1)
+    0
+
+    Si hay que deshacer y no se puede, da ValueError.""",
+    "potencia_y_resto": """El resto de una potencia, calculándola entera antes.
+
+    >>> potencia_y_resto(3, 13, 100)
+    23
+
+    Con exponentes de unas pocas cifras funciona. Con más, los números no caben.""",
+    "potencia_por_bits": """Como potencia_modular, leyendo el exponente en binario.
+
+    >>> potencia_por_bits(3, 13, 100)
+    23
+
+    Hace los mismos cuadrados, y siempre multiplica por la base del principio.""",
+    "desde_restos_cualquiera": """Como desde_restos, también si los módulos comparten divisores.
+
+    >>> desde_restos_cualquiera([2, 4], [4, 6])
+    10
+    >>> print(desde_restos_cualquiera([1, 2], [4, 6]))
+    None
+
+    Si las condiciones se contradicen, no devuelve nada.""",
+    "desde_restos_a_saltos": """Como desde_restos, probando a saltos en lugar de calcularlos.
+
+    >>> desde_restos_a_saltos([2, 3, 2], [3, 5, 7])
+    23
+
+    No necesita inversos. Con módulos grandes tarda demasiado.""",
+    "desde_restos_por_piezas": """Como desde_restos, sumando una pieza por cada condición.
+
+    >>> desde_restos_por_piezas([2, 3, 2], [3, 5, 7])
+    23
+
+    Las piezas se pueden guardar: sirven para otros restos con los mismos módulos.""",
+    "azar_por_arriba": """Números al azar desde 0 hasta el que digas, sin llegar a él.
+
+    >>> azar_por_arriba(1, 6, 6)
+    [3, 1, 1, 3, 5, 1]
+
+    Usa la parte alta de cada número, que se repite mucho menos que la última cifra.""",
+    "azar_del_centro": """Números de cuatro cifras: se eleva al cuadrado y se coge el centro.
+
+    >>> azar_del_centro(1234, 4)
+    [5227, 3215, 3362, 3030]
+
+    El primero que se inventó. Se atasca enseguida en 0 o en un ciclo corto.""",
+    "azar_mezclando": """Números al azar moviendo y cruzando las cifras binarias.
+
+    >>> azar_mezclando(1, 3)
+    [270369, 67634689, 2647435461]
+
+    La última cifra ya no se repite. La semilla no puede ser 0. Tampoco sirve para secretos.""",
+    "es_primo_fermat": """Dice si un número parece primo, con la prueba de Fermat.
+
+    >>> es_primo_fermat(97)
+    True
+    >>> es_primo_fermat(29341)
+    True
+
+    Hay números que la engañan: 29341 es 13 * 37 * 61.""",
+    "delata": """Dice si un testigo demuestra que n no es primo.
+
+    >>> delata(2, 561)
+    True
+    >>> delata(2, 2047)
+    False
+
+    Si es True, n no es primo, seguro. Si es False, no se sabe: 2047 es 23 * 89.""",
+    "es_primo_seguro": """Dice si un número es primo, sin ninguna duda, hasta 24 cifras.
+
+    >>> es_primo_seguro(2**61 - 1)
+    True
+
+    Usa trece testigos que nunca se equivocan juntos. Con más cifras da ValueError.""",
+    "cifrar_por_trozos": """Cifra un mensaje de cualquier largo, partiéndolo en trozos que quepan.
+
+    >>> trozos = cifrar_por_trozos("HOY A LAS SEIS", (1000036000099, 65537))
+    >>> len(trozos)
+    5
+
+    Se lee con descifrar_por_trozos.""",
+    "descifrar_por_trozos": """Lee un mensaje cifrado con cifrar_por_trozos.
+
+    >>> trozos = cifrar_por_trozos("HOY A LAS SEIS", (1000036000099, 65537))
+    >>> descifrar_por_trozos(trozos, (1000036000099, 983264276609))
+    'HOY A LAS SEIS'
+
+    Hace falta la clave privada.""",
+    "cifrar_letras": """Cifra cada letra por separado, como si fuera un mensaje entero.
+
+    >>> cifrar_letras("ANA", (3233, 17))
+    [2790, 3165, 2790]
+
+    No protege: la misma letra da siempre el mismo número, y se cuentan.""",
+    "descifrar_con_primos": """Lee un mensaje usando los dos primos por separado.
+
+    >>> descifrar_con_primos(962071249129, 983264276609, 1000003, 1000033)
+    'HOY'
+
+    Lo mismo que descifrar, y unas tres veces más rápido con claves de verdad.""",
 }

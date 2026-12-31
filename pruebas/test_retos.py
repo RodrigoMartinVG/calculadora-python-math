@@ -53,7 +53,7 @@ IGUALES = {
     "multiplicacion-campesina": {"a < 0 → a <= 0", "a < 0 → a < 1", "a % 2 == 1 → a % 2 >= 1"},
     "potencia-rapida": {"exp % 2 == 1 → exp % 2 >= 1"},
     # El enunciado no dice qué hacer con el 1.
-    "primalidad-por-tanteo": {"n < 2 → n < 1", "n % d == 0 → n % d <= 0"},
+    "primalidad-por-tanteo": {"n < 2 → n < 1"},
     # Empezar con un hueco un poco más grande solo cuesta alguna vuelta más.
     "raiz-cuadrada-entera": {"bajo = 0 → bajo = -1", "alto = n + 1 → alto = n + 2"},
     # Que la diferencia sea justo el margen no pasa nunca.
@@ -64,8 +64,6 @@ IGUALES = {
     "metodo-de-newton": {"abs(f(x)) < 1e-10 → abs(f(x)) <= 1e-10"},
     # Lo que queda nunca es negativo.
     "punto-flotante-por-dentro": {"num == 0 → num <= 0"},
-    "factorizacion-por-tanteo": {"n % d == 0 → n % d <= 0"},
-    "divisores-y-numeros-perfectos": {"n % d == 0 → n % d <= 0"},
     # Una casilla de más.
     "criba-de-eratostenes": {"tachado = [False] * (n + 1) → tachado = [False] * (n + 2)"},
     # Una vuelta de más que no encuentra nada que hacer.
@@ -122,6 +120,22 @@ IGUALES = {
 
 # Lo mismo para los problemas, por el nombre de su función.
 IGUALES_PROBLEMAS = {
+    # Entre −b y b están todas las buenas, y sobra alguna.
+    "la_mas_corta": {
+        "range(-b, b + 1) → range(-b, b + 2)",
+        "range(-b, b + 1) → range(-b, b + 0)",
+    },
+    # Nunca hay más agua de la que cabe ni menos que nada, y de vueltas se pone de sobra.
+    "pasos_con_jarras": {
+        "en_b == b → en_b >= b",
+        "en_a == 0 → en_a <= 0",
+        "range(2 * (a + b)) → range(3 * (a + b))",
+    },
+    # Multiplicar el 0 da 0: la A no cambia. Y el 0 no se puede deshacer nunca.
+    "descifrar_multiplicado": {"'A' <= letra <= 'Z' → 'A' < letra <= 'Z'"},
+    "cuantos_se_deshacen": {"range(1, m) → range(0, m)"},
+    # 0 céntimos se pagan siempre, sin poner ningún sello.
+    "no_se_paga": {"range(1, a * b) → range(0, a * b)"},
     # Da igual desde qué punto se mire.
     "en_linea": {
         "primero = puntos[0] → primero = puntos[1]",
@@ -171,7 +185,6 @@ IGUALES_PROBLEMAS = {
     "sudoku_sin_fallos": {"n != 0 → n > 0"},
     "suma_exacta": {"Fraccion(0, 1) → Fraccion(0, 2)"},
     # Lo que sobra al dividir nunca baja de 0, y ningún conjunto cabe dentro del vacío.
-    "misma_hora": {"(x - y) % 12 == 0 → (x - y) % 12 <= 0"},
     "es_reparto": {
         "grupo == set() → grupo <= set()",
         "vistos & grupo != set() → vistos & grupo > set()",
@@ -185,7 +198,6 @@ IGUALES_PROBLEMAS = {
     },
     # Contar mal los pasos de los impares no cambia cuál es la cuenta más larga.
     "la_mas_larga": {
-        "n % 2 == 0 → n % 2 <= 0",
         "n == 1 → n <= 1",
         "range(2, hasta + 1) → range(1, hasta + 1)",
         "return 0 → return -1",
@@ -280,7 +292,6 @@ IGUALES_PROBLEMAS = {
     "cantidades": {"todas.count(suma) == 0 → todas.count(suma) <= 0"},
     "claves_posibles": {
         "claves.count(numero) == 0 → claves.count(numero) <= 0",
-        "numero % 7 == 0 → numero % 7 <= 0",
     },
     "veces_que_se_mueve": {"disco == n → disco >= n"},
     # Una torre vacía no es menor que otra, dos discos no miden lo mismo y ninguna pasa de la llena.
@@ -373,8 +384,6 @@ IGUALES_PROBLEMAS = {
     },
     # Un resto nunca es negativo.
     "mcd_torpe": {"a % baldosa + b % baldosa != 0 → a % baldosa + b % baldosa > 0"},
-    "coinciden": {"minutos % b != 0 → minutos % b > 0"},
-    "lado_corto": {"n % lado != 0 → n % lado > 0"},
     "filas_guardadas": {"a % 2 == 1 → a % 2 >= 1"},
     "productos": {"exp % 2 == 1 → exp % 2 >= 1"},
     "ultima_cifra": {"exp % 2 == 1 → exp % 2 >= 1"},
@@ -389,19 +398,14 @@ IGUALES_PROBLEMAS = {
     "diagonal": {"lado * lado == suma → lado * lado >= suma"},
     # Empezar con un hueco un poco más grande solo cuesta alguna vuelta más.
     "filas_de_latas": {"bajo = 0 → bajo = -1", "alto = latas + 1 → alto = latas + 2"},
-    "pieza_mas_grande": {"n % d == 0 → n % d <= 0"},
-    "se_acaba": {"n % 2 == 0 → n % 2 <= 0", "n % 5 == 0 → n % 5 <= 0", "n == 1 → n <= 1"},
-    "cajas": {"n % (d * d) == 0 → n % (d * d) <= 0"},
+    "se_acaba": {"n == 1 → n <= 1"},
     # Al dividir 1 entre 5 queda 0: no suma nada.
     "ceros_finales": {"n > 0 → n > 1"},
-    "huertos": {"n % filas == 0 → n % filas <= 0"},
     # La persona que viene después de la taquilla no la toca.
     "queda_abierta": {
         "range(1, taquilla + 1) → range(1, taquilla + 2)",
         "cambios % 2 == 1 → cambios % 2 >= 1",
-        "taquilla % persona == 0 → taquilla % persona <= 0",
     },
-    "son_amigos": {"n % d == 0 → n % d <= 0"},
     # Entre dos primos siempre hay al menos 1.
     "mayor_hueco": {
         "p - anterior > mayor → p - anterior >= mayor",
@@ -414,7 +418,7 @@ IGUALES_PROBLEMAS = {
     # Una casilla de más.
     "dias_sin_camion": {"pasa = [False] * (dias + 1) → pasa = [False] * (dias + 2)"},
     # Si quedara un 2, ya se habría sacado.
-    "cifras_que_dan": {"n > 1 → n > 2", "n % d == 0 → n % d <= 0"},
+    "cifras_que_dan": {"n > 1 → n > 2"},
     # El 1 tiene un divisor, y empezar antes o después de él no cambia nada.
     "el_mas_repartible": {
         "cuantos = 1 → cuantos = 0",
@@ -445,7 +449,6 @@ IGUALES_PROBLEMAS = {
     },
     # Un resto nunca es negativo. Y a la suma le da igual que sobren pesos.
     "codigo_valido": {
-        "producto_escalar(cifras, pesos) % 10 == 0 → producto_escalar(cifras, pesos) % 10 <= 0",
         "pesos = [1, 3] * 6 + [1] → pesos = [1, 3] * 7 + [1]",
     },
     # Todas las filas suman lo mismo que todas las columnas: si unas se pasan, las otras fallan.
@@ -522,14 +525,13 @@ IGUALES_PROBLEMAS = {
     # Si empatan, da igual con cuál quedarse. Y la ventaja no baja de 0.
     "mejor_venta": {"precio < barato → precio <= barato"},
     "con_mayoria": {"ventaja == 0 → ventaja <= 0"},
-    "cuantos_multiplos": {"n % de == 0 → n % de <= 0"},
     # El bucle no pasa de la raíz: el pequeño nunca es mayor que su pareja.
     # Si hay dos iguales, son la misma fracción. Y en la primera vuelta se compara consigo misma.
     "la_mayor_de": {
         "f.num * mejor.den > mejor.num * f.den → f.num * mejor.den >= mejor.num * f.den",
         "mejor = fracciones[0] → mejor = fracciones[-1]",
     },
-    "suma_de_divisores": {"n % d == 0 → n % d <= 0", "d != n // d → d < n // d"},
+    "suma_de_divisores": {"d != n // d → d < n // d"},
 }
 
 PARECIDAS = {
@@ -602,9 +604,28 @@ def separar(casos):
     return [caso.rsplit(" = ", 1) for caso in casos.split("; ")]
 
 
+def compara_un_resto(que):
+    """Si solo cambia `x % n == 0` por `x % n <= 0`: un resto nunca es negativo, y da lo mismo."""
+    try:
+        antes, despues = (ast.parse(lado, mode="eval").body for lado in que.split(" → "))
+    except SyntaxError:
+        return False
+    if not (isinstance(antes, ast.Compare) and isinstance(despues, ast.Compare)):
+        return False
+    es_resto = isinstance(antes.left, ast.BinOp) and isinstance(antes.left.op, ast.Mod)
+    cambios = {(ast.Eq, ast.LtE), (ast.NotEq, ast.Gt)}
+    mismo = ast.unparse(antes.left) == ast.unparse(despues.left)
+    con_cero = ast.unparse(antes.comparators[0]) == ast.unparse(despues.comparators[0]) == "0"
+    return es_resto and mismo and con_cero and (type(antes.ops[0]), type(despues.ops[0])) in cambios
+
+
 def a_medias(solucion, escritos):
     casos = separar(escritos)
-    return {que for que, codigo in variantes(solucion) if se_acepta(codigo, casos)}
+    return {
+        que
+        for que, codigo in variantes(solucion)
+        if not compara_un_resto(que) and se_acepta(codigo, casos)
+    }
 
 
 @pytest.mark.parametrize("ruta", RUTAS, ids=lambda ruta: ruta.stem)

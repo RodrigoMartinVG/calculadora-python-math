@@ -1049,91 +1049,161 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 
 **Pregunta de apertura.** ¿Cómo se manda un secreto por un canal que todos escuchan?
 
-**Problema de cierre.** Romper un RSA con números chicos usando `factorizar`, y ver por qué con grandes no se puede.
+**Presentación.** Escribes la contraseña del banco en el móvil, y el mensaje viaja por el aire. Lo oye el vecino, lo oye la cafetería y lo oye cualquiera que ponga la oreja. Y aun así, no pasa nada. Lo raro no es que vaya cifrado: es que tu móvil y el banco **no se habían visto nunca**, y han tenido que acordar la clave a gritos, delante de todos. Eso se hace con una cuenta muy humilde, la del reloj: después de las 12 viene la 1. Al dar la vuelta se pierde cuántas vueltas has dado, y ahí se esconde el secreto. La etapa va de lo más viejo a lo que usa hoy tu móvil: girar el alfabeto, deshacer una multiplicación, elevar a un número enorme, inventar números que parecen al azar y encontrar primos de cientos de cifras. Al final se juntan todas.
+
+**Problema de cierre.** Te llega un mensaje cifrado con una clave pública pequeña. Se rompe con `factorizar`, de la etapa 2, y se lee. Después se ve qué pasa con una clave de verdad.
 
 **El laboratorio gana.** Calcular con restos, cifrar y descifrar mensajes, y comprobar primos enormes.
 
-**La web tiene que aprender.** Enteros enormes sin perder cifras en los dibujos, y textos como entrada.
+**La web tiene que aprender.** El reloj, una pieza común: una rueda con sus casillas, saltos que dan la vuelta y dos ruedas a la vez. Y números de cientos de cifras que no se corten ni ocupen la pantalla: se ven las primeras cifras, las últimas y cuántas hay.
+
+**Respuesta.** Con una cuenta fácil de hacer y muy difícil de deshacer. Multiplicar dos primos es un momento; separarlos, no. Elevar un número y quedarse con el resto, también; adivinar a cuánto se había elevado, no. Quien escucha tiene todos los datos menos uno, y sin ese le haría falta más tiempo del que hay. La idea para llevarse no es que el método sea secreto: **el método lo conoce todo el mundo, y lo único que se guarda es un número**. Así lo pueden revisar miles de personas, y por eso te puedes fiar.
+
+**Problemas mezclados.** El dígito que comprueba una tarjeta (`tarjeta_valida`), la cifra borrada de un código (`cifra_borrada`), en qué día cae una fecha (`dia_de_la_semana`), cuándo se vuelven a ver tres cometas (`tres_cometas`), si un número es la suma de dos primos enormes (`dos_primos`) y un mensaje para tres personas con la misma clave corta (`mensaje_repetido`).
 
 ### 10.1 Cifrado César y Vigenère
 
 `cesar(texto, clave)`
 
-- **Sabrás explicar por qué** los restos hacen que la Z vuelva a la A.
-- **Python nuevo:** recorrer un texto, `ord`, `chr`.
-- **Dibujo:** reloj. *Deja tocar:* Gira la rueda y descifra el mensaje.
-- **Cambiar:** Vigenère: una clave distinta para cada letra.
-- **Al límite:** La Ñ y las tildes quedan sin cifrar.
+- **Sabrás explicar por qué** los restos hacen que después de la Z venga la A.
+- **Se empieza por** una nota que pasa por toda la clase. Cada letra se cambia por la que va tres más allá.
+- **Python nuevo:** `ord`, `chr`, y comparar letras con `<=`.
+- **Dibujo:** dos ruedas de letras, una dentro de otra. *Deja tocar:* girar la de dentro hasta que el mensaje se entienda. *Pregunta:* ¿En qué letra se convierte esta?
+- **Cambiar:** Vigenère, una clave distinta para cada letra (`vigenere`).
+- **Al límite:** La Ñ y las tildes quedan sin cifrar, y las minúsculas también. Con la clave 26 no cambia nada. Con la contraria se descifra.
+- **Se resuelve:** quitar tildes y usar un alfabeto con Ñ (`cesar_con_alfabeto`).
+- **Variantes:** con una tabla hecha una sola vez (`cesar_con_tabla`), y buscando cada letra en el alfabeto escrito (`cesar_buscando`).
+- **En la práctica:** `str.maketrans` y `translate`. Y lo más importante: no inventar un cifrado propio.
+- **Se mide:** un libro de un millón de letras con la tuya y con `translate`.
+- **Una costumbre:** poner nombre a los números que se repiten.
+- **Resolver:** adivinar la clave por la letra que más sale (`adivinar_clave`), el alfabeto del revés (`al_espejo`), escribir por filas y leer por columnas (`por_columnas`) y descifrar Vigenère (`quitar_vigenere`).
+- **Rómpelo:** da la vuelta restando 26 una sola vez.
 
 ### 10.2 Euclides extendido
 
 `euclides_extendido(a, b)`
 
-- **Sabrás explicar por qué** el mcd siempre se puede formar sumando y restando a y b.
-- **Python nuevo:** nada, solo lo ya visto.
-- **Dibujo:** tabla. *Pregunta:* ¿Qué va en la fila siguiente?
-- **Cambiar:** comprobar cada fila con la cuenta ax + by.
-- **Al límite:** Hay infinitas parejas válidas: devuelve una.
+- **Sabrás explicar por qué** con una jarra de 7 litros y otra de 5 se puede medir 1 litro justo, y con una de 6 y otra de 4, no.
+- **Se empieza por** las dos jarras y una fuente. Llenar una, pasarla a la otra y vaciar.
+- **Python nuevo:** varias variables que cambian a la vez.
+- **Dibujo:** una fila por vuelta, y en cada una la cuenta con las dos jarras, que siempre cuadra. *Pregunta:* ¿Qué va en la fila siguiente? *Deja tocar:* las dos jarras.
+- **Cambiar:** medir los litros que te pidan, o decir que no se puede (`medir`).
+- **Al límite:** Hay infinitas parejas y devuelve una. Con 0 y 0 da 0. Con negativos puede dar un divisor negativo.
+- **Se resuelve:** el divisor siempre positivo, y la pareja con el primer número más chico que no sea negativo (`euclides_ordenado`).
+- **Variantes:** recursiva (`euclides_extendido_recursivo`), y probando cuántas jarras llenar (`euclides_probando`).
+- **En la práctica:** `gcdex`, de SymPy.
+- **Se mide:** nada que ganar con números normales: se compara con probar, que se dispara.
+- **Una costumbre:** escribir lo que no cambia, y comprobarlo en cada vuelta con `assert`.
+- **Resolver:** cuántos pasos hay que dar con las jarras (`pasos_con_jarras`), lo que no se puede pagar con dos sellos (`no_se_paga`), engranajes que vuelven a coincidir (`vueltas_del_engranaje`) y un paso más largo y otro más corto que terminan juntos (`zancadas`).
+- **Rómpelo:** se olvida de cambiar `y` a la vez que `x`.
 
 ### 10.3 Inverso modular
 
 `inverso(a, m)`
 
-- **Sabrás explicar por qué** a veces se puede dividir entre 3 y no entre 2.
+- **Sabrás explicar por qué** en un reloj a veces se puede dividir entre 5 y no entre 4.
+- **Se empieza por** un mensaje cifrado multiplicando: cada letra, por 7. ¿Entre qué se divide para volver?
 - **Python nuevo:** nada, solo lo ya visto.
-- **Dibujo:** reloj. *Deja tocar:* Da saltos de tamaño a hasta caer en el 1.
-- **Cambiar:** resolver ax = b con restos.
-- **Al límite:** Si a y m comparten un divisor, los saltos nunca pasan por el 1.
+- **Dibujo:** el reloj. Se dan saltos de tamaño `a` hasta caer en el 1. *Deja tocar:* el salto y las horas del reloj. *Enseña el fallo:* si comparten un divisor, los saltos pasan siempre por las mismas y nunca por el 1.
+- **Cambiar:** resolver `a·x = b` en el reloj (`dividir_en_el_reloj`).
+- **Al límite:** Si `a` y `m` comparten un divisor, no hay. Con un reloj de una hora da 0, y es correcto.
+- **Se resuelve:** todas las soluciones cuando hay varias (`todas_las_que_valen`).
+- **Variantes:** dando los saltos de uno en uno (`inverso_a_saltos`), y de una vez para todos los números de un reloj primo (`todos_los_inversos`).
+- **En la práctica:** `pow(a, -1, m)`.
+- **Se mide:** con números de 6 cifras, a saltos y con `pow`.
+- **Una costumbre:** devolver `None` o parar con un error: cuándo cada cosa.
+- **Resolver:** descifrar el mensaje de la apertura (`descifrar_multiplicado`), cuántos se pueden deshacer (`cuantos_se_deshacen`), dónde ha parado la ruleta (`saltos_hasta`) y la tabla que descifra lo que cifra otra, que es lo que se prometió en la 9.4 (`tabla_que_descifra`).
+- **Rómpelo:** no mira el divisor y devuelve un número que no sirve.
 
 ### 10.4 Potencia modular
 
 `potencia_modular(base, exp, m)`
 
-- **Sabrás explicar por qué** se puede quedar con el resto en cada paso.
-- **Python nuevo:** `pow` con tres datos.
-- **Dibujo:** comparador. *Compara:* el tamaño de los números con y sin reducir.
-- **Cambiar:** las dos últimas cifras de una potencia enorme.
-- **Al límite:** Con módulo 1 debería dar 0, y con exponente 0 da 1.
+- **Sabrás explicar por qué** se puede quedar con el resto en cada paso y no solo al final.
+- **Se empieza por** dos personas que acuerdan un número secreto a gritos, en una plaza llena. Cada una eleva, grita el resto, y vuelve a elevar lo que ha oído.
+- **Python nuevo:** `pow` con tres datos, que ya se vio en la etapa 1, y ahora se sabe cómo funciona.
+- **Dibujo:** las cifras que ocupan los números con y sin reducir. *Compara:* las dos barras en cada vuelta. *Pregunta:* ¿Con cuánto se queda ahora?
+- **Cambiar:** lo que grita cada una y lo que acaban sabiendo las dos (`acordar`).
+- **Al límite:** Con un reloj de una hora y exponente 0 da 1, y tendría que ser 0. Con un exponente negativo da 1 sin avisar.
+- **Se resuelve:** con exponentes negativos, usando el inverso (`potencia_modular_completa`).
+- **Variantes:** reduciendo solo al final (`potencia_y_resto`), y leyendo el exponente en binario desde la izquierda (`potencia_por_bits`).
+- **En la práctica:** `pow(base, exp, m)`.
+- **Se mide:** exponentes de cientos de cifras.
+- **Una costumbre:** no enseñar los secretos: ni en un mensaje de error ni en un `print`.
+- **Resolver:** quien escucha prueba todos los números (`espiar`), las últimas cifras de una torre de potencias (`torre_de_potencias`), una prueba rápida de que un número no es primo (`no_es_primo_seguro`) y en qué se convierte una contraseña antes de guardarla (`huella`).
+- **Rómpelo:** se queda con el resto del exponente en lugar del de la base.
 
 ### 10.5 Teorema chino del resto
 
 `desde_restos(restos, modulos)`
 
-- **Sabrás explicar por qué** dos relojes distintos identifican un solo número.
+- **Sabrás explicar por qué** dos relojes distintos señalan un solo número.
+- **Se empieza por** una excursión: de tres en tres sobran 2, de cinco en cinco sobran 3 y de siete en siete, 2. ¿Cuántos van?
 - **Python nuevo:** nada, solo lo ya visto.
-- **Dibujo:** reloj. *Pregunta:* ¿Cuándo marcan a la vez el 2 y el 3?
-- **Cambiar:** cada cuánto coinciden dos ciclos.
-- **Al límite:** Si los módulos comparten un divisor, falla.
+- **Dibujo:** un reloj por condición. Todos avanzan a la vez, y cada vuelta arregla uno sin estropear los anteriores. *Pregunta:* ¿De cuánto en cuánto hay que saltar ahora? *Deja tocar:* los restos.
+- **Cambiar:** los primeros números que cumplen todo (`los_que_cumplen`).
+- **Al límite:** Si dos relojes comparten un divisor, falla con un error que no se entiende. Un resto más grande que su reloj no molesta.
+- **Se resuelve:** relojes que comparten un divisor, y decir si se contradicen (`desde_restos_cualquiera`).
+- **Variantes:** saltando hasta que cuadre, sin inversos (`desde_restos_a_saltos`), y sumando una pieza por reloj (`desde_restos_por_piezas`).
+- **En la práctica:** `crt`, de SymPy.
+- **Se mide:** relojes cada vez más grandes, con la oficial y a saltos.
+- **Una costumbre:** probar la respuesta con el enunciado, y no con otra cuenta igual.
+- **Resolver:** multiplicar números enormes por trozos (`multiplicar_por_relojes`), repartir un secreto entre tres (`juntar_secreto`), el semáforo que te toca siempre verde (`todos_en_verde`) y los días sin nadie de guardia (`sin_guardia`).
+- **Rómpelo:** salta de uno en uno en el tamaño del último reloj, y estropea los de antes.
 
 ### 10.6 Generador pseudoaleatorio
 
 `azar(semilla, cuantos)`
 
-- **Sabrás explicar por qué** la misma semilla da siempre los mismos números.
+- **Sabrás explicar por qué** la misma semilla da siempre los mismos números, y por qué eso es útil.
+- **Se empieza por** un juego que hace un mundo entero a partir de una palabra. Le das la palabra a otra persona y ve el mismo mundo.
 - **Python nuevo:** nada, solo lo ya visto.
-- **Dibujo:** reloj. *Deja tocar:* Cambia el multiplicador y mira ciclos que se acaban enseguida.
-- **Cambiar:** tirar un dado.
-- **Al límite:** La última cifra va par, impar, par: no todo parece azar.
+- **Dibujo:** el reloj. De cada hora se salta a otra, y al final se vuelve a empezar. *Deja tocar:* el multiplicador, y mira ciclos que se acaban enseguida. *Enseña el fallo:* un multiplicador que deja horas sin visitar.
+- **Cambiar:** tirar un dado (`dados`).
+- **Al límite:** La última cifra va par, impar, par. Con la misma semilla sale siempre lo mismo. Y con tres números seguidos se adivina el siguiente.
+- **Se resuelve:** quedarse con la parte alta de cada número (`azar_por_arriba`).
+- **Variantes:** elevar al cuadrado y coger el centro, que se atasca (`azar_del_centro`), y mezclar bits (`azar_mezclando`).
+- **En la práctica:** `random`, `secrets` y `np.random.default_rng`.
+- **Se mide:** un millón de números con la tuya y con NumPy.
+- **Una costumbre:** fijar la semilla al probar, y decir cuál es.
+- **Resolver:** barajar sin trampa (`barajar`), cuánto tarda en repetirse (`largo_del_ciclo`), adivinar el número que viene (`el_siguiente`) y un mapa con islas (`mapa`).
+- **Rómpelo:** baraja cambiando cada carta por cualquiera, y unos órdenes salen más que otros.
 
 ### 10.7 Miller-Rabin
 
 `es_primo_probable(n)`
 
 - **Sabrás explicar por qué** basta un testigo para saber que un número no es primo.
-- **Python nuevo:** `break`, `continue`.
-- **Dibujo:** comparador. *Compara:* probar divisores, o buscar testigos.
-- **Cambiar:** decir qué testigo delató al número.
-- **Al límite:** 561 engaña a pruebas más simples, pero no a esta.
+- **Se empieza por** un número de 40 cifras. Dividiendo no se acaba nunca, y aun así se sabe en un instante si es primo.
+- **Python nuevo:** `for` con `else`.
+- **Dibujo:** la cadena de cuadrados de cada testigo, hasta que llega a `n − 1` o lo delata. *Compara:* divisiones probadas y testigos llamados. *Pregunta:* ¿Lo delata?
+- **Cambiar:** decir qué testigo delató al número (`quien_lo_delata`).
+- **Al límite:** 561 engaña a la prueba simple, y no a esta. Con decimales y negativos.
+- **Se resuelve:** con los testigos justos, sin azar y sin ninguna duda hasta 24 cifras (`es_primo_seguro`).
+- **Variantes:** la prueba de Fermat, que tiene mentirosos (`es_primo_fermat`), y con testigos al azar y las veces que quieras (`es_primo_con_dudas`).
+- **En la práctica:** `isprime`, de SymPy, e `is_prime`, de gmpy2.
+- **Se mide:** números de 10, 100 y 300 cifras.
+- **Una costumbre:** decir de qué estás seguro y de qué no.
+- **Resolver:** el siguiente primo de 30 cifras (`primo_desde`), los que engañan a Fermat (`enganosos`), cuántos testigos mienten (`mentirosos`) y un primo a medida para una clave (`primo_de_cifras`).
+- **Rómpelo:** se queda con la prueba de Fermat y el 2.
 
 ### 10.8 RSA
 
 `cifrar(mensaje, publica)`
 
-- **Sabrás explicar por qué** conocer la clave pública no alcanza para descifrar.
-- **Python nuevo:** bytes, `encode` y `decode`.
-- **Dibujo:** reloj. *Pregunta:* Intenta descifrar con solo la clave pública.
-- **Cambiar:** firmar un mensaje.
-- **Al límite:** Un mensaje más largo que n se pierde.
+- **Sabrás explicar por qué** conocer la clave que cierra no alcanza para abrir.
+- **Se empieza por** un candado abierto. Lo repartes a todo el mundo, cualquiera cierra una caja con él, y solo tú tienes la llave.
+- **Python nuevo:** bytes, `encode`, `decode`, `int.from_bytes` y `to_bytes`.
+- **Dibujo:** dos relojes, el que cierra y el que abre. El número da vueltas con la clave pública y vuelve a su sitio con la privada. *Deja tocar:* el mensaje y los dos primos. *Pregunta:* con la clave pública, ¿a dónde va este?
+- **Cambiar:** firmar un mensaje, que es usar las claves al revés (`firmar`).
+- **Al límite:** Un mensaje más largo que la clave se pierde sin avisar. El mismo mensaje da siempre lo mismo, y eso también cuenta algo.
+- **Se resuelve:** partir el mensaje en trozos que quepan (`cifrar_por_trozos`).
+- **Variantes:** letra a letra, que no vale (`cifrar_letras`), y abrir con los dos primos por separado, que es más rápido (`descifrar_con_primos`).
+- **En la práctica:** qué hace tu navegador, y por qué no se usa nunca esta versión tal cual. `hashlib`, `hmac` y `secrets`, que vienen con Python.
+- **Se mide:** abrir con la clave privada y abrir con los dos primos.
+- **Una costumbre:** no escribir tu propio cifrado para algo de verdad.
+- **Resolver:** dos claves con un primo repetido (`primo_repetido`), primos demasiado parecidos (`primos_parecidos`), una apuesta que no se puede cambiar (`sellar_apuesta`) y comprobar quién firma (`quien_firma`).
+- **Rómpelo:** elige la clave privada con `p·q` en lugar de con `(p − 1)·(q − 1)`.
 
 
 ## Etapa 11. Estructuras por dentro

@@ -18,6 +18,13 @@ from .etapa_6 import determinante, factorial, mezclar, permutaciones
 from .etapa_7 import distancia, fibonacci, monedas, subsecuencia
 from .etapa_8 import clases, dividir, es_equivalencia
 from .etapa_9 import determinante_rapido, identidad, inversa, potencia_matriz, resolver
+from .etapa_10 import (
+    azar,
+    desde_restos,
+    euclides_extendido,
+    inverso,
+    potencia_modular,
+)
 
 
 def mcd_corto(a, b):
@@ -2120,6 +2127,228 @@ def potencia_matriz_recursiva(a, n):
     if n % 2 == 1:
         total = producto(total, a)
     return total
+
+
+def cesar_con_alfabeto(texto, clave, alfabeto="ABCDEFGHIJKLMNÑOPQRSTUVWXYZ"):
+    for con, sin in zip("ÁÉÍÓÚÜ", "AEIOUU", strict=True):
+        texto = texto.upper().replace(con, sin)
+    cifrado = ""
+    for letra in texto:
+        if letra in alfabeto:
+            letra = alfabeto[(alfabeto.index(letra) + clave) % len(alfabeto)]
+        cifrado += letra
+    return cifrado
+
+
+def cesar_buscando(texto, clave):
+    letras = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+    cifrado = ""
+    for letra in texto:
+        if letra in letras:
+            letra = letras[(letras.index(letra) + clave) % 26]
+        cifrado += letra
+    return cifrado
+
+
+def cesar_con_tabla(texto, clave):
+    letras = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+    corte = clave % 26
+    tabla = dict(zip(letras, letras[corte:] + letras[:corte], strict=True))
+    return "".join([tabla.get(letra, letra) for letra in texto])
+
+
+def euclides_ordenado(a, b):
+    divisor, x, y = euclides_extendido(a, b)
+    if divisor == 0:
+        return 0, 0, 0
+    if divisor < 0:
+        divisor, x, y = -divisor, -x, -y
+    if b == 0:
+        return divisor, x, 0
+    nueva = x % abs(b // divisor)
+    return divisor, nueva, (divisor - a * nueva) // b
+
+
+def euclides_extendido_recursivo(a, b):
+    if b == 0:
+        return a, 1, 0
+    divisor, x, y = euclides_extendido_recursivo(b, a % b)
+    return divisor, y, x - a // b * y
+
+
+def euclides_probando(a, b):
+    divisor = mcd(a, b)
+    x = 0
+    while (divisor - a * x) % b != 0:
+        x += 1
+    return divisor, x, (divisor - a * x) // b
+
+
+def todas_las_que_valen(a, b, m):
+    divisor = mcd(a, m)
+    if b % divisor != 0:
+        return []
+    salto = m // divisor
+    primera = b // divisor * inverso(a // divisor, salto) % salto
+    return list(range(primera, m, salto))
+
+
+def inverso_a_saltos(a, m):
+    lugar = 0
+    for saltos in range(1, m + 1):
+        lugar = (lugar + a) % m
+        if lugar == 1 % m:
+            return saltos % m
+    return None
+
+
+def todos_los_inversos(p):
+    inversos = [None, 1]
+    for a in range(2, p):
+        inversos.append(-(p // a) * inversos[p % a] % p)
+    return inversos
+
+
+def potencia_modular_completa(base, exp, m):
+    if exp < 0:
+        base, exp = inverso(base, m), -exp
+        if base is None:
+            raise ValueError("ese número no se puede deshacer en ese reloj")
+    return potencia_modular(base, exp, m) % m
+
+
+def potencia_y_resto(base, exp, m):
+    total = 1
+    for vez in range(exp):
+        total *= base
+    return total % m
+
+
+def potencia_por_bits(base, exp, m):
+    total = 1
+    for cifra in bin(exp)[2:]:
+        total = total * total % m
+        if cifra == "1":
+            total = total * base % m
+    return total
+
+
+def desde_restos_cualquiera(restos, modulos):
+    x, salto = 0, 1
+    for resto, modulo in zip(restos, modulos, strict=True):
+        posibles = todas_las_que_valen(salto, resto - x, modulo)
+        if not posibles:
+            return None
+        x += salto * posibles[0]
+        salto = salto * modulo // mcd(salto, modulo)
+    return x
+
+
+def desde_restos_a_saltos(restos, modulos):
+    x, salto = 0, 1
+    for resto, modulo in zip(restos, modulos, strict=True):
+        while x % modulo != resto % modulo:
+            x += salto
+        salto *= modulo
+    return x
+
+
+def desde_restos_por_piezas(restos, modulos):
+    todas = 1
+    for modulo in modulos:
+        todas *= modulo
+    total = 0
+    for resto, modulo in zip(restos, modulos, strict=True):
+        otras = todas // modulo
+        total += resto * otras * inverso(otras, modulo)
+    return total % todas
+
+
+def azar_por_arriba(semilla, cuantos, hasta):
+    return [x * hasta // 2**31 for x in azar(semilla, cuantos)]
+
+
+def azar_del_centro(semilla, cuantos):
+    salida = []
+    for vez in range(cuantos):
+        semilla = semilla * semilla // 100 % 10000
+        salida.append(semilla)
+    return salida
+
+
+def azar_mezclando(semilla, cuantos):
+    salida = []
+    for vez in range(cuantos):
+        semilla ^= semilla << 13 & 0xFFFFFFFF
+        semilla ^= semilla >> 17
+        semilla ^= semilla << 5 & 0xFFFFFFFF
+        salida.append(semilla)
+    return salida
+
+
+def es_primo_fermat(n):
+    if n < 4:
+        return n > 1
+    return all(potencia_modular(base, n - 1, n) == 1 for base in (2, 3, 5, 7) if base < n)
+
+
+def delata(testigo, n):
+    impar, mitades = n - 1, 0
+    while impar % 2 == 0:
+        impar, mitades = impar // 2, mitades + 1
+    y = potencia_modular(testigo, impar, n)
+    if y in (1, n - 1):
+        return False
+    for vez in range(mitades - 1):
+        y = y * y % n
+        if y == n - 1:
+            return False
+    return True
+
+
+TESTIGOS = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41]
+
+
+def es_primo_seguro(n):
+    if n < 2:
+        return False
+    for primo in TESTIGOS:
+        if n % primo == 0:
+            return n == primo
+    if n >= 3317044064679887385961981:
+        raise ValueError("con más de 24 cifras no hay seguridad")
+    return not any(delata(primo, n) for primo in TESTIGOS)
+
+
+def cifrar_por_trozos(mensaje, publica):
+    letras = mensaje.encode()
+    cabe = (publica[0].bit_length() - 1) // 8
+    n, e = publica
+    return [
+        potencia_modular(int.from_bytes(b"\x01" + letras[i : i + cabe - 1]), e, n)
+        for i in range(0, len(letras), cabe - 1)
+    ]
+
+
+def descifrar_por_trozos(trozos, privada):
+    n, d = privada
+    letras = b""
+    for trozo in trozos:
+        numero = potencia_modular(trozo, d, n)
+        letras += numero.to_bytes((numero.bit_length() + 7) // 8)[1:]
+    return letras.decode()
+
+
+def cifrar_letras(mensaje, publica):
+    n, e = publica
+    return [potencia_modular(ord(letra), e, n) for letra in mensaje]
+
+
+def descifrar_con_primos(cifrado, d, p, q):
+    con_p = potencia_modular(cifrado % p, d % (p - 1), p)
+    con_q = potencia_modular(cifrado % q, d % (q - 1), q)
+    numero = desde_restos([con_p, con_q], [p, q])
+    return numero.to_bytes((numero.bit_length() + 7) // 8).decode()
 
 
 __all__ = list(DE_VARIANTES)

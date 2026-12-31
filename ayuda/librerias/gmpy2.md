@@ -108,8 +108,8 @@ El número que, multiplicado por `a`, deja resto 1 al dividir entre `m`.
 ```python
 import gmpy2
 
-inverso = gmpy2.invert(3, 11)
-inverso, 3 * inverso % 11
+vuelta = gmpy2.invert(3, 11)
+vuelta, 3 * vuelta % 11
 ```
 
 ```salida
