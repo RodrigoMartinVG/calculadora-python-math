@@ -337,22 +337,22 @@ Cuatro problemas, de menos a más, y al final una función con un fallo, para ro
 
 Desde la playa se ven dos faros. Uno se enciende por primera vez en el segundo 3, y después cada 4. El otro, en el segundo 1, y después cada 7. ¿Cuándo se encienden a la vez?
 
-Escribe `a_la_vez`, que recibe cuándo se enciende cada uno por primera vez y cada cuánto lo repite, y devuelve el primer segundo en el que coinciden. Ojo: antes de su primera vez, un faro está apagado. Los tiempos no comparten divisores.
+Escribe `los_dos_encendidos`, que recibe cuándo se enciende cada uno por primera vez y cada cuánto lo repite, y devuelve el primer segundo en el que coinciden. Ojo: antes de su primera vez, un faro está apagado. Los tiempos no comparten divisores.
 
 ```problema
 clase: Usarlo
-casos: a_la_vez([3, 1], [4, 7]) = 15; a_la_vez([9, 1], [4, 7]) = 29; a_la_vez([30, 1], [4, 7]) = 50; a_la_vez([0, 0], [3, 5]) = 0; a_la_vez([29, 1], [4, 7]) = 29; a_la_vez([2, 3, 2], [3, 5, 7]) = 23
+casos: los_dos_encendidos([3, 1], [4, 7]) = 15; los_dos_encendidos([9, 1], [4, 7]) = 29; los_dos_encendidos([30, 1], [4, 7]) = 50; los_dos_encendidos([0, 0], [3, 5]) = 0; los_dos_encendidos([29, 1], [4, 7]) = 29; los_dos_encendidos([2, 3, 2], [3, 5, 7]) = 23
 pista: Este código ya acierta en el primer caso. En el segundo dice 1, y el primer faro no se enciende hasta el 9.
 pista: Si la respuesta es menor que `max(primeras)`, súmale una vuelta entera de todos a la vez, y otra, hasta que llegue.
 ```
 
 ```empieza
-def a_la_vez(primeras, cada):
+def los_dos_encendidos(primeras, cada):
     return desde_restos(primeras, cada)
 ```
 
 ```resuelto
-def a_la_vez(primeras, cada):
+def los_dos_encendidos(primeras, cada):
     segundo = desde_restos(primeras, cada)
     vuelta = 1
     for tiempo in cada:

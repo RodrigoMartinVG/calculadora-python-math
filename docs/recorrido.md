@@ -1130,7 +1130,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **En la práctica:** `pow(base, exp, m)`.
 - **Se mide:** exponentes de cientos de cifras.
 - **Una costumbre:** no enseñar los secretos: ni en un mensaje de error ni en un `print`.
-- **Resolver:** quien escucha prueba todos los números (`espiar`), las últimas cifras de una torre de potencias (`torre_de_potencias`), una prueba rápida de que un número no es primo (`no_es_primo_seguro`) y en qué se convierte una contraseña antes de guardarla (`huella`).
+- **Resolver:** quien escucha prueba todos los números (`espiar`), las últimas cifras de una torre de potencias (`torre_de_potencias`), una prueba rápida de que un número no es primo (`no_es_primo_seguro`) y en qué se convierte una contraseña antes de guardarla (`huella_de`).
 - **Rómpelo:** se queda también con el resto del exponente, que no es una hora. De ahí sale la idea con la que se abre el candado de la 10.8.
 
 ### 10.5 Teorema chino del resto
@@ -1148,7 +1148,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **En la práctica:** `crt`, de SymPy.
 - **Se mide:** relojes cada vez más grandes, con la oficial y a saltos.
 - **Una costumbre:** hacer una sola vez lo que no cambia.
-- **Resolver:** cuándo se encienden dos faros a la vez (`a_la_vez`), los días sin nadie de guardia (`sin_guardia`), números seguidos con un divisor a medida (`seguidos`) y multiplicar números enormes por trozos (`multiplicar_por_relojes`).
+- **Resolver:** cuándo se encienden dos faros a la vez (`los_dos_encendidos`), los días sin nadie de guardia (`sin_guardia`), números seguidos con un divisor a medida (`seguidos`) y multiplicar números enormes por trozos (`multiplicar_por_relojes`).
 - **Rómpelo:** salta tanto como el último reloj, y estropea los de antes. Con el ejemplo de la excursión acierta por casualidad.
 
 ### 10.6 Generador pseudoaleatorio

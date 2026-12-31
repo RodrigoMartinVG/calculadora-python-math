@@ -459,17 +459,17 @@ potencia_modular(2, 22, 23) = 1
 
 Una web bien hecha no guarda tu contraseña. Guarda lo que sale de una cuenta que no se puede deshacer, y cada vez que entras la repite y mira si da lo mismo. Si le roban los datos, no se llevan ninguna contraseña.
 
-Escribe `huella`. Primero convierte el texto en un solo número: por cada letra, lo que llevas por 256, más el `ord` de la letra. Después eleva 5 a ese número, en un reloj de 1 000 003 horas.
+Escribe `huella_de`. Primero convierte el texto en un solo número: por cada letra, lo que llevas por 256, más el `ord` de la letra. Después eleva 5 a ese número, en un reloj de 1 000 003 horas.
 
 ```problema
 clase: Combinarlo
-casos: huella("GATO") = 735775; huella("GATA") = 616559; huella("TOGA") = 262338; huella("A") = 601126; huella("") = 1
+casos: huella_de("GATO") = 735775; huella_de("GATA") = 616559; huella_de("TOGA") = 262338; huella_de("A") = 601126; huella_de("") = 1
 pista: Este código suma los números de las letras. ¿Qué pasa con GATO y con TOGA?
 pista: `numero = numero * 256 + ord(letra)`: es como leer un número cifra a cifra, con 256 en lugar de 10.
 ```
 
 ```empieza
-def huella(clave):
+def huella_de(clave):
     numero = 0
     for letra in clave:
         numero = numero + ord(letra)
@@ -477,7 +477,7 @@ def huella(clave):
 ```
 
 ```resuelto
-def huella(clave):
+def huella_de(clave):
     numero = 0
     for letra in clave:
         numero = numero * 256 + ord(letra)
