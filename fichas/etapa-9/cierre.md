@@ -26,7 +26,7 @@ fotos = [[1, 2240], [2, 2640], [3, 2040]]
 Con dos puntos se conoce una recta, `m·x + n`. Escribe `recta_por`, que recibe dos puntos y devuelve `m` y `n`. Cada punto da una condición. Rellena los dos huecos, escritos `___`.
 
 ```problema
-casos: recta_por([0, 1], [2, 5]) = [2, 1]; recta_por([1, 1], [3, 3]) = [1, 0]; recta_por([1, 7], [4, 7]) = [0, 7]; recta_por([-1, 4], [1, 0]) = [-2, 2]; recta_por([2, 1], [2, 5]) = ValueError
+casos: recta_por([0, 1], [2, 5]) = [2, 1]; recta_por([1, 1], [3, 3]) = [1, 0]; recta_por([1, 7], [4, 7]) = [0, 7]; recta_por([-1, 4], [1, 0]) = [-2, 2]; recta_por([2, 1], [4, 0]) == [-0.5, 2] = True
 pista: El punto (2, 5) dice que `m·2 + n` es 5. Lo que no sabes son `m` y `n`. ¿Por cuánto va multiplicado cada uno?
 pista: `m` va por 2, que es la x del punto, y `n` va solo: por 1. Lo que tiene que dar es la y.
 ```

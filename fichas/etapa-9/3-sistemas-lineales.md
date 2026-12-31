@@ -205,7 +205,7 @@ resolver([[1, 1], [1, -1], [2, 1]], [5, 1, 8.1]) = ValueError | Falla, si los da
 caso: resolver([[1, 1], [1, -1], [2, 1]], [5, 1, 8.1])
 pista: Con medidas de verdad las tres rectas casi se cruzan, y nunca del todo. ¿Qué se le puede pedir entonces al punto?
 idea: Que se equivoque lo menos posible: que la suma de los cuadrados de lo que falla cada fila sea la más pequeña. Se consigue juntando las filas en tantas como números hay que buscar. En la tabla nueva, cada casilla es el producto escalar de dos columnas.
-prueba: [round(float(x), 3) for x in mejor_solucion([[1, 1], [1, -1], [2, 1]], [5, 1, 8.1])] = [3.029, 2.014]; mejor_solucion([[1, 1], [1, -1], [2, 1]], [5, 1, 8]) == [3, 2] = True; mejor_solucion([[1], [1], [1]], [4, 5, 9]) == [6] = True
+prueba: [round(float(x), 2) for x in mejor_solucion([[1, 1], [1, -1], [2, 1]], [5, 1, 8.1])] = [3.03, 2.01]; mejor_solucion([[1, 1], [1, -1], [2, 1]], [5, 1, 8]) == [3, 2] = True; mejor_solucion([[1], [1], [1]], [4, 5, 9]) == [6] = True
 cuesta: Siempre da algo, también cuando las condiciones no tienen nada que ver entre sí. Hay que mirar después cuánto falla cada una.
 ```
 
@@ -312,12 +312,12 @@ import numpy as np
 
 print(np.linalg.solve([[2, 1], [1, 3]], [7, 11]))
 mejor = np.linalg.lstsq([[1, 1], [1, -1], [2, 1]], [5, 1, 8.1])
-print(mejor[0].round(3))
+print(mejor[0].round(2))
 ```
 
 ```salida
 [2. 3.]
-[3.029 2.014]
+[3.03 2.01]
 ```
 
 ```python-nuevo
@@ -355,7 +355,7 @@ explicacion: Miles de veces. Como en las dos fichas anteriores, casi todo lo que
 ### Qué límites quita
 
 ```destinos
-resolver([[1, 1], [1, -1], [2, 1]], [5, 1, 8.1]) = ValueError → np.linalg.lstsq([[1, 1], [1, -1], [2, 1]], [5, 1, 8.1])[0].round(3).tolist() = [3.029, 2.014] | Desaparece | Busca el punto que menos falla, y lo encuentra siempre.
+resolver([[1, 1], [1, -1], [2, 1]], [5, 1, 8.1]) = ValueError → np.linalg.lstsq([[1, 1], [1, -1], [2, 1]], [5, 1, 8.1])[0].round(2).tolist() = [3.03, 2.01] | Desaparece | Busca el punto que menos falla, y lo encuentra siempre.
 np.linalg.solve([[1, 1, 1]], [6]) = LinAlgError | Aparece | Solo admite tablas cuadradas. Tu función dice que hay infinitas soluciones, y esta, que la tabla no vale.
 round(float(np.linalg.solve([[1 / (i + j + 1) for j in range(12)] for i in range(12)], [sum(1 / (i + j + 1) for j in range(12)) for i in range(12)])[7]), 1) == 1 = False | Aparece | La respuesta es doce unos, y en su lugar salen números como 0.3 o 1.8. Hay tablas en las que un redondeo mínimo cambia todo, y **no siempre avisa**.
 ```

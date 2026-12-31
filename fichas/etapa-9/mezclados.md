@@ -31,7 +31,7 @@ def raciones(alimentos, objetivo):
 Un dron pasa por varios puntos, cada uno con sus coordenadas, que pueden ser dos, tres o las que sean. Escribe `en_linea`, que dice si todos están en la misma recta.
 
 ```problema
-casos: en_linea([[1, 1], [2, 3], [3, 5]]) = True; en_linea([[1, 1], [2, 3], [3, 6]]) = False; en_linea([[1, 2, 3], [2, 4, 6], [4, 8, 12]]) = True; en_linea([[1, 0, 0], [0, 1, 0], [0, 0, 1]]) = False; en_linea([[5, 5], [5, 5], [7, 1]]) = True; en_linea([[0, 1], [1, 1], [2, 1], [3, 2]]) = False
+casos: en_linea([[1, 1], [2, 3], [3, 5]]) = True; en_linea([[1, 1], [2, 3], [3, 6]]) = False; en_linea([[1, 2, 3], [2, 4, 6], [4, 8, 12]]) = True; en_linea([[1, 0, 0], [0, 1, 0], [0, 0, 1]]) = False; en_linea([[5, 5], [5, 5], [7, 1]]) = True; en_linea([[4, 9], [4, 9]]) = True; en_linea([[0, 1], [1, 1], [2, 1], [3, 2]]) = False
 pista: Mira los puntos desde el primero: cuánto hay que moverse para llegar a cada uno. Si están en línea, ¿en qué se parecen todos esos movimientos?
 pista: Todos van en la misma dirección, así que dicen lo mismo: su rango es 1, o 0 si no hay que moverse. Este código calcula el rango de los puntos, y no el de los movimientos. Réstale a cada uno el primero.
 ```

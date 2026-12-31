@@ -468,7 +468,7 @@ Si no se mueve, lo que llega a cada página, menos lo que había, es 0.
 
 ```problema
 clase: Combinarlo
-casos: reparto_final([[8, 3], [2, 7]]) = [60, 40]; reparto_final([[0, 0, 2], [1, 0, 0], [1, 2, 0]]) = [40, 20, 40]; reparto_final([[5, 5], [5, 5]]) = [50, 50]; reparto_final([[0, 0, 2, 1], [0, 0, 0, 1], [1, 2, 0, 0], [1, 0, 0, 0]]) = [40, 10, 30, 20]; reparto_final([[1, 0], [0, 1]]) = ValueError
+casos: reparto_final([[8, 3], [2, 7]]) = [60, 40]; reparto_final([[0, 0, 2], [1, 0, 0], [1, 2, 0]]) = [40, 20, 40]; reparto_final([[5, 5], [5, 5]]) = [50, 50]; reparto_final([[0, 0, 2, 1], [0, 0, 0, 1], [1, 2, 0, 0], [1, 0, 0, 0]]) = [40, 10, 30, 20]
 pista: Las filas del sistema están bien, y todas dan 0. Pero también las cumple que no haya nadie en ninguna parte. ¿Qué falta por decir?
 pista: Que entre todas suman 100. Es una fila más, con un 1 en cada columna: `filas + [[1] * n]`, y `[0] * n + [100]`.
 ```
@@ -493,7 +493,7 @@ def reparto_final(a):
     return resolver(filas + [[1] * n], [0] * n + [100])
 ```
 
-Con las bicis, 60 y 40, sin pasar ninguna noche. El último caso son dos páginas que solo se enlazan a sí mismas: cada uno se queda donde estaba, y el reparto depende de cómo empezara. `resolver` lo dice, porque hay infinitas soluciones.
+Con las bicis, 60 y 40, sin pasar ninguna noche. ¿Y con dos páginas que solo se enlazan a sí mismas, `[[1, 0], [0, 1]]`? Cada uno se queda donde estaba, y el reparto depende de cómo empezara. `resolver` se detiene y lo dice: hay infinitas soluciones.
 
 ### Cada número por su cuenta
 

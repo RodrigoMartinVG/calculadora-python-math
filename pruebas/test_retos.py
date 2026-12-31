@@ -122,6 +122,26 @@ IGUALES = {
 
 # Lo mismo para los problemas, por el nombre de su función.
 IGUALES_PROBLEMAS = {
+    # Da igual desde qué punto se mire.
+    "en_linea": {
+        "primero = puntos[0] → primero = puntos[1]",
+        "primero = puntos[0] → primero = puntos[-1]",
+    },
+    # El de abajo de una fracción es 1 o más.
+    "vuelve_con_enteros": {"x.denominator == 1 → x.denominator <= 1"},
+    # Todas las columnas suman lo mismo.
+    "reparto_final": {
+        "sum((fila[0] for fila in a)) → sum((fila[1] for fila in a))",
+        "sum((fila[0] for fila in a)) → sum((fila[-1] for fila in a))",
+    },
+    # Para ver la diferencia haría falta una tabla de más de cien filas.
+    "cuantas_para_volver": {
+        "range(1, 101) → range(1, 100)",
+        "range(1, 101) → range(1, 102)",
+    },
+    "final_de_fibonacci": {"n % 2 == 1 → n % 2 >= 1"},
+    # La última pareja acaba donde acaba la lista, y de las demás solo se cogen dos.
+    "descifrar": {"pareja = numeros[i:i + 2] → pareja = numeros[i:i + 3]"},
     # Todas las filas miden lo mismo.
     "sabiendo": {"len(a[0]) → len(a[-1])"},
     "tickets_que_faltan": {"len(tickets[0]) → len(tickets[-1])"},

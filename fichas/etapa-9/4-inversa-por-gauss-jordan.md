@@ -174,7 +174,7 @@ Con esto, las tres funciones son la misma. Si a la derecha va una columna, es `r
 ```limite
 inversa([[1, 2], [2, 4]]) = ValueError | Correcto. Aplasta todos los puntos en una línea, y de ahí no se vuelve.
 inversa([[0, 1], [1, 0]]) == [[0, 1], [1, 0]] = True | Correcto. Cambia x por y. Si lo haces dos veces, vuelves a estar como al principio: es su propia inversa.
-round(float(inversa([[1, 1], [1, 1.001]])[0][0])) = 1001 | Correcto, pero ojo. La tabla casi aplasta los puntos. Para deshacerlo hay que multiplicar por mil, y también se multiplica por mil cualquier error que traigan los datos.
+round(float(inversa([[1, 1], [1, 1.01]])[0][0])) = 101 | Correcto, pero ojo. La tabla casi aplasta los puntos. Para deshacerlo hay que multiplicar por cien, y también se multiplica por cien cualquier error que traigan los datos.
 inversa([[1, 2], [3, 4], [5, 6]])[0] = [-3, 2] | Falla. No es cuadrada, y devuelve una tabla sin sentido. No avisa.
 ```
 
