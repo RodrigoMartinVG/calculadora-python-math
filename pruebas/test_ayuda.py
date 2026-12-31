@@ -3,6 +3,7 @@
 Los ejemplos de Consulta los ejecuta `ejemplos.mjs`, con el Python de la web y sus librerías.
 """
 
+import ast
 import doctest
 import json
 import keyword
@@ -45,6 +46,18 @@ def test_el_paseo(ejecutar):
     assert [r["valor"] for r in resultados] == valores
     assert resultados[1]["salida"] == "El área es 144\n"
     assert "máximo común divisor" in resultados[4]["salida"]
+
+
+def test_ningun_ejemplo_tapa_un_algoritmo():
+    """Si se añade a un cuaderno, los bloques de después se quedarían sin la función."""
+    for ruta in (RAIZ / "ayuda").rglob("*.md"):
+        for codigo in re.findall(r"^```python\n(.*?)^```$", ruta.read_text(), re.M | re.S):
+            nombrados = {
+                nodo.id
+                for nodo in ast.walk(ast.parse(codigo))
+                if isinstance(nodo, ast.Name) and isinstance(nodo.ctx, ast.Store)
+            }
+            assert not nombrados & {*algoritmos.__all__}, (ruta.name, codigo)
 
 
 def test_los_nombres_que_un_archivo_no_puede_tener():

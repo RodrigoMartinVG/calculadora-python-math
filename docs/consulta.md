@@ -6,14 +6,15 @@ Aprender enseña una cosa detrás de otra. En Consulta se entra con una pregunta
 
 ## Ordenada por lo que se quiere hacer
 
-Ocho temas. Cada uno junta sus recetas, sus algoritmos y sus librerías, y cabe en una pantalla: se ven los nombres, y lo demás se abre.
+Nueve temas. Cada uno junta sus recetas, sus algoritmos y sus librerías, y cabe en una pantalla: se ven los nombres, y lo demás se abre.
 
 | Tema | Algoritmos | Librerías |
 |---|---|---|
 | **Números y cálculo exacto** | `raiz`, `heron`, `potencia`, `multiplicar`, `a_base`, `cifras_binarias`, `evaluar` | `math`, `fractions`, `decimal`, `gmpy2` |
 | **Divisores y primos** | `mcd`, `es_primo`, `factorizar`, `divisores`, `es_perfecto`, `criba` | `math`, `sympy` |
 | **Listas: buscar y ordenar** | `buscar_maximo`, `buscar`, `buscar_ordenada`, `insercion`, `mezclar`, `mergesort`, `acumular`, `mejor_tramo` | `bisect`, `collections`, `itertools` |
-| **Combinaciones y azar** | `pascal`, `factorial`, `permutaciones`, `subconjuntos` | `random`, `itertools`, `math` |
+| **Textos y palabras** | `subsecuencia`, `distancia` | `difflib`, `collections` |
+| **Combinaciones y azar** | `pascal`, `factorial`, `permutaciones`, `subconjuntos`, `fibonacci`, `particiones`, `monedas` | `random`, `itertools`, `math` |
 | **Matrices y ecuaciones** | `producto_escalar`, `transpuesta`, `sumar`, `traza`, `producto`, `determinante` | `numpy`, `sympy`, `scipy` |
 | **Funciones y gráficas** | `biseccion` | `matplotlib`, `sympy`, `scipy`, `math` |
 | **Redes y simulaciones** | `vida`, `vecinos`, `hanoi` | `networkx`, `random` |
@@ -78,3 +79,4 @@ Un enlace a otra página se escribe `[numpy](libreria/numpy)`, `[mcd](algoritmo/
 | 14 | Los temas, los 21 algoritmos que había y siete librerías enteras: `math`, `fractions`, `random`, `itertools`, `numpy`, `sympy` y `matplotlib` |
 | 15 | Las variantes, en la página de cada algoritmo, y cuatro algoritmos más: `es_perfecto`, `sumar`, `traza` y `buscar` |
 | 19 | Enteras también `decimal`, `statistics`, `collections`, `bisect`, `networkx`, `scipy`, `pandas` y `gmpy2`. Hasta entonces decían qué son y traían un ejemplo |
+| 29 | El tema «Textos y palabras» y la librería `difflib`: hasta la etapa 7 no había ningún algoritmo de textos |

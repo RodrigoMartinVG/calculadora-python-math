@@ -148,24 +148,24 @@ from itertools import groupby
 
 ### Pagar justo con estas monedas
 
-Se prueban todos los grupos: de una moneda, de dos, de tres… El primero que suma lo que se busca usa las menos posibles.
+Aquí las monedas son las que tienes, y cada una se usa una vez. Se prueban todos los grupos: de una, de dos, de tres… El primero que suma lo que se busca usa las menos posibles. Si de cada una hay las que hagan falta, tu [monedas](algoritmo/monedas).
 
 ```python
 from itertools import combinations
 
-monedas = [1, 2, 2, 5, 10, 20]
+tengo = [1, 2, 2, 5, 10, 20]
 busco = 14
 
 
-def pagar(monedas, busco):
-    for cuantas in range(1, len(monedas) + 1):
-        for grupo in combinations(monedas, cuantas):
+def pagar(tengo, busco):
+    for cuantas in range(1, len(tengo) + 1):
+        for grupo in combinations(tengo, cuantas):
             if sum(grupo) == busco:
                 return grupo
     return None
 
 
-pagar(monedas, busco)
+pagar(tengo, busco)
 ```
 
 ```salida

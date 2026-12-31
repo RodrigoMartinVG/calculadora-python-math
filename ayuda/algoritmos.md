@@ -657,3 +657,91 @@ determinante([[1, 2, 3], [4, 5, 6], [7, 8, 9]]), abs(numpy.linalg.det([[1, 2, 3]
 ```salida
 (0, np.True_)
 ```
+
+## fibonacci
+
+recibe: un entero desde 0, y un diccionario vacío
+da: un entero
+
+Python no lo trae, pero sí lo de recordar: `@cache`, de `functools`, encima de la función escrita sin cuaderno. Con números de más de 900, `sympy.fibonacci`.
+
+```python
+import sympy
+
+fibonacci(30, {}), sympy.fibonacci(30)
+```
+
+```salida
+(832040, 832040)
+```
+
+## particiones
+
+recibe: cuántas cosas hay, el tamaño del grupo más grande, y un diccionario vacío
+da: un entero, de cuántas maneras se parten
+
+En Python es `partition`, de `sympy`. Para verlas una a una, `partitions`, de `sympy.utilities.iterables`.
+
+```python
+from sympy import partition
+
+particiones(100, 100, {}), partition(100)
+```
+
+```salida
+(190569292, 190569292)
+```
+
+## monedas
+
+recibe: una cantidad entera, y la lista de lo que vale cada moneda
+da: un entero, o infinito si no se puede
+
+En Python se usa `milp`, de `scipy.optimize`. Es más lento con cantidades pequeñas, pero admite más condiciones: cuántas monedas hay de cada una, por ejemplo.
+
+```python
+from scipy.optimize import LinearConstraint, milp
+
+justo = LinearConstraint([[1, 3, 4]], 6, 6)
+monedas(6, [1, 3, 4]), round(milp([1, 1, 1], constraints=justo, integrality=[1, 1, 1]).fun)
+```
+
+```salida
+(2, 2)
+```
+
+## subsecuencia
+
+recibe: dos textos
+da: un texto
+
+En Python está `difflib`, que compara y además escribe los cambios. No busca siempre lo más largo: prefiere los trozos seguidos, que se leen mejor.
+
+```python
+from difflib import SequenceMatcher
+
+trozos = SequenceMatcher(None, "ABCBDAB", "BDCABA").get_matching_blocks()
+subsecuencia("ABCBDAB", "BDCABA"), "".join("ABCBDAB"[t.a : t.a + t.size] for t in trozos)
+```
+
+```salida
+('BCBA', 'ABA')
+```
+
+## distancia
+
+recibe: dos palabras
+da: un entero
+
+En Python no viene contado así. `get_close_matches`, de `difflib`, sirve para lo que más se usa: buscar en una lista la palabra que más se parece.
+
+```python
+from difflib import get_close_matches
+
+ciudades = ["Málaga", "Madrid", "Mérida"]
+min(ciudades, key=lambda una: distancia("Madird", una)), get_close_matches("Madird", ciudades, 1)
+```
+
+```salida
+('Madrid', ['Madrid'])
+```
