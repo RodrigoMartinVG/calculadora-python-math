@@ -1210,71 +1210,125 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 
 **Pregunta de apertura.** ¿Por qué guardar los mismos datos de otra forma cambia tanto la velocidad?
 
-**Problema de cierre.** Las diez palabras más repetidas de un texto, sin ordenarlas todas.
+**Presentación.** Escribes tres letras en el móvil y sale el contacto que buscabas, entre miles. En un montón de tarjetas tardarías una tarde. El móvil no mira más deprisa: es que **casi no mira**. Sabe dónde está cada cosa por cómo la guardó. Hasta ahora todo iba en listas, y una lista sabe hacer muy bien una cosa: ir a la posición 7. Si le preguntas otra, como «¿está Ana?» o «¿quién es la más urgente?», tiene que mirarlo todo. En esta etapa se construyen seis maneras de guardar, y cada una contesta al instante una pregunta distinta. Tres de ellas saben hacer lo mismo, `poner` y `quitar`, y solo cambia quién sale: la última que entró, la primera o la más pequeña.
+
+**Problema de cierre.** Las diez palabras más repetidas de un texto, sin ordenarlas todas. Hacen falta dos estructuras: una para contar y otra para elegir.
 
 **El laboratorio gana.** Construir y usar estructuras propias, y las de Python: `deque`, `dict` y `heapq`.
 
-**La web tiene que aprender.** Objetos que apuntan a otros objetos, y varias órdenes seguidas sobre uno mismo.
+**La web tiene que aprender.** Objetos que apuntan a otros objetos: se ven con sus flechas, y uno al que ya nadie apunta se queda suelto, sin desaparecer.
+
+**Respuesta.** Porque guardar es adelantar trabajo. Una lista lo deja todo para cuando preguntas; una tabla o un árbol hacen un poco cada vez que entra algo, y luego contestan casi sin mirar. No hay una mejor: cada una contesta bien **una** pregunta y mal las demás. Por eso se elige al revés de como parece: primero qué le vas a preguntar, y después cómo guardarlo.
+
+**Problemas mezclados.** Lo que se ha usado hace poco (`recientes`), el tramo más largo sin letras repetidas (`tramo_sin_repetir`), el más alto que se ve en cada momento desde un tren (`el_mas_alto`), quitar cifras para que quede el número más pequeño (`quitar_cifras`), qué se imprime y cuándo (`cuando_se_imprime`) y las dos horas más cercanas de una agenda (`las_mas_cercanas`).
 
 ### 11.1 Pila
 
-`Pila()`
+`equilibrados(texto)`, con `Pila()`
 
-- **Sabrás explicar por qué** para cerrar paréntesis hay que recordar el último que se abrió.
+- **Sabrás explicar por qué** para cerrar un paréntesis hay que recordar el último que se abrió.
+- **Se empieza por** cajas dentro de cajas. La última que abres es la primera que hay que cerrar.
 - **Python nuevo:** `pop`, `__len__`.
-- **Dibujo:** casillas. *Pregunta:* ¿Qué sale ahora?
-- **Cambiar:** comprobar si los paréntesis están equilibrados.
-- **Al límite:** Quitar de una pila vacía es un error.
+- **Dibujo:** la pila, de abajo arriba, y el texto con lo que ya se ha leído. *Pregunta:* ¿Cuál tiene que cerrarse ahora? *Deja tocar:* el texto.
+- **Cambiar:** decir en qué lugar está el fallo (`donde_falla`).
+- **Al límite:** Cien mil paréntesis abiertos a la vez no son un problema. Uno que va entre comillas lo confunde. Quitar de una pila vacía es un error.
+- **Se resuelve:** saltarse lo que va entre comillas (`equilibrados_en_codigo`).
+- **Variantes:** con una lista suelta, sin clase (`equilibrados_con_lista`), y borrando parejas hasta que no quede nada (`equilibrados_borrando`).
+- **En la práctica:** una lista de Python ya es una pila. Y para leer datos de verdad, `json`.
+- **Se mide:** un texto con cien mil parejas, con la tuya y con `json.loads`.
+- **Una costumbre:** poner nombre a lo que se hace, y no a cómo está hecho.
+- **Resolver:** una calculadora que recibe la operación al final (`calcular_al_reves`), una ruta de carpetas con idas y vueltas (`ruta_corta`), deshacer y rehacer (`deshacer`) y cuántos días faltan para que haga más calor (`hasta_que_suba`).
+- **Rómpelo:** cierra lo que haya arriba, sin mirar si es su pareja.
 
 ### 11.2 Cola
 
-`Cola(capacidad)`
+`quien_queda(personas, cada)`, con `Cola(sitios)`
 
-- **Sabrás explicar por qué** quitar del principio de una lista normal obliga a mover todo.
+- **Sabrás explicar por qué** quitar del principio de una lista normal obliga a mover todo, y cómo se evita sin mover a nadie.
+- **Se empieza por** un corro que echa a suertes: se cuenta hasta tres, y a quien le toca, se va. ¿Quién queda?
 - **Python nuevo:** `deque`.
-- **Dibujo:** casillas. *Compara:* una lista normal y una cola circular.
-- **Cambiar:** que crezca al llenarse.
-- **Al límite:** Quitar cuando está vacía devuelve un dato viejo sin avisar.
+- **Dibujo:** los sitios en círculo, y una marca que dice quién va primero. Nadie se levanta: se mueve la marca. *Compara:* lo que se mueve con una lista normal y con la cola. *Pregunta:* ¿Quién se va ahora? *Deja tocar:* cuántas personas y hasta cuánto se cuenta.
+- **Cambiar:** en qué orden se van (`orden_de_salida`).
+- **Al límite:** Contar hasta mil millones no termina. Quitar cuando está vacía devuelve un dato viejo sin avisar. Llena, se niega.
+- **Se resuelve:** no dar vueltas enteras (`quien_queda_contando_mucho`), y una cola que crece al llenarse y avisa si está vacía (`ColaQueCrece`).
+- **Variantes:** con una lista y `pop(0)` (`quien_queda_con_lista`), y sin corro, con una cuenta (`quien_queda_sin_corro`).
+- **En la práctica:** `deque`, con `rotate` y `maxlen`.
+- **Se mide:** un corro de cien mil, con la tuya y con `deque`.
+- **Una costumbre:** no guardar dos veces lo mismo.
+- **Resolver:** repartir el procesador a ratos (`turnos`), las últimas líneas de un archivo (`las_ultimas`), cuánto se espera en una ventanilla (`esperas`) y la primera letra que no se repite (`primera_sola`).
+- **Rómpelo:** guarda dónde acaba en lugar de cuántos hay, y una cola llena parece vacía.
 
 ### 11.3 Lista enlazada
 
-`ListaEnlazada()`
+`ordenar_enlazando(numeros)`, con `Nodo(valor, siguiente)`
 
-- **Sabrás explicar por qué** insertar no mueve nada, pero buscar obliga a recorrer.
+- **Sabrás explicar por qué** insertar no mueve nada, pero buscar el sitio obliga a recorrer.
+- **Se empieza por** una sala de espera sin números: cada persona solo sabe quién va detrás de ella. Llega otra, y hay que colarla en su hora.
 - **Python nuevo:** objetos que apuntan a otros, `is`, `is not`.
-- **Dibujo:** nodos. *Enseña el fallo:* Cambia las flechas en el orden equivocado y pierdes el resto.
-- **Cambiar:** quitar un elemento.
-- **Al límite:** Apuntar al propio nodo crea un bucle sin fin.
+- **Dibujo:** los nodos con sus flechas. *Enseña el fallo:* cambia las flechas en el orden equivocado y pierdes el resto. *Pregunta:* ¿Detrás de quién va? *Deja tocar:* los números.
+- **Cambiar:** quitar un elemento (`sin_el`).
+- **Al límite:** Con tres mil números que ya vienen en orden no acaba: cada uno recorre toda la cadena. Al revés, es instantáneo. Los repetidos no se pierden.
+- **Se resuelve:** recordar dónde se puso el último (`ordenar_con_dedo`).
+- **Variantes:** con un nodo de mentira delante, que quita un `if` (`ordenar_con_nodo_falso`), y con las flechas guardadas como posiciones en una lista (`ordenar_con_posiciones`).
+- **En la práctica:** casi nunca en Python. `insort` mueve todo, y aun así gana.
+- **Se mide:** meter números en orden, enlazando y con `insort`.
+- **Una costumbre:** guardar lo que vas a perder antes de soltarlo.
+- **Resolver:** dar la vuelta a las flechas (`dar_la_vuelta`), juntar dos cadenas ordenadas sin crear ningún nodo (`juntar_cadenas`), el tercero por el final en una sola pasada (`por_el_final`) y saber si una cadena se muerde la cola (`da_vueltas`).
+- **Rómpelo:** no mira si va delante de todos.
 
 ### 11.4 Tabla hash
 
-`Tabla(casillas)`
+`contar(palabras, cuantas)`, con `Tabla(cuantas)`
 
 - **Sabrás explicar por qué** encontrar un dato no depende de cuántos haya.
-- **Python nuevo:** `hash`.
-- **Dibujo:** casillas. *Deja tocar:* Llena la tabla y mira cuándo empiezan los choques.
-- **Cambiar:** agrandarla cuando se llena.
-- **Al límite:** Con una sola casilla vuelve a ser una lista.
+- **Se empieza por** una oficina de paquetes con estanterías por la inicial. Va muy bien hasta que llegan veinte García.
+- **Python nuevo:** `hash`, y qué puede ser clave de un diccionario.
+- **Dibujo:** las casillas, con lo que ha caído en cada una. *Deja tocar:* cuántas casillas hay, y mira cuándo empiezan los choques. *Compara:* las palabras que se miran con la tabla y con una lista. *Pregunta:* ¿En qué casilla cae?
+- **Cambiar:** la primera palabra que se repite (`primera_repetida`).
+- **Al límite:** Con una sola casilla vuelve a ser una lista. Hay palabras hechas a propósito para caer todas en la misma. Con números no sabe qué hacer.
+- **Se resuelve:** agrandarla cuando se llena y empezar en un número al azar (`contar_con_tabla_que_crece`).
+- **Variantes:** buscando en una lista (`contar_buscando`), ordenando primero (`contar_ordenando`), y sin cadenas: si la casilla está ocupada, a la siguiente (`contar_a_saltos`).
+- **En la práctica:** `dict`, `set` y `Counter`, que por dentro son esto.
+- **Se mide:** contar un texto largo, con la tuya y con `Counter`.
+- **Una costumbre:** antes de elegir cómo guardar, escribir qué le vas a preguntar.
+- **Resolver:** dos números que sumen lo que se pide (`dos_que_suman`), palabras con las mismas letras (`mismas_letras`), los días seguidos sin fallar (`mejor_racha`) y cuántas personas hacen falta para que dos cumplan el mismo día (`primer_choque`).
+- **Rómpelo:** mira solo si la casilla está ocupada, y no por quién.
 
 ### 11.5 Árbol binario de búsqueda
 
-`ArbolBusqueda(valor)`
+`ordenar_con_arbol(numeros)`, con `ArbolBusqueda(valor)`
 
 - **Sabrás explicar por qué** el orden de llegada decide si es rápido.
+- **Se empieza por** adivinar un número preguntando «¿es más alto?». Cada respuesta quita la mitad. El árbol son las preguntas ya puestas.
 - **Python nuevo:** recursión con objetos, `max` de una lista que puede estar vacía.
-- **Dibujo:** nodos. *Enseña el fallo:* Inserta datos ya ordenados: el árbol se vuelve una lista.
-- **Cambiar:** recorrerlo en orden.
-- **Al límite:** 500 datos al azar caben en unos 16 pisos; ordenados, ocupan 500.
+- **Dibujo:** el árbol, y por dónde baja cada número. *Enseña el fallo:* con datos ya ordenados se vuelve una lista. *Pregunta:* ¿Hacia qué lado va? *Deja tocar:* el orden de llegada.
+- **Cambiar:** en cuántas preguntas se encuentra un número (`preguntas_hasta`).
+- **Al límite:** 500 datos al azar caben en unos 20 pisos; ordenados, ocupan 500, y con más de mil se queda sin sitio. Los repetidos se pierden. Sin números, falla.
+- **Se resuelve:** barajar antes, bajar sin llamarse a sí misma y contar los repetidos (`ordenar_con_arbol_barajando`).
+- **Variantes:** bajando con un bucle (`ordenar_con_arbol_bajando`), y partiendo por la mitad una lista ordenada (`ordenar_con_mitades`).
+- **En la práctica:** `bisect`, y los índices de las bases de datos, que son árboles más anchos.
+- **Se mide:** guardar en orden, con el árbol y con `insort`.
+- **Una costumbre:** dibujar un caso muy pequeño antes de escribir.
+- **Resolver:** todo lo que hay entre dos valores sin mirar el resto (`entre`), saber si un árbol está bien hecho (`bien_puesto`), el más plano posible (`el_mas_bajo`) y cuántos hay por debajo de uno (`cuantos_menores`).
+- **Rómpelo:** al bajar por un lado compara siempre con el de arriba del todo.
 
 ### 11.6 Montículo
 
-`Monticulo()`
+`los_menores(numeros, cuantos)`, con `Monticulo()`
 
 - **Sabrás explicar por qué** tener a mano el menor no exige ordenarlo todo.
+- **Se empieza por** una sala de urgencias. No importa el orden de los demás: solo quién entra ahora.
 - **Python nuevo:** `heapq`.
-- **Dibujo:** nodos. *Pregunta:* ¿Con quién se intercambia?
-- **Cambiar:** los k menores de una lista.
-- **Al límite:** Buscar un dato que no es el menor obliga a mirarlos todos.
+- **Dibujo:** el árbol y, debajo, la misma lista. Son la misma cosa. *Pregunta:* ¿Con quién se cambia? *Compara:* los cambios de sitio con los de ordenarlo todo. *Deja tocar:* los números.
+- **Cambiar:** los mayores, sin tocar el montículo (`los_mayores`).
+- **Al límite:** Pedir más de los que hay da los que hay. Con dos igual de urgentes entra antes quien va antes en el abecedario. Vacío, da un error que no se entiende.
+- **Se resuelve:** apuntar en qué orden llegó cada uno (`atender_por_llegada`).
+- **Variantes:** ordenando todo (`los_menores_ordenando`), y guardando solo los que hacen falta (`los_menores_de_paso`).
+- **En la práctica:** `heapq`, con `nsmallest` y `merge`.
+- **Se mide:** los diez menores de un millón, con la tuya, con `sorted` y con `heapq`.
+- **Una costumbre:** no hacer más de lo que te han pedido.
+- **Resolver:** juntar muchas listas ordenadas (`juntar_listas`), el de en medio según van llegando (`el_de_en_medio`), cuántas salas hacen falta (`salas`) y unir tablones pagando lo menos posible (`unir_tablones`).
+- **Rómpelo:** al bajar se cambia siempre con el de la izquierda.
 
 
 ## Etapa 12. Explorar
