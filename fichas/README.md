@@ -88,7 +88,7 @@ fallo: El {dicha} falta, pero hay otro antes.
 
 Cada respuesta equivocada explica qué tiene de malo. Se comprueba que todas tengan la suya y que la buena sea lo que pasa en el paso siguiente: su valor tiene que aparecer en alguna variable. Si no aparece tal cual, `comprobar: {expresión}` dice cómo se obtiene con las variables de ese paso y su `linea`.
 
-Una ficha puede hacer varias preguntas distintas: van en el mismo bloque, separadas por una línea en blanco. En `acierto` y en `fallo` también está `buena`, la respuesta correcta. En `comprobar` también están `fin`, con las variables del último paso, y `luego(3)`, con las de la próxima vez que se llegue a la línea 3.
+Una ficha puede hacer varias preguntas distintas: van en el mismo bloque, separadas por una línea en blanco. En `acierto` y en `fallo` también está `buena`, la respuesta correcta. En `comprobar` también están `fin`, con las variables del último paso, `luego(3)`, con las de la próxima vez que se llegue a la línea 3, y `devuelve`, lo que devuelve la función si ese paso es el último.
 
 En `comparar`, la primera línea dice qué se cuenta. Las demás son los métodos, y el de la ficha va al final:
 

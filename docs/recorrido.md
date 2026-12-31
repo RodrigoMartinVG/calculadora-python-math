@@ -725,62 +725,107 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 
 **Pregunta de apertura.** ¿Cuánto se ahorra guardando lo que ya se calculó?
 
+**Presentación.** Alguien te pregunta cuánto es 17 × 23. Haces la cuenta y contestas. Al rato te lo pregunta otra vez. ¿La haces de nuevo? Las funciones de la etapa anterior sí: no se acuerdan de nada, y algunas repiten la misma pregunta millones de veces. En esta apuntan cada respuesta, y antes de calcular miran si ya la tienen. Con eso, cuentas que tardarían siglos salen al momento.
+
 **Problema de cierre.** Un corrector que propone la palabra más parecida de una lista.
 
 **El laboratorio gana.** Contar particiones, optimizar y comparar textos. Los diccionarios se ven en «Lo que hay definido».
 
-**La web tiene que aprender.** Diccionarios y tablas que se rellenan, y llamadas que ya no se repiten.
+**La web tiene que aprender.** Diccionarios como dato y como variable, también con parejas como clave. Dibujar las llamadas que ya no se repiten, y tablas que se rellenan casilla a casilla. Seguir una función con `@cache`, que cuando ya sabe la respuesta no llega a llamarse.
+
+**Respuesta.** Casi todo, si las preguntas se repiten, y nada, si no se repiten. El trabajo deja de ser cuántas veces se pregunta y pasa a ser cuántas preguntas distintas hay. Hay dos maneras de recordar. De arriba abajo, con una función que se llama a sí misma y un cuaderno donde apunta: solo se calcula lo que hace falta, pero las llamadas se acumulan. Y de abajo arriba, con una tabla que se rellena desde lo más chico: no hay llamadas, pero se calcula todo. En las dos hay que saber lo mismo: con qué respuestas más chicas se contesta la grande, y qué hace que dos preguntas sean la misma.
+
+**Problemas mezclados.** La palabra que más se repite (`la_mas_usada`), el camino más barato por una cuadrícula (`paso_mas_barato`), trabajar sin dos días seguidos (`mejor_paga`), la furgoneta de la etapa anterior con cuarenta cajas (`mejor_carga_grande`), un texto sin espacios (`maneras_de_separar`) y los billetes del tren (`abonos`).
 
 ### 7.1 Fibonacci
 
 `fibonacci(n, vistos)`
 
 - **Sabrás explicar por qué** la versión directa repite los mismos cálculos miles de veces.
-- **Python nuevo:** diccionarios `{}`, `in`.
-- **Dibujo:** llamadas. *Compara:* el árbol sin memoria y con memoria.
-- **Cambiar:** la versión con un bucle y dos variables.
-- **Al límite:** Con números grandes, la recursión se queda sin espacio aunque recuerde.
+- **Se empieza por** una escalera que se sube de uno en uno o de dos en dos. Estás en el primer peldaño: ¿de cuántas maneras llegas al sexto? Contado desde el primer peldaño y no desde el suelo, sale justo el número de Fibonacci.
+- **Python nuevo:** diccionarios `{}`, `in`, `not in`. En la práctica, `@cache`.
+- **Dibujo:** el árbol de todas las preguntas. *Compara:* se encienden las que se hacen, y quedan en gris las que se ahorran. Debajo, el cuaderno. *Pregunta:* ¿Esta ya está apuntada?
+- **Cambiar:** con peldaños rotos, que no se pueden pisar. La versión con un bucle, que era lo previsto, da lo mismo, no hay nada que comprobar, y pasa a las variantes.
+- **Al límite:** Con un número negativo contesta un disparate. Con 1000, la recursión se queda sin espacio aunque recuerde. Y se fía de un cuaderno que venía escrito.
+- **Se resuelve:** negarse con los negativos, preguntar antes por los de en medio para que el cuaderno ya esté medio lleno, y no dejar que el cuaderno venga de fuera.
+- **Variantes:** sin apuntar nada (`fibonacci_sin_apuntar`), de abajo arriba con dos variables (`fibonacci_de_abajo_arriba`) y a saltos, doblando (`fibonacci_doblando`), que es la potencia rápida otra vez.
+- **En la práctica:** `@cache`, de `functools`: una línea encima de la función torpe.
+- **Se mide:** la misma función con `@cache` y sin él.
+- **Una costumbre:** no poner un diccionario como valor por defecto.
+- **Resolver:** los antepasados de un zángano (`antepasados`), cruzar perdiendo pocas vidas (`menos_vidas`), dos números que suman (`dos_que_suman`) y la cuenta más larga que acaba en 1 (`la_mas_larga`).
+- **Rómpelo:** la fórmula con la raíz de 5. Falta un caso: los números grandes.
 
 ### 7.2 Particiones de un entero
 
 `particiones(n, mayor, vistos)`
 
 - **Sabrás explicar por qué** cada forma usa la parte más grande, o no la usa.
-- **Python nuevo:** tuplas `(n, mayor)` como clave.
-- **Dibujo:** llamadas. *Pregunta:* ¿Esta llamada ya se calculó?
-- **Cambiar:** solo con partes distintas.
-- **Al límite:** Un negativo cuenta como 0 formas, y eso hace que todo encaje.
+- **Se empieza por** cinco personas que se reparten en mesas. Solo importa cuántas hay en cada una. Con una mesa grande o sin ella: cada camino deja otro reparto más chico.
+- **Python nuevo:** una pareja `(n, mayor)` como clave.
+- **Dibujo:** el cuaderno, puesto como una tabla: una fila por tamaño y una columna por personas. Las llamadas van saltando por ella, y solo se rellenan las casillas que hacen falta. *Pregunta:* ¿Esta llamada ya se calculó?
+- **Cambiar:** solo con mesas de tamaños distintos.
+- **Al límite:** Un negativo cuenta como 0 formas, y eso hace que todo encaje. Con una mesa de tamaño negativo no termina. Con 600 personas se queda sin espacio.
+- **Se resuelve:** cambiar `==` por `<=` (`particiones_comprobando`), y llenar la tabla de abajo arriba, con una sola fila (`particiones_por_tamanos`).
+- **Variantes:** sin apuntar (`particiones_sin_apuntar`) y con la cuenta de Euler (`particiones_de_euler`).
+- **En la práctica:** `partition` y `partitions`, de SymPy.
+- **Se mide:** `particiones` y `partition`.
+- **Una costumbre:** comprobar que las preguntas se repiten antes de apuntarlas.
+- **Resolver:** cajas de botellas (`maneras_de_embalar`), que nadie se siente solo (`sin_nadie_solo`), decir cuáles son (`que_mesas`) y caminos con calles cortadas (`caminos`).
+- **Rómpelo:** en la clave falta el tamaño. Falta un caso: dos preguntas distintas con la misma clave.
 
 ### 7.3 Cambio de monedas
 
 `monedas(total, valores)`
 
 - **Sabrás explicar por qué** tomar siempre la moneda mayor puede salir mal.
-- **Python nuevo:** `min`, infinito `math.inf`.
-- **Dibujo:** casillas. *Enseña el fallo:* 6 con monedas de 1, 3 y 4: la mayor primero usa tres, y bastan dos.
-- **Cambiar:** decir qué monedas se usan.
-- **Al límite:** Si no se puede formar, responde infinito.
+- **Se empieza por** una máquina que tiene que devolver 6 con monedas de 1, 3 y 4.
+- **Python nuevo:** `import math`, `math.inf` y `min`. Ya salieron en «En la práctica», que se puede saltar: aquí se explican otra vez.
+- **Dibujo:** casillas del 0 al total. En cada una, las monedas con las que se llega. *Pregunta:* ¿Desde qué casilla conviene llegar? *Enseña el fallo:* la mayor primero usa tres, y bastan dos.
+- **Cambiar:** contar de cuántas maneras se puede pagar, si importa el orden. Con monedas de 1 y 2 vuelve a salir Fibonacci. Decir qué monedas se usan, que era lo previsto, puede tener varias respuestas buenas, y pasa a los problemas con datos en los que solo hay una.
+- **Al límite:** Si no se puede formar, responde infinito. Con decimales falla. Con un millón no termina.
+- **Se resuelve:** contar en céntimos, y dar de una vez las monedas grandes que seguro hacen falta.
+- **Variantes:** la mayor primero (`monedas_la_mayor_primero`), que falla con algunas monedas, y por rondas (`monedas_por_rondas`).
+- **En la práctica:** `milp`, de SciPy: se dice qué se quiere, y no cómo buscarlo.
+- **Se mide:** `monedas` y `milp`, con cantidades cada vez más grandes.
+- **Una costumbre:** buscar un caso que lleve la contraria.
+- **Resolver:** sumar cuadrados (`cuadrados`), decir qué monedas (`cuales`), una sola de cada (`una_de_cada`) y la primera cantidad en la que falla la mayor primero (`donde_falla`).
+- **Rómpelo:** poner un número grande en lugar de infinito. Falta un caso: que no se pueda.
 
 ### 7.4 Subsecuencia común
 
 `subsecuencia(a, b)`
 
 - **Sabrás explicar por qué** cada casilla solo necesita a sus tres vecinas.
-- **Python nuevo:** `-=`.
-- **Dibujo:** tabla. *Pregunta:* ¿De qué vecina sale esta casilla?
-- **Cambiar:** solo el largo, sin recorrer hacia atrás.
-- **Al límite:** Puede haber varias respuestas igual de largas: devuelve una.
+- **Se empieza por** dos versiones de un archivo de cinco líneas. ¿Cuáles siguen estando, y en el mismo orden? Es lo que calcula un programa que enseña los cambios.
+- **Python nuevo:** una tabla de ceros hecha de una vez, y `-=`.
+- **Dibujo:** tabla, con una letra por fila y otra por columna. *Pregunta:* ¿De qué vecina sale esta casilla? Al final, el camino de vuelta y las líneas con su `-` y su `+`.
+- **Cambiar:** el trozo seguido más largo que comparten, que sirve para encontrar copias. Devolver solo el largo, que era lo previsto, es borrar líneas.
+- **Al límite:** Puede haber varias respuestas igual de largas: devuelve una. Una mayúscula ya es otra letra. Con dos textos largos no termina.
+- **Se resuelve:** pasar a minúsculas, y quitar antes el comienzo y el final que son iguales, que es lo que hacen los programas de verdad.
+- **Variantes:** sin apuntar (`subsecuencia_sin_apuntar`) y guardando los textos y no los largos (`subsecuencia_en_dos_filas`).
+- **En la práctica:** `difflib`, que viene con Python.
+- **Se mide:** `subsecuencia` y `SequenceMatcher`.
+- **Una costumbre:** comparar por trozos con sentido.
+- **Resolver:** si una palabra está escondida en otra (`se_esconde`), las letras que sobran para que se lea igual al revés (`sobran`), los libros que hay que mover (`libros_que_mover`) y la lista de cambios (`cambios`).
+- **Rómpelo:** quedarse con las letras que están en los dos. Falta un caso: las mismas letras en otro orden. Ir cogiendo la primera que coincide, que era lo previsto, puede dar otra respuesta igual de buena, y no se sabría si es un fallo. Se cuenta en «Entender».
 
 ### 7.5 Distancia de edición
 
 `distancia(a, b)`
 
 - **Sabrás explicar por qué** quitar, poner y cambiar son las tres vecinas de la tabla.
+- **Se empieza por** una palabra mal escrita. Alguien ha puesto «cero». ¿Quería decir «pero», «cerro» o «perro»? Hay que medir cuál está más cerca, en toques de teclado.
 - **Python nuevo:** `from … import`, `@cache`.
-- **Dibujo:** tabla. *Deja tocar:* Escribe dos palabras y sigue el camino de cambios.
-- **Cambiar:** que cambiar una letra cueste 2.
-- **Al límite:** Dos textos largos agotan las llamadas.
-
+- **Dibujo:** tabla. *Deja tocar:* Escribe dos palabras y sigue el camino de cambios. Las casillas a las que se llega otra vez se encienden sin volver a calcularse.
+- **Cambiar:** que dos letras cruzadas cuenten como un solo error, que es el más común al teclear. Que cambiar cueste 2, que era lo previsto, pasa a los problemas (`sin_cambiar`): es la ficha anterior con otras palabras.
+- **Al límite:** Dos textos largos agotan las llamadas. Una mayúscula o una tilde ya es un error.
+- **Se resuelve:** la tabla, de abajo arriba (`distancia_con_tabla`), y pasar antes a minúsculas y sin tildes (`distancia_sin_tildes`).
+- **Variantes:** sin recordar (`distancia_sin_apuntar`) y con un tope (`distancia_con_tope`), que no recuerda nada y no le hace falta.
+- **En la práctica:** `get_close_matches`, de `difflib`.
+- **Se mide:** buscar una palabra en una lista, con la tuya y con `get_close_matches`. No miden lo mismo, y con palabras muy parecidas pueden proponer otra.
+- **Una costumbre:** poner un límite a lo que se recuerda.
+- **Resolver:** solo quitar y poner (`sin_cambiar`), una palabra a medio escribir (`mientras_escribe`), nombres que pueden ser el mismo (`posibles_repetidos`) y decir qué cambios son (`que_cambiar`).
+- **Rómpelo:** comparar letra con letra. Falta un caso: que algo se corra de sitio.
 
 ## Etapa 8. Construir objetos
 

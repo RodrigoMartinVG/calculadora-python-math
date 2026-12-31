@@ -51,7 +51,18 @@ Las fichas nacen ya completas, con los nueve pasos y «Rómpelo». No habrá que
   - [x] Seis problemas mezclados, y el cierre: los cuadrados mágicos
   - [x] Una lectura de principio a fin. Encontró 42 cosas, y están corregidas. La más seria: la variante que se proponía para las tablas grandes tampoco podía con ellas
   - [x] Todo comprobado en Chrome, en Safari y en un teléfono simulado. Salió un fallo de verdad: en Safari, una función que se llama a sí misma sin parar dejaba Python sin funcionar hasta recargar. Corregido
-- [ ] Entrega 29. **La etapa 7, Recordar**: sus cinco fichas, los mezclados y el cierre. La web aprende a dibujar diccionarios, y llamadas que ya no se repiten
+- [ ] Entrega 29. **La etapa 7, Recordar**: sus cinco fichas, los mezclados y el cierre. En marcha
+  - [x] Qué lleva cada una, en [docs/recorrido.md](docs/recorrido.md#etapa-7-recordar)
+  - [x] Lo que la web tiene que aprender: un diccionario como dato, lo que una función trae de una librería, y las llamadas que ya no se repiten
+  - [x] Fibonacci, con las llamadas que se ahorran en gris
+  - [x] Particiones, con el cuaderno convertido en una tabla
+  - [x] Cambio de monedas, con lo que hace la función y lo que haría una caja con prisa
+  - [x] Subsecuencia común, con el camino de vuelta y lo que ha cambiado
+  - [x] Distancia de edición, con las casillas que hacen falta y las que no
+  - [x] Seis problemas mezclados, y el cierre: un corrector
+  - [x] En Consulta, un tema nuevo: «Textos y palabras», con la librería `difflib`
+  - [ ] Una lectura de principio a fin
+  - [ ] Todo comprobado en Chrome, en Safari y en un teléfono simulado
 - [ ] Entrega 30. **La etapa 8, Construir objetos**: sus cinco fichas, los mezclados y el cierre. La web aprende a enseñar código con clases, y un objeto por dentro
 - [ ] Recoger lo que digas del bloque
 
@@ -271,7 +282,7 @@ Las entregas de cada bloque se detallan al llegar, con lo aprendido en el anteri
 | 4. Buscar y ordenar | 5 de 5 |
 | 5. Acercarse | 7 de 7 |
 | 6. Recursión | 6 de 6 |
-| 7. Recordar | 0 de 5 |
+| 7. Recordar | 5 de 5 |
 | 8. Construir objetos | 0 de 5 |
 | 9. Transformar | 0 de 5 |
 | 10. Restos y secretos | 0 de 8 |
@@ -288,6 +299,8 @@ Lo que se decidió distinto de lo previsto, y por qué.
 
 | Fecha | Cambio | Motivo |
 |---|---|---|
+| 31 dic 2026 | En la distancia de edición, «Cambiar» pide que cambiar dos letras de sitio cueste 1, y no que cambiar una cueste 2 | Que cueste 2 es la ficha de antes con otras palabras: pasa a los problemas. Escribir «teh» por «the» es un fallo muy común, y cuesta uno arreglarlo |
+| 31 dic 2026 | En la subsecuencia, lo que se rompe es mirar solo qué letras comparten, sin el orden | Lo previsto, ir cogiendo la primera que coincide, puede dar otra respuesta igual de buena, y no se sabría si es un fallo |
 | 31 dic 2026 | En tres fichas de la etapa 6, «Cambiar» pide otra cosa de la prevista | Elegir `k` entre `n` necesita dos llamadas, y en el factorial solo hay una: ahora se reparten medallas. Las permutaciones que empiezan por un número se sacan con una línea: ahora se hacen solo algunos recados. Y el determinante da lo mismo por filas que por columnas, así que no habría nada que comprobar: ahora se cuentan repartos |
 | 31 dic 2026 | Las entregas que quedan van una detrás de otra, sin parar entre medias, y cada una con todos sus pasos | Lo pediste así. Lo que digas al probarlas se recoge igual, al final de cada bloque |
 | 31 dic 2026 | La raíz de la etapa 5 se llama `heron`, y recibe el primer intento | `raiz_heron` ya era una variante de la etapa 1, con enteros. Y el dibujo empieza por el rectángulo que tú elijas |
