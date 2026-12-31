@@ -37,6 +37,13 @@ for (const archivo of readdirSync('src/lib/python').filter((nombre) => nombre.en
 	python.FS.writeFile(archivo, readFileSync(`src/lib/python/${archivo}`, 'utf8'));
 const { atender } = python.pyimport('cuaderno');
 
+/** Cada página de la web tiene su propio Python: lo que define una no lo ve la siguiente. */
+const deCero = () =>
+	python.runPython(`import cuaderno
+cuaderno.ambiente.clear()
+cuaderno.ambiente["__name__"] = "__main__"
+exec(cuaderno.INICIO, cuaderno.ambiente)`);
+
 let ejecutados = 0;
 let ejemplos = 0;
 const fallos = [];
@@ -138,6 +145,7 @@ const EJEMPLO =
 
 for (const ruta of RUTAS) {
 	const texto = readFileSync(ruta, 'utf8');
+	deCero();
 	let nuevo = '';
 	let hasta = 0;
 	for (const hallado of texto.matchAll(EJEMPLO)) {
