@@ -17,6 +17,14 @@ import algoritmos
 
 # Cambios que dan siempre lo mismo que la solución, o algo igual de bueno.
 IGUALES = {
+    # Ni el 1 ni el último delatan a nadie, y no se conoce un número que solo descubra el 21.
+    "miller-rabin": {
+        "range(2, min(n - 1, 22)) → range(1, min(n - 1, 22))",
+        "min(n - 1, 22) → min(n - 0, 22)",
+        "min(n - 1, 22) → min(n - 2, 22)",
+        "min(n - 1, 22) → min(n - 1, 21)",
+        "min(n - 1, 22) → min(n - 1, 23)",
+    },
     # Todas las filas miden lo mismo. Y para saber cuáles quedan libres basta con ceros debajo.
     "forma-escalonada-y-rango": {
         "len(a[0]) → len(a[1])",
@@ -134,6 +142,23 @@ IGUALES_PROBLEMAS = {
     # Multiplicar el 0 da 0: la A no cambia. Y el 0 no se puede deshacer nunca.
     "descifrar_multiplicado": {"'A' <= letra <= 'Z' → 'A' < letra <= 'Z'"},
     "cuantos_se_deshacen": {"range(1, m) → range(0, m)"},
+    # El 2 y su pareja mienten muy pocas veces, y con números que tienen cientos de mentirosos.
+    "mentirosos": {"range(2, n - 1) → range(2, n - 2)", "range(2, n - 1) → range(3, n - 1)"},
+    # El 1 da siempre 1, el 4 no engaña a nadie, y un resto que se puede deshacer nunca es 0.
+    "enganosos": {
+        "mcd(a, n) == 1 → mcd(a, n) <= 1",
+        "pow(a, n - 1, n) == 1 → pow(a, n - 1, n) <= 1",
+        "range(2, n) → range(1, n)",
+        "range(2, n) → range(3, n)",
+        "range(4, hasta + 1) → range(3, hasta + 1)",
+        "range(4, hasta + 1) → range(5, hasta + 1)",
+    },
+    # Se restan dos pasos: da igual desde dónde se cuente.
+    "largo_del_ciclo": {"pasos = 0 → pasos = 1", "pasos = 0 → pasos = -1"},
+    # La primera carta solo se puede cambiar por ella misma.
+    "barajar": {"range(len(cartas) - 1, 0, -1) → range(len(cartas) - 1, -1, -1)"},
+    # El 3 es primo, y la prueba dice lo mismo que saltárselo.
+    "no_es_primo_seguro": {"n > 2 → n > 3"},
     # 0 céntimos se pagan siempre, sin poner ningún sello.
     "no_se_paga": {"range(1, a * b) → range(0, a * b)"},
     # Da igual desde qué punto se mire.

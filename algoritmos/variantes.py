@@ -6,6 +6,7 @@ Cada una se enseña en el paso «Variantes» de su ficha. Se traen por su nombre
 """
 
 import math
+import random
 from fractions import Fraction
 
 from .ayuda import DE_VARIANTES
@@ -20,6 +21,7 @@ from .etapa_8 import clases, dividir, es_equivalencia
 from .etapa_9 import determinante_rapido, identidad, inversa, potencia_matriz, resolver
 from .etapa_10 import (
     azar,
+    delata,
     desde_restos,
     euclides_extendido,
     inverso,
@@ -2236,11 +2238,13 @@ def potencia_por_bits(base, exp, m):
 def desde_restos_cualquiera(restos, modulos):
     x, salto = 0, 1
     for resto, modulo in zip(restos, modulos, strict=True):
-        posibles = todas_las_que_valen(salto, resto - x, modulo)
-        if not posibles:
+        comun = mcd(salto, modulo)
+        if (resto - x) % comun != 0:
             return None
-        x += salto * posibles[0]
-        salto = salto * modulo // mcd(salto, modulo)
+        horas = modulo // comun
+        saltos = (resto - x) // comun * pow(salto // comun, -1, horas) % horas
+        x += salto * saltos
+        salto *= horas
     return x
 
 
@@ -2260,7 +2264,7 @@ def desde_restos_por_piezas(restos, modulos):
     total = 0
     for resto, modulo in zip(restos, modulos, strict=True):
         otras = todas // modulo
-        total += resto * otras * inverso(otras, modulo)
+        total += resto * otras * pow(otras, -1, modulo)
     return total % todas
 
 
@@ -2279,9 +2283,9 @@ def azar_del_centro(semilla, cuantos):
 def azar_mezclando(semilla, cuantos):
     salida = []
     for vez in range(cuantos):
-        semilla ^= semilla << 13 & 0xFFFFFFFF
-        semilla ^= semilla >> 17
-        semilla ^= semilla << 5 & 0xFFFFFFFF
+        semilla ^= semilla * 2**13 % 2**32
+        semilla ^= semilla // 2**17
+        semilla ^= semilla * 2**5 % 2**32
         salida.append(semilla)
     return salida
 
@@ -2289,35 +2293,34 @@ def azar_mezclando(semilla, cuantos):
 def es_primo_fermat(n):
     if n < 4:
         return n > 1
-    return all(potencia_modular(base, n - 1, n) == 1 for base in (2, 3, 5, 7) if base < n)
-
-
-def delata(testigo, n):
-    impar, mitades = n - 1, 0
-    while impar % 2 == 0:
-        impar, mitades = impar // 2, mitades + 1
-    y = potencia_modular(testigo, impar, n)
-    if y in (1, n - 1):
-        return False
-    for vez in range(mitades - 1):
-        y = y * y % n
-        if y == n - 1:
+    for base in (2, 3, 5, 7):
+        if base < n and pow(base, n - 1, n) != 1:
             return False
     return True
 
 
-TESTIGOS = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41]
+def es_primo_al_azar(n):
+    if n < 4:
+        return n > 1
+    if n % 2 == 0:
+        return False
+    for vez in range(20):
+        if delata(random.randrange(2, n - 1), n):
+            return False
+    return True
 
 
 def es_primo_seguro(n):
-    if n < 2:
-        return False
-    for primo in TESTIGOS:
-        if n % primo == 0:
-            return n == primo
     if n >= 3317044064679887385961981:
-        raise ValueError("con más de 24 cifras no hay seguridad")
-    return not any(delata(primo, n) for primo in TESTIGOS)
+        raise ValueError("con más de 24 cifras no está demostrado")
+    if n < 4:
+        return n > 1
+    if n % 2 == 0:
+        return False
+    for testigo in (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41):
+        if testigo < n and delata(testigo, n):
+            return False
+    return True
 
 
 def cifrar_por_trozos(mensaje, publica):
@@ -2325,7 +2328,7 @@ def cifrar_por_trozos(mensaje, publica):
     cabe = (publica[0].bit_length() - 1) // 8
     n, e = publica
     return [
-        potencia_modular(int.from_bytes(b"\x01" + letras[i : i + cabe - 1]), e, n)
+        pow(int.from_bytes(b"\x01" + letras[i : i + cabe - 1]), e, n)
         for i in range(0, len(letras), cabe - 1)
     ]
 
@@ -2334,19 +2337,19 @@ def descifrar_por_trozos(trozos, privada):
     n, d = privada
     letras = b""
     for trozo in trozos:
-        numero = potencia_modular(trozo, d, n)
+        numero = pow(trozo, d, n)
         letras += numero.to_bytes((numero.bit_length() + 7) // 8)[1:]
     return letras.decode()
 
 
 def cifrar_letras(mensaje, publica):
     n, e = publica
-    return [potencia_modular(ord(letra), e, n) for letra in mensaje]
+    return [pow(ord(letra), e, n) for letra in mensaje]
 
 
 def descifrar_con_primos(cifrado, d, p, q):
-    con_p = potencia_modular(cifrado % p, d % (p - 1), p)
-    con_q = potencia_modular(cifrado % q, d % (q - 1), q)
+    con_p = pow(cifrado % p, d % (p - 1), p)
+    con_q = pow(cifrado % q, d % (q - 1), q)
     numero = desde_restos([con_p, con_q], [p, q])
     return numero.to_bytes((numero.bit_length() + 7) // 8).decode()
 

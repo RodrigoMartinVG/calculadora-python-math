@@ -29,6 +29,7 @@ SIMBOLOS = {
     ast.Or: "or",
     ast.BitOr: "|",
     ast.BitAnd: "&",
+    ast.BitXor: "^",
 }
 PALABRAS = {
     ast.FunctionDef: "def",

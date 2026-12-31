@@ -455,6 +455,14 @@ AYUDA = {
 
     Con la misma semilla salen siempre los mismos. Sirve para juegos y para probar.
     Para secretos no: se adivina el siguiente. Ahí se usa secrets.""",
+    "delata": """Dice si un testigo demuestra que n no es primo.
+
+    >>> delata(2, 561)
+    True
+    >>> delata(2, 2047)
+    False
+
+    Si es True, n no es primo, seguro. Si es False, no se sabe: 2047 es 23 * 89.""",
     "es_primo_probable": """Dice si un número es primo, también si tiene cientos de cifras.
 
     >>> es_primo_probable(2**127 - 1)
@@ -466,19 +474,19 @@ AYUDA = {
     "crear_claves": """Las dos claves de RSA: la que se da a todos y la que se guarda.
 
     >>> crear_claves(1000003, 1000033)
-    ((1000036000099, 65537), (1000036000099, 983264276609))
+    ((1000036000099, 5), (1000036000099, 200006800013))
 
     Recibe dos primos distintos, que se tiran después. Con primos tan chicos, se rompe.""",
     "cifrar": """Cifra un mensaje con la clave pública de otra persona.
 
-    >>> cifrar("HOY", (1000036000099, 65537))
-    962071249129
+    >>> cifrar("HOY", (1000036000099, 5))
+    647913377002
 
     Solo quien tenga la clave privada puede leerlo, con descifrar.
     El mensaje tiene que caber en la clave. Si es más largo, se pierde y no avisa.""",
     "descifrar": """Lee un mensaje cifrado con tu clave pública.
 
-    >>> descifrar(962071249129, (1000036000099, 983264276609))
+    >>> descifrar(647913377002, (1000036000099, 200006800013))
     'HOY'
 
     Hace falta la clave privada, la segunda de las que da crear_claves.""",
@@ -1742,14 +1750,12 @@ DE_VARIANTES = {
     True
 
     Hay números que la engañan: 29341 es 13 * 37 * 61.""",
-    "delata": """Dice si un testigo demuestra que n no es primo.
+    "es_primo_al_azar": """Dice si un número es primo, con testigos que nadie conoce de antemano.
 
-    >>> delata(2, 561)
-    True
-    >>> delata(2, 2047)
+    >>> es_primo_al_azar(341550071728321)
     False
 
-    Si es True, n no es primo, seguro. Si es False, no se sabe: 2047 es 23 * 89.""",
+    Llama a 20 testigos. Falla menos de una vez en un billón.""",
     "es_primo_seguro": """Dice si un número es primo, sin ninguna duda, hasta 24 cifras.
 
     >>> es_primo_seguro(2**61 - 1)
@@ -1758,15 +1764,15 @@ DE_VARIANTES = {
     Usa trece testigos que nunca se equivocan juntos. Con más cifras da ValueError.""",
     "cifrar_por_trozos": """Cifra un mensaje de cualquier largo, partiéndolo en trozos que quepan.
 
-    >>> trozos = cifrar_por_trozos("HOY A LAS SEIS", (1000036000099, 65537))
+    >>> trozos = cifrar_por_trozos("HOY A LAS SEIS", (1000036000099, 5))
     >>> len(trozos)
     5
 
     Se lee con descifrar_por_trozos.""",
     "descifrar_por_trozos": """Lee un mensaje cifrado con cifrar_por_trozos.
 
-    >>> trozos = cifrar_por_trozos("HOY A LAS SEIS", (1000036000099, 65537))
-    >>> descifrar_por_trozos(trozos, (1000036000099, 983264276609))
+    >>> trozos = cifrar_por_trozos("HOY A LAS SEIS", (1000036000099, 5))
+    >>> descifrar_por_trozos(trozos, (1000036000099, 200006800013))
     'HOY A LAS SEIS'
 
     Hace falta la clave privada.""",
@@ -1778,7 +1784,7 @@ DE_VARIANTES = {
     No protege: la misma letra da siempre el mismo número, y se cuentan.""",
     "descifrar_con_primos": """Lee un mensaje usando los dos primos por separado.
 
-    >>> descifrar_con_primos(962071249129, 983264276609, 1000003, 1000033)
+    >>> descifrar_con_primos(647913377002, 200006800013, 1000003, 1000033)
     'HOY'
 
     Lo mismo que descifrar, y unas tres veces más rápido con claves de verdad.""",
