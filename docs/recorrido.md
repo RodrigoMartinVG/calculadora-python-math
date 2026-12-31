@@ -1237,7 +1237,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **En la práctica:** una lista de Python ya es una pila. Y para leer datos de verdad, `json`.
 - **Se mide:** un texto con cien mil parejas, con la tuya y con `json.loads`.
 - **Una costumbre:** poner nombre a lo que se hace, y no a cómo está hecho.
-- **Resolver:** una calculadora que recibe la operación al final (`calcular_al_reves`), una ruta de carpetas con idas y vueltas (`ruta_corta`), deshacer y rehacer (`deshacer`) y cuántos días faltan para que haga más calor (`hasta_que_suba`).
+- **Resolver:** una calculadora que recibe la operación al final (`calcular_al_reves`), una ruta de carpetas con idas y vueltas (`ruta_corta`), deshacer y rehacer (`deshacer_y_rehacer`) y cuántos días faltan para que haga más calor (`hasta_que_suba`).
 - **Rómpelo:** cierra lo que haya arriba, sin mirar si es su pareja.
 
 ### 11.2 Cola
@@ -1291,7 +1291,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **En la práctica:** `dict`, `set` y `Counter`, que por dentro son esto.
 - **Se mide:** contar un texto largo, con la tuya y con `Counter`.
 - **Una costumbre:** antes de elegir cómo guardar, escribir qué le vas a preguntar.
-- **Resolver:** dos números que sumen lo que se pide (`dos_que_suman`), una canción que suena demasiado pronto (`demasiado_pronto`), los días seguidos sin fallar (`mejor_racha`) y cuántas personas hacen falta para que dos cumplan el mismo día (`primer_choque`).
+- **Resolver:** unos días seguidos que sumen lo que se pide (`dias_que_suman`), una canción que suena demasiado pronto (`demasiado_pronto`), los días seguidos sin fallar (`mejor_racha`) y cuántas personas hacen falta para que dos cumplan el mismo día (`primer_choque`).
 - **Rómpelo:** mira solo si la casilla está ocupada, y no por quién.
 
 ### 11.5 Árbol binario de búsqueda

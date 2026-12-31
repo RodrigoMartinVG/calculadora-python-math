@@ -413,38 +413,42 @@ En Python, nunca. Lo que sí vas a escribir algún día es **la clave**: qué es
 
 Cuatro problemas, de menos a más, y al final una función con un fallo, para romperla. No hacen falta para seguir. Aquí se usan ya los diccionarios y los conjuntos de Python, que hacen lo mismo que tu tabla.
 
-### Gastarlo todo
+### Unos días seguidos
 
-Tienes un vale y quieres gastarlo justo en **dos cosas**. Escribe `dos_que_suman`, que recibe los precios y lo que vale el vale. Devuelve los dos precios, en el orden en que aparecen, o `None` si no se puede. Si hay varias parejas, la que antes se complete.
+En unos días seguidos gastaste justo 100 euros, y no te acuerdas de cuáles. Escribe `dias_que_suman`, que recibe lo que has gastado cada día, siempre algo, y el total que buscas. Devuelve los gastos de esos días, o `None` si no los hay. Si hay varios tramos, el que antes acabe.
 
 ```problema
 clase: Usarlo
-casos: dos_que_suman([3, 8, 5, 2], 10) = [8, 2]; dos_que_suman([5, 3], 10) = None; dos_que_suman([5, 5], 10) = [5, 5]; dos_que_suman([1, 9, 4, 6], 10) = [1, 9]; dos_que_suman([], 10) = None; dos_que_suman([7, 1, 2, 3], 3) = [1, 2]
-pista: No compares cada precio con todos los demás. Si ves un 2 y el vale es de 10, ¿qué precio tendrías que haber visto ya?
-pista: Este código busca bien, pero apunta el precio **antes** de buscar, y con un 5 se encuentra a sí mismo. Cambia el orden.
+casos: dias_que_suman([30, 80, 50, 20], 130) = [80, 50]; dias_que_suman([3, 8, 5], 11) = [3, 8]; dias_que_suman([1, 2], 50) = None; dias_que_suman([4], 4) = [4]; dias_que_suman([], 10) = None; dias_que_suman([1, 2, 3, 4], 7) = [3, 4]
+pista: Apunta cuánto llevas gastado al acabar cada día. Si ahora llevas 160 y un día llevabas 30, ¿cuánto has gastado en medio?
+pista: Este código lo hace, pero no encuentra los tramos que empiezan el primer día. Antes de empezar llevabas 0, y eso también hay que apuntarlo: `cuando = {0: 0}`.
 ```
 
 ```empieza
-def dos_que_suman(precios, vale):
-    vistos = set()
-    for precio in precios:
-        vistos.add(precio)
-        if vale - precio in vistos:
-            return [vale - precio, precio]
+def dias_que_suman(gastos, total):
+    cuando = {}
+    llevo = 0
+    for i, gasto in enumerate(gastos):
+        llevo += gasto
+        if llevo - total in cuando:
+            return gastos[cuando[llevo - total] : i + 1]
+        cuando[llevo] = i + 1
     return None
 ```
 
 ```resuelto
-def dos_que_suman(precios, vale):
-    vistos = set()
-    for precio in precios:
-        if vale - precio in vistos:
-            return [vale - precio, precio]
-        vistos.add(precio)
+def dias_que_suman(gastos, total):
+    cuando = {0: 0}
+    llevo = 0
+    for i, gasto in enumerate(gastos):
+        llevo += gasto
+        if llevo - total in cuando:
+            return gastos[cuando[llevo - total] : i + 1]
+        cuando[llevo] = i + 1
     return None
 ```
 
-Con mil precios hay casi medio millón de parejas, y así basta con mirar mil. En lugar de «¿hay dos que sumen diez?», se pregunta «¿he visto ya el que me falta?».
+Con mil días hay medio millón de tramos, y así basta con mirar mil. En lugar de «¿qué tramo suma cien?», se pregunta «¿algún día llevaba justo cien menos?».
 
 ### Demasiado pronto
 

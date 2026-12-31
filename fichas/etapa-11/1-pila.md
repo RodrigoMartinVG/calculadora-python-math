@@ -519,19 +519,19 @@ Hay un `while` dentro de un `for`, y aun así es rápido: cada día entra en la 
 
 ### Deshacer y rehacer
 
-Escribe `deshacer`, que recibe lo que alguien va haciendo en un editor y devuelve las palabras que quedan. Cada cosa es una palabra, que se añade; un `"<"`, que quita la última, o un `">"`, que vuelve a poner lo que se acaba de quitar.
+Escribe `deshacer_y_rehacer`, que recibe lo que alguien va haciendo en un editor y devuelve las palabras que quedan. Cada cosa es una palabra, que se añade; un `"<"`, que quita la última, o un `">"`, que vuelve a poner lo que se acaba de quitar.
 
 Si después de deshacer se escribe algo nuevo, lo deshecho se pierde. Si no hay nada que deshacer o rehacer, no pasa nada.
 
 ```problema
 clase: Combinarlo
-casos: deshacer(["sol", "mar", "<", "luz"]) = ["sol", "luz"]; deshacer(["sol", "mar", "<", "<", ">"]) = ["sol"]; deshacer(["a", "b", "c", "<", "<", ">", ">"]) = ["a", "b", "c"]; deshacer(["<", ">", "sol"]) = ["sol"]; deshacer(["sol", "<", "mar", ">"]) = ["mar"]; deshacer(["1", "2", "<", "3"]) = ["1", "3"]; deshacer([]) = []
+casos: deshacer_y_rehacer(["sol", "mar", "<", "luz"]) = ["sol", "luz"]; deshacer_y_rehacer(["sol", "mar", "<", "<", ">"]) = ["sol"]; deshacer_y_rehacer(["a", "b", "c", "<", "<", ">", ">"]) = ["a", "b", "c"]; deshacer_y_rehacer(["<", ">", "sol"]) = ["sol"]; deshacer_y_rehacer(["sol", "<", "mar", ">"]) = ["mar"]; deshacer_y_rehacer(["1", "2", "<", "3"]) = ["1", "3"]; deshacer_y_rehacer([]) = []
 pista: Lo que se quita no se puede tirar. ¿Dónde lo dejarías para que lo último deshecho sea lo primero que vuelve?
 pista: En otra pila. `<` pasa una palabra de la primera a la segunda, y `>`, al revés. Al escribir algo nuevo, la segunda se vacía: se crea otra.
 ```
 
 ```empieza
-def deshacer(ordenes):
+def deshacer_y_rehacer(ordenes):
     hechas = Pila()
     for orden in ordenes:
         if orden == "<":
@@ -543,7 +543,7 @@ def deshacer(ordenes):
 ```
 
 ```resuelto
-def deshacer(ordenes):
+def deshacer_y_rehacer(ordenes):
     hechas = Pila()
     deshechas = Pila()
     for orden in ordenes:

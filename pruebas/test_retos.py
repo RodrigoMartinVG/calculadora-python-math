@@ -136,6 +136,8 @@ IGUALES = {
 
 # Lo mismo para los problemas, por el nombre de su función.
 IGUALES_PROBLEMAS = {
+    # El que es igual al de en medio puede ir a cualquiera de los dos lados.
+    "el_de_en_medio": {"numero <= -abajo.datos[0] → numero < -abajo.datos[0]"},
     # Que entre alguien de más no cambia quién fue el primero en coincidir.
     "primer_choque": {"azar(semilla, dias + 1) → azar(semilla, dias + 2)"},
     # Si hay vuelta, desde la última también se cae en ella. Y si no, también se acaba.
