@@ -97,6 +97,8 @@ IGUALES_PROBLEMAS = {
         "letra != '' → letra > ''",
         "c != 0 → c > 0",
     },
+    # Empezando en 0, la primera vuelta cuenta el propio día, que siempre está.
+    "racha_mas_larga": {"largo = 1 → largo = 0"},
     # La casilla de delante siempre tiene una cifra sola: no hay nada que llevar.
     "multiplicar_llevando": {
         "cifras[0] == 0 → cifras[0] <= 0",

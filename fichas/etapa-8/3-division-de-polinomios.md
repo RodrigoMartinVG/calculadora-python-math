@@ -485,7 +485,7 @@ Quien escribió esta versión quiso ahorrar: divide todo entre el primer número
 
 ```rompe
 casos: dividir([1, 5, 6], [1, 2]) = ([1.0, 3.0], [0.0]); dividir([1, 0, -4], [1, -2]) = ([1.0, 2.0], [0.0]); dividir([2, 4, 6], [2]) = ([1.0, 2.0, 3.0], [])
-rompe: dividir([2, 10, 12], [2, 4])
+rompe: [2, 10, 12], [2, 4]
 vale: len(q) > 0 and q[0] != 0 | El divisor no puede empezar por 0.
 pista: Cambia lo que se divide, y no toca el divisor. ¿Cuándo da igual?
 pista: Cuando el divisor empieza por 1, o es un solo número. Prueba con uno de dos coeficientes que empiece por otro.

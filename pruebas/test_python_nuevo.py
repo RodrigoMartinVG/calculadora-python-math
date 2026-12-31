@@ -208,6 +208,10 @@ def explica(ficha):
         cosas.add("un tramo de casillas")
     if any(re.fullmatch(r"\[.+ for \w+ in \w+\]", cosa) for cosa in cosas):
         cosas.add("una lista hecha de golpe")
+    if any(re.fullmatch(r"\{\w+, \w+\}", cosa) for cosa in cosas):
+        cosas.add("Un conjunto")
+    if any(re.fullmatch(r"\{.+ for \w+ in \w+\}", cosa) for cosa in cosas):
+        cosas.add("un conjunto hecho de golpe")
     for cosa in [*cosas]:
         if error := re.match(r"raise (\w+)", cosa):
             cosas |= {"raise", error[1]}

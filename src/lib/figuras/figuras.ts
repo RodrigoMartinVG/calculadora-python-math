@@ -4,6 +4,7 @@ import Acumulados from './Acumulados.svelte';
 import Binario from './Binario.svelte';
 import Biseccion from './Biseccion.svelte';
 import Cifras from './Cifras.svelte';
+import Cajones from './Cajones.svelte';
 import Criba from './Criba.svelte';
 import Derivada from './Derivada.svelte';
 import Determinante from './Determinante.svelte';
@@ -412,5 +413,15 @@ export const figuras: Record<string, Figura> = {
 		aviso:
 			'El dibujo sale con hasta 5 coeficientes, de −30 a 30, y un divisor que no sea más largo.',
 		aunqueFalle: true
+	},
+	interseccion: {
+		componente: Cajones,
+		senala: true,
+		cabe: (r) =>
+			['a', 'b'].every((cual) => {
+				const datos = lista(r.pasos[0]!.variables[cual]).map(entero);
+				return datos.length <= 8 && datos.every((n) => n !== null && n >= 0 && n <= 99);
+			}),
+		aviso: 'El dibujo sale con hasta 8 números en cada lista, enteros de 0 a 99.'
 	}
 };
