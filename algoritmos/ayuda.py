@@ -317,7 +317,8 @@ AYUDA = {
     2
 
     Recuerda lo que ya ha calculado. distancia.cache_clear() lo borra.
-    Con textos de más de mil letras se queda sin espacio. Usa distancia_con_tabla.""",
+    Con textos largos se queda sin espacio: aquí, desde unas 500 letras entre los dos.
+    Para esos, distancia_con_tabla.""",
 }
 
 # Las de `algoritmos/variantes.py`.
@@ -1190,7 +1191,7 @@ DE_VARIANTES = {
     >>> subsecuencia_sin_apuntar("ABCD", "BXDA")
     'BD'
 
-    Con dos textos muy parecidos es rapidísima. Con dos distintos no termina.""",
+    Si los dos acaban igual, va deprisa. Si no, con veinte letras ya son demasiadas cuentas.""",
     "subsecuencia_en_dos_filas": """Lo más largo que comparten dos textos, con solo dos filas.
 
     >>> subsecuencia_en_dos_filas("ABCD", "BXDA")

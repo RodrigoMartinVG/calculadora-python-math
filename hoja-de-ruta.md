@@ -61,7 +61,8 @@ Las fichas nacen ya completas, con los nueve pasos y «Rómpelo». No habrá que
   - [x] Distancia de edición, con las casillas que hacen falta y las que no
   - [x] Seis problemas mezclados, y el cierre: un corrector
   - [x] En Consulta, un tema nuevo: «Textos y palabras», con la librería `difflib`
-  - [ ] Una lectura de principio a fin
+  - [x] Una lectura de principio a fin. Encontró 33 cosas, y están corregidas
+  - [x] `@cache` ya no deja a Python fuera de juego con textos largos. Lo descubrió la prueba en el navegador
   - [ ] Todo comprobado en Chrome, en Safari y en un teléfono simulado
 - [ ] Entrega 30. **La etapa 8, Construir objetos**: sus cinco fichas, los mezclados y el cierre. La web aprende a enseñar código con clases, y un objeto por dentro
 - [ ] Recoger lo que digas del bloque

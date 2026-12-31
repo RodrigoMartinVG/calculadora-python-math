@@ -4,7 +4,7 @@ Seis problemas de toda la etapa, sin decir de qué ficha sale cada uno. En todos
 
 ### La palabra que más sale
 
-Escribe `la_mas_usada`, que recibe una lista de palabras y devuelve la que más veces aparece. Si empatan, la que salió antes. Si la lista está vacía, `None`. Recorre la lista las menos veces que puedas.
+Escribe `la_mas_usada`, que recibe una lista de palabras y devuelve la que más veces aparece. Si empatan, la que salió antes. Si la lista está vacía, `None`. No vuelvas a contar la lista entera por cada palabra.
 
 ```problema
 casos: la_mas_usada(["mar", "sol", "sol"]) = "sol"; la_mas_usada(["pan", "sal", "pan", "sal"]) = "pan"; la_mas_usada(["uno"]) = "uno"; la_mas_usada([]) = None; la_mas_usada(["a", "b", "c", "b", "c", "c"]) = "c"
@@ -120,7 +120,7 @@ def mejor_paga(paga):
 
 ### La furgoneta, con cuarenta cajas
 
-En la etapa anterior cargaste una furgoneta mirando todas las maneras de elegir cajas. Con 40 cajas son más de un billón, y no termina. Este código hace la pregunta caja a caja: con ella o sin ella. Acierta, y tampoco termina. Arréglalo.
+En la etapa anterior cargaste una furgoneta mirando todas las maneras de elegir cajas. Con 40 cajas son más de un billón, y no termina. Este código hace la pregunta caja a caja: con ella o sin ella. Con pocas cajas acierta, y con 40 tampoco termina. Arréglalo.
 
 ```problema
 casos: mejor_carga_grande([3, 4, 5], [4, 5, 6], 7) = 9; mejor_carga_grande([6, 5, 5], [13, 10, 10], 10) = 20; mejor_carga_grande([], [], 5) = 0; mejor_carga_grande([3, 4, 5], [4, 5, 6], 2) = 0; mejor_carga_grande([3, 4, 5, 6] * 10, [4, 5, 6, 9] * 10, 100) = 142
@@ -169,7 +169,7 @@ Alguien ha escrito un texto sin espacios: «casados». ¿Es una palabra, o son �
 ```problema
 casos: maneras_de_separar("casados", ["casa", "dos", "casados"]) = 2; maneras_de_separar("solo", ["sol"]) = 0; maneras_de_separar("aaaa", ["a", "aa"]) = 5; maneras_de_separar("", ["sol"]) = 1; maneras_de_separar("marysol", ["mar", "y", "sol", "mary"]) = 2; maneras_de_separar("a" * 60, ["a", "aa"]) = 2504730781961
 pista: Este código se conforma con la primera palabra que encaja al comienzo, y no mira las demás. ¿Qué habría que hacer con lo que da cada una?
-pista: Sumarlo. Y con sesenta letras no termina, porque se llega al mismo resto por muchos caminos. Añade un dato, `vistos=None`, o haz otra función que lleve el cuaderno, con lo que queda de texto como clave.
+pista: Sumarlo. Y con sesenta letras no termina, porque se llega al mismo resto por muchos caminos. Haz otra función que lleve además un cuaderno, con lo que queda de texto como clave.
 ```
 
 ```empieza

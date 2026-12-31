@@ -108,7 +108,7 @@ Ahora escribe tú dos palabras. Prueba con «tren» y «tres»: casi no hay casi
 
 **Tres vecinas, otra vez.** Es la tabla de la ficha anterior, mirada desde la otra esquina. Quitar una letra es bajar una fila. Poner una es ir a la derecha. Y la diagonal ahora sirve para dos cosas: gratis si la letra es la misma, y con un toque si se cambia.
 
-**Lo hace otra.** En las dos primeras fichas la función miraba el cuaderno, y lo escribía. Aquí ni se ve. `@cache` se pone delante de la función y contesta por ella cuando ya sabe la respuesta: no se llega a ejecutar ni una línea. Tu función queda igual de corta que si no recordase nada.
+**Lo hace otra.** Con una tabla hay que pensar en qué orden se rellena. Con llamadas, no: se escribe la pregunta tal cual, y cada una pide lo que necesita. Por eso esta ficha vuelve a ellas. Y el cuaderno ni se ve: lo lleva `@cache`, que contesta por la función cuando ya sabe la respuesta. Si leíste «En la práctica» de la escalera, ya la conoces.
 
 **Qué usa como clave.** Todo lo que recibe la función: aquí, las dos palabras. Es lo que aprendiste con las mesas, y lo hace sola.
 
@@ -148,17 +148,17 @@ distancia("ordenador", "computadora") = 6
 
 ```python-nuevo
 `from functools import cache`: Trae `cache` de una librería que viene con Python.
-`@cache`: Va en la línea de encima de `def`. Le pone un cuaderno a la función: antes de entrar mira si ya contestó con esos mismos datos, y si es así devuelve lo que apuntó. A una línea que empieza por `@` y va encima de una función se la llama **decorador**. Los datos tienen que poder ser claves: valen los números, los textos y las tuplas, pero no las listas.
+`@cache`: Va en la línea de encima de `def`. Es un **decorador**: cambia cómo se comporta la función sin tocar su código. Este le pone un cuaderno, y la clave son los datos que recibe. Por eso valen los números, los textos y las tuplas, pero no las listas.
 ```
 
 ## Cambiar
 
-Al escribir deprisa, el error más corriente es cruzar dos letras: «froma» en lugar de «forma». Para la oficial son dos toques, y para quien escribe es uno solo. Escribe `con_cruces`, en la que dar la vuelta a dos letras seguidas cuenta como un toque.
+Al escribir deprisa es fácil cruzar dos letras: «froma» en lugar de «forma». Para la oficial son dos toques, y para quien escribe es uno solo. Escribe `con_cruces`, en la que dar la vuelta a dos letras seguidas cuenta como un toque.
 
 ```cambiar
 funcion: con_cruces
 pista: Es una cuarta cosa que se puede hacer, pero no siempre: solo si la primera de `a` es la segunda de `b`, y al revés. ¿Qué queda después de cada palabra?
-casos: con_cruces("froma", "forma") = 1; con_cruces("cero", "perro") = 2; con_cruces("casa", "csaa") = 1; con_cruces("ab", "ba") = 1; con_cruces("loa", "al") = 3; con_cruces("al", "loa") = 3; con_cruces("badc", "abcd") = 2; con_cruces("a", "") = 1; con_cruces("a", "b") = 1
+casos: con_cruces("froma", "forma") = 1; con_cruces("cero", "perro") = 2; con_cruces("casa", "csaa") = 1; con_cruces("ab", "ba") = 1; con_cruces("amar", "mesa") = 4; con_cruces("mesa", "amar") = 4; con_cruces("badc", "abcd") = 2; con_cruces("a", "") = 1; con_cruces("a", "b") = 1
 ```
 
 ```inicio
@@ -204,7 +204,7 @@ Con estas ya son cuatro cosas: quitar, poner, cambiar y cruzar. En 1964 un inves
 distancia("", "sol") = 3 | Correcto. No hay nada, y hay que poner las tres.
 distancia("sol", "sol") = 0 | Correcto. Una palabra está a 0 de sí misma.
 distancia("Árbol", "arbol") = 1 | Falla, si lo que buscas es la misma palabra. Para Python, «Á» y «a» son letras distintas.
-distancia("ja" * 600, "no") = RecursionError | Falla. Recordar ahorra llamadas, pero no evita que unas esperen a otras. Con 1200 letras hay más de mil esperando.
+distancia("ja" * 600, "no") = RecursionError | Falla. Recordar ahorra llamadas, pero no evita que unas esperen a otras. Con 1200 letras tendrían que esperar más de mil a la vez, y no caben.
 ```
 
 ```arreglo
@@ -291,7 +291,7 @@ pista: La s y la m son distintas, así que prueba tres cosas. ¿Con qué tope ll
 explicacion: La primera, y tres más con un tope de −1, que se rinden nada más entrar.
 ```
 
-Compara la segunda fila: 108 llamadas la oficial, y esta 41, sin recordar nada. Aunque las palabras sean el doble de largas, no hace más: con dos toques no se puede ir muy lejos. Muchas veces la mejor manera de tardar menos no es calcular más deprisa, sino no calcular lo que no te interesa.
+Compara la segunda fila: 108 llamadas la oficial, y esta 41, sin recordar nada. Aunque las palabras sean el doble de largas, apenas hace más: con dos toques no se puede ir muy lejos. Muchas veces la mejor manera de tardar menos no es calcular más deprisa, sino no calcular lo que no te interesa.
 
 ### Cuál usar
 
@@ -428,7 +428,7 @@ Un buscador propone palabras antes de que termines. Si llevas escrito «prog», 
 clase: Darle la vuelta
 casos: mientras_escribe("prog", "programa") = 0; mientras_escribe("pog", "programa") = 1; mientras_escribe("solar", "sol") = 2; mientras_escribe("", "sol") = 0; mientras_escribe("casa", "cosa") = 1; mientras_escribe("vaca", "barco") = 3; mientras_escribe("xyz", "") = 3
 pista: Este código dice que «prog» está a 4 de «programa». Todo lo de en medio está bien. ¿Dónde se cuentan esas 4?
-pista: En el caso que para. Si se ha acabado lo escrito, ya no hay errores. Y si se ha acabado la palabra, lo que sobra sí son errores. Son dos casos distintos.
+pista: En el caso base. Si se ha acabado lo escrito, ya no hay errores. Y si se ha acabado la palabra, lo que sobra sí son errores. Son dos casos distintos.
 ```
 
 ```empieza
@@ -465,7 +465,7 @@ def mientras_escribe(a, b):
     return 1 + min(quitar, poner, cambiar)
 ```
 
-No has tocado el algoritmo. En una función recursiva, el caso que para decide qué pregunta se está contestando.
+No has tocado el algoritmo. En una función recursiva, el caso base decide qué pregunta se está contestando.
 
 ### Clientes repetidos
 
@@ -507,8 +507,8 @@ Saber que son dos toques ayuda poco si no se sabe cuáles. Escribe `que_cambiar`
 ```problema
 clase: Combinarlo
 casos: que_cambiar("cero", "perro") = ["cambia c por p", "pon r"]; que_cambiar("casa", "cosa") = ["cambia a por o"]; que_cambiar("sol", "soles") = ["pon e", "pon s"]; que_cambiar("plato", "pato") = ["quita l"]; que_cambiar("", "") = []; que_cambiar("camion", "avion") = ["quita c", "cambia m por v"]; que_cambiar("no", "") = ["quita n", "quita o"]
-pista: Este código cuenta los toques. Donde devuelve un número, tiene que devolver una lista de ese largo. ¿Qué lista va en el caso que para? Son dos, según cuál se haya acabado.
-pista: Donde sumaba 1, pon la instrucción delante: `["quita " + a[0]] + que_cambiar(a[1:], b)`. Haz las tres listas, y quédate con la más corta: `min([quitar, poner, cambiar], key=len)`.
+pista: Este código cuenta los toques. Donde devuelve un número, tiene que devolver una lista de ese largo. ¿Qué lista va en el caso base? Son dos, según cuál se haya acabado.
+pista: Donde sumaba 1, pon la instrucción delante: `["quita " + a[0]] + que_cambiar(a[1:], b)`. Haz las tres listas, y quédate con la más corta: `min([quitar, poner, cambiar], key=len)`. Con `key=len` se compara lo largas que son.
 ```
 
 ```empieza

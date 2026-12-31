@@ -16,7 +16,7 @@ Ayer guardaste una lista de recados. Hoy la has abierto y está así:
 | **C.** Ir a correos | **D.** Recoger el abrigo |
 | **D.** Recoger el abrigo | **A.** Comprar pan |
 
-¿**Qué ha cambiado**? Un programa que enseña los cambios pone un − a las líneas que se han quitado y un + a las que se han puesto. A las que siguen ahí, y en el mismo orden, no les pone nada. Cuantas menos marcas, mejor se entiende.
+**¿Qué ha cambiado?** Un programa que enseña los cambios pone un − a las líneas que se han quitado y un + a las que se han puesto. A las que siguen ahí, y en el mismo orden, no les pone nada. Cuantas menos marcas, mejor se entiende.
 
 Prueba a quedarte con la **A**. Hoy está la última, así que ninguna de las otras puede quedarse: iban detrás, y ahora van delante. Son seis marcas. Prueba ahora con la **B** y la **D**: se quedan dos, y las marcas son cuatro.
 
@@ -41,7 +41,7 @@ len(subsecuencia("ABCD", "BXDA")) = 2
 
 ## Predecir
 
-Cada letra puede ser una línea de un archivo, o una letra de verdad: al programa le da igual. `largo[i][j]` es la casilla de la tabla: cuántas se quedan si solo se miran las `i` primeras de `a` y las `j` primeras de `b`.
+Cada letra puede ser una línea de un archivo, o una letra de verdad: la tabla es la misma. Aquí serán letras, que ocupan menos. `largo[i][j]` es la casilla de la tabla: cuántas se quedan si solo se miran las `i` primeras de `a` y las `j` primeras de `b`.
 
 ```partes
 2: La tabla, llena de ceros
@@ -236,7 +236,7 @@ subsecuencia("abc" * 300 + "X" + "abc" * 300, "abc" * 600) = LIMITE | Falla. Sol
 caso: subsecuencia("Casa", "casa")
 pista: No hace falta tocar la tabla. ¿Qué le darías?
 idea: Pasar los dos textos a minúsculas antes de empezar.
-prueba: subsecuencia_sin_mayusculas("Casa", "casa") = "casa"; subsecuencia_sin_mayusculas("ABCD", "BXDA") = "bd"
+prueba: subsecuencia_sin_mayusculas("Casa", "casa") = 'casa'; subsecuencia_sin_mayusculas("ABCD", "BXDA") = 'bd'
 cuesta: La respuesta sale en minúsculas. Y si lo que comparas es código, una mayúscula sí es un cambio: ahí no lo uses.
 ```
 
@@ -248,7 +248,7 @@ subsecuencia_sin_mayusculas
 caso: subsecuencia("abc" * 300 + "X" + "abc" * 300, "abc" * 600)
 pista: Casi todo es igual. ¿Cuánto de los dos textos podrías quitar antes de empezar?
 idea: Avanzar desde el comienzo mientras coincidan, y retroceder desde el final mientras coincidan. Eso se queda seguro. La tabla se hace solo con lo de en medio, que muchas veces es casi nada.
-prueba: subsecuencia_recortando("abc" * 300 + "X" + "abc" * 300, "abc" * 600) = "abc" * 600; subsecuencia_recortando("ABCD", "BXDA") = "BD"; subsecuencia_recortando("", "abc") = ""; subsecuencia_recortando("aa", "a") = "a"
+prueba: subsecuencia_recortando("abc" * 300 + "X" + "abc" * 300, "abc" * 600) == "abc" * 600 = True; subsecuencia_recortando("ABCD", "BXDA") = 'BD'; subsecuencia_recortando("", "abc") = ''; subsecuencia_recortando("aa", "a") = 'a'
 cuesta: Si han cambiado la primera línea y la última, no se ahorra nada. Aun así merece la pena mirarlo: cuesta un recorrido.
 ```
 
@@ -286,7 +286,7 @@ pista: Si la última coincide, ¿cuántas llamadas hace la línea 5?
 explicacion: Una por letra, y la última, con los textos vacíos. Cuando todo coincide no hay nada que probar.
 ```
 
-Lo que cuesta depende de lo que se parezcan. Con dos textos casi iguales es rapidísima, y con dos que no se parecen no termina. La oficial tarda siempre lo mismo.
+Lo que cuesta depende de lo que se parezcan. Empieza por el final, así que con dos textos que acaban igual va muy deprisa. Basta con que cambie la última letra para que se dispare. La oficial tarda siempre lo mismo.
 
 ### Con dos filas
 
@@ -350,7 +350,7 @@ print("\n".join(ndiff(ayer, hoy)))
 ```
 
 ```python-nuevo
-`from difflib import ndiff`: Va dando las líneas de las dos listas con una marca delante: `-` si ya no está, `+` si es nueva y dos espacios si sigue.
+`from difflib import ndiff`: Va dando las líneas de las dos listas con una marca delante: `-` si ya no está, `+` si es nueva y dos espacios si sigue. Debajo de dos muy parecidas añade una con `?`, que señala las letras que cambian.
 `"\n"`: El salto de línea. `"\n".join(lineas)` pone cada una en su renglón.
 ```
 
@@ -427,7 +427,7 @@ Lo primero no le dice nada a nadie. Lo segundo se entiende: han cambiado la prim
 
 ### Cuándo escribir la tuya
 
-Cuando lo que comparas no son textos: dos rutas, dos listas de canciones, dos partidas de ajedrez. O cuando quieras decidir tú qué cuenta como igual. La tabla es la misma, y solo cambias la línea 5.
+Cuando lo que comparas no son textos: dos rutas, dos listas de canciones, dos partidas de ajedrez. O cuando quieras decidir tú qué cuenta como igual. La tabla es la misma. Cambias la comparación, que está en las líneas 5 y 12, y si no son letras, guardas en una lista las que se quedan.
 
 ## Resolver
 
@@ -526,7 +526,7 @@ Ya sabes qué se queda. Falta escribir lo que ve la gente. Escribe `cambios`, qu
 
 ```problema
 clase: Combinarlo
-casos: cambios("ABCD", "BXDA") = ["-A", " B", "-C", "+X", " D", "+A"]; cambios("AB", "AB") = [" A", " B"]; cambios("ABC", "AXC") = [" A", "-B", "+X", " C"]; cambios("", "AB") = ["+A", "+B"]; cambios("AB", "") = ["-A", "-B"]; cambios("AA", "A") = [" A", "-A"]; cambios("mar", "amar") = ["+a", " m", " a", " r"]; cambios("casa", "caza") = [" c", " a", "-s", "+z", " a"]
+casos: cambios("ABCD", "BXDA") = ["-A", " B", "-C", "+X", " D", "+A"]; cambios("AB", "AB") = [" A", " B"]; cambios("ABC", "AXC") = [" A", "-B", "+X", " C"]; cambios("", "AB") = ["+A", "+B"]; cambios("AB", "") = ["-A", "-B"]; cambios("mar", "amar") = ["+a", " m", " a", " r"]; cambios("casa", "caza") = [" c", " a", "-s", "+z", " a"]
 pista: Este código recorre las que se quedan, y para cada una apunta antes las que se quitan de `a`. ¿Y las que se ponen de `b`? Necesitan lo mismo, con su propio contador.
 pista: Un `while b[j] != letra`, igual que el de `a`. Y al terminar, las que quedan detrás de la última que se queda: `a[i:]` y `b[j:]`.
 ```
@@ -565,7 +565,7 @@ def cambios(a, b):
     return lista
 ```
 
-Con esto y una línea en lugar de una letra tienes un programa como `diff`, el que se usa en los ordenadores desde los años setenta. Y si guardas la lista en vez del archivo nuevo, ocupa mucho menos: se puede volver a cualquier versión aplicando los cambios.
+Es lo que hace `diff`, un programa que se usa desde los años setenta, con líneas en lugar de letras. Y si de cada versión guardas solo lo que lleva − o +, y dónde va, ocupa mucho menos que el archivo entero, y se puede volver a cualquiera.
 
 ### Tres parecidos que salen bien
 

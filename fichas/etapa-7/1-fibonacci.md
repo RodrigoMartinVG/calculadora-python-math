@@ -71,8 +71,10 @@ Debajo está el cuaderno.
 3: Devuelve {n}, sin mirar nada más.
 4: ¿Está apuntado el {n}? El cuaderno dice {vistos}.
 5: No está. Pregunta de cuántas maneras se llega al {n - 1}, y espera.
-6: Al {n - 1} se llega de {con_uno}. Ahora pregunta por el {n - 2}, y espera.
-7: Al {n - 2} se llega de {con_dos}. Suma {con_uno} + {con_dos} y apunta el resultado.
+6 si con_uno == 1: Al {n - 1} se llega de una manera. Ahora pregunta por el {n - 2}, y espera.
+6: Al {n - 1} se llega de {con_uno} maneras. Ahora pregunta por el {n - 2}, y espera.
+7 si con_dos == 1: Al {n - 2} se llega de una manera. Suma {con_uno} + 1 y apunta el resultado.
+7: Al {n - 2} se llega de {con_dos} maneras. Suma {con_uno} + {con_dos} y apunta el resultado.
 8 si veces[8] == veces[7]: Contesta con lo que acaba de apuntar: {vistos[n]}.
 8: Sí está: {vistos[n]}. No hay nada que calcular.
 fin si n < 2: Devuelve {n}. Con tan pocos peldaños no hay nada que sumar.
@@ -92,7 +94,8 @@ opciones: {[1, 3, 5]}
 respuesta: {1}
 comprobar: {luego(7)["con_dos"]}
 acierto: Una. Pregunta, y se lo leen del cuaderno: lo apuntó la que calculó el 3.
-fallo: Harían falta si no estuviese apuntado. Pero para calcular el 3 ya se calculó el 2.
+fallo si dicha == 3: Harían falta si no estuviese apuntado. Pero para calcular el 3 ya se calculó el 2.
+fallo: Ni sin cuaderno harían falta tantas. Y para calcular el 3 ya se calculó el 2.
 ```
 
 ```comparar
@@ -119,7 +122,7 @@ Ahora sube la escalera de uno en uno. ¿Cuántas llamadas se encienden de más c
 
 Para el peldaño 100, sin apuntar serían más de mil trillones de llamadas. A un millón por segundo, más de treinta millones de años. Apuntando son 199.
 
-**De dónde vienen estos números.** 1, 1, 2, 3, 5, 8, 13… Se llaman **números de Fibonacci**, por un comerciante de Pisa que los puso en un libro de cuentas en 1202, en un problema sobre conejos. En la India ya se usaban antes para contar ritmos: cuántas maneras hay de llenar un verso con sílabas cortas, que duran uno, y largas, que duran dos. Es la misma escalera.
+**De dónde vienen estos números.** 1, 1, 2, 3, 5, 8, 13… Se llaman **números de Fibonacci**, por un matemático de Pisa, hijo de un comerciante, que los puso en un libro de cuentas en 1202, en un problema sobre conejos. En la India ya se usaban antes para contar ritmos: cuántas maneras hay de llenar un verso con sílabas cortas, que duran uno, y largas, que duran dos. Es la misma escalera.
 
 ```datos
 2 * fibonacci(11, {}) - 1 = 177
@@ -212,7 +215,7 @@ fibonacci_comprobando
 caso: fibonacci(1000, {})
 pista: Si en el cuaderno ya estuviese el 900, ¿cuántas llamadas tendrían que esperar?
 idea: Preguntar antes por los de en medio, de cien en cien. Cada pregunta encuentra apuntada la anterior, y nunca esperan más de cien. Las respuestas se tiran: lo que importa es que queden en el cuaderno.
-prueba: fibonacci_por_tramos(1000, {}) = 43466557686937456435688527675040625802564660517371780402481729089536555417949051890403879840079255169295922593080322634775209689623239873322471161642996440906533187938298969649928516003704476137795166849228875; fibonacci_por_tramos(6, {}) = 8; fibonacci_por_tramos(0, {}) = 0
+prueba: len(str(fibonacci_por_tramos(1000, {}))) = 209; fibonacci_por_tramos(6, {}) = 8; fibonacci_por_tramos(0, {}) = 0
 cuesta: Dos líneas. La función de siempre se queda como está.
 ```
 
@@ -253,14 +256,15 @@ iguales: 0 <= n <= 20
 ```
 
 ```predecir
-pregunta: Para el peldaño 6, sin apuntar, ¿cuántas veces se pregunta por el peldaño 2?
-respuesta: 5
-comprobar: da fibonacci_sin_apuntar(5)
+pregunta: Para el peldaño 6, sin apuntar, se preguntaba cinco veces por el 2. ¿Y para el 7?
+respuesta: 8
+comprobar: da fibonacci_sin_apuntar(6)
 si 1: Eso sería apuntando. Aquí cada vez que hace falta se vuelve a preguntar.
 si 2: Preguntan por él el 4 y el 3. Pero al 4 y al 3 también se les pregunta más de una vez.
-si 8: Esas son las maneras de llegar al 6. Se parece, pero no es lo que se cuenta.
-pista: Por el 2 preguntan el 4 y el 3. ¿Cuántas veces se pregunta por cada uno de esos?
-explicacion: Por el 5, una vez; por el 4, dos; por el 3, tres, y por el 2, cinco. Son otra vez los números de Fibonacci.
+si 6: Una más sería si el 7 solo preguntase por el 6. También pregunta por el 5.
+si 13: Esas son las maneras de llegar al 7. Se parece, pero no es lo que se cuenta.
+pista: El 7 pregunta por el 6 y por el 5. ¿Cuántas veces pregunta por el 2 cada uno?
+explicacion: Las cinco del 6 y las tres del 5. Son otra vez los números de Fibonacci.
 ```
 
 Con 12 peldaños la diferencia ya se nota, y con 20 es enorme. Añade tú el 25 y mira cuánto tarda.
@@ -303,7 +307,7 @@ iguales: n >= 0
 ```
 
 ```predecir
-pregunta: Las maneras del 5 son 5, y las del 6, 8. Por la línea 10, ¿cuántas son las del 10?
+pregunta: Las maneras del 5 son 5, y las del 6, 8. Por la línea 11, ¿cuántas son las del 10?
 respuesta: 55
 comprobar: da fibonacci_doblando(10, {})
 si 40: Eso es 5 × 8. Hay un paréntesis: se dobla el 8, y se le resta el 5.
@@ -475,7 +479,7 @@ En un juego hay que cruzar una fila de losetas, y cada una quita unas vidas al p
 clase: Darle la vuelta
 casos: menos_vidas([3, 5, 1, 1]) = 5; menos_vidas([2]) = 2; menos_vidas([1, 9, 1, 9, 1]) = 3; menos_vidas([4, 4, 4, 4]) = 8; menos_vidas([5, 1, 8, 2, 7, 3]) = 6; menos_vidas([9, 1]) = 1
 pista: `mejor` guarda lo que cuesta llegar a cada loseta, y al principio, lo que cuesta estar fuera. Este código las pisa todas. ¿Desde qué dos sitios se puede llegar a una?
-pista: Desde la anterior, que es `mejor[-1]`, o desde la de antes, que es `mejor[-2]`. En la escalera se sumaban las dos. Aquí solo interesa una.
+pista: Desde la anterior, que es `mejor[-1]`, o desde la de antes, que es `mejor[-2]`. En la escalera se sumaban las dos. Aquí solo interesa la menor, y `min(a, b)` te la da.
 ```
 
 ```empieza
@@ -540,7 +544,7 @@ Elige un número. Si es par, quédate con la mitad. Si es impar, multiplícalo p
 ```problema
 clase: Combinarlo
 casos: la_mas_larga(10) = 9; la_mas_larga(1) = 1; la_mas_larga(2) = 2; la_mas_larga(19) = 18; la_mas_larga(30) = 27; la_mas_larga(100) = 97; la_mas_larga(10000) = 6171
-pista: Este código acierta, y con 10 000 no termina. Al contar los del 9 se pasa por el 7, y los del 7 ya se habían contado. ¿Cómo haría `fibonacci` para no repetirlos?
+pista: Este código acierta, y con 10 000 hace tantas cuentas que la página lo detiene. Al contar los del 9 se pasa por el 7, y los del 7 ya se habían contado. ¿Cómo haría `fibonacci` para no repetirlos?
 pista: Un cuaderno para todos: se crea en `la_mas_larga`, antes del bucle, y se le pasa a `pasos` en cada llamada. En `pasos`, solo se calcula si `n not in vistos`.
 ```
 

@@ -25,7 +25,7 @@ Escribe `la_mas_cercana`, que recibe una palabra y una lista, y devuelve la de l
 
 ```problema
 casos: la_mas_cercana("messa", ["mes", "masa", "mesa"]) = "mesa"; la_mas_cercana("cero", ["perro", "cerro", "pero"]) = "cerro"; la_mas_cercana("gato", ["pato", "gato"]) = "gato"; la_mas_cercana("ncima", ["nunca", "encima"]) = "encima"; la_mas_cercana("sol", ["mar"]) = "mar"
-pista: Es el máximo de la búsqueda lineal, buscando el menor. `mejor` es la más cercana de las que ya ha visto. ¿Con qué hay que comparar la de ahora?
+pista: Es como buscar el máximo de una lista, pero quedándote con el menor. `mejor` es la más cercana de las que ya ha visto. ¿Con qué hay que comparar la de ahora?
 pista: Con la distancia a `mejor`. Y si la de ahora está más cerca, pasa a ser ella la mejor.
 ```
 

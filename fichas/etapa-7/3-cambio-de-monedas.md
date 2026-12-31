@@ -103,11 +103,11 @@ Desde el último paso, sube a 7, a 8, a 9 y a 10. Debajo del dibujo se ven las m
 
 **La última moneda.** La mejor manera de llegar a 6 acaba en alguna moneda. Si la quitas, lo que queda es una manera de llegar a una cantidad más chica, y tiene que ser también la mejor: si hubiese otra más corta, se podría usar. Por eso basta con guardar un número en cada casilla.
 
-**Por qué falla la mayor primero.** Decide sin mirar lo que deja. Al coger la de 4 se queda con 2, que es de lo más caro que hay. A una manera de trabajar así, que en cada paso toma lo que parece mejor y no vuelve atrás, se la llama **voraz**. A veces acierta siempre. Con euros, por ejemplo: con monedas de 1, 2, 5, 10, 20 y 50, la mayor primero nunca falla, y por eso nadie desconfía.
+**Por qué falla la mayor primero.** Decide sin mirar lo que deja. Al coger la de 4 se queda con 2, que es de lo más caro que hay. A una manera de trabajar así, que en cada paso toma lo que parece mejor y no vuelve atrás, se la llama **voraz**. Con algunas monedas acierta siempre. Las de euro, por ejemplo: con 1, 2, 5, 10, 20 y 50 la mayor primero nunca falla, y por eso nadie desconfía.
 
 **No siempre ha sido así.** Hasta finales de los años sesenta, los británicos pagaban con monedas de 1, 3, 6, 12, 24 y 30 peniques. Para pagar 48, cogiendo la mayor salen tres: 30, 12 y 6. Con dos de 24 bastaba.
 
-**De abajo arriba.** En las dos fichas de antes se empezaba por lo grande, y el cuaderno se iba llenando según hacía falta. Aquí se empieza por lo chico, y cuando se llega a una casilla, las que necesita ya están. No hay llamadas, y nadie se queda esperando. A cambio, se rellenan todas, también las que no servían.
+**De abajo arriba.** Las funciones oficiales de las dos fichas de antes empezaban por lo grande, y el cuaderno se iba llenando según hacía falta. En sus variantes viste la otra manera, y aquí es la principal: se empieza por lo chico, y cuando se llega a una casilla, las que necesita ya están. No hay llamadas, y nadie se queda esperando. A cambio, se rellenan todas, también las que no servían.
 
 **Cuánto cuesta.** Cada casilla prueba cada moneda: el total por las monedas que hay. Para pagar 100 con seis monedas son 600 pruebas como mucho.
 
@@ -169,7 +169,7 @@ Mira lo que sale con monedas de 1 y de 2: 1, 1, 2, 3, 5, 8, 13, 21. Es la escale
 
 ```limite
 monedas(0, [1, 2]) = 0 | Correcto. Para pagar 0 no hace falta nada.
-monedas(7, [5, 10]) = math.inf | Correcto, si se sabe leer: ninguna cantidad de monedas basta. No es un número con el que se pueda seguir haciendo cuentas.
+monedas(7, [5, 10]) = math.inf | Correcto, si se sabe leer: ninguna cantidad de monedas basta. No es una cantidad de monedas: compruébalo antes de enseñárselo a nadie.
 monedas(0.3, [0.1, 0.2]) = TypeError | Falla. La tabla tiene una casilla por cantidad, y no hay casilla 0,3.
 monedas(1000000, [1, 5, 10, 25]) = LIMITE | Falla. Rellena un millón de casillas para dar una respuesta que casi se ve a simple vista: de 25 en 25.
 ```
@@ -219,14 +219,14 @@ iguales: total >= 0 and valores == [1, 5, 10, 25]
 ```
 
 ```predecir
-pregunta: Con las monedas británicas, 1, 3, 6, 12, 24 y 30, ¿cuántas da para pagar 48?
-respuesta: 3
-comprobar: da monedas_la_mayor_primero(48, [1, 3, 6, 12, 24, 30])
-si 2: Esas son las mejores: dos de 24. Pero esta empieza por la de 30.
-si 1: No hay ninguna de 48.
-si 4: Después de la de 30 quedan 18. ¿Cuál es la mayor que cabe?
-pista: Coge la de 30. Quedan 18.
-explicacion: 30, 12 y 6. Con dos de 24 bastaba.
+pregunta: Con las monedas británicas, 1, 3, 6, 12, 24 y 30, ¿cuántas da para pagar 78?
+respuesta: 4
+comprobar: da monedas_la_mayor_primero(78, [1, 3, 6, 12, 24, 30])
+si 3: Esas son las mejores: 30, 24 y 24. Pero esta, si cabe otra de 30, la coge.
+si 2: Con dos de 30 van 60. Faltan 18.
+si 5: Después de las dos de 30 quedan 18. ¿Cuál es la mayor que cabe?
+pista: Caben dos de 30. Quedan 18.
+explicacion: 30, 30, 12 y 6. Con 30, 24 y 24 bastaba.
 ```
 
 Da lo mismo cuánto haya que pagar: una vuelta por moneda, y ha terminado. Si sabes seguro que tus monedas son de las que no fallan, es la mejor. En las cajas de los supermercados es la que se usa, sin que nadie la haya escrito.
@@ -344,7 +344,7 @@ en_contra[:3]
 
 El primero ya la tumba: para pagar 2 hacen falta dos monedas, y para pagar 4, una. Basta **uno** en contra para saber que una idea es falsa. Mil a favor no demuestran que sea cierta, aunque dan confianza.
 
-Es lo que habría descubierto en un segundo que la mayor primero no siempre acierta.
+Así se descubre en un segundo que la mayor primero no siempre acierta.
 
 ### Cuándo escribir la tuya
 
@@ -539,6 +539,6 @@ def monedas(total, valores):
     return minimo[total]
 ```
 
-Falla por dos sitios. Si no se puede pagar, dice 99, y parece una respuesta. Y si hacen falta 150 monedas de 1, también dice 99.
+Falla por dos sitios. Si no se puede pagar, dice 99, como si hicieran falta 99 monedas. Y si hacen falta 150 monedas de 1, también dice 99.
 
 Un número normal no sirve para decir «no hay»: tarde o temprano alguien lo toma por uno de verdad. Para eso están el infinito y `None`. Cuando pruebes algo que busca, dale siempre un caso en el que no haya nada que encontrar.

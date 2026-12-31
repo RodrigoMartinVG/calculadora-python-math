@@ -116,6 +116,9 @@ def test_cuanto_se_ahorra_en_las_mesas():
         if n < 40:
             otra = seguir("particiones_sin_apuntar", n, n, codigo=VARIANTES)
             assert otra.veces[2] == sin
+    cuaderno = {}
+    particiones(600, 600, cuaderno)
+    assert len(cuaderno) == 180_300
 
 
 def pagar(total, valores):
@@ -181,6 +184,18 @@ def test_cuanto_cuesta_no_apuntar_al_comparar_textos():
     for i, j in product(range(11), range(11)):
         veces[i, j] = 1 if not i or not j else 1 + veces[i - 1, j] + veces[i, j - 1]
     assert (veces[4, 4], veces[8, 8], veces[10, 10]) == (139, 25_739, 369_511)
+    # Mira desde el final: si acaban igual casi no hay nada que hacer, y si no, se dispara.
+    ultima = "abcdefghijkl"
+    for otra, cuantas in (("X" + ultima[1:], 14), (ultima[:-1] + "X", 397_229)):
+        veces = {}
+        for i, j in product(range(13), range(13)):
+            if not i or not j:
+                veces[i, j] = 1
+            elif ultima[i - 1] == otra[j - 1]:
+                veces[i, j] = 1 + veces[i - 1, j - 1]
+            else:
+                veces[i, j] = 1 + veces[i - 1, j] + veces[i, j - 1]
+        assert veces[12, 12] == cuantas
 
 
 def test_distancia_por_todos_los_caminos():
@@ -227,6 +242,21 @@ def test_rendirse_a_tiempo():
     datos = ("ordenador", "computadora")
     assert llamadas("distancia", *datos) == 108
     assert llamadas("distancia_con_tope", *datos, codigo=VARIANTES) == 41
+    # Con palabras el doble de largas, apenas más.
+    for a, b, una, doble in (("cero", "perro", 38, 47), ("ordenador", "computadora", 41, 41)):
+        assert llamadas("distancia_con_tope", a, b, codigo=VARIANTES) == una
+        assert llamadas("distancia_con_tope", a * 2, b * 2, codigo=VARIANTES) == doble
+    # Sin recordar, contadas sin ejecutarlas.
+    a, b = datos
+    veces = {}
+    for i, j in product(range(len(a), -1, -1), range(len(b), -1, -1)):
+        if i == len(a) or j == len(b):
+            veces[i, j] = 1
+        elif a[i] == b[j]:
+            veces[i, j] = 1 + veces[i + 1, j + 1]
+        else:
+            veces[i, j] = 1 + veces[i + 1, j] + veces[i, j + 1] + veces[i + 1, j + 1]
+    assert veces[0, 0] == 1_641_818
     assert distancia("cero", "computadora") == 9
 
 

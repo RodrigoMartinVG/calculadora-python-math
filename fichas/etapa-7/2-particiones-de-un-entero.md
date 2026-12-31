@@ -3,7 +3,7 @@ funcion: particiones
 entradas: n = 5, mayor = 5, vistos = {}
 resumen: Cuenta de cuántas maneras se parte un grupo en trozos. Para saber si una pregunta es la misma que otra hacen falta dos números.
 aprendes: a elegir qué se apunta, para que dos preguntas distintas no se confundan.
-siguiente: Hasta aquí se cuentan todas las maneras. En la siguiente se busca la mejor, y se empieza por la más chica en lugar de por la más grande.
+siguiente: Hasta aquí se cuentan todas las maneras. En la siguiente se busca la mejor, y se empieza por las cantidades chicas.
 
 ## A mano
 
@@ -119,7 +119,7 @@ Al terminar, busca las casillas que se han quedado vacías. Nadie ha preguntado 
 
 **Qué se apunta.** En la escalera bastaba el peldaño. Aquí, ¿de cuántas maneras se sientan 3 personas? Depende: con mesas de hasta 3 son 3, y con mesas de 1, una sola. Son **dos preguntas distintas**, y tienen que ocupar dos sitios en el cuaderno. Por eso la clave es una pareja. La regla es esta: en la clave va todo lo que cambia la respuesta, y nada más.
 
-**Cuánto se ahorra.** Las llamadas distintas son, como mucho, una por casilla de la tabla. Las que se harían sin apuntar crecen como la respuesta.
+**Cuánto se ahorra.** Cada casilla de la tabla se calcula una vez, como mucho, y para eso se hacen dos llamadas. Las que se harían sin apuntar crecen como la respuesta.
 
 | Personas | Maneras | Llamadas sin apuntar | Apuntando |
 |---|---|---|---|
@@ -130,7 +130,7 @@ Al terminar, busca las casillas que se han quedado vacías. Nadie ha preguntado 
 
 Con 5 personas casi no se nota. Apuntar no sirve de nada hasta que las preguntas empiezan a repetirse, y se repiten más cuanto más grande es el problema.
 
-**Partir un número.** Quita las mesas y queda una pregunta de números: ¿de cuántas maneras se escribe el 5 como una suma? 5, 4 + 1, 3 + 2, 3 + 1 + 1… Se llaman **particiones**. Parece un juego, y nadie ha encontrado una cuenta corta que las dé. Con 100 son 190 569 292.
+**Partir un número.** Quita las mesas y queda una pregunta de números: ¿de cuántas maneras se escribe el 5 como una suma? 5, 4 + 1, 3 + 2, 3 + 1 + 1… Se llaman **particiones**. Parece un juego, y no hay una cuenta corta y sencilla que las dé. Con 100 son 190 569 292.
 
 ```datos
 particiones(3, 3, {}) = 3
@@ -159,7 +159,7 @@ particiones(100, 100, {}) = 190569292
 ```
 
 ```python-nuevo
-`vistos[n, mayor]`: La clave es una pareja, y no un número. `(3, 2)` y `(2, 3)` son claves distintas. Una pareja así es una **tupla**: se parece a una lista, pero no se puede cambiar. Una lista no puede ser clave, porque si cambiase después, no habría manera de encontrarla.
+`vistos[n, mayor]`: La clave es una pareja, y no un número. `(3, 2)` y `(2, 3)` son claves distintas. Una pareja así es una **tupla**: se parece a una lista, pero no se puede cambiar. Entre corchetes se escribe sin paréntesis; en la línea 6 hacen falta. Una lista no puede ser clave, porque si cambiase después, no habría manera de encontrarla.
 ```
 
 ## Cambiar
@@ -198,7 +198,7 @@ def distintas(n, mayor, vistos):
     return vistos[n, mayor]
 ```
 
-Un `- 1` de más, y es otro problema. Para 10 personas quedan 10 maneras de las 42. Y hay una sorpresa: son justo tantas como si solo hubiese mesas de tamaño **impar**. Pasa con cualquier número de personas. Lo demostró Euler, y con esta función lo puedes comprobar.
+Un `- 1` de más, y es otro problema. Para 10 personas quedan 10 maneras de las 42. Y hay una sorpresa: son justo tantas como si solo hubiese mesas de tamaño **impar**. Pasa con cualquier número de personas. Lo demostró Euler. Con esta función y otra para las impares, lo puedes comprobar.
 
 ## Llevar al límite
 
@@ -206,7 +206,7 @@ Un `- 1` de más, y es otro problema. Para 10 personas quedan 10 maneras de las 
 particiones(0, 0, {}) = 1 | Correcto. Sin nadie hay una manera: no poner ninguna mesa.
 particiones(5, 9, {}) = 7 | Correcto. Las mesas de más de 5 no caben, y por esos lados sale 0.
 particiones(5, -1, {}) = RecursionError | Falla. Poner una mesa de −1 deja a una persona más por sentar, y así no se acaba.
-particiones(600, 600, {}) = LIMITE | Falla. Son 360 000 casillas, y la página se detiene antes. Sin ese tope tampoco llegaría: tendría más de mil llamadas esperando.
+particiones(600, 600, {}) = LIMITE | Falla. Tiene que calcular 180 300 casillas, y la página se detiene antes. Con mil personas no llegaría ni sin ese tope: habría más de mil llamadas esperando.
 ```
 
 ```arreglo
@@ -347,7 +347,7 @@ list(partitions(5))
 
 ### Qué hace distinto
 
-`partition` usa la cuenta de Euler. Y cuando el número es muy grande, otra más moderna que da la respuesta casi de una vez, con decimales, y al final redondea: guarda tantos que el redondeo es seguro.
+`partition` usa la cuenta de Euler. Y cuando el número es muy grande, o está lejos de los que ya sabe, otra más moderna que da la respuesta casi de una vez, con decimales, y al final redondea: guarda tantos que el redondeo es seguro.
 
 También tiene su cuaderno, y no lo tira al terminar. La segunda vez que le preguntas algo, contesta sin calcular.
 
@@ -372,7 +372,7 @@ explicacion: Miles de veces, y crece. La tuya llena una tabla, y con el doble de
 ```destinos
 particiones(600, 600, {}) = LIMITE → int(partition(600)) = 458004788008144308553622 | Desaparece | Con un millón de personas tarda menos de un segundo, y el número tiene más de mil cifras.
 particiones(5, -1, {}) = RecursionError → int(partition(5)) = 7 | Desaparece | No pregunta por el tamaño de las mesas, así que no hay con qué equivocarse.
-len(str(partition(1000000))) = 1108 | Aparece | Si pides verlas, y no contarlas, siguen siendo demasiadas: nadie puede mirar un número así de listas.
+len(str(partition(1000000))) = 1108 | Aparece | El número tiene 1108 cifras. Contar los repartos se puede; escribirlos uno a uno, no podrá ningún ordenador.
 ```
 
 ### Una costumbre: ver si las preguntas se repiten
@@ -499,14 +499,14 @@ def que_mesas(gente, mayor):
 
 El programa es el mismo: donde se sumaban números, se juntan listas. El 1 se convierte en `[[]]`, y el 0, en `[]`. Aquí no se apunta nada, y tampoco ayudaría mucho: si hay que escribirlas todas, el trabajo es escribirlas.
 
-### Calles cortadas
+### Esquinas cortadas
 
 Una ciudad es una cuadrícula. Sales de la esquina de arriba a la izquierda, `(0, 0)`, y solo puedes ir hacia la derecha o hacia abajo. Algunas esquinas están cortadas. Escribe `caminos`, que recibe la fila y la columna a las que vas, la lista de las esquinas cortadas y un cuaderno, y dice de cuántas maneras se llega.
 
 ```problema
 clase: Combinarlo
 casos: caminos(2, 2, [], {}) = 6; caminos(2, 2, [(1, 1)], {}) = 2; caminos(3, 3, [(1, 1)], {}) = 8; caminos(3, 3, [(1, 2), (2, 0)], {}) = 7; caminos(1, 1, [(0, 1), (1, 0)], {}) = 0; caminos(0, 0, [], {}) = 1; caminos(0, 3, [(0, 1)], {}) = 0; caminos(20, 20, [], {}) = 137846528820
-pista: Este código no mira si la calle está cortada, y con 20 por 20 no termina. Son dos arreglos. En el primero, una esquina cortada es como salirse de la ciudad: ¿cuántos caminos llegan?
+pista: Este código no mira si la esquina está cortada, y con 20 por 20 no termina. Son dos arreglos. En el primero, una esquina cortada es como salirse de la ciudad: ¿cuántos caminos llegan?
 pista: `(fila, columna) in cortadas`. Para el segundo, el cuaderno: la clave es la esquina, `vistos[fila, columna]`. ¿Hace falta meter las cortadas en la clave? No, porque no cambian en todo el viaje.
 ```
 
@@ -534,7 +534,7 @@ def caminos(fila, columna, cortadas, vistos):
     return vistos[fila, columna]
 ```
 
-Sin ninguna calle cortada salen los números del triángulo de Pascal: allí cada uno también era la suma de dos vecinos. Con calles cortadas no hay ninguna cuenta que lo dé de golpe, y esto funciona igual.
+Sin ninguna esquina cortada salen los números del triángulo de Pascal: allí cada uno también era la suma de dos vecinos. Con esquinas cortadas no hay ninguna cuenta que lo dé de golpe, y esto funciona igual.
 
 ### Tres repartos que salen bien
 
@@ -563,4 +563,4 @@ def particiones(n, mayor, vistos):
 
 Solo apunta cuánta gente hay, y se olvida del tope. La segunda vez que se pregunta por el mismo grupo, con otro tope, contesta lo de la primera.
 
-Es un fallo de los malos: no da ningún error, y la respuesta parece buena. Cuando algo recuerda, prueba dos preguntas que se parezcan mucho y no sean la misma. Y hazlas seguidas.
+Es un fallo de los malos: no da ningún error, y las primeras veces acierta. Cuando algo recuerda, prueba dos preguntas que se parezcan mucho y no sean la misma. Y hazlas seguidas.

@@ -407,3 +407,31 @@ test('lo que no termina se para solo, y Python sigue vivo', async ({ page }) => 
 	await expect(memoria(page)).toContainText('Nada tuyo todavía');
 	await page.getByRole('button', { name: 'Ejecutar el bloque 1', exact: true }).waitFor();
 });
+
+test('una función con @cache recuerda, y si no acaba lo dice sin romper Python', async ({
+	page
+}) => {
+	const SUMA = `from functools import cache
+
+@cache
+def suma(n):
+    return 0 if n == 0 else n + suma(n - 1)`;
+	await abrir(page, [`${SUMA}\n\nsuma(300)`, 'suma(100_000)', 'suma(301)', SUMA]);
+	await ejecutar(page, 1);
+	await expect(bloque(page, 1).locator('.salida')).toContainText('45150');
+	await ejecutar(page, 2);
+	await expect(bloque(page, 2)).toContainText('RecursionError');
+	await ejecutar(page, 3);
+	await expect(bloque(page, 3).locator('.salida')).toContainText('45451');
+	await expect(memoria(page).getByRole('button', { name: /^suma/ })).toContainText('n');
+
+	await verPasos(page, 4);
+	await pieza(page).getByLabel('Llamada', { exact: true }).fill('suma(2)');
+	await page.keyboard.press('Enter');
+	await expect(hecho(page)).toHaveText('Empieza suma(2).');
+	// Lo que hace la caché por dentro no se ve: de una llamada se pasa a la siguiente.
+	for (let i = 0; i < 2; i++) await boton(page, 'Entrar').click();
+	await expect(llamadas(page)).toHaveText(['suma(2)', 'suma(1)', 'suma(0)']);
+	await paso(page).press('End');
+	await expect(hecho(page)).toContainText('Devuelve 3.');
+});
