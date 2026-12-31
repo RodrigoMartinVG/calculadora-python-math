@@ -87,8 +87,11 @@ test('resolver un reto queda anotado', async ({ page }) => {
 test('una ficha se termina leyendo, sin escribir código @telefono', async ({ page }) => {
 	await page.goto('fichas/euclides/a-mano');
 	const pasos = page.getByRole('navigation', { name: 'Pasos de la ficha' });
-	for (const paso of ['Predecir', 'Ejecutar', 'Entender', 'Llevar al límite', 'Variantes'])
+	for (const paso of ['Predecir', 'Ejecutar', 'Entender', 'Llevar al límite', 'Variantes']) {
 		await pasos.getByRole('link', { name: paso }).click();
+		// Un paso cuenta cuando llega a verse.
+		await expect(page).toHaveTitle(new RegExp(paso));
+	}
 	await expect(pasos.getByRole('img', { name: 'visto' })).toHaveCount(5);
 	expect((await guardado(page)).fichas.euclides.leida).toBeUndefined();
 	await pasos.getByRole('link', { name: 'En la práctica' }).click();
