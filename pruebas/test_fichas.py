@@ -363,6 +363,9 @@ def par(request):
 
 def de_ejemplo(ejemplo, azar):
     """Datos parecidos a uno de ejemplo: funciones, matrices de cualquier medida, listas…"""
+    if ejemplo.startswith("lambda x, y"):
+        # Las tres reparten en grupos: la década, el resto y ser iguales.
+        return [lambda x, y: x // 10 == y // 10, lambda x, y: x % 3 == y % 3, lambda x, y: x == y]
     if ejemplo.startswith("lambda"):
         # Cruzan el 0 una sola vez, en un número que no es entero.
         return [lambda x: 7.3 - x, lambda x: x**3 - 100, lambda x: 41 - 0.1 * x * x]

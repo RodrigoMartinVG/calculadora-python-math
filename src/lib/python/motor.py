@@ -898,7 +898,8 @@ def pedir_romper(rota, oficial, funcion, datos, vale):
     if not es_clase(oficial, funcion):
         pide = ast.unparse(parametros(oficial, funcion))
         try:
-            cumple = eval(f"(lambda {pide}: {vale})({expresion[len(funcion) + 1 : -1]})")
+            datos = expresion[len(funcion) + 1 : -1]
+            cumple = eval(f"(lambda {pide}: {vale})({datos})", dict(CONOCIDAS))
         except Exception:
             return {"mal": "datos"}
         if not cumple:

@@ -1906,16 +1906,17 @@ def interseccion_en_orden(a, b):
 
 
 def clases_con_ejemplo(elementos, relacion):
-    grupos, ejemplos = [], []
+    grupos = {}
     for x in elementos:
-        cual = 0
-        while cual < len(grupos) and not relacion(ejemplos[cual], x):
-            cual += 1
-        if cual == len(grupos):
-            ejemplos.append(x)
-            grupos.append(set())
-        grupos[cual].add(x)
-    return grupos
+        suyo = x
+        for ejemplo in grupos:
+            if relacion(ejemplo, x):
+                suyo = ejemplo
+                break
+        if suyo not in grupos:
+            grupos[suyo] = set()
+        grupos[suyo].add(x)
+    return list(grupos.values())
 
 
 def clases_por_etiqueta(elementos, etiqueta):
