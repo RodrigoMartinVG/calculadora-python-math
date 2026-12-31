@@ -271,7 +271,7 @@ Se equivoca muy poco: por debajo de 100 000, solo con tres números. El primero
 
 ```datos
 [n for n in range(100000) if es_primo_fermat(n) and not es_primo_probable(n)] == [29341, 46657, 75361] = True
-13 * 37 * 61 = 29341
+13 * 37 * 61 == 29341 = True
 ```
 
 ### Testigos al azar
