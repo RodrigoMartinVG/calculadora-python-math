@@ -162,6 +162,53 @@ IGUALES = {
 
 # Lo mismo para los problemas, por el nombre de su función.
 IGUALES_PROBLEMAS = {
+    # Un paso más o menos entre mil no mueve la décima.
+    "rumor": {
+        (
+            "euler(lambda t, y: ritmo * y * (1 - y / personas), saben, 0, 100, 1000) → "
+            "euler(lambda t, y: ritmo * y * (1 - y / personas), saben, 0, 100, 999)"
+        ),
+    },
+    # Se pide con dos décimas de margen: un paso más o menos no se nota.
+    "hace_cuanto": {
+        (
+            "euler(lambda t, y: -0.1 * (y - 20), ahora, 0, -100, 1000) → "
+            "euler(lambda t, y: -0.1 * (y - 20), ahora, 0, -100, 1001)"
+        ),
+        (
+            "euler(lambda t, y: -0.1 * (y - 20), ahora, 0, -100, 1000) → "
+            "euler(lambda t, y: -0.1 * (y - 20), ahora, 0, -100, 999)"
+        ),
+        (
+            "euler(lambda t, y: -0.1 * (y - 20), ahora, 0, -100, 1000) → "
+            "euler(lambda t, y: -0.1 * (y - 20), ahora, 0, -101, 1000)"
+        ),
+        (
+            "euler(lambda t, y: -0.1 * (y - 20), ahora, 0, -100, 1000) → "
+            "euler(lambda t, y: -0.1 * (y - 20), ahora, 1, -100, 1000)"
+        ),
+        "y >= servido → y > servido",
+    },
+    # Se pide con medio grado de margen, y la respuesta está entre 20 y 999.
+    "a_cuanto_servirlo": {
+        "biseccion(sobra, 19, 1000) → biseccion(sobra, 18, 1000)",
+        "biseccion(sobra, 19, 1000) → biseccion(sobra, 19, 1001)",
+        "biseccion(sobra, 19, 1000) → biseccion(sobra, 19, 999)",
+        "biseccion(sobra, 19, 1000) → biseccion(sobra, 20, 1000)",
+        (
+            "euler(lambda t, y: -0.1 * (y - 20), servido, 0, minutos, 1000) → "
+            "euler(lambda t, y: -0.1 * (y - 20), servido, 0, minutos, 1001)"
+        ),
+        (
+            "euler(lambda t, y: -0.1 * (y - 20), servido, 0, minutos, 1000) → "
+            "euler(lambda t, y: -0.1 * (y - 20), servido, 0, minutos, 999)"
+        ),
+        (
+            "return euler(lambda t, y: -0.1 * (y - 20), servido, 0, minutos, 1000)[-1] - quiero "
+            "→ "
+            "return euler(lambda t, y: -0.1 * (y - 20), servido, 0, minutos, 1000)[-2] - quiero"
+        ),
+    },
     # Ni medio metro justo, ni una centésima más o menos en diez minutos, cambian nada.
     "lo_alcanza": {
         "distancia <= 0.5 → distancia < 0.5",
