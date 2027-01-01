@@ -1677,6 +1677,14 @@ test('en los datos grandes, lo que se mueve en el dibujo cambia la cuenta @telef
 	await paso.press('End');
 	await expect(escena).toContainText('12 vueltas');
 	await revisar(page);
+});
+
+test('en las dos transformadas, el dibujo cuenta los pasos y las parejas @telefono', async ({
+	page
+}) => {
+	const escena = page.locator('.escena');
+	const resultado = page.locator('.resultado');
+	const paso = page.getByRole('slider', { name: 'Paso' });
 
 	await page.goto('fichas/transformada-de-fourier/ejecutar');
 	await expect(resultado).toContainText('[16, 3, 0, -3, -16, -3, 0, 3]');

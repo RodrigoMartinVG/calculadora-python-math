@@ -517,8 +517,14 @@ function aHtml(parte: Token, todas: TokensList) {
 	const html = marked.parser(Object.assign([parte], { links: todas.links }));
 	return html
 		.replace(/href="(?!https?:)/g, 'href="@') // las páginas de Consulta: `libreria/math`
-		.replaceAll('<table>', '<div class="rueda"><table>')
-		.replaceAll('</table>', '</table></div>');
+		.replace(/<table>.*?<\/table>/gs, envolver);
+}
+
+/** En un teléfono, las anchas se desplazan. A esas hay que poder llegar con el teclado. */
+function envolver(tabla: string) {
+	const columnas = tabla.match(/<th[ >]/g)?.length ?? 0;
+	const teclado = columnas > 5 ? ' tabindex="0" role="group" aria-label="Tabla ancha"' : '';
+	return `<div class="rueda"${teclado}>${tabla}</div>`;
 }
 
 /** La primera línea dice qué se cuenta, y las demás, el nombre de cada método. */
