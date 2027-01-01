@@ -282,7 +282,8 @@ AYUDA = {
     [2, 4, 5]
 
     La parte en dos, ordena cada mitad igual y las mezcla. Aguanta listas de miles de elementos.
-    En un programa tuyo usa sorted(lista), que parte de la misma idea y es más rápida.""",
+    Solo con listas: un array de NumPy se pasa antes con .tolist(), o sale vacío. En un programa
+    tuyo usa sorted(lista), que parte de la misma idea y es más rápida.""",
     "fibonacci": """De cuántas maneras se llega al peldaño n subiendo de uno en uno o de dos en dos.
 
     >>> fibonacci(6, {})
