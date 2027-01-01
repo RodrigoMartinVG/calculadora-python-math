@@ -1335,71 +1335,125 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 
 **Pregunta de apertura.** ¿Cómo se busca una salida cuando hay demasiados caminos?
 
-**Problema de cierre.** Encontrar el camino más corto para salir de un laberinto.
+**Presentación.** Pides al móvil el camino más rápido a casa de un amigo y contesta al instante. Con veinte cruces, y dos salidas nuevas en cada uno, ya hay más de un millón de rutas, y en una ciudad los cruces son miles. **No las prueba todas.** Sabe dos cosas: darse la vuelta en cuanto un camino no puede acabar bien, y no mirar dos veces el mismo sitio. En la primera ficha se aprende la primera, colocando reinas en un tablero. En las otras cinco, la segunda, con redes: gente que se conoce, cruces de una cueva, pueblos con carreteras. Y pasa algo curioso: tres de ellas son **casi el mismo programa**. Solo cambia dónde se guarda lo que falta por mirar. Con tu cola, tu pila y tu montículo.
+
+**Problema de cierre.** El camino más corto para salir de un laberinto dibujado con letras. Nadie da la red: hay que verla en el dibujo.
 
 **El laboratorio gana.** Crear redes, recorrerlas y hallar caminos cortos.
 
-**La web tiene que aprender.** Grafos como entrada, y generadores que entregan de a uno.
+**La web tiene que aprender.** Una lista de parejas como dato, `[["Ana", "Leo"], ["Leo", "Eva"]]`; el dibujo de una red, que se cambia tocándola; un tablero, y una función que entrega de uno en uno.
+
+**Respuesta.** Guardando por dónde falta mirar, y apuntando por dónde se ha pasado. Lo segundo evita las vueltas: con una red de mil puntos se mira cada uno una vez, aunque haya más caminos que granos de arena. Lo primero decide el orden. Con una cola se avanza por igual en todas direcciones, y se llega por el camino con menos pasos. Con una pila se va hasta el fondo y se vuelve. Con un montículo se sigue siempre por lo más cercano. Y si hay reglas que cumplir, como en el tablero, se comprueban cuanto antes: cada vez que te das la vuelta a tiempo, te ahorras todo lo que venía detrás.
+
+**Problemas mezclados.** Colorear un mapa sin que dos países vecinos tengan el mismo color (`colorear`), medir cuatro litros con una jarra de tres y otra de cinco (`jarras`), por quién empezar un aviso para que llegue antes a todos (`quien_empieza`), en qué orden vestirse (`en_que_orden`), cuántas islas quedan según sube el agua (`cuando_sube_el_agua`) y la ruta más segura, cuando cada tramo puede fallar (`la_mas_segura`).
 
 ### 12.1 Ocho reinas
 
-`reinas(n)`
+`reinas(n, puestas)`, con `cabe(puestas, columna)`
 
 - **Sabrás explicar por qué** retroceder pronto ahorra casi todo el trabajo.
+- **Se empieza por** cuatro reinas en un tablero de cuatro por cuatro, colocadas a mano. La web dice quién ataca a quién.
 - **Python nuevo:** nada, solo lo ya visto.
-- **Dibujo:** tabla. *Pregunta:* ¿Dónde cabe la siguiente reina?
-- **Cambiar:** contar todas las soluciones.
-- **Al límite:** Con 2 y con 3 reinas no hay ninguna.
+- **Dibujo:** el tablero, con las casillas atacadas en gris, y las reinas que se quitan al volver atrás. *Pregunta:* ¿Dónde cabe la siguiente? Se contesta tocando la casilla. *Compara:* los tableros que habría que mirar poniéndolas todas antes de comprobar. *Deja tocar:* dónde van las primeras.
+- **Cambiar:** contar todas las soluciones (`cuantas_formas`).
+- **Al límite:** Con dos y con tres no hay ninguna, y lo sabe porque ha probado todo lo que podía valer. Con treinta se detiene. Y si le das dos que ya se atacan, sigue como si nada.
+- **Se resuelve:** mirar primero las que le dan (`reinas_revisando`), y no construir, sino arreglar: se ponen todas al azar y se mueve una que esté atacada (`reinas_arreglando`).
+- **Variantes:** ponerlas todas y mirar al final (`reinas_probando`), y apuntar las columnas y las diagonales ocupadas (`reinas_apuntando`).
+- **En la práctica:** se escriben las reglas y las resuelve un programa hecho para eso. Aquí, `milp`, la de las monedas.
+- **Se mide:** de 8 a 18 reinas. Empieza ganando la tuya.
+- **Una costumbre:** preguntar primero lo que más descarta.
+- **Resolver:** pagar justo con los billetes que llevas (`pagar_justo`), un sudoku de cuatro por cuatro (`sudoku`), todas las formas de abrir y cerrar paréntesis (`abrir_y_cerrar`) y una sopa de letras (`esta_en_la_sopa`).
+- **Rómpelo:** se fía de la primera casilla que sirve, y no vuelve atrás.
 
 ### 12.2 Representar un grafo
 
-`grafo(aristas)`
+`grafo(conexiones)`
 
-- **Sabrás explicar por qué** la misma red se puede guardar de tres formas, y cada una es buena para algo.
+- **Sabrás explicar por qué** la misma red se puede guardar de tres formas, y cada una es buena para una pregunta.
+- **Se empieza por** un grupo de gente en el que no todos se conocen. ¿A quién avisa Hugo?
 - **Python nuevo:** diccionario de listas, `setdefault`.
-- **Dibujo:** nodos. *Deja tocar:* Dibuja una red y mira cambiar sus tres versiones.
-- **Cambiar:** pasar a matriz.
-- **Al límite:** Un punto sin conexiones no aparece.
+- **Dibujo:** la red y, debajo, sus tres versiones: la lista de parejas, el diccionario y la tabla. *Deja tocar:* une y separa a dos personas, y mira qué cambia en cada una. *Pregunta:* ¿En la lista de quién se apunta ahora? *Compara:* cuánto hay que leer en cada una para saber con quién se lleva alguien.
+- **Cambiar:** que sea de un solo sentido, como seguir a alguien (`grafo_de_ida`).
+- **Al límite:** Si una pareja está dos veces, cada uno sale dos veces en la lista del otro. Y quien no conoce a nadie no aparece.
+- **Se resuelve:** con conjuntos (`grafo_sin_repetir`), y dando también los nombres (`grafo_con_todos`).
+- **Variantes:** releer todas las parejas para cada persona (`grafo_buscando`), y la tabla de unos y ceros (`grafo_en_tabla`).
+- **En la práctica:** `networkx`.
+- **Se mide:** hacer la red con la tuya y con `networkx`. Gana la tuya: lo que se gana con la librería es lo que trae hecho.
+- **Una costumbre:** dar forma a los datos al entrar, una sola vez.
+- **Resolver:** quién conoce a más gente (`la_mas_conocida`), qué páginas enlazan a cada una (`quien_enlaza`), una red que sale de una regla: palabras que cambian en una letra (`una_letra`), y a quién presentarle a alguien (`te_presento`).
+- **Rómpelo:** al ver a alguien por primera vez, borra lo que ya había del otro.
 
 ### 12.3 Recorrido en anchura
 
 `distancias(red, inicio)`
 
 - **Sabrás explicar por qué** la cola garantiza el camino con menos pasos.
+- **Se empieza por** un rumor. Ana lo sabe hoy. Cada persona se lo cuenta al día siguiente a toda la gente que conoce. ¿Qué día se entera Nico? Se juega tocando a quien se entera cada día.
 - **Python nuevo:** nada, solo lo ya visto.
-- **Dibujo:** nodos. *Pregunta:* ¿A quién se visita ahora?
-- **Cambiar:** devolver el camino, no solo la distancia.
-- **Al límite:** Lo que no se puede alcanzar no sale en el resultado.
+- **Dibujo:** la red, con el día de cada uno, y la cola debajo. *Pregunta:* ¿A quién le toca contarlo? *Deja tocar:* quién empieza, y quién conoce a quién.
+- **Cambiar:** por quién le ha llegado a cada uno: el camino, y no solo los días (`camino`).
+- **Al límite:** Quien no está unido a nadie del grupo no sale. Si alguien solo aparece en la lista de otros, falla.
+- **Se resuelve:** apuntar también a los que no tienen a nadie detrás (`distancias_de_ida`).
+- **Variantes:** repasar todas las amistades hasta que nada cambie (`distancias_corrigiendo`), por días, sin cola (`distancias_por_dias`), y desde los dos lados a la vez (`distancia_por_los_dos_lados`).
+- **En la práctica:** `networkx`, que por dentro hace la de los días.
+- **Se mide:** la tuya y la suya. Tardan casi lo mismo: las dos son Python.
+- **Una costumbre:** apuntar de dónde viene cada dato.
+- **Resolver:** de una palabra a otra cambiando una letra cada vez (`de_palabra_en_palabra`), los saltos de un caballo (`saltos_de_caballo`), si se pueden hacer dos equipos sin que nadie juegue con quien conoce (`dos_equipos`) y cuándo arde cada árbol de un bosque (`cuando_arde`).
+- **Rómpelo:** apunta a la gente al salir de la cola, y no al entrar.
 
 ### 12.4 Recorrido en profundidad
 
 `recorrer(red, inicio)`
 
 - **Sabrás explicar por qué** cambiar la cola por una pila cambia todo el recorrido.
-- **Python nuevo:** `yield`.
-- **Dibujo:** nodos. *Compara:* cola y pila en la misma red.
-- **Cambiar:** detectar un ciclo.
-- **Al límite:** No garantiza el camino más corto.
+- **Se empieza por** una cueva a oscuras, con un taco de notas: en cada cruce se apuntan las salidas, y se coge siempre la nota de arriba.
+- **Python nuevo:** nada. Vuelve `yield`, que salió con las torres, y ahora se ve para qué sirve.
+- **Dibujo:** la cueva, con lo recorrido y la pila de notas. *Compara:* los pasos hasta un cruce, con la pila y con la cola. *Pregunta:* ¿A qué cruce se va ahora? *Deja tocar:* los pasillos.
+- **Cambiar:** parar al encontrar la salida (`hasta_la_salida`).
+- **Al límite:** Con vueltas no se pierde. No da el camino más corto. Y lo que entrega se gasta: la segunda vez que se recorre, está vacío.
+- **Se resuelve:** guardarlo en una lista, y usar la anchura cuando lo que importa es lo cerca que está.
+- **Variantes:** la misma línea por línea, con una cola (`recorrer_en_anchura`), y llamándose a sí misma (`recorrer_llamandose`).
+- **En la práctica:** `os.walk`, que recorre las carpetas de un disco y también entrega de una en una, y `networkx`.
+- **Se mide:** la tuya y `scipy`, que lo hace sin Python por medio.
+- **Una costumbre:** no cambiar lo que estás recorriendo.
+- **Resolver:** cuánto ocupa una carpeta con otras dentro (`cuanto_ocupa`), qué se para si se para una pieza (`que_se_para`), si se puede volver por otro sitio (`hay_otra_vuelta`) y una lista que no se acaba nunca (`los_primeros_primos`).
+- **Rómpelo:** apunta el cruce al ver la salida, y no al llegar.
 
 ### 12.5 Componentes conexas
 
-`componentes(red)`
+`componentes(red)`, con `recorrer(red, inicio)`
 
 - **Sabrás explicar por qué** basta un recorrido por cada grupo.
+- **Se empieza por** pueblos después de una nevada. Con algunas carreteras cortadas, ¿cuántas quitanieves hacen falta, si ninguna puede saltar?
 - **Python nuevo:** nada, solo lo ya visto.
-- **Dibujo:** nodos. *Deja tocar:* Quita una conexión y mira si la red se parte.
-- **Cambiar:** el grupo más grande.
-- **Al límite:** En una red de un solo sentido no sirve tal cual.
+- **Dibujo:** los pueblos, con un color y un número por grupo. *Deja tocar:* corta una carretera y mira si se parte. *Pregunta:* ¿Desde qué pueblo se sale otra vez? *Compara:* recorridos que se hacen saliendo de cada pueblo y saliendo solo de los que faltan.
+- **Cambiar:** el grupo más grande (`el_mas_grande`).
+- **Al límite:** Una red vacía no tiene grupos. Con calles de un solo sentido, un pueblo puede salir en dos grupos.
+- **Se resuelve:** quedarse con quien va y vuelve (`componentes_ida_y_vuelta`).
+- **Variantes:** pintar y repintar hasta que nada cambie (`componentes_pintando`), y unir grupos, que sirve aunque las carreteras lleguen de una en una (`componentes_uniendo`).
+- **En la práctica:** `networkx`, y `scipy.ndimage.label`, que cuenta cosas en una foto.
+- **Se mide:** contar las manchas de una imagen.
+- **Una costumbre:** ordenar antes de enseñar.
+- **Resolver:** cuántas islas hay en un mapa (`islas`), qué cuentas son de la misma persona (`misma_persona`), qué carreteras no se pueden cortar (`imprescindibles`) y unirlo todo gastando lo menos posible (`unir_gastando_poco`).
+- **Rómpelo:** mete en el grupo a los vecinos, y no a los vecinos de los vecinos.
 
 ### 12.6 Dijkstra
 
-`dijkstra(red, inicio)`
+`dijkstra(red, inicio)`, con `mapa(carreteras)`
 
 - **Sabrás explicar por qué** al sacar el más cercano, su distancia ya es definitiva.
-- **Python nuevo:** recorrer un diccionario con `items`.
-- **Dibujo:** nodos. *Enseña el fallo:* Un camino con peso negativo lo engaña.
-- **Cambiar:** devolver el camino.
-- **Al límite:** Los pesos negativos dan distancias equivocadas sin avisar.
+- **Se empieza por** los mismos pueblos, ya sin nieve, con los minutos de cada carretera. El camino con menos pueblos no es el más rápido.
+- **Python nuevo:** nada. Un diccionario con otros dentro.
+- **Dibujo:** el mapa con los minutos, lo decidido y lo que espera en el montículo. *Pregunta:* ¿Qué pueblo queda decidido ahora? *Deja tocar:* los minutos de cada carretera. *Enseña el fallo:* con un tramo que resta, decide antes de tiempo.
+- **Cambiar:** por dónde se va (`por_donde`).
+- **Al límite:** A donde no se llega, no sale. Con un tramo que resta, como la batería de un coche eléctrico cuesta abajo, se equivoca y no avisa. En una ciudad entera se detiene, aunque solo quieras ir a la vuelta de la esquina.
+- **Se resuelve:** corregir hasta que nada cambie (`dijkstra_corrigiendo`), y mirar primero lo que va en la dirección buena (`dijkstra_hacia`).
+- **Variantes:** buscar el más cercano mirándolos todos, como en 1959 (`dijkstra_sin_monton`), y un reloj que avanza minuto a minuto (`dijkstra_minuto_a_minuto`).
+- **En la práctica:** `networkx` y `scipy.sparse.csgraph`.
+- **Se mide:** la tuya y `scipy`, con miles de pueblos.
+- **Una costumbre:** decir en qué se mide.
+- **Resolver:** el viaje más barato con escalas (`viaje_barato`), dónde quedar para que nadie tarde mucho (`donde_quedamos`), la ruta con la cuesta más suave (`la_mas_suave`) y un vale para una carretera gratis (`con_un_vale`).
+- **Rómpelo:** decide al ver un pueblo, y no al sacarlo.
 
 
 # Bloque 4. Simular y analizar

@@ -52,7 +52,8 @@ Va una entrega por etapa y en orden. Las fichas nacen completas, como en el segu
   - [x] En Consulta, un tema nuevo, «Guardar y encontrar», con catorce algoritmos y la librería `heapq`
   - [ ] Una lectura de principio a fin
   - [ ] Comprobar lo suyo en Chrome, en Safari y en un teléfono simulado. Lo demás lo comprueba GitHub
-- [ ] Entrega 34. **La etapa 12, Explorar**: seis fichas, los mezclados y el cierre
+- [ ] Entrega 34. **La etapa 12, Explorar**: seis fichas, los mezclados y el cierre. En marcha
+  - [x] Qué lleva cada una, en [docs/recorrido.md](docs/recorrido.md#etapa-12-explorar)
 - [ ] Recoger lo que digas del bloque
 
 **Bloque 2. Técnicas** · Por revisar
