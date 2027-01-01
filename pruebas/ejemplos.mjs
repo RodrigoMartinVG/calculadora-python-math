@@ -6,7 +6,7 @@
  */
 import { existsSync, globSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import process from 'node:process';
-import { loadPyodide } from 'pyodide';
+import { python } from './encender.mjs';
 
 const escribir = process.argv.includes('--escribir');
 const elegidos = process.argv.slice(2).filter((dato) => !dato.startsWith('--'));
@@ -30,12 +30,6 @@ process.on('uncaughtException', (error) => {
 	process.exit(1);
 });
 
-const python = await loadPyodide();
-python.FS.mkdir('algoritmos');
-for (const archivo of readdirSync('algoritmos').filter((nombre) => nombre.endsWith('.py')))
-	python.FS.writeFile(`algoritmos/${archivo}`, readFileSync(`algoritmos/${archivo}`, 'utf8'));
-for (const archivo of readdirSync('src/lib/python').filter((nombre) => nombre.endsWith('.py')))
-	python.FS.writeFile(archivo, readFileSync(`src/lib/python/${archivo}`, 'utf8'));
 const { atender } = python.pyimport('cuaderno');
 
 /** Cada página de la web tiene su propio Python: lo que define una no lo ve la siguiente. */

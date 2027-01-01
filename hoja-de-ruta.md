@@ -64,6 +64,7 @@ Va una entrega por etapa y en orden. Las fichas nacen completas, como en los dos
   - [x] Una lectura de principio a fin
   - [x] Un fallo antiguo que salió al probar: en un teléfono, las tablas anchas de los textos no se podían recorrer con el teclado
   - [x] Una prueba nueva resuelve los dieciséis cierres en el laboratorio de la web. Antes solo se comprobaban con el Python del ordenador
+  - [x] Comprobar un problema tarda varias veces menos. El de los saltos del caballo, de la etapa 12, tardaba 9 segundos, y la web corta a los 10: en un ordenador más lento podía pararse antes de acabar. Ahora `npm run problemas` resuelve los 567 retos y problemas con el Python de la web, y avisa si alguno pasa de 5 segundos
   - [x] Comprobar lo suyo en Chrome, en Safari y en un teléfono simulado. Lo demás lo comprueba GitHub
 - [ ] Recoger lo que digas del bloque
 

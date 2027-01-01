@@ -442,7 +442,10 @@ def leer_guion(bloque):
 
 
 class Ejecucion:
-    """Ejecuta una expresión, como mcd(48, 18), y anota cada paso."""
+    """Ejecuta una expresión, como mcd(48, 18), y anota cada paso.
+
+    Con `a_secas` no anota nada: es lo que hace falta para comprobar, y tarda varias veces menos.
+    """
 
     marco = valor = inicio = finales = None
 
@@ -458,7 +461,9 @@ class Ejecucion:
         curva=None,
         entera=None,
         ademas=None,
+        a_secas=False,
     ):
+        self.a_secas = a_secas
         self.invariante, self.observar = invariante, observar
         self.frases = leer_guion(frases)
         self.preguntas = [leer_guion(bloque) for bloque in (pregunta or "").split("\n\n")]
@@ -573,6 +578,10 @@ class Ejecucion:
             self.lineas += 1
             if self.lineas > LIMITE:
                 raise Detenido
+        if self.a_secas:
+            if self.marco is None and marco.f_code.co_name == self.funcion:
+                self.marco = marco  # para soltar después sus objetos
+            return self.seguir
         # Con `yield` se entrega algo y se queda en pausa: ni ha terminado ni, al seguir, se la
         # vuelve a llamar.
         entrega = evento == "return" and marco.f_code.co_flags & inspect.CO_GENERATOR
@@ -981,7 +990,7 @@ def pedir_casos(fuente, casos, archivos=None, propios=()):
         carpeta.poner(archivos or {})
     salida = []
     for expresion, esperado in [*separar_casos(casos), *propios]:
-        e = Ejecucion(fuente, expresion)
+        e = Ejecucion(fuente, expresion, a_secas=True)
         bien = not e.error and not e.detenido and coincide(e.valor, esperado)
         salida.append({**e.resumen(), "expresion": expresion, "esperado": esperado, "bien": bien})
         if e.error or e.detenido:
@@ -1023,7 +1032,7 @@ def llamar(oficial, funcion, datos):
 
 def segun(oficial, expresion):
     """Lo que da la solución. Es la que dice qué pide el enunciado."""
-    e = Ejecucion(oficial, expresion)
+    e = Ejecucion(oficial, expresion, a_secas=True)
     if e.detenido:
         return e, "tarda"
     if e.error:
@@ -1085,7 +1094,7 @@ def pedir_romper(rota, oficial, funcion, datos, vale):
     if inspect.isgenerator(e.valor):  # le falta `list`: así no hay nada que comparar
         return {"mal": "datos"}
     if mal == "falla" and se_detiene(oficial, e.error):
-        r = Ejecucion(rota, expresion)
+        r = Ejecucion(rota, expresion, a_secas=True)
         tipo = e.error["tipo"]
         igual = r.error is not None and r.error["tipo"] == tipo
         return {
@@ -1097,7 +1106,7 @@ def pedir_romper(rota, oficial, funcion, datos, vale):
         }
     if mal:
         return {"mal": mal}
-    r = Ejecucion(rota, expresion)
+    r = Ejecucion(rota, expresion, a_secas=True)
     igual = not r.error and not r.detenido
     igual = igual and (
         texto(r.valor) == texto(e.valor) if lleva_objetos(e.valor) else iguales(r.valor, e.valor)
@@ -1130,7 +1139,7 @@ ORDENES = {
     "romper": pedir_romper,
     "comparar": pedir_comparar,
     "guardar": guardar,
-    "una": lambda fuente, expresion: Ejecucion(fuente, expresion).resumen(),
+    "una": lambda fuente, expresion: Ejecucion(fuente, expresion, a_secas=True).resumen(),
 }
 
 

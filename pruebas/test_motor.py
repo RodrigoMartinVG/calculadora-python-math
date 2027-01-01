@@ -646,7 +646,21 @@ def test_que_clase_de_dato_es(escrita, clase):
     assert motor.leer_entrada(escrita)[1] == clase
 
 
-def test_los_objetos_se_sueltan_de_uno_en_uno():
+def test_a_secas_da_lo_mismo_sin_anotar_nada():
+    """Para comprobar basta con lo que da. Apuntar cada paso tarda varias veces más."""
+    fuente = (
+        "def f(n):\n    t = 0\n    for i in range(n):\n        t += 10 // (5 - i)\n    return t"
+    )
+    for expresion in ("f(0)", "f(5)", "f(6)"):
+        entera = motor.Ejecucion(fuente, expresion)
+        a_secas = motor.Ejecucion(fuente, expresion, a_secas=True)
+        assert a_secas.resumen() == entera.resumen()
+        assert entera.pasos and not a_secas.pasos
+    assert motor.Ejecucion("def f():\n    while True:\n        pass", "f()", a_secas=True).detenido
+
+
+@pytest.mark.parametrize("a_secas", [False, True])
+def test_los_objetos_se_sueltan_de_uno_en_uno(a_secas):
     """Al de la web no le queda sitio para soltar mil seguidos. Lo que se devuelve no se toca."""
     fuente = """
 class Nodo:
@@ -659,13 +673,13 @@ def cadena(n):
         primero = Nodo(i, primero)
     return {}
 """
-    ejecucion = motor.Ejecucion(fuente.format("primero.valor"), "cadena(3)")
-    nodo = ejecucion.finales["primero"]
+    ejecucion = motor.Ejecucion(fuente.format("primero.valor"), "cadena(3)", a_secas=a_secas)
+    nodo = ejecucion.marco.f_locals["primero"]
     segundo = nodo.siguiente
     del ejecucion
     gc.collect()
     assert vars(nodo) == vars(segundo) == {}
 
-    devuelto = motor.Ejecucion(fuente.format("primero"), "cadena(3)").valor
+    devuelto = motor.Ejecucion(fuente.format("primero"), "cadena(3)", a_secas=a_secas).valor
     gc.collect()
     assert devuelto.siguiente.siguiente.valor == 0

@@ -15,7 +15,8 @@
 		"format": "prettier --write .",
 		"format:check": "prettier --check .",
 		"e2e": "playwright test",
-		"ejemplos": "node pruebas/ejemplos.mjs"
+		"ejemplos": "node pruebas/ejemplos.mjs",
+		"problemas": "node pruebas/problemas.mjs"
 	},
 	"devDependencies": {
 		"@axe-core/playwright": "^4.14.1",
