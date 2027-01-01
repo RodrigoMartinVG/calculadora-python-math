@@ -340,7 +340,9 @@ for (const [ficha, [resultado, vueltas]] of Object.entries(FICHAS)) {
 		await expect
 			.poll(async () => {
 				const dicho = await frase.innerText();
-				return [`Devuelve ${filas}`, `Devuelve ${da}.`, 'Ha terminado.'].some((fin) =>
+				// El resultado de una lista larga va abreviado, y la frase la dice entera.
+				const empieza = da.includes(', …') ? da.split(', …')[0] : `${da}.`;
+				return [`Devuelve ${filas}`, `Devuelve ${empieza}`, 'Ha terminado.'].some((fin) =>
 					dicho.includes(fin)
 				);
 			})
