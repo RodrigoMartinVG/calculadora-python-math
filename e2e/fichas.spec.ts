@@ -179,9 +179,12 @@ const FICHAS = {
 		'resumir([12, 13, 15, 16, 29]) = (17.0, 6.164414002968976, 15)',
 		'en 5 vueltas'
 	],
-	'paseos-aleatorios': ['paseo(20, 9) = [0, 1, 2, 3, 2, 1, 0,', 'en 20 vueltas'],
+	'paseos-aleatorios': [
+		'paseo(20, 9) = [0, 1, 2, 3, 2, 1, 0, 1, 2, 1, 2, 1, 2, 1, 2, 3, 2, 1, 0, -1, -2]',
+		'en 20 vueltas'
+	],
 	'cadenas-de-markov': [
-		"encadenar(sigue, estado, pasos, semilla) = ['el', 'gato', 'duerme', …]",
+		"encadenar(sigue, estado, pasos, semilla) = ['el', 'gato', 'duerme', …] (13 elementos)",
 		'en 12 vueltas'
 	],
 	'subarreglo-maximo': ['mejor_tramo([2, -5, 4, -1, 3, -6, 5, -2]) = 6', 'en 8 vueltas'],

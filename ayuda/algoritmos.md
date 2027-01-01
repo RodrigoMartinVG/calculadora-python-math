@@ -1761,7 +1761,7 @@ quickselect(lista, 2), int(np.partition(lista, 2)[2])
 recibe: una lista
 da: una lista nueva, ordenada de menor a mayor
 
-En Python es `sorted`, que además respeta el orden de los que empatan.
+En Python es `sorted`.
 
 ```python
 lista = [52, 47, 61, 39, 58]
@@ -1830,7 +1830,7 @@ paseo(8, 9), np.cumsum(pasos).tolist()
 recibe: un diccionario con lo que puede venir detrás de cada cosa, por dónde se empieza, cuántos pasos y, si quieres, una semilla
 da: la lista de por dónde pasa
 
-En `networkx`, `pagerank` dice qué parte del tiempo se pasa en cada sitio.
+En `networkx`, `pagerank` dice qué parte del tiempo se pasa en cada sitio, con un salto de vez en cuando a uno cualquiera.
 
 ```python
 import networkx as nx
@@ -1838,10 +1838,10 @@ import scipy
 
 tiempo = {"sol": ["sol", "sol", "nube"], "nube": ["sol"]}
 print(encadenar(tiempo, "sol", 6, 2))
-{dia: round(parte, 2) for dia, parte in nx.pagerank(nx.DiGraph(tiempo)).items()}
+{dia: round(parte, 2) for dia, parte in nx.pagerank(nx.MultiDiGraph(tiempo)).items()}
 ```
 
 ```salida
 ['sol', 'sol', 'sol', 'sol', 'sol', 'sol', 'nube']
-{'sol': 0.65, 'nube': 0.35}
+{'sol': 0.72, 'nube': 0.28}
 ```

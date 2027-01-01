@@ -98,6 +98,7 @@ fin: Devuelve {valor}. Cada dos palabras seguidas estaban en el texto.
 opciones: {sorted([sigue[estado][0], *[otro for otro in sigue if otro not in sigue[estado]][:2]])}
 respuesta: {sigue[estado][0]}
 comprobar: {next(otro for otro in sigue[camino[-1]] if otro in sigue)}
+acierto si len(set(sigue[estado])) == 1: Sí, y no puede salir otra cosa: en la caja de «{estado}» todos los papeles dicen «{dicha}».
 acierto: Sí. Hay un papel con «{dicha}» en la caja de «{estado}». Aunque puede que salga otro.
 fallo: En el texto, detrás de «{estado}» nunca ha venido «{dicha}». No hay ningún papel que lo diga.
 ```
@@ -184,7 +185,7 @@ caso: {encadenar({"ping": ["pong"], "pong": ["ping"]}, "ping", 1000, semilla)[-1
 pista: Va y viene, siempre igual. ¿Qué haría falta para que alguna vez perdiera el compás?
 idea: Saltar de vez en cuando a cualquier sitio, sin mirar la caja: 15 de cada 100 veces. Así funcionaba el primer Google. Imaginaba a alguien que va de página en página pulsando enlaces y que a veces se cansa y abre otra. Las páginas donde más tiempo pasa son las que salen primero.
 prueba: sorted({encadenar_con_saltos({"ping": ["pong"], "pong": ["ping"]}, "ping", 100, semilla)[-1] for semilla in range(50)}) = ['ping', 'pong']; len(encadenar_con_saltos({"a": ["b"], "b": ["a"]}, "a", 10, 1)) = 11
-cuesta: Con textos no sirve: cada pocas palabras, la frase se rompe.
+cuesta: Con textos no sirve: cada pocas palabras, la frase se rompe. Y si de un sitio no sale nada, sigue fallando: habría que juntarla con el otro arreglo.
 ```
 
 ```arreglado
@@ -260,7 +261,7 @@ Es lo mismo que hacía la potencia de matrices con las bicis, en la 9.5. La tabl
 |---|---|
 | Quieres inventar un texto o un recorrido | `encadenar`, con la tabla que hace `aprender` |
 | Hay cosas que no llevan a ningún lado | `encadenar_sin_atascarse`, un arreglo de «Llevar al límite» |
-| Buscas qué sitio es más importante | `encadenar_con_saltos`, el otro |
+| Buscas qué sitio es más importante | `encadenar_con_saltos`, el otro, o `nx.pagerank`: lo que sigue, «En la práctica» |
 | Tienes porcentajes, o el texto es enorme | `encadenar_con_pesos` |
 | Quieres saber cuántos habrá en cada sitio | `repartir_gente`, sin azar |
 
@@ -289,11 +290,11 @@ paginas = nx.DiGraph(
 ```
 
 ```python-nuevo
-`nx.DiGraph()`: Una red en la que las flechas van en un solo sentido.
+`nx.DiGraph()`: Una red en la que las flechas van en un solo sentido. No guarda flechas repetidas: si en tus cajas hay papeles repetidos, usa `nx.MultiDiGraph()`.
 `nx.pagerank()`: Qué parte del tiempo pasa en cada sitio alguien que va al azar, con un salto de vez en cuando.
 ```
 
-`scipy` no se nombra, pero `pagerank` la usa por dentro. De cada cien visitas, a la larga, 43 están en «inicio». Es lo que calcula `encadenar_con_saltos`, pero sin azar.
+`scipy` no se usa a la vista, pero `pagerank` la necesita por dentro: por eso se trae. De cada cien visitas, a la larga, 43 están en «inicio». Es lo que calcula `encadenar_con_saltos`, pero sin azar.
 
 ### Qué hace distinto
 
@@ -374,7 +375,7 @@ Tienes los enlaces de una web: de cada página, a cuáles lleva. Escribe `la_mas
 
 ```problema
 clase: Usarlo
-casos: la_mas_visitada({"a": ["d"], "b": ["a"], "c": ["a"], "e": ["a"], "d": ["d", "d", "a"]}, "b", 3000, 1) = "d"; la_mas_visitada({"inicio": ["tienda", "blog"], "tienda": ["inicio"], "blog": ["inicio"]}, "blog", 2001, 2) = "inicio"; la_mas_visitada({"x": ["x"]}, "x", 5, 1) = "x"; la_mas_visitada({"a": ["b"], "b": ["c"], "c": ["c", "c", "b"]}, "a", 2000, 3) = "c"
+casos: la_mas_visitada({"a": ["d"], "b": ["a"], "c": ["a"], "e": ["a"], "d": ["d", "d", "a"]}, "b", 3000, 1) = "d"; la_mas_visitada({"inicio": ["tienda", "blog"], "tienda": ["inicio"], "blog": ["inicio"]}, "blog", 2000, 2) = "inicio"; la_mas_visitada({"y": ["z", "p", "q", "r"], "z": ["y"], "p": ["x"], "q": ["x"], "r": ["x"], "x": ["y"]}, "y", 3000, 1) = "y"; la_mas_visitada({"x": ["x"]}, "x", 5, 1) = "x"; la_mas_visitada({"a": ["b"], "b": ["c"], "c": ["c", "c", "b"]}, "a", 2000, 3) = "c"
 pista: Este código da la que más enlaces recibe. Pero no es lo mismo que te enlace una página donde no entra nadie que una donde está todo el mundo.
 pista: Haz el camino con `encadenar` y cuenta cuántas veces sale cada página. `Counter` las cuenta, y `.most_common(1)` da la primera.
 ```
@@ -400,7 +401,7 @@ def la_mas_visitada(enlaces, desde, pasos, semilla=None):
     return Counter(camino).most_common(1)[0][0]
 ```
 
-Contar enlaces era lo que hacían los buscadores antes de Google, y se engañaba fácil: bastaba con crear mil páginas vacías que enlazaran a la tuya. Contando visitas, a esas mil no entra nadie, y su enlace no vale nada.
+Contar enlaces se engaña fácil: basta con crear mil páginas vacías que enlacen a la tuya. Contando visitas, a esas mil casi no entra nadie, y su enlace vale muy poco.
 
 ### Mirar dos palabras atrás
 
@@ -432,15 +433,15 @@ def aprender_de_dos(texto):
     return sigue
 ```
 
-Con dos palabras de memoria, las frases suenan mucho mejor. Con cinco, suenan perfectas, porque copia el texto tal cual: casi ninguna pareja de cinco sale dos veces, y solo hay un papel en cada caja. Más memoria necesita muchísimo más texto. Ese problema lo resolvieron los programas de ahora, que no buscan la misma frase, sino una parecida.
+Con dos palabras de memoria, las frases suenan mucho mejor. Con cinco, suenan perfectas, porque copia el texto tal cual: casi ningún grupo de cinco sale dos veces, y solo hay un papel en cada caja. Más memoria necesita muchísimo más texto. Ese problema lo resolvieron los programas de ahora, que no buscan la misma frase, sino una parecida.
 
 ### En qué idioma está
 
-Un texto sale de una tabla. ¿Y si tienes el texto y quieres saber **de qué tabla salió**? Escribe `que_idioma`, que recibe un texto y un diccionario con una muestra de cada idioma. Devuelve el idioma en cuya muestra salen más de sus parejas de letras seguidas. Los espacios cuentan como una letra.
+Un texto sale de una tabla. ¿Y si tienes el texto y quieres saber **de qué tabla salió**? Escribe `que_idioma`, que recibe un texto y un diccionario con una muestra de cada idioma. Primero se parte el texto en parejas de letras seguidas: «hola» son `ho`, `ol` y `la`. Gana el idioma en cuya muestra están más de esas parejas, y da igual cuántas veces esté cada una. Los espacios cuentan como una letra.
 
 ```problema
 clase: Darle la vuelta
-casos: que_idioma("la plaza", {"español": "la casa de la playa", "inglés": "the house on the beach"}) = "español"; que_idioma("then she", {"español": "la casa de la playa", "inglés": "the house on the beach"}) = "inglés"; que_idioma("hat", {"uno": "ah ta", "otro": "xx hat"}) = "otro"; que_idioma("bababa", {"uno": "abcde", "otro": "xxba"}) = "otro"; que_idioma("lalala s", {"uno": "a si no", "otro": "la"}) = "otro"
+casos: que_idioma("la plaza", {"español": "la casa de la playa", "inglés": "the house on the beach"}) = "español"; que_idioma("then she", {"español": "la casa de la playa", "inglés": "the house on the beach"}) = "inglés"; que_idioma("hat", {"uno": "ah ta", "otro": "xx hat"}) = "otro"; que_idioma("bababa", {"uno": "abcde", "otro": "xxba"}) = "otro"; que_idioma("lalala s", {"uno": "a si no", "otro": "la"}) = "otro"; que_idioma("xhax", {"uno": "zz xh", "otro": "qq ha ax"}) = "otro"; que_idioma("a b c", {"uno": "abc", "otro": "a c"}) = "otro"; que_idioma("casa", {"uno": "ca ca ca ca", "otro": "la casa"}) = "otro"
 pista: Este código mira cuántas letras están en la muestra. Casi todos los idiomas usan las mismas letras. Lo que cambia es cuál va detrás de cuál.
 pista: Recorre el texto de dos en dos: `texto[i : i + 2]`. Cuenta cuántas de esas parejas están en la muestra, y quédate con el idioma que más tenga.
 ```
@@ -462,15 +463,15 @@ def que_idioma(texto, muestras):
     return max(muestras, key=se_parece)
 ```
 
-En español, detrás de una `q` viene siempre una `u`, y casi ninguna palabra acaba en `t`. Con una muestra larga y tres letras en lugar de dos, acierta con una sola frase. Así elige idioma el traductor cuando no se lo dices.
+En español, detrás de una `q` viene siempre una `u`, y casi ninguna palabra acaba en `t`. Con una muestra larga y tres letras en lugar de dos, acierta con una sola frase. Así funcionan muchos programas que detectan en qué idioma está un texto.
 
 ### Inventar nombres
 
-Escribe `inventar`, que recibe una lista de nombres y la semilla, y devuelve **uno nuevo que se les parezca**. Se hace letra a letra: se aprende qué letra viene detrás de cada una, cuáles empiezan un nombre y cuándo se acaba.
+Escribe `inventar`, que recibe una lista de nombres y la semilla, y devuelve **uno que se les parezca**. A veces saldrá uno de la lista, y está bien. Se hace letra a letra: se aprende qué letra viene detrás de cada una, cuáles empiezan un nombre y cuándo se acaba.
 
 ```problema
 clase: Combinarlo
-casos: inventar(["sol"], 1) = "sol"; sorted({inventar(["sol", "sal"], s) for s in range(50)}) = ["sal", "sol"]; {inventar(["leo", "luz"], s)[0] for s in range(50)} = {"l"}; {inventar(["leo", "luz"], s)[-1] for s in range(50)} = {"o", "z"}; any(inventar(["marta", "carmen"], s) not in ("marta", "carmen") for s in range(50)) = True; sorted({inventar(["ab", "b"], s) for s in range(50)}) = ["ab", "b"]
+casos: inventar(["sol"], 1) = "sol"; sorted({inventar(["sol", "sal"], s) for s in range(50)}) = ["sal", "sol"]; {inventar(["leo", "luz"], s)[0] for s in range(50)} = {"l"}; {inventar(["leo", "luz"], s)[-1] for s in range(50)} = {"o", "z"}; any(inventar(["marta", "carmen"], s) not in ("marta", "carmen") for s in range(50)) = True; sorted({inventar(["ab", "b"], s) for s in range(50)}) = ["ab", "b"]; "a" in {inventar(["ana"], s) for s in range(50)} = True; sum(inventar(["sol", "sol", "sol", "mar"], s)[0] == "s" for s in range(200)) > 120 = True
 pista: Este código elige bien la primera letra, pero no sabe cuándo parar: siempre pone tres. Hace falta una señal de fin.
 pista: Pon una marca delante y otra detrás de cada nombre: `"<sol>"`. La tabla aprende también qué letras vienen detrás de `<`, y de cuáles se pasa a `>`. Empieza en `<` y para al llegar a `>`.
 ```

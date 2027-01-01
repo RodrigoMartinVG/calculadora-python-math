@@ -113,7 +113,7 @@ Pulsa «Otra baraja» varias veces. Las cartas cambian. ¿Cambian las barras?
 
 **Por qué así es justo.** A cada orden se llega por un solo camino, y todos los caminos cuestan lo mismo: una elección entre cuatro, otra entre tres y otra entre dos. Ninguno puede salir más que otro.
 
-**Por qué lo otro no lo es.** Con cuatro cartas hay 256 caminos para 24 órdenes. Aunque el dado sea perfecto, unos órdenes se llevan 15 caminos, y otros, 8. **El azar estaba bien; lo que estaba mal era contarlo.** Y no se nota mirando una baraja, ni diez. Por eso es un fallo tan malo: el programa funciona, no da ningún error, y está torcido para siempre.
+**Por qué lo otro no lo es.** Con cuatro cartas hay 256 caminos para 24 órdenes. Aunque el dado sea perfecto, unos órdenes se llevan 15 caminos, y otros, 8. **El dado estaba bien. Lo que no cuadra es la cuenta**, porque 256 no se puede repartir en 24 partes iguales. Y no se nota mirando una baraja, ni diez. Por eso es un fallo tan malo: el programa funciona, no da ningún error, y está torcido para siempre.
 
 **Por qué se elige también a sí misma.** La línea 7 llega hasta `i + 1`. Con `i`, ninguna carta podría quedarse donde estaba, y eso sí que no es azar: en una baraja de verdad, de vez en cuando alguna no se mueve.
 
@@ -132,19 +132,19 @@ Pulsa «Otra baraja» varias veces. Las cartas cambian. ¿Cambian las barras?
 
 ## Cambiar
 
-En una partida de cartas no hace falta barajar las 52 para dar 5. Escribe `repartir`, que recibe la lista, cuántas cartas quieres y la semilla. Devuelve **las últimas `k` de la baraja**, las mismas que con `barajar`, pero sin seguir barajando cuando ya las tiene.
+En una partida de cartas no hace falta barajar las 52 para dar 5. Escribe `repartir_cartas`, que recibe la lista, cuántas cartas quieres y la semilla. Devuelve **las últimas `k` de la baraja**, las mismas que con `barajar`, pero sin seguir barajando cuando ya las tiene.
 
 ```cambiar
-funcion: repartir
+funcion: repartir_cartas
 pista: `barajar` decide las cartas empezando por el final. ¿Cuántas vueltas hacen falta para tener decididas las `k` últimas?
-casos: repartir(["A", "B", "C", "D", "E"], 2, 7) = ["B", "C"]; repartir(["A", "B", "C"], 3, 1) = ["B", "C", "A"]; repartir(["A", "B", "C"], 0, 1) = []; repartir(list(range(52)), 5, 3) == barajar(list(range(52)), 3)[47:] = True
+casos: repartir_cartas(["A", "B", "C", "D", "E"], 2, 7) = ["B", "C"]; repartir_cartas(["A", "B", "C"], 3, 1) = ["B", "C", "A"]; repartir_cartas(["A", "B", "C"], 0, 1) = []; repartir_cartas(list(range(52)), 5, 3) == barajar(list(range(52)), 3)[47:] = True
 ```
 
 ```inicio
 import random
 
 
-def repartir(lista, k, semilla=None):
+def repartir_cartas(lista, k, semilla=None):
     suerte = random.Random(semilla)
     lista = list(lista)
     for i in range(len(lista) - 1, 0, -1):
@@ -157,7 +157,7 @@ def repartir(lista, k, semilla=None):
 import random
 
 
-def repartir(lista, k, semilla=None):
+def repartir_cartas(lista, k, semilla=None):
     suerte = random.Random(semilla)
     lista = list(lista)
     desde = len(lista) - k
@@ -181,7 +181,7 @@ barajar(["A", "B", "C", "D"], 7) == barajar(["A", "B", "C", "D"], 7) = True | Co
 ```arreglo
 caso: [s for s in range(10000) if barajar("ABCDEFGH", s) == barajar("ABCDEFGH", 4821)]
 pista: El problema no es cómo se baraja, sino que haya una semilla. ¿Qué trae Python para lo que nadie debe adivinar?
-idea: Sacar los números de `secrets`, que no tiene semilla. Lo demás es igual. En 1999, unos programadores lo hicieron con una web de póker que usaba la hora como semilla: solo había 86 400 000 posibles, y un ordenador las probaba todas durante la partida.
+idea: Sacar los números de `secrets`, que no tiene semilla. Lo demás es igual. En 1999, unos programadores lo hicieron con una web de póker que usaba la hora como semilla: solo había 86 400 000 posibles. Con el reloj en hora con el de la web quedaban unas 200 000, y un ordenador las probaba todas durante la partida.
 prueba: sorted(barajar_en_secreto("ABCDEFGH")) == list("ABCDEFGH") = True; barajar_en_secreto([]) = []; barajar_en_secreto(range(52)) == barajar_en_secreto(range(52)) = False
 cuesta: Ya no se puede repetir. Si alguien se queja de una partida, hay que haberla guardado.
 ```
@@ -195,7 +195,7 @@ caso: "".join(barajar("aaabbb", 4))
 pista: Si una persona tiene tres canciones, ¿cada cuánto debería sonar una?
 idea: Repartir las de cada cual por toda la lista, a la misma distancia unas de otras, y que el azar solo decida dónde empieza cada una. Después se ordenan todas por su sitio. Es parecido a lo que hizo Spotify en 2014, cuando mucha gente se quejaba de que su azar no era azar.
 prueba: "".join(barajar_repartiendo("aaabbb", 4)) = 'bababa'; "".join(barajar_repartiendo("aaaab", 4)) = 'abaaa'; sorted(barajar_repartiendo("aabbcc", 1)) == list("aabbcc") = True; barajar_repartiendo([]) = []
-cuesta: Ya no es justo. Hay órdenes que no pueden salir nunca, y eso es justo lo que se pedía.
+cuesta: Ya no todos los órdenes son posibles, y es lo que se pedía. Además recibe quién canta cada canción, no su título: para usarla de verdad hay que decirle también de quién es cada una.
 ```
 
 ```arreglado
@@ -246,7 +246,7 @@ A cada carta se le da un número al azar, y se ordenan por su número.
 ```variante
 funcion: barajar_ordenando
 tipo: Otra idea
-mide: números al azar = 7; números al azar = 5
+mide: números al azar = 7; números al azar = 7
 datos: ["A", "B", "C", "D"], 7; ["A", "B"], 3; ["as", "dos", "tres", "cuatro", "sota", "caballo", "rey"], 1
 compara: sorted(una) == sorted(otra)
 iguales: True
@@ -255,26 +255,26 @@ iguales: True
 ```predecir
 pregunta: Cuando ordena 4 cartas, las compara varias veces. ¿Cuántos números al azar saca?
 respuesta: 4
-comprobar: da barajar_ordenando(["A", "B", "C", "D"], 1) and 4
+comprobar: veces 7 barajar_ordenando(["A", "B", "C", "D"], 1)
 si 1: Uno solo no bastaría para ordenar cuatro cartas.
 si 3: La oficial saca 3. Aquí, hasta la última necesita el suyo.
 pista: `key` se usa una vez con cada carta, antes de empezar a comparar.
 explicacion: Uno por carta, y ya no cambia. Si saliera uno nuevo en cada comparación, el orden quedaría torcido.
 ```
 
-Es la que se usa en una hoja de cálculo: una columna con `=ALEATORIO()` al lado, y ordenar por ella. Funciona bien, y es un poco más lenta, porque ordenar cuesta más que dar una pasada.
+Es la que se usa en una hoja de cálculo: una columna con `=ALEATORIO()` al lado, y ordenar por ella. Funciona bien. Ordenar es más trabajo que dar una pasada, pero Python lo hace por dentro, y al final las dos tardan parecido.
 
-Lo de la última pregunta pasó de verdad. En 2010, Microsoft tenía que enseñar en Europa varios navegadores en un orden al azar. Los ordenó comparándolos de dos en dos con una moneda, e Internet Explorer acababa el último mucho más a menudo que los demás. Nadie lo hizo a propósito: lo encontró una persona que se puso a contar.
+Lo de la última pregunta pasó de verdad. En 2010, Microsoft tenía que enseñar en Europa varios navegadores en un orden al azar. Los ordenó comparándolos de dos en dos con una moneda, e Internet Explorer acababa el último más que en ningún otro sitio. Nadie lo hizo a propósito: lo encontró una persona que se puso a contar.
 
 ### Cuál usar
 
 | Si… | Usa |
 |---|---|
 | Hay que barajar | `barajar`, o `random.shuffle`, que es la misma: lo que sigue, «En la práctica» |
-| Solo quieres unas pocas | `repartir`, la de «Cambiar», o `random.sample` |
+| Solo quieres unas pocas | `repartir_cartas`, la de «Cambiar», o `random.sample` |
 | Estás en una hoja de cálculo o en una base de datos | `barajar_ordenando` |
 | Hay dinero, o alguien que quiera adivinarlo | `barajar_en_secreto`, un arreglo de «Llevar al límite» |
-| Son canciones, fotos o preguntas de un examen | `barajar_repartiendo`, el otro arreglo |
+| Quieres que lo repetido no salga seguido | `barajar_repartiendo`, el otro arreglo |
 | Nunca | `barajar_a_lo_loco` |
 
 ## En la práctica
@@ -398,11 +398,11 @@ Cuatro problemas, de menos a más, y al final una función con un fallo, para ro
 
 ### El amigo invisible
 
-Cada persona del grupo le hace un regalo a otra, y a nadie le puede tocar regalarse a sí misma. Escribe `amigo_invisible`, que recibe los nombres y la semilla, y devuelve un diccionario: a quién le regala cada cual.
+Cada persona del grupo le hace un regalo a otra, y a nadie le puede tocar regalarse a sí misma. Son dos o más. Escribe `amigo_invisible`, que recibe los nombres y la semilla, y devuelve un diccionario: a quién le regala cada cual. Todos los repartos que valen tienen que salir igual de a menudo.
 
 ```problema
 clase: Usarlo
-casos: amigo_invisible(["Ana", "Leo"], 1) = {"Ana": "Leo", "Leo": "Ana"}; sorted(amigo_invisible(["Ana", "Leo", "Mar", "Iván"], 3).values()) = ["Ana", "Iván", "Leo", "Mar"]; [s for s in range(100) if any(da == recibe for da, recibe in amigo_invisible(["Ana", "Leo", "Mar"], s).items())] = []; len({str(amigo_invisible(["Ana", "Leo", "Mar"], s)) for s in range(50)}) = 2
+casos: amigo_invisible(["Ana", "Leo"], 1) = {"Ana": "Leo", "Leo": "Ana"}; sorted(amigo_invisible(["Ana", "Leo", "Mar", "Iván"], 3).values()) = ["Ana", "Iván", "Leo", "Mar"]; [s for s in range(100) if any(da == recibe for da, recibe in amigo_invisible(["Ana", "Leo", "Mar"], s).items())] = []; len({str(amigo_invisible(["Ana", "Leo", "Mar"], s)) for s in range(50)}) = 2; [amigo_invisible(["A", "B", "C", "D"], s)["B"] for s in range(900)].count("A") < 400 = True; amigo_invisible(list("ABCDEFGH"), 2) == amigo_invisible(list("ABCDEFGH"), 2) = True; len([amigo_invisible(["Ana", "Leo", "Mar"]) for _ in range(20)]) = 20
 pista: Este código baraja una vez, y a veces a alguien le toca su propio nombre. ¿Y si cuando pasa eso se vuelve a barajar?
 pista: Con la misma semilla volvería a salir lo mismo, y no acabarías nunca. Haz un generador al principio, y que cada baraja lleve como semilla `suerte.random()`, que cada vez es distinta.
 ```
@@ -425,7 +425,7 @@ def amigo_invisible(nombres, semilla=None):
     return {da: recibe for da, recibe in zip(nombres, reciben, strict=True)}
 ```
 
-Repetir hasta que salga bien parece una chapuza, y es lo justo: entre los repartos que valen, todos tienen las mismas posibilidades. Arreglar a mano el que ha salido mal favorecería a unos. Y no se repite mucho: por grande que sea el grupo, sale bien a la segunda o a la tercera.
+Repetir hasta que salga bien parece una chapuza, y es lo justo: entre los repartos que valen, todos tienen las mismas posibilidades. Arreglar a mano el que ha salido mal favorecería a unos. Y no se repite mucho: por grande que sea el grupo, de media se baraja unas tres veces.
 
 ### Equipos
 
@@ -433,7 +433,7 @@ Escribe `repartir_equipos`, que recibe los nombres, cuántos equipos se quieren 
 
 ```problema
 clase: Usarlo
-casos: sorted([len(equipo) for equipo in repartir_equipos(list("ABCDEFG"), 3, 1)]) = [2, 2, 3]; sorted([len(equipo) for equipo in repartir_equipos(list("ABCDEFGHIJK"), 4, 2)]) = [2, 3, 3, 3]; sorted([quien for equipo in repartir_equipos(list("ABCDEFG"), 3, 5) for quien in equipo]) = ["A", "B", "C", "D", "E", "F", "G"]; len({str(repartir_equipos(list("ABCDEF"), 2, s)) for s in range(20)}) > 10 = True; sorted([len(equipo) for equipo in repartir_equipos(list("ABCDEF"), 2, 1)]) = [3, 3]
+casos: sorted([len(equipo) for equipo in repartir_equipos(list("ABCDEFG"), 3, 1)]) = [2, 2, 3]; sorted([len(equipo) for equipo in repartir_equipos(list("ABCDEFGHIJK"), 4, 2)]) = [2, 3, 3, 3]; sorted([quien for equipo in repartir_equipos(list("ABCDEFG"), 3, 5) for quien in equipo]) = ["A", "B", "C", "D", "E", "F", "G"]; len({str(repartir_equipos(list("ABCDEF"), 2, s)) for s in range(20)}) > 10 = True; repartir_equipos(list("ABCDEFG"), 3, 1) == repartir_equipos(list("ABCDEFG"), 3, 1) = True; sorted([len(equipo) for equipo in repartir_equipos(list("ABCDEF"), 2, 1)]) = [3, 3]
 pista: Este código se deja gente fuera: con 7 personas y 3 equipos, hace grupos de 2 y sobra una. ¿Cómo se reparten las cartas en una mesa?
 pista: De una en una, por turnos: la primera al primer equipo, la segunda al segundo… Con una baraja ya hecha, el primer equipo son las cartas 0, 3, 6…, que se cogen con `baraja[0::3]`.
 ```
@@ -487,7 +487,7 @@ Como hay azar, no se pide un número justo, sino que se acerque.
 
 ```problema
 clase: Combinarlo
-casos: con_su_abrigo(1, 10, 1) = 1.0; abs(con_su_abrigo(10, 2000, 1) - 1) < 0.1 = True; abs(con_su_abrigo(2, 2000, 3) - 1) < 0.1 = True; abs(con_su_abrigo(60, 1000, 2) - 1) < 0.15 = True
+casos: con_su_abrigo(1, 10, 1) = 1.0; abs(con_su_abrigo(10, 2000, 1) - 1) < 0.1 = True; abs(con_su_abrigo(2, 2000, 3) - 1) < 0.1 = True; abs(con_su_abrigo(60, 1000, 2) - 1) < 0.15 = True; con_su_abrigo(10, 1000, 4) == con_su_abrigo(10, 1000, 4) = True
 pista: Este código cuenta en cuántas fiestas alguien se lleva el suyo. ¿Y si en una fiesta aciertan tres?
 pista: En cada fiesta, baraja los números de las personas. Cuenta cuántos han quedado en su sitio, suma lo de todas y divide entre las fiestas.
 ```
@@ -521,7 +521,7 @@ def con_su_abrigo(gente, fiestas, semilla=None):
     return total / fiestas
 ```
 
-Sale 1. Con dos personas, con diez y con mil: siempre una, de media. Se puede razonar. Con diez personas, cada una acierta una de cada diez veces, y son diez. Con mil, una de cada mil, y son mil. La simulación no te da el motivo, pero te dice que hay uno, y que vale la pena buscarlo.
+Sale 1. Con dos personas, con diez y con mil: siempre una, de media. Se puede razonar. Con diez personas, cada una acierta una de cada diez veces, y son diez. Con mil, una de cada mil, y son mil. La simulación no te da el motivo, pero te dice que hay uno, y que vale la pena buscarlo. Y hay algo que la media no ve: si dos personas pudieran llevarse el mismo abrigo, también saldría 1.
 
 ### Hasta que queden dos
 
@@ -548,4 +548,4 @@ def barajar(lista, semilla=None):
     return lista
 ```
 
-El `range` termina una vuelta antes. Con dos cartas no baraja nunca. Con cinco, la mitad de las barajas no pueden salir, y nadie lo nota: las que salen parecen bien barajadas. La web de póker de 1999 tenía además un fallo como este, de un solo número en el bucle. **En un bucle con azar, el tamaño que lo descubre es el más pequeño que no es trivial: el dos.**
+El `range` termina una vuelta antes. Con dos cartas no baraja nunca. Con cinco, la mitad de las barajas no pueden salir, y nadie lo nota: las que salen parecen bien barajadas. La web de póker de 1999 tenía además un fallo de un solo número, en el dado: la última carta nunca podía quedarse la última. Y cambiaba cada carta con una cualquiera, como `barajar_a_lo_loco`. **En un bucle con azar, el tamaño que lo descubre es el más pequeño que no es trivial: el dos.**

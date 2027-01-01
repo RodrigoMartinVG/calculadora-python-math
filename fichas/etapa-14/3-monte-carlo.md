@@ -27,7 +27,7 @@ estimar_pi(40, 1) = 3
 
 ## Predecir
 
-El programa mira solo **una esquina** del patio: un cuadrado de lado 1, con un cuarto de la fuente. La parte que ocupa es la misma, y así basta con dos números entre 0 y 1 para cada gota.
+El programa mira solo **una esquina** del patio: un cuadrado de lado 1, con un cuarto de la fuente. La parte que ocupa es la misma, y así basta con dos números entre 0 y 1 para cada gota: los de `.random()`, donde todos tienen las mismas posibilidades.
 
 ```partes
 1: Trae el azar de Python
@@ -35,10 +35,6 @@ El programa mira solo **una esquina** del patio: un cuadrado de lado 1, con un c
 7: Dónde cae la gota
 9: Si cae en la fuente, se cuenta
 11: Cuatro veces la parte que ha caído dentro
-```
-
-```python-nuevo
-`.random()`: Un número con decimales al azar, entre 0 y 1. Todos tienen las mismas posibilidades.
 ```
 
 ¿Por qué `x * x + y * y <= 1`? La distancia de la gota al centro de la fuente se saca con Pitágoras, como en los vectores de la etapa 3. Está dentro si esa distancia no pasa de 1.
@@ -55,7 +51,7 @@ explicacion: 4 × 9 / 10. Con diez gotas solo pueden salir once resultados, y ni
 ```
 
 ```predecir
-pregunta: Con 100 gotas se equivoca en unas 12 centésimas. ¿Cuántas gotas harían falta para equivocarse diez veces menos?
+pregunta: Con 100 gotas se equivoca en unas 13 centésimas. ¿Cuántas gotas harían falta para equivocarse diez veces menos?
 respuesta: 10000
 comprobar: veces 7 estimar_pi(100 * 10**2, 1)
 si 1000: Con diez veces más gotas, el error solo baja unas tres veces.
@@ -87,7 +83,7 @@ Arriba, la esquina del patio con su cuarto de fuente. Debajo, lo que va saliendo
 9: Ha caído en ({round(x, 2)}, {round(y, 2)}). ¿Está a menos de 1 de la esquina?
 10: Sí: {round(x * x + y * y, 2)} no pasa de 1. Una más dentro.
 11: Cuatro veces la parte que ha caído dentro: 4 × {dentro} / {puntos}.
-fin: Devuelve {valor}. Con otras {puntos} gotas habría salido otra cosa.
+fin: Devuelve {valor}. Con otras {puntos} gotas podría haber salido otra cosa.
 ```
 
 ```pregunta
@@ -97,8 +93,8 @@ respuesta: {"Dentro" if x * x + y * y <= 1 else "Fuera"}
 comprobar: {"Dentro" if linea == 10 else "Fuera"}
 acierto si x * x + y * y <= 1: Sí. {round(x, 2)}² + {round(y, 2)}² = {round(x * x + y * y, 2)}, que no pasa de 1.
 acierto: Sí, fuera. {round(x, 2)}² + {round(y, 2)}² = {round(x * x + y * y, 2)}, más de 1.
-fallo si dicha == "Dentro": Las dos medidas son grandes, y juntas se pasan. {round(x, 2)}² + {round(y, 2)}² = {round(x * x + y * y, 2)}.
-fallo: Aunque se acerque al borde, no llega. {round(x, 2)}² + {round(y, 2)}² = {round(x * x + y * y, 2)}.
+fallo si dicha == "Dentro": Juntas se pasan: {round(x, 2)}² + {round(y, 2)}² = {round(x * x + y * y, 2)}.
+fallo: No llega al borde: {round(x, 2)}² + {round(y, 2)}² = {round(x * x + y * y, 2)}.
 ```
 
 Ve hasta el final y pide otra lluvia varias veces. Fíjate en lo que cambia el resultado. Después haz lo mismo con más gotas.
@@ -234,7 +230,7 @@ iguales: puntos >= 30
 pregunta: Con `puntos = 30`, ¿cuántos puntos mira?
 respuesta: 25
 comprobar: veces 8 estimar_pi_en_rejilla(30)
-si 30: Los puntos van en filas y columnas, tantas como columnas. ¿Se puede hacer un cuadrado con 30?
+si 30: Hay tantas filas como columnas. ¿Se puede hacer un cuadrado con 30?
 si 36: Serían 6 por 6, y se pasa de los 30 que se han pedido.
 si 900: `lado` no es 30, sino su raíz.
 pista: `raiz(30)` da 5.
@@ -378,14 +374,16 @@ def hasta_que_cuadre(semilla):
 
 print(hasta_que_cuadre(0))
 print(hasta_que_cuadre(1))
+print(hasta_que_cuadre(2))
 ```
 
 ```salida
 (396, 3.1414141414141414)
 (177, 3.1412429378531073)
+(3824, 3.1412133891213387)
 ```
 
-Menos de cuatrocientas gotas, y tres decimales buenos. Parece magia, y es mentira: con esas gotas, lo normal es equivocarse en varias centésimas. Solo se ha esperado el momento.
+Las dos primeras dan tres decimales buenos con menos de cuatrocientas gotas. Parece magia, y es mentira: con esas gotas, lo normal es equivocarse en varias centésimas. Solo se ha esperado el momento. La tercera tarda más, pero también llega: **esperando, siempre acaba cuadrando**.
 
 Pasó de verdad. En 1901, Mario Lazzarini publicó que había tirado una aguja 3408 veces al suelo y que le salía π con **seis** decimales. Para eso harían falta millones de millones de tiradas. Casi seguro que iba mirando, y paró a tiempo.
 
@@ -428,7 +426,7 @@ def gana_la_apuesta(tiradas, veces, semilla=None):
     return ganadas / veces
 ```
 
-Gana el 51,8 % de las veces: poco, pero suficiente. Después cambió la apuesta a un doble seis con dos dados en 24 tiradas. Le parecía lo mismo, y empezó a perder: ahí se gana el 49,1 %. Le preguntó a Pascal, Pascal escribió a Fermat, y de esas cartas, de 1654, salió el cálculo de probabilidades.
+Gana el 51,8 % de las veces: poco, pero suficiente. Después cambió la apuesta a un doble seis con dos dados en 24 tiradas. Le parecía lo mismo, y se cuenta que empezó a perder: ahí se gana el 49,1 %. Le preguntó a Pascal, Pascal escribió a Fermat, y de esas cartas, de 1654, salió el cálculo de probabilidades.
 
 ```datos
 round(100 * (1 - (5 / 6) ** 4), 1) = 51.8

@@ -4,7 +4,7 @@ Seis problemas de la etapa, sin decir de qué ficha sale cada uno. Antes de escr
 
 ### El concurso de las puertas
 
-Hay varias puertas, y detrás de una, un coche. Eliges una. Quien presenta, que sabe dónde está el coche, abre todas las demás **menos una**, y detrás de las que abre no hay nada. Quedan dos cerradas: la tuya y otra. Te deja cambiar. Escribe `cambiar_de_puerta`, que recibe cuántas puertas hay, cuántas veces se juega y la semilla, y devuelve en qué parte de las veces ganas **si siempre cambias**.
+Hay varias puertas, y detrás de una, un coche. Eliges una. Quien presenta, que sabe dónde está el coche, abre todas las demás **menos una**, y detrás de las que abre no hay nada. Quedan dos cerradas: la tuya y otra. Te deja cambiar. Escribe `cambiar_de_puerta`, que recibe cuántas puertas hay, cuántas veces se juega y la semilla, y devuelve en qué parte de las veces ganas **si siempre cambias**. Tiene que servir también con un billón de puertas, así que no hagas una lista con ellas.
 
 ```problema
 casos: abs(cambiar_de_puerta(3, 20000, 1) - 2 / 3) < 0.015 = True; abs(cambiar_de_puerta(10, 20000, 2) - 0.9) < 0.01 = True; abs(cambiar_de_puerta(100, 20000, 3) - 0.99) < 0.005 = True; cambiar_de_puerta(10**12, 20, 4) = 1.0
@@ -68,7 +68,7 @@ def para_casi_todos(tiempos, parte):
     return quickselect(tiempos, cubiertas - 1)
 ```
 
-**Venía de Quicksort y quickselect.** Es como la mediana, pero en otro puesto. Quien mantiene una web grande casi nunca habla de la media: dice «el noventa y cinco», que es este número. Si cada visita abre veinte páginas, a casi todo el mundo le toca alguna de las lentas.
+**Venía de Quicksort y quickselect.** Es como la mediana, pero en otro puesto. Quien mantiene una web grande casi nunca habla de la media: dice «el noventa y cinco», que es este número. Si cada visita abre veinte páginas, a casi dos de cada tres personas les toca alguna de las lentas.
 
 ### Iguales a cuarenta
 
@@ -112,7 +112,7 @@ def gana_el_juego(acierta, veces, semilla=None):
     return ganados / veces
 ```
 
-**Venía de Paseos aleatorios.** La ventaja es alguien que camina por una calle con una salida a cada lado. Con 6 puntos de cada 10 se gana el 69 % de los juegos, más del 60 % de los puntos. Un juego largo hace más grandes las diferencias pequeñas, y por eso en un partido entero casi siempre gana quien es un poco mejor.
+**Venía de Paseos aleatorios.** La ventaja es alguien que camina por una calle con una salida a cada lado. De los juegos que llegan ahí, con 6 puntos de cada 10 se gana el 69 %, más que de puntos. Un juego largo hace más grandes las diferencias pequeñas, y por eso en un partido entero casi siempre gana quien es un poco mejor.
 
 ### Dos tratamientos
 

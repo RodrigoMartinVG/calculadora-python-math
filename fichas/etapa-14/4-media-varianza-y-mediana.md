@@ -71,7 +71,7 @@ pregunta: ¿Cuánto más grande es la media que la mediana de {datos}?
 comprobar: da int(resumir({datos})[0] - resumir({datos})[2])
 con: [1, 2, 3, 4, 10]; [0, 0, 0, 0, 20]; [5, 5, 5]; [1, 2, 12]; [2, 3, 4, 5, 6, 28, 50]; [7, 1, 40]; [4, 4, 10]
 pista: La media: suma y reparte. La mediana: ponlos en orden y mira el de en medio.
-explicacion: Cuando hay un dato mucho más grande que los demás, tira de la media, y la mediana ni se entera. Si las dos se parecen, los datos están repartidos por igual a los dos lados.
+explicacion: Cuando hay un dato mucho más grande que los demás, tira de la media, y la mediana ni se entera. Si las dos se parecen, ningún dato tira mucho hacia un lado.
 ```
 
 ## Ejecutar
@@ -149,12 +149,12 @@ sum(x - 15 for x in [12, 13, 15, 16, 19]) = 0
 
 ## Cambiar
 
-Con la mediana se sabe quién está en medio. ¿Y cómo está de repartida la gente? Se usa mucho otra pareja de números: **los que dejan dentro a la mitad de en medio**. Por debajo del primero hay una cuarta parte, y por encima del último, otra. Escribe `cuartiles`, que devuelve los tres: el que tiene un cuarto delante, la mediana y el que tiene tres cuartos delante.
+Con la mediana se sabe quién está en medio. ¿Y cómo está de repartida la gente? Se usa mucho otra pareja de números: **los que dejan dentro a la mitad de en medio**. Por debajo del primero hay más o menos una cuarta parte, y por encima del último, otra. Escribe `cuartiles`, que devuelve los tres: el que tiene un cuarto delante, la mediana y el que tiene tres cuartos delante.
 
 ```cambiar
 funcion: cuartiles
 pista: `quickselect(datos, k)` da el que tiene `k` delante. Con 12 datos, un cuarto son 3. ¿Y tres cuartos?
-casos: cuartiles([12, 13, 15, 16, 19]) = (13, 15, 16); cuartiles([12, 13, 15, 16, 1000]) = (13, 15, 16); cuartiles([8, 1, 7, 2, 6, 3, 5, 4]) = (3, 5, 7); cuartiles([5]) = (5, 5, 5); cuartiles(list(range(100))) = (25, 50, 75)
+casos: cuartiles([12, 13, 15, 16, 19]) = (13, 15, 16); cuartiles([12, 13, 15, 16, 1000]) = (13, 15, 16); cuartiles([8, 1, 7, 2, 6, 3, 5, 4]) = (3, 5, 7); cuartiles([5]) = (5, 5, 5); cuartiles([0, 1, 2, 3, 4, 5, 6]) = (1, 3, 5); cuartiles(list(range(100))) = (25, 50, 75)
 ```
 
 ```inicio
@@ -179,13 +179,13 @@ La estrella de fútbol tampoco los mueve. Con esos tres números, el menor y el 
 resumir([]) = ZeroDivisionError | Correcto. Sin datos no hay nada que repartir, y avisa.
 resumir([7]) = (7.0, 0.0, 7) | Correcto. Con un solo dato no hay nada que se separe.
 resumir([1, 2, 3, 4]) = (2.5, 1.118033988749895, 3) | Falla. Son cuatro, y en medio hay dos: el 2 y el 3. Se queda con uno, y no dice nada del otro.
-resumir([170, 172, 168, 1.71]) = (127.9275, 72.88542905649935, 170) | Falla. Son alturas en centímetros, y la última está en metros. La media es la de alguien de cinco años, y no avisa.
+resumir([170, 172, 168, 1.71]) = (127.9275, 72.88542905649935, 170) | Falla. Son alturas en centímetros, y la última está en metros. La media es la de alguien de ocho años, y no avisa.
 ```
 
 ```arreglo
 caso: resumir([1, 2, 3, 4])
 pista: Con un número par de datos, ¿qué puestos son los dos de en medio?
-idea: Buscar también el de al lado, y dar el punto medio entre los dos. Si los datos son impares, los dos son el mismo, y no cambia nada.
+idea: Buscar también el de al lado, y dar el punto medio entre los dos. Si hay un número impar de datos, los dos son el mismo, y no cambia nada.
 prueba: resumir_con_pares([1, 2, 3, 4]) = (2.5, 1.118033988749895, 2.5); resumir_con_pares([5, 1, 9]) = (5.0, 3.265986323710904, 5.0); resumir_con_pares([0, 10]) = (5.0, 5.0, 5.0)
 cuesta: La mediana ya no es la de nadie. Con personas da igual, pero si los datos son tallas de zapato, puede salir una que no se fabrica.
 ```
@@ -212,7 +212,7 @@ media_recortada
 
 ## Variantes
 
-Las dos hacen una sola pasada. Una de ellas tiene una trampa.
+Las dos sacan la media y la desviación en una sola pasada. Una de ellas tiene una trampa.
 
 ### De una pasada, con los cuadrados
 
@@ -221,14 +221,14 @@ Hay una fórmula que no necesita la media para empezar: la media de los cuadrado
 ```variante
 funcion: resumir_con_cuadrados
 tipo: Punto de partida
-mide: pasadas por los datos = 4 + 8; pasadas por los datos = 4
+mide: datos leídos = 4 + 8; datos leídos = 4
 datos: [12, 13, 15, 16, 29]; [1, 2, 3, 4]; [170, 172, 168, 171, 169, 175, 160]
 compara: all(abs(a - b) < 1e-6 for a, b in zip(una, otra))
 iguales: len(datos) > 0
 ```
 
 ```predecir
-pregunta: Para `[1, 2, 3]`, los cuadrados suman 14 y la media es 2. ¿Cuánto es la varianza, por 3?
+pregunta: Para `[1, 2, 3]`, los cuadrados suman 14 y la media es 2. ¿Cuánto es tres veces la varianza?
 respuesta: 2
 comprobar: da round(3 * resumir_con_cuadrados([1, 2, 3])[1] ** 2)
 si 14: Falta quitar el cuadrado de la media, una vez por cada dato.
@@ -253,7 +253,7 @@ Con tres números cerca de mil millones, separados por una décima, la varianza 
 ```variante
 funcion: resumir_al_vuelo
 tipo: Para casos difíciles
-mide: pasadas por los datos = 4 + 8; pasadas por los datos = 4
+mide: datos leídos = 4 + 8; datos leídos = 4
 datos: [12, 13, 15, 16, 29]; [1, 2, 3, 4]; [170, 172, 168, 171, 169, 175, 160]
 compara: all(abs(a - b) < 1e-6 for a, b in zip(una, otra))
 iguales: len(datos) > 0
@@ -276,7 +276,7 @@ La encontró B. P. Welford en 1962. Solo recuerda tres números, da igual que pa
 | Si… | Usa |
 |---|---|
 | Los datos están en una lista | `resumir` |
-| Son pares, y quieres el punto medio | `resumir_con_pares`, un arreglo de «Llevar al límite» |
+| Hay un número par de datos, y quieres el punto medio | `resumir_con_pares`, un arreglo de «Llevar al límite» |
 | Puede haber datos absurdos | `media_recortada`, el otro |
 | Quieres ver cómo están repartidos | `cuartiles`, la de «Cambiar» |
 | Llegan de uno en uno, o no caben en la memoria | `resumir_al_vuelo` |
@@ -303,7 +303,7 @@ print(statistics.pstdev(datos), statistics.stdev(datos))
 
 ```python-nuevo
 `statistics.mean()`: La media.
-`statistics.median()`: La mediana. Con datos pares, el punto medio entre los dos de en medio.
+`statistics.median()`: La mediana. Con un número par de datos, el punto medio entre los dos de en medio.
 `statistics.pstdev()`: La desviación, como la de esta ficha. Se usa cuando están **todos** los datos.
 `statistics.stdev()`: La desviación cuando solo tienes unos pocos de muchos.
 ```
@@ -384,11 +384,11 @@ La nueva: 5.0 de 1
 La de siempre: 4.7 de 10
 ```
 
-Un 5 de una sola opinión no es una media: es una persona. Con pocos datos, cualquier cosa sale muy alta o muy baja, y por eso los pueblos más sanos de un país son siempre muy pequeños. Y los menos sanos, también. Al lado de cada media, escribe siempre de cuántos es.
+Un 5 de una sola opinión no es una media: es una persona. Con pocos datos, cualquier cosa sale muy alta o muy baja, y por eso los pueblos más sanos de un país son casi siempre muy pequeños. Y los menos sanos, también. Al lado de cada media, escribe siempre de cuántos es.
 
 ### Cuándo escribir la tuya
 
-Cuando los datos pasan y no se guardan: un sensor, una web con mucho tráfico, un juego. `resumir_al_vuelo` ocupa siete líneas, y es lo que llevan por dentro los programas que vigilan servidores.
+Cuando los datos pasan y no se guardan: un sensor, una web con mucho tráfico, un juego. `resumir_al_vuelo` ocupa siete líneas.
 
 ## Resolver
 
@@ -396,11 +396,11 @@ Cuatro problemas, de menos a más, y al final una función con un fallo, para ro
 
 ### Quién es más regular
 
-Tres personas han tirado con arco, y tienes los puntos de cada una. Escribe `el_mas_regular`, que recibe un diccionario con las tiradas de cada cual, y devuelve el nombre de **quien menos varía** de una tirada a otra, acierte mucho o poco.
+Tres personas han tirado con arco, y tienes los puntos de cada una. Escribe `el_mas_regular`, que recibe un diccionario con las tiradas de cada cual, y devuelve el nombre de **quien tiene las tiradas más parecidas entre sí**, acierte mucho o poco.
 
 ```problema
 clase: Usarlo
-casos: el_mas_regular({"Ana": [2, 9, 3, 2], "Leo": [8, 8, 7, 8], "Mar": [10, 8, 6, 9]}) = "Leo"; el_mas_regular({"Ana": [1, 1, 1], "Leo": [10, 9, 10]}) = "Ana"; el_mas_regular({"Ana": [5, 9, 5, 9, 5, 9], "Leo": [7, 7, 7, 2, 7, 7]}) = "Leo"; el_mas_regular({"Ana": [0, 10]}) = "Ana"
+casos: el_mas_regular({"Ana": [2, 9, 3, 2], "Leo": [8, 8, 7, 8], "Mar": [10, 8, 6, 9]}) = "Leo"; el_mas_regular({"Ana": [1, 1, 1], "Leo": [10, 9, 10]}) = "Ana"; el_mas_regular({"Ana": [5, 9, 5, 9, 5, 9], "Leo": [7, 7, 7, 2, 7, 7]}) = "Leo"; el_mas_regular({"Ana": [0, 10]}) = "Ana"; el_mas_regular({"Ana": [1, 2, 3, 4, 5, 6, 7, 8], "Leo": [4, 6, 4, 6, 4, 6, 4, 6]}) = "Leo"
 pista: Este código da a quien mejor tira. ¿Cuál de los tres resultados de `resumir` dice cuánto se separan?
 pista: El segundo, `resumir(...)[1]`. Y se busca el menor, no el mayor.
 ```
@@ -419,11 +419,11 @@ En un arquero conviene que la media sea alta y la desviación, baja. Pero entre 
 
 ### En cuál te fue mejor
 
-Sacaste un 7 en lengua y un 8 en mates. Pero en lengua casi nadie pasó del 5, y en mates casi todo el mundo tuvo un 9. Escribe `en_cual_mejor`, que recibe un diccionario: de cada examen, las notas de la clase y la tuya. Devuelve el examen en el que mejor quedaste **comparándote con los demás**. En todos hay alguna nota distinta de las otras.
+Sacaste un 7 en lengua y un 8 en mates. Pero en lengua casi nadie pasó del 5, y en mates casi todo el mundo tuvo un 9. Escribe `en_cual_mejor`, que recibe un diccionario: de cada examen, las notas de la clase y la tuya. Devuelve el examen en el que mejor quedaste comparándote con los demás: **donde más te alejas de la media hacia arriba, contando en desviaciones**. En todos hay alguna nota distinta de las otras.
 
 ```problema
 clase: Usarlo
-casos: en_cual_mejor({"lengua": ([4, 5, 5, 6, 5], 7), "mates": ([9, 9, 10, 8, 9], 8)}) = "lengua"; en_cual_mejor({"lengua": ([2, 8, 2, 8], 7), "mates": ([4, 5, 5, 6], 6.5)}) = "mates"; en_cual_mejor({"historia": ([1, 9, 5], 6), "música": ([5, 6, 7], 6)}) = "historia"; en_cual_mejor({"uno": ([3, 4, 5], 3), "otro": ([0, 5, 10], 3)}) = "otro"
+casos: en_cual_mejor({"lengua": ([4, 5, 5, 6, 5], 7), "mates": ([9, 9, 10, 8, 9], 8)}) = "lengua"; en_cual_mejor({"lengua": ([2, 8, 2, 8], 7), "mates": ([4, 5, 5, 6], 6.5)}) = "mates"; en_cual_mejor({"historia": ([1, 9, 5], 6), "música": ([5, 6, 7], 6)}) = "historia"; en_cual_mejor({"uno": ([3, 4, 5], 3), "otro": ([0, 5, 10], 3)}) = "otro"; en_cual_mejor({"lengua": ([0, 5, 5, 5, 5, 5, 5, 10], 8), "mates": ([3, 7, 3, 7], 7)}) = "lengua"
 pista: Este código mira cuántos puntos quedaste por encima de la media. Un punto por encima es mucho si todo el mundo sacó lo mismo, y es poco si hubo de todo.
 pista: Divide lo que te alejas de la media entre la desviación de ese examen. Así se mide en «veces lo normal», y se puede comparar.
 ```
@@ -455,7 +455,7 @@ Llevas varias notas y queda un examen, que cuenta como los demás. Escribe `nota
 
 ```problema
 clase: Darle la vuelta
-casos: nota_necesaria([6, 7, 5], 6.5) = 8.0; nota_necesaria([4, 4], 5) = 7; nota_necesaria([2, 3, 4], 6) = None; nota_necesaria([8, 9], 5) = 0; nota_necesaria([4, 5], 6) = 9; nota_necesaria([5, 5], 7) = None; nota_necesaria([2], 6) = 10
+casos: nota_necesaria([6, 7, 5], 6.5) = 8.0; nota_necesaria([4, 4], 5) = 7; nota_necesaria([2, 3, 4], 6) = None; nota_necesaria([8, 9], 5) = 0; nota_necesaria([4, 5], 6) = 9; nota_necesaria([5, 5], 7) = None; nota_necesaria([2], 6) = 10; round(nota_necesaria([5, 6, 7], 6.2), 6) = 6.8
 pista: Este código resta la media que tienes de la que quieres. Prueba con 4 y 4, para llegar a un 5: ¿basta con sacar un 6?
 pista: Con el último serán `len(notas) + 1`. ¿Cuánto tienen que sumar entre todas para que la media sea esa? Lo que falte es la nota.
 ```
@@ -473,7 +473,7 @@ def nota_necesaria(notas, quiero):
     return max(0, falta)
 ```
 
-La media se deshace multiplicando: una media de 5 en tres exámenes son 15 puntos, caigan donde caigan. Por eso cada nota nueva pesa menos que la anterior. Con dos notas, un 10 la cambia mucho. Con veinte, apenas.
+La media se deshace multiplicando: una media de 5 en tres exámenes son 15 puntos, caigan donde caigan. Y cuantas más notas hay, menos mueve la media una nueva. Con dos notas, un 10 la cambia mucho. Con veinte, apenas.
 
 ### ¿Puede ser casualidad?
 
@@ -481,7 +481,7 @@ Un grupo ha estudiado con música y otro en silencio, y las medias no son iguale
 
 ```problema
 clase: Combinarlo
-casos: por_casualidad([5, 6, 7], [5, 6, 7], 200, 1) = 1.0; por_casualidad([9], [2], 100, 1) = 1.0; abs(por_casualidad([8, 9, 10], [1, 2, 3], 5000, 2) - 0.1) < 0.025 = True; por_casualidad([10, 11, 12, 13, 14, 15], [1, 2, 3, 4, 5, 6], 3000, 3) < 0.02 = True; abs(por_casualidad([1, 2, 3], [8, 9, 10], 5000, 4) - 0.1) < 0.025 = True; abs(por_casualidad([4, 8], [5, 6, 7, 9], 5000, 5) - 0.8) < 0.04 = True
+casos: por_casualidad([5, 6, 7], [5, 6, 7], 200, 1) = 1.0; por_casualidad([9], [2], 100, 1) = 1.0; abs(por_casualidad([8, 9, 10], [1, 2, 3], 5000, 2) - 0.1) < 0.025 = True; por_casualidad([10, 11, 12, 13, 14, 15], [1, 2, 3, 4, 5, 6], 3000, 3) < 0.02 = True; por_casualidad([4, 8], [5, 6, 7, 9], 5000, 6) == por_casualidad([4, 8], [5, 6, 7, 9], 5000, 6) = True; abs(por_casualidad([1, 2, 3], [8, 9, 10], 5000, 4) - 0.1) < 0.025 = True; abs(por_casualidad([4, 8], [5, 6, 7, 9], 5000, 5) - 0.8) < 0.04 = True
 pista: Este código solo cuenta cuando gana el primer grupo. Si la diferencia al revés es igual de grande, también es casualidad.
 pista: Las diferencias se comparan sin signo, con `abs`. Y `>=`, porque cuenta también la que es igual de grande.
 ```
@@ -518,7 +518,7 @@ def por_casualidad(unos, otros, veces, semilla=None):
     return iguales / veces
 ```
 
-Si sale 0,4, la diferencia no quiere decir nada: pasa casi la mitad de las veces sin que nadie haga nada. Si sale 0,01, algo hay. Es la pregunta de cualquier estudio, desde una medicina hasta el color de un botón. Ese `1e-9` es por los decimales: dos medias iguales, calculadas en otro orden, pueden no serlo en la última cifra.
+Si sale 0,4, no hay motivo para creérsela: repartiendo a suertes pasa casi la mitad de las veces. Si sale 0,01, es difícil que sea solo suerte, pero no imposible: le pasa a una de cada cien comparaciones donde no hay nada. Es la pregunta de cualquier estudio, desde una medicina hasta el color de un botón. Ese `1e-9` es por los decimales: dos medias iguales, calculadas en otro orden, pueden no serlo en la última cifra.
 
 ### La de en medio
 

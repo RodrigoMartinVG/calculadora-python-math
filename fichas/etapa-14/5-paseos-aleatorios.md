@@ -92,7 +92,7 @@ El camino baja: cada línea es un paso. Debajo, dónde acaban **mil** paseos con
 9 si lugar > camino[-1]: Cara: a la derecha, al {lugar}. Lo apunta.
 9: Cruz: a la izquierda, al {lugar}. Lo apunta.
 10: Devuelve el camino entero.
-fin: Devuelve {valor}. Ha acabado en el {lugar}. Otro paseo acabará en otro sitio.
+fin: Devuelve {valor}. Ha acabado en el {lugar}. Otro paseo puede acabar en otro sitio.
 ```
 
 ```pregunta
@@ -109,7 +109,7 @@ Pide otros paseos. ¿Cuántas veces acaba en el 0? ¿Y a más de 10?
 
 ## Entender
 
-**Por qué la raíz cuadrada.** Supón que estás en el 3. Un paso más, y estarás en el 2 o en el 4. De media, sigues en el 3: por eso la media no se mueve nunca. Pero mira los cuadrados: 4 o 16, de media 10. Estabas en 9. **Cada paso suma 1 al cuadrado de la distancia**, estés donde estés. Después de 100 pasos el cuadrado es 100, y la distancia, 10.
+**Por qué la raíz cuadrada.** Supón que estás en el 3. Un paso más, y estarás en el 2 o en el 4. De media, sigues en el 3: por eso la media no se mueve nunca. Pero mira los cuadrados: 4 o 16, de media 10. Estabas en 9. **De media, cada paso suma 1 al cuadrado de la distancia**, estés donde estés. Después de 100 pasos el cuadrado es 100, y la distancia, 10.
 
 **Cuánto fiarse.** Esa distancia es la desviación de la ficha anterior. Unos siete de cada diez paseos acaban más cerca, y casi todos, a menos del doble. Con 400 pasos: siete de cada diez, a 20 o menos; 96 de cada 100, a 40 o menos.
 
@@ -192,7 +192,7 @@ caso: sum(paseo(400, semilla)[-1] for semilla in range(500)) / 500
 pista: Ir 20 a la izquierda y 20 a la derecha da 0 de media. ¿Cómo se hace para que no se anulen?
 idea: Elevar al cuadrado antes de hacer la media, y sacar la raíz al final. Es la desviación de la ficha anterior. Lo que se pregunta ya no es **dónde** está, sino **a cuánto** de la puerta.
 prueba: distancia_tipica(0, 10, 1) = 0.0; distancia_tipica(1, 10, 1) = 1.0; abs(distancia_tipica(100, 500, 1) - 10) < 1 = True
-cuesta: Ya no dice hacia qué lado. Si la moneda estuviera trucada, tampoco lo notarías.
+cuesta: Ya no dice hacia qué lado. Si casi todos se fueran a la derecha, daría lo mismo que si se fueran a la izquierda.
 ```
 
 ```arreglado
@@ -254,7 +254,7 @@ Primero salen todas las monedas y después se camina. Como la moneda no sabe por
 
 ### Sin ninguna moneda
 
-¿De cuántas maneras se llega a cada sitio? Al principio solo hay una, estar en la puerta. En cada paso, las maneras de estar en un sitio se reparten a los dos lados.
+¿De cuántas maneras se llega a cada sitio? Al principio solo hay una, estar en la puerta. En cada paso, las maneras de estar en un sitio pasan enteras a los dos lados.
 
 ```variante
 funcion: donde_acaba

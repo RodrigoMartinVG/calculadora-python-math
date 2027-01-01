@@ -88,10 +88,11 @@ Cada número es una persona y su tiempo. En cada vuelta se separan en tres grupo
 10: ¿Está entre las que van antes?
 11: Sí: antes van {len(menores)}, y se busca a la que tiene {k} delante. Las demás se olvidan.
 12: No está entre las de antes. ¿Es el {pivote}?
-13: Sí: el {pivote} tiene {len(menores)} delante, justo {"la que se pedía" if len(menores) == 1 else "las que se pedían"}.
-15: Tampoco. Está entre las que van después, y las demás se olvidan.
+13 si k == len(menores): Sí: el {pivote} tiene {len(menores)} delante, justo {"la que se pedía" if len(menores) == 1 else "las que se pedían"}.
+13: Sí: con el {pivote} empatan {len(iguales)}, y la que tiene {k} delante es una de ellas.
+15: Tampoco. Si está, será entre las que van después. Las demás se olvidan.
 16: Pero las olvidadas siguen yendo delante. Se descuentan: {k} − {len(menores) + len(iguales)}.
-17: Ya no queda nadie, y nadie tiene {k} delante. El puesto que se pedía no existe.
+17: Ya no queda nadie. El puesto que se pedía no existe.
 fin: Devuelve {valor}. De las demás no se sabe en qué orden van, y no ha hecho falta.
 ```
 
@@ -102,7 +103,9 @@ respuesta: {"Antes" if k < len(menores) else f"Es el {pivote}" if k < len(menore
 comprobar: {"Antes" if sorted(quedan)[k] < pivote else f"Es el {pivote}" if sorted(quedan)[k] == pivote else "Después"}
 acierto si dicha == "Antes": Sí. Entre esas hay una con {k} delante. Todas las demás sobran.
 acierto si dicha == "Después": Sí. Las que se quitan iban delante, y habrá que descontarlas.
-acierto: Sí. Tiene delante justo las que se pedían.
+acierto si len(iguales) == 1: Sí. Tiene delante justo las que se pedían.
+acierto: Sí. Es una de las {len(iguales)} que empatan.
+fallo si dicha == "Antes" and not menores: Antes no va ninguna.
 fallo si dicha == "Antes": Ahí hay {len(menores)}. La última de ellas tiene menos de {k} delante.
 fallo si dicha == "Después": Las de después tienen delante a todas las de antes y además al {pivote}. Son demasiadas.
 fallo si k < len(menores): El {pivote} tiene {len(menores)} delante. Son demasiadas.
@@ -119,7 +122,7 @@ Toca otro puesto, abajo, y mira qué se descarta cada vez.
 
 **Para qué sirve el azar.** El peor caso existe: que salga siempre el más pequeño y en cada vuelta se vaya uno solo. Con 1000 números, para llegar al del medio habría que mirar 1000, después 999, después 998… En total, 375 750, en lugar de unos 3400. Si el pivote fuera siempre el primero, ese caso sería **una lista ya ordenada**, que es de lo más corriente. Con un dado, el peor caso ya no depende de los datos, sino de la mala suerte. Y que el dado falle tantas veces seguidas no va a pasar.
 
-**De dónde sale.** Tony Hoare tenía 25 años y trabajaba en Moscú en un traductor automático. Necesitaba buscar palabras en orden, y para eso inventó `quicksort`: partir con un pivote y ordenar cada parte. La de encontrar una sola la publicó a la vez, en 1961, con el nombre de `Find`.
+**De dónde sale.** Tony Hoare tenía 25 años y trabajaba en Moscú en un traductor automático. El diccionario estaba en una cinta, en orden alfabético, y había que ordenar las palabras de cada frase antes de buscarlas. Para eso inventó `quicksort`: partir con un pivote y ordenar cada parte. La de encontrar una sola la publicó a la vez, en 1961, con el nombre de `Find`.
 
 ```lineas
 1: Trae la librería del azar.
@@ -129,7 +132,7 @@ Toca otro puesto, abajo, y mira qué se descarta cada vez.
 6: Mientras quede alguien. Si el puesto existe, nunca se llega a quedar sin nadie: antes se sale por la línea 13.
 7: Una cualquiera de las que quedan. Todas tienen las mismas posibilidades.
 8: Las que van antes, en el orden en que estaban.
-9: Las que empatan. Al menos hay una, la propia pivote: por eso siempre se avanza.
+9: Las que empatan. Al menos hay una, el propio pivote: por eso siempre se avanza.
 10: Si las de antes son más de `k`, la que se busca es una de ellas.
 11: Se sigue solo con esas. `k` no cambia: por delante no se ha quitado a nadie.
 12: Si no está antes, ¿llega contando también las que empatan?
@@ -230,11 +233,11 @@ quickselect_sin_huecos
 `math.isnan()`: Si un número es un hueco. Preguntarlo con `==` no sirve, porque un hueco no es igual ni a sí mismo.
 ```
 
-`sorted` lo hace peor: con un hueco en medio deja la lista sin ordenar, y no dice nada.
+`sorted` lo hace peor: con un hueco en medio puede dejar la lista sin ordenar, y no dice nada.
 
 **Ya sabes** encontrar a quien ocupa un puesto sin hacer la clasificación, y por qué un dado protege del peor caso.
 
-**Hoy** se usa para calcular la mediana de una tabla enorme, para quedarse con los cien mejores resultados de una búsqueda y para decir cuánto tarda una web para casi todo el mundo.
+**Hoy** se usa para calcular la mediana de una tabla enorme y para decir cuánto tarda una web para casi todo el mundo. `np.median` y `np.percentile` llevan una como esta por dentro.
 
 ## Variantes
 
@@ -247,8 +250,8 @@ Sin dado: el pivote es el primero de la lista. Una línea menos y una sorpresa.
 ```variante
 funcion: quickselect_con_el_primero
 tipo: Punto de partida
-mide: miradas = 8; miradas = 5
-datos: [52, 47, 61, 39, 58, 44, 70, 49, 55], 2, 10; [1, 2, 3, 4, 5, 6, 7, 8, 9], 4, 1; [3, 1, 2], 1, 1
+mide: vueltas = 7; vueltas = 4
+datos: [52, 47, 61, 39, 58, 44, 70, 49, 55], 2, 10; [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20], 10, 1; [3, 1, 2], 1, 1
 iguales: 0 <= k < len(lista)
 ```
 
@@ -265,14 +268,14 @@ explicacion: En cada vuelta se va uno solo: 1, 2, 3, 4, y a la quinta sale el 5.
 
 Es más corta, y con datos revueltos va igual de bien. Por eso es peligrosa: en las pruebas no se nota, y el día que alguien le da una lista que ya estaba en orden, se para todo.
 
-### En la misma lista, sin copias
+### En una sola lista
 
 La oficial hace listas nuevas en cada vuelta. Esta mueve los números dentro de una sola: pone los menores delante, el pivote detrás de ellos, y ya sabe qué puesto ocupa.
 
 ```variante
 funcion: quickselect_en_su_sitio
 tipo: Escrita de otra forma
-mide: miradas = 12; miradas = 8
+mide: vueltas = 7; vueltas = 8
 datos: [52, 47, 61, 39, 58, 44, 70, 49, 55], 2, 10; [1, 2, 3, 4, 5, 6, 7, 8, 9], 4, 1; [7, 7, 7, 7, 7, 7, 7, 7], 4, 1
 iguales: 0 <= k < len(lista)
 ```
@@ -283,12 +286,12 @@ respuesta: 6
 comprobar: veces 8 quickselect_en_su_sitio([7] * 10, 5, 1)
 si 1: Esta no tiene un grupo aparte para los que empatan.
 si 5: Con cinco ha quitado los que van delante. Falta la que lo encuentra.
-si 10: Serían diez para llegar al último.
+si 10: Ni para llegar al último hacen falta diez.
 pista: Ninguno es menor que el pivote. ¿En qué puesto queda?
 explicacion: El pivote acaba siempre delante de todos, y solo se descarta ese. Con muchos repetidos, esta es la que lo pasa mal.
 ```
 
-Gasta mucha menos memoria, y así estaba escrita la de Hoare, cuando en un ordenador cabían unos miles de números. Es la que llevan por dentro las librerías, con un arreglo para los repetidos.
+Gasta la mitad de memoria, y así estaba escrita la de Hoare, cuando en un ordenador cabían unos miles de números. Es la que llevan por dentro las librerías, con un arreglo para los repetidos.
 
 ### Elegir con cuidado
 
@@ -313,7 +316,7 @@ pista: Los del medio de cada grupo son 2, 7, 12, 17 y 22.
 explicacion: El del medio de esos cinco, el 12. Y está justo en el centro de los veinticinco.
 ```
 
-Por cada lado del pivote quedan siempre al menos unas tres de cada diez, así que nunca se va una sola. La encontraron en 1973 cinco personas, y cuatro de ellas ganaron después el premio Turing. En la práctica es más lenta: tanto cuidado cuesta más que un poco de mala suerte.
+Por cada lado del pivote quedan siempre al menos unas tres de cada diez, así que nunca se va una sola. La encontraron en 1973 cinco personas, y cuatro de ellas ganaron después el premio Turing. En la práctica es más lenta, aunque la tabla diga que ejecuta menos líneas: cada una de las suyas hace mucho más trabajo, porque ordena grupos. Tanto cuidado cuesta más que un poco de mala suerte.
 
 ### Cuál usar
 
@@ -365,7 +368,7 @@ heapq.nsmallest(3, [52, 47, 61, 39, 58, 44, 70, 49, 55])
 
 ### Qué hace distinto
 
-`np.partition` es la de «En la misma lista», con dos cuidados: mira tres números y se queda con el del medio como pivote, y si ve que no avanza, cambia a la que elige con cuidado. No tira el dado, y aun así no se le puede poner el peor caso.
+`np.partition` es la de «En una sola lista», con dos cuidados: mira tres números y se queda con el del medio como pivote, y si ve que no avanza, cambia a la que elige con cuidado. No tira el dado, y aun así no se le puede poner el peor caso.
 
 `sorted` hace más trabajo del que pides, pero cada paso le cuesta muchísimo menos, porque no está escrito en Python.
 
@@ -420,22 +423,22 @@ Ejecútalo y mira dos columnas. `tottime` son los segundos que se van en cada fu
 
 ```python
 def puestos(tiempos):
-    orden = {uno: i for i, uno in enumerate(sorted(tiempos), start=1)}
+    orden = {}
+    for i, uno in enumerate(sorted(tiempos), start=1):
+        orden.setdefault(uno, i)
     return [orden[uno] for uno in tiempos]
 
 
-puestos([52, 47, 61, 39])
+puestos([52, 47, 61, 39, 47])
 ```
 
-```salida
-[3, 2, 4, 1]
-```
+Con `setdefault`, quien empata se queda con el primer puesto, como antes: mejorar un programa no puede cambiar lo que contesta.
 
 Primero se mira y después se cambia. Sin mirar, lo normal es pasar la tarde mejorando algo que tardaba una milésima.
 
 ### Cuándo escribir la tuya
 
-Cuando los datos no caben en la memoria o llegan de uno en uno, y cuando lo que buscas no es un puesto, sino otra cosa que se pueda preguntar así: «¿está en este lado o en el otro?». Ahí la idea vale entera, y no hay ninguna función hecha.
+Cuando los datos no caben en la memoria pero se pueden leer varias veces, y cuando lo que buscas no es un puesto, sino otra cosa que se pueda preguntar así: «¿está en este lado o en el otro?». Ahí la idea vale entera, y no hay ninguna función hecha.
 
 ## Resolver
 
@@ -447,7 +450,7 @@ Hay unas plazas, y entran las notas más altas. La nota de corte es la de la úl
 
 ```problema
 clase: Usarlo
-casos: nota_de_corte([5, 8, 6, 9, 7], 2) = 8; nota_de_corte([5, 8, 8, 9, 7], 2) = 8; nota_de_corte([5, 6], 5) = 5; nota_de_corte([7.2, 9.1, 8.5, 6.0], 3) = 7.2; nota_de_corte([4, 4, 4], 1) = 4
+casos: nota_de_corte([5, 8, 6, 9, 7], 2) = 8; nota_de_corte([9, 9, 8, 5], 2) = 9; nota_de_corte([5, 8, 8, 9, 7], 2) = 8; nota_de_corte([5, 6], 5) = 5; nota_de_corte([7.2, 9.1, 8.5, 6.0], 3) = 7.2; nota_de_corte([4, 4, 4], 1) = 4
 pista: Este código cuenta desde abajo: da la segunda nota más baja. Si entran 2 de 5, ¿cuántas notas quedan por debajo de la de corte?
 pista: Quedan `len(notas) - plazas`. Y si hay más plazas que gente, eso sale negativo: no puede bajar de 0.
 ```
@@ -466,26 +469,26 @@ Contar desde arriba o desde abajo es lo mismo, con una resta. Esa resta es de la
 
 ### Dónde poner la parada
 
-En una calle muy larga hay unas casas, cada una en su número. Se va a poner una parada de autobús, y se quiere que, entre toda la gente, se ande lo menos posible. Escribe `donde_poner`, que recibe los números de las casas y devuelve dónde va la parada. Si hay varios sitios igual de buenos, el de la casa con el número más bajo.
+En una calle muy larga se va a poner una parada de autobús, y se quiere que, entre toda la gente, se ande lo menos posible. Escribe `donde_poner`, que recibe en qué número vive cada persona, y devuelve dónde va la parada. Puede haber varias en el mismo número. Si hay varios sitios igual de buenos, el más bajo de los números donde vive alguien.
 
 ```problema
 clase: Darle la vuelta
-casos: donde_poner([1, 2, 3, 4, 100]) = 3; donde_poner([5]) = 5; donde_poner([0, 10]) = 0; donde_poner([40, 3, 9, 1, 3]) = 3; donde_poner([10, 0, 0]) = 0; donde_poner([7, 20, 1, 9]) = 7
+casos: donde_poner([1, 2, 3, 4, 100]) = 3; donde_poner([5]) = 5; donde_poner([0, 10]) = 0; donde_poner([40, 3, 9, 1, 3]) = 3; donde_poner([10, 0, 0]) = 0; donde_poner([0, 0, 0, 10, 20]) = 0; donde_poner([7, 20, 1, 9]) = 7
 pista: La media de 1, 2, 3, 4 y 100 es 22. Prueba a mover la parada desde ahí un número hacia la izquierda. ¿Cuánta gente anda menos? ¿Y cuánta más?
-pista: Mientras haya más casas a un lado que al otro, conviene moverse hacia ellas. Se para cuando hay las mismas. Con un número par de casas, de las dos del medio, la primera.
+pista: Mientras haya más gente a un lado que al otro, conviene moverse hacia ella. Se para cuando hay la misma. Si son un número par, de las dos personas del medio, la primera.
 ```
 
 ```empieza
-def donde_poner(casas):
-    return sum(casas) // len(casas)
+def donde_poner(viven):
+    return sum(viven) // len(viven)
 ```
 
 ```resuelto
-def donde_poner(casas):
-    return quickselect(casas, (len(casas) - 1) // 2)
+def donde_poner(viven):
+    return quickselect(viven, (len(viven) - 1) // 2)
 ```
 
-Da igual lo lejos que esté la del 100: cuenta como una casa al otro lado, y nada más. El sitio desde el que menos se anda es **la mediana**, la del medio. La media sería la respuesta si molestara mucho más andar lejos que cerca. En la 14.4 están las dos, una al lado de la otra.
+Da igual lo lejos que esté la del 100: cuenta como una persona al otro lado, y nada más. El sitio desde el que menos se anda es **la mediana**, la del medio. La media sería la respuesta si molestara mucho más andar lejos que cerca. En la 14.4 están las dos, una al lado de la otra.
 
 ### Los que más cerca están
 
@@ -545,14 +548,14 @@ Aquí hace falta el orden, pero no el de todas: las que no llegan a contarse dab
 
 ### Un empate en la salida
 
-Quien la escribió pensó que nadie empata. Al descartar las de antes y el pivote, descuenta las de antes y uno más. En los cuatro casos de abajo acierta.
+Quien la escribió pensó que en una carrera nadie empata. En los cuatro casos de abajo acierta.
 
 ```rompe
 casos: quickselect([5, 3, 8, 1], 2, 1) = 5; quickselect([9, 4, 6, 2, 7], 4, 2) = 9; quickselect([2, 2, 2], 1, 3) = 2; quickselect([8, 1, 1], 0, 4) = 1
 rompe: [2, 2, 5, 6], 2, 1
 vale: isinstance(lista, list) and isinstance(k, int) and 0 <= k < len(lista) | La lista va entre corchetes, y `k` es un puesto que existe: desde 0 hasta uno menos de los que hay.
 pista: ¿Cuándo hay en `iguales` más de uno?
-pista: Pon dos iguales al principio, y pide uno de los que van después. Si aciertas a la primera, prueba con otra semilla: depende de qué pivote salga.
+pista: Haz que empaten las dos primeras en llegar, y pide una que llegara después. Si aciertas a la primera, prueba con otra semilla: depende de qué pivote salga.
 ```
 
 ```rota
@@ -576,4 +579,4 @@ def quickselect(lista, k, semilla=None):
     raise IndexError("no hay nadie en ese puesto")
 ```
 
-Con empates, `k` se queda más grande de lo que toca, y da uno que va después. Y unas veces falla y otras no, según el pivote. Esos son los fallos más difíciles de encontrar: los que solo salen a veces. Por eso la semilla es un dato más: con ella, el fallo se puede repetir.
+Al descartar, resta uno solo por el pivote, aunque empaten varias. Con empates, `k` se queda más grande de lo que toca: da uno que va después, o dice que en ese puesto no hay nadie. Y unas veces falla y otras no, según el pivote. Esos son los fallos más difíciles de encontrar: los que solo salen a veces. Por eso la semilla es un dato más: con ella, el fallo se puede repetir.

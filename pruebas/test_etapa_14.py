@@ -281,3 +281,20 @@ def test_los_cumpleanos_del_cierre():
         ambiente = {nombre: getattr(algoritmos, nombre) for nombre in algoritmos.__all__}
         exec(solucion.replace("2027", str(semilla)), ambiente)
         assert ambiente["respuesta"] == 8
+
+
+def test_el_amigo_invisible_baraja_unas_tres_veces_de_media():
+    """Da igual el tamaño del grupo, y una de cada cuatro veces hacen falta más de tres."""
+    for gente in (4, 10, 30):
+        suerte = random.Random(gente)
+        veces = []
+        for _ in range(4000):
+            nombres, cuantas = list(range(gente)), 1
+            while any(a == b for a, b in enumerate(barajar(nombres, suerte.random()))):
+                cuantas += 1
+            veces.append(cuantas)
+        assert 2.4 < sum(veces) / len(veces) < 3
+
+
+def test_con_veinte_paginas_casi_dos_de_cada_tres_personas_ven_una_lenta():
+    assert 0.6 < 1 - 0.95**20 < 2 / 3

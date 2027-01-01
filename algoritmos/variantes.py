@@ -3186,7 +3186,11 @@ def barajar_a_lo_loco(lista, semilla=None):
 
 def barajar_ordenando(lista, semilla=None):
     suerte = random.Random(semilla)
-    return sorted(lista, key=lambda carta: suerte.random())
+
+    def numero(carta):
+        return suerte.random()
+
+    return sorted(lista, key=numero)
 
 
 def barajar_en_secreto(lista):

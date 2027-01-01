@@ -1577,7 +1577,7 @@ Los números de una fórmula son números, y las letras, textos. Solo las cuenta
 - **Se empieza por** tres cartas y un dado. Si cada carta se cambia con una cualquiera, hay 27 caminos para 6 órdenes, y 27 no se reparte entre 6.
 - **Python nuevo:** nada. Vuelven `random.Random` y `.randrange()`, de la 10.6.
 - **Dibujo:** las cartas, con las que ya están fijas, y debajo lo que sale al barajar miles de veces, bien y mal. *Pregunta:* ¿Entre cuántas se elige ahora? *Deja tocar:* barajar otra vez.
-- **Cambiar:** sacar k cartas sin barajarlas todas (`repartir`).
+- **Cambiar:** sacar k cartas sin barajarlas todas (`repartir_cartas`).
 - **Al límite:** Con la misma semilla, la baraja sale igual: sirve para repetir una prueba. Pero viendo ocho cartas se puede averiguar la semilla, como pasó en una web de póker en 1999. Y con canciones, tres seguidas de la misma persona son azar de verdad, y a nadie se lo parece.
 - **Se resuelve:** azar que no se puede repetir (`barajar_en_secreto`), y repartir las de cada cual por toda la lista (`barajar_repartiendo`), que es lo que acabó haciendo Spotify.
 - **Variantes:** cambiar cada carta por una cualquiera (`barajar_a_lo_loco`), y darle un número a cada una y ordenar (`barajar_ordenando`).
@@ -1598,7 +1598,7 @@ Los números de una fórmula son números, y las letras, textos. Solo las cuenta
 - **Cambiar:** seguir con las dos partes, en lugar de con una: es quicksort (`ordenar_partiendo`).
 - **Al límite:** Si se pide un puesto que no hay, avisa. Con todos los datos iguales acaba en una vuelta. Da el valor, pero no de quién es. Y con un hueco (`nan`) entre los datos, a veces dice que no hay nadie en ese puesto.
 - **Se resuelve:** decir con qué se mide (`quickselect_por`), y apartar los huecos antes de empezar (`quickselect_sin_huecos`).
-- **Variantes:** elegir siempre el primero, que con una lista ya ordenada es lentísimo (`quickselect_con_el_primero`); en la misma lista, sin copias (`quickselect_en_su_sitio`), y elegir con cuidado para que nunca salga mal (`quickselect_seguro`).
+- **Variantes:** elegir siempre el primero, que con una lista ya ordenada es lentísimo (`quickselect_con_el_primero`); en una sola lista (`quickselect_en_su_sitio`), y elegir con cuidado para que nunca salga mal (`quickselect_seguro`).
 - **En la práctica:** `sorted`, `statistics.median` y `np.partition`.
 - **Se mide:** con listas cortas, `sorted` gana aunque haga más trabajo, y se dice por qué. Con las muy largas se igualan.
 - **Una costumbre:** mirar en qué se va el tiempo, con `cProfile`.

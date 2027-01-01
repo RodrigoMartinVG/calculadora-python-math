@@ -34,7 +34,7 @@ Va una entrega por etapa y en orden. Las fichas nacen completas, como en los dos
   - [x] Cadenas de Markov, con el teclado que propone la palabra siguiente
   - [x] Seis problemas mezclados, y el cierre: tres personas que cumplen años el mismo día
   - [x] En Consulta, los algoritmos del azar y los de resumir datos
-  - [ ] Una lectura de principio a fin
+  - [x] Una lectura de principio a fin
   - [ ] Comprobar lo suyo en Chrome, en Safari y en un teléfono simulado. Lo demás lo comprueba GitHub
 - [ ] Entrega 37. **La etapa 15, Movimiento**: seis fichas, los mezclados y el cierre
 - [ ] Entrega 38. **La etapa 16, Grandes datos**: siete fichas, los mezclados y el cierre
@@ -449,7 +449,7 @@ Lo que se decidió distinto de lo previsto, y por qué.
 
 | Fecha | Cambio | Motivo |
 |---|---|---|
-| 1 ene 2027 | En los paseos se resuelve quién va en cabeza y cuántas caras han salido, en lugar de la racha más larga y de cuánto se tarda en salir | La racha ya se resolvía en la etapa 8. Y quién va en cabeza sorprende: casi nunca se turnan |
+| 1 ene 2027 | En los paseos se averigua cuántas caras han salido, en lugar de cuánto se tarda en salir de un pasillo | Faltaba un problema que le diera la vuelta a la ficha, y salir de un pasillo era casi lo mismo que jugar hasta arruinarse |
 | 1 ene 2027 | Las funciones con azar llevan la semilla como último dato, y se puede no poner | Así se puede comprobar lo que dice cada ficha, y es como lo hacen las librerías que se usan de verdad |
 | 1 ene 2027 | Las cadenas de Markov se simulan, con palabras en lugar de una tabla de números | La tabla ya se hizo en la etapa 9, con las bicis. Lo nuevo es tirar los dados y ver que sale lo mismo |
 | 1 ene 2027 | El cierre del azar es de tres personas que cumplen años el mismo día, y no de dos | Para dos hay una fórmula de una línea. Con tres se ve para qué sirve simular |
