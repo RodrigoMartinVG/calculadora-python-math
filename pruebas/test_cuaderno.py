@@ -208,5 +208,13 @@ def test_cronometrar_mide_dos_llamadas_y_dice_si_dan_lo_mismo(pedir):
     assert not cronometrar("", "", ["n + 1", "n"], 3)["iguales"]
     assert cronometrar("", "", ["raiz('30')", "5"], 1)["error"]["tipo"] == "TypeError"
     assert cronometrar("import no_hay", "", ["1", "1"], 1)["error"]["tipo"] == "ModuleNotFoundError"
+    # La primera vez puede tardar mucho. Aun así, se repite hasta que haya algo que medir.
+    lenta = """import time
+veces = []
+def una_vez():
+    veces or time.sleep(0.03)
+    veces.append(1)
+    return True"""
+    assert cronometrar(lenta, "", ["una_vez()", "len(veces) > 1000"], 1)["iguales"]
     # Los datos con los que se mide no quedan en la memoria.
     assert "a" not in nombres(pedir("ejecutar", "", 1, {}))

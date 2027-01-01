@@ -463,16 +463,17 @@ def cronometrar(importa, prepara, llamadas, n):
     """Los milisegundos de cada llamada con datos de un tamaño, y si las dos dan lo mismo.
 
     Una llamada muy corta se repite hasta que haya tiempo que medir. Se mide tres veces y vale la
-    menor: lo que sobra en las otras es de lo demás que hace el ordenador.
+    menor: lo que sobra en las otras es de lo demás que hace el ordenador. Es la menor la que tiene
+    que dar para medir, porque la primera vez se tarda mucho más en casi todo.
     """
     nombres, azar, tiempos = dict(ambiente) | {"n": n}, random.getstate(), []
     try:
         exec(f"{importa}\n{prepara}", nombres)
         for llamada in llamadas:
             reloj, veces = timeit.Timer(llamada, globals=nombres), 1
-            while (segundos := reloj.timeit(veces)) < MEDIDA:
+            while (segundos := min(reloj.repeat(3, veces))) < MEDIDA:
                 veces *= 4
-            tiempos.append(min(segundos, *reloj.repeat(2, veces)) / veces * 1000)
+            tiempos.append(segundos / veces * 1000)
         dan = [eval(llamada, nombres) for llamada in llamadas]
         return {"tiempos": tiempos, "iguales": iguales(*dan)}
     except Exception as fallo:

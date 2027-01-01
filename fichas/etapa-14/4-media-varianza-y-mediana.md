@@ -353,7 +353,7 @@ importa:     return float(tabla.mean()), float(tabla.std()), float(np.median(tab
 prepara: lista = [random.randrange(1000) for _ in range(n + 1)]
 prepara: tabla = np.array(lista)
 da: 3 a 300
-explicacion: Unas decenas de veces. Con diez números casi no se nota: preparar cada operación le cuesta más que hacerla.
+explicacion: Unas decenas de veces. Con diez números no vale la pena: preparar cada operación le cuesta más que hacerla.
 ```
 
 ### Qué límites quita
