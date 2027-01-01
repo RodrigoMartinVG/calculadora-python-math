@@ -1682,71 +1682,127 @@ Los números de una fórmula son números, y las letras, textos. Solo las cuenta
 
 **Pregunta de apertura.** ¿Cómo se predice el futuro de algo conociendo solo cómo cambia?
 
-**Problema de cierre.** Depredadores y presas: buscar un comienzo en el que ninguna especie se dispare.
+**Presentación.** En 1758, tres personas pasaron medio año haciendo cuentas a mano, desde la mañana hasta la noche. Sabían dónde había estado un cometa y qué fuerza tiraba de él en cada sitio. Lo movieron un poco, volvieron a mirar la fuerza, lo movieron otro poco… y dijeron en qué mes volvería. Se equivocaron en uno. De eso va esta etapa: de un café que se enfría, un péndulo, una epidemia o unos conejos no se sabe qué va a pasar, pero sí **qué está cambiando ahora**. Con eso basta para dar un paso, y después otro. Hasta ahora, un programa daba una respuesta. Estos dan una película.
+
+**Problema de cierre.** En una isla hay 80 conejos. Se van a soltar zorros. ¿Cuántos, para que ninguna de las dos especies se dispare? Salen 20. Con menos, los conejos llegan a ser el doble; con más, también se disparan, un poco más tarde.
 
 **El laboratorio gana.** Simular sistemas que cambian y dibujar su recorrido.
 
-**La web tiene que aprender.** Animar una simulación larga sin frenar la página, y mapas de puntos.
+**La web tiene que aprender.** Animar una simulación larga sin frenar la página, mapas de miles de puntos y números complejos como dato.
+
+**Respuesta.** Dando pasos pequeños: se mira cómo cambia ahora, se avanza un poco y se vuelve a mirar. Da igual que sea un número o una lista de ellos. Cuánto te equivocas depende del tamaño del paso y de cuántas veces mires en cada uno. Pero hay cosas que no se dejan: si dos comienzos casi iguales acaban en sitios distintos, no hay paso que lo arregle. Lo que falta no es calcular mejor, sino saber con más cifras cómo empezó. Por eso se sabe dónde estará la Luna dentro de mil años, y no si lloverá dentro de veinte días.
+
+**Problemas mezclados.** Una pastilla cada ocho horas (`medicina`), un perro que corre hacia quien pasea (`lo_alcanza`), con qué fuerza lanzar (`con_que_fuerza`), cuántas veces hay que mezclar una baraja para que vuelva a estar como al principio (`vuelve_a_empezar`), a qué solución lleva cada punto (`a_que_raiz`) y un grifo que gotea (`ritmo_del_grifo`).
+
+**Lo oficial va sin NumPy.** Las funciones reciben números y listas, como todas las de la librería, y no hay que esperar a que se cargue nada. Pero están escritas para que también valgan con arreglos: `euler` y `runge_kutta` no cambian ni una letra. Se ve en «En la práctica» de la 15.1 y de la 15.3.
 
 ### 15.1 Método de Euler
 
 `euler(f, y, t0, t1, pasos)`
 
 - **Sabrás explicar por qué** con el doble de pasos, el error baja a la mitad.
-- **Python nuevo:** nada, solo lo ya visto.
-- **Dibujo:** gráfica. *Deja tocar:* Cambia el tamaño del paso y compara con la curva exacta.
-- **Cambiar:** parar cuando algo toca el suelo.
-- **Al límite:** Con pasos grandes, algo que debería apagarse explota.
+- **Se empieza por** un café a 90 grados en una cocina a 20. Cada minuto pierde la décima parte de lo que le sobra. Con 7 grados por minuto estaría frío en diez minutos, pero no es así: según se enfría, pierde menos.
+- **Python nuevo:** nada. Vuelve la función con dos datos, `lambda t, y:`.
+- **Dibujo:** la curva de verdad y los tramos rectos de Euler, cada uno con la cuesta que había al empezarlo. *Pregunta:* ¿A cuánto estará al acabar el paso? *Deja tocar:* cuántos pasos se dan y por dónde se empieza.
+- **Cambiar:** parar cuando llega a una temperatura, y decir cuánto ha tardado (`hasta_que_baje`).
+- **Al límite:** Con 0 pasos avisa. Con pasos grandes, algo que debería apagarse explota. Y con cinco pasos se equivoca en cuatro grados, y no dice nada.
+- **Se resuelve:** usar la cuesta del final del paso, que hay que averiguar con Newton (`euler_hacia_atras`), y juntar dos respuestas malas para hacer una buena (`euler_afinado`).
+- **Variantes:** sumar el tiempo en lugar de contarlo, que a veces da un paso de más (`euler_sumando`), y con `accumulate` (`euler_de_golpe`).
+- **En la práctica:** NumPy, con mil tazas a la vez y la misma función.
+- **Se mide:** muchas tazas, una a una y todas juntas.
+- **Una costumbre:** que una función no mire fuera.
+- **Resolver:** una bañera con el grifo abierto y sin tapón (`banera`), cuándo se ha enterado la mitad del instituto (`rumor`), hace cuánto que se sirvió el café (`hace_cuanto`) y a cuánto hay que servirlo (`a_cuanto_servirlo`).
+- **Rómpelo:** solo va bien si se empieza en la hora 0.
 
 ### 15.2 Runge-Kutta 4
 
 `runge_kutta(f, y, t0, t1, pasos)`
 
-- **Sabrás explicar por qué** mirar la pendiente cuatro veces compensa.
+- **Sabrás explicar por qué** mirar la cuesta cuatro veces compensa.
+- **Se empieza por** el mismo café. En un paso de cuatro minutos, la prisa con que se enfría no es la misma al empezar que al acabar. ¿Y si se mira también a medio camino?
 - **Python nuevo:** nada, solo lo ya visto.
-- **Dibujo:** gráfica. *Compara:* euler y Runge-Kutta con el mismo trabajo.
-- **Cambiar:** la versión que la mira dos veces.
-- **Al límite:** En problemas muy bruscos también necesita pasos chicos.
+- **Dibujo:** un paso, de cerca: las cuatro miradas, cada una con su cuesta, y el paso que sale. Debajo, el error de Euler y el de este con el mismo trabajo. *Pregunta:* ¿La cuesta será más o menos empinada que la anterior? *Deja tocar:* cuántos pasos se dan.
+- **Cambiar:** la que la mira dos veces (`dos_miradas`).
+- **Al límite:** Si solo depende del tiempo, es la regla de Simpson. Si algo cambia muy deprisa, también explota. Y de un grifo que se abre medio minuto no se entera.
+- **Se resuelve:** que el programa elija el tamaño del paso (`runge_kutta_con_cuidado`), y partir el camino donde algo se abre o se cierra (`runge_kutta_por_tramos`).
+- **Variantes:** con otros pesos (`runge_kutta_tres_octavos`), y aprovechar la cuesta de antes en lugar de mirar más (`adams`).
+- **En la práctica:** `solve_ivp`, de SciPy.
+- **Se mide:** la tuya y `solve_ivp`, pidiendo el mismo error.
+- **Una costumbre:** comprobar que el error baja como tiene que bajar.
+- **Resolver:** la velocidad de quien se tira en paracaídas (`caida_con_aire`), el área de una curva (`area_debajo`), cuántos pasos hacen falta (`pasos_que_hacen_falta`) y a qué hora se llega con el viento en contra (`hora_de_llegada`).
+- **Rómpelo:** mira a medio camino, pero con la hora del principio.
 
 ### 15.3 Sistemas de ecuaciones diferenciales
 
-`pendulo(t, estado)`
+`simular(f, estado, t0, t1, pasos)`
 
-- **Sabrás explicar por qué** la misma función sirve para una variable o para muchas.
-- **Python nuevo:** arreglos de `numpy` que se operan enteros.
-- **Dibujo:** gráfica. *Deja tocar:* Suelta el péndulo desde donde quieras.
-- **Cambiar:** añadir rozamiento.
-- **Al límite:** Con Euler, el péndulo gana energía de la nada.
+- **Sabrás explicar por qué** la misma función sirve para una cosa que cambia o para muchas.
+- **Se empieza por** la foto de un columpio. ¿Va o viene? Con la foto no se sabe: hace falta otro número, la velocidad. El estado son los dos juntos.
+- **Python nuevo:** nada, solo lo ya visto. En la práctica, arreglos de NumPy que se operan enteros.
+- **Dibujo:** el péndulo, y al lado su ángulo y su velocidad en un plano. *Pregunta:* ¿Va a ir más deprisa o se va a frenar? *Deja tocar:* desde dónde se suelta.
+- **Cambiar:** añadir rozamiento (`pendulo_que_para`).
+- **Al límite:** Con un solo número es Euler. El péndulo gana energía de la nada, y acaba dando vueltas. Y un planeta se aleja de su estrella.
+- **Se resuelve:** mirar cuatro veces también aquí (`simular_fino`), y mover primero la velocidad y después el sitio (`simular_por_turnos`), que es lo que hacen los videojuegos.
+- **Variantes:** el péndulo, con cada variable por su nombre (`soltar_pendulo`), y una lista que sabe sumarse, para usar `euler` sin tocarlo (`simular_con_euler`).
+- **En la práctica:** `euler` y `runge_kutta` con arreglos, y `solve_ivp`.
+- **Se mide:** muchas bolas que caen, con listas y con NumPy.
+- **Una costumbre:** calcular por un lado y dibujar por otro.
+- **Resolver:** dónde cae una pelota con aire (`donde_cae`), el peor día de una epidemia (`peor_dia`), cuánto tiene que medir un péndulo (`largo_del_pendulo`) y a cuánta gente hay que vacunar (`a_cuantos_vacunar`).
+- **Rómpelo:** usa el número nuevo antes de tiempo.
 
 ### 15.4 Mapa logístico
 
 `logistico(r, x, pasos)`
 
 - **Sabrás explicar por qué** una fórmula sin azar puede ser imprevisible.
+- **Se empieza por** los peces de un estanque, año tras año. Si hay pocos, crían mucho. Si hay muchos, no hay comida, y al año siguiente quedan pocos.
 - **Python nuevo:** nada, solo lo ya visto.
-- **Dibujo:** gráfica. *Compara:* dos comienzos que difieren en la séptima cifra.
-- **Cambiar:** medir cuándo se separan.
-- **Al límite:** Con r mayor que 4 se escapa al infinito.
+- **Dibujo:** los años, y debajo la curva que lleva de un año al siguiente, con el recorrido rebotando en ella. Al lado, otro estanque que empieza casi igual. *Pregunta:* ¿El año que viene habrá más o menos? *Deja tocar:* cuánto crían.
+- **Cambiar:** medir cuándo se separan dos estanques casi iguales (`cuando_se_separan`).
+- **Al límite:** Sin peces no hay peces. Con `r` mayor que 4, la población se vuelve negativa. Y a partir de unos setenta años, el resultado depende de en qué orden se hagan las cuentas.
+- **Se resuelve:** una fórmula que nunca baja de cero (`ricker`), y calcular con más cifras (`logistico_con_cifras`).
+- **Variantes:** con la misma cuenta escrita de otra manera (`logistico_restando`), y dónde se queda, sin simular (`donde_se_queda`).
+- **En la práctica:** NumPy, con mil comienzos a la vez, como en el tiempo que va a hacer.
+- **Se mide:** muchos estanques, uno a uno y todos juntos.
+- **Una costumbre:** guardar todas las cifras, y no las que se ven.
+- **Resolver:** cuántos peces quedan si se pesca (`pescando`), para cuántos años vale una previsión (`hasta_cuando_vale`), cada cuántos años se repite (`cada_cuanto`) y cuánto se puede pescar sin acabar con todo (`lo_mas_que_se_puede`).
+- **Rómpelo:** redondea cada año a tres decimales.
 
 ### 15.5 Diagrama de bifurcación
 
-`bifurcacion(r_min, r_max, columnas)`
+`bifurcacion(desde, hasta, columnas)`
 
 - **Sabrás explicar por qué** el caos llega duplicando: 1, 2, 4, 8….
-- **Python nuevo:** `linspace`, calcular muchos casos a la vez.
-- **Dibujo:** mapa. *Deja tocar:* Elige un r y mira su recorrido.
-- **Cambiar:** ampliar una zona.
-- **Al límite:** Con pocas vueltas de calentamiento salen líneas falsas.
+- **Se empieza por** un grifo que gotea. Poco abierto: tic, tic, tic. Un poco más: tic-tac, tic-tac. Y más todavía, sin ningún ritmo.
+- **Python nuevo:** nada. En la práctica, `np.linspace`.
+- **Dibujo:** el mapa, columna a columna. *Pregunta:* ¿En cuántos valores acaba esta? *Deja tocar:* una columna, para ver su recorrido.
+- **Cambiar:** mirar con lupa una zona (`lupa`).
+- **Al límite:** Con una sola columna avisa. Justo donde se parte salen líneas que no existen, porque no ha dado tiempo. Y con `r = 4` sale un solo punto, cuando debería salir el caos entero.
+- **Se resuelve:** esperar hasta que se repita (`bifurcacion_con_paciencia`), y empezar por un sitio menos redondo (`bifurcacion_desde`).
+- **Variantes:** todas las columnas a la vez, año a año (`bifurcacion_por_anos`), y un solo número que dice si hay caos (`desorden`).
+- **En la práctica:** NumPy, con `linspace` y todas las columnas a la vez.
+- **Se mide:** columnas, una a una y todas juntas.
+- **Una costumbre:** primero, en pequeño.
+- **Resolver:** los sitios tranquilos en medio del caos (`zonas_tranquilas`), entre qué valores se mueve (`entre_que_valores`), dónde se parte (`donde_se_parte`) y cada vez cuánto más cerca (`cada_vez_mas_cerca`), que es un número que sale en grifos, corazones y circuitos.
+- **Rómpelo:** no espera a que se calme.
 
 ### 15.6 Mandelbrot y Julia
 
-`mandelbrot(ancho, alto, vueltas)`
+`se_escapa(c, vueltas)`. En la librería está también `mandelbrot(ancho, alto, vueltas)`
 
 - **Sabrás explicar por qué** basta con pasar de 2 para saber que se escapa.
-- **Python nuevo:** números complejos `1j`, `meshgrid`, elegir con una condición.
-- **Dibujo:** mapa. *Deja tocar:* Elige un punto y sigue su recorrido.
-- **Cambiar:** dibujar un conjunto de Julia.
-- **Al límite:** Con pocas vueltas, el borde sale redondeado.
+- **Se empieza por** una cuenta que se repite: multiplica por sí mismo y suma el de partida. Con 1 sale 1, 2, 5, 26… y se escapa. Con −1 sale −1, 0, −1, 0… y se queda.
+- **Python nuevo:** números complejos, `1j`. En la práctica, `meshgrid` y elegir con una condición.
+- **Dibujo:** el mapa, y encima el recorrido de un punto. *Pregunta:* ¿Ya se sabe que se escapa? *Deja tocar:* cualquier punto del mapa.
+- **Cambiar:** el mismo `c` para todos, y que cambie el comienzo: un conjunto de Julia (`julia`).
+- **Al límite:** El 0 no se mueve. Cerca del borde, con pocas vueltas dice que se queda, y se escapa. Y los colores salen a escalones.
+- **Se resuelve:** parar en cuanto se repita, para poder dar muchas más vueltas (`se_escapa_o_se_repite`), y contar también la parte de vuelta que sobra (`se_escapa_suave`).
+- **Variantes:** sin complejos, con dos números (`se_escapa_sin_complejos`), y el mapa con letras, que fue como se vio la primera vez (`mandelbrot_con_letras`).
+- **En la práctica:** NumPy y `plt.imshow`.
+- **Se mide:** mapas cada vez más grandes, con la tuya y con NumPy.
+- **Una costumbre:** elegir colores que no engañen.
+- **Resolver:** π escondido en el borde (`pi_escondido`), hasta dónde llega por la derecha (`borde_derecho`), cuánto mide su área, tirando gotas (`area_del_mapa`) y qué comienzos no se escapan con un `c` (`cuantos_se_quedan`).
+- **Rómpelo:** mira solo la parte real.
 
 
 ## Etapa 16. Grandes datos

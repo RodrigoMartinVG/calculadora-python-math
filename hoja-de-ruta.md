@@ -36,7 +36,19 @@ Va una entrega por etapa y en orden. Las fichas nacen completas, como en los dos
   - [x] En Consulta, los algoritmos del azar y los de resumir datos
   - [x] Una lectura de principio a fin
   - [x] Comprobar lo suyo en Chrome, en Safari y en un teléfono simulado. Lo demás lo comprueba GitHub
-- [ ] Entrega 37. **La etapa 15, Movimiento**: seis fichas, los mezclados y el cierre
+- [ ] Entrega 37. **La etapa 15, Movimiento**: seis fichas, los mezclados y el cierre. En marcha
+  - [x] Qué lleva cada una, en [docs/recorrido.md](docs/recorrido.md#etapa-15-movimiento)
+  - [ ] Lo que la web tiene que aprender: animar una simulación larga, mapas de miles de puntos y números complejos como dato
+  - [ ] Método de Euler, con un café que se enfría
+  - [ ] Runge-Kutta 4, con cuatro miradas en cada paso
+  - [ ] Sistemas de ecuaciones diferenciales, con un columpio
+  - [ ] Mapa logístico, con los peces de un estanque
+  - [ ] Diagrama de bifurcación, con un grifo que gotea
+  - [ ] Mandelbrot y Julia, con una cuenta que se repite
+  - [ ] Seis problemas mezclados, y el cierre: cuántos zorros soltar en una isla con conejos
+  - [ ] En Consulta, los algoritmos del movimiento
+  - [ ] Una lectura de principio a fin
+  - [ ] Comprobar lo suyo en Chrome, en Safari y en un teléfono simulado. Lo demás lo comprueba GitHub
 - [ ] Entrega 38. **La etapa 16, Grandes datos**: siete fichas, los mezclados y el cierre
 - [ ] Recoger lo que digas del bloque
 
@@ -388,7 +400,7 @@ Cada una es un pull request que se publica terminado.
 |---|---|---|---|
 | 35 | **Etapa 13 completa** | Fórmulas: calcularlas, guardarlas, derivarlas y simplificarlas, los mezclados y el cierre | Por revisar |
 | 36 | **Etapa 14 completa** | Barajar, estimar con dados y resumir datos, los mezclados y el cierre | Por revisar |
-| 37 | **Etapa 15 completa** | Ecuaciones que dicen cómo cambia algo, caos y fractales, los mezclados y el cierre | |
+| 37 | **Etapa 15 completa** | Ecuaciones que dicen cómo cambia algo, caos y fractales, los mezclados y el cierre  | En marcha |
 | 38 | **Etapa 16 completa** | Ajustar datos, autovalores y sonido, los mezclados y el cierre | |
 
 ## Los cuatro bloques
@@ -449,6 +461,9 @@ Lo que se decidió distinto de lo previsto, y por qué.
 
 | Fecha | Cambio | Motivo |
 |---|---|---|
+| 1 ene 2027 | En la etapa 15, lo que se aprende es a seguir varias cosas a la vez (`simular`), y no la función del péndulo | El péndulo es un ejemplo. Con `simular` también se hacen una epidemia, un planeta o los conejos del cierre |
+| 1 ene 2027 | En la etapa 15 lo oficial se escribe sin NumPy, y NumPy va en «En la práctica» | Así no hay que esperar a que se cargue, y las mismas funciones valen después con sus arreglos sin cambiar nada |
+| 1 ene 2027 | En Mandelbrot se sigue un punto (`se_escapa`), y el mapa entero (`mandelbrot`) se hace con él | Un mapa son cientos de miles de líneas: paso a paso no se entendería nada. Un punto sí se puede seguir |
 | 1 ene 2027 | En los paseos se averigua cuántas caras han salido, en lugar de cuánto se tarda en salir de un pasillo | Faltaba un problema que le diera la vuelta a la ficha, y salir de un pasillo era casi lo mismo que jugar hasta arruinarse |
 | 1 ene 2027 | Las funciones con azar llevan la semilla como último dato, y se puede no poner | Así se puede comprobar lo que dice cada ficha, y es como lo hacen las librerías que se usan de verdad |
 | 1 ene 2027 | Las cadenas de Markov se simulan, con palabras en lugar de una tabla de números | La tabla ya se hizo en la etapa 9, con las bicis. Lo nuevo es tirar los dados y ver que sale lo mismo |
