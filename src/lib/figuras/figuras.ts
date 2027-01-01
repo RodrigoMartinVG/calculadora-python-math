@@ -19,6 +19,7 @@ import Criba from './Criba.svelte';
 import Cruce from './Cruce.svelte';
 import Cuenta from './Cuenta.svelte';
 import Cuestas from './Cuestas.svelte';
+import Estanque from './Estanque.svelte';
 import Derivada from './Derivada.svelte';
 import Descartes from './Descartes.svelte';
 import Determinante from './Determinante.svelte';
@@ -876,5 +877,17 @@ export const figuras: Record<string, Figura> = {
 			lista(pasos[0]!.variables.estado).length <= 4 &&
 			Number(pasos[0]!.variables.pasos) <= 200,
 		aviso: 'El dibujo sale con entre 1 y 200 pasos y hasta cuatro números en el estado.'
+	},
+	logistico: {
+		componente: Estanque,
+		cabe: ({ ademas, pasos }) => {
+			const [r, x] = ['r', 'x'].map((cual) => decimal(pasos[0]!.variables[cual]));
+			const dentro = (n: number | null | undefined, hasta: number) =>
+				n != null && n >= 0 && n <= hasta;
+			return (
+				!!ademas && dentro(r, 4) && dentro(x, 1) && !!cabeUno({ pasos } as Recorrido, 'pasos', 200)
+			);
+		},
+		aviso: 'El dibujo sale si crían entre 0 y 4, el estanque está entre 0 y 1, y hasta 200 años.'
 	}
 };

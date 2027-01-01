@@ -1765,8 +1765,8 @@ Los números de una fórmula son números, y las letras, textos. Solo las cuenta
 - **En la práctica:** NumPy, con mil comienzos a la vez, como en el tiempo que va a hacer.
 - **Se mide:** muchos estanques, uno a uno y todos juntos.
 - **Una costumbre:** guardar todas las cifras, y no las que se ven.
-- **Resolver:** cuántos peces quedan si se pesca (`pescando`), para cuántos años vale una previsión (`hasta_cuando_vale`), cada cuántos años se repite (`cada_cuanto`) y cuánto se puede pescar sin acabar con todo (`lo_mas_que_se_puede`).
-- **Rómpelo:** redondea cada año a tres decimales.
+- **Resolver:** cuántos peces quedan si se pesca (`pescando`), cada cuántos años se repite (`anos_del_ciclo`), con cuántas cifras hay que medir (`cifras_para_prever`) y cuánto se puede pescar sin acabar con todo (`lo_mas_que_se_puede`).
+- **Rómpelo:** si un número ya había salido, da por hecho que se ha quedado quieto.
 
 ### 15.5 Diagrama de bifurcación
 

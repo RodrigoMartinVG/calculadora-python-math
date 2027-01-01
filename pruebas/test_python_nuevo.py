@@ -140,6 +140,10 @@ def usa(codigo):
                     cosas.add("`for` con una lista")
             case ast.BinOp(left=ast.List(), op=ast.Mult()):
                 cosas.add("repetir una lista")
+            case ast.With():
+                cosas.add("with")
+            case ast.withitem():
+                pass  # lo que se abre: va con el `with`
             case ast.Assign(targets=[ast.Tuple()]):
                 cosas.add("a, b = b, a")
             case ast.Subscript(slice=ast.UnaryOp()):
@@ -244,6 +248,8 @@ def explica(ficha):
             cosas |= {"from … import", *traidas[1].split(", ")}
         if suyo := re.fullmatch(r"int(\.\w+\(\))", cosa):  # int.from_bytes()
             cosas.add(suyo[1])
+        if abre := re.match(r"with (\w+)\(", cosa):
+            cosas |= {"with", abre[1]}
         if re.match(r"assert \w+ == \w+", cosa):
             cosas |= {"assert", "=="}
         if dentro := re.fullmatch(r"(\w+\.\w+)(\.\w+\(\))", cosa):  # np.linalg.multi_dot()

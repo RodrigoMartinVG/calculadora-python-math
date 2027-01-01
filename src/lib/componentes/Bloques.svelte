@@ -22,6 +22,7 @@
 	import BarAMano from '#lib/figuras/BarAMano.svelte';
 	import CafeAMano from '#lib/figuras/CafeAMano.svelte';
 	import FotosAMano from '#lib/figuras/FotosAMano.svelte';
+	import PecesAMano from '#lib/figuras/PecesAMano.svelte';
 	import CuadroAMano from '#lib/figuras/CuadroAMano.svelte';
 	import HuertoAMano from '#lib/figuras/HuertoAMano.svelte';
 	import MonedaAMano from '#lib/figuras/MonedaAMano.svelte';
@@ -51,7 +52,8 @@
 		bar: BarAMano,
 		moneda: MonedaAMano,
 		cafe: CafeAMano,
-		fotos: FotosAMano
+		fotos: FotosAMano,
+		peces: PecesAMano
 	};
 </script>
 

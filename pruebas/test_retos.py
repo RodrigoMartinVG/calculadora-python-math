@@ -20,6 +20,8 @@ FUERZA = SIN_POTENCIA | {"^": 4}
 
 # Cambios que dan siempre lo mismo que la solución, o algo igual de bueno.
 IGUALES = {
+    # Que dos estanques se separen justo 0,1 no pasa nunca.
+    "mapa-logistico": {"abs(x - otro) > 0.1 → abs(x - otro) >= 0.1"},
     # Que una gota caiga justo en la curva no pasa nunca: habría que acertar todos los decimales.
     "monte-carlo": {"y <= f(x) → y < f(x)"},
     # Con un solo elemento, él es el pivote, y las otras dos partes quedan vacías.
@@ -158,6 +160,23 @@ IGUALES = {
 
 # Lo mismo para los problemas, por el nombre de su función.
 IGUALES_PROBLEMAS = {
+    # No hay ciclos de cien años, y mil años o mil uno dan el mismo ciclo, empezado por otro sitio.
+    "anos_del_ciclo": {
+        "range(1, 101) → range(1, 102)",
+        "range(1, 101) → range(1, 100)",
+        "logistico(r, 0.5, 1000) → logistico(r, 0.5, 999)",
+        "logistico(r, 0.5, 1000) → logistico(r, 0.5, 1001)",
+        "abs(camino[-1] - camino[-1 - ciclo]) < 1e-06 → "
+        "abs(camino[-1] - camino[-1 - ciclo]) <= 1e-06",
+    },
+    # Que se separen justo 0,1 no pasa nunca.
+    "cifras_para_prever": {"abs(a - b) <= 0.1 → abs(a - b) < 0.1"},
+    # Con un año más o menos de doscientos quedan los mismos. Y con menos de 0 tampoco quedan peces.
+    "lo_mas_que_se_puede": {
+        "quedan(r, 0.5, pesca + 0.01, 200) → quedan(r, 0.5, pesca + 0.01, 199)",
+        "quedan(r, 0.5, pesca + 0.01, 200) → quedan(r, 0.5, pesca + 0.01, 201)",
+        "max(0, logistico(r, x, 1)[-1] - pesca) → max(-1, logistico(r, x, 1)[-1] - pesca)",
+    },
     # Con un paso más o menos de quinientos, el largo cambia en la sexta cifra.
     "largo_del_pendulo": {
         "simular(pendulo, [0.1, 0], 0, segundos / 4, 500) → "
