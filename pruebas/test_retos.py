@@ -19,6 +19,11 @@ import algoritmos
 IGUALES = {
     # Se pone una en cada llamada: nunca hay más de n.
     "ocho-reinas": {"len(puestas) == n → len(puestas) >= n"},
+    # Solo se pide por dónde se va: salir con un minuto de más o de menos no cambia el camino.
+    "dijkstra": {
+        "pendientes.poner((0, inicio, None)) → pendientes.poner((-1, inicio, None))",
+        "pendientes.poner((0, inicio, None)) → pendientes.poner((1, inicio, None))",
+    },
     # El primero se vuelve a colgar, y como ya está, no va a ningún lado. Y si es el que se busca,
     # el bucle ya se ha parado antes de elegir el lado.
     "arbol-de-busqueda": {"1 → 0", "cual < nodo.valor → cual <= nodo.valor"},

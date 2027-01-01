@@ -63,7 +63,7 @@ def componentes(red):
         if punto not in vistos:
             grupo = set(recorrer(red, punto))
             grupos.append(grupo)
-            vistos = vistos | grupo
+            vistos |= grupo
     return grupos
 
 

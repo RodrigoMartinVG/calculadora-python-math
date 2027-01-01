@@ -1444,7 +1444,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Sabrás explicar por qué** al sacar el más cercano, su distancia ya es definitiva.
 - **Se empieza por** los mismos pueblos, ya sin nieve, con los minutos de cada carretera. El camino con menos pueblos no es el más rápido.
 - **Python nuevo:** nada. Un diccionario con otros dentro.
-- **Dibujo:** el mapa con los minutos, lo decidido y lo que espera en el montículo. *Pregunta:* ¿Qué pueblo queda decidido ahora? *Deja tocar:* los minutos de cada carretera. *Enseña el fallo:* con un tramo que resta, decide antes de tiempo.
+- **Dibujo:** el mapa con los minutos, lo decidido y lo que espera en el montículo. *Pregunta:* ¿Qué pueblo queda decidido ahora? *Deja tocar:* los minutos de cada carretera.
 - **Cambiar:** por dónde se va (`por_donde`).
 - **Al límite:** A donde no se llega, no sale. Con un tramo que resta, como la batería de un coche eléctrico cuesta abajo, se equivoca y no avisa. En una ciudad entera se detiene, aunque solo quieras ir a la vuelta de la esquina.
 - **Se resuelve:** corregir hasta que nada cambie (`dijkstra_corrigiendo`), y mirar primero lo que va en la dirección buena (`dijkstra_hacia`).

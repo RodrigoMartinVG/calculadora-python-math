@@ -15,7 +15,7 @@ import re
 import sys
 from collections import Counter
 from copy import deepcopy
-from itertools import pairwise
+from itertools import islice, pairwise
 from types import FunctionType
 
 import carpeta
@@ -73,11 +73,12 @@ def escribir(valor):
         puntas = ", ".join(map(escribir, valor[:5])), ", ".join(map(escribir, valor[-3:]))
         return f"[{', …, '.join(puntas)}] ({len(valor)} elementos)"
     if type(valor) is dict and valor:
-        parejas = [f"{escribir(clave)}: {escribir(uno)}" for clave, uno in valor.items()]
-        if len(parejas) > MAX_ELEMENTOS:
-            puntas = ", ".join(parejas[:5]), ", ".join(parejas[-3:])
-            return f"{{{', …, '.join(puntas)}}} ({len(valor)} parejas)"
-        return f"{{{', '.join(parejas)}}}"
+        if len(valor) <= MAX_ELEMENTOS:
+            return f"{{{', '.join(map(pareja, valor.items()))}}}"
+        # Solo se escriben las puntas: una red de miles de puntos se vuelve a mirar en cada paso.
+        ultimas = [*islice(reversed(valor.items()), 3)][::-1]
+        puntas = [", ".join(map(pareja, tres)) for tres in (islice(valor.items(), 5), ultimas)]
+        return f"{{{', …, '.join(puntas)}}} ({len(valor)} parejas)"
     if type(valor) is tuple:
         return f"({', '.join(map(escribir, valor))}{',' * (len(valor) == 1)})"
     if type(valor) is set and valor:
@@ -85,6 +86,10 @@ def escribir(valor):
     if isinstance(valor, FunctionType) and valor.__name__.startswith("lambda "):
         return valor.__name__
     return repr(valor)
+
+
+def pareja(suya):
+    return ": ".join(map(escribir, suya))
 
 
 def en_corto(valor):

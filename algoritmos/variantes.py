@@ -2839,22 +2839,22 @@ def componentes_pintando(red):
     return list(grupos.values())
 
 
-def jefe(jefes, punto):
-    while jefes[punto] != punto:
-        jefes[punto] = jefes[jefes[punto]]
-        punto = jefes[punto]
-    return punto
-
-
 def componentes_uniendo(red):
-    jefes = {punto: punto for punto in red}
+    suyo = {punto: {punto} for punto in red}
     for punto in red:
         for vecino in red[punto]:
-            jefes[jefe(jefes, vecino)] = jefe(jefes, punto)
-    grupos = {}
+            if vecino not in suyo[punto]:
+                chico, grande = sorted([suyo[punto], suyo[vecino]], key=len)
+                grande |= chico
+                for otro in chico:
+                    suyo[otro] = grande
+    grupos = []
+    vistos = set()
     for punto in red:
-        grupos.setdefault(jefe(jefes, punto), set()).add(punto)
-    return list(grupos.values())
+        if punto not in vistos:
+            grupos.append(suyo[punto])
+            vistos |= suyo[punto]
+    return grupos
 
 
 def componentes_ida_y_vuelta(red):
@@ -2868,7 +2868,7 @@ def componentes_ida_y_vuelta(red):
         if punto not in vistos:
             grupo = set(recorrer(red, punto)) & set(recorrer(al_reves, punto))
             grupos.append(grupo)
-            vistos = vistos | grupo
+            vistos |= grupo
     return grupos
 
 
@@ -2876,7 +2876,7 @@ def dijkstra_sin_monton(red, inicio):
     lejos = {}
     apuntados = {inicio: 0}
     while len(apuntados) > 0:
-        actual = min(apuntados, key=apuntados.get)
+        actual = min(apuntados, key=lambda pueblo: apuntados[pueblo])
         lejos[actual] = apuntados.pop(actual)
         for vecino, minutos in red[actual].items():
             if vecino not in lejos:

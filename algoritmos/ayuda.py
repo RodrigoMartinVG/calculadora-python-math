@@ -2188,12 +2188,6 @@ DE_VARIANTES = {
     [{1, 2}, {3}]
 
     En una red larga repasa muchas veces lo mismo. componentes, no.""",
-    "jefe": """Quién representa al grupo de un punto: jefe(jefes, punto).
-
-    >>> jefe({"A": "A", "B": "A", "C": "B"}, "C")
-    'A'
-
-    De camino va acortando las cadenas: cambia el diccionario que recibe.""",
     "componentes_uniendo": """Los grupos de una red, uniendo los de cada dos vecinos.
 
     >>> componentes_uniendo({1: [2], 2: [1], 3: []})

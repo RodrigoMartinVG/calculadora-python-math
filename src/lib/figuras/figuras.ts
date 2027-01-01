@@ -26,6 +26,7 @@ import Flechas from './Flechas.svelte';
 import Foto from './Foto.svelte';
 import Fracciones from './Fracciones.svelte';
 import Grafo from './Grafo.svelte';
+import Grupos from './Grupos.svelte';
 import Hanoi from './Hanoi.svelte';
 import Heron from './Heron.svelte';
 import Horner from './Horner.svelte';
@@ -33,6 +34,7 @@ import Insercion from './Insercion.svelte';
 import Intervalos from './Intervalos.svelte';
 import Jarras from './Jarras.svelte';
 import Largos from './Largos.svelte';
+import Mapa from './Mapa.svelte';
 import Maximo from './Maximo.svelte';
 import Mergesort from './Mergesort.svelte';
 import Mesas from './Mesas.svelte';
@@ -704,6 +706,18 @@ export const figuras: Record<string, Figura> = {
 		componente: Anchura,
 		senala: true,
 		cabe: cabeLaRed,
+		aviso: AVISO_RED
+	},
+	componentes: {
+		componente: Grupos,
+		senala: true,
+		cabe: cabeLaRed,
+		aviso: AVISO_RED
+	},
+	dijkstra: {
+		componente: Mapa,
+		senala: true,
+		cabe: (recorrido) => cabeLaRed(recorrido, true),
 		aviso: AVISO_RED
 	},
 	recorrer: {
