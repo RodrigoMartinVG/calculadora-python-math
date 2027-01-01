@@ -14,7 +14,11 @@ Para llegar a [Aprender](recorrido.md) sabiendo qué es una variable, un `if` y 
 
 ## Por dónde se entra
 
-Es parte de Aprender, y no una quinta puerta. Se llega desde la portada, desde Aprender, desde «Python básico» de Consulta y buscando `tour`. En la portada va debajo del botón azul, que sigue siendo la primera ficha.
+Tiene su sitio en la barra de arriba, el primero, porque es lo primero que le sirve a quien no ha programado. En un teléfono, dentro del laboratorio, no sale: allí la cabecera es una sola línea.
+
+En la portada y en Aprender tiene una pieza propia, la misma en los dos sitios: para quién es, cada bloque con lo que llevas hecho, un botón que dice por dónde vas y una página de muestra. Con todo hecho se queda en una línea, para no estorbar.
+
+El botón azul de esas dos pantallas sigue siendo la primera ficha. También se llega desde «Python básico» de Consulta y buscando `tour`.
 
 ## La pantalla de entrada
 

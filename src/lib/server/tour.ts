@@ -1,9 +1,9 @@
 /** Lee las páginas del tour al construir la web. Están en `tour/`, un archivo por bloque. */
 import { marked, type Token } from 'marked';
 import { resaltar } from '#lib/resaltar.ts';
-import type { Pagina } from '#lib/tour/tour.ts';
+import type { BloqueBreve, Pagina } from '#lib/tour/tour.ts';
 import { indice } from './consulta.ts';
-import { breves } from './fichas.ts';
+import { breves as fichas } from './fichas.ts';
 
 const archivos = import.meta.glob<string>('/tour/*.md', {
 	query: '?raw',
@@ -34,7 +34,7 @@ function leer(texto: string, donde: string) {
 /** A dónde lleva «Más a fondo», con el nombre que tenga allí. */
 function destino(ruta: string, donde: string): Pagina['mas'] {
 	if (!ruta) return null;
-	const ficha = breves.find(({ id }) => `ficha/${id}` === ruta);
+	const ficha = fichas.find(({ id }) => `ficha/${id}` === ruta);
 	if (ficha) return { texto: ficha.titulo, ruta: ficha.id, ficha: true };
 	const receta = indice.find((entrada) => entrada.ruta === ruta);
 	if (!receta) throw new Error(`${donde}: «${ruta}» no existe`);
@@ -100,3 +100,9 @@ export const bloques = Object.keys(archivos)
 			paginas: trozos.map(([titulo, partes]) => pagina(titulo, partes, ruta))
 		};
 	});
+
+/** Lo que hace falta para enseñarlos en una lista. */
+export const breves: BloqueBreve[] = bloques.map(({ titulo, paginas }) => ({
+	titulo,
+	paginas: paginas.map(({ id, titulo, idea }) => ({ id, titulo, idea }))
+}));

@@ -153,14 +153,25 @@ test('lo hecho va en la copia de seguridad', async ({ page }) => {
 });
 
 test('se llega desde todas partes @telefono', async ({ page }) => {
-	for (const desde of ['', 'aprender', 'consulta/python']) {
+	// La portada y Aprender tienen la misma pieza, y lleva a la primera página.
+	for (const desde of ['', 'aprender']) {
 		await page.goto(desde);
-		const enlace = page.getByRole('main').getByRole('link', { name: 'El tour de Python' });
-		await expect(enlace).toHaveCSS('display', 'inline'); // va dentro de una frase
-		await enlace.click();
-		await expect(titulo(page)).toHaveText('El tour de Python');
 		expect((await sobra(page)).lado).toBe(0);
+		await page.getByRole('link', { name: 'Ver todas las páginas' }).click();
+		await expect(titulo(page)).toHaveText('El tour de Python');
+		await page.goBack();
+		await page.getByRole('link', { name: 'Empezar el tour' }).click();
+		await expect(titulo(page)).toHaveText('Ejecutar un programa');
+		await page.evaluate(() => localStorage.clear());
 	}
+	await page.goto('consulta/python');
+	await page.getByRole('main').getByRole('link', { name: 'El tour de Python' }).click();
+	await expect(titulo(page)).toHaveText('El tour de Python');
+	await page
+		.getByRole('navigation', { name: 'Principal' })
+		.getByRole('link', { name: 'Tour' })
+		.click();
+	expect((await sobra(page)).lado).toBe(0);
 	await page.getByRole('button', { name: /^Buscar/ }).click();
 	await page.getByRole('combobox', { name: 'Buscar' }).fill('tour');
 	await expect(page.getByRole('option').first()).toContainText('El tour de Python');
@@ -171,10 +182,37 @@ test('se llega desde todas partes @telefono', async ({ page }) => {
 	await expect(titulo(page)).toHaveText('Escribir una función');
 });
 
+test('la puerta del tour dice por dónde vas', async ({ page }) => {
+	await page.goto('tour/nombres');
+	await ahora(page).getByRole('button', { name: '12' }).click();
+	await expect(ahora(page)).toContainText('Sí, sale 12.');
+	const ir = (donde: string) =>
+		page.getByRole('navigation', { name: 'Principal' }).getByText(donde, { exact: true }).click();
+	const puerta = page.getByRole('region', { name: 'El tour de Python' });
+	for (const donde of ['Algoritmos', 'Aprender']) {
+		await ir(donde);
+		await expect(puerta).toContainText('1 de ');
+		await expect(puerta.getByRole('link', { name: 'Seguir con Textos' })).toBeVisible();
+	}
+	// Con todo hecho, no estorba.
+	await ir('Tour');
+	const todas = await page
+		.locator('main li a')
+		.evaluateAll((enlaces) => enlaces.map((a) => a.getAttribute('href')!.split('/').pop()!));
+	await page.evaluate((hechas) => {
+		const datos = JSON.parse(localStorage.getItem('algoritmos')!);
+		datos.tour.hechas = hechas;
+		localStorage.setItem('algoritmos', JSON.stringify(datos));
+	}, todas);
+	await page.goto('aprender');
+	await expect(page.getByText('Has hecho el tour de Python')).toBeVisible();
+	await expect(puerta).toHaveCount(0);
+});
+
 test('se puede usar con un lector de pantalla y en los dos temas', async ({ page }) => {
 	for (const colorScheme of ['light', 'dark'] as const) {
 		await page.emulateMedia({ colorScheme });
-		for (const ruta of ['tour', 'tour/nombres', 'tour/textos', 'tour/hasta-aqui']) {
+		for (const ruta of ['', 'aprender', 'tour', 'tour/nombres', 'tour/textos', 'tour/hasta-aqui']) {
 			await page.goto(ruta);
 			if (ruta === 'tour/nombres') {
 				await ahora(page).getByRole('button', { name: '5', exact: true }).click();

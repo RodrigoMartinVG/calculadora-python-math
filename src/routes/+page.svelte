@@ -11,6 +11,7 @@
 	import Matriz from '#lib/componentes/Matriz.svelte';
 	import Seguir from '#lib/componentes/Seguir.svelte';
 	import { REPOSITORIO } from '#lib/repositorio.ts';
+	import Entrada from '#lib/tour/Entrada.svelte';
 
 	let { data } = $props();
 </script>
@@ -33,14 +34,11 @@
 		<Seguir fichas={data.fichas} cierres={data.cierres}>
 			<a class="boton" href={resolve('/calculadora')}>Hacer una cuenta</a>
 		</Seguir>
-		<p class="nota">
-			¿No has programado nunca? <a href={resolve('/tour')}>El tour de Python</a> te enseña lo mínimo
-			en {data.paginasDelTour} páginas cortas.
-		</p>
 		<p class="nota">Desde cero y en español. Sin instalar nada ni crear una cuenta.</p>
 	</div>
 	<Baldosas />
 </div>
+<Entrada bloques={data.tour} />
 
 <h2>¿Qué quieres hacer?</h2>
 <div class="puertas">

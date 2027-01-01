@@ -305,7 +305,7 @@ test('desde la portada se llega a todos los pasos y Python sigue encendido @tele
 	page.on('worker', () => motores++);
 	await page.goto('./');
 	await page.getByRole('main').getByRole('link', { name: 'Aprender' }).click();
-	await expect(page.locator('main li')).toHaveCount(16);
+	await expect(page.locator('main ol > li')).toHaveCount(16);
 	await page.getByRole('link', { name: 'Repetir y decidir' }).click();
 	await expect(page.locator('main li')).toHaveCount(5);
 	await page.getByRole('link', { name: 'Algoritmo de Euclides' }).click();

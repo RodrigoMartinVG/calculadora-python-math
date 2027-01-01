@@ -4,7 +4,7 @@ Un paseo corto por el lenguaje, y por dónde va. Las demás hojas están en la [
 
 **Última actualización:** 1 de enero de 2027
 
-**Avance: 2 de 6**
+**Avance: 3 de 7**
 
 ## Para qué
 
@@ -65,10 +65,14 @@ De lo que más se nota a lo más fino.
   - [x] En un portátil caben sin bajar, y se pasan con las flechas
   - [x] Recuerda por dónde ibas y qué has hecho, también al pasar una copia a otro navegador
   - [x] Se llega desde la portada, Aprender, «Python básico» y el buscador
-- [ ] **T3. Parar y mirar.** Lo haces tú y, si puede ser, alguien que no programe. Si con él no se entra mejor en la primera ficha, no se sigue
-- [ ] **T4. El segundo bloque,** «Lo de cada día»: 16 páginas
-- [ ] **T5. El tercer bloque,** «Programas que crecen»: 11 páginas
-- [ ] **T6. Las páginas extra,** sueltas y en cualquier orden. Quince como mucho: si entra una, sale otra
+- [x] **T3. Que se vea.** Es la [entrega 46](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/59)
+  - [x] «Tour» en la barra de arriba, el primero
+  - [x] Una pieza propia en la portada y en Aprender, con cada bloque y lo que llevas hecho, y un botón que dice por dónde vas
+  - [x] Cabe en el teléfono más estrecho. Con todo hecho, se queda en una línea
+- [ ] **T4. Repensar los bloques, desde el primero.** Qué sentido tiene cada uno y qué se sabe hacer al acabarlo. Antes de escribir más páginas
+- [ ] **T5. El segundo bloque,** «Lo de cada día»: 16 páginas
+- [ ] **T6. El tercer bloque,** «Programas que crecen»: 11 páginas
+- [ ] **T7. Las páginas extra,** sueltas y en cualquier orden. Quince como mucho: si entra una, sale otra
 
 ## Las páginas
 
@@ -85,7 +89,9 @@ Lo que queda fuera: las librerías, que ya están en Consulta, y los hilos, los 
 
 | Fecha | Cambio | Motivo |
 |---|---|---|
-| 1 ene 2027 | El tour está dentro de Aprender, y no en la barra de arriba | La portada ya tiene cuatro entradas, una por cada cosa que se puede hacer. Esta es para quien quiera prepararse antes de la primera |
+| 1 ene 2027 | Se quita la parada después del primer bloque. En su lugar, se repiensan todos, también el primero | Lo pediste. Quieres más lecciones, pero con un sentido, y no páginas añadidas detrás |
+| 1 ene 2027 | El tour pasa a la barra de arriba, y tiene su propia pieza en la portada y en Aprender | Lo pediste. Era una línea gris debajo de un botón, y no se veía |
+| 1 ene 2027 | El tour está dentro de Aprender, y no en la barra de arriba | La portada ya tenía cuatro entradas. Es lo que cambia la línea de arriba |
 | 1 ene 2027 | Lo que hay que hacer va debajo de la idea, y no debajo del código | Con el código y lo que da encima, en las páginas largas quedaba fuera de la pantalla |
 | 1 ene 2027 | La tabla para quien viene de otro lenguaje son dos | Lo que se escribe distinto se ve al momento. Lo que se escribe igual y hace otra cosa es lo que da fallos, y merece la suya |
 | 1 ene 2027 | El tour tiene su propia hoja | Para ver su avance sin buscarlo entre las fichas |

@@ -18,7 +18,7 @@ Lo hecho hasta ahora fue una demo. A partir de aquí se trabaja en la versión r
 
 ## Qué incluye el producto
 
-**Portada.** Qué es este sitio y para qué sirve, con un problema que se puede tocar. Cuatro entradas, según lo que quieras hacer: Aprender, Calculadora, Laboratorio y Consulta. Cómo es una ficha, qué sabrás hacer al final de cada bloque y por dónde ibas.
+**Portada.** Qué es este sitio y para qué sirve, con un problema que se puede tocar. El tour, para quien no ha programado nunca, y cuatro entradas según lo que quieras hacer: Aprender, Calculadora, Laboratorio y Consulta. Cómo es una ficha, qué sabrás hacer al final de cada bloque y por dónde ibas.
 
 **Aprender.**
 

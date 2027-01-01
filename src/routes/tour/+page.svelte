@@ -23,7 +23,6 @@
 	/>
 </svelte:head>
 
-<p class="etapa"><a href={resolve('/aprender')}>Aprender</a></p>
 <h1>El tour de Python</h1>
 <p class="lectura">
 	{todas.length} páginas cortas para saber leer y escribir un programa pequeño, aunque no hayas programado

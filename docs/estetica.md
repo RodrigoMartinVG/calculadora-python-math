@@ -61,8 +61,8 @@ El acento también marca el elemento activo al usar el teclado.
 | Pantalla | Cómo se reparte |
 |---|---|
 | Barra de arriba | Dónde estás, enmarcado en azul. A la derecha, cómo va Python, buscar y el tema |
-| Portada | Qué es este sitio, en una frase, con un solo botón azul. Al lado, el suelo de baldosas en una pieza, con su control abajo. Después, cuatro puertas que se llaman por lo que quieres hacer, cada una en su pieza y con una muestra de lo que hay dentro. Al final, cómo se aprende aquí y hasta dónde llega |
-| Aprender | Las etapas en listas, una por bloque. El avance, en azul |
+| Portada | Qué es este sitio, en una frase, con un solo botón azul. Al lado, el suelo de baldosas en una pieza, con su control abajo. Debajo, a todo el ancho, el tour, con una muestra a la derecha. Después, cuatro puertas que se llaman por lo que quieres hacer, cada una en su pieza y con una muestra de lo que hay dentro. Al final, cómo se aprende aquí y hasta dónde llega |
+| Aprender | Primero, el tour, en la misma pieza que en la portada. Después, las etapas en listas, una por bloque. El avance, en azul |
 | Fichas | El algoritmo oficial en una franja bajo el título. En «Ejecutar», el código, el dibujo y las variables en tres paneles. Lo que dice el dibujo y sus mandos, en la franja de abajo. En el teléfono, el dibujo va primero |
 | Tour | Una página cabe en la pantalla sin bajar. A la izquierda se lee, y debajo va lo que hay que hacer; a la derecha, el código y lo que da. El botón azul es Ejecutar y, cuando ya está hecho, la página siguiente. Está en [tour.md](tour.md) |
 | Calculadora | Los dos datos a los lados, y entre ellos lo que se hace con los dos. Debajo de cada uno, sus botones en la parte hundida de su pieza, y los números que hacen falta dentro del botón. Un solo botón azul. Cada resultado es una pieza: arriba, la cuenta en matemáticas; abajo, su código. Está en [calculadora.md](calculadora.md) |

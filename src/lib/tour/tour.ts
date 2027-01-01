@@ -28,6 +28,11 @@ export interface PaginaBreve {
 	titulo: string;
 	idea: string;
 }
+/** Un bloque, para enseñarlo en una lista. */
+export interface BloqueBreve {
+	titulo: string;
+	paginas: PaginaBreve[];
+}
 export interface Pagina extends PaginaBreve {
 	texto: string;
 	codigo: string;
