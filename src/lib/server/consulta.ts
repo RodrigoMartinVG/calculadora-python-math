@@ -239,7 +239,7 @@ export const librerias = carpeta('librerias')
 export type LibreriaExplicada = (typeof librerias)[number];
 
 /** Cómo se escribe para usarlo: `mcd(a, b)`. Una clase recibe lo que pide su `__init__`. */
-function firmar(nombre: string, codigo: string) {
+function firmar(nombre: string, codigo: string): string {
 	const desde = (que: string) => codigo.slice(codigo.indexOf(que));
 	const suya = new RegExp(`^class ${nombre}(?:\\((\\w+)\\))?:`, 'm').exec(codigo);
 	// Si sale de otra, como `Suma(Operacion)`, se crea igual que ella.

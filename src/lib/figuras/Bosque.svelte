@@ -74,7 +74,7 @@
 		{pisos}
 		sitios={todos.length}
 		dice={bosque.partes.length
-			? `Partes hechas: ${bosque.partes.map(escribirFormula).join('; ')}`
+			? `Partes hechas: ${bosque.partes.map((parte) => escribirFormula(parte)).join('; ')}`
 			: 'Todavía no hay ninguna parte'}
 	/>
 </div>
