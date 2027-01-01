@@ -94,7 +94,7 @@
 		font: 500 13px var(--mono);
 		fill: var(--gris);
 		paint-order: stroke;
-		stroke: var(--fondo);
+		stroke: var(--papel);
 		stroke-width: 6px;
 	}
 	.titulo {

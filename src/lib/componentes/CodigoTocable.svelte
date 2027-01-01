@@ -6,11 +6,19 @@
 	let tocada = $state<number | null>(null);
 </script>
 
-<Codigo lineas={algoritmo.lineas} activa={tocada} alTocar={(n) => (tocada = n)} />
-<p class="nota" aria-live="polite">
-	{#if tocada}
-		<b>Línea {tocada}.</b> {@html algoritmo.explicaciones[tocada - 1]}
-	{:else}
-		Toca una línea para ver qué hace.
-	{/if}
-</p>
+<Codigo
+	titulo="El algoritmo"
+	lineas={algoritmo.lineas}
+	partes={algoritmo.partes}
+	activa={tocada}
+	alTocar={(n) => (tocada = n)}
+>
+	<p class="nota" aria-live="polite">
+		{#if tocada}
+			<b>Línea {tocada}.</b>
+			{@html algoritmo.explicaciones[tocada - 1] ?? 'Está en blanco: separa las dos funciones.'}
+		{:else}
+			Toca una línea para ver qué hace.
+		{/if}
+	</p>
+</Codigo>

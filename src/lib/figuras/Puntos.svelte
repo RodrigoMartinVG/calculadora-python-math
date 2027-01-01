@@ -3,16 +3,34 @@
 
 	let { recorrido, actual }: PropsFigura = $props();
 
-	// n puntos repartidos en grupos de d. Si no sobra ninguno, n no es primo.
+	// n puntos repartidos en grupos de d. Si no sobra ninguno, d y n / d son divisores.
 	const ALTO = 230;
 	const n = $derived(Number(recorrido.pasos[0]!.variables.n));
 	const paso = $derived(recorrido.pasos[actual]!);
-	const d = $derived(Number(paso.variables.d ?? 1));
-	const divide = $derived(d > 1 && n % d === 0 && d < n);
+	const delPaso = $derived(Number(paso.variables.d ?? 1));
+
+	// También se puede elegir el alto a mano, hasta que se avanza otro paso.
+	let elegido = $state<{ alto: number; paso: number } | null>(null);
+	let visto = $state(0);
+	const aMano = $derived(elegido?.paso === actual);
+	const d = $derived(aMano && elegido ? elegido.alto : delPaso);
+	function elegir(alto: number) {
+		elegido = { alto, paso: actual };
+		visto = Math.max(visto, alto);
+	}
+
 	const grupos = $derived(Math.floor(n / d));
 	const sobran = $derived(n % d);
+	const divide = $derived(sobran === 0 && d > 1 && (aMano || d < n));
 	// Lo que sobra se señala al probar d; al empezar la vuelta todavía no se sabe.
-	const probando = $derived([6, 7, 8].includes(paso.linea));
+	const probando = $derived(aMano || [6, 7, 8].includes(paso.linea));
+
+	/** Las parejas que ya salieron. Las que pasan de la raíz son otras del revés. */
+	const parejas = $derived(
+		Array.from({ length: Math.min(visto, n) }, (_, i) => i + 1)
+			.filter((d) => n % d === 0)
+			.map((d) => ({ d, otro: n / d, repetida: d * d > n }))
+	);
 
 	let caja = $state(620);
 	const medir = $derived((d: number) =>
@@ -21,7 +39,7 @@
 	const lado = $derived(medir(d));
 	/** El alto del reparto más alto de todos, para que nada salte al avanzar. */
 	const reserva = $derived(
-		Math.max(...recorrido.pasos.map(({ variables: { d = 1 } }) => Number(d) * medir(Number(d))))
+		Math.max(...Array.from({ length: n }, (_, i) => (i + 1) * medir(i + 1)))
 	);
 	const puntos = $derived(
 		Array.from({ length: n }, (_, i) => ({
@@ -44,7 +62,7 @@
 			<circle
 				class={{ resalta }}
 				style:transform="translate({x}px, {y}px) scale({lado * 0.31})"
-				style:transition-delay="{(i / n) * 220}ms"
+				style:transition-delay="{aMano ? 0 : (i / n) * 220}ms"
 				r="1"
 			/>
 		{/each}
@@ -55,7 +73,7 @@
 			</g>
 		{/if}
 		<text class="cuenta" style:transform="translateY({Y + 26}px)">
-			{#if d === 1}
+			{#if d === 1 && !aMano}
 				{n} puntos
 			{:else if probando}
 				{n} = {grupos} × {d}{sobran ? ` + ${sobran}` : ''}
@@ -64,6 +82,25 @@
 			{/if}
 		</text>
 	</svg>
+
+	<label>
+		<span>Cambia el alto</span>
+		<input
+			type="range"
+			min="1"
+			max={n}
+			value={d}
+			oninput={(evento) => elegir(evento.currentTarget.valueAsNumber)}
+			style:--lleno="{((d - 1) / Math.max(1, n - 1)) * 100}%"
+		/>
+	</label>
+	<p>
+		{#each parejas as { d, otro, repetida } (d)}
+			<span class={['pareja', { repetida }]}>{d} × {otro}</span>
+		{:else}
+			Aquí saldrán las parejas de divisores.
+		{/each}
+	</p>
 </div>
 
 <style>
@@ -92,5 +129,34 @@
 	text {
 		font: 500 13px var(--mono);
 		fill: var(--texto);
+	}
+	label {
+		display: flex;
+		align-items: center;
+		gap: 1rem;
+		margin-top: 0.5rem;
+	}
+	label span {
+		flex: none;
+	}
+	input {
+		flex: 1;
+	}
+	p {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 1.25rem;
+		min-height: 3.2rem;
+		margin: 0;
+		color: var(--gris);
+	}
+	.pareja {
+		font: 500 0.9375rem/1.7 var(--mono);
+		color: var(--texto);
+	}
+	/* La misma pareja, del revés. */
+	.repetida {
+		font-weight: 400;
+		color: var(--gris);
 	}
 </style>

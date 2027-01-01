@@ -2,6 +2,7 @@
 
 import math
 import random
+from itertools import product
 
 from algoritmos.etapa_1 import es_primo, mcd, multiplicar, potencia, raiz
 
@@ -13,6 +14,9 @@ CHICOS = [(a, b) for a in range(60) for b in range(60)]
 def test_mcd():
     for a, b in CHICOS + GRANDES:
         assert mcd(a, b) == math.gcd(a, b)
+    # Con negativos falla justo cuando lo es el segundo: lo dice «En la práctica».
+    for a, b in product(range(-30, 31), repeat=2):
+        assert (mcd(a, b) != math.gcd(a, b)) == (b < 0 or (b == 0 and a < 0)), (a, b)
 
 
 def test_multiplicar():

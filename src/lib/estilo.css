@@ -1,21 +1,42 @@
 /* La guía de estilo está en docs/estetica.md */
 :root {
 	color-scheme: light dark;
-	--fondo: light-dark(#ffffff, #101215);
-	--sutil: light-dark(#f5f6f8, #181b1f);
-	--linea: light-dark(#e4e7eb, #272b31);
-	--tenue: light-dark(#b3bac3, #4d555f);
-	--gris: light-dark(#5d6570, #9ba4af);
-	--texto: light-dark(#14171c, #eceef1);
-	/* El único color: lo que está pasando ahora, o el resultado. */
-	--acento: light-dark(#1b5fd9, #82b1ff);
-	--sobre-acento: light-dark(#ffffff, #101215);
-	--tinte: light-dark(#eaf1fd, #1a2536);
-	/* Solo para errores. */
+	/* Cuatro niveles, del más hundido al más cercano. */
+	--lado: light-dark(#eceef2, #0e1014);
+	--fondo: light-dark(#f8f9fb, #12151b);
+	--pieza: light-dark(#ffffff, #181c25);
+	--resultado: light-dark(#f4f5f8, #1d212c);
+	/* Lo que hay debajo de un dibujo, para tapar con ello. */
+	--papel: var(--fondo);
+	--linea: light-dark(#d9dde4, #2b313d);
+	--tenue: light-dark(#a9b1bd, #4a5466);
+	--sutil: light-dark(#e3e7ed, #252b38);
+	--gris: light-dark(#59626e, #9ca6b5);
+	--texto: light-dark(#14171c, #e7eaf0);
+	/* Dónde estás, lo que está pasando ahora o, en un dibujo, el resultado. */
+	--acento: light-dark(#1b5fd9, #7fb0ff);
+	--sobre-acento: light-dark(#ffffff, #12151b);
+	--tinte: light-dark(#e4edfd, #1a2a47);
+	/* El botón principal. */
+	--principal: #2563eb;
+	--sobre-principal: #ffffff;
+	--bien: light-dark(#17753f, #63d294);
+	--ojo: light-dark(#855600, #e6b35a);
 	--mal: light-dark(#b3261e, #ff9d94);
+	/* En el código. */
+	--palabra: light-dark(#b0246f, #f29ac4);
+	--numero: light-dark(#0a6879, #6fd6c9);
+	--cadena: light-dark(#33690f, #a5d67b);
 	--letra: 'Geist Variable', system-ui, sans-serif;
 	--mono: 'Geist Mono Variable', ui-monospace, Menlo, Consolas, monospace;
 	--curva: cubic-bezier(0.3, 0, 0.2, 1);
+}
+/* Quien elige un tema se queda con él, tenga lo que tenga su equipo. */
+:root[data-tema='claro'] {
+	color-scheme: light;
+}
+:root[data-tema='oscuro'] {
+	color-scheme: dark;
 }
 * {
 	box-sizing: border-box;
@@ -68,11 +89,99 @@ code {
 	max-width: 42rem;
 }
 
-/* Código, igual en las fichas y en el editor: sin colores, solo peso. */
+/* Una pieza: lo que va junto. Con cabecera si hace falta, y abajo lo que contesta. */
+.pieza {
+	--papel: var(--pieza);
+	min-width: 0;
+	background: var(--pieza);
+	border: 1px solid var(--linea);
+	border-radius: 8px;
+}
+.pieza:has(.cm-focused) {
+	border-color: var(--acento);
+}
+.cabecera {
+	display: flex;
+	gap: 0.5rem;
+	align-items: center;
+	min-height: 2.375rem;
+	margin: 0;
+	padding: 0 1rem;
+	font: 500 0.8125rem/1.3 var(--letra);
+	letter-spacing: 0;
+	color: var(--gris);
+	border-bottom: 1px solid var(--linea);
+}
+.responde {
+	--papel: var(--resultado);
+	padding: 0.75rem 1rem;
+	background: var(--resultado);
+	border-top: 1px solid var(--linea);
+	border-radius: 0 0 7px 7px;
+}
+.responde > :first-child {
+	margin-top: 0;
+}
+.responde > :last-child {
+	margin-bottom: 0;
+}
+/* Una lista de cosas que se abren, en una pieza. */
+.filas {
+	margin: 0;
+	padding: 0;
+	overflow: clip;
+	list-style: none;
+}
+.filas > * + * {
+	border-top: 1px solid var(--linea);
+}
+.filas > * > a {
+	text-decoration: none;
+}
+.filas > * > a:hover,
+.filas > details > summary:hover {
+	background: var(--sutil);
+}
+.filas :focus-visible {
+	outline-offset: -2px;
+}
+/* Lo que se abre en su sitio, con una flecha que gira. */
+.filas > details {
+	scroll-margin-top: 1rem;
+}
+.filas > details > summary {
+	display: flex;
+	gap: 0.6rem;
+	padding: 0.65rem 1rem;
+}
+.filas > details > summary > .lucide-icon {
+	margin-top: 0.3rem;
+	color: var(--gris);
+	transition: rotate 0.15s;
+}
+.filas > details[open] > summary > .lucide-icon {
+	rotate: 90deg;
+}
+summary {
+	cursor: pointer;
+}
+summary::marker {
+	color: var(--tenue);
+}
+
+/* Código, igual en las fichas, en Consulta y en el editor. */
 .tok-keyword,
-.tok-bool,
 .tok-operatorKeyword {
-	font-weight: 600;
+	color: var(--palabra);
+}
+.tok-number,
+.tok-bool,
+.tok-atom {
+	color: var(--numero);
+}
+.tok-string,
+.tok-string2 {
+	color: var(--cadena);
 }
 .tok-comment {
 	color: var(--gris);
@@ -111,10 +220,16 @@ button:disabled {
 	opacity: 0.4;
 	cursor: default;
 }
-button.principal {
-	background: var(--texto);
-	border-color: var(--texto);
-	color: var(--fondo);
+button.principal,
+.boton.principal {
+	background: var(--principal);
+	border-color: var(--principal);
+	color: var(--sobre-principal);
+}
+button.principal:hover:not(:disabled),
+.boton.principal:hover {
+	background: color-mix(in srgb, var(--principal), black 12%);
+	border-color: transparent;
 }
 button.discreto {
 	border-color: transparent;
@@ -125,20 +240,132 @@ button.discreto:hover:not(:disabled) {
 	border-color: transparent;
 	color: var(--texto);
 }
-button svg {
-	width: 16px;
-	height: 16px;
+/* Un botón con solo su icono. Su nombre se oye, y sale al pasar el ratón. */
+button.icono {
+	flex: none;
+	width: 2rem;
+	min-height: 2rem;
+	padding: 0;
+	color: var(--gris);
+	border-color: transparent;
+}
+button.icono:hover:not(:disabled) {
+	color: var(--texto);
+	background: var(--sutil);
+	border-color: transparent;
+}
+.lucide-icon {
+	flex: none;
+	width: 1rem;
+	height: 1rem;
+	stroke-width: 1.75;
+}
+.lucide-icon.lleno {
 	fill: currentColor;
 }
-input:not([type='range']) {
+/* Un dato corto: un tipo, un tiempo, un atajo. No se pulsa. */
+.etiqueta {
+	flex: none;
+	padding: 0 0.4rem;
+	font: 0.75rem/1.25rem var(--mono);
+	color: var(--gris);
+	white-space: nowrap;
+	border: 1px solid var(--linea);
+	border-radius: 4px;
+}
+/* Lo que parece un botón y no lo es: un enlace, o la etiqueta para elegir un archivo. */
+.boton {
+	display: inline-flex;
+	gap: 0.5rem;
+	align-items: center;
+	min-height: 2.75rem;
+	padding: 0 1rem;
+	font-weight: 500;
+	font-size: 0.9375rem;
+	text-decoration: none;
+	border: 1px solid var(--linea);
+	border-radius: 6px;
+	cursor: pointer;
+}
+.boton:hover {
+	border-color: var(--tenue);
+}
+.boton:focus-within {
+	outline: 2px solid var(--acento);
+	outline-offset: 2px;
+}
+input:not([type='range']),
+select {
 	min-width: 0;
 	min-height: 2.75rem;
 	padding: 0 0.75rem;
 	font: 1rem var(--mono);
 	color: var(--texto);
-	background: var(--fondo);
+	background: var(--pieza);
 	border: 1px solid var(--tenue);
 	border-radius: 6px;
+}
+
+/* --lleno es la parte que ya pasó. */
+input[type='range'] {
+	min-width: 4rem;
+	height: 2.75rem;
+	margin: 0;
+	appearance: none;
+	cursor: pointer;
+	background:
+		linear-gradient(var(--texto), var(--texto)) 0 50% / var(--lleno) 2px no-repeat,
+		linear-gradient(var(--linea), var(--linea)) 0 50% / 100% 2px no-repeat;
+}
+input[type='range']::-webkit-slider-thumb {
+	appearance: none;
+	width: 14px;
+	height: 14px;
+	border-radius: 50%;
+	background: var(--texto);
+}
+input[type='range']::-moz-range-thumb {
+	width: 14px;
+	height: 14px;
+	border: 0;
+	border-radius: 50%;
+	background: var(--texto);
+}
+
+/* La red del problema de la etapa 3. */
+.red {
+	display: block;
+	width: 100%;
+	max-width: 340px;
+	margin: 1.5rem 0;
+	fill: none;
+	stroke: var(--gris);
+}
+.red circle {
+	fill: var(--papel);
+}
+.red text {
+	font: 500 0.875rem var(--mono);
+	fill: var(--texto);
+	stroke: none;
+	text-anchor: middle;
+	dominant-baseline: central;
+}
+
+/* Una imagen que tiene dos versiones: se ve la del tema. */
+:root[data-tema='claro'] .solo-oscuro,
+:root[data-tema='oscuro'] .solo-claro {
+	display: none;
+}
+@media (prefers-color-scheme: light) {
+	:root:not([data-tema]) .solo-oscuro {
+		display: none;
+	}
+}
+@media (prefers-color-scheme: dark) {
+	:root:not([data-tema]) .solo-claro {
+		display: none;
+	}
 }
 
 /* Solo para lectores de pantalla. */
@@ -154,6 +381,16 @@ input:not([type='range']) {
 	flex-wrap: wrap;
 	align-items: center;
 	gap: 0.5rem;
+}
+.etapa {
+	margin: 0 0 0.35rem;
+	color: var(--gris);
+}
+.etapa a {
+	text-decoration: none;
+}
+.etapa a:hover {
+	color: var(--texto);
 }
 .nota {
 	color: var(--gris);
@@ -171,7 +408,30 @@ input:not([type='range']) {
 	font-weight: 500;
 }
 .salida p {
-	margin: 1.25rem 0 0.4rem;
+	margin: 0 0 0.4rem;
+}
+/* Una fila de botones de los que se elige uno. */
+.atajos {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.35rem;
+}
+.atajos button {
+	min-height: 2.25rem;
+	padding: 0 0.7rem;
+	font-size: 0.875rem;
+	font-weight: 400;
+}
+.atajos button[aria-pressed='true'] {
+	border-color: var(--acento);
+	background: var(--tinte);
+	font-weight: 500;
+}
+.atajos span {
+	align-self: center;
+	margin-right: 0.35rem;
+	font-size: 0.875rem;
+	color: var(--gris);
 }
 .rueda {
 	overflow: auto;
@@ -183,7 +443,7 @@ table {
 }
 th,
 td {
-	padding: 0.6rem 1.75rem 0.6rem 0;
+	padding: 0.6rem clamp(0.9rem, 3.5vw, 1.75rem) 0.6rem 0;
 	text-align: left;
 	vertical-align: top;
 	border-bottom: 1px solid var(--linea);
@@ -194,6 +454,13 @@ th {
 }
 th,
 td code {
+	white-space: nowrap;
+}
+/* Una tabla de Python dentro de una casilla: se parte entre filas. */
+.datos code {
+	white-space: normal;
+}
+.datos span {
 	white-space: nowrap;
 }
 

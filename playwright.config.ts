@@ -12,7 +12,8 @@ export default defineConfig({
 	workers: enGitHub ? undefined : 3,
 	timeout: 60_000,
 	expect: { timeout: 25_000 }, // la primera vez hay que descargar Python
-	reporter: enGitHub ? [['github'], ['html', { open: 'never' }]] : 'list',
+	// En GitHub, también la lista: si se acaba el tiempo, es lo único que dice por dónde iba.
+	reporter: enGitHub ? [['github'], ['list'], ['html', { open: 'never' }]] : 'list',
 	use: { baseURL: `http://localhost:4173${RUTA}/`, trace: 'retain-on-failure' },
 	webServer: {
 		command: 'npm run build && npm run preview',

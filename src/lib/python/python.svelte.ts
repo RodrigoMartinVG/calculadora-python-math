@@ -1,10 +1,6 @@
-/**
- * La puerta de entrada a Python desde las páginas.
- * Hay un solo motor y sigue encendido al pasar de una página a otra.
- */
-
-/** Milisegundos antes de detener un cálculo que no termina. */
-const ESPERA = 10_000;
+/** El Python de las fichas. Sigue encendido al pasar de una página a otra. */
+import type { Archivos } from '#lib/almacen.svelte.ts';
+import { Conexion } from './conexion.svelte.ts';
 
 export interface ErrorPython {
 	tipo: string;
@@ -24,7 +20,41 @@ export interface Paso {
 	/** Qué está por hacer la línea, si la ficha lo cuenta. */
 	frase?: string | null;
 	pregunta?: Pregunta | null;
+	/** El trabajo que lleva hecho cada método que se compara. */
+	comparar: (number | null)[];
 	devuelve?: string;
+	/** De qué llamada es, cuando la función se llama a sí misma. */
+	llamada?: number;
+	/** Lo que ha entregado hasta ahora una función con `yield`. */
+	entregado?: string[];
+	/** La función de encima en la que se está, si no es la de la ficha. */
+	dentro?: string;
+	/** Los objetos creados hasta ahora, y a cuáles apuntan las variables. Cada uno es su número. */
+	objetos?: {
+		todos: { clase: string; datos: Record<string, string | number> }[];
+		variables: Record<string, number>;
+	};
+	/** Cuál de las curvas es la de ahora. */
+	curva?: number;
+}
+/** Los valores de una función entre dos extremos, a distancias iguales. Donde no existe, null. */
+export interface Curva {
+	desde: number;
+	hasta: number;
+	valores: (number | null)[];
+	/** Los puntos detrás de los que da un salto, y no hay línea que dibujar. */
+	huecos: number[];
+}
+/** Una de las veces que se llamó a una función que se llama a sí misma. */
+export interface Llamada {
+	/** La que la hizo. */
+	madre: number | null;
+	nivel: number;
+	datos: Record<string, string>;
+	/** Paso en el que empieza, y primer paso en el que ya ha terminado. */
+	entra: number;
+	sale: number | null;
+	devuelve: string | null;
 }
 export interface Pregunta {
 	frase: string;
@@ -40,6 +70,13 @@ export interface Guion {
 	observar: string | null;
 	frases: string;
 	pregunta: string | null;
+	comparar: string | null;
+	/** La función que se dibuja y entre qué extremos: «f, a, b». */
+	curva: string | null;
+	/** Otra curva que no cambia: «f, min(visto['x']), max(visto['x'])». Se calcula al terminar. */
+	entera: string | null;
+	/** Lo que el dibujo necesita y el programa no calcula. */
+	ademas: string | null;
 }
 export interface Vuelta {
 	/** null en la fila final, al salir del bucle. */
@@ -63,103 +100,96 @@ export interface Recorrido extends Resumen {
 	total_vueltas: number;
 	/** null si no hay un bucle dentro de otro. */
 	total_dentro: number | null;
+	/** null si la función no se llama a sí misma. */
+	llamadas: Llamada[] | null;
+	/** Con muchos pasos solo se guardan las primeras. */
+	total_llamadas: number;
+	/** Vacía si la ficha no dibuja ninguna. */
+	curvas: Curva[];
+	entera: Curva | null;
+	/** Lo que diga la ficha en «ademas». Cada dibujo sabe qué es. */
+	ademas: unknown;
 }
+/** Un archivo con una función más. Con `linea`, estaba mal escrito y no se tocó. */
+export type Guardada =
+	{ linea: number } | { linea: null; contenido: string; nombres: string[]; cambiadas: string[] };
 export interface Caso extends Resumen {
 	expresion: string;
 	esperado: string;
 	bien: boolean;
 }
 
-interface Ordenes {
+/**
+ * Por qué no sirven unos datos: no son los que pide la función, no son de los que admite, la
+ * solución tampoco puede con ellos o tarda demasiado. O lo que se espera no es un valor de Python.
+ */
+export type Mal = 'datos' | 'vale' | 'falla' | 'tarda' | 'esperado';
+
+/** Lo que da cada método con los mismos datos, y cuánto trabaja. */
+export interface Comparacion {
+	datos: string[];
+	medidas: (Resumen & { cuenta: number })[];
+}
+
+/** Las clases de datos que se pueden escribir como entrada. */
+export type Forma =
+	| 'numero'
+	| 'complejo'
+	| 'lista'
+	| 'matriz'
+	| 'funcion'
+	| 'relacion'
+	| 'texto'
+	| 'textos'
+	| 'parejas'
+	| 'tramos'
+	| 'diccionario';
+
+type Ordenes = {
 	medir: { argumentos: [fuente: string, orden: string]; salida: string };
 	una: { argumentos: [fuente: string, expresion: string]; salida: Resumen };
-	casos: { argumentos: [fuente: string, casos: string]; salida: Caso[] };
-	pasos: {
-		argumentos: [fuente: string, funcion: string, entradas: string[], guion: Guion];
-		salida: Recorrido | { entrada_mala: string };
+	casos: {
+		argumentos: [
+			fuente: string,
+			casos: string,
+			archivos: Archivos,
+			propios: [expresion: string, esperado: string][]
+		];
+		salida: Caso[];
 	};
-}
+	caso: {
+		argumentos: [oficial: string, funcion: string, datos: string, esperado: string];
+		salida: { mal: Mal } | { mal: null; expresion: string; esperado: string; bien: boolean };
+	};
+	romper: {
+		argumentos: [rota: string, oficial: string, funcion: string, datos: string, vale: string];
+		salida: { mal: Mal } | ({ mal: null } & Caso);
+	};
+	comparar: {
+		argumentos: [
+			/** El código, cómo se llama y las líneas que se cuentan. Sin líneas, las vueltas. */
+			metodos: [fuente: string, llamada: string, lineas: number[]][],
+			entradas: string[],
+			ejemplos: string[]
+		];
+		salida: Comparacion | { entrada_mala: string; forma: Forma };
+	};
+	guardar: { argumentos: [contenido: string, codigo: string]; salida: Guardada };
+	pasos: {
+		argumentos: [
+			fuente: string,
+			/** Con un hueco para cada dato: `mcd({0}, {1})`. */
+			llamada: string,
+			entradas: string[],
+			ejemplos: string[],
+			guion: Guion
+		];
+		salida: Recorrido | { entrada_mala: string; forma: Forma };
+	};
+};
 
-type Mensaje =
-	| { tipo: 'listo'; version: string }
-	| { tipo: 'fallo'; mensaje: string }
-	| { tipo: 'respuesta'; id: number; salida: unknown }
-	| { tipo: 'error'; id: number; mensaje: string };
-
-interface Pendiente {
-	bien: (salida: never) => void;
-	mal: (error: Error) => void;
-}
-
-class Python {
-	estado = $state<'apagado' | 'cargando' | 'listo' | 'fallo'>('apagado');
-	version = $state('');
-
-	#trabajador: Worker | null = null;
-	#preparado: Promise<void> = Promise.resolve();
-	#pendientes = new Map<number, Pendiente>();
-	#ultimo = 0;
-
-	encender() {
-		if (this.#trabajador) return;
-		this.estado = 'cargando';
-		const trabajador = new Worker(new URL('./trabajador.ts', import.meta.url), { type: 'module' });
-		this.#trabajador = trabajador;
-		this.#preparado = new Promise((bien, mal) => {
-			const fallar = () => {
-				this.estado = 'fallo';
-				mal(new Error('Python no se pudo cargar. Revisa la conexión y recarga la página.'));
-			};
-			trabajador.onerror = fallar;
-			trabajador.onmessage = ({ data }: MessageEvent<Mensaje>) => {
-				if (data.tipo === 'fallo') return fallar();
-				if (data.tipo === 'listo') {
-					this.version = data.version;
-					this.estado = 'listo';
-					return bien();
-				}
-				const pendiente = this.#pendientes.get(data.id);
-				this.#pendientes.delete(data.id);
-				if (data.tipo === 'respuesta') pendiente?.bien(data.salida as never);
-				else pendiente?.mal(new Error('Algo falló al ejecutar Python. Recarga la página.'));
-			};
-		});
-		this.#preparado.catch(() => {}); // cada pedido recibe este error por su cuenta
-	}
-
-	async pedir<O extends keyof Ordenes>(
-		orden: O,
-		...argumentos: Ordenes[O]['argumentos']
-	): Promise<Ordenes[O]['salida']> {
-		this.encender();
-		await this.#preparado;
-		const id = ++this.#ultimo;
-		let reloj: ReturnType<typeof setTimeout> | undefined;
-		try {
-			return await new Promise<Ordenes[O]['salida']>((bien, mal) => {
-				this.#pendientes.set(id, { bien, mal });
-				reloj = setTimeout(() => this.#reiniciar(), ESPERA);
-				this.#trabajador?.postMessage({ id, orden, argumentos });
-			});
-		} finally {
-			clearTimeout(reloj);
-		}
-	}
-
-	#reiniciar() {
-		this.#trabajador?.terminate();
-		this.#trabajador = null;
-		const pendientes = [...this.#pendientes.values()];
-		this.#pendientes.clear();
-		this.encender();
-		for (const { mal } of pendientes) {
-			mal(
-				new Error(
-					'Tardaba demasiado y lo detuve. Puede ser un cálculo enorme o un bucle que nunca termina.'
-				)
-			);
-		}
-	}
-}
-
-export const python = new Python();
+/** Un cálculo que tarda más de diez segundos se detiene: seguramente no termina. */
+export const python = new Conexion<Ordenes>(
+	() => new Worker(new URL('./trabajador.ts', import.meta.url), { type: 'module' }),
+	10_000
+);

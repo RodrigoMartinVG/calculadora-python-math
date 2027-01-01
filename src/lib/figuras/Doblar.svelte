@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { PropsFigura } from './figuras.ts';
 
-	let { recorrido, actual }: PropsFigura = $props();
+	let { recorrido, actual, alElegir }: PropsFigura = $props();
 
 	// Multiplicar y elevar son el mismo dibujo: cada vuelta dobla la barra,
 	// y las de número impar bajan a formar el total.
@@ -51,6 +51,8 @@
 			y: ARRIBA + i * ALTO,
 			visible: actual >= fila.paso,
 			ahora: actual >= fila.paso && actual < fila.cierre,
+			// Mientras se pregunta si se suma, no se dice.
+			par: !fila.impar && (actual >= fila.cierre || !alElegir),
 			baja: fila.impar && actual > fila.suma
 		}))
 	);
@@ -65,8 +67,8 @@
 	>
 		<text class="titulo" y="10">{eleva ? 'exp' : 'a'}</text>
 		<text class="titulo" x={IZQ} y="10">{eleva ? 'base' : 'b'}</text>
-		{#each vistas as { fila, y, visible, ahora, baja } (fila.paso)}
-			<g class={['fila', { visible, ahora, par: !fila.impar }]}>
+		{#each vistas as { fila, y, visible, ahora, par, baja } (fila.paso)}
+			<g class={['fila', { visible, ahora, par }]}>
 				<text {y} dy="0.95em">{fila.cuenta}</text>
 				<text class="valor" x={IZQ} {y} dy="0.95em">{fila.texto}</text>
 				<rect x={IZQ} y={y + 19} width={Math.max(2, fila.largo * s)} height="9" />

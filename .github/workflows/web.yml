@@ -19,6 +19,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      # Una prueba compara cómo lee un .csv la web y cómo lo lee Python.
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: mise.toml
       - run: uv sync --locked
       - run: uv run ruff format --check .
       - run: uv run ruff check .
@@ -36,14 +40,20 @@ jobs:
       - run: npm ci
       - run: npm run format:check
       - run: npm run check
+      - run: npm run ejemplos
+      - run: npm run problemas
+      - run: npm run operaciones
 
-  navegador:
-    name: Navegador (${{ matrix.navegador }})
+  partes:
+    name: Pruebas en ${{ matrix.navegador }}, ${{ matrix.parte }} de 6
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
       fail-fast: false
+      # Cada navegador, en seis partes a la vez: juntas no caben en el tiempo que hay.
       matrix:
+        navegador: [chromium, webkit]
+        parte: [1, 2, 3, 4, 5, 6]
         include:
           - navegador: chromium
             proyectos: --project=chromium
@@ -57,13 +67,25 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps ${{ matrix.navegador }}
-      - run: npx playwright test ${{ matrix.proyectos }}
+      - run: npx playwright test ${{ matrix.proyectos }} --shard=${{ matrix.parte }}/6
       - uses: actions/upload-artifact@v7
         if: ${{ failure() }}
         with:
-          name: informe-${{ matrix.navegador }}
+          name: informe-${{ matrix.navegador }}-${{ matrix.parte }}
           path: playwright-report
           retention-days: 7
+
+  # `main` exige estas dos comprobaciones por su nombre. Solo pasan si pasan todas las partes.
+  navegador:
+    name: Navegador (${{ matrix.navegador }})
+    needs: partes
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        navegador: [chromium, webkit]
+    steps:
+      - run: test "${{ needs.partes.result }}" = success
 
   construir:
     name: Construir
