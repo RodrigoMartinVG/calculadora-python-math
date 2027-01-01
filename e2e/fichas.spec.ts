@@ -169,6 +169,21 @@ const FICHAS = {
 		"simplificar(leer_formula('1 * x + x * 1 + 0 * x + 3 * 1')) = ( ( x + x ) + 3 )",
 		'en 15 llamadas'
 	],
+	'barajar-bien': ["barajar(['A', 'B', 'C', 'D'], 7) = ['D', 'B', 'A', 'C']", 'en 3 vueltas'],
+	'quicksort-y-quickselect': [
+		'quickselect([52, 47, 61, 39, 58, 44, 70, 49, 55], 2, 10) = 47',
+		'en 4 vueltas'
+	],
+	'monte-carlo': ['estimar_pi(40, 1) = 3.0', 'en 40 vueltas'],
+	'media-varianza-y-mediana': [
+		'resumir([12, 13, 15, 16, 29]) = (17.0, 6.164414002968976, 15)',
+		'en 5 vueltas'
+	],
+	'paseos-aleatorios': ['paseo(20, 9) = [0, 1, 2, 3, 2, 1, 0,', 'en 20 vueltas'],
+	'cadenas-de-markov': [
+		"encadenar(sigue, estado, pasos, semilla) = ['el', 'gato', 'duerme', …]",
+		'en 12 vueltas'
+	],
 	'subarreglo-maximo': ['mejor_tramo([2, -5, 4, -1, 3, -6, 5, -2]) = 6', 'en 8 vueltas'],
 	'juego-de-la-vida': ['vida(tablero) = 5 filas de 5', 'en 5 vueltas, más 25 del bucle de dentro']
 };
@@ -712,7 +727,8 @@ test('una etapa entera no dice que falte nada', async ({ page }) => {
 		[7, 5],
 		[8, 5],
 		[9, 5],
-		[10, 8]
+		[10, 8],
+		[14, 6]
 	] as const) {
 		await page.goto(`aprender/${etapa}`);
 		const fichas = page.locator('main li').filter({ has: page.getByRole('link') });
@@ -1291,6 +1307,99 @@ test('una red se cambia tocándola, y el programa vuelve a pasar @telefono', asy
 	await revisar(page);
 	await punto('Faro').click();
 	await expect(resultado).toContainText("{'Faro': 0");
+});
+
+test('el azar se toca: otra baraja, otro puesto y otra lluvia @telefono', async ({ page }) => {
+	const escena = page.locator('.escena');
+	const resultado = page.locator('.resultado');
+	const paso = page.getByRole('slider', { name: 'Paso' });
+	const tocar = (name: string) => escena.getByRole('button', { name, exact: true }).click();
+
+	await page.goto('fichas/barajar-bien/ejecutar');
+	await expect(resultado).toContainText("= ['D', 'B', 'A', 'C']");
+	await tocar('Otra baraja');
+	await expect(resultado).toContainText("barajar(['A', 'B', 'C', 'D'], 8)");
+	await tocar('3');
+	await expect(resultado).toContainText("barajar(['A', 'B', 'C'], 8)");
+	await expect(escena.getByRole('img', { name: /cualquiera/ })).toContainText('CBA');
+	expect(await fuera(page)).toEqual([]);
+	await revisar(page);
+
+	await page.goto('fichas/quicksort-y-quickselect/ejecutar');
+	await expect(resultado).toContainText('= 47');
+	await tocar('Puesto 5');
+	await expect(resultado).toContainText('= 52');
+	await paso.press('End');
+	await expect(escena).toContainText('sin ordenar a las demás.');
+	expect(await fuera(page)).toEqual([]);
+	await revisar(page);
+
+	await page.goto('fichas/monte-carlo/ejecutar');
+	await expect(resultado).toContainText('estimar_pi(40, 1) = 3.0');
+	await tocar('400');
+	await expect(resultado).toContainText('estimar_pi(400, 1)');
+	await tocar('Otra lluvia');
+	await expect(resultado).toContainText('estimar_pi(400, 2)');
+	await paso.press('End');
+	await expect(escena.locator('.patio circle')).toHaveCount(400);
+	expect(await fuera(page)).toEqual([]);
+	await revisar(page);
+});
+
+test('un dato se arrastra, y se pide otro paseo y otra frase @telefono', async ({ page }) => {
+	const mesa = page.getByRole('main');
+	const escena = page.locator('.escena');
+	const resultado = page.locator('.resultado');
+	const paso = page.getByRole('slider', { name: 'Paso' });
+	const tocar = (name: string) => escena.getByRole('button', { name, exact: true }).click();
+
+	// Un sueldo enorme mueve la media, y la mediana no se entera.
+	await page.goto('fichas/media-varianza-y-mediana/a-mano');
+	await expect(mesa).toContainText('La última gana 19 000 €');
+	await expect(async () => {
+		await mesa.getByRole('slider').press('End');
+		await expect(mesa).toContainText('La última gana 1 000 000 €', { timeout: 500 });
+	}).toPass();
+	await expect(mesa).toContainText('211,2');
+	await revisar(page);
+
+	await page.goto('fichas/paseos-aleatorios/a-mano');
+	await expect(async () => {
+		await mesa.getByRole('button', { name: '20 paseos de golpe' }).click();
+		await expect(mesa).toContainText(/\d+ paseos\./, { timeout: 500 });
+	}).toPass();
+	await mesa.getByRole('button', { name: 'Otro paseo' }).click();
+	await expect(mesa).toContainText(/(Cara|Cruz)\. Está en el (1|−1)\./);
+	await revisar(page);
+
+	// El último dato se aleja, y la mediana sigue en el 15.
+	await page.goto('fichas/media-varianza-y-mediana/ejecutar');
+	await expect(resultado).toContainText('= (17.0');
+	await escena.getByRole('slider', { name: 'El dato 5' }).press('PageUp');
+	await expect(resultado).toContainText('resumir([12, 13, 15, 16, 39]) = (19.0');
+	await paso.press('End');
+	await expect(escena).toContainText('mediana 15');
+	expect(await fuera(page)).toEqual([]);
+	await revisar(page);
+
+	await page.goto('fichas/paseos-aleatorios/ejecutar');
+	await expect(resultado).toContainText('paseo(20, 9)');
+	await tocar('4');
+	await expect(resultado).toContainText('paseo(4, 9)');
+	await paso.press('End');
+	await expect(escena).toContainText(/De los mil, \d+ acaban donde este/);
+	expect(await fuera(page)).toEqual([]);
+	await revisar(page);
+
+	await page.goto('fichas/cadenas-de-markov/ejecutar');
+	await expect(resultado).toContainText("['el', 'gato', 'duerme', …]");
+	await tocar('duerme');
+	await expect(resultado).toContainText("['duerme', '.', 'el', …]");
+	await tocar('Otra frase');
+	await paso.press('End');
+	await expect(escena.locator('.frases')).toContainText('duerme . el');
+	expect(await fuera(page)).toEqual([]);
+	await revisar(page);
 });
 
 test('una fórmula es un árbol: se monta a mano y se cambia tocando sus signos @telefono', async ({

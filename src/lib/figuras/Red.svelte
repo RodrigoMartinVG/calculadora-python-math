@@ -19,6 +19,7 @@
 <script lang="ts">
 	import { HOJA, recordar } from './sitios.ts';
 	import type { Union } from './sitios.ts';
+	import Sentidos, { type Flecha } from './Sentidos.svelte';
 
 	/** Una red: cada nombre en su sitio y una línea entre los que están unidos. */
 	interface Props {
@@ -26,6 +27,8 @@
 		cual: string;
 		puntos: PuntoDeRed[];
 		lineas: LineaDeRed[];
+		/** En lugar de las líneas, cuando importa de quién a quién. */
+		flechas?: Flecha[];
 		dice: string;
 		/** Lo larga que es cada línea, si importa. */
 		largos?: number[];
@@ -41,6 +44,7 @@
 		cual,
 		puntos,
 		lineas,
+		flechas = [],
 		dice,
 		largos,
 		alTocar,
@@ -55,7 +59,7 @@
 		recordar(
 			cual,
 			puntos.map(({ nombre }) => nombre),
-			lineas.map(({ uno, otro }, i): Union => [uno, otro, largos?.[i]])
+			[...lineas, ...flechas].map(({ uno, otro }, i): Union => [uno, otro, largos?.[i]])
 		)
 	);
 	/** Quien se ha quedado sin nadie sigue en el papel, para poder volver a unirlo. */
@@ -77,10 +81,14 @@
 		}
 	}
 	const unidosA = (nombre: string) =>
-		lineas.flatMap(({ uno, otro }) => (uno === nombre ? [otro] : otro === nombre ? [uno] : []));
+		flechas.length
+			? flechas.flatMap(({ uno, otro }) => (uno === nombre ? [otro] : []))
+			: lineas.flatMap(({ uno, otro }) => (uno === nombre ? [otro] : otro === nombre ? [uno] : []));
+	let ancho = $state<number>(HOJA.ancho);
+	let alto = $state<number>(HOJA.alto);
 </script>
 
-<div class="red" role="group" aria-label={dice}>
+<div class="red" role="group" aria-label={dice} bind:clientWidth={ancho} bind:clientHeight={alto}>
 	<svg viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true">
 		{#each lineas as { uno, otro, clase }, i (i)}
 			<line
@@ -92,6 +100,11 @@
 			/>
 		{/each}
 	</svg>
+	{#if flechas.length}
+		<svg viewBox="0 0 {ancho} {alto}" aria-hidden="true">
+			<Sentidos {flechas} sitioDe={(nombre) => ({ x: x(nombre) * ancho, y: y(nombre) * alto })} />
+		</svg>
+	{/if}
 	{#each lineas as { uno, otro, clase, texto }, i (i)}
 		{#if texto}
 			<svelte:element

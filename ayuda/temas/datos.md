@@ -1,7 +1,7 @@
 # Datos y archivos
 
 resumen: Leer y guardar archivos, usar los tuyos y sacar algo en claro de una tabla.
-algoritmos:
+algoritmos: resumir
 librerias: statistics, pandas, collections
 
 Los archivos están a la izquierda del laboratorio, en Funciones y en Datos. Un programa los encuentra por su nombre, como en cualquier ordenador.

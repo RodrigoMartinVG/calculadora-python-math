@@ -250,7 +250,7 @@ mean requires at least one data point
 
 ## Por dentro
 
-La mediana ordena los datos y mira el del centro. Con tu [insercion](algoritmo/insercion) sale igual.
+La mediana ordena los datos y mira el del centro. Con tu [insercion](algoritmo/insercion) sale igual, y con [quickselect](algoritmo/quickselect), sin ordenarlos del todo.
 
 ```python
 import statistics
@@ -258,10 +258,12 @@ import statistics
 datos = [9, 2, 4, 7, 5]
 ordenados = insercion(datos)
 print(ordenados, ordenados[len(datos) // 2], statistics.median(datos))
+print(quickselect(datos, len(datos) // 2))
 ```
 
 ```salida
 [2, 4, 5, 7, 9] 5 5
+5
 ```
 
 ## Además

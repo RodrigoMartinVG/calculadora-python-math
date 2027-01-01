@@ -74,7 +74,7 @@ explicacion: Cuatro veces más. El error baja con la raíz cuadrada de las gotas
 
 ## Ejecutar
 
-A la izquierda, la esquina del patio con su cuarto de fuente. Debajo, lo que va saliendo después de cada gota, y una línea donde está π.
+Arriba, la esquina del patio con su cuarto de fuente. Debajo, lo que va saliendo después de cada gota, y una línea donde está π.
 
 ```frases
 4: Prepara el dado.
@@ -111,7 +111,7 @@ Ve hasta el final y pide otra lluvia varias veces. Fíjate en lo que cambia el r
 
 | Gotas | 10 | 100 | 1000 | 10 000 | 100 000 |
 |---|---|---|---|---|---|
-| Error | 0,40 | 0,12 | 0,04 | 0,01 | 0,004 |
+| Error | 0,41 | 0,13 | 0,04 | 0,01 | 0,004 |
 
 Por eso nadie calcula π así. Sirve para aprender el método con algo que ya se sabe. El método se usa con lo que **no** tiene fórmula: cuánta gente hará cola, si una avería parará la fábrica, cuánto puede perder un banco.
 

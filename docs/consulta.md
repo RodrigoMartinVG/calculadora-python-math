@@ -13,16 +13,16 @@ Trece temas. Cada uno junta sus recetas, sus algoritmos y sus librerías, y cabe
 | **Números y cálculo exacto** | `raiz`, `heron`, `potencia`, `multiplicar`, `a_base`, `cifras_binarias`, `evaluar`, `Fraccion` | `math`, `fractions`, `decimal`, `gmpy2` |
 | **Divisores y primos** | `mcd`, `es_primo`, `es_primo_probable`, `delata`, `factorizar`, `divisores`, `es_perfecto`, `criba` | `math`, `sympy` |
 | **Restos y secretos** | `euclides_extendido`, `inverso`, `potencia_modular`, `desde_restos`, `cesar`, `crear_claves`, `cifrar`, `descifrar` | `sympy`, `math` |
-| **Listas: buscar y ordenar** | `buscar_maximo`, `buscar`, `buscar_ordenada`, `insercion`, `mezclar`, `mergesort`, `acumular`, `mejor_tramo` | `bisect`, `collections`, `itertools` |
+| **Listas: buscar y ordenar** | `buscar_maximo`, `buscar`, `buscar_ordenada`, `insercion`, `mezclar`, `mergesort`, `quicksort`, `quickselect`, `acumular`, `mejor_tramo` | `bisect`, `collections`, `itertools` |
 | **Guardar y encontrar** | `Pila`, `equilibrados`, `Cola`, `quien_queda`, `Nodo`, `poner_en_orden`, `desenlazar`, `ordenar_enlazando`, `Tabla`, `contar`, `ArbolBusqueda`, `ordenar_con_arbol`, `Monticulo`, `los_menores` | `collections`, `heapq`, `bisect` |
 | **Conjuntos y grupos** | `interseccion`, `clases`, `es_equivalencia` | `collections`, `pandas` |
 | **Textos y palabras** | `subsecuencia`, `distancia` | `difflib`, `collections` |
-| **Combinaciones y azar** | `pascal`, `factorial`, `permutaciones`, `subconjuntos`, `cabe`, `reinas`, `fibonacci`, `particiones`, `monedas`, `azar` | `random`, `itertools`, `math` |
+| **Combinaciones y azar** | `pascal`, `factorial`, `permutaciones`, `subconjuntos`, `cabe`, `reinas`, `fibonacci`, `particiones`, `monedas`, `azar`, `barajar`, `estimar_pi`, `paseo`, `encadenar` | `random`, `itertools`, `math` |
 | **Matrices y ecuaciones** | `producto_escalar`, `transpuesta`, `sumar`, `traza`, `producto`, `determinante`, `determinante_rapido`, `escalonar`, `resolver`, `identidad`, `inversa`, `potencia_matriz` | `numpy`, `sympy`, `scipy` |
 | **Funciones y gráficas** | `biseccion`, `newton`, `derivada`, `trapecio`, `punto_medio`, `simpson`, `Polinomio`, `dividir` | `matplotlib`, `sympy`, `scipy`, `math` |
 | **Fórmulas con letras** | `calcular`, `operar`, `leer_formula`, `Operacion`, `Suma`, `Producto`, `derivar`, `simplificar` | `sympy` |
 | **Redes y simulaciones** | `grafo`, `distancias`, `recorrer`, `componentes`, `mapa`, `dijkstra`, `vida`, `vecinos`, `hanoi` | `networkx`, `random` |
-| **Datos y archivos** | | `statistics`, `pandas`, `collections` |
+| **Datos y archivos** | `resumir` | `statistics`, `pandas`, `collections` |
 
 **Python básico va aparte.** Son las piezas del lenguaje, por grupos y en el orden en que se aprenden, y cada palabra que explican las fichas, con el sitio donde sale.
 

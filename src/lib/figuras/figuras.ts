@@ -4,17 +4,21 @@ import Acumulados from './Acumulados.svelte';
 import Anchura from './Anchura.svelte';
 import Azar from './Azar.svelte';
 import Bajada from './Bajada.svelte';
+import Balancin from './Balancin.svelte';
+import Baraja from './Baraja.svelte';
 import Binario from './Binario.svelte';
 import Biseccion from './Biseccion.svelte';
 import Bosque from './Bosque.svelte';
 import Candado from './Candado.svelte';
 import Cifras from './Cifras.svelte';
 import Cajones from './Cajones.svelte';
+import Camino from './Camino.svelte';
 import Corro from './Corro.svelte';
 import Criba from './Criba.svelte';
 import Cruce from './Cruce.svelte';
 import Cuenta from './Cuenta.svelte';
 import Derivada from './Derivada.svelte';
+import Descartes from './Descartes.svelte';
 import Determinante from './Determinante.svelte';
 import Distancia from './Distancia.svelte';
 import Division from './Division.svelte';
@@ -38,6 +42,7 @@ import Insercion from './Insercion.svelte';
 import Intervalos from './Intervalos.svelte';
 import Jarras from './Jarras.svelte';
 import Largos from './Largos.svelte';
+import Lluvia from './Lluvia.svelte';
 import Mapa from './Mapa.svelte';
 import Maximo from './Maximo.svelte';
 import Mergesort from './Mergesort.svelte';
@@ -48,6 +53,7 @@ import Monton from './Monton.svelte';
 import { decimal, entero, leer, lista, matriz, sinComillas } from './numeros.ts';
 import Newton from './Newton.svelte';
 import Noches from './Noches.svelte';
+import Palabras from './Palabras.svelte';
 import Particiones from './Particiones.svelte';
 import Pascal from './Pascal.svelte';
 import Permutaciones from './Permutaciones.svelte';
@@ -101,6 +107,11 @@ const entradas = ({ pasos }: Recorrido) => Object.values(pasos[0]?.variables ?? 
 const positivas = (r: Recorrido) => entradas(r).every((n) => n !== null && n > 0);
 const entre = (r: Recorrido, desde: number, hasta: number) =>
 	entradas(r).every((n) => n !== null && n >= desde && n <= hasta);
+/** Un solo dato, entre 1 y el que se diga. */
+const cabeUno = ({ pasos }: Recorrido, cual: string, hasta: number) => {
+	const n = entero(pasos[0]!.variables[cual]);
+	return n !== null && n >= 1 && n <= hasta;
+};
 /** Las matrices de entrada, si todas sus filas miden lo mismo y sus valores caben. */
 const tablas = ({ pasos }: Recorrido) => {
 	const todas = Object.values(pasos[0]?.variables ?? {}).map(matriz);
@@ -772,5 +783,71 @@ export const figuras: Record<string, Figura> = {
 		senala: true,
 		cabe: (r) => llegan(r, 15),
 		aviso: 'El dibujo sale con hasta 15 enteros de tres cifras como mucho.'
+	},
+	barajar: {
+		componente: Baraja,
+		cabe: (r) => {
+			const cartas = leer(r.pasos[0]!.variables.lista);
+			return (
+				Array.isArray(cartas) &&
+				cartas.length > 1 &&
+				cartas.length <= 8 &&
+				cartas.every((una) => typeof una === 'string' && una.length < 4)
+			);
+		},
+		aviso: 'El dibujo sale con entre 2 y 8 cartas, de tres letras como mucho.'
+	},
+	quickselect: {
+		componente: Descartes,
+		cabe: (r) => {
+			const tiempos = lista(r.pasos[0]!.variables.lista).map(entero);
+			return (
+				r.total_pasos === r.pasos.length &&
+				tiempos.length > 0 &&
+				tiempos.length <= 10 &&
+				tiempos.every((n) => n !== null && Math.abs(n) < 1000)
+			);
+		},
+		aviso: 'El dibujo sale con hasta 10 enteros de tres cifras como mucho.'
+	},
+	estimar_pi: {
+		componente: Lluvia,
+		cabe: (r) => cabeUno(r, 'puntos', 490),
+		aviso: 'El dibujo sale con entre 1 y 490 gotas.'
+	},
+	resumir: {
+		componente: Balancin,
+		cabe: (r) => {
+			const datos = leer(r.pasos[0]!.variables.datos);
+			return (
+				Array.isArray(datos) &&
+				datos.length > 0 &&
+				datos.length <= 10 &&
+				datos.every((n) => typeof n === 'number' && `${n}`.length < 6)
+			);
+		},
+		aviso: 'El dibujo sale con hasta 10 números de cinco cifras como mucho.'
+	},
+	paseo: {
+		componente: Camino,
+		cabe: (r) => cabeUno(r, 'pasos', 800),
+		aviso: 'El dibujo sale con entre 1 y 800 pasos.'
+	},
+	encadenar: {
+		componente: Palabras,
+		cabe: (r) => {
+			const { sigue, pasos } = r.pasos[0]!.variables;
+			const tabla = leer(sigue);
+			if (!tabla || typeof tabla !== 'object' || Array.isArray(tabla)) return false;
+			const palabras = new Set(Object.entries(tabla).flat(2));
+			return (
+				Object.values(tabla).every(Array.isArray) &&
+				palabras.size > 0 &&
+				palabras.size <= 8 &&
+				[...palabras].every((una) => typeof una === 'string' && !!una && una.length < 9) &&
+				cabeUno(r, 'pasos', 800)
+			);
+		},
+		aviso: 'El dibujo sale con hasta 8 palabras de ocho letras como mucho, y entre 1 y 800 pasos.'
 	}
 };

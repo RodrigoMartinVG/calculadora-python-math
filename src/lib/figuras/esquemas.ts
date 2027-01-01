@@ -1161,7 +1161,127 @@ const encoge: Trazo[] = ramas([
 	{ texto: 'x', en: [80, 10], desde: 2, clase: 'tinte' }
 ]);
 
+/** barajar(["A", "B", "C", "D"], 7): de atrás adelante, cada carta se queda fija. */
+const hueco = (i: number) => caja(18 + i * 33, 12, 25, 36);
+const cartas: Trazo[] = [
+	...[0, 1, 2, 3].map((i): Trazo => ({ d: hueco(i), desde: 0, clase: 'tenue' })),
+	...[3, 2, 1, 0].map((i, k): Trazo => ({
+		d: hueco(i),
+		desde: Math.min(k + 1, 3),
+		clase: 'tinte'
+	})),
+	...(
+		[
+			['A', 0, 0, 2],
+			['B', 1, 0],
+			['C', 2, 0, 1],
+			['D', 3, 0, 1],
+			['D', 2, 1, 2],
+			['C', 3, 1],
+			['D', 0, 2],
+			['A', 2, 2]
+		] as [string, number, number, number?][]
+	).map(([texto, i, desde, hasta]): Trazo => ({
+		texto,
+		x: 30.5 + i * 33,
+		y: 31,
+		desde,
+		...(hasta && { hasta })
+	}))
+];
+
+/** quickselect, el tercero de nueve: en cada vuelta quedan menos en juego. */
+const descartes = [9, 4, 3, 1].flatMap((quedan, fila): Trazo[] =>
+	Array.from({ length: 9 }, (_, i): Trazo => {
+		const sigue = quedan === 1 ? i === 2 : i < quedan;
+		return {
+			d: caja(6 + i * 16.5, 2 + fila * 15, 13, 10),
+			desde: fila,
+			clase: !sigue ? 'tenue' : quedan === 1 ? 'pleno' : 'tinte'
+		};
+	})
+);
+
+/** estimar_pi: la esquina de la fuente, y las gotas que van cayendo. */
+const lluvia: Trazo[] = [
+	{ d: caja(51, 2, 56, 56), desde: 0, clase: 'tenue' },
+	{ d: 'M51 2A56 56 0 0 1 107 58', desde: 0 },
+	...(
+		[
+			[62, 40, 1],
+			[80, 24, 1],
+			[101, 9, 1],
+			[90, 47, 2],
+			[66, 16, 2],
+			[74, 50, 2],
+			[95, 17, 3],
+			[84, 36, 3],
+			[57, 27, 3],
+			[99, 52, 3]
+		] as const
+	).map(([x, y, desde]): Trazo => {
+		const dentro = (x - 51) ** 2 + (58 - y) ** 2 <= 56 ** 2;
+		return { d: punto(x, y, 2), desde, clase: dentro ? 'pleno' : 'tenue' };
+	})
+];
+
+/** resumir: si uno se aleja, el apoyo se va con él, y el del centro sigue siendo el mismo. */
+const apoyo = (x: number) => `M${x} 43l6 11h-12z`;
+const balancin: Trazo[] = [
+	{ d: 'M8 42H152', desde: 0 },
+	...[24, 33, 60].map((x): Trazo => ({ d: punto(x, 35, 5), desde: 0, clase: 'tenue' })),
+	{ d: punto(46, 35, 5), desde: 0, clase: 'tinte' },
+	{ d: punto(72, 35, 5), desde: 0, hasta: 1, clase: 'tenue' },
+	{ d: apoyo(47), desde: 0, hasta: 1, clase: 'pleno' },
+	{ d: punto(104, 35, 5), desde: 1, hasta: 2, clase: 'tenue' },
+	{ d: apoyo(53), desde: 1, hasta: 2, clase: 'pleno' },
+	{ d: punto(142, 35, 5), desde: 2, clase: 'tenue' },
+	{ d: apoyo(61), desde: 2, clase: 'pleno' }
+];
+
+/** paseo: tres salen de la misma puerta, y cada uno acaba en un sitio. */
+const andar = (pasos: string) => {
+	let [x, y] = [6, 30];
+	return `M6 30${[...pasos].map((uno) => `L${(x += 9)} ${(y += uno === '+' ? -5 : 5)}`).join('')}`;
+};
+const paseos: Trazo[] = [
+	{ d: 'M6 30H154', desde: 0, clase: 'tenue' },
+	{ d: andar('-+--+-+---+--+--'), desde: 1, clase: 'tenue' },
+	{ d: andar('+-++-+--+-++-+++'), desde: 2, clase: 'tenue' },
+	{ d: andar('++-+--+--+-+--+-'), desde: 3 }
+];
+
+/** encadenar: detrás de «el» puede venir una u otra, y de ahí se sigue. */
+const recuadros = {
+	el: [16, 30, 24],
+	gato: [80, 12, 48],
+	ratón: [80, 48, 48],
+	'.': [142, 30, 20]
+} as const;
+const recuadro = (cual: keyof typeof recuadros, desde: number, clase: Trazo['clase']): Trazo => {
+	const [x, y, ancho] = recuadros[cual];
+	return { d: caja(x - ancho / 2, y - 9, ancho, 18), desde, clase };
+};
+const frase: Trazo[] = [
+	{ d: 'M28 26L54 16M28 34L54 44M106 16L130 27M106 44L130 33', desde: 0, clase: 'tenue' },
+	recuadro('ratón', 0, 'tenue'),
+	recuadro('gato', 0, 'tenue'),
+	recuadro('.', 0, 'tenue'),
+	recuadro('el', 0, 'tinte'),
+	{ d: 'M28 26L54 16', desde: 1 },
+	recuadro('gato', 1, 'tinte'),
+	{ d: 'M106 16L130 27', desde: 2 },
+	recuadro('.', 2, 'tinte'),
+	...Object.entries(recuadros).map(([texto, [x, y]]): Trazo => ({ texto, x, y: y + 1, desde: 0 }))
+];
+
 export const esquemas: Record<string, EsquemaDatos> = {
+	barajar: { fases: 3, trazos: cartas },
+	quickselect: { fases: 3, trazos: descartes },
+	estimar_pi: { fases: 3, trazos: lluvia },
+	resumir: { fases: 2, trazos: balancin },
+	paseo: { fases: 3, trazos: paseos },
+	encadenar: { fases: 2, trazos: frase },
 	reinas: { fases: 7, trazos: reinas },
 	grafo: { fases: 4, trazos: red },
 	distancias: { fases: 4, trazos: recorrida([1, 2, 2, 3, 3, 4], [0, 1, 1, 2, 2, 3]) },

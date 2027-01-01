@@ -236,25 +236,19 @@ salen
 
 ## Por dentro
 
-Para barajar recorre la lista desde el final y cambia cada carta por una de las que quedan. Se llama Fisher-Yates, y todas las ordenaciones salen con la misma probabilidad.
+Para barajar recorre la lista desde el final y cambia cada carta por una de las que quedan. Se llama Fisher-Yates, y todas las ordenaciones salen con la misma probabilidad. Es tu [barajar](algoritmo/barajar): con la misma semilla, sale el mismo orden.
 
 ```python
 import random
 
-
-def barajar(lista):
-    for i in range(len(lista) - 1, 0, -1):
-        j = random.randint(0, i)
-        lista[i], lista[j] = lista[j], lista[i]
-    return lista
-
-
-random.seed(1)
-barajar(["as", "dos", "tres", "sota"])
+cartas = ["as", "dos", "tres", "sota"]
+bien = barajar(cartas, 1)
+random.Random(1).shuffle(cartas)
+print(bien, cartas)
 ```
 
 ```salida
-['sota', 'as', 'tres', 'dos']
+['sota', 'as', 'tres', 'dos'] ['sota', 'as', 'tres', 'dos']
 ```
 
 ## Además

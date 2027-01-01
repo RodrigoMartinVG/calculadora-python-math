@@ -96,7 +96,7 @@ fin: Devuelve {valor}. Ha acabado en el {lugar}. Otro paseo acabará en otro sit
 ```
 
 ```pregunta
-8: Está en el {lugar}. ¿Dónde **no** puede estar dentro de dos pasos?
+8: Está en el {lugar}. ¿Dónde no puede estar dentro de dos pasos?
 opciones: {[lugar - 2, lugar, lugar + 1, lugar + 2]}
 respuesta: {lugar + 1}
 comprobar: {next(x for x in (camino[-1] - 2, camino[-1], camino[-1] + 1, camino[-1] + 2) if x not in (lugar - 1, lugar + 1) and (x - lugar) % 2 == 0)}

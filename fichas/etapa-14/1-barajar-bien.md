@@ -1,7 +1,7 @@
 # Barajar bien
 funcion: barajar
 entradas: lista = ["A", "B", "C", "D"], semilla = 7
-ademas: {"bien": repetir(lambda s: barajar(range(len(lista)), s), 2400), "mal": repetir(lambda s: variantes.barajar_a_lo_loco(range(len(lista)), s), 2400)} if 2 <= len(lista) <= 4 else None
+ademas: {"bien": repetir(lambda s: barajar(range(len(lista)), s), 6000), "mal": repetir(lambda s: variantes.barajar_a_lo_loco(range(len(lista)), s), 6000)} if 2 <= len(lista) <= 4 else None
 resumen: Pone una lista en otro orden, de manera que todos los órdenes tengan las mismas posibilidades.
 aprendes: a usar el azar sin que favorezca a nadie, y a repetirlo cuando hace falta.
 siguiente: Elegir al azar también sirve para ir más deprisa. En la próxima se encuentra al tercero de una carrera sin ordenar a nadie.
@@ -81,7 +81,7 @@ explicacion: Cada vez se elige entre una menos: con tres cartas, 3 × 2. Y si do
 
 ## Ejecutar
 
-Arriba, las cartas. Las que tienen el fondo de color ya están en su sitio. Debajo, lo que pasa al barajar 2400 veces de las dos maneras: una barra por cada orden.
+Arriba, las cartas. Las que tienen el fondo de color ya están en su sitio. Debajo, lo que pasa al barajar 6000 veces de las dos maneras: una barra por cada orden.
 
 ```frases
 4: Prepara el dado. Con la misma semilla, las tiradas serán las mismas.

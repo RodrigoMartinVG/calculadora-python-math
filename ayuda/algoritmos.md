@@ -1719,3 +1719,129 @@ simplificar(leer_formula("1 * x + 0 * 5")), sympy.simplify(1 * x + 0 * 5)
 ```salida
 ('x', x)
 ```
+
+## barajar
+
+recibe: una lista y, si quieres que salga siempre igual, una semilla
+da: una lista nueva con lo mismo en otro orden
+
+En Python es `random.shuffle`, que cambia la misma lista, o `random.sample` con todas, que da una nueva.
+
+```python
+import random
+
+cartas = ["as", "dos", "tres", "cuatro"]
+barajar(cartas, 7), random.Random(7).sample(cartas, k=4)
+```
+
+```salida
+(['cuatro', 'dos', 'as', 'tres'], ['tres', 'as', 'dos', 'cuatro'])
+```
+
+## quickselect
+
+recibe: una lista sin ordenar y un puesto, empezando en 0
+da: lo que habría en ese puesto si la lista estuviera ordenada
+
+En `numpy` es `np.partition`. Con listas cortas, `sorted(lista)[k]` es más cómodo.
+
+```python
+import numpy as np
+
+lista = [52, 47, 61, 39, 58]
+quickselect(lista, 2), int(np.partition(lista, 2)[2])
+```
+
+```salida
+(52, 52)
+```
+
+## quicksort
+
+recibe: una lista
+da: una lista nueva, ordenada de menor a mayor
+
+En Python es `sorted`, que además respeta el orden de los que empatan.
+
+```python
+lista = [52, 47, 61, 39, 58]
+quicksort(lista), sorted(lista)
+```
+
+```salida
+([39, 47, 52, 58, 61], [39, 47, 52, 58, 61])
+```
+
+## estimar_pi
+
+recibe: cuántos puntos se tiran y, si quieres, una semilla
+da: un número cerca de π: con cien veces más puntos, una cifra más
+
+El valor de verdad está en `math.pi`. Sirve de modelo para estimar cosas que no tienen fórmula.
+
+```python
+import math
+
+estimar_pi(10000, 6), math.pi
+```
+
+```salida
+(3.128, 3.141592653589793)
+```
+
+## resumir
+
+recibe: una lista de números
+da: la media, la desviación típica y la mediana
+
+En Python son `mean`, `pstdev` y `median`, de `statistics`. Con una lista par, esta da como mediana el segundo de los dos del centro, y `median`, la media de los dos.
+
+```python
+import statistics
+
+datos = [12, 13, 15, 16, 29]
+resumir(datos), (statistics.mean(datos), statistics.pstdev(datos), statistics.median(datos))
+```
+
+```salida
+((17.0, 6.164414002968976, 15), (17, 6.164414002968976, 15))
+```
+
+## paseo
+
+recibe: cuántos pasos y, si quieres, una semilla
+da: la lista de sitios por los que pasa, empezando en 0
+
+En `numpy`, `np.cumsum` suma todos los pasos de golpe.
+
+```python
+import numpy as np
+
+pasos = np.random.default_rng(1).choice([-1, 1], size=8)
+paseo(8, 9), np.cumsum(pasos).tolist()
+```
+
+```salida
+([0, 1, 2, 3, 2, 1, 0, 1, 2], [-1, 0, 1, 2, 1, 0, 1, 2])
+```
+
+## encadenar
+
+recibe: un diccionario con lo que puede venir detrás de cada cosa, por dónde se empieza, cuántos pasos y, si quieres, una semilla
+da: la lista de por dónde pasa
+
+En `networkx`, `pagerank` dice qué parte del tiempo se pasa en cada sitio.
+
+```python
+import networkx as nx
+import scipy
+
+tiempo = {"sol": ["sol", "sol", "nube"], "nube": ["sol"]}
+print(encadenar(tiempo, "sol", 6, 2))
+{dia: round(parte, 2) for dia, parte in nx.pagerank(nx.DiGraph(tiempo)).items()}
+```
+
+```salida
+['sol', 'sol', 'sol', 'sol', 'sol', 'sol', 'nube']
+{'sol': 0.65, 'nube': 0.35}
+```
