@@ -1684,11 +1684,12 @@ test('la pregunta se contesta solo con el teclado', async ({ page }) => {
 
 test('sin dibujo no hay pregunta, pero sí frase', async ({ page }) => {
 	await page.goto('fichas/criba-de-eratostenes/ejecutar');
+	await expect(page.locator('.resultado')).toContainText('criba(');
 	await page.getByRole('textbox', { name: 'n', exact: true }).fill('5000');
 	await page.getByRole('button', { name: 'Ejecutar' }).click();
 	await expect(page.getByText('El dibujo sale con enteros del 2 al 100.')).toBeVisible();
 	await expect(page.locator('.resultado')).toContainText('(669 elementos)');
-	for (let i = 0; i < 5; i++) await page.getByRole('button', { name: 'Siguiente' }).click();
+	await page.getByRole('slider', { name: 'Paso' }).fill('5');
 	await expect(page.locator('.frase')).toHaveText('Toca tachar los múltiplos de 2, desde el 4.');
 });
 
