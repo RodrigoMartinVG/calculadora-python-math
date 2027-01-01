@@ -374,8 +374,7 @@ Cada una va en su pull request, encima de la anterior.
 ## Te toca a ti
 
 - **Más adelante, una prueba de veinte minutos** con diez cuentas de las que haces de verdad. Va después de los arreglos de [la calculadora](hoja-de-ruta-calculadora.md), y ahí se avisa.
-- **Usar la web con la estética nueva**, y decir qué cambiarías.
-- **Decidir cuándo se publica.** Las entregas van una encima de otra y se unen en orden.
+- **Usar la web con la estética nueva**, y decir qué cambiarías. Ya está publicada entera.
 
 ## Entregas del primer bloque
 
@@ -547,6 +546,7 @@ Lo que se decidió distinto de lo previsto, y por qué.
 
 | Fecha | Qué | Dónde |
 |---|---|---|
+| 1 ene 2027 | Publicado todo lo pendiente, las entregas 2 a 41: las 91 fichas, el laboratorio, Consulta, la portada, el buscador y la memoria | [Pull request 54](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/54) |
 | 29 dic 2026 | Web publicada, con las cinco primeras fichas | [Pull request 5](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/5) |
 | 29 dic 2026 | Estética del producto y dibujos paso a paso | [Pull request 6](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/6) |
 | 29 dic 2026 | Plan detallado, recorrido de las 91 fichas y esta hoja de ruta | [Pull request 7](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/7) |
