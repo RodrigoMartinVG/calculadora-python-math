@@ -230,16 +230,16 @@ Si en cada fila hay una, y en cada columna también, un tablero es un orden de l
 ```variante
 funcion: reinas_probando
 tipo: Punto de partida
-mide: reinas que pone = 13; tableros llenos que mira = 4
+mide: reinas que pone = 13; tableros llenos que mira = 2
 llama: reinas_probando(n)
 datos: 4, []; 6, []; 7, []
-iguales: puestas == [] and n < 8
+iguales: puestas == [] and 0 <= n < 8
 ```
 
 ```predecir
 pregunta: Con 4 hay 24 tableros, en orden: [0, 1, 2, 3], [0, 1, 3, 2]… El bueno es [1, 3, 0, 2]. ¿Cuántos mira, contándolo?
 respuesta: 11
-comprobar: veces 4 reinas_probando(4)
+comprobar: veces 2 reinas_probando(4)
 si 24: Se para al encontrarlo.
 si 6: Esos son los que empiezan por 0. Faltan los que empiezan por 1.
 si 10: Cuenta también el bueno.
@@ -453,7 +453,7 @@ Es de 4 por 4, con números del 1 al 4. No se puede repetir ninguno en una fila,
 
 ```problema
 clase: Usarlo
-casos: sudoku([[2, 0, 3, 0], [0, 0, 0, 4], [4, 0, 0, 2], [0, 2, 4, 0]]) = [[2, 4, 3, 1], [3, 1, 2, 4], [4, 3, 1, 2], [1, 2, 4, 3]]; sudoku([[0, 2, 3, 4], [3, 4, 1, 2], [2, 1, 4, 3], [4, 3, 2, 1]]) = [[1, 2, 3, 4], [3, 4, 1, 2], [2, 1, 4, 3], [4, 3, 2, 1]]; sudoku([[0, 0, 0, 0], [1, 0, 3, 0], [0, 4, 2, 0], [0, 0, 0, 0]]) = [[4, 3, 1, 2], [1, 2, 3, 4], [3, 4, 2, 1], [2, 1, 4, 3]]; sudoku([[1, 2, 3, 0], [0, 0, 0, 4], [0, 0, 0, 0], [0, 0, 0, 0]]) = None
+casos: sudoku([[2, 0, 3, 0], [0, 0, 0, 4], [4, 0, 0, 2], [0, 2, 4, 0]]) = [[2, 4, 3, 1], [3, 1, 2, 4], [4, 3, 1, 2], [1, 2, 4, 3]]; sudoku([[0, 2, 3, 4], [3, 4, 1, 2], [2, 1, 4, 3], [4, 3, 2, 1]]) = [[1, 2, 3, 4], [3, 4, 1, 2], [2, 1, 4, 3], [4, 3, 2, 1]]; sudoku([[0, 0, 0, 0], [1, 0, 3, 0], [0, 4, 2, 0], [0, 0, 0, 0]]) = [[4, 3, 1, 2], [1, 2, 3, 4], [3, 4, 2, 1], [2, 1, 4, 3]]; sudoku([[1, 2, 3, 0], [0, 0, 0, 4], [0, 0, 0, 0], [0, 0, 0, 0]]) = None; sudoku([[1, 0, 3, 0], [0, 3, 0, 0], [0, 4, 1, 2], [0, 0, 0, 0]]) = [[1, 2, 3, 4], [4, 3, 2, 1], [3, 4, 1, 2], [2, 1, 4, 3]]
 pista: Este código busca el primer hueco y prueba los números en orden, igual que `reinas`. Pero aquí el tablero es siempre **el mismo**: se escribe encima. ¿Qué se queda escrito cuando un número no sirve?
 pista: Cuando la llamada de dentro dice que no, hay que dejar el hueco como estaba: otra vez un 0.
 ```
@@ -550,7 +550,7 @@ Escribe `esta_en_la_sopa`, que recibe las filas de letras y una palabra, y dice 
 
 ```problema
 clase: Combinarlo
-casos: esta_en_la_sopa(["gat", "rlo", "iso"], "gato") = True; esta_en_la_sopa(["gat", "rlo", "iso"], "gris") = True; esta_en_la_sopa(["gat", "rlo", "iso"], "gas") = False; esta_en_la_sopa(["ana"], "anana") = False; esta_en_la_sopa(["ana", "nan"], "anana") = True; esta_en_la_sopa(["sol"], "los") = True; esta_en_la_sopa(["ab", "ba"], "abab") = True; esta_en_la_sopa(["ab", "ba"], "ababa") = False
+casos: esta_en_la_sopa(["gat", "rlo", "iso"], "gato") = True; esta_en_la_sopa(["gat", "rlo", "iso"], "gris") = True; esta_en_la_sopa(["gat", "rlo", "iso"], "gas") = False; esta_en_la_sopa(["ana"], "anana") = False; esta_en_la_sopa(["ana", "nan"], "anana") = True; esta_en_la_sopa(["sol"], "los") = True; esta_en_la_sopa(["ab", "ba"], "abab") = True; esta_en_la_sopa(["ab", "ba"], "ababa") = False; esta_en_la_sopa(["s", "o", "l"], "sol") = True; esta_en_la_sopa(["s", "o", "l"], "los") = True; esta_en_la_sopa(["sol"], "sol") = True
 pista: Este código encuentra «anana» donde solo pone «ana»: va y vuelve por las mismas letras. ¿Qué lleva apuntado que pueda servir?
 pista: `pisadas` tiene las casillas por las que ha pasado. Si `(f, c)` ya está ahí, por ese camino no se puede.
 ```

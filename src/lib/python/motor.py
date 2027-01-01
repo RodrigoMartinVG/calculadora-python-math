@@ -158,10 +158,11 @@ def nombrar(funcion, nombre):
     return funcion
 
 
-def preparar(expresion):
+def preparar(expresion, fuente):
     """La llamada lista para ejecutarla, y lo que se sigue: en `mcd(3, 1) / 10`, `mcd`.
 
-    Las que trae Python no: en `list(recorrer(red, "A"))`, `recorrer`.
+    Se busca entre las que están escritas en `fuente`: en `list(recorrer(red, "A"))`, `recorrer`, y
+    en `producto(a, inversa(a))`, la de la ficha.
 
     Si lo primero que se nombra es una clase, también el método que usa la expresión: en
     `Fraccion(1, 3) + Fraccion(1, 6)`, `__add__`.
@@ -169,7 +170,9 @@ def preparar(expresion):
     arbol = ast.parse(expresion, mode="eval")
     llamadas = [nodo.func for nodo in ast.walk(arbol) if isinstance(nodo, ast.Call)]
     nombres = [uno.id for uno in llamadas if isinstance(uno, ast.Name)]
-    nombre = next((uno for uno in nombres if not hasattr(builtins, uno)), nombres[0])
+    escritas = re.findall(r"^(?:def|class) (\w+)", fuente, re.M)
+    ajenas = (uno for uno in nombres if not hasattr(builtins, uno))
+    nombre = next((uno for uno in nombres if uno in escritas), next(ajenas, nombres[0]))
     metodo = metodo_de(arbol.body)
     arbol = ast.fix_missing_locations(NombrarFunciones(expresion).visit(arbol))
     return compile(arbol, "<llamada>", "eval"), nombre, metodo
@@ -469,7 +472,7 @@ class Ejecucion:
         ambiente = dict(CONOCIDAS)
         ambiente["·nombrar"] = nombrar
         try:
-            llamada, nombre, metodo = preparar(expresion)
+            llamada, nombre, metodo = preparar(expresion, fuente)
             ambiente.pop(nombre, None)  # se prueba la que se escribió, no la de la librería
             codigo = compile(fuente, ARCHIVO, "exec")
             self.funcion = metodo if es_clase(fuente, nombre) else nombre

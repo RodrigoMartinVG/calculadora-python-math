@@ -1309,7 +1309,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **En la práctica:** `bisect`, y los índices de las bases de datos, que son árboles más anchos.
 - **Se mide:** ordenar, con el árbol y con `sorted`.
 - **Una costumbre:** dibujar un caso muy pequeño antes de escribir.
-- **Resolver:** todo lo que hay entre dos precios sin mirar el resto (`entre`), en qué puesto va cada persona según llega a la meta (`puesto_al_llegar`), saber si un árbol está bien hecho (`bien_puesto`) y en qué orden colgar los números para que quede lo más bajo posible (`en_que_orden`).
+- **Resolver:** todo lo que hay entre dos precios sin mirar el resto (`precios_entre`), en qué puesto va cada persona según llega a la meta (`puesto_al_llegar`), saber si un árbol está bien hecho (`bien_puesto`) y en qué orden colgar los números para que quede lo más bajo posible (`en_que_orden`).
 - **Rómpelo:** al bajar por un lado compara siempre con el de arriba del todo.
 
 ### 11.6 Montículo
@@ -1345,7 +1345,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 
 **Respuesta.** Guardando por dónde falta mirar, y apuntando por dónde se ha pasado. Lo segundo evita las vueltas: con una red de mil puntos se mira cada uno una vez, aunque haya más caminos que granos de arena. Lo primero decide el orden. Con una cola se avanza por igual en todas direcciones, y se llega por el camino con menos pasos. Con una pila se va hasta el fondo y se vuelve. Con un montículo se sigue siempre por lo más cercano. Y si hay reglas que cumplir, como en el tablero, se comprueban cuanto antes: cada vez que te das la vuelta a tiempo, te ahorras todo lo que venía detrás.
 
-**Problemas mezclados.** Colorear un mapa sin que dos países vecinos tengan el mismo color (`colorear`), medir cuatro litros con una jarra de tres y otra de cinco (`jarras`), por quién empezar un aviso para que llegue antes a todos (`quien_empieza`), en qué orden vestirse (`en_que_orden`), cuántas islas quedan según sube el agua (`cuando_sube_el_agua`) y la ruta más segura, cuando cada tramo puede fallar (`la_mas_segura`).
+**Problemas mezclados.** Colorear un mapa sin que dos países vecinos tengan el mismo color (`colorear`), medir cuatro litros con una jarra de tres y otra de cinco (`jarras`), por quién empezar un aviso para que llegue antes a todos (`quien_empieza`), en qué orden vestirse (`como_vestirse`), cuántas islas quedan según sube el agua (`cuando_sube_el_agua`) y la ruta más segura, cuando cada tramo puede fallar (`la_mas_segura`).
 
 ### 12.1 Ocho reinas
 

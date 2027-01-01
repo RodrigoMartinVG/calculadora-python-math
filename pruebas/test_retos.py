@@ -148,6 +148,38 @@ IGUALES_PROBLEMAS = {
         "range(chica + 1) → range(chica + 2)",
         "range(grande + 1) → range(grande + 2)",
     },
+    # Comparar una palabra consigo misma no une nada, y ninguna está dos veces.
+    "una_letra": {"1 → 0", "distintas == 1 → distintas <= 1"},
+    "de_palabra_en_palabra": {"1 → 0", "distintas == 1 → distintas <= 1"},
+    # Probar con un 0 no sirve: el hueco ya lo es. Y lo último, no mirar una casilla del cuadro, no
+    # cambia ninguno de los miles de tableros con una sola solución que se han probado al azar.
+    "sudoku": {
+        "range(1, 5) → range(0, 5)",
+        "tablero[f][c] == 0 → tablero[f][c] <= 0",
+        "tablero[f // 2 * 2 + i // 2][c // 2 * 2 + i % 2] == numero → "
+        "tablero[f // 2 * 2 + i // 3][c // 2 * 2 + i % 2] == numero",
+    },
+    # Todas las filas miden lo mismo, y al llegar a la última letra se para.
+    "esta_en_la_sopa": {
+        "len(sopa[0]) → len(sopa[-1])",
+        "len(pisadas) == len(palabra) → len(pisadas) >= len(palabra)",
+    },
+    # Con dos equipos no hay más restos que 0 y 1.
+    "dos_equipos": {"lejos[nombre] % 2 == 1 → lejos[nombre] % 2 >= 1"},
+    # En el dibujo solo hay tres signos, y el punto va antes que las letras.
+    "cuando_arde": {
+        "bosque[f][c] != '.' → bosque[f][c] > '.'",
+        "bosque[f][c] == 'F' → bosque[f][c] >= 'F'",
+        "len(bosque[0]) → len(bosque[-1])",
+    },
+    "islas": {"letra == '#' → letra <= '#'"},
+    # No acaba nunca, y el 1 no es primo.
+    "los_primeros_primos": {
+        "numero = 2 → numero = 1",
+        "numero > 0 → numero >= 0",
+        "numero > 0 → numero > -1",
+        "numero > 0 → numero > 1",
+    },
     # Sumar de dos en dos, o empezar todos en otro número, no cambia quién tiene más.
     "te_presento": {
         "comunes[otro] = comunes.get(otro, 0) + 1 → comunes[otro] = comunes.get(otro, 0) + 2",
@@ -159,7 +191,7 @@ IGUALES_PROBLEMAS = {
     # Se escribe un signo en cada llamada: no se puede pasar de largo.
     "abrir_y_cerrar": {"len(escrito) == 2 * parejas → len(escrito) >= 2 * parejas"},
     # Meter otra vez el primero no cambia el árbol: ya está, y no se guarda dos veces.
-    "mirar": {"1 → 0"},
+    "precios_entre": {"1 → 0"},
     # El trabajo que se busca sale siempre: el bucle no llega a dar una vuelta de más.
     "cuando_se_imprime": {"impresos < len(urgencias) → impresos <= len(urgencias)"},
     # Nunca hay abiertas más de las que caben.

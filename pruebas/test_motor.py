@@ -314,6 +314,13 @@ def test_una_lista_hecha_de_golpe_es_un_solo_paso():
     assert pasos(sumas, "f", ["2000000"])["detenido"]
 
 
+def test_se_sigue_la_que_esta_escrita():
+    """Aunque en la llamada haya antes otra, de la librería: esa se usa, y no se sigue."""
+    doble = "def doble(a):\n    return [[2 * x for x in fila] for fila in a]"
+    assert motor.medir(doble, "da producto([[1]], doble([[3]]))[0][0]") == 6
+    assert motor.medir(doble, "veces 2 producto([[1]], doble([[3]]))") == 1
+
+
 def test_un_texto_puede_ser_un_dato():
     lema = "def f(n, de):\n    return de * n"
     assert pasos(lema, "f", ["3", "'A'"], ["2", '"B"'])["resultado"] == "'AAA'"

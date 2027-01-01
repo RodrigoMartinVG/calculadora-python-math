@@ -106,16 +106,16 @@ def quien_empieza(conocidos):
 
 ### Primero los calcetines
 
-Hay prendas que van debajo de otras. Escribe `en_que_orden`, que recibe, de cada prenda, las que hay que llevar puestas antes. Devuelve una lista con todas, en un orden en el que te las puedas poner. Si hay varios, vale cualquiera. Siempre hay uno.
+Hay prendas que van debajo de otras. Escribe `como_vestirse`, que recibe, de cada prenda, las que hay que llevar puestas antes. Devuelve una lista con todas, en un orden en el que te las puedas poner. Si hay varios, vale cualquiera. Siempre hay uno.
 
 ```problema
-casos: en_que_orden({"abrigo": ["jersey"], "camisa": [], "jersey": ["camisa"]}) = ["camisa", "jersey", "abrigo"]; en_que_orden({"zapatos": ["calcetines", "pantalón"], "pantalón": ["calcetines"], "calcetines": []}) = ["calcetines", "pantalón", "zapatos"]; en_que_orden({"gorro": []}) = ["gorro"]; en_que_orden({"masa": ["harina"], "harina": [], "tarta": ["masa", "crema"], "crema": ["masa"]}) = ["harina", "masa", "crema", "tarta"]; en_que_orden({"a": ["b", "c"], "b": ["d"], "c": ["b", "d"], "d": []}) = ["d", "b", "c", "a"]
+casos: como_vestirse({"abrigo": ["jersey"], "camisa": [], "jersey": ["camisa"]}) = ["camisa", "jersey", "abrigo"]; como_vestirse({"zapatos": ["calcetines", "pantalón"], "pantalón": ["calcetines"], "calcetines": []}) = ["calcetines", "pantalón", "zapatos"]; como_vestirse({"gorro": []}) = ["gorro"]; como_vestirse({"masa": ["harina"], "harina": [], "tarta": ["masa", "crema"], "crema": ["masa"]}) = ["harina", "masa", "crema", "tarta"]; como_vestirse({"a": ["b", "c"], "b": ["d"], "c": ["b", "d"], "d": []}) = ["d", "b", "c", "a"]
 pista: Es el recorrido de la cueva, tal cual: se pone la prenda y luego mira lo que iba debajo. ¿Qué hay que mirar **antes** de ponérsela?
 pista: Las que faltan. Si no falta ninguna, póntela. Si falta alguna, devuelve la prenda a la pila y pon encima las que faltan: cuando vuelva a salir, ya las llevarás.
 ```
 
 ```empieza
-def en_que_orden(debajo):
+def como_vestirse(debajo):
     puestas = []
     pendientes = Pila()
     for prenda in debajo:
@@ -130,7 +130,7 @@ def en_que_orden(debajo):
 ```
 
 ```resuelto
-def en_que_orden(debajo):
+def como_vestirse(debajo):
     puestas = []
     pendientes = Pila()
     for prenda in debajo:

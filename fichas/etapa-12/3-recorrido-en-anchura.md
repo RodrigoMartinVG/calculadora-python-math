@@ -386,7 +386,7 @@ Cambiando una letra cada vez, y pasando siempre por palabras de la lista, ¿en c
 
 ```problema
 clase: Usarlo
-casos: de_palabra_en_palabra(["casa", "cama", "capa", "copa", "cosa"], "cama", "copa") = 2; de_palabra_en_palabra(["pan", "pez", "paz", "par", "mar", "sol"], "pez", "mar") = 4; de_palabra_en_palabra(["pan", "par", "sol", "sal"], "pan", "sol") = None; de_palabra_en_palabra(["pan", "par"], "pan", "par") = 1; de_palabra_en_palabra(["pan", "par"], "par", "par") = 0
+casos: de_palabra_en_palabra(["casa", "cama", "capa", "copa", "cosa"], "cama", "copa") = 2; de_palabra_en_palabra(["pan", "pez", "paz", "par", "mar", "sol"], "pez", "mar") = 3; de_palabra_en_palabra(["pan", "par", "sol", "sal"], "pan", "sol") = None; de_palabra_en_palabra(["pan", "par"], "pan", "par") = 1; de_palabra_en_palabra(["pan", "par"], "par", "par") = 0; de_palabra_en_palabra(["sol", "sal", "sabe"], "sol", "sabe") = None; de_palabra_en_palabra(["pares", "pan", "par"], "par", "pares") = None
 pista: Ya están las parejas de palabras que se parecen. ¿Qué dos funciones tuyas convierten eso en «a cuántos pasos está cada una»?
 pista: `distancias(grafo(conexiones), inicio)` es un diccionario. Con `.get(fin)` da el número, o `None` si esa palabra no está.
 ```
@@ -427,7 +427,7 @@ En ajedrez, un caballo avanza dos casillas en una dirección y una en la otra. �
 
 ```problema
 clase: Usarlo
-casos: saltos_de_caballo((0, 0), (1, 2)) = 1; saltos_de_caballo((0, 0), (0, 3)) = 3; saltos_de_caballo((0, 0), (1, 1)) = 4; saltos_de_caballo((0, 0), (7, 7)) = 6; saltos_de_caballo((3, 3), (3, 3)) = 0; saltos_de_caballo((3, 3), (3, 4)) = 3
+casos: saltos_de_caballo((0, 0), (1, 2)) = 1; saltos_de_caballo((0, 0), (0, 3)) = 3; saltos_de_caballo((0, 0), (1, 1)) = 4; saltos_de_caballo((0, 0), (7, 7)) = 6; saltos_de_caballo((3, 3), (3, 3)) = 0; saltos_de_caballo((3, 3), (3, 4)) = 3; saltos_de_caballo((7, 7), (6, 6)) = 4
 pista: La red son las 64 casillas, y el recorrido ya está. Pero este caballo también salta tres casillas en línea recta. ¿Dónde se decide eso?
 pista: Sumar 3 no basta: 3 y 0 también suman 3. Tiene que ser un 1 y un 2, en cualquier orden.
 ```
@@ -464,7 +464,7 @@ Quieres repartir a un grupo en dos equipos para que nadie juegue con alguien a q
 
 ```problema
 clase: Darle la vuelta
-casos: dos_equipos([["Ana", "Leo"], ["Leo", "Eva"]]) = [["Ana", "Eva"], ["Leo"]]; dos_equipos([["Ana", "Leo"], ["Leo", "Eva"], ["Eva", "Ana"]]) = None; dos_equipos([["Ana", "Leo"], ["Ana", "Eva"], ["Leo", "Hugo"], ["Eva", "Hugo"]]) = [["Ana", "Hugo"], ["Leo", "Eva"]]; dos_equipos([["A", "B"], ["B", "C"], ["C", "D"], ["D", "E"], ["E", "A"]]) = None; dos_equipos([["Ana", "Leo"]]) = [["Ana"], ["Leo"]]
+casos: dos_equipos([["Ana", "Leo"], ["Leo", "Eva"]]) = [["Ana", "Eva"], ["Leo"]]; dos_equipos([["Ana", "Leo"], ["Leo", "Eva"], ["Eva", "Ana"]]) = None; dos_equipos([["Ana", "Leo"], ["Ana", "Eva"], ["Leo", "Hugo"], ["Eva", "Hugo"]]) = [["Ana", "Hugo"], ["Leo", "Eva"]]; dos_equipos([["A", "B"], ["B", "C"], ["C", "D"], ["D", "E"], ["E", "A"]]) = None; dos_equipos([["Ana", "Leo"]]) = [["Ana"], ["Leo"]]; dos_equipos([["A", "B"], ["B", "C"], ["C", "D"]]) = [["A", "C"], ["B", "D"]]
 pista: Los que están a un número par de pasos van en un equipo, y los demás, en el otro. Así quien conoces suele caer en el contrario. ¿Siempre?
 pista: No siempre: con tres que se conocen entre sí, no hay manera. Antes de devolver nada, repasa las parejas. Si los dos están en el mismo equipo, `None`.
 ```
@@ -496,7 +496,7 @@ En un bosque visto desde arriba hay árboles, `"A"`, claros, `"."`, y árboles q
 
 ```problema
 clase: Combinarlo
-casos: cuando_arde(["FAA"]) = 2; cuando_arde(["FAAAF"]) = 2; cuando_arde(["F.A"]) = None; cuando_arde(["AFA", "AAA", "..A"]) = 3; cuando_arde(["F"]) = 0; cuando_arde(["FA.", ".AA", "F.A"]) = 4; cuando_arde(["AAF", "AAA", "FAA"]) = 2
+casos: cuando_arde(["FAA"]) = 2; cuando_arde(["FAAAF"]) = 2; cuando_arde(["F.A"]) = None; cuando_arde(["AFA", "AAA", "..A"]) = 3; cuando_arde(["F"]) = 0; cuando_arde(["FA.", ".AA", "F.A"]) = 4; cuando_arde(["AAF", "AAA", "FAA"]) = 2; cuando_arde(["AF"]) = 1; cuando_arde(["A", "F"]) = 1
 pista: Este código hace bien la red, pero empieza en un solo fuego, el último que ha visto. ¿Cómo se empieza desde varios a la vez, si `distancias` recibe uno?
 pista: Inventa un punto más, el rayo, unido a todos los que arden al principio. Empieza por él, y resta 1 al final.
 ```

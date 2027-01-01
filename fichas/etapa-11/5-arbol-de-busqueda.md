@@ -408,11 +408,11 @@ Cuatro problemas, de menos a más, y al final una función con un fallo, para ro
 
 ### Entre dos precios
 
-En una tienda, alguien pide lo que cueste entre 5 y 9 euros. Escribe `entre`, que recibe los precios, según llegaron, y los dos límites. Devuelve los que hay, en orden, y **cuántos precios ha tenido que mirar**. Si a un lado no puede haber ninguno, no se entra.
+En una tienda, alguien pide lo que cueste entre 5 y 9 euros. Escribe `precios_entre`, que recibe los precios, según llegaron, y los dos límites. Devuelve los que hay, en orden, y **cuántos precios ha tenido que mirar**. Si a un lado no puede haber ninguno, no se entra.
 
 ```problema
 clase: Usarlo
-casos: entre([8, 3, 10, 1, 6, 14], 5, 9) = ([6, 8], 4); entre([8, 3, 10, 1, 6, 14], 11, 20) = ([14], 3); entre([8, 3, 10, 1, 6, 14], 0, 99) = ([1, 3, 6, 8, 10, 14], 6); entre([8, 3, 10, 1, 6, 14], 6, 6) = ([6], 3); entre([8, 3, 10, 1, 6, 14], 3, 10) = ([3, 6, 8, 10], 4); entre([8, 3, 10, 1, 6, 14], 15, 20) = ([], 3)
+casos: precios_entre([8, 3, 10, 1, 6, 14], 5, 9) = ([6, 8], 4); precios_entre([8, 3, 10, 1, 6, 14], 11, 20) = ([14], 3); precios_entre([8, 3, 10, 1, 6, 14], 0, 99) = ([1, 3, 6, 8, 10, 14], 6); precios_entre([8, 3, 10, 1, 6, 14], 6, 6) = ([6], 3); precios_entre([8, 3, 10, 1, 6, 14], 3, 10) = ([3, 6, 8, 10], 4); precios_entre([8, 3, 10, 1, 6, 14], 15, 20) = ([], 3)
 pista: Encuentra los que hay, pero los mira todos. Si estás en el 3 y buscas a partir de 5, ¿puede haber alguno a su izquierda?
 pista: Solo se baja a la izquierda si `desde < nodo.valor`, y a la derecha si `nodo.valor < hasta`. Si no se baja, es como si no hubiera nadie: `([], 0)`.
 ```
@@ -427,7 +427,7 @@ def mirar(nodo, desde, hasta):
     return menores + suyo + mayores, unos + 1 + otros
 
 
-def entre(precios, desde, hasta):
+def precios_entre(precios, desde, hasta):
     arbol = ArbolBusqueda(precios[0])
     for precio in precios[1:]:
         arbol.insertar(precio)
@@ -444,7 +444,7 @@ def mirar(nodo, desde, hasta):
     return menores + suyo + mayores, unos + 1 + otros
 
 
-def entre(precios, desde, hasta):
+def precios_entre(precios, desde, hasta):
     arbol = ArbolBusqueda(precios[0])
     for precio in precios[1:]:
         arbol.insertar(precio)

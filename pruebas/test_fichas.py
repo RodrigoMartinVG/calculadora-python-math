@@ -83,9 +83,12 @@ class Problema:
         self.titulo = texto.split("\n")[0]
         bloques = dict(separar_bloques(texto))
         self.inicio, self.solucion = bloques["empieza"], bloques["resuelto"]
-        self.funcion = re.search(r"^(?:def|class) (\w+)", self.inicio, re.M)[1]
         self.datos = campos(bloques["problema"])
         self.casos = self.datos["casos"]
+        # Puede llevar otra que la ayuda: la suya es la que se llama en los casos.
+        escritas = re.findall(r"^(?:def|class) (\w+)", self.inicio, re.M)
+        usadas = [una for una in escritas if re.search(rf"\b{una}\(", self.casos)]
+        self.funcion = usadas[0] if usadas else escritas[0]
         self.pistas = re.findall(r"^pista: ", bloques["problema"], re.M)
 
 

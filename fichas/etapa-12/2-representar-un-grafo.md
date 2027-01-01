@@ -212,6 +212,7 @@ funcion: grafo_buscando
 tipo: Punto de partida
 mide: parejas que lee = 4; parejas que lee = 8
 datos: [["Ana", "Leo"], ["Ana", "Eva"], ["Leo", "Luz"], ["Eva", "Hugo"], ["Luz", "Hugo"], ["Hugo", "Nico"]]; [["Ana", "Leo"], ["Leo", "Eva"], ["Eva", "Ana"]]
+iguales: True
 ```
 
 ```predecir
@@ -425,7 +426,7 @@ Aquí nadie da las parejas: salen de una regla. Dos palabras están unidas si ti
 
 ```problema
 clase: Combinarlo
-casos: una_letra(["casa", "cama", "capa"]) = {"casa": ["cama", "capa"], "cama": ["casa", "capa"], "capa": ["casa", "cama"]}; una_letra(["sol", "sal", "mar"]) = {"sol": ["sal"], "sal": ["sol"]}; una_letra(["pan"]) = {}; una_letra(["pan", "panes", "par"]) = {"pan": ["par"], "par": ["pan"]}; una_letra(["rio", "tio", "tia"]) = {"rio": ["tio"], "tio": ["rio", "tia"], "tia": ["tio"]}
+casos: una_letra(["casa", "cama", "capa"]) = {"casa": ["cama", "capa"], "cama": ["casa", "capa"], "capa": ["casa", "cama"]}; una_letra(["sol", "sal", "mar"]) = {"sol": ["sal"], "sal": ["sol"]}; una_letra(["pan"]) = {}; una_letra(["pan", "panes", "par"]) = {"pan": ["par"], "par": ["pan"]}; una_letra(["rio", "tio", "tia"]) = {"rio": ["tio"], "tio": ["rio", "tia"], "tia": ["tio"]}; una_letra(["pan", "pares"]) = {}
 pista: Con este código, cada vecina sale dos veces. «casa» se compara con «cama», ¿y después?
 pista: Después, «cama» con «casa». Compara cada palabra solo con las que van detrás: `palabras[i + 1 :]`.
 ```
