@@ -6,7 +6,7 @@ librerias: sympy
 
 Aquí la x no vale nada: es una letra. Con una función de Python, `f(3)` da un número. Con una fórmula guardada, se puede mirar cada parte, derivarla y volver a escribirla.
 
-Para lo que escribes tú, `sympy` sabe mucho más. Las de la librería se leen enteras en veinte líneas.
+Para lo que escribes tú, `sympy` sabe mucho más. Cada una de las de la librería cabe en veinte líneas, y se lee entera.
 
 ## Calcular una cuenta que está en un texto
 

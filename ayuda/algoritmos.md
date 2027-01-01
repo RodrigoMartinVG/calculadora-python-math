@@ -1620,7 +1620,7 @@ calcular("2 + 3 * ( 7 - 4 )"), eval("2 + 3 * (7 - 4)")
 recibe: sus dos lados
 da: nada útil por sí sola: se usan `Suma` y `Producto`
 
-Sirve para preguntar si algo es una cuenta, sin que importe cuál. En `sympy`, todas son `sympy.Expr`.
+Sirve para preguntar si algo es una cuenta, sin que importe cuál. En `sympy` se pregunta al revés: `.is_Atom` dice si es un número o una letra suelta.
 
 ```python
 formula = leer_formula("2 * x + 3")
@@ -1669,7 +1669,7 @@ Producto(2, Suma("x", 3)), 2 * (x + 3)
 
 ## leer_formula
 
-recibe: un texto con sumas y productos, con espacios entre cada cosa
+recibe: un texto con sumas, productos y números enteros, con espacios entre cada cosa
 da: una fórmula, o un entero o una letra si no hay nada que operar
 
 En `sympy` es `sympy.sympify`. Como `eval`, solo con textos que hayas escrito tú.
@@ -1707,7 +1707,7 @@ derivar(leer_formula("x * x"), "x"), sympy.diff(x * x, x)
 recibe: una fórmula
 da: otra que vale lo mismo, sin lo que sobra
 
-En `sympy` es `sympy.simplify`, que prueba muchas reglas y se queda con la más corta.
+En `sympy` es `sympy.simplify`, que prueba muchas reglas y se queda con una forma. No promete cuál.
 
 ```python
 import sympy

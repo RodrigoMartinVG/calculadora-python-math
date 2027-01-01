@@ -8,6 +8,7 @@ import pytest
 from test_cierres import CIERRES, bloque
 
 from algoritmos import (
+    Operacion,
     Producto,
     Suma,
     biseccion,
@@ -139,6 +140,33 @@ def test_simplificar_no_cambia_lo_que_vale():
             grados = range(len(numeros) - 1, -1, -1)
             suma = sum(c * x**k for c, k in zip(numeros, grados, strict=True))
             assert suma == vale(arbol, x=x)
+
+
+def sueltos(formula, clase):
+    """Lo que junta una misma clase de signo, sin importar los paréntesis."""
+    if type(formula) is not clase:
+        return [formula]
+    return sueltos(formula.a, clase) + sueltos(formula.b, clase)
+
+
+def test_los_numeros_se_juntan_todos_delante():
+    """Aunque uno de ellos solo aparezca al limpiar lo de dentro."""
+    for _ in range(3000):
+        por_ver = [simplificar_numeros_delante(leer_formula(escrita(suerte.randint(1, 9), "+*")))]
+        while len(por_ver) > 0:
+            parte = por_ver.pop()
+            if isinstance(parte, Operacion):
+                trozos = sueltos(parte, type(parte))
+                assert not any(isinstance(trozo, int) for trozo in trozos[1:])
+                por_ver += [trozo for trozo in trozos if isinstance(trozo, Operacion)]
+
+
+def test_una_formula_muy_alta_no_se_puede_escribir():
+    """Lo que dice la ficha de los árboles: la cuenta sale, y el árbol no se escribe."""
+    mil = " + ".join(["1"] * 1001)
+    assert calcular(mil) == 1001
+    with pytest.raises(RecursionError):
+        str(leer_formula(mil))
 
 
 def test_en_potencias_dos_iguales_dan_la_misma_lista():

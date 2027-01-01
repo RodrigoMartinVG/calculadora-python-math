@@ -4,7 +4,7 @@ con: operar
 entradas: texto = "2 + 3 * ( 7 - 4 )"
 resumen: Calcula lo que vale una cuenta escrita en un texto, con sus paréntesis y en el orden correcto.
 aprendes: a dejar una cosa a medias hasta que lo siguiente diga si se puede hacer.
-siguiente: Al terminar, queda un número, y de la cuenta no queda nada. Con una letra dentro no se podría ni empezar. En la próxima, en lugar de calcularla, se guarda entera.
+siguiente: Al terminar, queda un número, y de la cuenta no queda nada. Con una letra dentro no se podría terminar. En la próxima, en lugar de calcularla, se guarda entera.
 
 ## A mano
 
@@ -21,7 +21,7 @@ Hazlo tú con `2 + 3 * ( 7 - 4 )`. Tapa la cuenta con una hoja y ve descubriénd
 
 Nunca has vuelto atrás ni has mirado más allá del trozo que acababa de salir.
 
-**Ahora tú.** Haz igual `20 - 6 * 2 - 1`. Cuando sale el segundo `-`, ¿qué se puede hacer ya?
+**Ahora tú.** Haz lo mismo con `20 - 6 * 2 - 1`. Cuando sale el segundo `-`, ¿qué se puede hacer ya?
 
 ```datos
 calcular("2 + 3 * ( 7 - 4 )") = 11
@@ -85,7 +85,7 @@ Arriba, la cuenta, con una marca en el trozo que toca. Debajo, los dos montones.
 12: Empieza con los dos montones vacíos.
 13 si veces[13] > len(texto.split()) + 2: No quedan trozos.
 13: Coge el trozo que viene: `{("( " + texto + " )").split()[veces[13] - 1]}`.
-14 si trozo not in fuerza: `{trozo}` no es un signo: es un número.
+14 si trozo not in fuerza: `{trozo}` no es un signo: tiene que ser un número.
 14: `{trozo}` es un signo.
 15: Pone el {trozo} en el montón de los números.
 16 si trozo == "(": Se abre un paréntesis.
@@ -103,6 +103,7 @@ Arriba, la cuenta, con una marca en el trozo que toca. Debajo, los dos montones.
 23: Quita la tapa.
 25: Deja el `{trozo}` encima de los signos. Le falta su segundo número.
 26: En el montón queda un solo número.
+fin si " " not in texto: Devuelve {valor}. No había ningún signo que hacer.
 fin: Devuelve {valor}. Ha leído la cuenta una vez, y cada signo ha esperado solo lo necesario.
 ```
 
@@ -114,7 +115,8 @@ comprobar: {"Se opera ya" if linea == 20 else "Sigue esperando"}
 acierto si fuerza[signos[-1]] >= fuerza[trozo]: Sí. Lo que venga después ya no puede quitarle el número.
 acierto: Sí. El número de arriba es para el `{trozo}`, que es más fuerte.
 fallo si dicha == "Se opera ya": Le quitarías el número al `{trozo}`, que es más fuerte y va antes.
-fallo: No hace falta esperar más: `{trozo}` no es más fuerte que `{signos[-1]}`.
+fallo si fuerza[signos[-1]] == fuerza[trozo]: Son igual de fuertes, y va antes el que llegó antes. Si esperase, se haría primero lo de la derecha.
+fallo: El `{signos[-1]}` es más fuerte que el `{trozo}`. Ya tiene sus dos números, y nadie se los va a quitar.
 ```
 
 Toca el primer signo hasta que sea un `*`. ¿Cuándo se hace ahora la primera operación?
@@ -123,7 +125,7 @@ Toca el primer signo hasta que sea un `*`. ¿Cuándo se hace ahora la primera op
 
 **Por qué espera.** Un número puede ser de dos signos: el que tiene a su izquierda y el que tiene a su derecha. Cuando se lee el número, el de la derecha no ha llegado. Basta con esperar a ese. Si no es más fuerte, el número es del que ya estaba.
 
-**Por qué basta con mirar el de arriba.** Entre los que esperan, cada uno es más fuerte que el de debajo: si no, el de debajo ya se habría hecho. Así que el de arriba es siempre el que va primero. Cuando ese no se puede hacer, los demás tampoco.
+**Por qué basta con mirar el de arriba.** Entre los que esperan encima de la última tapa, cada uno es más fuerte que el de debajo: si no, el de debajo ya se habría hecho. Así que el de arriba es siempre el que va primero. Cuando ese no se puede hacer, los demás tampoco.
 
 **Por qué un paréntesis es una tapa.** Tiene fuerza 0, y la línea 19 no lo saca nunca. Para el `while`, lo que hay debajo no existe. Solo lo quita su pareja.
 
@@ -225,7 +227,7 @@ Cuando llega un `^`, nada se opera: arriba no puede haber nadie más fuerte, y s
 calcular("( " * 5000 + "1" + " )" * 5000) = 1.0 | Correcto. Cinco mil tapas, una encima de otra. Una función que se llamara a sí misma en cada una no llegaría.
 calcular("1 / 0") = ZeroDivisionError | Correcto. No hay ningún número que dar, y se niega.
 calcular("2+3*4") = ValueError | Falla. Está bien escrita, pero sin espacios es un solo trozo, y `2+3*4` no es un número.
-calcular("2 3 +") = 5.0 | Falla. Eso no es una cuenta, y contesta como si lo fuera.
+calcular("2 3 +") = 5.0 | Falla. Así se escribe en la calculadora de la etapa 11, pero no aquí. Y contesta como si nada.
 ```
 
 ```arreglo
@@ -243,7 +245,7 @@ calcular_sin_espacios
 ```arreglo
 caso: calcular("2 3 +")
 pista: Después de un número, ¿qué puede venir? ¿Y después de un signo?
-idea: En cada momento toca una de dos cosas: un número, que también puede empezar por un paréntesis, o un signo. Si llega la otra, está mal escrita. Y al final no puede quedar nada a medias.
+idea: En cada momento toca una de dos cosas. Donde toca un número, también se puede abrir un paréntesis. Donde toca un signo, también se puede cerrar. Si llega lo que no toca, está mal escrita. Y al final no puede quedar nada a medias.
 prueba: calcular_con_aviso("2 3 +") = ValueError; calcular_con_aviso("2 + 3 * 4") = 14.0; calcular_con_aviso("2 +") = ValueError; calcular_con_aviso("( 2") = ValueError; calcular_con_aviso("2 )") = ValueError; calcular_con_aviso("( 2 + 3 ) * 4") = 20.0
 cuesta: Lee la cuenta dos veces: una para comprobarla y otra para calcularla.
 ```
@@ -254,7 +256,7 @@ calcular_con_aviso
 
 **Ya sabes** dejar algo a medias hasta que lo siguiente decida, sin volver nunca atrás.
 
-**Hoy** pasa cada vez que escribes `=2+3*4` en una hoja de cálculo. Lo que guarda la casilla es ese texto.
+**Hoy** lo hace una hoja de cálculo cada vez que escribes `=2+3*4` en una casilla.
 
 ## Variantes
 
@@ -342,7 +344,7 @@ print(eval("largo * ancho", {"largo": 5, "ancho": 3}))
 
 ### Qué hace distinto
 
-`eval` no calcula mientras lee. Primero traduce la cuenta entera a órdenes muy simples, y después las cumple. Se pueden ver:
+`eval` no calcula mientras lee. Primero traduce la cuenta entera a órdenes muy simples, y después las cumple. Con letras se ven bien. Con números solos no, porque los calcula ya al traducir:
 
 ```python
 import dis
@@ -368,22 +370,22 @@ RETURN_VALUE
 `.argrepr`: Con qué trabaja: un nombre, un número o un signo.
 ```
 
-Pone `a`, `b` y `c` en un montón, multiplica los dos de arriba y suma los dos que quedan. Es tu montón de números. El de los signos no hace falta: al traducir, ya los ha dejado en orden.
+La primera y la última solo son empezar y devolver. En medio, pone `a`, `b` y `c` en un montón, multiplica los dos de arriba y suma los dos que quedan. Es tu montón de números. El de los signos no hace falta: al traducir, ya los ha dejado en orden.
 
 ### Cuánto se gana
 
 ```ventaja
-pregunta: Con una cuenta de 3000 operaciones, ¿cuánto más rápido será `eval`?
+pregunta: Con una cuenta de 1000 operaciones, ¿cuánto más rápido será `eval`?
 una: calcular(texto)
 otra: eval(texto)
 crece: operaciones
-con: 10, 100, 1000, 3000
-hasta: 3000
+con: 10, 100, 1000
+hasta: 1000
 importa: import random
 prepara: texto = " ".join(f"{random.randint(1, 9)} {random.choice('+-*')}" for _ in range(n)) + " 1"
 da: 0.05 a 0.9
 al crecer: pierde siempre
-explicacion: Pierde. Aquí gana la tuya, porque solo sabe hacer una cosa. `eval` tiene que estar preparado para todo lo que se puede escribir en Python, y además traduce la cuenta para usarla una sola vez. Cuando la misma cuenta se repite miles de veces, como dentro de un `for`, la traducción se hace una vez y entonces gana Python.
+explicacion: Pierde. Aquí gana la tuya, porque solo sabe hacer una cosa. `eval` tiene que estar preparado para todo lo que se puede escribir en Python, y además traduce la cuenta para usarla una sola vez. Si la cuenta está escrita en tu código, y no en un texto, se traduce una sola vez aunque se repita mil veces. Entonces gana Python.
 ```
 
 ### Qué límites quita
@@ -466,8 +468,8 @@ Escribe `con_parentesis`, que no calcula la cuenta: devuelve el mismo texto con 
 ```problema
 clase: Darle la vuelta
 casos: con_parentesis("2 + 3 * 4") = "( 2 + ( 3 * 4 ) )"; con_parentesis("9 - 3 - 2") = "( ( 9 - 3 ) - 2 )"; con_parentesis("( 2 + 3 ) * 4") = "( ( 2 + 3 ) * 4 )"; con_parentesis("7") = "7"; con_parentesis("a * b / c * d") = "( ( ( a * b ) / c ) * d )"; con_parentesis("a + b - c + d * e") = "( ( ( a + b ) - c ) + ( d * e ) )"; con_parentesis("a - b * c") = "( a - ( b * c ) )"; con_parentesis("a + b / c") = "( a + ( b / c ) )"
-pista: El recorrido es el mismo. ¿Qué habría en el montón de los números, si en lugar de un resultado guardaras cómo se ha llegado a él?
-pista: Un texto. Al juntar dos, el texto nuevo lleva los dos, el signo en medio y un paréntesis a cada lado.
+pista: Este código ya guarda textos en lugar de resultados, pero con `2 + 3 * 4` da `2+3*4`. Al juntar dos, ¿qué falta para saber dónde empieza y dónde acaba esa operación?
+pista: Un paréntesis a cada lado, y espacios entre cada cosa. Al juntar dos, el texto nuevo lleva el paréntesis que abre, los dos con el signo en medio, y el que cierra.
 ```
 
 ```empieza
@@ -516,7 +518,7 @@ Solo ha cambiado una línea, la que junta. Y de paso funciona con letras, porque
 
 Es un pasatiempo de periódico: `1 2 3 4`, y hay que poner un signo en cada hueco para que dé 10. Escribe `llegar_a`, que recibe los números y el total, y devuelve la primera cuenta que lo consigue. Si no hay ninguna, `None`.
 
-Solo se usan `+`, `-` y `*`. En cada hueco se prueban en ese orden, y el que cambia más deprisa es el último hueco.
+Solo se usan `+`, `-` y `*`. Se prueban en este orden: `1 + 2 + 3`, `1 + 2 - 3`, `1 + 2 * 3`, `1 - 2 + 3`… Primero cambia el signo del último hueco.
 
 ```problema
 clase: Combinarlo
@@ -578,7 +580,7 @@ def hoja(casillas, cual):
     return calcular(" ".join(trozos))
 ```
 
-Ocho líneas, y es el corazón de una hoja de cálculo. Le falta una cosa: si `A1` habla de `B1`, y `B1` de `A1`, no termina. Las de verdad lo detectan antes de calcular, y avisan de una *referencia circular*. Es buscar una vuelta en un grafo, como en la etapa 12.
+Siete líneas, y es el corazón de una hoja de cálculo. Le falta una cosa: si `A1` habla de `B1`, y `B1` de `A1`, se llaman una a otra hasta que Python las para. Las de verdad lo detectan antes de calcular, y avisan de una *referencia circular*. Es lo que pasaría al vestirse, en la etapa 12, si cada prenda tuviera que ir debajo de la otra: no habría por dónde empezar.
 
 ### El que llega, espera
 

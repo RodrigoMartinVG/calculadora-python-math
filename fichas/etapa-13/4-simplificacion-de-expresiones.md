@@ -71,7 +71,7 @@ si 5: Esos son todos los signos. A la línea 14 solo llegan los que no sobran.
 si 3: ¿Seguro que el `+` de `0 * y` hace falta?
 si 1: Falta uno. El `+` que queda también se vuelve a hacer.
 pista: Escribe lo que va a quedar, y cuenta sus signos.
-explicacion: Queda `2 * x + z`, que tiene dos signos. La línea 14 se ejecuta una vez por cada signo que se salva.
+explicacion: Queda `2 * x + z`, que tiene dos signos. Aquí la línea 14 se ejecuta una vez por cada signo que se salva.
 ```
 
 ```repaso
@@ -84,7 +84,7 @@ explicacion: Desaparece el signo de cada `+ 0`, de cada `* 1` y de cada `* 0`, y
 
 ## Ejecutar
 
-Es la fórmula que salió al derivar `x * x + 3 * x`. El árbol se encoge desde abajo, según termina cada llamada.
+Es la fórmula que salió al derivar `x * x + 3 * x`. El árbol se encoge desde abajo, según termina cada llamada. Va a quedar `x + x + 3`: juntar las dos x es cosa tuya, en «Cambiar».
 
 ```frases
 2 si isinstance(e, Operacion): `{e}` tiene un signo. Antes de tocarlo hay que limpiar lo de dentro.
@@ -107,9 +107,10 @@ Es la fórmula que salió al derivar `x * x + 3 * x`. El árbol se encoge desde 
 12: El derecho tampoco es {nada}.
 13: Queda solo el izquierdo: `{a}`.
 14: No sobra nada. Hace otra igual, con los dos lados limpios.
+fin si str(valor) == str(e): Devuelve {valor}. No sobraba nada.
 fin si isinstance(valor, Operacion): Devuelve {valor}. Vale lo mismo que `{e}`, y se lee de un vistazo.
 fin si isinstance(valor, str): Devuelve '{valor}'. Solo hacía falta una letra.
-fin: Devuelve {valor}. Era un número, y las letras no contaban.
+fin: Devuelve {valor}. Al final solo era un número.
 ```
 
 ```pregunta
@@ -120,8 +121,9 @@ comprobar: {simplificar(leer_formula(e))}
 acierto si dicha == "0": Sí. Cero veces lo que sea es 0.
 acierto si dicha == str(type(e)(a, b)): Sí, ahí no sobra nada.
 acierto: Sí. Ese número no cambiaba nada.
+fallo si dicha == str(type(e)(a, b)) and isinstance(e, Producto) and 0 in (a, b): Se puede acortar. ¿Cuánto es cero veces algo?
 fallo si dicha == str(type(e)(a, b)): Ahí hay un número que no hace nada. ¿Cuál?
-fallo: Pon un 5 en lugar de la x y haz la cuenta. ¿Da lo mismo?
+fallo: Pon un 5 en lugar de cada letra y haz la cuenta. ¿Da lo mismo?
 ```
 
 Vuelve al primer paso y toca el `*` de `0 * x`, para que sea un `+`. ¿Desaparece la x, como antes?
@@ -130,7 +132,7 @@ Vuelve al primer paso y toca el `*` de `0 * x`, para que sea un `+`. ¿Desaparec
 
 **De dentro afuera.** La línea 4 va antes que todas las demás. Cuando llega el momento de mirar si sobra algo, los dos lados ya están limpios. Así basta con pasar una vez: si arriba sobra algo, se ve en ese momento.
 
-**El número que no hace nada depende del signo.** En una suma es el 0, y en un producto, el 1. La línea 9 lo elige, y las cuatro siguientes sirven para los dos signos. Y en el producto hay otro especial, el 0, que lo borra todo. Por eso se mira antes.
+**El número que no hace nada depende del signo.** En una suma es el 0, y en un producto, el 1. La línea 9 lo elige, y las cuatro siguientes sirven para los dos signos. Y en el producto hay otro especial, el 0, que lo borra todo. Por eso tiene sus propias líneas.
 
 **No cambia nada, hace otra.** La fórmula que recibe sigue entera. La línea 14 construye una nueva con los lados limpios, y `type(e)` evita tener que preguntar si era una suma o un producto.
 
@@ -223,8 +225,8 @@ str(simplificar(leer_formula("( x + 1 ) * ( x + 1 )"))) == str(simplificar(leer_
 ```arreglo
 caso: simplificar(leer_formula("2 * x * 3"))
 pista: En una cadena de productos, el orden da igual. ¿Y si primero los recoges todos, y luego los ordenas tú?
-idea: Recoge todos los trozos unidos por el mismo signo. Los números los va juntando en uno solo, y lo demás, en una lista. Al final lo monta de nuevo, con el número delante.
-prueba: simplificar_numeros_delante(leer_formula("2 * x * 3")) = ( 6 * x ); simplificar_numeros_delante(leer_formula("x + 2 + x + 3")) = ( ( 5 + x ) + x ); simplificar_numeros_delante(leer_formula("( x + 1 ) * 2")) = ( 2 * ( 1 + x ) ); simplificar_numeros_delante(leer_formula("x * 0 * y")) = 0
+idea: Limpia antes los dos lados, como siempre. Después recoge todos los trozos unidos por el mismo signo. Los números los va juntando en uno solo, y lo demás, en una lista. Al final lo monta de nuevo, con el número delante.
+prueba: simplificar_numeros_delante(leer_formula("2 * x * 3")) = ( 6 * x ); simplificar_numeros_delante(leer_formula("x + 2 + x + 3")) = ( ( 5 + x ) + x ); simplificar_numeros_delante(leer_formula("( x + 1 ) * 2")) = ( 2 * ( 1 + x ) ); simplificar_numeros_delante(leer_formula("x + 2 * 3 + 2")) = ( 8 + x ); simplificar_numeros_delante(leer_formula("x * 0 * y")) = 0
 cuesta: Cambia el orden en el que estaba escrita. De `x + 5` sale `5 + x`. Para el ordenador es lo mismo. Para quien la escribió, quizá no.
 ```
 
@@ -237,7 +239,7 @@ caso: str(simplificar(leer_formula("( x + 1 ) * ( x + 1 )"))) == str(simplificar
 pista: Quitar lo que sobra no basta para saber si dos son iguales. Hace falta una forma de escribirlas en la que solo haya una manera. ¿Te suena de la etapa 9?
 idea: La lista de números de un polinomio. Multiplica y suma todo, y se queda con cuántas x al cuadrado hay, cuántas x y cuántos sueltos. Dos fórmulas que valen siempre lo mismo dan la misma lista.
 prueba: en_potencias(leer_formula("( x + 1 ) * ( x + 1 )"), "x") = [1, 2, 1]; en_potencias(leer_formula("x * x + 2 * x + 1"), "x") = [1, 2, 1]; en_potencias(leer_formula("x + 3"), "x") = [1, 3]; en_potencias(leer_formula("x + -1 * x"), "x") = [0]
-cuesta: Solo sirve con una letra. Y no siempre es más corta: con cien veces `( x + 1 )` multiplicado, salen ciento un números enormes.
+cuesta: Solo sirve con una letra. Y no siempre es más corta: con cien veces `( x + 1 )` multiplicado, salen ciento un números, casi todos enormes.
 ```
 
 ```arreglado
@@ -277,11 +279,11 @@ pista: Vuelve a empezar cuando lo de dentro ha cambiado y lo de arriba aún no.
 explicacion: Dentro del paréntesis, al pasar de `0 * x` a 0. Y fuera, al pasar del paréntesis a 1. Cada vez, lo que se quita abajo deja ver algo arriba.
 ```
 
-Mira más partes, y algunas, muchas veces. A cambio, no hay que pensar en qué orden van las reglas: si una destapa otra, ya le tocará en la vuelta siguiente. Con cientos de reglas que se ayudan unas a otras, es lo más seguro.
+Si sobra algo arriba, lo ve enseguida, y no mira lo de dentro. Si sobra abajo, mira las mismas partes más de una vez. A cambio, no hay que pensar en qué orden van las reglas: si una destapa otra, ya le tocará en la vuelta siguiente. Con cientos de reglas que se ayudan unas a otras, es lo más seguro.
 
 ### Las reglas, en una tabla
 
-Las cuatro reglas dejan de ser código y pasan a ser datos: qué hay a la izquierda, qué signo, qué hay a la derecha y qué queda.
+Las reglas del 0 y del 1 dejan de ser código y pasan a ser datos: qué hay a la izquierda, qué signo, qué hay a la derecha y qué queda.
 
 ```variante
 funcion: simplificar_con_reglas
@@ -304,7 +306,7 @@ pista: Recorre la tabla de arriba abajo. ¿Cuál es la primera con un 1 a la der
 explicacion: Las dos primeras son de sumas, la tercera pide el 1 a la izquierda, y la cuarta encaja.
 ```
 
-Es más lenta: mira regla por regla. Pero para añadir una no hace falta tocar el código, y quien no sabe programar puede leer la tabla y decir si falta algo. Es como lo hacen los programas grandes, con las reglas en un archivo aparte.
+Es más lenta: mira regla por regla. Pero para añadir una parecida basta con otra fila, y quien no sabe programar puede leer la tabla y decir si falta algo. Es como lo hacen los programas grandes, con las reglas en un archivo aparte.
 
 ### Cuál usar
 
@@ -320,7 +322,7 @@ Es más lenta: mira regla por regla. Pero para añadir una no hace falta tocar e
 
 ## En la práctica
 
-`sympy` no tiene una función para simplificar. Tiene muchas, y cada una con su idea de lo que es más simple.
+`sympy` no tiene una sola función para simplificar. Tiene muchas, y cada una con su idea de lo que es más simple.
 
 ### Lo que se usa
 
@@ -461,11 +463,11 @@ def lo_que_sobra(formula):
     return signos(formula) - signos(str(simplificar(leer_formula(formula))))
 ```
 
-De 7 cuentas a 2. Y las 5 que se van no cambian nada. Por eso las derivadas se simplifican siempre antes de usarlas.
+De 7 cuentas a 2. Y las 5 que se van no cambian nada. Por eso, si una derivada se va a usar muchas veces, conviene simplificarla antes.
 
 ### Solo sabes algunas cosas
 
-El precio de un envío es `cajas * peso * tarifa + seguro`. Hoy el seguro es gratis y la tarifa es 1. Lo demás aún no se sabe. Escribe `con_lo_que_se_sabe`, que recibe la fórmula en texto y lo que ya se conoce, y devuelve la fórmula que queda.
+El precio de un envío es `cajas * peso * tarifa + seguro`. Hoy el seguro es gratis y la tarifa es 1. Lo demás aún no se sabe. Escribe `con_lo_que_se_sabe`, que recibe la fórmula en texto y un diccionario con lo que ya se conoce. Devuelve la fórmula que queda, limpia con `simplificar`.
 
 ```problema
 clase: Usarlo
@@ -516,11 +518,11 @@ def disfrazar(e):
     return Producto(1, e)
 ```
 
-Tiene la misma forma que `simplificar`: qué hacer con una parte suelta, y qué hacer con un signo cuando sus lados ya están. Y sirve para probarla. Disfrazas una fórmula cualquiera, la simplificas, y tiene que volver la de antes.
+Tiene la misma forma que `simplificar`: qué hacer con una parte suelta, y qué hacer con un signo cuando sus lados ya están. Y sirve para probarla. Disfrazas una fórmula que ya esté limpia, la simplificas, y tiene que volver la de antes.
 
 ### Como en un libro
 
-En un libro nadie escribe `( ( 2 * x ) * ( x + 1 ) )`. Escribe `como_en_un_libro`, que recibe una fórmula en texto y devuelve el texto de la fórmula limpia, con un punto en los productos y los paréntesis justos: `2·x·(x + 1)`.
+En un libro nadie escribe `( ( 2 * x ) * ( x + 1 ) )`. Escribe `como_en_un_libro`, que recibe una fórmula en texto y devuelve el texto de la fórmula limpia, con un punto en los productos y los paréntesis justos: `2·x·(x + 1)`. El punto, `·`, lo puedes copiar de aquí.
 
 Un paréntesis hace falta en un solo caso: cuando dentro de un producto hay una suma.
 

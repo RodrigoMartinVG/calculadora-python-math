@@ -14,13 +14,13 @@ Tienes un huerto de 10 metros por 6. El vecino te deja correr dos vallas, las do
 huerto
 ```
 
-Ganas dos tiras. La de la derecha mide lo que se ha corrido por los 6 metros de ancho. La de abajo, lo que se ha corrido por los 10 de largo. Y queda una esquina. Corre las vallas cada vez menos: la esquina desaparece mucho antes que las tiras. Al final se gana 6 + 10 = **16** por cada metro.
+Ganas dos tiras. La de la derecha mide lo que se ha corrido, multiplicado por los 6 metros de ancho. La de abajo, lo que se ha corrido, multiplicado por los 10 de largo. Y queda una esquina. Corre las vallas cada vez menos: la esquina desaparece mucho antes que las tiras. Al final se gana 6 + 10 = **16** por cada metro.
 
 Eso es una derivada: cuánto cambia algo por cada poquito que cambia otra cosa. En la etapa 5 la medías en un punto, y salía un número. Aquí va a salir una fórmula, y bastan tres reglas:
 
 1. **Una parte suelta.** La x cambia 1 por cada 1. Un número no cambia nunca: 0.
 2. **Una suma.** Lo que cambia un lado, más lo que cambia el otro.
-3. **Un producto.** Las dos tiras: lo que cambia un lado por el otro entero, y al revés.
+3. **Un producto.** Las dos tiras. Una es lo que cambia un lado, multiplicado por el otro lado entero. La otra, al revés.
 
 Con `x * x + 3 * x`:
 
@@ -84,23 +84,23 @@ El árbol de la fórmula. En azul, el camino hasta donde está ahora. Debajo, lo
 3: Deriva cada lado por su cuenta, y suma lo que salga.
 4 si isinstance(e, Producto): `{e}` es un producto: van a salir dos tiras.
 4: Tampoco es un producto. Es una parte suelta.
-5: Primera tira: lo que cambia `{e.a}`, por `{e.b}` entero.
-6: Ya tiene `{una}`. Segunda tira: `{e.a}` entero, por lo que cambia `{e.b}`.
+5: Primera tira: lo que cambia `{e.a}`, multiplicado por `{e.b}` entero.
+6: Ya tiene `{una}`. Segunda tira: `{e.a}` entero, multiplicado por lo que cambia `{e.b}`.
 7: Junta las dos: `{una}` y `{otra}`.
 8 si e == x: Es la {x}. Cambia 1 por cada 1.
 8 si isinstance(e, str): La {e} no es la {x}. Se queda quieta: 0.
 8: Un número no cambia nunca: 0.
 fin si not isinstance(valor, Operacion): Devuelve {valor}. Era una parte suelta, y no había nada que juntar.
-fin: Devuelve {valor}. Cada tira está en su sitio, y nadie ha preguntado cuánto vale la {x}.
+fin: Devuelve {valor}. Es otra fórmula, y nadie ha preguntado cuánto vale la {x}.
 ```
 
 ```pregunta
 5 si not isinstance(e.a, Operacion) and not isinstance(e.b, Operacion): ¿Qué sale de derivar `{e}`?
-opciones: {[str(Producto(int(e.a == x), int(e.b == x))), str(Suma(Producto(int(e.a == x), e.b), Producto(e.a, int(e.b == x)))), str(Suma(int(e.a == x), int(e.b == x)))]}
+opciones: {[str(Suma(Producto(int(e.a == x), e.b), Producto(e.a, int(e.b == x)))), str(Producto(int(e.a == x), int(e.b == x))), str(Suma(int(e.a == x), int(e.b == x)))][:: 1 if e.a == x else -1]}
 respuesta: {str(Suma(Producto(int(e.a == x), e.b), Producto(e.a, int(e.b == x))))}
 comprobar: {"( " + luego(7)["una"] + " + " + luego(7)["otra"] + " )"}
 acierto: Sí, las dos tiras. En cada una cambia un lado, y el otro se queda entero.
-fallo si " * " in dicha: Eso es solo la esquina: lo que cambia un lado por lo que cambia el otro. Faltan las dos tiras.
+fallo si " * " in dicha: Eso es solo la esquina: lo que cambia un lado, multiplicado por lo que cambia el otro. Faltan las dos tiras.
 fallo: Esa es la regla de la suma. Aquí los dos lados se multiplican.
 ```
 
@@ -112,7 +112,7 @@ Toca el `+` de arriba para que sea un `*`. Ahora hay un producto de productos. �
 
 **No calcula nada.** No sabe cuánto vale la x, ni lo pregunta. Cambia unas piezas por otras, y devuelve una fórmula nueva. La de antes sigue como estaba.
 
-**La esquina no aparece.** Es lo que cambia un lado por lo que cambia el otro: un poquito de un poquito. Si las vallas se corren un centímetro, es un cuadrado de un centímetro. Por eso multiplicar las dos derivadas da mal: eso es la esquina, y lo que cuenta son las tiras.
+**La esquina no aparece.** Es lo que cambia un lado, multiplicado por lo que cambia el otro: un poquito de un poquito. Si las vallas se corren un centímetro, es un cuadrado de un centímetro. Por eso multiplicar las dos derivadas da mal: eso es la esquina, y lo que cuenta son las tiras.
 
 **Para qué sirve.** Donde la derivada es positiva, la fórmula sube. Donde es negativa, baja. Y justo arriba del todo, cuando ya no sube y todavía no baja, vale 0. Así se encuentra lo más alto, lo más barato o lo más grande. Es lo que harás en el cierre de esta etapa.
 
@@ -179,15 +179,15 @@ La clase nueva son dos líneas, porque todo lo demás lo hereda. Y la regla no e
 ```limite
 derivar(leer_formula("7"), "x") = 0 | Correcto. Un número solo no cambia.
 derivar(leer_formula("x * y"), "y") = ( ( 0 * y ) + ( x * 1 ) ) | Correcto. Con dos letras, cambia la que se le dice. La otra se queda quieta, como un número.
-len(str(derivar(leer_formula(" * ".join(["x"] * 100)), "x"))) = 41185 | Falla. Son cien x multiplicadas. El resultado es correcto, pero nadie va a leer 41 185 letras.
+len(str(derivar(leer_formula(" * ".join(["x"] * 40)), "x"))) = 6865 | Falla. Son cuarenta x multiplicadas. El resultado es correcto, pero nadie va a leer 6865 letras.
 derivar("x * x", "x") = 0 | Falla. Le has dado el texto, sin leerlo antes. Para ella es una parte suelta que no es la x.
 ```
 
 ```arreglo
-caso: len(str(derivar(leer_formula(" * ".join(["x"] * 100)), "x")))
+caso: len(str(derivar(leer_formula(" * ".join(["x"] * 40)), "x")))
 pista: Muchas veces no hace falta la fórmula. Basta con saber cuánto cambia en un punto. ¿Qué necesitas saber de cada lado para calcular las dos tiras?
 idea: De cada parte, dos números a la vez: lo que vale y lo que cambia. Con los de los dos lados salen los de la suma y los del producto. No se escribe ninguna fórmula.
-prueba: valor_y_cambio(leer_formula("x * x"), "x", {"x": 5}) = (25, 10); valor_y_cambio(leer_formula("x * y"), "x", {"x": 2, "y": 7}) = (14, 7); valor_y_cambio(leer_formula(" * ".join(["x"] * 100)), "x", {"x": 1}) = (1, 100); valor_y_cambio(leer_formula("7"), "x", {"x": 5}) = (7, 0)
+prueba: valor_y_cambio(leer_formula("x * x"), "x", {"x": 5}) = (25, 10); valor_y_cambio(leer_formula("x * y"), "x", {"x": 2, "y": 7}) = (14, 7); valor_y_cambio(leer_formula(" * ".join(["x"] * 40)), "x", {"x": 1}) = (1, 40); valor_y_cambio(leer_formula("7"), "x", {"x": 5}) = (7, 0)
 cuesta: Da la respuesta en un solo punto. Para otro valor de la x hay que recorrer el árbol otra vez. Y hay que decir cuánto vale cada letra.
 ```
 
@@ -269,10 +269,10 @@ si 8: Eso es lo que vale la fórmula. Se pregunta cuánto cambia.
 si 6: Eso es 3 por 2. Las tiras son de x por x.
 si 4: Eso es lo que mide una tira. ¿Cuántas salen?
 pista: Un cubo que crece por tres caras. ¿Cuánto mide cada cara?
-explicacion: Tres caras de 2 por 2. Da casi 12: en realidad, 12,000001. Mirando de cerca siempre queda un poco de esquina.
+explicacion: Tres caras de 2 por 2. Da casi 12: en realidad, 12,000001. Por muy de cerca que se mire, aquí queda un poco de esquina.
 ```
 
-Dos cuentas y ya está, por larga que sea la fórmula. Y funciona aunque no tengas la fórmula, solo un programa que dé números. A cambio, sale un número, no es exacto, y vale para un solo punto.
+Dos cuentas y ya está, sea como sea la fórmula. Y con `derivada`, la de la etapa 5, ni siquiera hace falta tenerla: basta con una función que dé números. A cambio, sale un número, no es exacto, y vale para un solo punto. Aquí, además, no puede haber otras letras, porque no se sabría cuánto valen.
 
 ### Cuál usar
 
@@ -282,7 +282,8 @@ Dos cuentas y ya está, por larga que sea la fórmula. Y funciona aunque no teng
 | Tiene potencias | `derivar_con_potencias`, la de «Cambiar» |
 | Vas a añadir muchas reglas | `derivar_con_match` |
 | Solo necesitas el número, y exacto | `valor_y_cambio`, un arreglo de «Llevar al límite» |
-| No tienes la fórmula, o te vale aproximado | `cambio_de_cerca` |
+| Te vale aproximado, y solo hay una letra | `cambio_de_cerca` |
+| No tienes la fórmula, solo una función | `derivada`, de la etapa 5 |
 | La fórmula la escribe otra persona | `derivar_con_aviso`, el otro arreglo |
 | Hay raíces, senos o divisiones | `sympy.diff`: lo que sigue, «En la práctica» |
 
@@ -359,13 +360,13 @@ explicacion: Pierde, y por muchísimo. La tuya solo pega piezas. `sympy` comprue
 ### Qué límites quita
 
 ```destinos
-len(str(derivar(leer_formula(" * ".join(["x"] * 100)), "x"))) = 41185 → str(sympy.diff(sympy.Symbol("x") ** 100)) = '100*x**99' | Desaparece | Nueve letras.
+len(str(derivar(leer_formula(" * ".join(["x"] * 40)), "x"))) = 6865 → str(sympy.diff(sympy.Symbol("x") ** 40)) = '40*x**39' | Desaparece | Ocho letras.
 derivar("x * x", "x") = 0 → str(sympy.diff("x * x", "x")) = '2*x' | Desaparece | Si le das un texto, lo lee antes. Pero por dentro usa `eval`: solo con textos tuyos.
 ```
 
 ### Una costumbre: comprobar con números lo que has hecho con letras
 
-¿Cómo sabes que una derivada está bien? Mirarla no basta. Pero hay otra manera de llegar al mismo sitio, la de la etapa 5, que no usa ninguna regla. Si las dos coinciden en unos cuantos puntos elegidos al azar, es muy difícil que estén mal las dos:
+¿Cómo sabes que una derivada está bien? Mirarla no basta. Pero hay otra manera de llegar al mismo sitio, la de la etapa 5, que no usa ninguna regla. Si las dos coinciden en unos cuantos puntos, es muy difícil que estén mal las dos:
 
 ```python
 from algoritmos import calcular, derivada, derivar, leer_formula
@@ -394,7 +395,7 @@ Vale para cualquier cosa que se pueda hacer por dos caminos. El segundo puede se
 
 ### Cuándo escribir la tuya
 
-Para derivar fórmulas, `sympy`. Para derivar un programa con millones de números, PyTorch o JAX. Pero el camino de esta ficha se usa en muchos otros sitios: cada vez que unas reglas dicen «si tiene esta forma, cámbialo por esta otra». Así traducen los compiladores, y así corrigen tu código los programas que le dan formato.
+Para derivar fórmulas, `sympy`. Para derivar un programa con millones de números, PyTorch o JAX. Pero el camino de esta ficha se usa en muchos otros sitios: cada vez que unas reglas dicen «si tiene esta forma, cámbialo por esta otra». Así traducen los compiladores, y así arreglan tu código los programas que le dan formato.
 
 ## Resolver
 
@@ -438,7 +439,7 @@ Las dos pueden estar escritas de maneras distintas. Compáralas por lo que valen
 
 ```problema
 clase: Darle la vuelta
-casos: es_su_derivada("x * x * x", "3 * x * x") = True; es_su_derivada("x * x + 7", "2 * x") = True; es_su_derivada("x * x", "x") = False; es_su_derivada("x * x", "3 * x") = False; es_su_derivada("x * x * x", "3 * x") = False; es_su_derivada("5", "0") = True; es_su_derivada("( x + 1 ) * ( x + 1 )", "2 * ( x + 1 )") = True
+casos: es_su_derivada("x * x * x", "3 * x * x") = True; es_su_derivada("x * x + 7", "2 * x") = True; es_su_derivada("x * x", "x") = False; es_su_derivada("x * x", "3 * x") = False; es_su_derivada("x * x", "18") = False; es_su_derivada("x * x * x * x", "12 * x * x + -8 * x") = False; es_su_derivada("x * x * x", "3 * x") = False; es_su_derivada("5", "0") = True; es_su_derivada("( x + 1 ) * ( x + 1 )", "2 * ( x + 1 )") = True
 pista: Este código compara los dos textos. ¿Qué texto sale de derivar `x * x`?
 pista: `( ( 1 * x ) + ( x * 1 ) )` y `2 * x` valen lo mismo, y no se escriben igual. Cambia la x por un número en las dos, calcula, y repite con los demás.
 ```
@@ -464,7 +465,7 @@ Fíjate en el segundo caso. `x * x + 7` y `x * x` tienen la misma derivada, porq
 
 ### ¿Qué número conviene mover?
 
-El precio de una mudanza depende de varias cosas: `cajas * pisos * 2 + km`. Escribe `pendientes`, que recibe la fórmula en texto y lo que vale cada palabra ahora, y dice, para cada una, cuánto cambia el total si solo cambia esa.
+El precio de una mudanza depende de varias cosas: `cajas * pisos * 2 + km`. Escribe `pendientes`, que recibe la fórmula en texto y un diccionario con lo que vale ahora cada palabra. Devuelve otro diccionario: para cada una, cuánto cambia el total si solo cambia esa.
 
 ```problema
 clase: Darle la vuelta

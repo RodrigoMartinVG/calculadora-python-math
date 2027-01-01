@@ -1,10 +1,10 @@
 # Problemas mezclados
 
-Seis problemas de toda la etapa, sin decir de qué ficha sale cada uno. Antes de escribir nada, hazte una pregunta: **¿qué hay aquí dentro de qué?** Un paréntesis dentro de otro, una jugada dentro de otra, una repetición dentro de otra. Si algo lleva dentro cosas como él mismo, ya sabes dos maneras de tratarlo: con un montón o con una función que se llama a sí misma. Al resolver cada uno se dice de dónde venía.
+Seis problemas de la etapa, sin decir de qué ficha sale cada uno. Antes de escribir nada, hazte una pregunta: **¿qué hay aquí dentro de qué?** Un paréntesis dentro de otro, una jugada dentro de otra, una repetición dentro de otra. Si algo lleva dentro cosas como él mismo, ya sabes dos maneras de tratarlo: con un montón o con una función que se llama a sí misma. Al resolver cada uno se dice de dónde venía.
 
 ### Contar átomos
 
-El agua es `H 2 O`: dos átomos de hidrógeno y uno de oxígeno. El número va detrás de lo que cuenta. Y si va detrás de un paréntesis, cuenta todo lo de dentro: en `Ca ( O H ) 2` hay dos de oxígeno y dos de hidrógeno. Escribe `cuantos_atomos`, que recibe una fórmula química con los trozos separados por espacios, y devuelve cuántos átomos hay de cada clase.
+El agua es `H 2 O`: dos átomos de hidrógeno y uno de oxígeno. El número va detrás de lo que cuenta. Y si va detrás de un paréntesis, cuenta todo lo de dentro: en `Ca ( O H ) 2` hay dos de oxígeno y dos de hidrógeno. Escribe `cuantos_atomos`, que recibe una fórmula química con los trozos separados por espacios, y devuelve un diccionario con cuántos átomos hay de cada clase.
 
 ```problema
 casos: cuantos_atomos("H 2 O") = {"H": 2, "O": 1}; cuantos_atomos("Ca ( O H ) 2") = {"Ca": 1, "O": 2, "H": 2}; cuantos_atomos("C H 3 C H 2 O H") = {"C": 2, "H": 6, "O": 1}; cuantos_atomos("Fe 4 ( Fe ( C N ) 6 ) 3") = {"Fe": 7, "C": 18, "N": 18}; cuantos_atomos("O") = {"O": 1}
@@ -148,7 +148,7 @@ def segun_los_parentesis(formula):
 
 ### ¿Salgo o no?
 
-`sol o tren y dinero`. ¿Salgo, si hace sol y no tengo nada más? Con las palabras pasa como con los signos: el `no` va primero, después los `y`, y al final los `o`. Escribe `es_cierto`, que recibe una frase así, que puede llevar paréntesis, y qué es verdad y qué no. Devuelve si la frase es verdad. El `no` va siempre delante de una palabra, y nunca de un paréntesis.
+`sol o tren y dinero`. ¿Salgo, si hace sol y no tengo nada más? Con las palabras pasa como con los signos: el `no` va primero, después los `y`, y al final los `o`. Escribe `es_cierto`, que recibe una frase así, que puede llevar paréntesis, y un diccionario que dice de cada palabra si es verdad. Devuelve si la frase es verdad. El `no` va siempre delante de una palabra, y nunca de un paréntesis.
 
 ```problema
 casos: es_cierto("sol o tren y dinero", {"sol": True, "tren": False, "dinero": False}) = True; es_cierto("( sol o tren ) y dinero", {"sol": True, "tren": False, "dinero": False}) = False; es_cierto("sol y no viento", {"sol": True, "viento": False}) = True; es_cierto("no sol y viento", {"sol": False, "viento": False}) = False; es_cierto("no sol o viento y tren", {"sol": True, "viento": True, "tren": True}) = True; es_cierto("no sol", {"sol": True}) = False; es_cierto("sol o tren", {"sol": True, "tren": True}) = True
@@ -185,7 +185,7 @@ def es_cierto(frase, hechos):
     return calcular(" ".join(cuenta)) > 0
 ```
 
-**Venía de Evaluar expresiones.** No ha hecho falta escribir otra vez lo de los montones: bastaba con traducir. Que `y` sea multiplicar y `o` sumar no es un truco. Lo vio George Boole en 1854, y por eso los valores `True` y `False` son de tipo `bool`. Es también como están hechos los circuitos de un ordenador.
+**Venía de Evaluar expresiones.** No ha hecho falta escribir otra vez lo de los montones: bastaba con traducir. Que `y` sea multiplicar y `o` sumar no es un truco. La idea es de George Boole, de mediados del siglo XIX, y por eso los valores `True` y `False` son de tipo `bool`. Es también como están hechos los circuitos de un ordenador.
 
 ### La recta que roza la curva
 

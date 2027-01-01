@@ -28,7 +28,7 @@ str(leer_formula("2 * x + 3 + 1")) == "( ( ( 2 * x ) + 3 ) + 1 )" = True
 
 ## Predecir
 
-Un cuadro así se llama **árbol**, aunque crezca hacia abajo. Aquí cada signo es un objeto con dos lados, `.a` y `.b`. En cada lado hay un número, una letra u otro signo con sus dos lados.
+Un cuadro así es un **árbol**, como los de la etapa 11. Aquí cada signo es un objeto con dos lados, `.a` y `.b`. En cada lado hay un número, una letra u otro signo con sus dos lados.
 
 El programa es el mismo de la ficha anterior, con un cambio: donde hacía la cuenta, ahora guarda un objeto.
 
@@ -59,7 +59,7 @@ pregunta: ¿Cuántos objetos crea `leer_formula("( ( 4 ) ) * ( 5 + x ) * 2")`?
 respuesta: 3
 comprobar: veces 26 leer_formula("( ( 4 ) ) * ( 5 + x ) * 2")
 si 6: Los paréntesis no crean nada. Mira la línea 28: se quitan y ya está.
-si 7: Los números y las letras se guardan tal cual. Solo son objetos las operaciones.
+si 7: Los números y las letras se guardan tal cual. Aquí solo se crean objetos para las operaciones.
 si 4: Eso son los números y las letras. ¿Cuántos signos los juntan?
 pista: ¿En qué línea se crea uno, y cuándo se llega a ella?
 explicacion: Uno por cada signo: dos productos y una suma. De los tres pares de paréntesis no queda nada, ni hace falta: lo que decían ya está en la forma del árbol.
@@ -82,10 +82,10 @@ Arriba, lo que se lee. Debajo, las partes que ya están hechas, cada una con su 
 17: Dos montones vacíos: las partes ya hechas y los signos que esperan.
 18 si veces[18] > len(texto.split()) + 2: No quedan trozos.
 18: Coge el trozo que viene: `{("( " + texto + " )").split()[veces[18] - 1]}`.
-19 si trozo not in fuerza: `{trozo}` no es un signo.
+19 si trozo not in fuerza: `{trozo}` no está entre los signos que conoce.
 19: `{trozo}` es un signo.
 20 si trozo.isalpha(): `{trozo}` es una letra. La guarda tal cual, sin preguntar cuánto vale.
-20: `{trozo}` es un número. Lo guarda como número.
+20: `{trozo}` no es una letra. Lo guarda como número.
 21 si trozo == "(": Se abre un paréntesis.
 21: No se abre nada.
 22: Lo pone encima de los signos. Lo de debajo espera.
@@ -99,7 +99,8 @@ Arriba, lo que se lee. Debajo, las partes que ya están hechas, cada una con su 
 28: Quita el paréntesis, y no lo guarda en ningún sitio.
 30: Deja el `{trozo}` esperando. Le falta su segundo lado.
 31: Queda una sola parte.
-fin si valor == str(valor): Devuelve '{valor}'. No había nada que juntar.
+fin si isinstance(valor, str): Devuelve '{valor}'. No había nada que juntar.
+fin si isinstance(valor, int): Devuelve {valor}. No había nada que juntar.
 fin: Devuelve {valor}. Es una sola parte, con todas las demás dentro. El signo de fuera es la final.
 ```
 
@@ -108,13 +109,13 @@ fin: Devuelve {valor}. Es una sola parte, con todas las demás dentro. El signo 
 opciones: {["El que espera", "El que llega"]}
 respuesta: {"El que espera" if fuerza[signos[-1]] >= fuerza[trozo] else "El que llega"}
 comprobar: {"El que espera" if linea == 25 else "El que llega"}
-acierto si fuerza[signos[-1]] >= fuerza[trozo]: Sí. Se junta ahora, y todo lo que venga después irá encima.
+acierto si fuerza[signos[-1]] >= fuerza[trozo]: Sí. Se junta ahora, y el `{trozo}` quedará por encima.
 acierto: Sí. El `{trozo}` se hace antes, y el `{signos[-1]}` juntará lo que salga de él.
 fallo si dicha == "El que llega": Lo de abajo se hace antes, y `{trozo}` no es más fuerte que `{signos[-1]}`.
 fallo: Lo de abajo se hace antes, y aquí va antes el `{trozo}`, que es más fuerte.
 ```
 
-Cambia el último `+` por un `*`. ¿Qué signo queda ahora arriba, y dónde ha ido a parar el otro?
+Cambia el primer `*` por un `+`, y el último `+` por un `*`. ¿Qué signo queda ahora arriba, el primero o el último?
 
 ## Entender
 
@@ -124,7 +125,7 @@ Cambia el último `+` por un `*`. ¿Qué signo queda ahora arriba, y dónde ha i
 
 **Una clase que sale de otra.** `Suma` y `Producto` se crean igual y se escriben igual. Solo cambia el signo. Lo que tienen en común está una sola vez, en `Operacion`, y cada una añade lo suyo. Además, se puede preguntar por todas a la vez: `isinstance(e, Operacion)` vale para las dos.
 
-**Por qué se escribe entera.** La línea 7 pone `{self.a}` dentro de un texto. Si ese lado es otra operación, Python tiene que escribirla también, y vuelve a la línea 7 con ella. Así baja hasta los números y las letras.
+**Por qué se escribe entera.** La línea 7 pone `{self.a}` dentro de un texto. Si ese lado es otra operación, Python tiene que escribirla también, y vuelve a la línea 7 con ella. Así baja hasta los números y las letras. Eso tiene un tope: con mil x sumadas, el árbol tiene mil pisos, y Python se para antes de llegar abajo. En la web, bastante antes. A `calcular` le da igual, porque no guarda la forma.
 
 ```lineas
 1: Una clase nueva. Es lo que tienen en común las que vienen después.
@@ -190,7 +191,7 @@ def cuanto_vale(e, x):
     return e
 ```
 
-Seis líneas, y sirve para cualquier fórmula, por larga que sea. Además, el texto solo se lee una vez. Para calcularla con mil valores de x, no hay que volver a buscar quién va con quién.
+Seis líneas, y sirve para fórmulas de cualquier forma. Además, el texto solo se lee una vez. Para calcularla con mil valores de x, no hay que volver a buscar quién va con quién.
 
 ## Llevar al límite
 
@@ -225,9 +226,11 @@ cuesta: Al escribir la fórmula, la resta ya no se reconoce. Y la división sigu
 leer_con_restas
 ```
 
+Tampoco avisa si la fórmula está mal escrita: de `2 x + 3` pierde el 2. Se arregla como en la ficha anterior, comprobando antes que se alternan los números y los signos.
+
 **Ya sabes** guardar algo que lleva dentro otras cosas como él, y de qué sirve que dos clases salgan de una.
 
-**Hoy** lo hace Python con cada archivo antes de ejecutarlo: primero construye el árbol entero de tu programa, y si algo no encaja, es cuando da un `SyntaxError`.
+**Hoy** lo hace Python con tu programa antes de ejecutarlo: primero construye el árbol entero de tu programa, y si algo no encaja, es cuando da un `SyntaxError`.
 
 ## Variantes
 
@@ -330,7 +333,7 @@ Compara con lo tuyo: `left` es tu `.a`, `right` es tu `.b`, y `op`, tu signo.
 
 ### Qué hace distinto
 
-Es el mismo árbol, con más clases. Aquí también los números y las letras son objetos: `Constant` y `Name`. Hay uno para cada cosa que se puede escribir en Python, desde una suma hasta un `for`.
+Es el mismo árbol, con más clases. Aquí también los números y las letras son objetos: `Constant` y `Name`. Hay una para cada cosa que se puede escribir en Python, desde una suma hasta un `for`.
 
 Un programa puede mirar el árbol de otro. Este dice qué funciones usa un código, sin ejecutarlo:
 
@@ -356,7 +359,7 @@ max
 ```python-nuevo
 `ast.walk()`: Recorre todas las partes de un árbol, una a una.
 `ast.Call`: La clase de las llamadas a una función.
-`.func`: En una llamada, la función.
+`.func`: En una llamada, la función. Si es un método, como en `texto.split()`, no tiene `.id`.
 `.id`: En un nombre, el texto con el que está escrito.
 ```
 
@@ -380,7 +383,7 @@ importa:     return [eval(ordenes, {"x": x}) for x in valores]
 prepara: texto = "3 * x * x + 2 * ( x + 5 ) * ( x + 1 ) + 7"
 da: 5 a 100
 al crecer: se dispara
-explicacion: Decenas de veces. `calcular` lee el texto cada vez, y cada vez vuelve a averiguar qué va antes. Con el árbol, eso se hace una sola vez, al principio. Con diez valores se nota menos, porque preparar las órdenes también cuesta.
+explicacion: Unas diez veces. `calcular` lee el texto cada vez, y cada vez vuelve a averiguar qué va antes. Con el árbol, eso se hace una sola vez, al principio. Con diez valores no se gana nada, porque preparar las órdenes también cuesta.
 ```
 
 ```python-nuevo
@@ -530,9 +533,9 @@ Para calcular una, cambia la x en su texto: `calcular(str(e).replace("x", "3"))`
 
 ```problema
 clase: Combinarlo
-casos: valen_lo_mismo(leer_formula("( x + 1 ) * ( x + 1 )"), leer_formula("x * x + 2 * x + 1")) = True; valen_lo_mismo(leer_formula("x * x"), leer_formula("x + x")) = False; valen_lo_mismo(leer_formula("2 * x"), leer_formula("x + x")) = True; valen_lo_mismo(leer_formula("x * x * x + 2 * x"), leer_formula("3 * x * x")) = False; valen_lo_mismo(leer_formula("x"), leer_formula("0")) = False; valen_lo_mismo(leer_formula("4"), leer_formula("4")) = True; valen_lo_mismo(leer_formula("4"), leer_formula("5")) = False
+casos: valen_lo_mismo(leer_formula("( x + 1 ) * ( x + 1 )"), leer_formula("x * x + 2 * x + 1")) = True; valen_lo_mismo(leer_formula("x * x"), leer_formula("x + x")) = False; valen_lo_mismo(leer_formula("2 * x"), leer_formula("x + x")) = True; valen_lo_mismo(leer_formula("x * x * x + 2 * x"), leer_formula("3 * x * x")) = False; valen_lo_mismo(leer_formula("x * x * x * x + 11 * x * x"), leer_formula("6 * x * x * x + 6 * x")) = False; valen_lo_mismo(leer_formula("x"), leer_formula("0")) = False; valen_lo_mismo(leer_formula("4"), leer_formula("4")) = True; valen_lo_mismo(leer_formula("4"), leer_formula("5")) = False
 pista: Este código prueba con el 0, el 1 y el 2. Mira el cuarto caso: coinciden en los tres. ¿Cuántos hay que probar ahí?
-pista: Cuenta las equis de las dos con `str(e).count("x")`, y prueba desde el 0, con un número más que equis haya.
+pista: Cuenta las equis de las dos con `str(e).count("x")`, y prueba desde el 0 tantos números como equis haya, y uno más.
 ```
 
 ```empieza
@@ -556,7 +559,7 @@ def valen_lo_mismo(una, otra):
     return True
 ```
 
-Es una demostración hecha a base de pruebas, y es correcta. Funciona porque las fórmulas con sumas y productos son polinomios, y dos polinomios distintos se cruzan pocas veces. En la última ficha de la etapa hay otro camino: escribir las dos de la misma manera, y comparar.
+Es una demostración hecha a base de pruebas, y es correcta. Funciona porque las fórmulas con sumas y productos son polinomios, y dos polinomios distintos se cruzan pocas veces. Solo puede fallar si los números son enormes: `calcular` usa decimales, y los redondea. En la última ficha de la etapa hay otro camino: escribir las dos de la misma manera, y comparar.
 
 ### Uno que llega, uno que se junta
 

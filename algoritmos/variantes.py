@@ -2948,13 +2948,13 @@ def calcular_por_vueltas(texto):
         fin = trozos.index(")")
         inicio = max(i for i in range(fin) if trozos[i] == "(")
         dentro = " ".join(trozos[inicio + 1 : fin])
-        trozos[inicio : fin + 1] = [str(calcular_por_vueltas(dentro))]
-    for vuelta in ["*", "/"], ["+", "-"]:
+        trozos = trozos[:inicio] + [str(calcular_por_vueltas(dentro))] + trozos[fin + 1 :]
+    for vuelta in [["*", "/"], ["+", "-"]]:
         i = 1
         while i < len(trozos):
             if trozos[i] in vuelta:
                 a, b = float(trozos[i - 1]), float(trozos[i + 1])
-                trozos[i - 1 : i + 2] = [str(operar(a, trozos[i], b))]
+                trozos = trozos[: i - 1] + [str(operar(a, trozos[i], b))] + trozos[i + 2 :]
             else:
                 i += 2
     return float(trozos[0])
@@ -2990,8 +2990,8 @@ def calcular_con_aviso(texto):
     abiertos = 0
     toca_numero = True
     for trozo in texto.split():
-        cierra = trozo in (")", "+", "-", "*", "/")
-        if cierra == toca_numero:
+        va_detras = trozo in (")", "+", "-", "*", "/")
+        if va_detras == toca_numero:
             raise ValueError(f"aquí no puede ir {trozo}")
         if trozo == "(":
             abiertos += 1
@@ -3143,7 +3143,7 @@ def simplificar_numeros_delante(e):
         return e
     numero = 0 if isinstance(e, Suma) else 1
     otras = []
-    por_ver = [e]
+    por_ver = [type(e)(simplificar_numeros_delante(e.a), simplificar_numeros_delante(e.b))]
     while len(por_ver) > 0:
         parte = por_ver.pop()
         if type(parte) is type(e):
@@ -3151,7 +3151,7 @@ def simplificar_numeros_delante(e):
         elif isinstance(parte, int):
             numero = operar(numero, e.signo, parte)
         else:
-            otras.append(simplificar_numeros_delante(parte))
+            otras.append(parte)
     junta = numero
     for otra in otras:
         junta = type(e)(junta, otra)
