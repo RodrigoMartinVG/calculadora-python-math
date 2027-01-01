@@ -1,8 +1,11 @@
 """Los algoritmos de la etapa 11, y lo que se dice de ellos."""
 
 import heapq
+import math
 import random
+import re
 from collections import Counter, deque
+from pathlib import Path
 
 import pytest
 
@@ -244,3 +247,37 @@ def test_a_igual_urgencia_pasa_quien_llego_antes():
     personas = [(suerte.randrange(4), f"p{n}") for n in range(100)]
     por_urgencia = sorted(personas, key=lambda persona: persona[0])  # `sorted` no cambia empates
     assert atender_por_llegada(personas) == [nombre for _, nombre in por_urgencia]
+
+
+def test_lo_que_dicen_las_fichas():
+    """Lo que se afirma de la altura del árbol, de los cumpleaños y de los empates del cierre."""
+
+    def pisos(nodo):
+        return 0 if nodo is None else 1 + max(pisos(nodo.menor), pisos(nodo.mayor))
+
+    def altura(numeros):
+        arbol = ArbolBusqueda(numeros[0])
+        for numero in numeros[1:]:
+            arbol.insertar(numero)
+        return pisos(arbol)
+
+    alturas = [altura(random.Random(s).sample(range(5000), 500)) for s in range(100)]
+    assert 18 < sum(alturas) / len(alturas) < 21
+    assert altura(list(range(500))) == 500
+
+    def coinciden(personas):
+        return 1 - math.prod((365 - k) / 365 for k in range(personas))
+
+    assert coinciden(22) < 0.5 < coinciden(23)
+    assert coinciden(60) > 0.99
+
+    cierre = Path("fichas/etapa-11/cierre.md").read_text()
+    espacio = {}
+    exec(re.search(r"```inicio\n(.*?)```", cierre, re.S)[1], espacio)
+    veces = Counter(espacio["palabras"])
+    con_python = {palabra for palabra, _ in veces.most_common(10)}
+    bien = set(sorted(veces, key=lambda p: (-veces[p], p))[:10])
+    assert bien - con_python == {"con", "las"}
+    assert con_python - bien == {"un", "una"}
+    assert sum(n == 3 for n in veces.values()) == 8
+    assert sum(n > 3 for n in veces.values()) == 5

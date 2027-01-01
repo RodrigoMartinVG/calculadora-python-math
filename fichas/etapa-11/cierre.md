@@ -25,8 +25,6 @@ palabras = texto.lower().replace(",", "").replace(".", "").split()
 ```
 
 ```python-nuevo
-`.lower()`: El mismo texto, en minúsculas.
-`.replace()`: Cambia un trozo de texto por otro, todas las veces que salga.
 `"""…"""`: Un texto que ocupa varias líneas.
 ```
 
@@ -34,41 +32,41 @@ palabras = texto.lower().replace(",", "").replace(".", "").split()
 
 ### Contar y elegir
 
-Son dos preguntas distintas, y cada una tiene su estructura. «¿Cuántas van de esta?» se le pregunta a una tabla. «¿Cuál es la que más sale?», a un montículo. Escribe `mas_repetidas`, que recibe las palabras y cuántas se quieren, y devuelve cada una con las veces que sale. Rellena los dos huecos, escritos `___`.
+Son dos preguntas distintas, y cada una tiene su estructura. «¿Cuántas van de esta?» se le pregunta a una tabla. «¿Cuál es la que menos sale?», a un montículo. Escribe `menos_repetidas`, que recibe las palabras y cuántas se quieren, y devuelve **las que menos salen**, cada una con las veces que sale. Rellena los dos huecos, escritos `___`.
 
 ```problema
-casos: mas_repetidas(["sol", "mar", "sol"], 1) = [("sol", 2)]; mas_repetidas(["b", "a", "b", "a", "c"], 2) = [("a", 2), ("b", 2)]; mas_repetidas(["sol"], 5) = [("sol", 1)]; mas_repetidas([], 3) = []; mas_repetidas(["c", "c", "c", "a", "b", "b"], 3) = [("c", 3), ("b", 2), ("a", 1)]
+casos: menos_repetidas(["sol", "mar", "sol"], 1) = [("mar", 1)]; menos_repetidas(["b", "a", "b", "a", "c"], 2) = [("c", 1), ("a", 2)]; menos_repetidas(["sol"], 5) = [("sol", 1)]; menos_repetidas([], 3) = []; menos_repetidas(["c", "c", "c", "a", "b", "b"], 3) = [("a", 1), ("b", 2), ("c", 3)]
 pista: En el primero, cuántas llevaba esa palabra más una. ¿Y si es la primera vez que sale?
-pista: El montículo da siempre la **menor** pareja, y quieres la que más sale. Ya usaste un truco para eso, con el signo.
+pista: En el segundo va una pareja. El montículo compara por lo primero que tenga: ¿qué hay que poner delante, la palabra o las veces?
 ```
 
 ```empieza
-def mas_repetidas(palabras, cuantas):
+def menos_repetidas(palabras, cuantas):
     cuenta = {}
     for palabra in palabras:
         cuenta[palabra] = ___
     monticulo = Monticulo()
     for palabra, veces in cuenta.items():
-        monticulo.poner((___, palabra))
+        monticulo.poner(___)
     elegidas = []
     while len(elegidas) < cuantas and len(monticulo) > 0:
         veces, palabra = monticulo.quitar()
-        elegidas.append((palabra, -veces))
+        elegidas.append((palabra, veces))
     return elegidas
 ```
 
 ```resuelto
-def mas_repetidas(palabras, cuantas):
+def menos_repetidas(palabras, cuantas):
     cuenta = {}
     for palabra in palabras:
         cuenta[palabra] = cuenta.get(palabra, 0) + 1
     monticulo = Monticulo()
     for palabra, veces in cuenta.items():
-        monticulo.poner((-veces, palabra))
+        monticulo.poner((veces, palabra))
     elegidas = []
     while len(elegidas) < cuantas and len(monticulo) > 0:
         veces, palabra = monticulo.quitar()
-        elegidas.append((palabra, -veces))
+        elegidas.append((palabra, veces))
     return elegidas
 ```
 
@@ -76,7 +74,7 @@ Con las parejas, los empates se arreglan solos: si salen las mismas veces, se co
 
 ## Pista
 
-El texto ya está limpio y partido en palabras. Queda contarlas y sacar diez.
+El texto ya está limpio y partido en palabras. Queda contarlas y sacar diez. El montículo da la pareja **menor**, y aquí quieres las que más salen: ya usaste un truco para eso, con el signo.
 
 Mira qué diez salen antes de darlas por buenas. ¿Esperabas esas?
 
@@ -112,6 +110,6 @@ Ninguna de las diez dice de qué va el libro. *Hidalgo* sale dos veces; *de*, di
 
 Mira cuántas veces sale cada una: 19, 8, 7, 5, 4. Ahora divide 19 entre 2, entre 3, entre 4 y entre 5: 9,5, 6,3, 4,8 y 3,8. Se parece mucho, y no es casualidad. En casi cualquier texto largo, en cualquier idioma, la segunda palabra sale la mitad de veces que la primera; la tercera, un tercio, y así. Se llama **ley de Zipf**, y nadie sabe del todo por qué se cumple.
 
-Con Python son dos líneas: `Counter(palabras).most_common(10)`. Por dentro hay una tabla hash y un montículo, los dos que acabas de usar.
+Con Python es una línea: `Counter(palabras).most_common(10)`. Por dentro hay una tabla hash y un montículo, los dos que acabas de usar. Pero mira los empates: ocho palabras salen tres veces, y solo caben cinco. Python se queda con las que aparecen antes en el texto, y tú, con las primeras del abecedario. Por eso le salen «un» y «una» donde tú tienes «con» y «las».
 
 En esta etapa se preguntaba por qué guardar los mismos datos de otra forma cambia tanto la velocidad. **Porque guardar es adelantar trabajo.** Una lista lo deja todo para cuando preguntas. Una tabla, un árbol o un montículo hacen un poco cada vez que entra algo, y luego contestan casi sin mirar. No hay una mejor que las demás: cada una contesta muy bien **una** pregunta. Por eso se elige al revés de como parece: primero qué le vas a preguntar, y después cómo guardarlo.

@@ -79,7 +79,7 @@ explicacion: Se sale siempre por delante y se entra siempre por detrás. Quien s
 
 ## Ejecutar
 
-Los sitios, en círculo, como en el corro. La marca dice quién va primero. Fíjate en qué se mueve, y en qué no.
+Los sitios, en círculo, como en el corro. La aguja dice quién va primero. A quien se cuenta y no se va se le sienta detrás del último. Con el corro lleno, ese es su mismo sitio; cuando ya falta alguien, es uno de los vacíos. A los demás, ni se les toca.
 
 ```frases
 24: Prepara un corro con {len(personas)} {"sitio" if len(personas) == 1 else "sitios"}, sin nadie.
@@ -94,7 +94,7 @@ Los sitios, en círculo, como en el corro. La marca dice quién va primero. Fíj
 30: {corro.datos[corro.primero]} se va. Su sitio queda libre.
 31 si len(personas) == 0: No hay nadie a quien devolver.
 31: Es {corro.datos[corro.primero]}.
-fin si len(personas) == 5 and cada == 3: Devuelve {repr(valor)}. Lo mismo que en el papel, y sin escribir a nadie dos veces.
+fin si len(personas) == 5 and cada == 3: Devuelve {repr(valor)}. Lo mismo que en el papel, y cada vez se ha movido una sola persona.
 fin: Devuelve {repr(valor)}. De {len(personas)}, no le ha tocado nunca.
 ```
 
@@ -204,7 +204,7 @@ Contando hasta uno, se van en el mismo orden en que llegaron. Es la cola de siem
 quien_queda(["Ana"], 3) = 'Ana' | Correcto. Está sola: queda ella, sin contar nada.
 quien_queda([], 3) = IndexError | Correcto. No hay nadie que pueda quedar, y se detiene.
 quien_queda(["Ana", "Leo", "Eva"], 1000000000) = LIMITE | Falla. Se pone a dar mil millones de vueltas al corro, casi todas para nada.
-[Cola(2).quitar()] = [None] | Falla. La cola está vacía, y al quitar no se queja: da lo que haya escrito en ese sitio. Aquí, `None`. En una cola usada, alguien que ya se había ido.
+[Cola(2).quitar()] = [None] | Falla. La cola está vacía, y al quitar no se queja: da lo que haya escrito en ese sitio. Aquí, `None`; en una cola usada puede ser alguien que ya se había ido. Y apunta que quedan −1: quien llegue después se pierde.
 ```
 
 ```arreglo
@@ -368,7 +368,7 @@ importa:     return corro[0]
 prepara: personas = list(range(n))
 da: 3 a 60
 al crecer: se detiene
-explicacion: Unas diez veces, y siempre las mismas, sean cien o veinte mil. Las dos hacen los mismos turnos; la tuya, con varias líneas de Python en cada uno. Una lista con `.pop(0)` sería mucho peor que las dos, y cada vez más.
+explicacion: Unas diez veces, y siempre las mismas, sean cien o veinte mil. Las dos hacen los mismos turnos; la tuya, con varias líneas de Python en cada uno. Una lista con `.pop(0)` engaña: con mil personas va más deprisa que la tuya, porque mover pocos es muy barato. Con veinte mil tarda decenas de veces más.
 ```
 
 ### Qué límites quita
@@ -538,7 +538,7 @@ No hace falta volver a mirar todo el texto con cada letra. Cada una entra en la 
 
 ### Una fila para varias ventanillas
 
-Una oficina tiene varias ventanillas y una sola fila. Quien va primero pasa a la que antes se queda libre. Todos tardan lo mismo. Escribe `esperas`, que recibe en qué minuto llega cada persona, lo que se tarda en atender a una y cuántas ventanillas hay. Devuelve cuántos minutos espera cada una.
+Una oficina tiene varias ventanillas y una sola fila. Quien va primero pasa a la que antes se queda libre. Todos tardan lo mismo. Escribe `esperas`, que recibe en qué minuto llega cada persona, en orden, lo que se tarda en atender a una y cuántas ventanillas hay. Devuelve cuántos minutos espera cada una.
 
 Las que hacen cola en este código son **las ventanillas**: se guarda a qué hora queda libre cada una.
 

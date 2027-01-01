@@ -3,7 +3,7 @@
 	import { leer } from './numeros.ts';
 	import Tamano from './Tamano.svelte';
 
-	/** quien_queda: los sitios de la cola, en círculo. Quien va primero cambia; los sitios, no. */
+	/** quien_queda: los sitios de la cola, en círculo. Quien pasa al final se sienta en el primer hueco de detrás. */
 	let { recorrido, actual, dicha, alElegir, alCambiar }: PropsFigura = $props();
 
 	const paso = $derived(recorrido.pasos[actual]!);
@@ -17,7 +17,7 @@
 	const frente = $derived(Number(v['corro.primero'] ?? 0));
 	const cuantos = $derived(Number(v['corro.cuantos'] ?? 0));
 	const hechos = $derived(recorrido.pasos.slice(0, actual));
-	/** Cuántas veces ha avanzado la marca: así da vueltas siempre hacia el mismo lado. */
+	/** Cuántas veces ha avanzado la aguja: así da vueltas siempre hacia el mismo lado. */
 	const avances = $derived(hechos.filter(({ linea }) => linea === 29 || linea === 30).length);
 	const fuera = $derived(
 		hechos
@@ -112,7 +112,7 @@
 		/>
 		<Tamano
 			que="Se va el"
-			tamanos={[2, 3, 4, 5]}
+			tamanos={[1, 2, 3, 4, 5]}
 			elegido={cada}
 			alElegir={(n) => cambiar(personas.length, n)}
 		/>

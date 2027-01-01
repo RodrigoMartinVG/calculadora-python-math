@@ -43,6 +43,11 @@ export const diccionario = (texto: string | undefined) =>
 		([, clave = '', valor = '']): [string, string] => [clave, valor]
 	);
 
+/** Las barras que pone Python al escribir un texto: `\'` es una comilla, y `\n`, un salto de línea. */
+const SALTOS: Record<string, string> = { n: '\n', t: '\t', r: '\r' };
+const sinBarras = (texto: string) =>
+	texto.replace(/\\(.)/g, (_, letra: string) => SALTOS[letra] ?? letra);
+
 /** Cualquier lista de Python, con textos y listas dentro: "['a', None]" pasa a ['a', null]. */
 export function leer(texto: string | undefined): unknown {
 	const literales: Record<string, string> = { None: 'null', True: 'true', False: 'false' };
@@ -50,7 +55,7 @@ export function leer(texto: string | undefined): unknown {
 		/'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"|None|True|False|[()]/g,
 		(todo, simple?: string, doble?: string) =>
 			literales[todo] ??
-			(todo === '(' ? '[' : todo === ')' ? ']' : JSON.stringify(simple ?? doble ?? ''))
+			(todo === '(' ? '[' : todo === ')' ? ']' : JSON.stringify(sinBarras(simple ?? doble ?? '')))
 	);
 	try {
 		return JSON.parse(json);

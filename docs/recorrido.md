@@ -1229,13 +1229,13 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Sabrás explicar por qué** para cerrar un paréntesis hay que recordar el último que se abrió.
 - **Se empieza por** cajas dentro de cajas. La última que abres es la primera que hay que cerrar.
 - **Python nuevo:** `pop`, `__len__`.
-- **Dibujo:** la pila, de abajo arriba, y el texto con lo que ya se ha leído. *Pregunta:* ¿Cuál tiene que cerrarse ahora? *Deja tocar:* el texto.
+- **Dibujo:** la pila, de abajo arriba, y el texto con lo que ya se ha leído. *Pregunta:* si ahora se cierra uno, ¿cuál tiene que ser? *Deja tocar:* el texto.
 - **Cambiar:** decir en qué lugar está el fallo (`donde_falla`).
-- **Al límite:** Cien mil paréntesis abiertos a la vez no son un problema. Uno que va entre comillas lo confunde. Quitar de una pila vacía es un error.
+- **Al límite:** Diez mil paréntesis abiertos a la vez no son un problema. Uno que va entre comillas lo confunde. Quitar de una pila vacía es un error.
 - **Se resuelve:** saltarse lo que va entre comillas (`equilibrados_en_codigo`).
 - **Variantes:** con una lista suelta, sin clase (`equilibrados_con_lista`), y borrando parejas hasta que no quede nada (`equilibrados_borrando`).
 - **En la práctica:** una lista de Python ya es una pila. Y para leer datos de verdad, `json`.
-- **Se mide:** un texto con cien mil parejas, con la tuya y con `json.loads`.
+- **Se mide:** listas de hasta diez mil frases en JSON, con la tuya y con `json.loads`.
 - **Una costumbre:** poner nombre a lo que se hace, y no a cómo está hecho.
 - **Resolver:** una calculadora que recibe la operación al final (`calcular_al_reves`), una ruta de carpetas con idas y vueltas (`ruta_corta`), deshacer y rehacer (`deshacer_y_rehacer`) y cuántos días faltan para que haga más calor (`hasta_que_suba`).
 - **Rómpelo:** cierra lo que haya arriba, sin mirar si es su pareja.
@@ -1247,13 +1247,13 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Sabrás explicar por qué** quitar del principio de una lista normal obliga a mover todo, y cómo se evita sin mover a nadie.
 - **Se empieza por** un corro que echa a suertes: se cuenta hasta tres, y a quien le toca, se va. ¿Quién queda?
 - **Python nuevo:** `deque`.
-- **Dibujo:** los sitios en círculo, y una marca que dice quién va primero. Nadie se levanta: se mueve la marca. *Compara:* lo que se mueve con una lista normal y con la cola. *Pregunta:* ¿Quién se va ahora? *Deja tocar:* cuántas personas y hasta cuánto se cuenta.
+- **Dibujo:** los sitios en círculo, y una aguja que dice quién va primero. Quien se cuenta y no se va se sienta detrás del último; a los demás no se les toca. *Compara:* lo que se mueve con una lista normal y con la cola. *Pregunta:* ¿Quién se va ahora? *Deja tocar:* cuántas personas y hasta cuánto se cuenta.
 - **Cambiar:** en qué orden se van (`orden_de_salida`).
-- **Al límite:** Contar hasta mil millones no termina. Quitar cuando está vacía devuelve un dato viejo sin avisar. Llena, se niega.
+- **Al límite:** Contar hasta mil millones no termina. Quitar cuando está vacía devuelve un dato viejo sin avisar, y quien llega después se pierde.
 - **Se resuelve:** no dar vueltas enteras (`quien_queda_contando_mucho`), y una cola que crece al llenarse y avisa si está vacía (`ColaQueCrece`).
 - **Variantes:** con una lista y `pop(0)` (`quien_queda_con_lista`), y sin corro, con una cuenta (`quien_queda_sin_corro`).
 - **En la práctica:** `deque`, con `rotate` y `maxlen`.
-- **Se mide:** un corro de cien mil, con la tuya y con `deque`.
+- **Se mide:** un corro de hasta veinte mil, con la tuya y con `deque`. Con pocas personas gana la lista con `pop(0)`, y se dice.
 - **Una costumbre:** no guardar dos veces lo mismo.
 - **Resolver:** repartir el procesador a ratos (`turnos`), las últimas líneas de un archivo (`las_ultimas`), cuánto se espera en una ventanilla (`esperas`) y la primera letra que no se repite (`primera_sola`).
 - **Rómpelo:** guarda dónde acaba en lugar de cuántos hay, y una cola llena parece vacía.
@@ -1300,14 +1300,14 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 
 - **Sabrás explicar por qué** el orden de llegada decide si es rápido.
 - **Se empieza por** adivinar un número preguntando «¿es más alto?». Cada respuesta quita la mitad. El árbol son las preguntas ya puestas.
-- **Python nuevo:** recursión con objetos, `max` de una lista que puede estar vacía.
+- **Python nuevo:** recursión con objetos.
 - **Dibujo:** el árbol, y por dónde baja cada número. *Enseña el fallo:* con datos ya ordenados se vuelve una lista. *Pregunta:* ¿Debajo de quién se queda? *Deja tocar:* el orden de llegada.
 - **Cambiar:** en cuántas preguntas se encuentra un número (`preguntas_hasta`).
-- **Al límite:** 500 datos al azar caben en unos 20 pisos; ordenados, ocupan 500, y con más de mil se queda sin sitio. Los repetidos se pierden. Sin números, falla.
+- **Al límite:** 500 datos al azar caben en unos 20 pisos; ordenados, ocupan 500 (esto, en «Entender»). Con más de mil ya en orden se queda sin sitio. Los repetidos se pierden. Sin números, falla.
 - **Se resuelve:** barajar antes y contar los repetidos (`ordenar_con_arbol_barajando`).
 - **Variantes:** bajando con un bucle (`ordenar_con_arbol_bajando`), y partiendo por la mitad una lista ordenada (`ordenar_con_mitades`).
 - **En la práctica:** `bisect`, y los índices de las bases de datos, que son árboles más anchos.
-- **Se mide:** guardar en orden, con el árbol y con `insort`.
+- **Se mide:** ordenar, con el árbol y con `sorted`.
 - **Una costumbre:** dibujar un caso muy pequeño antes de escribir.
 - **Resolver:** todo lo que hay entre dos precios sin mirar el resto (`entre`), en qué puesto va cada persona según llega a la meta (`puesto_al_llegar`), saber si un árbol está bien hecho (`bien_puesto`) y en qué orden colgar los números para que quede lo más bajo posible (`en_que_orden`).
 - **Rómpelo:** al bajar por un lado compara siempre con el de arriba del todo.
@@ -1321,11 +1321,11 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Python nuevo:** `heapq`.
 - **Dibujo:** el árbol y, debajo, la misma lista. Son la misma cosa. *Pregunta:* ¿Con quién se cambia? *Deja tocar:* los números.
 - **Cambiar:** los mayores, sin tocar el montículo (`los_mayores`).
-- **Al límite:** Pedir más de los que hay da los que hay. Con dos igual de urgentes entra antes quien va antes en el abecedario. Vacío, da un error que no se entiende.
+- **Al límite:** Pedir más de los que hay da los que hay. Con dos igual de urgentes entra antes quien va antes en el abecedario. Vacío, se detiene.
 - **Se resuelve:** apuntar en qué orden llegó cada uno (`atender_por_llegada`).
 - **Variantes:** ordenando todo (`los_menores_ordenando`), y guardando solo los que hacen falta (`los_menores_de_paso`).
 - **En la práctica:** `heapq`, con `nsmallest` y `merge`.
-- **Se mide:** los diez menores de un millón, con la tuya, con `sorted` y con `heapq`.
+- **Se mide:** los diez menores de hasta cien mil, con la tuya y con `heapq`. Y se dice que `sorted`, si ya están todos, le gana a la tuya.
 - **Una costumbre:** no hacer más de lo que te han pedido.
 - **Resolver:** juntar muchas listas ordenadas (`juntar_listas`), cuántas salas hacen falta (`salas`), unir tablones pagando lo menos posible (`unir_tablones`) y el de en medio según van llegando (`el_de_en_medio`).
 - **Rómpelo:** al bajar se cambia siempre con el de la izquierda.

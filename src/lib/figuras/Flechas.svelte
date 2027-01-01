@@ -155,9 +155,9 @@
 <p>
 	{#if alReves && fallo}
 		{#if perdidas.length}
-			{perdidas.map((n, i) => `${i ? 'al' : 'Al'} ${n}`).join(', ')} ya no {perdidas.length === 1
-				? 'lo apunta nadie: está perdido'
-				: 'los apunta nadie: están perdidos'}. Y el {numeros.at(-1)} se apunta a sí mismo.
+			Desde <code>primero</code> ya no se llega {perdidas.map((n) => `al ${n}`).join(', ')}:
+			{perdidas.length === 1 ? 'está perdido' : 'están perdidos'}. Y el {numeros.at(-1)} se apunta a sí
+			mismo.
 		{:else}
 			El {numeros.at(-1)} se apunta a sí mismo: quien siga las flechas no acabará nunca.
 		{/if}

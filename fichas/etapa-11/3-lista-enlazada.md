@@ -157,6 +157,10 @@ Escribe los números en orden y vuelve a ejecutarlo. Después, al revés. ¿En c
 
 `nodo = nodo.siguiente` es a una cadena lo que `i = i + 1` a una lista. Lo vas a ver en todas partes.
 
+```python-nuevo
+`una = otra = None`: Pone lo mismo en las dos. Si es un objeto, las dos llevan al mismo.
+```
+
 ## Cambiar
 
 Alguien se cansa y se va. Escribe `sin_el`, que recibe los números y cuál se va, y devuelve los demás en orden. Si está repetido, se va uno solo. Si no está, no pasa nada.
@@ -278,7 +282,7 @@ pista: `primero` no es un número de la lista, sino una posición. ¿Dónde est�
 explicacion: El menor es el 9, y está en la posición 1. A partir de ahí, `siguiente` lleva al 3, al 0, al 4 y al 2.
 ```
 
-La lista de números no cambia nunca. Es como funciona la memoria USB, y como se hace en los lenguajes que no tienen objetos.
+La lista de números no cambia nunca. Es como funciona la memoria USB, y como se hacía en los primeros lenguajes, que solo tenían números y listas.
 
 ### Cuál usar
 
@@ -341,7 +345,7 @@ importa:     return orden
 prepara: numeros = random.sample(range(10 * n), n)
 da: 20 a 500
 al crecer: se dispara
-explicacion: Decenas de veces, y cada vez más, **aunque mueva mil números cada vez**. Moverlos es copiar un trozo de memoria de golpe. Recorrer una cadena es ir saltando de un objeto a otro, y hacerlo en Python.
+explicacion: Decenas de veces, y cada vez más, **aunque mueva cientos de números cada vez**. Moverlos es copiar un trozo de memoria de golpe. Recorrer una cadena es ir saltando de un objeto a otro, y hacerlo en Python.
 ```
 
 Es la lección de esta ficha: que algo haga menos cosas no quiere decir que tarde menos. **Hay que medirlo.**
@@ -380,7 +384,7 @@ El 10 se apunta a sí mismo, y el 12 se ha perdido. Las dos líneas estaban bien
 
 ### Cuándo escribir la tuya
 
-Para ordenar, nunca. Una cadena gana cuando **ya tienes el nodo en la mano** y no hay que buscarlo. Es lo que hace `lru_cache`, el que recordaba resultados en la etapa 7: un diccionario le dice dónde está cada uno, y una cadena, cuál lleva más tiempo sin usarse. Cada vez que se usa uno, lo desengancha y lo engancha al final, sin mover a los demás.
+Para ordenar, nunca. Una cadena gana cuando **ya tienes el nodo en la mano** y no hay que buscarlo. Es lo que hace `lru_cache`, el que recordaba resultados en la etapa 7: un diccionario le dice dónde está cada uno, y una cadena, cuál lleva más tiempo sin usarse. Cada vez que se usa uno, lo desengancha y lo engancha al final, sin mover a los demás. Para eso, allí cada nodo sabe también quién va delante de él.
 
 ## Resolver
 
@@ -424,7 +428,7 @@ def dar_la_vuelta(valores):
     return desenlazar(antes)
 ```
 
-Es la costumbre de «En la práctica»: guardar antes de soltar. Este problema se pregunta mucho en entrevistas de trabajo, y casi todo el mundo que falla, falla justo ahí.
+Es la costumbre de «En la práctica»: guardar antes de soltar. Este problema sale mucho en entrevistas de trabajo.
 
 ### El tercero por el final
 
@@ -469,39 +473,33 @@ Dos que avanzan a la vez, con una distancia fija entre ellos, sirven para medir 
 
 ### ¿Se muerde la cola?
 
-Alguien se equivocó con una flecha, y ahora la última apunta a una de las de antes. Quien recorra esa cadena no acabará nunca. Escribe `da_vueltas`, que recibe los valores y a qué posición apunta la última, o `None` si no apunta a nadie. Devuelve si la cadena se muerde la cola, **mirando solo las flechas**.
+Alguien se equivocó con una flecha, y quien recorra la cadena puede que no acabe nunca. Escribe `da_vueltas`, que recibe a qué posición apunta cada nodo, o `None` si no apunta a nadie. Se empieza siempre por el nodo 0. Devuelve si, siguiendo las flechas, se dan vueltas sin fin.
 
 ```problema
 clase: Darle la vuelta
-casos: da_vueltas([1, 2, 3], 0) = True; da_vueltas([1, 2, 3], None) = False; da_vueltas([1, 2], None) = False; da_vueltas([1, 2, 3, 4], 2) = True; da_vueltas([5, 5, 5], None) = False; da_vueltas([7], 0) = True; da_vueltas([7, 8], 1) = True
-pista: Este código se fía de los valores, y dos nodos distintos pueden guardar el mismo. ¿Cómo se pregunta si dos nodos son **el mismo**?
-pista: Con `is`. Y se puede hacer sin guardar nada: dos caminantes, y uno da dos pasos cada vez. Si hay vuelta, el rápido acaba alcanzando al lento por detrás.
+casos: da_vueltas([1, 2, 0]) = True; da_vueltas([1, 2, None]) = False; da_vueltas([1, 2, 3, 2]) = True; da_vueltas([None, 2, 1]) = False; da_vueltas([2, None, 1]) = False; da_vueltas([1, 0, None]) = True; da_vueltas([0]) = True; da_vueltas([1, 1]) = True
+pista: Este código mira si alguna flecha va hacia atrás. Pero puede que a ese nodo no se llegue, y se puede ir hacia atrás y salir. Hay que andar el camino.
+pista: Pon a andar a dos desde el nodo 0, y que uno dé dos pasos cada vez. Si hay vuelta, el rápido acaba alcanzando al lento por detrás: son el mismo nodo, y eso se pregunta con `is`.
 ```
 
 ```empieza
-def da_vueltas(valores, vuelve):
-    nodos = [Nodo(valor, None) for valor in valores]
-    for i in range(len(nodos) - 1):
-        nodos[i].siguiente = nodos[i + 1]
-    if vuelve is not None:
-        nodos[-1].siguiente = nodos[vuelve]
-    vistos = []
-    nodo = nodos[0]
-    while nodo is not None:
-        if nodo.valor in vistos:
+def da_vueltas(flechas):
+    nodos = [Nodo(i, None) for i in range(len(flechas))]
+    for i, flecha in enumerate(flechas):
+        if flecha is not None:
+            nodos[i].siguiente = nodos[flecha]
+    for nodo in nodos:
+        if nodo.siguiente is not None and nodo.siguiente.valor <= nodo.valor:
             return True
-        vistos.append(nodo.valor)
-        nodo = nodo.siguiente
     return False
 ```
 
 ```resuelto
-def da_vueltas(valores, vuelve):
-    nodos = [Nodo(valor, None) for valor in valores]
-    for i in range(len(nodos) - 1):
-        nodos[i].siguiente = nodos[i + 1]
-    if vuelve is not None:
-        nodos[-1].siguiente = nodos[vuelve]
+def da_vueltas(flechas):
+    nodos = [Nodo(i, None) for i in range(len(flechas))]
+    for i, flecha in enumerate(flechas):
+        if flecha is not None:
+            nodos[i].siguiente = nodos[flecha]
     lento = rapido = nodos[0]
     while rapido is not None and rapido.siguiente is not None:
         lento = lento.siguiente
