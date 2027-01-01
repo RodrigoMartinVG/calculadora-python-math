@@ -151,6 +151,13 @@ IGUALES = {
 
 # Lo mismo para los problemas, por el nombre de su función.
 IGUALES_PROBLEMAS = {
+    # Al terminar, todos los paréntesis están cerrados y queda un solo montón.
+    "cuantos_atomos": {"return montones[0] → return montones[-1]"},
+    # Partir por un número deja un lado que no es una cuenta, y de ahí no sale nada.
+    "segun_los_parentesis": {
+        "range(1, len(trozos), 2) → range(1, len(trozos), 1)",
+        "len(trozos) == 1 → len(trozos) <= 1",
+    },
     # Un número más de los que hacen falta.
     "valen_lo_mismo": {"range(equis + 1) → range(equis + 2)"},
     "es_su_derivada": {"range(10) → range(9)", "range(10) → range(11)"},
