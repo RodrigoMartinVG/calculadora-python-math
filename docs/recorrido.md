@@ -1353,7 +1353,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 
 - **Sabrás explicar por qué** retroceder pronto ahorra casi todo el trabajo.
 - **Se empieza por** cuatro reinas en un tablero de cuatro por cuatro, colocadas a mano. La web dice quién ataca a quién.
-- **Python nuevo:** nada, solo lo ya visto.
+- **Python nuevo:** `|` para juntar dos diccionarios, en la costumbre.
 - **Dibujo:** el tablero, con las casillas atacadas en gris, y las reinas que se quitan al volver atrás. *Pregunta:* ¿Dónde cabe la siguiente? Se contesta tocando la casilla. *Compara:* los tableros que habría que mirar poniéndolas todas antes de comprobar. *Deja tocar:* dónde van las primeras.
 - **Cambiar:** contar todas las soluciones (`cuantas_formas`).
 - **Al límite:** Con dos y con tres no hay ninguna, y lo sabe porque ha probado todo lo que podía valer. Con treinta se detiene. Y si le das dos que ya se atacan, sigue como si nada.
@@ -1425,7 +1425,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 
 - **Sabrás explicar por qué** basta un recorrido por cada grupo.
 - **Se empieza por** pueblos después de una nevada. Con algunas carreteras cortadas, ¿cuántas quitanieves hacen falta, si ninguna puede saltar?
-- **Python nuevo:** nada, solo lo ya visto.
+- **Python nuevo:** `|=` con conjuntos.
 - **Dibujo:** los pueblos, con un color y un número por grupo. *Deja tocar:* corta una carretera y mira si se parte. *Pregunta:* ¿Desde qué pueblo se sale otra vez? *Compara:* recorridos que se hacen saliendo de cada pueblo y saliendo solo de los que faltan.
 - **Cambiar:** el grupo más grande (`el_mas_grande`).
 - **Al límite:** Una red vacía no tiene grupos. Con calles de un solo sentido, un pueblo puede salir en dos grupos.
@@ -1443,7 +1443,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 
 - **Sabrás explicar por qué** al sacar el más cercano, su distancia ya es definitiva.
 - **Se empieza por** los mismos pueblos, ya sin nieve, con los minutos de cada carretera. El camino con menos pueblos no es el más rápido.
-- **Python nuevo:** nada. Un diccionario con otros dentro.
+- **Python nuevo:** un diccionario con otros dentro. Y en una variante, `.pop(clave)`.
 - **Dibujo:** el mapa con los minutos, lo decidido y lo que espera en el montículo. *Pregunta:* ¿Qué pueblo queda decidido ahora? *Deja tocar:* los minutos de cada carretera.
 - **Cambiar:** por dónde se va (`por_donde`).
 - **Al límite:** A donde no se llega, no sale. Con un tramo que resta, como la batería de un coche eléctrico cuesta abajo, se equivoca y no avisa. En una ciudad entera se detiene, aunque solo quieras ir a la vuelta de la esquina.

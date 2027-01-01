@@ -5,7 +5,7 @@ entradas: conexiones = [["Alba", "Brea"], ["Brea", "Cima"], ["Duna", "Eras"], ["
 llamada: componentes(grafo(conexiones))
 resumen: Separa una red en los grupos que la forman: dentro de cada uno se llega a todos, y de uno a otro, no.
 aprendes: a partir una red en trozos, y a usar un recorrido como pieza de algo mayor.
-siguiente: Ya sabes adónde se llega y en cuántos pasos. Pero una carretera de montaña y una autopista no se tardan igual en pasar. Cuando cada paso cuesta lo suyo, el camino más corto puede ser otro.
+siguiente: Ya sabes adónde se llega y en cuántos pasos. Pero no se tarda lo mismo por una carretera de montaña que por una autopista. Cuando cada paso cuesta lo suyo, el camino más corto puede ser otro.
 
 ## A mano
 
@@ -117,7 +117,7 @@ Corta la carretera de Brea a Cima. ¿Cuántos grupos esperabas? Mira lo que dice
 
 **El pueblo que se pierde.** Si Cima se queda sin carreteras, no sale en ninguna pareja, y `grafo` no sabe que existe. Para que cuente, hay que dar también los nombres: es lo que hacía `grafo_con_todos`, en la segunda ficha. Cuando cuentes grupos, pregúntate siempre **quién puede faltar en los datos**.
 
-**De dónde viene.** A cada trozo se le llama *componente conexa*. La idea es de los años cuarenta del siglo XIX, cuando Gustav Kirchhoff la necesitó para calcular circuitos eléctricos. El programa, con un recorrido por trozo, lo publicaron John Hopcroft y Robert Tarjan en 1973.
+**De dónde viene.** A cada trozo se le llama *componente conexa*. Mirar así una red viene de lejos: Gustav Kirchhoff lo hizo en 1847 para calcular circuitos eléctricos. El programa, con un recorrido por trozo, lo publicaron John Hopcroft y Robert Tarjan en 1973.
 
 ```lineas
 1: La función de la ficha anterior. Desde aquí hasta la línea 11 no cambia nada.
@@ -417,7 +417,7 @@ Es exactamente lo que hace `label` con una foto. En el segundo mapa, los trozos 
 
 ### Las que no se pueden cortar
 
-El ayuntamiento quiere arreglar las carreteras de una en una, y para eso hay que cortarlas. Escribe `imprescindibles`, que recibe las carreteras y devuelve la lista de las que, al cortarlas, dejan a alguien aislado. En el orden en que están.
+El ayuntamiento quiere arreglar las carreteras de una en una, y para eso hay que cortarlas. Escribe `imprescindibles`, que recibe las carreteras y devuelve la lista de las que, al cortarlas, dejan pueblos entre los que ya no se puede ir. En el orden en que están.
 
 ```problema
 clase: Darle la vuelta
@@ -514,7 +514,7 @@ def unir_gastando_poco(lineas):
     return total
 ```
 
-Coger siempre la más barata casi nunca es lo mejor a la larga: lo viste con las monedas. Aquí sí, y se puede demostrar. El problema lo resolvió primero Otakar Borůvka, en 1926, para llevar la electricidad a los pueblos de Moravia. Este método es de Joseph Kruskal, de 1956.
+Coger siempre la más barata puede salir caro a la larga: lo viste con las monedas. Aquí sí, y se puede demostrar. El problema lo resolvió primero Otakar Borůvka, en 1926, para llevar la electricidad a los pueblos de Moravia. Este método es de Joseph Kruskal, de 1956.
 
 ### Solo los de al lado
 

@@ -58,13 +58,13 @@ Va una entrega por etapa y en orden. Las fichas nacen completas, como en el segu
   - [x] Lo que la web tiene que aprender: una lista de parejas como dato, una función que entrega de uno en uno, y una red que se dibuja sola y se cambia tocándola
   - [x] Ocho reinas, con un tablero que dice quién ataca a quién, y las reinas que se quitan al volver atrás
   - [x] Representar un grafo, con la misma red escrita de tres maneras
-  - [ ] Recorrido en anchura, con un rumor que corre de unos a otros
-  - [ ] Recorrido en profundidad, con una cueva y un taco de notas
-  - [ ] Componentes conexas, con pueblos después de una nevada
-  - [ ] Dijkstra, con los mismos pueblos y los minutos de cada carretera
-  - [ ] Seis problemas mezclados, y el cierre: salir de un laberinto dibujado con letras
-  - [ ] En Consulta, los algoritmos de redes
-  - [ ] Una lectura de principio a fin
+  - [x] Recorrido en anchura, con un rumor que corre de unos a otros
+  - [x] Recorrido en profundidad, con una cueva y un taco de notas
+  - [x] Componentes conexas, con pueblos después de una nevada
+  - [x] Dijkstra, con los mismos pueblos y los minutos de cada carretera
+  - [x] Seis problemas mezclados, y el cierre: salir de un laberinto dibujado con letras
+  - [x] En Consulta, los algoritmos de redes
+  - [x] Una lectura de principio a fin. Encontró 29 cosas, y están corregidas. La más seria: la ficha decía que con montículo se va siempre mucho más deprisa, y en un mapa de calles es al revés
   - [ ] Comprobar lo suyo en Chrome, en Safari y en un teléfono simulado. Lo demás lo comprueba GitHub
 - [ ] Recoger lo que digas del bloque
 

@@ -69,6 +69,7 @@ async function comprobarPractica(texto, fallar) {
 		.flatMap((codigo) => codigo.match(/^(?:import|from) .+$/gm) ?? [])
 		.join('\n');
 	await descargar(importa);
+	const traen = [importa, 'from algoritmos.variantes import *'];
 
 	for (const ventaja of bloques(texto, 'ventaja')) {
 		const todas = (clave) =>
@@ -78,6 +79,8 @@ async function comprobarPractica(texto, fallar) {
 				.map((linea) => linea.slice(clave.length + 2));
 		const llamadas = [...todas('una'), ...todas('otra')];
 		const [trae, prepara] = [todas('importa').join('\n'), todas('prepara').join('\n')];
+		const [compara] = todas('compara');
+		traen.push(trae);
 		const [desde, hasta] = todas('da')[0].split(' a ').map(Number);
 		const [crece] = todas('al crecer');
 		await descargar(trae);
@@ -88,7 +91,9 @@ async function comprobarPractica(texto, fallar) {
 			for (const n of todas('con')[0].split(', ').map(Number)) {
 				const r = pedir('cronometrar', trae, prepara, llamadas, n);
 				if (r.error) return { falla: `con ${n}, ${r.error.tipo}: ${r.error.mensaje}` };
-				if (!r.iguales) return { falla: `con ${n} no dan lo mismo` };
+				const dan = `${trae}\nn = ${n}\n${prepara}\nuna, otra = ${llamadas.join(', ')}`;
+				const iguales = compara ? pedir('mirar', dan, compara).valor === 'True' : r.iguales;
+				if (!iguales) return { falla: `con ${n} no dan lo mismo` };
 				veces.push(r.tiempos[0] / r.tiempos[1]);
 			}
 			const [antes, final] = veces.slice(-2);
@@ -117,7 +122,7 @@ async function comprobarPractica(texto, fallar) {
 		const ahora = linea.split(' | ')[0].split(' → ').at(-1);
 		const corte = ahora.lastIndexOf(' = ');
 		const [expresion, espera] = [ahora.slice(0, corte), ahora.slice(corte + 3)];
-		const { valor, error } = pedir('mirar', importa, expresion);
+		const { valor, error } = pedir('mirar', traen.join('\n'), expresion);
 		if ((error?.tipo ?? valor) !== espera)
 			fallar(`${expresion} da ${error?.tipo ?? valor}, y no ${espera}`);
 		ejemplos++;

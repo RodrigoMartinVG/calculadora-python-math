@@ -109,7 +109,7 @@ Une a Ana con Nico y mira qué cambia en cada una de las tres. Después, separa 
 
 **Por qué un diccionario.** En la etapa anterior viste que encuentra un nombre sin mirar los demás. Cada nombre lleva a una lista, y en esa lista está justo lo que se busca, ni uno más.
 
-**Por qué dos veces.** «Ana conoce a Leo» está en la lista de Ana y en la de Leo. Parece repetir, y lo es: se gasta el doble de papel para no tener que leer al revés nunca. Si se borra de una, hay que borrarlo de la otra.
+**Por qué dos veces.** «Ana conoce a Leo» está en la lista de Ana y en la de Leo. Parece una repetición, y lo es: se gasta el doble de papel para no tener que leer al revés nunca. Si se borra de una, hay que borrarlo de la otra.
 
 **De dónde viene.** En 1736, Euler se preguntó si se podían cruzar los siete puentes de la ciudad de Königsberg sin repetir ninguno. Se dio cuenta de que daba igual el plano, las calles y las distancias: solo importaba **qué estaba unido con qué**. A los puntos se les llama *nodos*, y a las líneas, *aristas*.
 
@@ -171,7 +171,7 @@ caso: grafo([["Ana", "Leo"], ["Leo", "Ana"]])
 pista: ¿Qué hay en Python donde una cosa no puede estar dos veces?
 idea: Un conjunto en lugar de cada lista. Añadir a quien ya está no hace nada.
 prueba: grafo_sin_repetir([["Ana", "Leo"], ["Leo", "Ana"]]) = {'Ana': {'Leo'}, 'Leo': {'Ana'}}; len(grafo_sin_repetir([["Ana", "Leo"], ["Ana", "Eva"], ["Eva", "Ana"]])["Ana"]) = 2
-cuesta: Un conjunto no guarda el orden. Si se recorre la red, no se sabe por quién se empieza, y dos veces seguidas puede salir distinto.
+cuesta: Un conjunto no guarda el orden. Con nombres, no se sabe qué vecino va primero, y al abrir Python otra vez puede salir distinto.
 ```
 
 ```arreglado
@@ -250,7 +250,7 @@ pista: ¿Cuántas casillas hay? ¿Y cuántos unos pone cada pareja?
 explicacion: 36 casillas menos dos por pareja. Con 1000 personas que conocen a 10 cada una, la tabla tiene un millón de casillas, y 990 000 son ceros.
 ```
 
-Gasta mucho, pero contesta al instante a otra pregunta: «¿se conocen estos dos?» es mirar **una casilla**. Y como es una matriz, se puede multiplicar. Al cuadrado dice por cuántos caminos de dos pasos se llega de uno a otro: lo de las potencias de la etapa 9.
+Gasta mucho, pero contesta al instante a otra pregunta: «¿se conocen estos dos?» es mirar **una casilla**. Y como es una matriz, se puede multiplicar. Al cuadrado dice por cuántos caminos de dos pasos se llega de uno a otro, como en el cierre de la etapa 3.
 
 ```datos
 1000 * 1000 - 1000 * 10 = 990000
@@ -322,7 +322,7 @@ explicacion: Aquí pierde: también está escrita en Python, y guarda más cosas
 ```destinos
 grafo([["Ana", "Leo"], ["Leo", "Ana"]]) = {'Ana': ['Leo', 'Leo'], 'Leo': ['Ana', 'Ana']} → len(nx.Graph([["Ana", "Leo"], ["Leo", "Ana"]])["Ana"]) = 1 | Desaparece | Con un diccionario dentro de otro no cabe dos veces.
 "Nico" in grafo([["Ana", "Leo"]]) = False → "Nico" in nx.Graph([["Ana", "Leo"]]) = False | Sigue | Nadie puede saber que falta alguien. Hay que decirlo: `red.add_node("Nico")`.
-nx.Graph([["Ana", "Leo", 5]]) = TypeError | Aparece | No entiende un número suelto. Los minutos de una carretera se dan con otra función, `.add_weighted_edges_from()`.
+nx.Graph([["Ana", "Leo", 5]]) = NetworkXError | Aparece | No entiende un número suelto. Los minutos de una carretera se dan con otra función, `.add_weighted_edges_from()`.
 ```
 
 ### Una costumbre: dar forma a los datos al entrar, una sola vez
@@ -386,7 +386,7 @@ def la_mas_conocida(conexiones):
     return max(red, key=lambda nombre: len(red[nombre]))
 ```
 
-A cuántos está unido un punto se le llama su **grado**. En casi todas las redes de verdad, unos pocos puntos tienen muchísimo y los demás, muy poco: por eso un rumor corre tanto.
+A cuántos está unido un punto se le llama su **grado**. En muchas redes de verdad, como las de amistades, unos pocos puntos tienen muchísimo y los demás, muy poco: por eso un rumor corre tanto.
 
 ### Quién enlaza aquí
 
@@ -463,11 +463,11 @@ Casi todo se puede mirar como una red si se dice **cuándo están unidas dos cos
 
 ### Te presento a alguien
 
-Las redes sociales te proponen gente que quizá conozcas. Escribe `te_presento`, que recibe las parejas y un nombre, y devuelve a quién presentarle: alguien a quien **no conoce** y con quien tiene más amistades en común. Si no hay nadie, `None`. Si hay empate, quien salga antes.
+Las redes sociales te proponen gente que quizá conozcas. Escribe `te_presento`, que recibe las parejas y un nombre, y devuelve a quién presentarle: alguien a quien **no conoce** y con quien tiene más amistades en común. Si no hay nadie, `None`. Si hay empate, quien salga antes al leer las listas de tus conocidos, una tras otra.
 
 ```problema
 clase: Combinarlo
-casos: te_presento([["Ana", "Leo"], ["Leo", "Eva"]], "Ana") = "Eva"; te_presento([["Ana", "Leo"], ["Ana", "Luz"], ["Leo", "Eva"], ["Leo", "Hugo"], ["Luz", "Hugo"]], "Ana") = "Hugo"; te_presento([["Ana", "Leo"], ["Leo", "Eva"], ["Eva", "Ana"]], "Ana") = None; te_presento([["Ana", "Leo"]], "Ana") = None; te_presento([["Leo", "Eva"], ["Ana", "Leo"]], "Eva") = "Ana"; te_presento([["Ana", "Leo"], ["Ana", "Luz"], ["Leo", "Luz"], ["Luz", "Eva"]], "Ana") = "Eva"
+casos: te_presento([["Ana", "Leo"], ["Leo", "Eva"]], "Ana") = "Eva"; te_presento([["Ana", "Leo"], ["Ana", "Luz"], ["Leo", "Eva"], ["Leo", "Hugo"], ["Luz", "Hugo"]], "Ana") = "Hugo"; te_presento([["Ana", "Leo"], ["Leo", "Eva"], ["Eva", "Ana"]], "Ana") = None; te_presento([["Ana", "Leo"]], "Ana") = None; te_presento([["Leo", "Eva"], ["Ana", "Leo"]], "Eva") = "Ana"; te_presento([["Ana", "Leo"], ["Ana", "Luz"], ["Leo", "Luz"], ["Luz", "Eva"]], "Ana") = "Eva"; te_presento([["Ana", "Leo"], ["Ana", "Luz"], ["Luz", "Hugo"], ["Leo", "Eva"]], "Ana") = "Eva"
 pista: Este código mira a los conocidos de tus conocidos. Pero entre ellos hay gente que no hace falta presentarte. ¿Quién?
 pista: Los que ya conoces. Además de no ser tú, no puede estar en `red[quien]`.
 ```
@@ -498,7 +498,7 @@ def te_presento(conexiones, quien):
     return max(comunes, key=lambda nombre: comunes[nombre])
 ```
 
-Mira cuánto se lee: las listas de tus conocidos, y nada más. En una red de mil millones de personas, siguen siendo unos cientos de listas.
+Mira cuánto se lee con la red ya hecha: las listas de tus conocidos, y nada más. En una red de mil millones de personas, siguen siendo unos cientos de listas.
 
 ### Hoja en blanco
 

@@ -185,6 +185,7 @@ Se busca hacia delante y se lee hacia atrás, como en la subsecuencia de la etap
 ```limite
 distancias(grafo([["Ana", "Leo"], ["Hugo", "Nico"]]), "Ana") = {'Ana': 0, 'Leo': 1} | Correcto. Hugo y Nico no salen. No es un descuido: no se enteran nunca.
 max(distancias(grafo([[n, n + 1] for n in range(9000)]), 0).values()) = 9000 | Correcto. 9001 personas en fila, y el último se entera el día 9000. Como no se llama a sí misma, no hay tope de llamadas.
+distancias(grafo([["Ana", "Leo"]]), "Eva") = KeyError | Correcto. Eva no está en la red, y no se inventa nada.
 distancias({"Ana": ["Leo"]}, "Ana") = KeyError | Falla. Ana conoce a Leo, pero la red no tiene lista para Leo. Pasa mucho cuando las flechas van en un solo sentido y las escribe otra persona.
 ```
 
@@ -203,7 +204,7 @@ distancias_de_ida
 
 **Ya sabes** encontrar el camino con menos pasos en cualquier red, aunque haya millones de caminos.
 
-**Hoy** lo usa cualquier juego en el que un personaje te persigue sorteando paredes. Y el bote de pintura de un programa de dibujo: la mancha crece por igual hacia todos los lados hasta que topa con un borde.
+**Hoy** lo usan muchos juegos en los que un personaje te persigue sorteando paredes. Y el bote de pintura de un programa de dibujo: la mancha crece por igual hacia todos los lados hasta que topa con un borde.
 
 ## Variantes
 
@@ -268,10 +269,10 @@ Si solo interesa una persona, no hace falta avisar a todo el mundo. Se sale de l
 ```variante
 funcion: distancia_por_los_dos_lados
 tipo: Para casos difíciles
-mide: veces que pregunta = 8; listas que lee = 11
+mide: listas que lee = 6; listas que lee = 13
 llama: distancia_por_los_dos_lados(grafo(conexiones), inicio, "Nico")
 datos: [["Ana", "Leo"], ["Ana", "Eva"], ["Leo", "Luz"], ["Eva", "Hugo"], ["Luz", "Hugo"], ["Hugo", "Nico"]], "Ana"; [["Ana", "Leo"], ["Ana", "Eva"], ["Leo", "Luz"], ["Eva", "Hugo"], ["Luz", "Hugo"], ["Hugo", "Nico"]], "Luz"
-iguales: True
+iguales: any("Nico" in pareja for pareja in conexiones)
 compara: una.get("Nico") == otra
 ```
 

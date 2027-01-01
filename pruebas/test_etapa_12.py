@@ -5,6 +5,7 @@ import os
 import random
 import subprocess
 import sys
+import timeit
 from itertools import permutations
 from pathlib import Path
 
@@ -130,6 +131,24 @@ def test_las_distancias_por_todos_los_caminos():
     assert distancias_de_ida({"A": ["B"]}, "A") == {"A": 0, "B": 1}
 
 
+def test_desde_los_dos_lados_se_leen_menos_listas():
+    """Quien busca a alguien a seis pasos, con diez conocidos nuevos cada vez, lee muchas menos."""
+    leidas = []
+
+    class Apunta(dict):
+        def __getitem__(self, quien):
+            leidas.append(quien)
+            return super().__getitem__(quien)
+
+    red = Apunta(grafo([[(n - 1) // 10, n] for n in range(1, 11111)]))
+    fin = 11110
+    assert distancia_por_los_dos_lados(red, 1111, fin) == distancias(dict(red), 1111)[fin]
+    ahora = len(leidas)
+    leidas.clear()
+    distancias(red, 1111)
+    assert ahora * 20 < len(leidas)
+
+
 def test_los_recorridos_pasan_una_vez_por_cada_sitio():
     for _ in range(300):
         red = red_suelta()
@@ -197,7 +216,36 @@ def test_el_que_menos_tarda_por_todos_los_caminos():
             faltan = dijkstra(red, fin)
             assert dijkstra_hacia(red, 0, fin, faltan.get) == lejos[fin]
             assert dijkstra_hacia(red, 0, fin, lambda p, f=faltan: f[p] // 2) == lejos[fin]
+            # Y con cualquier número que no se pase, aunque cambie mucho de un punto al de al lado.
+            sueltos = {punto: suerte.randint(0, faltan[punto]) for punto in red}
+            assert dijkstra_hacia(red, 0, fin, sueltos.get) == lejos[fin]
     assert dijkstra_hacia({"A": {}, "B": {}}, "A", "B", lambda punto: 0) is None
+
+
+def test_cuando_gana_mirarlos_todos_y_cuando_el_monticulo():
+    """Depende de cuántos hay apuntados a la vez, como dice la ficha."""
+    lado, muchos = 50, range(1, 4000)
+    calles = [
+        [(f, c), (f + baja, c + 1 - baja), suerte.randint(1, 9)]
+        for f in range(lado)
+        for c in range(lado)
+        for baja in (0, 1)
+        if f + baja < lado and c + 1 - baja < lado
+    ]
+    todos = [[a, b, suerte.randint(1, 99)] for a in range(150) for b in range(a)]
+    vuelos = [[k, suerte.randrange(k), suerte.randint(1, 60)] for k in muchos for _ in range(3)]
+
+    def cuanto_mas_tarda(carreteras, inicio):
+        red = mapa(carreteras)
+        con, sin = (
+            min(timeit.repeat(lambda f=f: f(red, inicio), number=1, repeat=4))
+            for f in (dijkstra, dijkstra_sin_monton)
+        )
+        return con / sin
+
+    assert cuanto_mas_tarda(calles, (0, 0)) > 1
+    assert cuanto_mas_tarda(todos, 0) > 5
+    assert cuanto_mas_tarda(vuelos, 0) < 0.6
 
 
 def test_cuando_un_tramo_resta():
@@ -206,6 +254,8 @@ def test_cuando_un_tramo_resta():
     assert dijkstra_corrigiendo(subiendo, "Puerto")["Valle"] == 3
     with pytest.raises(ValueError):
         dijkstra_corrigiendo({"A": {"B": -1}, "B": {"A": -1}}, "A")
+    # A B no le han puesto su lista, y no por eso hay una vuelta que mejore siempre.
+    assert dijkstra_corrigiendo({"A": {"B": 4}}, "A") == {"A": 0, "B": 4}
 
 
 def test_lo_que_se_puede_medir_con_dos_jarras():

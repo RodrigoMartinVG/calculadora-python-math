@@ -2781,7 +2781,10 @@ def distancia_por_los_dos_lados(red, inicio, fin):
         if len(borde) > len(otro_borde):
             vistos, otros = otros, vistos
             borde, otro_borde = otro_borde, borde
-        borde = {vecino for actual in borde for vecino in red[actual]} - vistos
+        nuevos = set()
+        for actual in borde:
+            nuevos = nuevos | set(red[actual])
+        borde = nuevos - vistos
         pasos += 1
         if len(borde & otros) > 0:
             return pasos
@@ -2888,7 +2891,7 @@ def dijkstra_sin_monton(red, inicio):
 
 def dijkstra_corrigiendo(red, inicio):
     lejos = {inicio: 0}
-    for vuelta in range(len(red)):
+    for vuelta in range(len(red) + 1):
         cambia = False
         for uno in red:
             for otro, minutos in red[uno].items():
@@ -2901,15 +2904,15 @@ def dijkstra_corrigiendo(red, inicio):
 
 
 def dijkstra_hacia(red, inicio, fin, falta):
-    decididos = set()
+    mejor = {}
     pendientes = Monticulo()
     pendientes.poner((falta(inicio), 0, inicio))
     while len(pendientes) > 0:
         parece, total, actual = pendientes.quitar()
         if actual == fin:
             return total
-        if actual not in decididos:
-            decididos.add(actual)
+        if total < mejor.get(actual, math.inf):
+            mejor[actual] = total
             for vecino, minutos in red[actual].items():
                 pendientes.poner((total + minutos + falta(vecino), total + minutos, vecino))
     return None

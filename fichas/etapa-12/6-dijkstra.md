@@ -28,7 +28,7 @@ Con la cola de la ficha del rumor ganaría el camino **con menos carreteras**: A
 - El más cercano ahora es **Brea**, a 5. Desde ahí, Duna a 9.
 - Después **Duna**, a 9, y Eras pasa de 11 a 10.
 
-**Ahora tú.** Ponen un semáforo entre Cima y Brea, y ahora se tarda 6. ¿Por dónde vas a Eras? ¿Y cuánto tardas?
+**Ahora tú.** Arreglan la carretera de Alba a Brea, y ahora se tarda 4. ¿Por dónde vas a Eras? ¿Y cuánto tardas?
 
 ```datos
 dijkstra(mapa([["Alba", "Brea", 7], ["Alba", "Cima", 3], ["Cima", "Brea", 2], ["Brea", "Duna", 4], ["Cima", "Eras", 8], ["Duna", "Eras", 1]]), "Alba")["Eras"] == 10 = True
@@ -58,13 +58,13 @@ Y el programa es el de siempre. Ahora lo que falta por mirar está en tu **mont�
 ```
 
 ```predecir
-pregunta: Con el semáforo, de Cima a Brea se tardan 6 minutos en vez de 2. ¿Cuánto se tarda ahora de Alba a Eras?
+pregunta: Con los minutos del principio, ponen un semáforo entre Cima y Brea, y se tardan 6 en vez de 2. ¿Cuánto se tarda ahora de Alba a Eras?
 respuesta: 11
 comprobar: da dijkstra(mapa([["Alba", "Brea", 7], ["Alba", "Cima", 3], ["Cima", "Brea", 6], ["Brea", "Duna", 4], ["Cima", "Eras", 8], ["Duna", "Eras", 1], ["Eras", "Faro", 5]]), "Alba")["Eras"]
 si 10: Eso era antes del semáforo.
 si 12: Ese es un camino de verdad, por Brea y Duna. Hay otro un minuto mejor.
 si 14: Por Cima y Brea ya no compensa. ¿Y sin pasar por Brea?
-pista: Hay tres caminos. Por Cima directo, por Brea directo, y por Cima y Brea. Suma cada uno.
+pista: Hay tres que pueden ganar. Por Cima directo, por Brea directo, y por Cima y Brea. Suma cada uno.
 explicacion: Por Cima son 3 + 8 = 11. Un semáforo en una carretera cambia el camino entero, y no solo ese tramo.
 ```
 
@@ -129,7 +129,11 @@ Toca los 8 minutos de Cima a Eras y bájalos. ¿A partir de qué número deja de
 
 **Por qué es el mismo programa.** Compáralo con los de las otras dos fichas. Sale algo de lo pendiente, se mira si es nuevo, y se apuntan sus vecinos. Con una cola sale **el primero que entró**, y se avanza por pasos. Con una pila, **el último**, y se va hasta el fondo. Con un montículo, **el menor**, y se avanza por minutos. Si todas las carreteras tardaran lo mismo, el montículo y la cola darían el mismo resultado.
 
-**Lo que necesita.** Que ningún tramo reste. Si se pudiera llegar a un sitio y ganar tiempo, lo decidido dejaría de ser definitivo.
+**Lo que necesita.** Que ningún tramo reste. Si se pudiera llegar a un sitio y ganar tiempo, lo decidido dejaría de ser definitivo. Y una sola carretera entre cada dos pueblos: si le das dos, `mapa` se queda con la última que lee, aunque sea la peor.
+
+```datos
+mapa([["Alba", "Brea", 3], ["Alba", "Brea", 7]])["Alba"]["Brea"] == 7 = True
+```
 
 **De dónde viene.** Edsger Dijkstra lo pensó en 1956, en la terraza de un café de Ámsterdam, en unos veinte minutos y sin papel. Lo enseñó con un mapa de 64 ciudades de los Países Bajos, y lo publicó tres años después, en dos páginas y media.
 
@@ -234,7 +238,7 @@ dijkstra_hacia
 
 **Ya sabes** encontrar el mejor camino en cualquier red en la que moverse cueste algo: minutos, dinero, batería o miedo.
 
-**Hoy** los navegadores parten de esta idea, con mucho trabajo hecho de antemano para contestar al instante. Y cada mensaje que envías cruza una red en la que los aparatos deciden así por dónde mandarlo.
+**Hoy** los navegadores parten de esta idea, con mucho trabajo hecho de antemano para contestar al instante. Y en muchas redes de ordenadores, los aparatos deciden así por dónde mandar cada mensaje.
 
 ## Variantes
 
@@ -267,7 +271,11 @@ pista: ¿Cuántos pueblos hay que decidir?
 explicacion: Una por pueblo. Parecen pocas, pero cada una mira todos los apuntados. Con diez mil pueblos pueden ser millones de miradas.
 ```
 
-Hace menos apuntes, y a cambio busca. En un mapa pequeño, o en uno donde casi todos están unidos con casi todos, es igual de buena. En uno de carreteras, con pocas por pueblo, gana el montículo, y por mucho.
+Hace menos apuntes, y a cambio busca. Cuál gana depende de **cuántos hay apuntados a la vez**:
+
+- En unas calles en cuadrícula son pocos: se avanza como una mancha, y solo está apuntado el borde. Con unos miles de cruces, esta va mejor.
+- Si casi todos están unidos con casi todos, también gana esta, y por mucho. El montículo se llena de apuntes repetidos.
+- En una red revuelta, como la de los vuelos, enseguida está apuntado casi todo. Ahí gana el montículo, y cuanto más grande es, por más.
 
 ### Un reloj
 
@@ -279,7 +287,7 @@ tipo: Otra idea
 mide: apuntes que salen = 7; apuntes que salen = 7
 datos: [["Alba", "Brea", 7], ["Alba", "Cima", 3], ["Cima", "Brea", 2], ["Brea", "Duna", 4], ["Cima", "Eras", 8], ["Duna", "Eras", 1], ["Eras", "Faro", 5]], "Alba"; [["A", "B", 9], ["A", "C", 6], ["A", "D", 3], ["D", "C", 1], ["C", "B", 1]], "A"
 llama: dijkstra_minuto_a_minuto(mapa(carreteras), inicio)
-iguales: True
+iguales: all(minutos >= 1 and minutos == int(minutos) for _, _, minutos in carreteras)
 ```
 
 ```predecir
@@ -293,7 +301,7 @@ pista: El último coche llega en el minuto 120. ¿Y el primer minuto, cuál es?
 explicacion: Del 0 al 120 van 121, y solo en tres ha pasado algo. Si en vez de minutos fueran segundos, trabajaría sesenta veces más para lo mismo.
 ```
 
-Con números pequeños y enteros va muy bien, y no necesita montículo. Con decimales no sirve. El montículo hace lo mismo que este reloj, pero **salta directamente al siguiente minuto en el que pasa algo**.
+Con números pequeños y enteros va muy bien, y no necesita montículo. Con decimales, o con un tramo de 0 minutos, no acaba nunca: el reloj pasa de largo. El montículo hace lo mismo que este reloj, pero **salta directamente al siguiente minuto en el que pasa algo**.
 
 ### Cuál usar
 
@@ -303,8 +311,8 @@ Con números pequeños y enteros va muy bien, y no necesita montículo. Con deci
 | Todos cuestan lo mismo | `distancias`, la del rumor: con una cola basta |
 | Algún tramo resta | `dijkstra_corrigiendo`, el arreglo de «Llevar al límite» |
 | Vas a un solo sitio y sabes por dónde cae | `dijkstra_hacia`, el otro arreglo |
-| El mapa es pequeño, o casi todos están unidos con todos | `dijkstra_sin_monton` |
-| Los costes son enteros y pequeños | `dijkstra_minuto_a_minuto` |
+| El mapa es pequeño o en cuadrícula, o casi todos están unidos con todos | `dijkstra_sin_monton` |
+| Los costes son enteros, de 1 en adelante, y pequeños | `dijkstra_minuto_a_minuto` |
 | El mapa es enorme | `shortest_path`, de SciPy. Es lo que sigue, «En la práctica» |
 
 ## En la práctica
@@ -397,7 +405,7 @@ Para un mapa de verdad, nunca: hay librerías y servicios que llevan años afin�
 
 ## Resolver
 
-Cuatro problemas, de menos a más, y al final una función con un fallo, para romperla. No hacen falta para seguir.
+Cuatro problemas, de menos a más, y al final una función con un fallo, para romperla. No hacen falta para seguir. En todos, entre dos sitios hay como mucho un camino directo, y entre dos ciudades, un vuelo en cada sentido.
 
 ### El viaje más barato
 

@@ -2206,7 +2206,7 @@ DE_VARIANTES = {
     >>> dijkstra_sin_monton({"A": {"B": 5, "C": 9}, "B": {"C": 3}, "C": {}}, "A")
     {'A': 0, 'B': 5, 'C': 8}
 
-    Es como se publicó en 1959. Con pocos puntos va igual de bien.""",
+    Es como se publicó en 1959. Con pocos puntos, o con casi todos unidos, va incluso mejor.""",
     "dijkstra_minuto_a_minuto": """Lo que cuesta llegar a cada punto, con un reloj.
 
     >>> dijkstra_minuto_a_minuto({"A": {"B": 5, "C": 9}, "B": {"C": 3}, "C": {}}, "A")

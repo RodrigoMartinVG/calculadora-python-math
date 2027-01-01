@@ -40,7 +40,7 @@ def colorear(fronteras, colores, pintados):
     return None
 ```
 
-**Venía de Ocho reinas.** Cambia la reina por un país, la columna por un color y el ataque por la frontera. Lo demás es igual: probar, seguir, y **volver atrás** si no sale. Con cuatro colores se puede pintar cualquier mapa. Se sospechaba desde 1852, y se demostró en 1976, con un ordenador que revisó casi dos mil casos. Sirve también para poner exámenes: cada asignatura es un país, cada hora, un color, y hay frontera si alguien va a las dos.
+**Venía de Ocho reinas.** Cambia la reina por un país, la columna por un color y el ataque por la frontera. Lo demás es igual: probar, seguir, y **volver atrás** si no sale. Con cuatro colores se puede pintar cualquier mapa en el que cada país sea de una sola pieza. Se sospechaba desde 1852, y se demostró en 1976, con un ordenador que revisó casi dos mil casos. Sirve también para poner exámenes: cada asignatura es un país, cada hora, un color, y hay frontera si alguien va a las dos.
 
 ### Cuatro litros justos
 

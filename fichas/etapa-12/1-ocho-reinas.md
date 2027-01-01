@@ -72,7 +72,7 @@ explicacion: Cuatro con la primera en la esquina, y las cuatro buenas: 1, 3, 0 y
 pregunta: En un tablero de {n} por {n} están puestas {puestas}. ¿En cuántas casillas de la fila siguiente cabe otra?
 comprobar: da sum(cabe({puestas}, c) for c in range({n}))
 con: 4, [0, 2]; 5, [0]; 6, [0]; 8, [0]; 8, [3]; 6, [0, 2]; 7, [3]
-pista: Cada reina quita su columna y, a cada lado, la diagonal: tantas columnas más allá como filas haya en medio.
+pista: Cada reina quita su columna y, a cada lado, la diagonal: tantas columnas más allá como filas más abajo esté.
 explicacion: Quita de la fila las columnas de todas las puestas y sus dos diagonales. Algunas coinciden, y otras se salen del tablero.
 ```
 
@@ -122,7 +122,7 @@ Fija tú la primera en la otra esquina. ¿Y si fijas dos que ya se atacan?
 
 **Nadie quita la reina.** Busca en el código dónde se quita, y no está. `puestas + [columna]` hace una lista **nueva** para la llamada siguiente. La de esta llamada no ha cambiado. Así que, al volver, todo está como estaba.
 
-**De dónde viene.** Es un acertijo de una revista de ajedrez de 1848. Gauss le dedicó unos ratos y encontró 72 soluciones; son 92. A esta manera de buscar se le llama **vuelta atrás**, *backtracking* en inglés, y es la que usan muchos programas para hacer horarios, completar sudokus o leer un texto con una expresión regular.
+**De dónde viene.** Es un acertijo de una revista de ajedrez de 1848. Gauss le dedicó unos ratos y encontró 72 soluciones; son 92. A esta manera de buscar se le llama **vuelta atrás**, *backtracking* en inglés, y es la que usan muchos programas para hacer horarios, completar sudokus o encajar piezas.
 
 ```datos
 16 * 10**6 < 8**8 < 17 * 10**6 = True
@@ -244,7 +244,7 @@ si 24: Se para al encontrarlo.
 si 6: Esos son los que empiezan por 0. Faltan los que empiezan por 1.
 si 10: Cuenta también el bueno.
 pista: Hay seis que empiezan por 0. Después, [1, 0, 2, 3], [1, 0, 3, 2], [1, 2, 0, 3]…
-explicacion: Los seis que empiezan por 0 y cinco de los que empiezan por 1. Y antes de mirar el primero ya los había escrito los 24.
+explicacion: Los seis que empiezan por 0 y cinco de los que empiezan por 1. Y antes de mirar el primero ya había escrito los 24.
 ```
 
 Con 8 mira 2843 tableros, y antes escribe los 40 320. Con 12 habría que escribir 479 millones. Comprobar al final solo sirve si hay pocos.
@@ -610,7 +610,7 @@ casos: reinas(5, []) = [0, 2, 4, 1, 3]; reinas(1, []) = [0]; reinas(3, []) = Non
 rompe: 4, []
 vale: 1 <= n <= 8 and puestas == [] | Un tablero de 1 a 8, y ninguna puesta.
 pista: ¿Con qué tamaño se vio en «A mano» que la primera casilla que vale no sirve?
-pista: Con 4. Y también con 6, con 7 y con 8.
+pista: No hace falta probarlos todos. Falla en la mitad de los tamaños de 1 a 8, y uno de ellos es el tablero en el que empezó la ficha.
 ```
 
 ```rota

@@ -115,7 +115,7 @@ Abre un pasillo de la Sima a la Salida y vuelve a ejecutarlo. ¿Llega antes? ¿Y
 
 **Por qué no da vueltas sin fin.** Al coger una nota, lo primero es mirar si ahí ya se ha estado. Hay notas repetidas, una por pasillo y lado, pero cada sitio se pisa **una sola vez**.
 
-**Para qué sirve ir tan a ciegas.** Si la cueva es de verdad y hay que andarla, es lo mejor que hay: de un sitio al siguiente se retrocede poco. Con el orden de la cola, habría que cruzar la cueva de lado a lado. Y cuando da igual el orden, porque solo importa **a qué se llega**, las dos valen lo mismo.
+**Para qué sirve ir tan a ciegas.** Si la cueva es de verdad y hay que andarla, casi siempre se anda menos: de un sitio al siguiente se retrocede poco. Con el orden de la cola, habría que cruzar la cueva de lado a lado una y otra vez. Y cuando da igual el orden, porque solo importa **a qué se llega**, las dos valen lo mismo.
 
 **De dónde viene.** Charles Trémaux, un ingeniero francés del siglo XIX, lo ideó para salir de los laberintos: una marca en el suelo al entrar en cada pasillo, y nunca pasar más de dos veces por el mismo. En los años setenta, Robert Tarjan y John Hopcroft resolvieron con él, y muy deprisa, un montón de preguntas sobre redes.
 
@@ -170,7 +170,7 @@ def hasta_la_salida(red, inicio, salida):
 ```limite
 list(recorrer(grafo([["A", "B"], ["B", "C"], ["C", "A"]]), "A")) = ['A', 'C', 'B'] | Correcto. Es una vuelta cerrada, y no se pierde. Pero a B, que estaba al lado, llega el último y por el camino largo.
 list(recorrer(grafo([[n, n + 1] for n in range(9000)]), 0))[-1] = 9000 | Correcto. 9000 pasillos hacia dentro, y las notas caben de sobra.
-[len(list(paseo)) for paseo in [recorrer(grafo([["A", "B"], ["B", "C"]]), "A")] * 2] = [3, 0] | Falla. Es el mismo paseo, usado dos veces. La primera da 3 sitios. La segunda ya no queda nada, y no avisa.
+[len(list(paseo)) for paseo in [recorrer(grafo([["A", "B"], ["B", "C"]]), "A")] * 2] = [3, 0] | Falla. Es el mismo paseo, usado dos veces. La primera da 3 sitios. A la segunda ya no queda nada, y no avisa.
 ```
 
 ```arreglo
@@ -188,7 +188,7 @@ Y si lo que importa es lo cerca que está cada cosa, este recorrido no sirve. Pa
 
 **Ya sabes** recorrer cualquier red sin perderte, y parar en cuanto encuentras lo que buscas.
 
-**Hoy** tu ordenador lo hace cada vez que buscas un archivo por su nombre, o cuando te dice cuánto ocupa una carpeta: entra en la primera, en la primera de dentro, y así hasta el fondo.
+**Hoy** tu ordenador lo hace cuando te dice cuánto ocupa una carpeta: entra en la primera, en la primera de dentro, y así hasta el fondo.
 
 ## Variantes
 
