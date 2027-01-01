@@ -19,6 +19,7 @@
 	import PythonNuevo from './PythonNuevo.svelte';
 	import Ventaja from './Ventaja.svelte';
 	import ArbolAMano from '#lib/figuras/ArbolAMano.svelte';
+	import CuadroAMano from '#lib/figuras/CuadroAMano.svelte';
 	import MonticuloAMano from '#lib/figuras/MonticuloAMano.svelte';
 	import ReinasAMano from '#lib/figuras/ReinasAMano.svelte';
 	import RumorAMano from '#lib/figuras/RumorAMano.svelte';
@@ -39,7 +40,8 @@
 		arbol: ArbolAMano,
 		monticulo: MonticuloAMano,
 		reinas: ReinasAMano,
-		rumor: RumorAMano
+		rumor: RumorAMano,
+		cuadro: CuadroAMano
 	};
 </script>
 

@@ -136,7 +136,7 @@ function extraerFunciones(modulo: string, funciones: string[], donde: string) {
 	const codigo = funciones
 		.map((funcion) => {
 			const suyo = trozos.find((trozo) =>
-				new RegExp(`^(@.+\\n)*(def ${funcion}\\(|class ${funcion}:)`).test(trozo)
+				new RegExp(`^(@.+\\n)*(def ${funcion}\\(|class ${funcion}[(:])`).test(trozo)
 			);
 			if (!suyo) throw new Error(`${donde}: no existe la función «${funcion}»`);
 			return suyo.trimEnd();

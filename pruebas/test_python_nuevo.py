@@ -58,6 +58,7 @@ PALABRAS = {
     ast.Try: "try",
     ast.Continue: "continue",
     ast.Break: "break",
+    ast.AnnAssign: "El tipo de un dato",
     ast.IfExp: "elegir en una línea",
 }
 # Lo que se entiende sin explicarlo: nombres, números, sumar y restar.
@@ -191,7 +192,8 @@ def funciones(codigo):
     """Las que se definen, y también las clases, con lo que guardan y saben hacer sus objetos."""
     nombres = set(re.findall(r"^(?:def|class) (\w+)", codigo, re.M))
     suyo = re.findall(r"self\.(\w+) = |^    def (\w+)", codigo, re.M)
-    return nombres | {f".{guarda or hace}()" for guarda, hace in suyo}
+    comun = re.findall(r"^class .+:\n    (\w+) = ", codigo, re.M)  # un dato de la clase entera
+    return nombres | {f".{guarda or hace}()" for guarda, hace in suyo} | {f".{x}()" for x in comun}
 
 
 def explica(ficha):

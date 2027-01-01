@@ -1511,7 +1511,7 @@ Los números de una fórmula son números, y las letras, textos. Solo las cuenta
 - **En la práctica:** `ast`, con el que Python lee tu código.
 - **Se mide:** fórmulas cada vez más largas, con la tuya y con `ast.parse`.
 - **Una costumbre:** dejar que Python escriba lo de siempre, con `@dataclass`.
-- **Resolver:** cuántas rondas hacen falta si se calcula a la vez todo lo que se puede (`rondas`), escribirla con el signo al final (`al_final`), cambiar una letra por otra fórmula (`poner_en_lugar`) y si dos fórmulas valen siempre lo mismo (`valen_lo_mismo`).
+- **Resolver:** cuántas rondas hacen falta si se calcula a la vez todo lo que se puede (`cuantos_minutos`), escribirla con el signo al final (`al_final`), cambiar una letra por otra fórmula (`poner_en_lugar`) y si dos fórmulas valen siempre lo mismo (`valen_lo_mismo`).
 - **Rómpelo:** al llegar un signo junta solo una vez.
 
 ### 13.3 Derivación simbólica

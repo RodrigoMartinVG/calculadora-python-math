@@ -315,7 +315,14 @@ def test_las_preguntas_se_contestan_con_lo_que_pasa_despues(ficha):
             for suyo, v in uno["datos"].items():
                 setattr(objeto, suyo, objetos[v] if isinstance(v, int) else eval(v, sabe))
         señalados = {k: objetos[cual] for k, cual in dibujo["variables"].items()}
-        return {k: eval(v, sabe) for k, v in exacto.items()} | señalados
+        return {k: valer(v, sabe) for k, v in exacto.items()} | señalados
+
+    def valer(escrito, sabe):
+        """Una fórmula con letras, como `( x + 3 )`, se queda como está: aquí la x no vale nada."""
+        try:
+            return eval(escrito, sabe)
+        except NameError:
+            return escrito
 
     def luego(linea):
         """Las variables la próxima vez que se llega a esa línea."""

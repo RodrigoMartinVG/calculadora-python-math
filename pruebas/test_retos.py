@@ -151,6 +151,8 @@ IGUALES = {
 
 # Lo mismo para los problemas, por el nombre de su función.
 IGUALES_PROBLEMAS = {
+    # Un número más de los que hacen falta.
+    "valen_lo_mismo": {"range(equis + 1) → range(equis + 2)"},
     # Los signos quedan en el mismo orden, de menos a más fuerte.
     "con_parentesis": {
         f"fuerza = {SIN_POTENCIA} → fuerza = {SIN_POTENCIA | cambio}"

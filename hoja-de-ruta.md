@@ -426,7 +426,7 @@ El orden del 3 al 7 puede cambiar con lo que diga tu prueba. La regla es la de s
 | 10. Restos y secretos | 8 de 8 |
 | 11. Estructuras por dentro | 6 de 6 |
 | 12. Explorar | 6 de 6 |
-| 13. Símbolos y árboles | 0 de 4 |
+| 13. Símbolos y árboles | 2 de 4 |
 | 14. Azar | 0 de 6 |
 | 15. Movimiento | 0 de 6 |
 | 16. Grandes datos | 0 de 7 |

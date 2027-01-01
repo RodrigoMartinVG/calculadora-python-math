@@ -241,7 +241,10 @@ export type LibreriaExplicada = (typeof librerias)[number];
 /** Cómo se escribe para usarlo: `mcd(a, b)`. Una clase recibe lo que pide su `__init__`. */
 function firmar(nombre: string, codigo: string) {
 	const desde = (que: string) => codigo.slice(codigo.indexOf(que));
-	const pide = /^class /m.test(desde(`class ${nombre}:`))
+	const suya = new RegExp(`^class ${nombre}(?:\\((\\w+)\\))?:`, 'm').exec(codigo);
+	// Si sale de otra, como `Suma(Operacion)`, se crea igual que ella.
+	if (suya?.[1]) return firmar(suya[1], codigo).replace(suya[1], nombre);
+	const pide = suya
 		? /def __init__\(self, (.+)\):/.exec(desde(`class ${nombre}:`))
 		: /^def \w+\((.*)\):/.exec(desde(`def ${nombre}(`));
 	return `${nombre}(${pide?.[1] ?? ''})`;

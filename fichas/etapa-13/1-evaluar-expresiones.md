@@ -520,7 +520,7 @@ Solo se usan `+`, `-` y `*`. En cada hueco se prueban en ese orden, y el que cam
 
 ```problema
 clase: Combinarlo
-casos: llegar_a([1, 2, 3], 7) = "1 + 2 * 3"; llegar_a([1, 2, 3], 6) = "1 + 2 + 3"; llegar_a([2, 3, 4], 2) = "2 * 3 - 4"; llegar_a([1, 2, 3, 4], 11) = "1 - 2 + 3 * 4"; llegar_a([5, 5], 7) = None; llegar_a([4], 4) = "4"
+casos: llegar_a([1, 2, 3], 7) = "1 + 2 * 3"; llegar_a([1, 2, 3], 6) = "1 + 2 + 3"; llegar_a([2, 3, 4], 2) = "2 * 3 - 4"; llegar_a([1, 2, 3, 4], 11) = "1 + 2 * 3 + 4"; llegar_a([9, 2, 3, 4], -1) = "9 + 2 - 3 * 4"; llegar_a([5, 5], 7) = None; llegar_a([4], 4) = "4"
 pista: Este código pone el mismo signo en todos los huecos. ¿Cuántas cuentas distintas hay con tres números? ¿Y cómo saldrían las de tres números a partir de las de dos?
 pista: Guarda una lista con todas las cuentas que se pueden hacer con los primeros números. Al llegar uno nuevo, cada una se convierte en tres: con `+`, con `-` y con `*`.
 ```
