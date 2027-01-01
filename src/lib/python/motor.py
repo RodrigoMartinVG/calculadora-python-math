@@ -877,7 +877,8 @@ def leer_entrada(escrita):
         valor = ast.literal_eval(nodo)
     except ValueError, SyntaxError:
         return escrita, None
-    return repr(valor), "texto" if isinstance(valor, str) else forma(valor)
+    dato = repr(valor).strip("()") if isinstance(valor, complex) else repr(valor)
+    return dato, "texto" if isinstance(valor, str) else forma(valor)
 
 
 def leer_entradas(entradas, ejemplos):

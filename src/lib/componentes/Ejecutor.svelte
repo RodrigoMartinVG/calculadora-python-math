@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte';
 	import FlaskConical from '@lucide/svelte/icons/flask-conical';
 	import { llenar, type Algoritmo } from '#lib/fichas.ts';
-	import { cifras, resumir } from '#lib/figuras/numeros.ts';
+	import { cifras, MUY_LARGO, resumir } from '#lib/figuras/numeros.ts';
 	import { llevarAlLaboratorio } from '#lib/llevar.ts';
 	import { avisarDeMiles, explicar, explicarEntrada, mensajeDe } from '#lib/python/errores.ts';
 	import { python, type Recorrido as Datos } from '#lib/python/python.svelte.ts';
@@ -33,7 +33,7 @@
 	const cuenta = $derived.by(() => {
 		if (!recorrido) return '';
 		const { expresion, resultado } = recorrido;
-		if (expresion.length <= 60) return `${expresion} = ${resultado}`;
+		if (expresion.length <= 60) return `${expresion} = ${resumir(resultado ?? '', MUY_LARGO)}`;
 		const nombres = algoritmo.entradas.map(({ nombre }) => nombre);
 		return `${llenar(algoritmo.llamada, nombres)} = ${resumir(resultado ?? '')}`;
 	});

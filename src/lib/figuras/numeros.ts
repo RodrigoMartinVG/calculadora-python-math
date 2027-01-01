@@ -98,6 +98,12 @@ export function resumir(texto: string, tope = 44) {
 	return `[${elementos.slice(0, 3).join(', ')}, …] (${elementos.length} elementos)`;
 }
 
+/** Desde cuántas letras un resultado ya no se lee: llena la pantalla. */
+export const MUY_LARGO = 160;
+/** La última frase, con el resultado abreviado si es muy largo. */
+export const abreviar = (frase: string, resultado: string) =>
+	frase.replace(resultado, () => resumir(resultado, MUY_LARGO));
+
 /** El tipo de un valor y, si es una lista de números, cuánto mide: `list 2 × 2` o `list de 3`. */
 export function tipoYMedida(tipo: string, forma: string | null | undefined, texto: string) {
 	if (!texto.endsWith(']')) return tipo; // se cortó por ser muy larga

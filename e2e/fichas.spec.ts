@@ -187,6 +187,27 @@ const FICHAS = {
 		"encadenar(sigue, estado, pasos, semilla) = ['el', 'gato', 'duerme', …] (13 elementos)",
 		'en 12 vueltas'
 	],
+	'metodo-de-euler': [
+		'euler(lambda t, y: -0.1 * (y - 20), 90, 0, 20, 5) = [90, 62.0, 45.2, 35.120000000000005, 29.072000000000003, 25.4432]',
+		'en 5 vueltas'
+	],
+	'runge-kutta': [
+		'runge_kutta(lambda t, y: -0.1 * (y - 20), 90, 0, 20, 5) = [90, 66.928, 51.4605312, 41.09114011648, 34.13950033408819, 29.479121023972723]',
+		'en 5 vueltas'
+	],
+	'sistemas-de-ecuaciones-diferenciales': [
+		'simular(f, estado, t0, t1, pasos) = 21 filas de 2',
+		'en 20 vueltas'
+	],
+	'mapa-logistico': [
+		'logistico(2.8, 0.2, 20) = [0.2, 0.44799999999999995, 0.6924288, …] (21 elementos)',
+		'en 20 vueltas'
+	],
+	'diagrama-de-bifurcacion': [
+		'bifurcacion(2.8, 3.92, 15) = [(2.8, [0.6429]), (2.88, [0.6528]), (2.96, [0.6622]), …] (15 elementos)',
+		'en 15 vueltas'
+	],
+	'mandelbrot-y-julia': ['se_escapa(0.4+0.4j, 30) = 9', 'en 10 vueltas'],
 	'subarreglo-maximo': ['mejor_tramo([2, -5, 4, -1, 3, -6, 5, -2]) = 6', 'en 8 vueltas'],
 	'juego-de-la-vida': ['vida(tablero) = 5 filas de 5', 'en 5 vueltas, más 25 del bucle de dentro']
 };
@@ -733,7 +754,8 @@ test('una etapa entera no dice que falte nada', async ({ page }) => {
 		[8, 5],
 		[9, 5],
 		[10, 8],
-		[14, 6]
+		[14, 6],
+		[15, 6]
 	] as const) {
 		await page.goto(`aprender/${etapa}`);
 		const fichas = page.locator('main li').filter({ has: page.getByRole('link') });
@@ -1403,6 +1425,117 @@ test('un dato se arrastra, y se pide otro paseo y otra frase @telefono', async (
 	await tocar('Otra frase');
 	await paso.press('End');
 	await expect(escena.locator('.frases')).toContainText('duerme . el');
+	expect(await fuera(page)).toEqual([]);
+	await revisar(page);
+});
+
+test('el tiempo avanza a mano: un café, un columpio, un estanque, un grifo y una cuenta @telefono', async ({
+	page
+}) => {
+	const mesa = page.getByRole('main');
+	const pulsar = (name: string) => mesa.getByRole('button', { name, exact: true }).click();
+	/** La primera vez puede que la página no esté lista: se repite hasta que conteste. */
+	const empezar = async (ficha: string, boton: string, dice: string) => {
+		await page.goto(`fichas/${ficha}/a-mano`);
+		await expect(async () => {
+			await pulsar(boton);
+			await expect(mesa).toContainText(dice, { timeout: 500 });
+		}).toPass();
+	};
+
+	await empezar('metodo-de-euler', '10 min', 'Minuto 10: está a 20');
+	await pulsar('10 min');
+	await expect(mesa).toContainText('Te sale a 20. El de verdad, la línea fina, acaba a 29,5.');
+	await revisar(page);
+
+	await empezar(
+		'sistemas-de-ecuaciones-diferenciales',
+		'Una décima después',
+		'El A iba hacia arriba'
+	);
+	await pulsar('Una décima después');
+	await expect(mesa).toContainText('2 décimas de segundo después.');
+	await revisar(page);
+
+	await empezar('mapa-logistico', 'Pasa un año', 'Año 1: 0,4');
+	await pulsar('3,9');
+	await expect(mesa).toContainText('Año 0: 0,2');
+	for (let i = 0; i < 2; i++) await pulsar('Pasa un año');
+	await expect(mesa).toContainText('Año 2: 0,915');
+	await revisar(page);
+
+	await page.goto('fichas/diagrama-de-bifurcacion/a-mano');
+	await expect(async () => {
+		await mesa.getByRole('slider').press('End');
+		await expect(mesa).toContainText('Ningún rato se repite.', { timeout: 500 });
+	}).toPass();
+	await revisar(page);
+
+	await empezar('mandelbrot-y-julia', '−1', '0 × 0 − 1 = ?');
+	for (let i = 0; i < 8; i++) await pulsar('Otra vuelta');
+	await expect(mesa).toContainText('Ahí sigue. ¿Hasta cuándo esperas?');
+	await pulsar('0,5');
+	for (let i = 0; i < 5; i++) await pulsar('Otra vuelta');
+	await expect(mesa).toContainText('Se escapa.');
+	await revisar(page);
+});
+
+test('lo que se simula se cambia en el dibujo, y se ve moverse @telefono', async ({ page }) => {
+	const escena = page.locator('.escena');
+	const resultado = page.locator('.resultado');
+	const paso = page.getByRole('slider', { name: 'Paso' });
+	const tocar = (name: string) => escena.getByRole('button', { name, exact: true }).click();
+
+	await page.goto('fichas/metodo-de-euler/ejecutar');
+	await expect(resultado).toContainText('0, 20, 5)');
+	await tocar('10');
+	await expect(resultado).toContainText('0, 20, 10)');
+	await escena.getByRole('slider', { name: 'Al empezar hay' }).press('End');
+	await expect(resultado).not.toContainText('(y - 20), 90,');
+
+	await page.goto('fichas/runge-kutta/ejecutar');
+	await expect(resultado).toContainText('0, 20, 5)');
+	await tocar('2');
+	await expect(resultado).toContainText('0, 20, 2)');
+
+	await page.goto('fichas/sistemas-de-ecuaciones-diferenciales/ejecutar');
+	await expect(resultado).toContainText('21 filas de 2');
+	await tocar('50');
+	await expect(resultado).toContainText('51 filas de 2');
+	await paso.press('End');
+	await tocar('Verlo moverse');
+	await expect(escena.getByRole('button', { name: 'Parar' })).toBeVisible();
+	await revisar(page);
+
+	await page.goto('fichas/mapa-logistico/ejecutar');
+	await expect(resultado).toContainText('logistico(2.8, 0.2, 20)');
+	await tocar('40');
+	await expect(resultado).toContainText('logistico(2.8, 0.2, 40)');
+	await escena.getByRole('slider', { name: 'Crían a' }).press('End');
+	await expect(resultado).toContainText('logistico(4');
+	expect(await fuera(page)).toEqual([]);
+
+	await page.goto('fichas/diagrama-de-bifurcacion/ejecutar');
+	await expect(resultado).toContainText('bifurcacion(2.8, 3.92, 15)');
+	await paso.press('End');
+	await expect(escena).toContainText('Con 3,92: no se repite');
+	await escena.getByRole('slider', { name: 'La columna' }).press('ArrowLeft');
+	await expect(escena).toContainText('Con 3,84: 3 valores');
+	await tocar('29');
+	await expect(resultado).toContainText('bifurcacion(2.8, 3.92, 29)');
+	await revisar(page);
+
+	// El mapa de Mandelbrot: un número de la lista, y otro tocando el dibujo.
+	await page.goto('fichas/mandelbrot-y-julia/ejecutar');
+	await expect(resultado).toContainText('se_escapa(0.4+0.4j, 30) = 9');
+	await tocar('−1');
+	await expect(resultado).toContainText('se_escapa(-1, 30) = 30');
+	await expect(escena.locator('figcaption')).toContainText('los comienzos que se quedan');
+	const mapa = escena.getByRole('button', { name: 'Elegir un punto del mapa' });
+	const { width, height } = (await mapa.boundingBox())!;
+	await mapa.click({ position: { x: width * 0.9, y: height * 0.1 } });
+	await expect(resultado).toContainText(/se_escapa\(1\.\d+\+1\.\d+j, 30\) = 1/);
+	await expect(escena.locator('figcaption')).toContainText('es polvo');
 	expect(await fuera(page)).toEqual([]);
 	await revisar(page);
 });

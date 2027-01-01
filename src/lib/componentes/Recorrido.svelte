@@ -7,7 +7,7 @@
 	import type { Algoritmo } from '#lib/fichas.ts';
 	import { figuras } from '#lib/figuras/figuras.ts';
 	import FlujoEuclides from '#lib/figuras/FlujoEuclides.svelte';
-	import { resumir } from '#lib/figuras/numeros.ts';
+	import { abreviar, resumir } from '#lib/figuras/numeros.ts';
 	import type { Recorrido } from '#lib/python/python.svelte.ts';
 	import Codigo from './Codigo.svelte';
 	import Comparador from './Comparador.svelte';
@@ -166,7 +166,9 @@
 						{:else if pregunta && dicha}
 							{dicha.vista ? '' : 'Eso es. '}{pregunta.contesta[dicha.valor]}
 						{:else if paso.devuelve !== undefined}
-							{paso.frase ?? `Devuelve ${resumir(paso.devuelve, 60)}.`}
+							{paso.frase
+								? abreviar(paso.frase, paso.devuelve)
+								: `Devuelve ${resumir(paso.devuelve, 60)}.`}
 						{:else}
 							{paso.frase ?? `Está por ejecutar la línea ${paso.linea}.`}
 						{/if}

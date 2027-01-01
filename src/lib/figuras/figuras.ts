@@ -909,9 +909,9 @@ export const figuras: Record<string, Figura> = {
 			const { c, vueltas } = pasos[0]!.variables;
 			const donde = complejo(c);
 			return (
-				!!donde && Math.hypot(...donde) <= 2.4 && entero(vueltas)! >= 1 && entero(vueltas)! <= 200
+				!!donde && Math.hypot(...donde) <= 3.2 && entero(vueltas)! >= 1 && entero(vueltas)! <= 200
 			);
 		},
-		aviso: 'El dibujo sale con un número a 2,4 o menos del centro, y con entre 1 y 200 vueltas.'
+		aviso: 'El dibujo sale con un número a 3,2 o menos del centro, y con entre 1 y 200 vueltas.'
 	}
 };

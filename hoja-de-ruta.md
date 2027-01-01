@@ -38,15 +38,15 @@ Va una entrega por etapa y en orden. Las fichas nacen completas, como en los dos
   - [x] Comprobar lo suyo en Chrome, en Safari y en un teléfono simulado. Lo demás lo comprueba GitHub
 - [ ] Entrega 37. **La etapa 15, Movimiento**: seis fichas, los mezclados y el cierre. En marcha
   - [x] Qué lleva cada una, en [docs/recorrido.md](docs/recorrido.md#etapa-15-movimiento)
-  - [ ] Lo que la web tiene que aprender: animar una simulación larga, mapas de miles de puntos y números complejos como dato
-  - [ ] Método de Euler, con un café que se enfría
-  - [ ] Runge-Kutta 4, con cuatro miradas en cada paso
-  - [ ] Sistemas de ecuaciones diferenciales, con un columpio
-  - [ ] Mapa logístico, con los peces de un estanque
-  - [ ] Diagrama de bifurcación, con un grifo que gotea
-  - [ ] Mandelbrot y Julia, con una cuenta que se repite
-  - [ ] Seis problemas mezclados, y el cierre: cuántos zorros soltar en una isla con conejos
-  - [ ] En Consulta, los algoritmos del movimiento
+  - [x] Lo que la web tiene que aprender: animar una simulación larga, mapas de miles de puntos y números complejos como dato
+  - [x] Método de Euler, con un café que se enfría
+  - [x] Runge-Kutta 4, con cuatro miradas en cada paso
+  - [x] Sistemas de ecuaciones diferenciales, con un columpio
+  - [x] Mapa logístico, con los peces de un estanque
+  - [x] Diagrama de bifurcación, con un grifo que gotea
+  - [x] Mandelbrot y Julia, con una cuenta que se repite
+  - [x] Seis problemas mezclados, y el cierre: cuántos zorros soltar en una isla con conejos
+  - [x] En Consulta, los algoritmos del movimiento
   - [ ] Una lectura de principio a fin
   - [ ] Comprobar lo suyo en Chrome, en Safari y en un teléfono simulado. Lo demás lo comprueba GitHub
 - [ ] Entrega 38. **La etapa 16, Grandes datos**: siete fichas, los mezclados y el cierre
@@ -452,7 +452,7 @@ El orden del 3 al 7 puede cambiar con lo que diga tu prueba. La regla es la de s
 | 12. Explorar | 6 de 6 |
 | 13. Símbolos y árboles | 4 de 4 |
 | 14. Azar | 6 de 6 |
-| 15. Movimiento | 0 de 6 |
+| 15. Movimiento | 6 de 6 |
 | 16. Grandes datos | 0 de 7 |
 
 ## Cambios de plan
