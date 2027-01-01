@@ -127,7 +127,8 @@ En la fórmula de una función:
 
 Al elegir un nombre en la memoria salen sus operaciones, y cada una añade un bloque con el código a la vista.
 
-- **Un botón nuevo escribe Python y sus librerías, directamente:** `sorted(v)`, y no `insercion(v)`. Así lo que se ve sirve en cualquier Python. La librería `algoritmos` es para Aprender, y para usarla cuando se quiera. Los botones que ya la usan, como trasponer, que escribe `transpuesta(A)`, se cambian en la entrega C4 de [la calculadora](../hoja-de-ruta-calculadora.md).
+- **Los botones escriben Python y sus librerías:** `sorted(v)`, y no `insercion(v)`. Así lo que se ve sirve en cualquier Python. Trasponer una matriz de listas es `[list(columna) for columna in zip(*A)]`, aunque aquí ya esté cargada `transpuesta(A)`. La librería `algoritmos` es para Aprender, y para usarla cuando se quiera. En un formulario se puede poner en una fórmula, como hace «Solo los primos», que pide `es_primo(n)`.
+- **No hay un botón para el mejor tramo de una lista.** Python no trae nada que lo haga: está en su ficha, y es `mejor_tramo(v)`.
 - **Con decimales, las matrices se pasan antes a fracciones.** Un 0.1 no es una décima justa. Con él, `sympy` da por buena la inversa de una matriz que no tiene, y una sola solución donde hay infinitas.
 - **El resultado lleva nombre,** y así se sigue con él: la inversa de `A` es `A_inversa`, y al elegirla salen sus propias operaciones. El nombre está en el código y se cambia ahí. Debajo del botón sale «Seguir con A_inversa», que la abre. No lo llevan las respuestas que no son una cosa con la que seguir, como «es primo» o un resumen.
 - **Para combinar dos cosas, primero lo que escribiste tú.** Con `A` y `B` se ofrece multiplicar por `B`, aunque después haya salido `A_traspuesta`. Lo que salió de un botón va detrás.
@@ -139,7 +140,7 @@ Al elegir un nombre en la memoria salen sus operaciones, y cada una añade un bl
 | Una función de una variable | Su valor en un punto, tabla de valores, dibujarla, dónde vale cero, pendiente y área |
 | Una fórmula de `sympy` | Derivarla, integrarla, dónde vale cero, su valor en un punto, dibujarla, a qué se acerca, simplificarla, quitar los paréntesis, ponerla como un producto y convertirla en función |
 | Una ecuación de `sympy` | Despejar y pasarlo todo a un lado |
-| Una lista de números, también de `numpy` o exactos | Ordenar, dónde está el mayor, sumas acumuladas, mejor tramo, resumen, cuántas veces sale cada uno, dibujarla y usarla como polinomio |
+| Una lista de números, también de `numpy` o exactos | Ordenar, dónde está el mayor, sumas acumuladas, resumen, cuántas veces sale cada uno, dibujarla y usarla como polinomio |
 | Un polinomio | Su valor en un punto, convertirlo en función, derivarlo y sus raíces |
 | Un número entero | Factores, divisores, si es primo y cómo se escribe en base 2 |
 | Un decimal | Redondearlo y la fracción que más se le parece |

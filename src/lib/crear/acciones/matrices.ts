@@ -1,4 +1,5 @@
 import type { Nombre } from '#lib/python/cuaderno.svelte.ts';
+import { libre } from '../python.ts';
 import { hacer, losOtros, si, type Accion, type Contexto } from './escribir.ts';
 
 const medidas = ({ es }: Nombre) => (es?.clase === 'matriz' && es.medidas) || [0, 0];
@@ -31,21 +32,34 @@ function exacta(datos: Nombre[], trae: string[], cuenta: (matrices: string) => s
 function conListas(una: Nombre) {
 	const A = una.nombre;
 	const enListas = ({ nombre, es }: Nombre) => (es?.de === 'lista' ? nombre : `${nombre}.tolist()`);
+	/** Con una matriz que ya se llama `fila`, la vuelta de dentro leería la que no es. */
+	const deFila = (otra: string) => libre(['fila', 'renglon'], [otra]);
 	const justa = (texto: string, da: string, que: string) => {
 		const { cuenta, ...resto } = exacta([una], [], (matriz) => `${matriz}${que}`);
 		return hacer(texto, cuenta, { ...resto, da });
 	};
 	return {
-		trasponer: { cuenta: `transpuesta(${A})`, trae: '' },
-		por: (B: Nombre) => ({ cuenta: `producto(${A}, ${enListas(B)})`, trae: '' }),
+		trasponer: { cuenta: `[list(columna) for columna in zip(*${A})]`, trae: '' },
+		por: (B: Nombre) => {
+			const fila = deFila(B.nombre);
+			const casilla = `sum(a * b for a, b in zip(${fila}, columna))`;
+			return {
+				cuenta: `[[${casilla} for columna in zip(*${enListas(B)})] for ${fila} in ${A}]`,
+				nota: 'Cada casilla: una fila de la primera por una columna de la segunda.',
+				trae: ''
+			};
+		},
 		mas: (B: Nombre) => ({
 			cuenta: `[[x + y for x, y in zip(f, g)] for f, g in zip(${A}, ${enListas(B)})]`,
 			trae: ''
 		}),
-		aplicar: (v: string) => ({
-			cuenta: `[producto_escalar(fila, ${v}) for fila in ${A}]`,
-			trae: ''
-		}),
+		aplicar: (v: string) => {
+			const fila = deFila(v);
+			return {
+				cuenta: `[sum(a * x for a, x in zip(${fila}, ${v})) for ${fila} in ${A}]`,
+				trae: ''
+			};
+		},
 		resolver: (b: Nombre) => exacta([una, b], ['linsolve'], (dos) => `linsolve(${dos})`),
 		determinante: justa('Determinante', `${A}_determinante`, '.det()'),
 		inversa: justa('Inversa', `${A}_inversa`, '.inv()'),
@@ -99,7 +113,7 @@ export function conMatriz(una: Nombre, { memoria, escrito }: Contexto): Accion[]
 	const con = suya[una.es?.de ?? 'lista'](una);
 	const poner = (
 		texto: string,
-		{ cuenta, ...resto }: { cuenta: string; trae: string },
+		{ cuenta, ...resto }: { cuenta: string; trae: string; nota?: string },
 		da: string
 	) => hacer(texto, cuenta, { ...resto, da });
 

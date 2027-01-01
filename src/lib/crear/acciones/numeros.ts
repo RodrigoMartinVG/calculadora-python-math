@@ -3,13 +3,19 @@ import { hacer, losOtros, si, type Accion, type Contexto } from './escribir.ts';
 
 export function conEntero({ nombre: n, texto }: Nombre): Accion[] {
 	const valor = Number(texto);
-	// Más grande, tantear divisores tarda demasiado.
-	if (!Number.isInteger(valor) || valor < 2 || valor > 1e12) return [];
+	// Más grande, sacar los factores puede tardar demasiado.
+	if (!Number.isInteger(valor) || valor < 2 || valor > 1e18) return [];
 	return [
-		hacer('Factores primos', `factorizar(${n})`, { da: `${n}_factores` }),
-		hacer('Si es primo', `es_primo(${n})`),
-		...si(valor <= 1e6, hacer('Divisores', `divisores(${n})`, { da: `${n}_divisores` })),
-		hacer('En base 2', `a_base(${n}, 2)`, { da: `${n}_en_base_2` })
+		hacer('Factores primos', `factorint(${n}, multiple=True)`, {
+			trae: 'from sympy import factorint',
+			da: `${n}_factores`
+		}),
+		hacer('Si es primo', `isprime(${n})`, { trae: 'from sympy import isprime' }),
+		hacer('Divisores', `divisors(${n})`, {
+			trae: 'from sympy import divisors',
+			da: `${n}_divisores`
+		}),
+		hacer('En base 2', `f"{${n}:b}"`, { da: `${n}_en_base_2` })
 	];
 }
 

@@ -68,7 +68,7 @@ Una puerta nueva, **Calculadora**, al lado de Aprender, Laboratorio y Consulta. 
   - [x] Las operaciones con matrices y con fórmulas, cada una con sus cuatro pruebas
   - [x] La pantalla, los resultados y el cuaderno que queda debajo
   - [x] Una puerta en la barra y en la portada, y que el buscador lleve a ella
-  - [ ] Los botones escriben Python corriente, `sorted(v)` y no `insercion(v)`, también los de la memoria
+  - [x] Los botones escriben Python corriente, `sorted(v)` y no `insercion(v)`, también los de la memoria
   - [ ] Comprobarla con cuentas corrientes en Chrome, en Safari y en un teléfono simulado
 - [ ] **C5. Números y Ecuaciones**
 - [ ] **C6. «Comprobar» y «Cómo se hace».** Multiplicar por la inversa o derivar la integral. Y el enlace a la ficha donde se construye ese algoritmo
