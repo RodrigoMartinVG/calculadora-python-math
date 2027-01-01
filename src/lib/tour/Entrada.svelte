@@ -4,7 +4,7 @@
 	import Signpost from '@lucide/svelte/icons/signpost';
 	import { resolve } from '$app/paths';
 	import { almacen } from '#lib/almacen.svelte.ts';
-	import { porDonde, type BloqueBreve } from './tour.ts';
+	import { porDonde, porPartes, type BloqueBreve } from './tour.ts';
 
 	/** La puerta del tour, igual en la portada y en Aprender. */
 	let { bloques }: { bloques: BloqueBreve[] } = $props();
@@ -12,8 +12,13 @@
 	const paginas = $derived(bloques.flatMap(({ paginas }) => paginas));
 	const sigue = $derived(porDonde(paginas, almacen.tour));
 	const empezado = $derived(!!almacen.tour.ultima);
-	const hechas = (bloque: BloqueBreve) =>
-		bloque.paginas.filter(({ id }) => almacen.tour.hechas.includes(id)).length;
+	const partes = $derived(
+		porPartes(bloques).map(({ parte, bloques }) => {
+			const suyas = bloques.flatMap(({ paginas }) => paginas);
+			const van = suyas.filter(({ id }) => almacen.tour.hechas.includes(id)).length;
+			return { parte, van, son: suyas.length };
+		})
+	);
 </script>
 
 {#if sigue}
@@ -25,18 +30,17 @@
 				{#if empezado}
 					Una idea por página, con un código que se ejecuta ahí mismo y una sola cosa que hacer.
 				{:else}
-					El <strong>tour de Python</strong> te enseña las piezas del lenguaje, una por página. Cada una
-					trae un código que se ejecuta ahí mismo y te pide una sola cosa.
+					El <strong>tour de Python</strong> te enseña desde cero, una idea por página. Cada una trae
+					un código que se ejecuta ahí mismo, y cada bloque acaba con un programa que escribes tú.
 				{/if}
 			</p>
 			<ul>
-				{#each bloques as bloque (bloque.titulo)}
-					{const van = $derived(hechas(bloque))}
+				{#each partes as { parte, van, son } (parte)}
 					<li>
-						<span>{bloque.titulo}</span>
+						<span>{parte}</span>
 						<span class="van">
-							{#if van === bloque.paginas.length}<Check />Hecho
-							{:else}{van ? `${van} de ` : ''}{bloque.paginas.length} páginas{/if}
+							{#if van === son}<Check />Hecho
+							{:else}{van ? `${van} de ` : ''}{son} páginas{/if}
 						</span>
 					</li>
 				{/each}

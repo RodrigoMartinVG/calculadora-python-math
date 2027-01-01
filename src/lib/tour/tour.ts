@@ -23,6 +23,26 @@ interface Cambia {
 	/** Una solución, ya coloreada. */
 	solucion: string[];
 }
+/** Escribir un programa o una función desde cero. Se prueba con varios datos. */
+interface Escribe {
+	tipo: 'escribe';
+	pide: string;
+	casos: Caso[];
+	pista: string;
+	bien: string;
+	solucion: string[];
+}
+/** `n = 6` cambia esa línea del programa. `divisores(12)` llama a la función. */
+export interface Caso {
+	con: string;
+	da: string;
+}
+/** Cómo le fue a un caso. */
+export interface Probado {
+	bien: boolean;
+	/** Lo que dio, si no es lo que tenía que dar. */
+	dio: string;
+}
 export interface PaginaBreve {
 	id: string;
 	titulo: string;
@@ -31,6 +51,11 @@ export interface PaginaBreve {
 /** Un bloque, para enseñarlo en una lista. */
 export interface BloqueBreve {
 	titulo: string;
+	/** «Empezar», «Trabajar con datos»… */
+	parte: string;
+	pregunta: string;
+	/** Lo que hace su programa: «Encuentra números primos». */
+	programa: string;
 	paginas: PaginaBreve[];
 }
 export interface Pagina extends PaginaBreve {
@@ -38,7 +63,7 @@ export interface Pagina extends PaginaBreve {
 	codigo: string;
 	/** Cuántas líneas da, para guardarles el sitio. */
 	lineas: number;
-	tarea: Adivina | Cambia;
+	tarea: Adivina | Cambia | Escribe;
 	/** Dónde se trabaja más: una receta de Consulta o una ficha. */
 	mas: { texto: string; ruta: string; ficha: boolean } | null;
 }
@@ -61,6 +86,20 @@ export function mirar(
 	return 'hecho';
 }
 
+/** El programa con el que se prueba un caso. Nada, si falta la línea que hay que cambiar. */
+export function conCaso(codigo: string, { con }: Caso): string | null {
+	const nombre = /^(\w+) = /.exec(con)?.[1];
+	if (!nombre) return `${codigo}\nprint(${con})`;
+	const linea = new RegExp(`^${nombre} = .*$`, 'm');
+	return linea.test(codigo) ? codigo.replace(linea, () => con) : null;
+}
+/** Si lo que salió es lo que tenía que dar. De una llamada, solo cuenta lo último. */
+export function mirarCaso({ con, da }: Caso, salida: string): Probado {
+	const lineas = limpio(salida).split('\n');
+	const suyo = /^\w+ = /.test(con) ? lineas : lineas.slice(-da.split('\n').length);
+	return { bien: suyo.join('\n') === da, dio: suyo.join('\n') };
+}
+
 /**
  * Por dónde seguir: la última que se abrió o, si está hecha, la próxima sin hacer. Si detrás no
  * queda ninguna, la primera que se saltó. Con todas hechas, nada.
@@ -76,3 +115,10 @@ export function porDonde<P extends { id: string }>(
 	);
 	return paginas.slice(lugar).find(falta) ?? paginas.find(falta);
 }
+
+/** Los bloques de cada parte, en orden. */
+export const porPartes = <B extends { parte: string }>(bloques: B[]) =>
+	[...new Set(bloques.map(({ parte }) => parte))].map((parte) => ({
+		parte,
+		bloques: bloques.filter((bloque) => bloque.parte === parte)
+	}));

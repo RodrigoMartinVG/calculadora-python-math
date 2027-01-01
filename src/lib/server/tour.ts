@@ -50,7 +50,7 @@ function pagina(titulo: string, partes: Token[], ruta: string): Pagina {
 	if (datos?.type !== 'paragraph') throw new Error(`${donde}: faltan sus datos`);
 	const { pedir, opcional } = leer(datos.text as string, donde);
 	const salida = codigo('salida');
-	const tipo = codigo('adivina') ? 'adivina' : 'cambia';
+	const tipo = codigo('adivina') ? 'adivina' : codigo('casos') ? 'escribe' : 'cambia';
 	const pide = leer(codigo(tipo), donde);
 	return {
 		id: pedir('id'),
@@ -68,41 +68,73 @@ function pagina(titulo: string, partes: Token[], ruta: string): Pagina {
 						es: salida.split('\n').at(-1)!,
 						bien: enLinea(pide.pedir('bien'))
 					}
-				: {
-						tipo,
-						pide: enLinea(pide.pedir('pide')),
-						da: pide.pedir('da').replaceAll(' | ', '\n'),
-						con: pide.opcional('con'),
-						sin: pide.opcional('sin'),
-						pista: enLinea(pide.pedir('pista')),
-						bien: enLinea(pide.pedir('bien')),
-						solucion: resaltar(codigo('solucion'))
-					},
+				: tipo === 'escribe'
+					? {
+							tipo,
+							pide: enLinea(pide.pedir('pide')),
+							casos: codigo('casos')
+								.split('\n')
+								.map((caso) => {
+									const [con = '', da = ''] = caso.split(' => ');
+									return { con, da: da.replaceAll(' | ', '\n') };
+								}),
+							pista: enLinea(pide.pedir('pista')),
+							bien: enLinea(pide.pedir('bien')),
+							solucion: resaltar(codigo('solucion'))
+						}
+					: {
+							tipo,
+							pide: enLinea(pide.pedir('pide')),
+							da: pide.pedir('da').replaceAll(' | ', '\n'),
+							con: pide.opcional('con'),
+							sin: pide.opcional('sin'),
+							pista: enLinea(pide.pedir('pista')),
+							bien: enLinea(pide.pedir('bien')),
+							solucion: resaltar(codigo('solucion'))
+						},
 		mas: destino(opcional('mas'), donde)
 	};
 }
 
+/** Por su número: el 10 va detrás del 9. */
+const numero = (ruta: string) => parseInt(ruta.split('/').at(-1)!);
+
 export const bloques = Object.keys(archivos)
-	.sort()
+	.sort((a, b) => numero(a) - numero(b))
 	.map((ruta) => {
 		const [titulo, datos, ...partes] = marked
 			.lexer(archivos[ruta]!)
 			.filter(({ type }) => type !== 'space');
 		if (titulo?.type !== 'heading' || datos?.type !== 'paragraph')
 			throw new Error(`${ruta}: tiene que empezar con su título y sus datos`);
-		const trozos: [titulo: string, partes: Token[]][] = [];
+		const trozos: [titulo: string, partes: Token[]][] = [['', []]];
 		for (const parte of partes)
 			if (parte.type === 'heading') trozos.push([parte.text as string, []]);
-			else trozos.at(-1)?.[1].push(parte);
+			else trozos.at(-1)![1].push(parte);
+		const [[, suyo], ...paginas] = trozos as [(typeof trozos)[0], ...typeof trozos];
+		const [programa, salida] = suyo.map((parte) => (parte.type === 'code' ? parte.text : ''));
+		if (!programa || !salida) throw new Error(`${ruta}: falta su programa y lo que da`);
+		const { pedir, opcional } = leer(datos.text as string, ruta);
 		return {
 			titulo: titulo.text as string,
-			podras: enLinea(leer(datos.text as string, ruta).pedir('podras')),
-			paginas: trozos.map(([titulo, partes]) => pagina(titulo, partes, ruta))
+			parte: pedir('parte'),
+			pregunta: pedir('pregunta'),
+			programa: pedir('programa'),
+			podras: enLinea(pedir('podras')),
+			/** A dónde se sale al acabar una parte. */
+			puerta: opcional('puerta'),
+			acabado: { lineas: resaltar(programa), salida },
+			paginas: paginas.map(([titulo, partes]) => pagina(titulo, partes, ruta))
 		};
 	});
 
 /** Lo que hace falta para enseñarlos en una lista. */
-export const breves: BloqueBreve[] = bloques.map(({ titulo, paginas }) => ({
-	titulo,
-	paginas: paginas.map(({ id, titulo, idea }) => ({ id, titulo, idea }))
-}));
+export const breves: BloqueBreve[] = bloques.map(
+	({ titulo, parte, pregunta, programa, paginas }) => ({
+		titulo,
+		parte,
+		pregunta,
+		programa,
+		paginas: paginas.map(({ id, titulo, idea }) => ({ id, titulo, idea }))
+	})
+);

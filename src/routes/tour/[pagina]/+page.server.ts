@@ -6,7 +6,7 @@ export const entries: EntryGenerator = () =>
 	bloques.flatMap(({ paginas }) => paginas.map(({ id }) => ({ pagina: id })));
 
 export const load: PageServerLoad = ({ params }) => {
-	for (const { titulo, paginas } of bloques) {
+	for (const [i, { titulo, pregunta, programa, paginas }] of bloques.entries()) {
 		const numero = paginas.findIndex(({ id }) => id === params.pagina);
 		const pagina = paginas[numero];
 		if (!pagina) continue;
@@ -15,7 +15,7 @@ export const load: PageServerLoad = ({ params }) => {
 			return otra ? { id: otra.id, titulo: otra.titulo } : null;
 		};
 		return {
-			bloque: titulo,
+			bloque: { titulo, pregunta, programa, numero: `${i + 1}` },
 			numero,
 			paginas: paginas.map(({ id }) => id),
 			pagina,

@@ -12,9 +12,9 @@ El recorrido de Aprender está escrito entero. Lo que sigue son otras dos cosas,
 |---|---|---|
 | **Aprender**, en esta misma | Aprender a programar con 91 algoritmos | 91 de 91 fichas, por revisar |
 | [**La calculadora**](hoja-de-ruta-calculadora.md) | Tener un resultado sin buscar cómo se escribe | 4 de 7 |
-| [**El tour de Python**](hoja-de-ruta-tour.md) | Un paseo corto por el lenguaje | 3 de 7 |
+| [**El tour de Python**](hoja-de-ruta-tour.md) | Python desde cero, en bloques cortos | 5 de 8 |
 
-**En qué orden:** primero la calculadora, que ya tiene su pantalla, con Matrices y Fórmulas. El tour avanza mientras la pruebas, y lo que apuntes decide cómo son las demás áreas. Antes de escribir su segundo bloque se repiensan todos, también el primero.
+**En qué orden:** primero el tour, con sus nueve bloques. Después la calculadora: lo que apuntes al probarla decide cómo son las demás áreas.
 
 - [x] [Entrega 39](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/52). **La portada y las hojas de ruta**
   - [x] Una hoja para la calculadora y otra para el tour, con su avance y cómo se usará cada pantalla
@@ -27,6 +27,7 @@ El recorrido de Aprender está escrito entero. Lo que sigue son otras dos cosas,
 - [x] [Entrega 44](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/57). **Lo que no se explicaba de Python.** Es la T1 de [el tour](hoja-de-ruta-tour.md)
 - [x] [Entrega 45](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/58). **El tour de Python, con su primer bloque.** Es la T2. Queda que lo recorras y digas si ayuda a entrar en la primera ficha
 - [x] [Entrega 46](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/59). **Una entrada propia para el tour.** Es la T3. En la barra de arriba, en la portada y en Aprender
+- [x] [Entrega 47](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/60). **El tour, desde el principio: sus tres primeros bloques.** Son la T4 y la T5. Cada bloque construye un programa y acaba con uno que escribes tú
 
 ## Bloque 4. Simular y analizar
 

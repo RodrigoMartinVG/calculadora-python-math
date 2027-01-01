@@ -1,10 +1,10 @@
 # Hoja de ruta: el tour de Python
 
-Un paseo corto por el lenguaje, y por dónde va. Las demás hojas están en la [general](hoja-de-ruta.md).
+Python desde cero, en bloques cortos, y por dónde va. Las demás hojas están en la [general](hoja-de-ruta.md).
 
 **Última actualización:** 1 de enero de 2027
 
-**Avance: 3 de 7**
+**Avance: 5 de 8**
 
 ## Para qué
 
@@ -24,7 +24,7 @@ Está explicada en [docs/tour.md](docs/tour.md).
 
 ```text
 ┌──────────────────────────────────────────────────────────────┐
-│ El tour de Python · Lo mínimo para empezar   3 de 13 ▓▓▓░░░░ │   dónde estás
+│ El tour de Python · Las primeras órdenes      3 de 6 ▓▓▓░░░░ │   dónde estás
 ├──────────────────────────────┬───────────────────────────────┤
 │ Nombres                      │ n = 5                         │
 │ Un valor se guarda con un    │ n = n + 1                     │   a la izquierda, una idea;
@@ -43,7 +43,7 @@ Está explicada en [docs/tour.md](docs/tour.md).
 
 - **Una pantalla, una idea, una cosa que hacer.** Sin bajar la página en un ordenador.
 - **Se pasa con el teclado,** y se puede saltar cualquier página.
-- **Cada bloque se cierra solo,** con un programa hecho con lo que se ha visto. Al terminarlo hay dos caminos, y ninguno es abandonar. Hoy son Aprender y el laboratorio. Cuando haya otro bloque, también él.
+- **Cada bloque se cierra solo,** con un programa que escribes tú. Al terminarlo ves qué puedes hacer ya y qué viene después.
 - **Recuerda por dónde ibas.**
 - **Enlaza, no repite.** «Más a fondo» lleva a la ficha o a la página de Consulta donde se trabaja.
 
@@ -69,19 +69,31 @@ De lo que más se nota a lo más fino.
   - [x] «Tour» en la barra de arriba, el primero
   - [x] Una pieza propia en la portada y en Aprender, con cada bloque y lo que llevas hecho, y un botón que dice por dónde vas
   - [x] Cabe en el teléfono más estrecho. Con todo hecho, se queda en una línea
-- [ ] **T4. Repensar los bloques, desde el primero.** Qué sentido tiene cada uno y qué se sabe hacer al acabarlo. Antes de escribir más páginas
-- [ ] **T5. El segundo bloque,** «Lo de cada día»: 16 páginas
-- [ ] **T6. El tercer bloque,** «Programas que crecen»: 11 páginas
-- [ ] **T7. Las páginas extra,** sueltas y en cualquier orden. Quince como mucho: si entra una, sale otra
+- [x] **T4. Repensar los bloques, desde el primero.** Son nueve, y cada uno es una pregunta y un programa. Están en [docs/tour.md](docs/tour.md)
+- [x] **T5. «Empezar»:** tres bloques, 22 páginas. Es la [entrega 47](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/60)
+  - [x] Rehacen las 13 de la T2. Lo que llevas hecho se conserva en las páginas que siguen
+  - [x] Una página en blanco al final de cada bloque. Se prueba con varios datos y enseña qué da con cada uno
+  - [x] Una trampa en cada bloque: el 500 que era un texto, la vuelta que no acaba y la función que enseña en lugar de devolver
+  - [x] Un final por bloque, que presenta el siguiente. El de la parte enseña el algoritmo de Euclides: ya se sabe leer
+  - [x] La lista de páginas, plegada por bloques, y la portada, por partes
+- [ ] **T6. «Trabajar con datos»:** tres bloques, 23 páginas
+- [ ] **T7. «Programas que crecen»:** tres bloques, 23 páginas
+- [ ] **T8. Las páginas sueltas,** en cualquier orden. Diez como mucho: si entra una, sale otra
 
 ## Las páginas
 
-| Bloque | La pregunta | Páginas | Cómo se cierra |
-|---|---|---|---|
-| **1. Lo mínimo para empezar** | ¿Puedo leer y escribir un programa pequeño? | Ejecutar · números y división · nombres · textos · tipos · leer un error · verdadero y falso · `if` · `for` · `while` · `def` y `return` · dentro y fuera | Los primos menores que 10 |
-| **2. Lo de cada día** | ¿Puedo hacer algo útil con datos? | Listas · dos nombres y una lista · tuplas · diccionarios · conjuntos · `enumerate` y `zip` · listas en una línea · separar y unir textos · valores por defecto · `assert` · `try` · `raise` · archivos · tus archivos · funciones como datos | Leer las notas de un archivo que trae un error |
-| **3. Programas que crecen** | ¿Cómo se organiza algo más grande? | Ya usabas objetos · clases · `+` y `==` · `@property` · heredar o tener · `@dataclass` · comportarse como una lista · `unittest` · qué casos probar · anotar tipos | Una cuenta que no deja sacar de más, con su prueba |
-| **Extra** | ¿Qué más sabe hacer Python? | `*args` · decoradores · `@cache` · `for` por dentro · `yield` · `itertools` · tu propio `with` · `match` · `Enum` · buscar por la forma del texto · letras y bytes · `doctest` · `timeit` · `asyncio` · una lista que no se acaba | |
+| Bloque | Páginas |
+|---|---|
+| **1. Las primeras órdenes** | Ejecutar · números y cuentas · nombres · textos con valores dentro · cuando algo falla · desde cero: también las horas |
+| **2. Decidir y repetir** | Preguntar · `if` · más de dos casos · `while` · la vuelta que no acaba · `for` · llevar la cuenta · desde cero: el número que sube y baja |
+| **3. Tus propias funciones** | Funciones que ya hay · escribir una · devolver no es enseñar · una función con un bucle · comprobarla · dentro y fuera · datos que se pueden callar · desde cero: cuántos divisores tiene |
+| **4. Muchos datos a la vez** | Una lista · recorrerla · las cuentas que ya están hechas · hacer una lista nueva · lo mismo, en una línea · un trozo · dos nombres, una lista · desde cero: cuántos días subió |
+| **5. Encontrar y contar** | Partir un texto · un diccionario · lo que no está · contar · parejas · con su número, o dos a la vez · conjuntos · desde cero: la que más se repite |
+| **6. Datos de verdad** | Un archivo · línea a línea · intentarlo · el que se lo traga todo · avisar tú · tu propio archivo de funciones · desde cero: las notas de la clase |
+| **7. Funciones que usan funciones** | Una función también es un dato · sin ponerle nombre · ordenar por lo que quieras · una función que hace otra · recordar lo ya calculado · de uno en uno · lo que se gasta al usarlo · desde cero: el signo Σ |
+| **8. Tus propios objetos** | Ya usabas objetos · tu propia clase · que sepa enseñarse · que se pueda sumar · iguales, pero no para Python · lo mismo, con menos · una cuenta que parece un dato · un objeto hecho de otros · desde cero: un vector |
+| **9. Que te puedas fiar** | Qué casos probar · la prueba que no prueba nada · pruebas con nombre · decir qué hace · que se lea de un vistazo · desde cero: que pasen estas pruebas |
+| **Sueltas** | `*args` · decoradores · `match` · `Enum` · `itertools` · tu propio `with` · buscar por la forma del texto · letras y bytes · `doctest` · `asyncio` |
 
 Lo que queda fuera: las librerías, que ya están en Consulta, y los hilos, los entornos y los paquetes, que no se pueden probar en la web.
 
@@ -89,6 +101,8 @@ Lo que queda fuera: las librerías, que ya están en Consulta, y los hilos, los 
 
 | Fecha | Cambio | Motivo |
 |---|---|---|
+| 1 ene 2027 | Los bloques pasan de cuatro a nueve, más cortos, y el primero se rehace | El primero era un índice del lenguaje con ejemplos sueltos, y hasta la última página no se conseguía nada |
+| 1 ene 2027 | Cada bloque acaba con una página en blanco | Cambiar un código y escribirlo son cosas distintas, y de lo segundo no había nada |
 | 1 ene 2027 | Se quita la parada después del primer bloque. En su lugar, se repiensan todos, también el primero | Lo pediste. Quieres más lecciones, pero con un sentido, y no páginas añadidas detrás |
 | 1 ene 2027 | El tour pasa a la barra de arriba, y tiene su propia pieza en la portada y en Aprender | Lo pediste. Era una línea gris debajo de un botón, y no se veía |
 | 1 ene 2027 | El tour está dentro de Aprender, y no en la barra de arriba | La portada ya tenía cuatro entradas. Es lo que cambia la línea de arriba |

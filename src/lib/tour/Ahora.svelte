@@ -4,17 +4,19 @@
 	import { almacen } from '#lib/almacen.svelte.ts';
 	import Codigo from '#lib/componentes/Codigo.svelte';
 	import type { Resultado } from '#lib/python/cuaderno.svelte.ts';
-	import { mirar, type Pagina } from './tour.ts';
+	import { mirar, type Pagina, type Probado } from './tour.ts';
 
 	/** Lo que hay que hacer en una página, y cómo va. */
 	interface Props {
 		pagina: Pagina;
 		/** Lo último que se ejecutó. */
 		resultado: Resultado | undefined;
+		/** Cómo le ha ido con cada dato, si hay que escribirlo desde cero. */
+		probados: Probado[];
 		/** Pone el código del principio y lo ejecuta. */
 		ejecutarInicio: () => Promise<void>;
 	}
-	let { pagina, resultado, ejecutarInicio }: Props = $props();
+	let { pagina, resultado, probados, ejecutarInicio }: Props = $props();
 
 	// Cada página crea la suya: la tarea no cambia.
 	// svelte-ignore state_referenced_locally
@@ -42,15 +44,19 @@
 			? mirar(tarea, resultado.codigo, resultado.salida ?? '')
 			: null
 	);
+	const fallan = $derived(probados.filter(({ bien }) => !bien).length);
+	const pasan = $derived(
+		tarea.tipo === 'escribe' && probados.length === tarea.casos.length && !fallan
+	);
 	$effect(() => {
-		if (va === 'hecho') almacen.hacerTour(id);
+		if (va === 'hecho' || pasan) almacen.hacerTour(id);
 	});
 	const lineas = tarea.tipo === 'cambia' ? tarea.da.split('\n') : [];
 
 	/** En un teléfono lo que se contesta queda debajo de lo que da el código. */
 	let dicho: HTMLDivElement;
 	$effect(() => {
-		if (va || visto) dicho.scrollIntoView({ block: 'nearest' });
+		if (va || visto || probados.length) dicho.scrollIntoView({ block: 'nearest' });
 	});
 </script>
 
@@ -92,11 +98,20 @@
 			{/if}
 		{:else if hecha}
 			<div class="responde"><p><strong>Eso es.</strong> {@html tarea.bien}</p></div>
-		{:else if va === 'falta'}
+		{:else if fallan}
+			<div class="responde">
+				<p>
+					<strong>Todavía no.</strong>
+					{fallan === probados.length
+						? 'No da lo que tiene que dar con ningún dato.'
+						: `Con ${probados.length - fallan} va bien, y con ${fallan} no.`}
+				</p>
+			</div>
+		{:else if tarea.tipo === 'cambia' && va === 'falta'}
 			<div class="responde">
 				<p><strong>Sale bien.</strong> Falta usar <code>{tarea.con}</code>.</p>
 			</div>
-		{:else if va === 'sobra'}
+		{:else if tarea.tipo === 'cambia' && va === 'sobra'}
 			<div class="responde">
 				<p>
 					<strong>Sale bien,</strong> pero has escrito <code>{tarea.sin}</code>. Haz que lo calcule
@@ -118,7 +133,7 @@
 			</div>
 		{/if}
 	</div>
-	{#if tarea.tipo === 'cambia' && !hecha}
+	{#if tarea.tipo !== 'adivina' && !hecha}
 		<div class="ayudas">
 			<details>
 				<summary>Una pista</summary>

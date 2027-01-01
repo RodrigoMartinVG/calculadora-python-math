@@ -1,0 +1,125 @@
+<script lang="ts">
+	import ArrowRight from '@lucide/svelte/icons/arrow-right';
+	import { onMount } from 'svelte';
+	import { resolve } from '$app/paths';
+	import { almacen } from '#lib/almacen.svelte.ts';
+	import Codigo from '#lib/componentes/Codigo.svelte';
+	import Seguir from '#lib/componentes/Seguir.svelte';
+
+	let { data } = $props();
+
+	const faltan = $derived(data.paginas.filter(({ id }) => !almacen.tour.hechas.includes(id)));
+	/** Con muchas por hacer, la lista no ayuda: mejor ver todas. */
+	const pocas = $derived(faltan.length <= 4);
+
+	onMount(() => almacen.abrir());
+</script>
+
+<svelte:head><title>Hasta aquí: {data.titulo} · El tour de Python</title></svelte:head>
+
+<p class="etapa"><a href={resolve('/tour')}>El tour de Python</a> · {data.titulo}</p>
+<h1>Hasta aquí</h1>
+<p class="lectura">Con esto ya puedes {@html data.podras}.</p>
+{#if almacen.abierto && faltan.length}
+	<p class="nota lectura">
+		{#if pocas}
+			Sin hacer te {faltan.length === 1 ? 'queda' : 'quedan'}
+			{#each faltan as { id, titulo }, i (id)}{i === 0
+					? ''
+					: i === faltan.length - 1
+						? ' y '
+						: ', '}<a href={resolve('/tour/[pagina]', { pagina: id })}>{titulo}</a>{/each}. No hace
+			falta para seguir.
+		{:else}
+			Te quedan {faltan.length} <a href={resolve('/tour')}>páginas sin hacer</a>. No hace falta
+			terminarlas para seguir.
+		{/if}
+	</p>
+{/if}
+
+{#if data.euclides}
+	<h2>Ya sabes leer esto</h2>
+	<p class="lectura">
+		Es el algoritmo de Euclides, de hace más de dos mil años. Dice cuál es el número más grande que
+		divide a otros dos. Son seis líneas, y has visto todo lo que llevan.
+	</p>
+	<div class="euclides"><Codigo lineas={data.euclides} /></div>
+	<p class="lectura">
+		Por qué funciona se ve en la primera ficha de Aprender. Lo que no ha salido aquí, como las
+		listas, se explica allí cuando hace falta.
+	</p>
+	<Seguir fichas={data.fichas} cierres={data.cierres} />
+{/if}
+
+{#if data.siguiente}
+	{const { titulo, pregunta, programa, acabado, pagina } = $derived(data.siguiente)}
+	<h2>{data.puerta ? 'O sigue con el tour' : 'Lo siguiente'}</h2>
+	<section class="pieza" aria-label={titulo}>
+		<div class="cuenta">
+			<h3>{titulo}</h3>
+			<p>{pregunta}</p>
+			<p>Vas a hacer un programa que {programa}.</p>
+			<a
+				class={['boton', { principal: !data.puerta }]}
+				href={resolve('/tour/[pagina]', { pagina })}
+			>
+				<span>Seguir con <b>{titulo}</b></span><ArrowRight />
+			</a>
+		</div>
+		<div class="acabado">
+			<Codigo lineas={acabado.lineas} suelto />
+			<pre class="responde">{acabado.salida}</pre>
+		</div>
+	</section>
+{/if}
+{#if !data.puerta}
+	<p class="nota lectura">
+		¿Prefieres parar aquí? Lo que ya sabes lo puedes usar en
+		<a href={resolve('/laboratorio')}>el laboratorio</a>, con programas tuyos.
+	</p>
+{/if}
+
+<style>
+	.lectura {
+		margin: 1rem 0 0;
+	}
+	.euclides {
+		max-width: 30rem;
+		margin-top: 1rem;
+	}
+	section {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+		margin-top: 1rem;
+		overflow: clip;
+	}
+	.cuenta {
+		padding: 1.25rem 1.5rem 1.5rem;
+	}
+	h3 {
+		margin: 0;
+		font-size: 1.125rem;
+	}
+	.cuenta p {
+		margin: 0.5rem 0 0;
+	}
+	.cuenta .boton {
+		margin-top: 1.25rem;
+	}
+	.acabado {
+		border-left: 1px solid var(--linea);
+	}
+	pre {
+		margin: 0;
+		font: 0.875rem/1.6 var(--mono);
+	}
+	@media (max-width: 48rem) {
+		section {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.acabado {
+			border-top: 1px solid var(--linea);
+			border-left: 0;
+		}
+	}
+</style>

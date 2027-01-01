@@ -26,7 +26,7 @@ Lo hecho hasta ahora fue una demo. A partir de aquí se trabaja en la versión r
 - **Cada etapa:** una pregunta de apertura y su presentación, sus fichas, seis problemas mezclados, un problema de cierre con su escalón y la respuesta a la pregunta.
 - **El repaso:** en su propia página, tres preguntas cada vez, solo de lo que ya leíste y con otros números. Está explicado en [Usarla a solas](#usarla-a-solas).
 - **Cada ficha:** a mano, predecir, ejecutar, entender, cambiar, llevar al límite, variantes, en la práctica y resolver. El algoritmo oficial está siempre debajo del título. Los problemas del final son opcionales: no cuentan para dar la ficha por terminada, y se anotan aparte.
-- **El tour de Python:** 13 páginas cortas con lo mínimo del lenguaje, para quien quiera verlo antes de la primera ficha. Ninguna lo da por hecho. Está en [su documento](tour.md).
+- **El tour de Python:** el lenguaje desde cero, en bloques cortos que construyen cada uno un programa, para quien quiera verlo antes de la primera ficha. Ninguna lo da por hecho. Está en [su documento](tour.md).
 - **Las ramas:** los otros 189 algoritmos, con el mismo formato. Se abren al terminar un bloque, según apetezca. No tienen fecha.
 
 **Calculadora.** Un resultado sin pensar en el código, con el Python que lo da. En su propio documento.
