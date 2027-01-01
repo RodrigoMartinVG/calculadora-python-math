@@ -1275,7 +1275,129 @@ const frase: Trazo[] = [
 	...Object.entries(recuadros).map(([texto, [x, y]]): Trazo => ({ texto, x, y: y + 1, desde: 0 }))
 ];
 
+/** euler, con el café: tres pasos rectos, cada uno con la cuesta de donde empieza. */
+const enfria = (x: number) => 54 - 50 * Math.exp(-x / 45);
+const rectas = Array.from({ length: 3 }).reduce<[number, number][]>(
+	(puntos) => {
+		const [x, y] = puntos.at(-1)!;
+		return [...puntos, [x + 40, y + (40 * (54 - y)) / 45]];
+	},
+	[[0, 4]]
+);
+const cuestas: Trazo[] = [
+	{ d: trazo(0, 160, enfria), desde: 0, clase: 'tenue' },
+	...rectas.slice(1).map(([x, y], i): Trazo => {
+		const [antes, desdeY] = rectas[i]!;
+		return { d: `M${antes} ${desdeY.toFixed(1)}L${x} ${y.toFixed(1)}`, desde: i + 1 };
+	}),
+	...rectas.map(([x, y], i): Trazo => ({ d: punto(Math.max(3, x), y), desde: i, clase: 'pleno' }))
+];
+
+/** runge_kutta: en un solo paso se mira la cuesta al empezar, dos veces en medio y al final. */
+const subida = (x: number) => 54 - 46 * (x / 160) ** 2;
+const miradas: Trazo[] = [
+	{ d: trazo(0, 160, subida), desde: 0, clase: 'tenue' },
+	...(
+		[
+			[8, 52, 0, 1],
+			[80, 40, 11, 2],
+			[80, 34, 13, 3],
+			[152, 10, 17, 4]
+		] as const
+	).flatMap(([x, y, sube, desde]): Trazo[] => [
+		{
+			d: `M${x - 20 > 0 ? x - 20 : 0} ${y + sube * (x - 20 > 0 ? 1 : 0.4)}L${Math.min(160, x + 20)} ${y - sube}`,
+			desde
+		},
+		{ d: punto(x, y), desde, clase: 'tinte' }
+	]),
+	{ d: punto(152, 10, 4), desde: 5, clase: 'pleno' }
+];
+
+/** simular: un columpio que va de un lado a otro, con su rastro. */
+const colgado = (grados: number) => {
+	const giro = (grados * Math.PI) / 180;
+	return [80 + 50 * Math.sin(giro), 4 + 46 * Math.cos(giro)] as const;
+};
+const vaiven: Trazo[] = [
+	{ d: 'M62 4H98', desde: 0 },
+	...[-62, -30, 0, 30, 62].flatMap((grados, i): Trazo[] => {
+		const [x, y] = colgado(grados);
+		const [sx, sy] = [x.toFixed(1), y.toFixed(1)];
+		return [
+			{ d: punto(x, y, 5), desde: i + 1, clase: 'tenue' },
+			{ d: `M80 4L${sx} ${sy}`, desde: i, hasta: i < 4 ? i + 1 : undefined },
+			{ d: punto(x, y, 5), desde: i, hasta: i < 4 ? i + 1 : undefined, clase: 'pleno' }
+		];
+	})
+];
+
+/** logistico(3.9): dos comienzos casi iguales van juntos unos años, y luego cada uno a lo suyo. */
+const anosDe = (x: number) =>
+	Array.from({ length: 20 }).reduce<number[]>(
+		(todos) => [...todos, 3.9 * todos.at(-1)! * (1 - todos.at(-1)!)],
+		[x]
+	);
+const deAnos = (valores: number[], de: number, a: number) =>
+	`M${valores
+		.slice(de, a + 1)
+		.map((v, i) => `${(de + i) * 8} ${(56 - 52 * v).toFixed(1)}`)
+		.join('L')}`;
+const gemelos: Trazo[] = [0, 7, 14].flatMap((de, i): Trazo[] => {
+	const a = Math.min(de + 7, 20);
+	return [
+		{ d: deAnos(anosDe(0.206), de, a), desde: i + 1, clase: 'tenue' },
+		{ d: deAnos(anosDe(0.2), de, a), desde: i + 1 }
+	];
+});
+
+/** bifurcacion(2.8, 4): las columnas llegan de izquierda a derecha, y los puntos se multiplican. */
+const nube = Array.from({ length: 54 }, (_, columna): { columna: number; d: string } => {
+	const r = 2.8 + (1.19 * columna) / 53;
+	let x = 0.5;
+	for (let i = 0; i < 300; i++) x = r * x * (1 - x);
+	const valores = new Set<number>();
+	for (let i = 0; i < 14; i++) {
+		x = r * x * (1 - x);
+		valores.add(Math.round(57 - 54 * x));
+	}
+	return { columna, d: [...valores].map((y) => `M${columna * 3} ${y}h1.5`).join('') };
+});
+const ramasDeCaos: Trazo[] = [0, 1, 2, 3].map((fase): Trazo => ({
+	d: nube
+		.filter(({ columna }) => Math.floor(columna / 13.5) === fase)
+		.map(({ d }) => d)
+		.join(''),
+	desde: fase
+}));
+
+/** se_escapa: el mapa, hecho con casillas, y al lado el conjunto de Julia de uno de sus puntos. */
+const seQueda = (x: number, y: number, a: number, b: number) => {
+	for (let i = 0; i < 40; i++) {
+		if (x * x + y * y > 4) return false;
+		[x, y] = [x * x - y * y + a, 2 * x * y + b];
+	}
+	return true;
+};
+const casillasDe = (izquierda: number, centro: number, queda: (x: number, y: number) => boolean) =>
+	Array.from({ length: 19 * 24 }, (_, i) => {
+		const [fila, columna] = [Math.floor(i / 24), i % 24];
+		return queda(centro + (columna - 11.5) / 8, (9 - fila) / 8)
+			? caja(izquierda + columna * 3, 2 + fila * 3, 2, 2)
+			: '';
+	}).join('');
+const mancha: Trazo[] = [
+	{ d: casillasDe(4, -0.68, (x, y) => seQueda(0, 0, x, y)), desde: 0, clase: 'pleno' },
+	{ d: casillasDe(86, 0, (x, y) => seQueda(x, y, -0.12, 0.74)), desde: 1, clase: 'tenue' }
+];
+
 export const esquemas: Record<string, EsquemaDatos> = {
+	euler: { fases: 3, trazos: cuestas },
+	runge_kutta: { fases: 5, trazos: miradas },
+	simular: { fases: 4, trazos: vaiven },
+	logistico: { fases: 3, trazos: gemelos },
+	bifurcacion: { fases: 3, trazos: ramasDeCaos },
+	se_escapa: { fases: 1, trazos: mancha },
 	barajar: { fases: 3, trazos: cartas },
 	quickselect: { fases: 3, trazos: descartes },
 	estimar_pi: { fases: 3, trazos: lluvia },

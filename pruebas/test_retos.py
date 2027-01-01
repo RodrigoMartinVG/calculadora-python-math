@@ -162,6 +162,98 @@ IGUALES = {
 
 # Lo mismo para los problemas, por el nombre de su función.
 IGUALES_PROBLEMAS = {
+    # Ni medio metro justo, ni una centésima más o menos en diez minutos, cambian nada.
+    "lo_alcanza": {
+        "distancia <= 0.5 → distancia < 0.5",
+        "range(60000) → range(59999)",
+        "range(60000) → range(60001)",
+    },
+    # Un paso más o menos no se nota en un decimal.
+    "medicina": {
+        (
+            "runge_kutta(lambda t, y: -ritmo * y, hay, 0, horas, 100) → "
+            "runge_kutta(lambda t, y: -ritmo * y, hay, 0, horas, 101)"
+        ),
+        (
+            "runge_kutta(lambda t, y: -ritmo * y, hay, 0, horas, 100) → "
+            "runge_kutta(lambda t, y: -ritmo * y, hay, 0, horas, 99)"
+        ),
+    },
+    # La búsqueda puede empezar un poco más lejos, y el vuelo durar un poco más: cae en el
+    # mismo sitio.
+    "con_que_fuerza": {
+        "donde_toca(media, aire) < metros → donde_toca(media, aire) <= metros",
+        "poca, mucha = (0, 60) → poca, mucha = (-1, 60)",
+        "poca, mucha = (0, 60) → poca, mucha = (0, 59)",
+        "poca, mucha = (0, 60) → poca, mucha = (0, 61)",
+        "poca, mucha = (0, 60) → poca, mucha = (1, 60)",
+        "range(20) → range(19)",
+        "range(20) → range(21)",
+        (
+            "simular(cambio, [0, 0, lado, lado], 0, 10, 2000) → "
+            "simular(cambio, [0, 0, lado, lado], -1, 10, 2000)"
+        ),
+        (
+            "simular(cambio, [0, 0, lado, lado], 0, 10, 2000) → "
+            "simular(cambio, [0, 0, lado, lado], 0, 10, 1999)"
+        ),
+        (
+            "simular(cambio, [0, 0, lado, lado], 0, 10, 2000) → "
+            "simular(cambio, [0, 0, lado, lado], 0, 10, 2001)"
+        ),
+        (
+            "simular(cambio, [0, 0, lado, lado], 0, 10, 2000) → "
+            "simular(cambio, [0, 0, lado, lado], 0, 11, 2000)"
+        ),
+        (
+            "simular(cambio, [0, 0, lado, lado], 0, 10, 2000) → "
+            "simular(cambio, [0, 0, lado, lado], 0, 9, 2000)"
+        ),
+        (
+            "simular(cambio, [0, 0, lado, lado], 0, 10, 2000) → "
+            "simular(cambio, [0, 0, lado, lado], 1, 10, 2000)"
+        ),
+    },
+    # Cualquier otro orden es mayor que el del principio, que va de menos a más.
+    "vuelve_a_empezar": {
+        "baraja != principio → baraja > principio",
+    },
+    # Un rato más o menos no cambia si se repite, y una diferencia de una centésima justa no sale.
+    "ritmo_del_grifo": {
+        "abs(ratos[i] - ratos[i + n]) < 0.01 → abs(ratos[i] - ratos[i + n]) <= 0.01",
+        "range(1, len(momentos)) → range(0, len(momentos))",
+        "range(1, len(momentos)) → range(2, len(momentos))",
+        (
+            "ratos = [momentos[i] - momentos[i - 1] for i in range(1, len(momentos))][-24:] → "
+            "ratos = [momentos[i] - momentos[i - 1] for i in range(1, len(momentos))][-23:]"
+        ),
+        (
+            "ratos = [momentos[i] - momentos[i - 1] for i in range(1, len(momentos))][-24:] → "
+            "ratos = [momentos[i] - momentos[i - 1] for i in range(1, len(momentos))][-25:]"
+        ),
+    },
+    # Basta con saber cuál queda más cerca, así que las soluciones pueden estar escritas con
+    # poca puntería.
+    "a_que_raiz": {
+        "complex(-0.5, -3 ** 0.5 / 2) → complex(-0.5, -2 ** 0.5 / 2)",
+        "complex(-0.5, -3 ** 0.5 / 2) → complex(-0.5, -3 ** 0.5 / 1)",
+        "complex(-0.5, -3 ** 0.5 / 2) → complex(-0.5, -3 ** 0.5 / 3)",
+        "complex(-0.5, -3 ** 0.5 / 2) → complex(-0.5, -4 ** 0.5 / 2)",
+        "complex(-0.5, 3 ** 0.5 / 2) → complex(-0.5, 2 ** 0.5 / 2)",
+        "complex(-0.5, 3 ** 0.5 / 2) → complex(-0.5, 3 ** 0.5 / 1)",
+        "complex(-0.5, 3 ** 0.5 / 2) → complex(-0.5, 3 ** 0.5 / 3)",
+        "complex(-0.5, 3 ** 0.5 / 2) → complex(-0.5, 4 ** 0.5 / 2)",
+        (
+            "raices = [1, complex(-0.5, 3 ** 0.5 / 2), complex(-0.5, -3 ** 0.5 / 2)] → "
+            "raices = [0, complex(-0.5, 3 ** 0.5 / 2), complex(-0.5, -3 ** 0.5 / 2)]"
+        ),
+        (
+            "raices = [1, complex(-0.5, 3 ** 0.5 / 2), complex(-0.5, -3 ** 0.5 / 2)] → "
+            "raices = [2, complex(-0.5, 3 ** 0.5 / 2), complex(-0.5, -3 ** 0.5 / 2)]"
+        ),
+        "range(100) → range(101)",
+        "range(100) → range(99)",
+    },
     # El que más tarda de los casos se escapa mucho antes.
     "pi_escondido": {
         f"se_escapa(complex(-0.75, altura), 100000) → se_escapa(complex(-0.75, altura), {cuantas})"

@@ -186,6 +186,8 @@ cuesta: Una comparación más por vuelta, también para los que se escapan. Y ju
 se_escapa_o_se_repite
 ```
 
+El último `if` es cierto en las vueltas 0, 1, 3, 7, 15… Cada vez se guarda un valor el doble de tarde, así que tarde o temprano cabe entero cualquier ciclo, por largo que sea.
+
 ```arreglo
 caso: [se_escapa(x / 100, 100) for x in (41, 42, 43, 44, 45)]
 pista: Los cinco se pasan en la misma vuelta, pero no por lo mismo. ¿Qué más se sabe en ese momento?
