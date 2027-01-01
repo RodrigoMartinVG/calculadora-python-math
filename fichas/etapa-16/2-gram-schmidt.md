@@ -94,7 +94,7 @@ fin: Devuelve {len(valor)} {"fila" if len(valor) == 1 else "filas"} de {len(valo
 ```
 
 ```pregunta
-5 si veces[5] == 1 and len({round(x, 2) for x in (producto_escalar(v, u), producto_escalar(v, v) ** 0.5)}) == 2: ¿Cuánto mide la sombra de la flecha 1 sobre la línea de la primera?
+5 si veces[5] == 1 and len({round(x, 2) for x in (producto_escalar(v, u), producto_escalar(v, v) ** 0.5)}) == 2: ¿Cuánto mide la sombra de la flecha 1 sobre la dirección de la 0?
 opciones: {sorted({round(x, 2) for x in (producto_escalar(v, u), producto_escalar(v, v) ** 0.5, max(0, producto_escalar(v, v) - producto_escalar(v, u) ** 2) ** 0.5)})}
 respuesta: {round(producto_escalar(v, u), 2)}
 comprobar: {round(luego(6)["sombra"], 2)}

@@ -152,12 +152,12 @@ round(abs(dft([16, 3, 0, -3, -16, -3, 0, 3])[3]), 2) = 23.51
 
 ## Cambiar
 
-¿Y al revés? Tienes lo que hay de cada onda y quieres la señal. Es casi la misma función: se vuelven a sumar todas las ondas. Cambian dos cosas. El punto gira **hacia el otro lado**. Y al final hay que dividir entre `n`, porque cada onda se contó `n` veces. Además, la señal son números normales: quédate con la parte `.real`.
+¿Y al revés? Tienes lo que hay de cada onda y quieres la señal. Es casi la misma función: se vuelven a sumar todas las ondas. Cambian dos cosas. El punto gira **hacia el otro lado**. Y al final hay que dividir entre `n`, porque cada onda se contó `n` veces. La señal son números normales, así que de cada suma se guarda solo la parte `.real`: eso ya está puesto.
 
 ```cambiar
 funcion: volver_a_sonar
 pista: Para que gire al revés, quita el signo menos.
-pista: La suma es un número complejo. Lo que se guarda es `suma.real / n`.
+pista: Hay `n` ondas. Lo que se guarda es `suma.real / n`.
 casos: [round(x, 6) for x in volver_a_sonar([8, 6, 4, 6])] = [6.0, 1.0, 0.0, 1.0]; [round(x, 6) for x in volver_a_sonar([4, 0, 0, 0])] = [1.0, 1.0, 1.0, 1.0]; [round(x, 6) for x in volver_a_sonar(dft([1, 2, 3]))] = [1.0, 2.0, 3.0]; [round(x, 6) for x in volver_a_sonar(dft([5, 0, -2, 7, 1]))] = [5.0, 0.0, -2.0, 7.0, 1.0]
 ```
 
@@ -172,7 +172,7 @@ def volver_a_sonar(notas):
         suma = 0
         for k in range(n):
             suma += notas[k] * giro**k
-        senal.append(suma)
+        senal.append(suma.real)
     return senal
 ```
 

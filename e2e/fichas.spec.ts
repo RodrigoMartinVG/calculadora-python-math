@@ -247,7 +247,8 @@ const bloque = (ficha: string, nombre: string) => {
 };
 
 const editor = (page: Page) => page.getByRole('textbox', { name: 'Tu código' });
-const comprobar = (page: Page) => page.getByRole('button', { name: 'Comprobar' }).click();
+const comprobar = (page: Page) =>
+	page.getByRole('button', { name: 'Comprobar', exact: true }).click();
 
 /** Las casillas de la lista `tachado`, por su número. */
 const casillas = (page: Page) => (n: number) =>
