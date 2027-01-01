@@ -146,7 +146,7 @@ const FICHAS = {
 		'en 13 vueltas, más 12 del bucle de dentro'
 	],
 	'componentes-conexas': [
-		"componentes(grafo(conexiones)) = [{'Alba', 'Brea', 'Cima'}, …] (8 elementos)",
+		"componentes(grafo(conexiones)) = [{'Alba', 'Brea', 'Cima'}, {'Duna', 'Eras'}, {'Faro', 'Gozo', 'Hoz'}]",
 		'en 8 vueltas'
 	],
 	dijkstra: [
@@ -295,13 +295,16 @@ for (const [ficha, [resultado, vueltas]] of Object.entries(FICHAS)) {
 				expect(await fuera(page)).toEqual([]);
 			}
 		}
-		// De una tabla grande se dice cuántas filas tiene: entera está debajo del dibujo.
+		// De una tabla grande se dice cuántas filas tiene: entera está debajo del dibujo. Y lo que
+		// entrega de uno en uno no devuelve nada.
 		const da = resultado?.split(' = ')[1] ?? '';
 		const filas = da.startsWith('[[') ? `${da.split('], [').length} filas` : da;
 		await expect
 			.poll(async () => {
 				const dicho = await frase.innerText();
-				return dicho.includes(`Devuelve ${filas}`) || dicho.includes(`Devuelve ${da}.`);
+				return [`Devuelve ${filas}`, `Devuelve ${da}.`, 'Ha terminado.'].some((fin) =>
+					dicho.includes(fin)
+				);
 			})
 			.toBe(true);
 
@@ -1225,7 +1228,7 @@ test('una red se cambia tocándola, y el programa vuelve a pasar @telefono', asy
 	const escena = page.locator('.escena');
 	const resultado = page.locator('.resultado');
 	const punto = (nombre: string) =>
-		escena.getByRole('button', { name: new RegExp(`^${nombre}[\\d?]*$`) });
+		escena.getByRole('button', { name: new RegExp(`^${nombre}[ \\d?]*$`) });
 	const unir = async (uno: string, otro: string) => {
 		await punto(uno).click();
 		await punto(otro).click();

@@ -22,10 +22,19 @@ export const corto = (n: number, cuantas = 5) => `${Number(n.toPrecision(cuantas
 export const cifras = (n: number) =>
 	n.toLocaleString('es', { useGrouping: 'min2' }).replaceAll('.', '\u00a0');
 
-/** Una lista entera: '[2, 3]' pasa a ['2', '3']. */
+/** Una lista entera: '[2, 3]' pasa a ['2', '3'], y '[{1, 2}, {3}]', a ['{1, 2}', '{3}']. */
 export function lista(texto: string | undefined) {
 	const dentro = /^\[(.*)\]$/.exec(texto ?? '')?.[1];
-	return dentro ? dentro.split(', ') : [];
+	if (!dentro) return [];
+	const elementos = [''];
+	let hondo = 0;
+	for (const trozo of dentro.match(/'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|, |[^]/g)!) {
+		if (/^[[({]$/.test(trozo)) hondo++;
+		if (/^[\])}]$/.test(trozo)) hondo--;
+		if (trozo === ', ' && !hondo) elementos.push('');
+		else elementos[elementos.length - 1] += trozo;
+	}
+	return elementos;
 }
 
 /** Una lista de filas: '[[1, 2], [3, 4]]' pasa a [['1', '2'], ['3', '4']]. */

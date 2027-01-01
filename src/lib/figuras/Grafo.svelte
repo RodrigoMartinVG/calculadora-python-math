@@ -52,7 +52,7 @@
 
 <div class="formas">
 	<section class="ancha">
-		<h3>Las parejas</h3>
+		<h2>Las parejas</h2>
 		<p class="parejas">
 			{#each conexiones as [a, b], i (i)}
 				<span class={[clase(i), { suya: a === elegido || b === elegido }]}>{a}–{b}</span>
@@ -60,7 +60,7 @@
 		</p>
 	</section>
 	<section>
-		<h3>El diccionario</h3>
+		<h2>El diccionario</h2>
 		<dl>
 			{#each Object.entries(red) as [nombre, lista] (nombre)}
 				<div class={{ suya: nombre === elegido }}>
@@ -81,11 +81,11 @@
 		</dl>
 	</section>
 	<section>
-		<h3>La tabla</h3>
+		<h2>La tabla</h2>
 		<table>
 			<thead>
 				<tr>
-					<th></th>
+					<td></td>
 					{#each nombres as nombre (nombre)}<th scope="col" title={nombre}>
 							{nombre.slice(0, 2)}
 						</th>{/each}
@@ -139,7 +139,7 @@
 	.ancha {
 		grid-column: 1 / -1;
 	}
-	h3 {
+	h2 {
 		margin: 0 0 0.25rem;
 		font-family: var(--letra, inherit);
 		font-size: 0.75rem;
