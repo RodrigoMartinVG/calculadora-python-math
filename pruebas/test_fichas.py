@@ -752,7 +752,9 @@ def test_ningun_numero_lleva_punto_en_los_millares():
     """Para Python 1.000 es uno: quien lo copiara obtendría un resultado falso."""
     for ruta in (RAIZ / "fichas").glob("etapa-*/*.md"):
         # Lo que se ejecuta es de Python, y ahí 6.905 es un decimal como otro cualquiera.
-        ejecutado = r"```(?:datos|problema|cambiar|rompe)\n.*?\n```|\nprueba: [^\n]*"
+        bloques = r"```(?:datos|problema|cambiar|rompe|variante|salida)\n.*?\n```"
+        # Y en las demás, la expresión y lo que da, que van delante de la explicación.
+        ejecutado = rf"{bloques}|(?<=\n)(?:prueba: [^\n]*|[^|\n]+ = [^|\n]+ \|)"
         texto = re.sub(ejecutado, "", ruta.read_text(), flags=re.S)
         assert not re.findall(r"(?<![\d.])[1-9]\d{0,2}(?:\.\d{3})+(?![\d.])", texto), ruta.name
         assert not re.findall(rf"(?<![\d{MILES}])\d{MILES}\d{{3}}(?![\d{MILES}])", texto), ruta.name
