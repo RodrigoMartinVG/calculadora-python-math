@@ -37,18 +37,19 @@
 	const num = (x: number) =>
 		x && (Math.abs(x) < 1e-4 || Math.abs(x) >= 1e7)
 			? x.toPrecision(2).replace('.', ',').replace('-', '−')
-			: decir(x, 4);
+			: decir(x, n > 2 ? 3 : 4);
 	const filas = $derived(
 		ahora.map((numeros, f): Renglon => ({
 			id: orden[f]!,
 			numeros: numeros.map((x) => num(Number(x))),
-			estado: f === cambia ? 'cambia' : cambia !== null && f === elegida ? 'quita' : undefined,
-			nota:
-				paso.linea === 9 && f === cambia
-					? quitar(`${Number(v.factor) < 0 ? '-' : ''}${num(Math.abs(Number(v.factor)))}`, i!)
-					: undefined,
-			viva: true
+			estado: f === cambia ? 'cambia' : cambia !== null && f === elegida ? 'quita' : undefined
 		}))
+	);
+	/** Lo que se le hace a la fila que cambia. Va debajo: a la derecha no cabe si hay decimales. */
+	const resta = $derived(
+		paso.linea === 9 && cambia !== null
+			? `Fila ${cambia} ${quitar(`${Number(v.factor) < 0 ? '-' : ''}${num(Math.abs(Number(v.factor)))}`, i!)}`
+			: ''
 	);
 	const marca = (f: number, c: number) => {
 		if (subiendo) return f === i && c >= i! ? (c === i ? 'pivote' : 'escalon') : undefined;
@@ -90,8 +91,9 @@
 	const escrito = (x: number) => (Number.isFinite(x) ? num(x) : 'no sale');
 </script>
 
-<div class="caja">
-	<Filas {filas} aparte {marca} raya={n} {dicha} alElegir={alElegir && ((f) => alElegir(`${f}`))} />
+<div class={['caja', { muchas: n > 3 }]}>
+	<Filas {filas} {marca} raya={n} {dicha} alElegir={alElegir && ((f) => alElegir(`${f}`))} />
+	<p>{resta}</p>
 </div>
 <section>
 	<label>
@@ -108,28 +110,41 @@
 		<thead>
 			<tr>
 				<td></td>
-				{#each nombres as nombre (nombre)}<th scope="col">{nombre}</th>{/each}
+				{#each casos as { como } (como)}<th scope="col">{como}</th>{/each}
+				<th scope="col">De verdad</th>
 			</tr>
 		</thead>
 		<tbody>
-			{#each casos as { como, salen } (como)}
+			{#each buena as x, j (j)}
 				<tr>
-					<th scope="row">{como}</th>
-					{#each salen as x, j (j)}<td class={{ mal: mal(x, j) }}>{escrito(x)}</td>{/each}
+					<th scope="row">{nombres[j]}</th>
+					{#each casos as { como, salen } (como)}
+						<td class={{ mal: mal(salen[j]!, j) }}>{escrito(salen[j]!)}</td>
+					{/each}
+					<td class="buena">{num(x)}</td>
 				</tr>
 			{/each}
-			<tr class="buena">
-				<th scope="row">De verdad</th>
-				{#each buena as x, j (j)}<td>{num(x)}</td>{/each}
-			</tr>
 		</tbody>
 	</table>
 </section>
 
 <style>
 	.caja {
-		display: flex;
-		justify-content: center;
+		display: grid;
+		justify-items: center;
+	}
+	.muchas :global(.tablero) {
+		font-size: 0.6875rem;
+	}
+	.muchas :global(.casilla) {
+		padding: 0 0.1875rem;
+	}
+	/* Con sitio guardado: así nada se mueve cuando no hay nada que decir. */
+	.caja p {
+		min-height: 1.25rem;
+		margin: 0.5rem 0 0;
+		font: 500 0.75rem / 1.25rem var(--mono);
+		color: var(--acento);
 	}
 	section {
 		margin-top: 1.25rem;
@@ -154,8 +169,10 @@
 		border-top: 1px solid var(--linea);
 		text-align: right;
 		font-weight: 400;
+		white-space: normal;
 	}
 	thead :is(th, td) {
+		vertical-align: bottom;
 		border-top: 0;
 		color: var(--gris);
 	}
@@ -165,11 +182,12 @@
 	}
 	td {
 		font-family: var(--mono);
+		vertical-align: middle;
 	}
 	.mal {
 		color: var(--mal);
 	}
-	.buena td {
+	.buena {
 		color: var(--bien);
 	}
 </style>
