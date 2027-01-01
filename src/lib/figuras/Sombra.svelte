@@ -24,7 +24,7 @@
 	const empieza = $derived(hasta.findLastIndex(({ linea }) => linea === 3));
 	const base = $derived(matriz(paso.variables.base).map((f) => f.map(Number) as Punto));
 	const hechas = $derived(
-		fin ? matriz(recorrido.resultado).map((f) => f.map(Number) as Punto) : base
+		fin ? matriz(recorrido.resultado ?? undefined).map((f) => f.map(Number) as Punto) : base
 	);
 	const mirando = $derived(!fin && actual > empieza && paso.variables.v !== undefined);
 	const v = $derived(mirando ? punto(paso.variables.v) : null);

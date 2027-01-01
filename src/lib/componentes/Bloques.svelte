@@ -21,22 +21,24 @@
 	import ArbolAMano from '#lib/figuras/ArbolAMano.svelte';
 	import BarAMano from '#lib/figuras/BarAMano.svelte';
 	import CafeAMano from '#lib/figuras/CafeAMano.svelte';
+	import CercaAMano from '#lib/figuras/CercaAMano.svelte';
+	import CuadroAMano from '#lib/figuras/CuadroAMano.svelte';
+	import EscapaAMano from '#lib/figuras/EscapaAMano.svelte';
 	import FotosAMano from '#lib/figuras/FotosAMano.svelte';
 	import GallineroAMano from '#lib/figuras/GallineroAMano.svelte';
 	import GrifoAMano from '#lib/figuras/GrifoAMano.svelte';
-	import EscapaAMano from '#lib/figuras/EscapaAMano.svelte';
-	import PecesAMano from '#lib/figuras/PecesAMano.svelte';
-	import CercaAMano from '#lib/figuras/CercaAMano.svelte';
-	import CuadroAMano from '#lib/figuras/CuadroAMano.svelte';
 	import HuertoAMano from '#lib/figuras/HuertoAMano.svelte';
 	import MonedaAMano from '#lib/figuras/MonedaAMano.svelte';
 	import MonticuloAMano from '#lib/figuras/MonticuloAMano.svelte';
+	import PecesAMano from '#lib/figuras/PecesAMano.svelte';
 	import RectaAMano from '#lib/figuras/RectaAMano.svelte';
 	import RectasAMano from '#lib/figuras/RectasAMano.svelte';
 	import ReinasAMano from '#lib/figuras/ReinasAMano.svelte';
 	import RumorAMano from '#lib/figuras/RumorAMano.svelte';
 	import Suelo from '#lib/figuras/Suelo.svelte';
+	import TecladoAMano from '#lib/figuras/TecladoAMano.svelte';
 	import TorresAMano from '#lib/figuras/TorresAMano.svelte';
+	import VueltasAMano from '#lib/figuras/VueltasAMano.svelte';
 
 	interface Props {
 		id: string;
@@ -65,7 +67,9 @@
 		rectas: RectasAMano,
 		cerca: CercaAMano,
 		recta: RectaAMano,
-		gallinero: GallineroAMano
+		gallinero: GallineroAMano,
+		teclado: TecladoAMano,
+		vueltas: VueltasAMano
 	};
 </script>
 

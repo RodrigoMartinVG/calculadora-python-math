@@ -10,17 +10,16 @@ import Baraja from './Baraja.svelte';
 import Binario from './Binario.svelte';
 import Biseccion from './Biseccion.svelte';
 import Bosque from './Bosque.svelte';
+import Cajones from './Cajones.svelte';
+import Camino from './Camino.svelte';
 import Candado from './Candado.svelte';
 import Cifras from './Cifras.svelte';
 import Columpio from './Columpio.svelte';
-import Cajones from './Cajones.svelte';
-import Camino from './Camino.svelte';
 import Corro from './Corro.svelte';
 import Criba from './Criba.svelte';
 import Cruce from './Cruce.svelte';
 import Cuenta from './Cuenta.svelte';
 import Cuestas from './Cuestas.svelte';
-import Estanque from './Estanque.svelte';
 import Derivada from './Derivada.svelte';
 import Descartes from './Descartes.svelte';
 import Determinante from './Determinante.svelte';
@@ -30,13 +29,15 @@ import Divisores from './Divisores.svelte';
 import Doblar from './Doblar.svelte';
 import Encoge from './Encoge.svelte';
 import Escalera from './Escalera.svelte';
+import Estanque from './Estanque.svelte';
 import Euclides from './Euclides.svelte';
 import Factorial from './Factorial.svelte';
 import Fibonacci from './Fibonacci.svelte';
 import Flechas from './Flechas.svelte';
-import { altura, hojas, leerFormula, todas, trozos } from './formula.ts';
 import Foto from './Foto.svelte';
+import { altura, hojas, leerFormula, todas, trozos } from './formula.ts';
 import Fracciones from './Fracciones.svelte';
+import Giros from './Giros.svelte';
 import Grafo from './Grafo.svelte';
 import Grupos from './Grupos.svelte';
 import Hanoi from './Hanoi.svelte';
@@ -71,9 +72,9 @@ import Producto from './Producto.svelte';
 import Profundidad from './Profundidad.svelte';
 import Puntos from './Puntos.svelte';
 import Ramas from './Ramas.svelte';
-import Reinas from './Reinas.svelte';
-import { AVISO_RED, cabeLaRed } from './red.ts';
 import Reglas from './Reglas.svelte';
+import { AVISO_RED, cabeLaRed } from './red.ts';
+import Reinas from './Reinas.svelte';
 import Relojes from './Relojes.svelte';
 import Ruedas from './Ruedas.svelte';
 import Saltos from './Saltos.svelte';
@@ -875,6 +876,14 @@ export const figuras: Record<string, Figura> = {
 		componente: Miradas,
 		cabe: (r) => haySolucion(r) && Number(r.pasos[0]!.variables.pasos) <= 50,
 		aviso: 'El dibujo sale con entre 1 y 50 pasos, si se puede calcular hasta el final.'
+	},
+	dft: {
+		componente: Giros,
+		cabe: ({ pasos, resultado }) => {
+			const cuantas = lista(pasos[0]!.variables.senal).length;
+			return !!resultado && cuantas > 0 && cuantas <= 12;
+		},
+		aviso: 'El dibujo sale con señales de 1 a 12 medidas.'
 	},
 	autovalor_dominante: {
 		componente: Abanico,

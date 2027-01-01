@@ -13,7 +13,7 @@
 	const a = $derived(matriz(recorrido.pasos[0]!.variables.a).map((fila) => fila.map(Number)));
 	const b = $derived(lista(recorrido.pasos[0]!.variables.b).map(Number));
 	const n = $derived(a[0]!.length);
-	const buena = $derived(lista(recorrido.resultado).map(Number));
+	const buena = $derived(lista(recorrido.resultado ?? undefined).map(Number));
 	const NOMBRES = ['x', 'y', 'z'];
 
 	const da = (fila: number[], x: number[]) => fila.reduce((suma, c, j) => suma + c * x[j]!, 0);
