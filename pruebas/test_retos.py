@@ -20,6 +20,8 @@ FUERZA = SIN_POTENCIA | {"^": 4}
 
 # Cambios que dan siempre lo mismo que la solución, o algo igual de bueno.
 IGUALES = {
+    # Que lo que queda mida justo una diezmilmillonésima no pasa nunca.
+    "gram-schmidt": {"largo <= 1e-10 → largo < 1e-10"},
     # Con un decimal más o menos en la condición se quedan los mismos.
     "diagrama-de-bifurcacion": {"round(x, 4) → round(x, 5)", "round(x, 4) → round(x, 3)"},
     # Que dos estanques se separen justo 0,1 no pasa nunca.
@@ -162,6 +164,10 @@ IGUALES = {
 
 # Lo mismo para los problemas, por el nombre de su función.
 IGUALES_PROBLEMAS = {
+    # `ortogonalizar` recibe una sola flecha: la primera es también la última.
+    "empuje": {
+        "direccion = ortogonalizar([carretera])[0] → direccion = ortogonalizar([carretera])[-1]"
+    },
     # Es para quedarse con la mayor diferencia, y ninguna es menor que 0.
     "cuanto_tiembla": {"peor = 0 → peor = -1"},
     # Un paso más o menos no mueve la milésima, y hasta las 24 horas sobra sitio.

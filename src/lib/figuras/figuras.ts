@@ -77,6 +77,7 @@ import Ruedas from './Ruedas.svelte';
 import Saltos from './Saltos.svelte';
 import Signos from './Signos.svelte';
 import Simpson from './Simpson.svelte';
+import Sombra from './Sombra.svelte';
 import Subconjuntos from './Subconjuntos.svelte';
 import Subsecuencia from './Subsecuencia.svelte';
 import TablaHash from './TablaHash.svelte';
@@ -871,6 +872,21 @@ export const figuras: Record<string, Figura> = {
 		componente: Miradas,
 		cabe: (r) => haySolucion(r) && Number(r.pasos[0]!.variables.pasos) <= 50,
 		aviso: 'El dibujo sale con entre 1 y 50 pasos, si se puede calcular hasta el final.'
+	},
+	ortogonalizar: {
+		componente: Sombra,
+		cabe: ({ pasos }) => {
+			const filas = matriz(pasos[0]!.variables.vectores).map((fila) => fila.map(Number));
+			const mayor = Math.max(...filas.flat().map(Math.abs));
+			return (
+				filas.length > 0 &&
+				filas.length <= 4 &&
+				filas.every((fila) => fila.length === 2) &&
+				mayor >= 1 &&
+				mayor <= 12
+			);
+		},
+		aviso: 'El dibujo sale con entre 1 y 4 flechas de dos números, de hasta 12.'
 	},
 	resolver_estable: {
 		componente: Pivote,

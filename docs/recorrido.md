@@ -1846,7 +1846,7 @@ Los números de una fórmula son números, y las letras, textos. Solo las cuenta
 `ortogonalizar(vectores)`
 
 - **Sabrás explicar por qué** restar la sombra deja solo lo perpendicular.
-- **Se empieza por** una bici y el viento. La carretera va en una dirección y el viento en otra. ¿Cuánto empuja, y cuánto solo molesta de lado? Con la carretera (4, 3) y el viento (1, 7), empuja 5 y molesta 5.
+- **Se empieza por** una bici y el viento. La carretera va en una dirección y el viento en otra. ¿Cuánto empuja, y cuánto solo molesta de lado? Con la carretera (8, 6) y el viento (0, 5), empuja 3 y molesta 4.
 - **Python nuevo:** nada, solo lo ya visto.
 - **Dibujo:** el plano, con cada flecha, su sombra sobre las de antes y lo que queda. *Pregunta:* ¿Cuánto mide la sombra? *Deja tocar:* se mueve la punta de una flecha.
 - **Cambiar:** decir si unos vectores son independientes, parando en cuanto uno se queda en nada (`son_independientes`).
