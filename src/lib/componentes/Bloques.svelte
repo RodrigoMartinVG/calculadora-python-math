@@ -29,6 +29,7 @@
 	import HuertoAMano from '#lib/figuras/HuertoAMano.svelte';
 	import MonedaAMano from '#lib/figuras/MonedaAMano.svelte';
 	import MonticuloAMano from '#lib/figuras/MonticuloAMano.svelte';
+	import RectasAMano from '#lib/figuras/RectasAMano.svelte';
 	import ReinasAMano from '#lib/figuras/ReinasAMano.svelte';
 	import RumorAMano from '#lib/figuras/RumorAMano.svelte';
 	import Suelo from '#lib/figuras/Suelo.svelte';
@@ -57,7 +58,8 @@
 		fotos: FotosAMano,
 		peces: PecesAMano,
 		grifo: GrifoAMano,
-		escapa: EscapaAMano
+		escapa: EscapaAMano,
+		rectas: RectasAMano
 	};
 </script>
 

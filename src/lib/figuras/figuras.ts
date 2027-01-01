@@ -62,6 +62,7 @@ import Palabras from './Palabras.svelte';
 import Particiones from './Particiones.svelte';
 import Pascal from './Pascal.svelte';
 import Permutaciones from './Permutaciones.svelte';
+import Pivote from './Pivote.svelte';
 import Plano from './Plano.svelte';
 import Polinomios from './Polinomios.svelte';
 import Producto from './Producto.svelte';
@@ -870,6 +871,15 @@ export const figuras: Record<string, Figura> = {
 		componente: Miradas,
 		cabe: (r) => haySolucion(r) && Number(r.pasos[0]!.variables.pasos) <= 50,
 		aviso: 'El dibujo sale con entre 1 y 50 pasos, si se puede calcular hasta el final.'
+	},
+	resolver_estable: {
+		componente: Pivote,
+		senala: true,
+		cabe: ({ ademas, pasos }) => {
+			const filas = matriz(pasos[0]!.variables.a);
+			return !!ademas && filas.length > 1 && filas.length <= 4;
+		},
+		aviso: 'El dibujo sale con entre 2 y 4 ecuaciones que tengan solución.'
 	},
 	simular: {
 		componente: Columpio,

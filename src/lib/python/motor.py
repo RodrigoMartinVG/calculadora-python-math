@@ -594,6 +594,9 @@ class Ejecucion:
         # Una función que sale con un error no devuelve nada, aunque aquí llegue un None.
         if evento != "return":
             self.roto = marco if evento == "exception" else None
+        # Una `lambda` escrita dentro de una línea es parte de ella: no es otro paso.
+        if marco.f_code.co_name == "<lambda>":
+            return self.seguir
         if marco.f_code.co_name != self.funcion:
             # Las que se enseñan encima, como `vecinos`, solo se cuentan. Menos las líneas de las
             # que la ficha dice algo: en esas también se para.

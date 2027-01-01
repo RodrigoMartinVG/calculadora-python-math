@@ -162,6 +162,8 @@ IGUALES = {
 
 # Lo mismo para los problemas, por el nombre de su función.
 IGUALES_PROBLEMAS = {
+    # Es para quedarse con la mayor diferencia, y ninguna es menor que 0.
+    "cuanto_tiembla": {"peor = 0 → peor = -1"},
     # Un paso más o menos no mueve la milésima, y hasta las 24 horas sobra sitio.
     "hora_de_llegada": {
         "biseccion(pasado, 0.001, 24) → biseccion(pasado, 0.001, 23)",

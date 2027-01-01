@@ -1838,7 +1838,7 @@ Los números de una fórmula son números, y las letras, textos. Solo las cuenta
 - **En la práctica:** `np.linalg.solve`, `np.linalg.cond`, que dice cuántas cifras se van a perder, y `lu_factor`, que guarda el trabajo para otros totales.
 - **Se mide:** la tuya y `np.linalg.solve`, hasta 100 por 100.
 - **Una costumbre:** mover un poco los datos y ver cuánto se mueve la respuesta.
-- **Resolver:** cuánto poner de cada comida (`gramos_de_cada`), si quien juega llegará a doblar lo que lleva o lo perderá todo (`llegar_a_la_meta`), la curva que pasa por unos puntos (`curva_por`) y cuánto tiembla la respuesta (`cuanto_tiembla`).
+- **Resolver:** cuánto poner de cada comida (`gramos_de_cada`), la curva que pasa por unos puntos (`curva_por`), cuánto tiembla la respuesta (`cuanto_tiembla`) y si quien juega llegará a doblar lo que lleva o lo perderá todo (`llegar_a_la_meta`).
 - **Rómpelo:** elige el número más grande, y se olvida de los negativos.
 
 ### 16.2 Gram-Schmidt
