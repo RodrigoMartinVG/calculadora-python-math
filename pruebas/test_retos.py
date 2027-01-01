@@ -1027,15 +1027,16 @@ def nombrar(antes, despues, k):
 
 def se_acepta(codigo, casos):
     ambiente = dict(vars(algoritmos))
-    signal.signal(signal.SIGALRM, demasiado)
-    signal.setitimer(signal.ITIMER_REAL, 0.25)
+    # Cuenta lo que trabaja este programa, y no el reloj: con el ordenador ocupado da lo mismo.
+    signal.signal(signal.SIGVTALRM, demasiado)
+    signal.setitimer(signal.ITIMER_VIRTUAL, 0.3)
     try:
         exec(codigo, ambiente)
         return all(motor.coincide(eval(caso, ambiente), esperado) for caso, esperado in casos)
     except Exception:
         return False
     finally:
-        signal.setitimer(signal.ITIMER_REAL, 0)
+        signal.setitimer(signal.ITIMER_VIRTUAL, 0)
 
 
 def demasiado(*_):

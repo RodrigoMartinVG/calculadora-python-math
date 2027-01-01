@@ -16,7 +16,7 @@ La báscula se equivoca un poco cada vez, y no sabes en cuál. ¿Cuánto pesa ca
 
 La segunda es más creíble: tres fallos pequeños son más normales que uno grande y dos aciertos perfectos. Para decirlo con números, cada fallo se eleva **al cuadrado** y se suman:
 
-| | Fallos | Al cuadrado | Suman |
+| Si pesan | Fallos | Al cuadrado | Suman |
 |---|---|---|---|
 | 2,1 y 3,2 | 0 · 0 · 0,3 | 0 + 0 + 0,09 | 0,09 |
 | 2,0 y 3,1 | 0,1 · 0,1 · 0,1 | 0,01 + 0,01 + 0,01 | **0,03** |
