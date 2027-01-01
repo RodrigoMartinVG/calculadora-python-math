@@ -70,10 +70,7 @@
 	sitios={hojas(entera) * 1.3}
 	dice="El árbol de {escribirFormula(entera)}"
 	alTocar={alCambiar && !alElegir
-		? (texto, id) => {
-				if (texto === '+' || texto === '*')
-					alCambiar([JSON.stringify(escribirFormula(cambiarSigno(entera, id)))], fin);
-			}
+		? (_, id) => alCambiar([JSON.stringify(escribirFormula(cambiarSigno(entera, id), true))], fin)
 		: undefined}
 />
 <dl>

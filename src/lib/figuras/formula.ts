@@ -40,17 +40,19 @@ export function leerFormula(texto: string): Parte | null {
 	return i === todos.length ? entera : null;
 }
 
-/** Con paréntesis solo donde hacen falta. */
-export const escribirFormula = ({ texto, lados }: Parte): string =>
-	lados.length
-		? lados
-				.map((lado) =>
-					(FUERZA[lado.texto] ?? 9) < FUERZA[texto]!
-						? `( ${escribirFormula(lado)} )`
-						: escribirFormula(lado)
-				)
-				.join(` ${texto} `)
-		: texto;
+/**
+ * Con paréntesis solo donde hacen falta para que valga lo mismo. Con `tal`, también donde hacen
+ * falta para que al leerla salga el mismo árbol: `x + ( y + z )`.
+ */
+export const escribirFormula = ({ texto, lados }: Parte, tal = false): string =>
+	lados
+		.map((lado, i) => {
+			const escrito = escribirFormula(lado, tal);
+			const de = FUERZA[lado.texto] ?? 9;
+			const hacen = de < FUERZA[texto]! || (tal && i === 1 && de === FUERZA[texto]);
+			return hacen ? `( ${escrito} )` : escrito;
+		})
+		.join(` ${texto} `) || texto;
 
 /** La misma, con un signo cambiado por el otro. */
 export const cambiarSigno = (parte: Parte, cual: number): Parte => ({

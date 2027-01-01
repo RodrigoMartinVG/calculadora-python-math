@@ -70,7 +70,7 @@
 <style>
 	.montones {
 		display: grid;
-		grid-template-columns: 5.5rem 5.5rem 6rem;
+		grid-template-columns: repeat(2, minmax(0, 5.5rem)) minmax(0, 6rem);
 		gap: 1rem;
 		justify-content: center;
 		margin-top: 1.25rem;

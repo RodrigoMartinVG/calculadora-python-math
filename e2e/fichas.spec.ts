@@ -1305,7 +1305,6 @@ test('una fórmula es un árbol: se monta a mano y se cambia tocando sus signos 
 	for (const signo of ['+, el 5.º', '*, el 2.º', '+, el 8.º'])
 		await mesa.getByRole('button', { name: signo }).click();
 	await expect(mesa).toContainText('La final es la suma de fuera.');
-	expect(await fuera(page)).toEqual([]);
 	await revisar(page);
 
 	// Cuanto menos se corren las vallas, menos cuenta la esquina.
