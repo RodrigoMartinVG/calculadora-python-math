@@ -20,6 +20,13 @@ FUERZA = SIN_POTENCIA | {"^": 4}
 
 # Cambios que dan siempre lo mismo que la solución, o algo igual de bueno.
 IGUALES = {
+    # Mil vueltas son un tope: una más o una menos no cambia nada. Ni cambiar justo una millonésima.
+    "potencia-iterada": {
+        "max((abs(x - y) for x, y in zip(v, antes, strict=True))) < 1e-06"
+        " → max((abs(x - y) for x, y in zip(v, antes, strict=True))) <= 1e-06",
+        "range(1, 1001) → range(1, 1000)",
+        "range(1, 1001) → range(1, 1002)",
+    },
     # Que lo que queda mida justo una diezmilmillonésima no pasa nunca.
     "gram-schmidt": {"largo <= 1e-10 → largo < 1e-10"},
     # Con un decimal más o menos en la condición se quedan los mismos.
@@ -164,6 +171,20 @@ IGUALES = {
 
 # Lo mismo para los problemas, por el nombre de su función.
 IGUALES_PROBLEMAS = {
+    # Después de tantas vueltas la flecha ya no se mueve: una más o una menos da lo mismo.
+    "parte_de_pollos": {
+        f"autovalor_dominante(a, 100) → autovalor_dominante(a, {n})" for n in (99, 101)
+    },
+    "para_que_no_crezca": {
+        f"autovalor_dominante(a, 200) → autovalor_dominante(a, {n})" for n in (199, 201)
+    },
+    "el_menor": {
+        f"autovalor_dominante(inversa(a), 100) → autovalor_dominante(inversa(a), {n})"
+        for n in (99, 101)
+    },
+    "importancia": {
+        f"autovalor_dominante(tabla, 100) → autovalor_dominante(tabla, {n})" for n in (99, 101)
+    },
     # Que sumen 0 se cumple siempre justo, se diga una vez o dos.
     "fuerza_de_cada_uno": {"a, b = ([[1] * equipos], [0]) → a, b = ([[2] * equipos], [0])"},
     # Ese número es el de la altura de la parábola, y la hora no depende de él.

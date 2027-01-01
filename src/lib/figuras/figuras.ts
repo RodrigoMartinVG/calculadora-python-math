@@ -1,5 +1,6 @@
 import type { Component } from 'svelte';
 import type { Recorrido } from '#lib/python/python.svelte.ts';
+import Abanico from './Abanico.svelte';
 import Acumulados from './Acumulados.svelte';
 import Anchura from './Anchura.svelte';
 import Azar from './Azar.svelte';
@@ -874,6 +875,14 @@ export const figuras: Record<string, Figura> = {
 		componente: Miradas,
 		cabe: (r) => haySolucion(r) && Number(r.pasos[0]!.variables.pasos) <= 50,
 		aviso: 'El dibujo sale con entre 1 y 50 pasos, si se puede calcular hasta el final.'
+	},
+	autovalor_dominante: {
+		componente: Abanico,
+		cabe: ({ pasos, resultado }) => {
+			const filas = matriz(pasos[0]!.variables.a);
+			return !!resultado && filas.length === 2 && filas.every((fila) => fila.length === 2);
+		},
+		aviso: 'El dibujo sale con tablas de 2 por 2 que no dejen la flecha en nada.'
 	},
 	ajustar_recta: {
 		componente: Viajes,

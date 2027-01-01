@@ -3915,7 +3915,7 @@ def autovalor_si_para(a, vueltas):
         v = [producto_escalar(fila, v) for fila in a]
         cuanto = producto_escalar(v, v) ** 0.5
         v = [x / cuanto for x in v]
-        if math.dist(v, antes) < 1e-9:
+        if max(abs(x - y) for x, y in zip(v, antes, strict=True)) < 1e-9:
             return cuanto, v
     return None
 

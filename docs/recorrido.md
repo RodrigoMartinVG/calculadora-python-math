@@ -1908,8 +1908,8 @@ Los números de una fórmula son números, y las letras, textos. Solo las cuenta
 - **Se resuelve:** mirar si se ha dado la vuelta (`autovalor_con_signo`), empezar por otra flecha (`autovalor_desde`) y negarse si no se para (`autovalor_si_para`).
 - **Variantes:** sin encoger en cada vuelta (`autovalor_sin_encoger`), y elevando la tabla al cuadrado una y otra vez (`autovalor_doblando`).
 - **En la práctica:** `np.linalg.eig`, que los da todos.
-- **Se mide:** la tuya y `np.linalg.eig`.
-- **Una costumbre:** comprobar la respuesta con lo que tiene que cumplir.
+- **Se mide:** la tuya y la misma cuenta con `@`.
+- **Una costumbre:** enseñar cómo va, mientras va.
 - **Resolver:** qué parte de un gallinero son pollos (`parte_de_pollos`), qué web es la más importante sin lanzar ningún dado (`importancia`), el más pequeño (`el_menor`) y cuántos huevos hay que dejar para que no crezca (`para_que_no_crezca`).
 - **Rómpelo:** encoge dividiendo entre la suma.
 

@@ -22,6 +22,7 @@
 	import BarAMano from '#lib/figuras/BarAMano.svelte';
 	import CafeAMano from '#lib/figuras/CafeAMano.svelte';
 	import FotosAMano from '#lib/figuras/FotosAMano.svelte';
+	import GallineroAMano from '#lib/figuras/GallineroAMano.svelte';
 	import GrifoAMano from '#lib/figuras/GrifoAMano.svelte';
 	import EscapaAMano from '#lib/figuras/EscapaAMano.svelte';
 	import PecesAMano from '#lib/figuras/PecesAMano.svelte';
@@ -63,7 +64,8 @@
 		escapa: EscapaAMano,
 		rectas: RectasAMano,
 		cerca: CercaAMano,
-		recta: RectaAMano
+		recta: RectaAMano,
+		gallinero: GallineroAMano
 	};
 </script>
 
