@@ -171,16 +171,17 @@ test('propone cómo sigue lo que se escribe', async ({ page }) => {
 	await page.keyboard.press('Tab');
 	await codigo(page, 2).pressSequentially('.so');
 	await expect(lista).toContainText('sort');
-	// Intro no acepta: es una línea nueva.
+	// Intro también acepta. Con el nombre ya entero, es una línea nueva.
 	await page.keyboard.press('Enter');
-	await expect(lista).toHaveCount(0);
+	await expect(codigo(page, 2)).toHaveText('mi_lista.sort');
+	await page.keyboard.press('Enter');
 	await codigo(page, 2).pressSequentially('from ar');
 	await expect(lista).toContainText('areas');
 	await page.keyboard.press('Tab');
 	await codigo(page, 2).pressSequentially(' import a');
 	await expect(lista).toContainText('area');
 	await page.keyboard.press('Tab');
-	await expect(codigo(page, 2)).toHaveText('mi_lista.sofrom areas import area');
+	await expect(codigo(page, 2)).toHaveText('mi_lista.sortfrom areas import area');
 	// Con el teclado se puede salir del editor: Escape y después Tab.
 	await page.keyboard.press('Escape');
 	await page.keyboard.press('Tab');

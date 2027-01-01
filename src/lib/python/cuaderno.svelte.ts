@@ -3,6 +3,7 @@ import { almacen, type Archivos, type Libreria, type Trozo } from '#lib/almacen.
 import { Caida, Conexion } from './conexion.svelte.ts';
 import { explicarLibreria, mensajeDe } from './errores.ts';
 import type { ErrorPython, Forma } from './python.svelte.ts';
+import type { Propuesta } from '#lib/completar/proponer.ts';
 import type { Seguimiento } from '#lib/pasos.ts';
 import { tema } from '#lib/tema.svelte.ts';
 
@@ -47,6 +48,8 @@ export interface Nombre {
 	traido?: string | null;
 	/** Si vino de una librería con `import`, por su nombre. */
 	importado?: boolean;
+	/** Su clase y las de las que viene, con su librería. */
+	clases?: string[];
 	/** Es una función escrita aquí o en un archivo propio: se puede ver paso a paso. */
 	propia?: boolean;
 }
@@ -117,13 +120,6 @@ export interface Curva {
 	puntos: [x: number, y: number | null][];
 	error: ErrorBloque | null;
 }
-/** Un nombre que se puede escribir a continuación. */
-export interface Propuesta {
-	nombre: string;
-	/** Con los nombres que usa el editor para sus iconos. */
-	clase: string;
-	datos: string;
-}
 /** Lo que queda al pasar unas funciones a un archivo. Con `linea`, el archivo está mal escrito. */
 export type Pasado =
 	| { linea: number }
@@ -140,7 +136,7 @@ export type Pasado =
 type Ordenes = {
 	definido: { argumentos: []; salida: Definido };
 	ayuda: { argumentos: []; salida: Record<string, string> };
-	completar: { argumentos: [escrito: string]; salida: Propuesta[] };
+	completar: { argumentos: [nombre: string]; salida: Propuesta[] };
 	preparar: {
 		argumentos: [codigo: string, archivos: Archivos, librerias: Libreria[]];
 		salida: void;
@@ -370,9 +366,9 @@ class Sesion {
 	}
 
 	/** Mientras se calcula algo no se puede preguntar nada: se contestaría tarde. */
-	async completar(escrito: string): Promise<Propuesta[]> {
+	async completar(nombre: string): Promise<Propuesta[]> {
 		if (this.ocupado || this.python.estado !== 'listo') return [];
-		return this.python.pedir('completar', escrito).catch(() => []);
+		return this.python.pedir('completar', nombre).catch(() => []);
 	}
 
 	/** Trae una librería de PyPI y la apunta. Da lo que falló, o nada. */

@@ -126,7 +126,7 @@
 </div>
 <div class={['pieza', { trabaja: resultado?.estado === 'ejecutando' }]}>
 	<div class="editor" style:--lineas={bloque.codigo.split('\n').length}>
-		{#await Promise.all( [import('./Editor.svelte'), import('#lib/completar.ts')] ) then [{ default: Editor }, { completar }]}
+		{#await Promise.all( [import('./Editor.svelte'), import('#lib/completar/completar.ts')] ) then [{ default: Editor }, { enBloque }]}
 			<Editor
 				bind:this={editor}
 				codigo={bloque.codigo}
@@ -135,7 +135,7 @@
 				alEjecutar={ejecutar}
 				alEntrar={(escribir) => (mesa.escribir = escribir)}
 				alMover={(palabra) => (mesa.palabra = palabra)}
-				{completar}
+				completar={enBloque(bloque.id)}
 			/>
 		{/await}
 	</div>

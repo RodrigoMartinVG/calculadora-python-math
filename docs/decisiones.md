@@ -20,7 +20,9 @@
 | **Si Python se rompe, se enciende otro y se dice** | Antes había que recargar la página. El del laboratorio vuelve vacío, igual que al detenerlo a mano. |
 | **`@cache`, con la versión escrita en Python** | Python trae dos, una en C y otra en Python, y usa la primera porque es más rápida. En el navegador, una función con esa que se llama a sí misma rompe Python con 400 llamadas seguidas, y en Safari, con menos de 100. Con la otra sale un `RecursionError`, como siempre, hacia las 490. SymPy, que recuerda mucho, va entre un 10 y un 30 % más despacio. |
 | **Los archivos propios son archivos de verdad** | Están en una carpeta de Pyodide donde Python busca al hacer `import`. Así `import`, `open` y `runpy` funcionan como en cualquier equipo, sin órdenes inventadas. Lo único que se añade: cuando un archivo cambia, el próximo `import` lo lee otra vez, sin tener que reiniciar. |
-| **Autocompletado con `@codemirror/autocomplete`** | Ya venía dentro del modo de Python de CodeMirror, así que no pesa más. Los nombres salen de lo que hay definido, no de una lista aparte. Se acepta con Tab y nunca con Intro, para que no escriba lo que no querías. |
+| **Autocompletado con `@codemirror/autocomplete`** | Ya venía dentro del modo de Python de CodeMirror, así que no pesa más. También cierra los paréntesis. |
+| **Los nombres de las librerías, en una lista hecha con el Python de la web** | Antes solo se proponía lo ya ejecutado: de 19 cosas corrientes salían bien 5, y nada mientras Python arrancaba. La lista la escribe `npm run nombres`, pesa 80 kB comprimida, se descarga aparte del editor, y una comprobación avisa si deja de ser verdad. Qué es cada cosa se lee en el código con `@lezer/python`, que ya estaba. |
+| **Intro también acepta lo que se propone** | Antes, solo Tab, para que Intro no escribiera lo que no querías. Pero en los demás editores acepta, y aquí dejaba el nombre a medias. Con el nombre ya entero, sigue siendo una línea nueva. |
 | **`micropip` para traer librerías de PyPI** | Es la herramienta de Pyodide para eso. Se usa con un botón y no con una orden dentro del código, para que lo escrito siga siendo Python. |
 | **La ayuda se escribe aparte del código** | En `algoritmos/ayuda.py`: así `help()` contesta en español, y la ficha enseña el algoritmo limpio. Los temas y las librerías son Markdown, como las fichas. |
 | **Las variantes, en su módulo y con su nombre** | `mcd` es siempre el algoritmo de la ficha. Las demás versiones están en `algoritmos/variantes.py` y se importan aparte: así `from algoritmos import *` no trae tres funciones que hacen lo mismo. |
@@ -43,7 +45,7 @@
 
 - **JupyterLite:** un cuaderno ya hecho, pero sería otra aplicación dentro de esta, con su propia interfaz y almacenamiento.
 - **Decirle a Python cuánto sitio hay de verdad** (`PyUnstable_ThreadState_SetStackProtection`): evita que se rompa con una cadena de objetos, pero con ese límite deja de funcionar lo corriente. Una suma escrita de cien números ya da error.
-- **jedi para autocompletar:** acierta más, pero pesa 1,3 MB y tarda en cargar. Para lo que se escribe aquí basta con mirar lo definido.
+- **jedi para autocompletar:** pesa 1,3 MB, tarda en cargar y necesita a Python libre. Tampoco ve una librería que todavía no se ha descargado, que es justo cuando más falta hace.
 - **`%run` y `!pip`:** son de Jupyter, no de Python, y fuera de ahí no funcionan.
 - **Astro:** excelente para contenido; el laboratorio será más aplicación que contenido.
 - **React:** sirve, pero pide más código para lo mismo.

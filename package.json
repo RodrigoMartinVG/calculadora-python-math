@@ -17,7 +17,9 @@
 		"e2e": "playwright test",
 		"ejemplos": "node pruebas/ejemplos.mjs",
 		"problemas": "node pruebas/problemas.mjs",
-		"operaciones": "node pruebas/operaciones.mjs"
+		"operaciones": "node pruebas/operaciones.mjs",
+		"nombres": "node pruebas/nombres.mjs",
+		"completar": "node pruebas/completar.mjs"
 	},
 	"devDependencies": {
 		"@axe-core/playwright": "^4.14.1",

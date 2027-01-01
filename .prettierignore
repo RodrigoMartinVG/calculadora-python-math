@@ -7,3 +7,5 @@ package-lock.json
 /.claude
 # El contenido se cuida a mano
 *.md
+# Lo escribe `npm run nombres`
+/src/lib/completar/nombres.json

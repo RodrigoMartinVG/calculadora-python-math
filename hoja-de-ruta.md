@@ -11,10 +11,10 @@ El recorrido de Aprender está escrito entero. Lo que sigue son otras dos cosas,
 | Hoja | Para qué | Avance |
 |---|---|---|
 | **Aprender**, en esta misma | Aprender a programar con 91 algoritmos | 91 de 91 fichas, por revisar |
-| [**La calculadora**](hoja-de-ruta-calculadora.md) | Tener un resultado sin buscar cómo se escribe | 2 de 7 |
+| [**La calculadora**](hoja-de-ruta-calculadora.md) | Tener un resultado sin buscar cómo se escribe | 3 de 7 |
 | [**El tour de Python**](hoja-de-ruta-tour.md) | Un paseo corto por el lenguaje | 0 de 6 |
 
-**En qué orden:** de lo que más se nota a lo más fino. Primero la portada, luego la calculadora hasta la fórmula, después tu prueba y, con lo que diga, lo demás. El tour empieza mientras tú haces esa prueba.
+**En qué orden:** primero la calculadora, que cambió de forma el 1 de enero: será una pantalla propia, con los datos a la vista. El tour empieza mientras la pruebas.
 
 - [x] [Entrega 39](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/52). **La portada y las hojas de ruta**
   - [x] Una hoja para la calculadora y otra para el tour, con su avance y cómo se usará cada pantalla
@@ -22,6 +22,7 @@ El recorrido de Aprender está escrito entero. Lo que sigue son otras dos cosas,
   - [x] Una portada que dice qué es este sitio, para qué sirve y por dónde entrar según lo que quieras hacer
 - [x] [Entrega 40](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/53). **Un buscador que encuentra lo corriente.** Es la C1 de [la calculadora](hoja-de-ruta-calculadora.md)
 - [x] [Entrega 41](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/54). **Una memoria que deja seguir.** Es la C2
+- [x] Entrega 42. **Un autocompletar que ayude.** Es la C3
 
 ## Bloque 4. Simular y analizar
 
@@ -373,7 +374,7 @@ Cada una va en su pull request, encima de la anterior.
 
 ## Te toca a ti
 
-- **Más adelante, una prueba de veinte minutos** con diez cuentas de las que haces de verdad. Va después de los arreglos de [la calculadora](hoja-de-ruta-calculadora.md), y ahí se avisa.
+- **Apuntar cinco o diez cuentas de las que haces de verdad.** Con ellas pruebas [la calculadora](hoja-de-ruta-calculadora.md) en cuanto tenga matrices y fórmulas, y deciden qué va delante.
 - **Usar la web con la estética nueva**, y decir qué cambiarías. Ya está publicada entera.
 
 ## Entregas del primer bloque
