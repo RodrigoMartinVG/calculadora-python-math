@@ -1,0 +1,113 @@
+/** Las palabras que se entienden al escribir una cuenta como en papel. */
+
+/** Las letras griegas, por su nombre. */
+export const GRIEGAS: Record<string, string> = {
+	alpha: 'α',
+	beta: 'β',
+	gamma: 'γ',
+	delta: 'δ',
+	epsilon: 'ε',
+	zeta: 'ζ',
+	eta: 'η',
+	theta: 'θ',
+	lambda: 'λ',
+	lamda: 'λ',
+	mu: 'μ',
+	nu: 'ν',
+	xi: 'ξ',
+	rho: 'ρ',
+	sigma: 'σ',
+	tau: 'τ',
+	phi: 'φ',
+	chi: 'χ',
+	psi: 'ψ',
+	omega: 'ω'
+};
+
+/** Cada función, por su nombre en `sympy`, y cuántos datos lleva. */
+export const FUNCIONES: Record<string, [minimo: number, maximo: number]> = {
+	sin: [1, 1],
+	cos: [1, 1],
+	tan: [1, 1],
+	cot: [1, 1],
+	sec: [1, 1],
+	csc: [1, 1],
+	asin: [1, 1],
+	acos: [1, 1],
+	atan: [1, 1],
+	sinh: [1, 1],
+	cosh: [1, 1],
+	tanh: [1, 1],
+	asinh: [1, 1],
+	acosh: [1, 1],
+	atanh: [1, 1],
+	exp: [1, 1],
+	log: [1, 2],
+	sqrt: [1, 1],
+	Abs: [1, 1],
+	sign: [1, 1],
+	floor: [1, 1],
+	ceiling: [1, 1],
+	factorial: [1, 1],
+	binomial: [2, 2],
+	Max: [2, 9],
+	Min: [2, 9],
+	erf: [1, 1],
+	gamma: [1, 1],
+	zeta: [1, 1]
+};
+
+/** Lo que significa `sin^-1 x`. */
+export const INVERSAS: Record<string, string> = {
+	sin: 'asin',
+	cos: 'acos',
+	tan: 'atan',
+	sinh: 'asinh',
+	cosh: 'acosh',
+	tanh: 'atanh'
+};
+
+export const CONSTANTES: Record<string, string> = {
+	e: 'E',
+	E: 'E',
+	i: 'I',
+	I: 'I',
+	π: 'pi',
+	oo: 'oo'
+};
+
+/** Las formas de escribir cada cosa, en español, en inglés y en Python. */
+export const PALABRAS: Record<string, string> = {
+	...Object.fromEntries(Object.keys(FUNCIONES).map((nombre) => [nombre, nombre])),
+	...GRIEGAS,
+	// Con un paréntesis detrás son funciones, y sin él, letras: se decide al leer.
+	gamma: 'gamma',
+	zeta: 'zeta',
+	pi: 'π',
+	oo: 'oo',
+	inf: 'oo',
+	infinito: 'oo',
+	sen: 'sin',
+	tg: 'tan',
+	cotg: 'cot',
+	ctg: 'cot',
+	cosec: 'csc',
+	arcsen: 'asin',
+	arcsin: 'asin',
+	asen: 'asin',
+	arccos: 'acos',
+	arctan: 'atan',
+	arctg: 'atan',
+	atg: 'atan',
+	senh: 'sinh',
+	tgh: 'tanh',
+	ln: 'log',
+	raiz: 'sqrt',
+	raíz: 'sqrt',
+	abs: 'Abs',
+	sgn: 'sign',
+	signo: 'sign',
+	ceil: 'ceiling',
+	max: 'Max',
+	min: 'Min'
+};

@@ -29,6 +29,7 @@ import pasar
 import pasos
 from carpeta import atributos
 from copias import aparte, funcion_de, nombres_de
+from lectura import leer
 from motor import forma, soltar, texto
 from pasos import breve
 from que_es import que_es
@@ -64,12 +65,15 @@ class Salida(io.StringIO):
         return len(escrito)
 
 
-def ejecutar(codigo, numero, archivos, oscuro=False):
-    """Ejecuta un bloque. Si su última línea es una expresión, también da su valor."""
+def ejecutar(codigo, numero, archivos, oscuro=False, leyendo=False):
+    """
+    Ejecuta un bloque. Si su última línea es una expresión, también da su valor y, para la
+    calculadora, cómo se lee.
+    """
     carpeta.poner(archivos)
     colores.vestir(oscuro)
     escritos[f"<bloque {numero}>"] = codigo
-    return correr(codigo, f"<bloque {numero}>", ambiente, numero)
+    return correr(codigo, f"<bloque {numero}>", ambiente, numero, leyendo)
 
 
 def ejecutar_archivo(nombre, archivos, oscuro=False):
@@ -80,8 +84,8 @@ def ejecutar_archivo(nombre, archivos, oscuro=False):
     return correr(archivos[nombre], ruta, {"__name__": "__main__", "__file__": ruta}, None)
 
 
-def correr(codigo, origen, nombres, numero):
-    salida, valor, error, visto = Salida(), None, None, None
+def correr(codigo, origen, nombres, numero, leyendo=False):
+    salida, valor, error, visto, leido = Salida(), None, None, None, None
     antes = time.perf_counter()
     with redirect_stdout(salida), redirect_stderr(salida):
         try:
@@ -94,6 +98,7 @@ def correr(codigo, origen, nombres, numero):
                 valor = eval(parte, nombres)
             escrito = None if valor is None else escribir(valor)
             visto = escrito and vista(valor, escrito)
+            leido = leer(valor) if leyendo else None
         except BaseException as fallo:  # también exit(), que apagaría Python
             escrito, error = None, explicar(fallo, numero)
         dibujos = graficas()
@@ -104,6 +109,7 @@ def correr(codigo, origen, nombres, numero):
         "tipo": type(valor).__name__,
         "forma": forma(valor),
         "vista": visto,
+        "lectura": leido,
         "graficas": dibujos,
         "error": error,
         "segundos": segundos,
@@ -186,7 +192,9 @@ def definido():
 
 def linaje(valor):
     """Su clase y las de las que viene, con su librería: `["sympy.Symbol", "sympy.Expr"…]`."""
-    return [f"{c.__module__.split('.')[0]}.{c.__name__}" for c in type(valor).__mro__[:-1]]
+    # Una función desconocida de sympy, `Function("y")`, es una clase sin módulo.
+    clases = type(valor).__mro__[:-1]
+    return [f"{(c.__module__ or '').split('.')[0]}.{c.__name__}" for c in clases]
 
 
 def enteras(arbol):

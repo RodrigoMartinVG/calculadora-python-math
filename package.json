@@ -17,6 +17,7 @@
 		"e2e": "playwright test",
 		"ejemplos": "node pruebas/ejemplos.mjs",
 		"problemas": "node pruebas/problemas.mjs",
+		"calculadora": "node pruebas/calculadora.mjs",
 		"operaciones": "node pruebas/operaciones.mjs",
 		"nombres": "node pruebas/nombres.mjs",
 		"completar": "node pruebas/completar.mjs"

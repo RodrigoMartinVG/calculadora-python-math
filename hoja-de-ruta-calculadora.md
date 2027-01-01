@@ -4,7 +4,7 @@ Qué falta para hacer cuentas cada día sin pensar en el código, y por dónde v
 
 **Última actualización:** 1 de enero de 2027
 
-**Avance: 3 de 7** · Ahora, la C4
+**Avance: 3 de 7** · Ahora, la C4, empezada. Cómo es cada cosa está en [docs/calculadora.md](docs/calculadora.md)
 
 ## Para qué
 
@@ -63,8 +63,13 @@ Una puerta nueva, **Calculadora**, al lado de Aprender, Laboratorio y Consulta. 
   - [x] Se acepta también con Intro, y los paréntesis se cierran solos
   - [x] Casi cien casos que se comprueban solos, y una lista de nombres que avisa si deja de ser verdad
 - [ ] **C4. La Calculadora, con Matrices y Fórmulas.** Son las dos áreas más distintas: si la pantalla sirve para las dos, sirve para las demás. **Aquí la pruebas tú,** con cuentas de las que haces de verdad
-  - [ ] La pantalla, las dos áreas y el cuaderno que queda debajo
+  - [x] Cómo es la pantalla y qué hace cada cosa, en [docs/calculadora.md](docs/calculadora.md)
+  - [x] Escribir como en papel, viendo qué se ha entendido
+  - [x] Las operaciones con matrices y con fórmulas, cada una con sus cuatro pruebas
+  - [ ] La pantalla, los resultados y el cuaderno que queda debajo
+  - [ ] Una puerta en la barra y en la portada, y que el buscador lleve a ella
   - [ ] Los botones escriben Python corriente, `sorted(v)` y no `insercion(v)`, también los de la memoria
+  - [ ] Comprobarla con cuentas corrientes en Chrome, en Safari y en un teléfono simulado
 - [ ] **C5. Números y Ecuaciones**
 - [ ] **C6. «Comprobar» y «Cómo se hace».** Multiplicar por la inversa o derivar la integral. Y el enlace a la ficha donde se construye ese algoritmo
 - [ ] **C7. Datos, Conjuntos y Redes**

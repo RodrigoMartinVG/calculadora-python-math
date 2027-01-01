@@ -23,6 +23,7 @@ El recorrido de Aprender está escrito entero. Lo que sigue son otras dos cosas,
 - [x] [Entrega 40](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/53). **Un buscador que encuentra lo corriente.** Es la C1 de [la calculadora](hoja-de-ruta-calculadora.md)
 - [x] [Entrega 41](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/54). **Una memoria que deja seguir.** Es la C2
 - [x] [Entrega 42](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/55). **Un autocompletar que ayude.** Es la C3
+- [ ] Entrega 43. **La Calculadora, con Matrices y Fórmulas.** Es la C4, en marcha
 
 ## Bloque 4. Simular y analizar
 

@@ -9,6 +9,7 @@ import carpeta
 import colores
 import copias
 import cuentas
+import lectura
 import motor
 import pasar
 import pasos
@@ -37,6 +38,7 @@ def pedir():
             copias,
             cuaderno,
             cuentas,
+            lectura,
             motor,
             pasar,
             pasos,

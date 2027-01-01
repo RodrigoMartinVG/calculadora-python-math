@@ -239,3 +239,10 @@ x = 5"""
     # Si después se llama así otra cosa, ya es de quien escribe.
     r = ejecutar("pi = 3")
     assert {n["nombre"]: n["importado"] for n in r["nombres"]}["pi"] is False
+
+
+def test_una_clase_sin_modulo_no_rompe_el_laboratorio(ejecutar):
+    """Como `Function("y")` de sympy, con la que se escriben las ecuaciones diferenciales."""
+    r = ejecutar('clase = type("y", (), {})\nclase.__module__ = None\nuna = clase()')
+    assert r["error"] is None
+    assert next(n for n in r["nombres"] if n["nombre"] == "una")["clases"] == [".y"]
