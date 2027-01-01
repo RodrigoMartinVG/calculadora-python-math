@@ -22,7 +22,7 @@ El recorrido de Aprender está escrito entero. Lo que sigue son otras dos cosas,
   - [x] Una portada que dice qué es este sitio, para qué sirve y por dónde entrar según lo que quieras hacer
 - [x] [Entrega 40](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/53). **Un buscador que encuentra lo corriente.** Es la C1 de [la calculadora](hoja-de-ruta-calculadora.md)
 - [x] [Entrega 41](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/54). **Una memoria que deja seguir.** Es la C2
-- [x] Entrega 42. **Un autocompletar que ayude.** Es la C3
+- [x] [Entrega 42](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/55). **Un autocompletar que ayude.** Es la C3
 
 ## Bloque 4. Simular y analizar
 
