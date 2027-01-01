@@ -351,7 +351,7 @@ con: 10, 1000, 100000
 hasta: 300000
 importa: import numpy as np
 da: 2 a 200
-explicacion: Unas diez o quince veces. Hace lo mismo, pero dentro de NumPy, sin volver a Python en cada vuelta. Con diez números pierde, porque preparar el generador cuesta más que barajarlos.
+explicacion: Unas diez o quince veces. Hace lo mismo, pero dentro de NumPy, sin volver a Python en cada vuelta. Con diez números casi no se nota, porque preparar el generador cuesta más que barajarlos.
 ```
 
 ### Qué límites quita
