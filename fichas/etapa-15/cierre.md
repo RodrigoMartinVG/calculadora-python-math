@@ -73,7 +73,7 @@ respuesta = min(range(1, 101), key=mas_conejos)
 
 ## Después
 
-Con **20** zorros, los conejos no pasan de unos 80. Con 5, llegan casi al doble. Y lo raro: con 40 también se disparan, hasta casi 120. Los zorros arrasan, se quedan sin comida, se mueren casi todos, y los pocos conejos que quedaban se encuentran con una isla entera para ellos.
+Con **20** zorros, los conejos no pasan de unos 80. Con 5, llegan casi al doble. Y lo raro: con 40 también se disparan, hasta unos 120. Los zorros arrasan, se quedan sin comida, se mueren casi todos, y los pocos conejos que quedaban se encuentran con una isla entera para ellos.
 
 ¿Por qué 20? Mira la primera línea de la regla: nacen 0,6 por conejo, y cada zorro quita 0,03. Con 20 zorros, lo que nace y lo que se comen es lo mismo, así que los conejos ya no suben. Con menos, seguirían subiendo. Con más, bajan demasiado, y luego rebotan. La simulación lo encuentra sin saber nada de esto, y mirándola se entiende.
 

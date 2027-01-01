@@ -142,7 +142,7 @@ Casi nunca se pregunta «¿a cuánto estará?», sino **«¿cuándo podré beber
 ```cambiar
 funcion: hasta_que_baje
 pista: Ya no se sabe cuántos pasos van a ser. ¿Qué bucle sirve cuando se sabe hasta cuándo, pero no cuántas veces? Y además de `y`, ahora hay que llevar la hora.
-casos: hasta_que_baje(lambda t, y: -0.1 * (y - 20), 90, 1, 50) = 9; hasta_que_baje(lambda t, y: -0.1 * (y - 20), 90, 0.5, 50) = 8.5; hasta_que_baje(lambda t, y: -2, 10, 1, 0) = 5; hasta_que_baje(lambda t, y: -2, 10, 1, 50) = 0; hasta_que_baje(lambda t, y: -2 * t, 100, 1, 30) = 9
+casos: hasta_que_baje(lambda t, y: -0.1 * (y - 20), 90, 1, 50) = 9; hasta_que_baje(lambda t, y: -0.1 * (y - 20), 90, 0.5, 50) = 8.5; hasta_que_baje(lambda t, y: -2, 10, 1, 0) = 5; hasta_que_baje(lambda t, y: -2, 10, 1, 50) = 0; hasta_que_baje(lambda t, y: -2 * t, 100, 1, 30) = 9; hasta_que_baje(lambda t, y: -2 * t, 100, 0.5, 30) = 9.0
 ```
 
 ```inicio
@@ -163,7 +163,7 @@ def hasta_que_baje(f, y, h, meta):
     return t
 ```
 
-Hay una meta a la que no llega nunca: 20 grados, los de la cocina. Cada vez está más cerca y cada vez va más despacio. Con esa, el bucle no acaba.
+Hay metas a las que no llega nunca: 20 grados, los de la cocina, y todo lo que esté por debajo. Cada vez está más cerca y cada vez va más despacio. Con esas, el bucle no acaba.
 
 ## Llevar al límite
 
@@ -179,7 +179,7 @@ caso: euler(lambda t, y: -3 * y, 70, 0, 10, 4)
 pista: Pierde 210 grados por minuto, y el paso dura dos minutos y medio. Se pasa de largo, y desde el otro lado se vuelve a pasar. ¿Y si se usara el ritmo que hay al **final** del paso, y no el del principio?
 idea: Al final del paso le sobrará menos, así que el ritmo será más tranquilo. El problema es que no se sabe: para tener el ritmo del final hace falta la `y` del final, que es lo que se busca. Se le pide a `newton`, el de la etapa 5: qué `y` hace que las dos cosas cuadren.
 prueba: [round(y, 3) for y in euler_hacia_atras(lambda t, y: -3 * y, 70, 0, 10, 4)] = [70, 8.235, 0.969, 0.114, 0.013]; [round(y, 2) for y in euler_hacia_atras(lambda t, y: -0.1 * (y - 20), 90, 0, 20, 5)] = [90, 70.0, 55.71, 45.51, 38.22, 33.02]
-cuesta: En cada paso `newton` da varias vueltas. Y no es más exacto: el café le sale a 33,02, igual de lejos pero por arriba. Solo compensa si algo cambia muy deprisa.
+cuesta: En cada paso `newton` da varias vueltas. Y no es más exacto: el café le sale a 33,02, casi igual de lejos pero por arriba. Solo compensa si algo cambia muy deprisa. Con cantidades de millones, `newton` no llega a la precisión que se le pide, y falla.
 ```
 
 ```arreglado
@@ -263,7 +263,7 @@ explicacion: El del comienzo, que es `initial`, y uno por cada hora.
 `accumulate(horas, junta, initial=y)`: Con una función en medio, ya no suma: le da a esa función lo que lleva y el siguiente, y lo que devuelve es lo que lleva ahora.
 ```
 
-Hace lo mismo, paso a paso, aunque no se vea. Es más corta, y también más difícil de leer: hay que saber qué hace `accumulate` con una función de dos datos. Para aprender, la oficial.
+Hace lo mismo, paso a paso, aunque no se vea. Que salgan muchas menos líneas no quiere decir que trabaje menos: lo que falta está dentro de `accumulate`, y tarda parecido. Es más corta, y también más difícil de leer: hay que saber qué hace `accumulate` con una función de dos datos. Para aprender, la oficial.
 
 ### Cuál usar
 
@@ -322,7 +322,7 @@ importa:     return -0.1 * (y - 20)
 prepara: tazas = [random.uniform(5, 95) for _ in range(n)]
 da: 8 a 800
 al crecer: se dispara
-explicacion: Unas decenas de veces. Con diez tazas no compensa. Cuantas más hay, más se gana, porque las vueltas de Python son siempre las mismas 20.
+explicacion: Unas decenas de veces. Con diez tazas no compensa. Crece hasta unas mil, porque las vueltas de Python son siempre las mismas 20. De ahí en adelante se queda parecido: ya casi todo el tiempo son cuentas.
 ```
 
 ### Qué límites quita
@@ -332,7 +332,7 @@ Ninguno de los dos: el método es el mismo. Esos los quita la ficha que viene.
 ```destinos
 euler(lambda t, y: -3 * y, 70, 0, 10, 4) = [70, -455.0, 2957.5, -19223.75, 124954.375] → euler(lambda t, y: -3 * y, np.array([70.0]), 0, 10, 4)[-1].tolist() = [124954.375] | Sigue | Explota igual, en todas las gotas a la vez.
 round(euler(lambda t, y: -0.1 * (y - 20), 90, 0, 20, 5)[-1], 2) = 25.44 → euler(lambda t, y: -0.1 * (y - 20), np.array([90.0]), 0, 20, 5)[-1].round(2).tolist() = [25.44] | Sigue | Se equivoca en los mismos cuatro grados.
-float(euler(lambda t, y: y * y, np.array([1.0]), 0, 20, 20)[-1][0]) = inf | Aparece | Algo que crece sin freno llega a números que no caben. Con una lista, Python da un error. NumPy pone infinito y sigue.
+float(euler(lambda t, y: y**2, np.array([1.0]), 0, 20, 20)[-1][0]) = inf | Aparece | Algo que crece sin freno llega a números que no caben. Con un número suelto, `y**2` da un error, `OverflowError`. NumPy pone infinito y sigue.
 ```
 
 ### Una costumbre: que una función no mire fuera
@@ -416,7 +416,7 @@ round(euler(lambda t, agua: 12 - 0.1 * agua, 0, 0, 200, 200)[-1], 2) = 120
 
 En un instituto hay `personas` alumnos, y `saben` de ellos ya conocen un cotilleo. Cada uno se lo cuenta a `ritmo` personas al día. Pero a veces se lo cuenta a alguien que ya lo sabía, y eso no suma: solo cuenta la parte que no lo sabe, `1 - y / personas`.
 
-Escribe `rumor`, que recibe los tres números y devuelve **en qué día lo sabe ya la mitad**. Da 1000 pasos en 100 días: diez al día.
+Escribe `rumor`, que recibe los tres números y devuelve **en qué día lo sabe ya la mitad**. Usa `euler`, con 1000 pasos para 100 días: diez al día.
 
 ```problema
 clase: Darle la vuelta
@@ -442,7 +442,7 @@ En un instituto de 1000, siete días. Y en una ciudad de 100 000, cien veces má
 
 ### La taza del escritorio
 
-Encuentras una taza de café en un escritorio vacío. Está a `ahora` grados, y la cafetera lo sirve a `servido`. Escribe `hace_cuanto`, que devuelve cuántos minutos lleva ahí. La oficina está a 20 grados y el café pierde cada minuto la décima parte de lo que le sobra. Que no se equivoque en más de dos décimas.
+Encuentras una taza de café en un escritorio vacío. Está a `ahora` grados, y la cafetera lo sirve a `servido`. Escribe `hace_cuanto`, que devuelve cuántos minutos lleva ahí. La oficina está a 20 grados y el café pierde cada minuto la décima parte de lo que le sobra. Que no se equivoque en más de dos o tres décimas.
 
 ```problema
 clase: Darle la vuelta
@@ -519,4 +519,4 @@ def euler(f, y, t0, t1, pasos):
     return camino
 ```
 
-Falta el `t0`. Solo se nota si se dan **las dos cosas a la vez**: que el ritmo dependa de la hora y que no se empiece en la hora 0. Cada caso probaba una, y ninguno las dos. Pasa a menudo: los fallos que sobreviven a las pruebas suelen vivir donde se cruzan dos cosas que se probaron por separado.
+Falta el `t0`. Solo se nota si se dan **las dos cosas a la vez**: que el ritmo dependa de la hora y que no se empiece en la hora 0. Los casos probaban como mucho una, y ninguno las dos. Pasa a menudo: los fallos que sobreviven a las pruebas suelen vivir donde se cruzan dos cosas que se probaron por separado.

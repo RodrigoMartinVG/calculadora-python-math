@@ -1029,6 +1029,14 @@ def segun(oficial, expresion):
     return e, None
 
 
+def con_menos_cifras(valor, esperado):
+    """Si se escribió el resultado redondeado: `29.4` por `29.384`. A mano nadie saca más."""
+    decimales = re.fullmatch(r"-?\d+\.(\d+)", esperado.strip())
+    if type(valor) is not float or not decimales or not float(esperado):
+        return False
+    return round(valor, len(decimales[1])) == float(esperado)
+
+
 def pedir_caso(oficial, funcion, datos, esperado):
     """El caso de quien lee: si lo que espera es lo que pide el enunciado."""
     expresion = llamar(oficial, funcion, datos)
@@ -1042,7 +1050,7 @@ def pedir_caso(oficial, funcion, datos, esperado):
     except ValueError:  # un número de miles de cifras
         return {"mal": "tarda"}
     try:
-        bien = coincide(e.valor, esperado)
+        bien = coincide(e.valor, esperado) or con_menos_cifras(e.valor, esperado)
     except Exception:
         return {"mal": "esperado"}
     return {"mal": None, "expresion": expresion, "esperado": da, "bien": bien}

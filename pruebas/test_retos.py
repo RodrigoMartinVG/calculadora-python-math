@@ -162,6 +162,13 @@ IGUALES = {
 
 # Lo mismo para los problemas, por el nombre de su función.
 IGUALES_PROBLEMAS = {
+    # Un paso más o menos no mueve la milésima, y hasta las 24 horas sobra sitio.
+    "hora_de_llegada": {
+        "biseccion(pasado, 0.001, 24) → biseccion(pasado, 0.001, 23)",
+        "biseccion(pasado, 0.001, 24) → biseccion(pasado, 0.001, 25)",
+        "runge_kutta(ritmo, 0, 0, hora, 100) → runge_kutta(ritmo, 0, 0, hora, 101)",
+        "runge_kutta(ritmo, 0, 0, hora, 100) → runge_kutta(ritmo, 0, 0, hora, 99)",
+    },
     # Un paso más o menos entre mil no mueve la décima.
     "rumor": {
         (
@@ -237,28 +244,28 @@ IGUALES_PROBLEMAS = {
         "range(20) → range(19)",
         "range(20) → range(21)",
         (
-            "simular(cambio, [0, 0, lado, lado], 0, 10, 2000) → "
-            "simular(cambio, [0, 0, lado, lado], -1, 10, 2000)"
+            "simular(cambio, [0, 0, lado, lado], 0, 10, 1000) → "
+            "simular(cambio, [0, 0, lado, lado], -1, 10, 1000)"
         ),
         (
-            "simular(cambio, [0, 0, lado, lado], 0, 10, 2000) → "
-            "simular(cambio, [0, 0, lado, lado], 0, 10, 1999)"
+            "simular(cambio, [0, 0, lado, lado], 0, 10, 1000) → "
+            "simular(cambio, [0, 0, lado, lado], 0, 10, 999)"
         ),
         (
-            "simular(cambio, [0, 0, lado, lado], 0, 10, 2000) → "
-            "simular(cambio, [0, 0, lado, lado], 0, 10, 2001)"
+            "simular(cambio, [0, 0, lado, lado], 0, 10, 1000) → "
+            "simular(cambio, [0, 0, lado, lado], 0, 10, 1001)"
         ),
         (
-            "simular(cambio, [0, 0, lado, lado], 0, 10, 2000) → "
-            "simular(cambio, [0, 0, lado, lado], 0, 11, 2000)"
+            "simular(cambio, [0, 0, lado, lado], 0, 10, 1000) → "
+            "simular(cambio, [0, 0, lado, lado], 0, 11, 1000)"
         ),
         (
-            "simular(cambio, [0, 0, lado, lado], 0, 10, 2000) → "
-            "simular(cambio, [0, 0, lado, lado], 0, 9, 2000)"
+            "simular(cambio, [0, 0, lado, lado], 0, 10, 1000) → "
+            "simular(cambio, [0, 0, lado, lado], 0, 9, 1000)"
         ),
         (
-            "simular(cambio, [0, 0, lado, lado], 0, 10, 2000) → "
-            "simular(cambio, [0, 0, lado, lado], 1, 10, 2000)"
+            "simular(cambio, [0, 0, lado, lado], 0, 10, 1000) → "
+            "simular(cambio, [0, 0, lado, lado], 1, 10, 1000)"
         ),
     },
     # Cualquier otro orden es mayor que el del principio, que va de menos a más.
@@ -1020,6 +1027,16 @@ def test_el_reto_no_acepta_soluciones_a_medias(ruta):
     bloques = Ficha(ruta).bloques
     aceptadas = a_medias(bloques["solucion"], campos(bloques["cambiar"])["casos"])
     assert aceptadas == IGUALES.get(re.sub(r"^\d+-", "", ruta.stem), set())
+
+
+def test_el_primer_caso_de_cada_reto_llama_a_su_funcion():
+    # De ahí saca la web a quién se llama con los datos de un caso propio.
+    cambiar = [Ficha(ruta).bloques for ruta in RUTAS]
+    retos = [(bloques["solucion"], campos(bloques["cambiar"])["casos"]) for bloques in cambiar]
+    for codigo, casos in [*retos, *((p.inicio, p.casos) for p in PROBLEMAS)]:
+        escritas = re.findall(r"^(?:def|class) (\w+)", codigo, re.M)
+        primero = casos.split(" = ")[0]
+        assert any(re.search(rf"\b{una}\b", primero) for una in escritas), casos
 
 
 @pytest.mark.parametrize("problema", PROBLEMAS, ids=lambda problema: problema.funcion)

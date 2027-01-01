@@ -35,13 +35,23 @@
 	/** Con una clase no hay una llamada que completar: se escribe la expresión entera. */
 	const entera = $derived(esClase(funcion));
 	const escrita = (datos: string) => (entera ? datos.trim() : `${funcion}(${datos})`);
-	const ejemplo = $derived(
-		entera ? casos.split(' = ')[0]! : (/^\w+\((.*?)\) = /.exec(casos)?.[1] ?? '')
-	);
+	const ejemplo = $derived(entera ? casos.split(' = ')[0]! : datosDe(casos.split(' = ')[0]!));
+	/** Con qué datos la llama un caso, aunque sea dentro de otra cuenta: `round(f(1, 2), 1)`. */
+	function datosDe(caso: string) {
+		const llamada = caso.slice(caso.indexOf(`${funcion}(`) + funcion.length + 1);
+		if (caso.startsWith(`${funcion}(`)) return llamada.slice(0, -1);
+		let hondo = 1;
+		const fin = [...llamada].findIndex((letra) => {
+			if ('([{'.includes(letra)) hondo++;
+			if (')]}'.includes(letra)) hondo--;
+			return !hondo;
+		});
+		return llamada.slice(0, fin);
+	}
 	const junto = (texto: string) => texto.replaceAll(' ', '');
 	const repetido = (expresion: string) =>
 		[...casos.split('; ').map((caso) => caso.split(' = ')[0]!), ...propios.map(([e]) => e)].some(
-			(otra) => junto(otra) === junto(expresion)
+			(otra) => (entera ? junto(otra) === junto(expresion) : junto(otra).includes(junto(expresion)))
 		);
 
 	async function abrir() {

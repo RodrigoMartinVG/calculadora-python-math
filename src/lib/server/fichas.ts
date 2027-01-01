@@ -2,6 +2,7 @@
 import { marked, type Token, type TokensList } from 'marked';
 import {
 	DESTINOS,
+	laQueSePide,
 	PASOS,
 	type Algoritmo,
 	type Arreglo,
@@ -190,7 +191,7 @@ function leerProblema(texto: string, donde: string): Problema {
 	const c = campos(codigo('problema'), donde);
 	const inicio = codigo('empieza');
 	return {
-		funcion: /^(?:def|class) (\w+)/m.exec(inicio)?.[1] ?? '',
+		funcion: laQueSePide(c.pedir('casos'), inicio),
 		titulo,
 		clase: c.opcional('clase'),
 		enunciado: antes,
@@ -406,13 +407,15 @@ function leerPaso(texto: string, algoritmo: Algoritmo, donde: string): Bloque[] 
 			case 'cambiar': {
 				const c = campos(contenido, donde);
 				const despues: Bloque[] = [];
+				const oficial = codigos.get('solucion') ?? '';
 				destino.push({
 					tipo: 'cambiar',
+					funcion: laQueSePide(c.pedir('casos'), oficial),
 					inicio: codigos.get('inicio') ?? algoritmo.fuente,
 					casos: c.pedir('casos'),
 					pista: enLinea(c.pedir('pista')),
-					solucion: resaltar(codigos.get('solucion') ?? ''),
-					oficial: codigos.get('solucion') ?? '',
+					solucion: resaltar(oficial),
+					oficial,
 					tuyo: c.opcional('tuyo'),
 					despues
 				});

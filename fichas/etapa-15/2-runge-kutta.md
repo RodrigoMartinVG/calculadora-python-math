@@ -150,7 +150,7 @@ round(20 + 70 * math.exp(-2), 3) = 29.473
 ```cambiar
 funcion: dos_miradas
 pista: La primera solo sirve para llegar a la mitad. Hace falta una línea más, igual que la 7 de la oficial, y que la que avanza use esa.
-casos: [round(y, 3) for y in dos_miradas(lambda t, y: -0.1 * (y - 20), 90, 0, 20, 5)] = [90, 67.6, 52.368, 42.01, 34.967, 30.178]; dos_miradas(lambda t, y: 3, 10, 0, 2, 1) = [10, 16.0]; dos_miradas(lambda t, y: 2 * t, 0, 0, 4, 2) = [0, 4.0, 16.0]; dos_miradas(lambda t, y: y, 1, 0, 2, 2) = [1, 2.5, 6.25]
+casos: [round(y, 3) for y in dos_miradas(lambda t, y: -0.1 * (y - 20), 90, 0, 20, 5)] = [90, 67.6, 52.368, 42.01, 34.967, 30.178]; dos_miradas(lambda t, y: 3, 10, 0, 2, 1) = [10, 16.0]; dos_miradas(lambda t, y: 2 * t, 0, 0, 4, 2) = [0, 4.0, 16.0]; dos_miradas(lambda t, y: y, 1, 0, 2, 2) = [1, 2.5, 6.25]; dos_miradas(lambda t, y: 3 * t * t, 1, 1, 3, 1) = [1, 25.0]
 ```
 
 ```inicio
@@ -178,7 +178,7 @@ def dos_miradas(f, y, t0, t1, pasos):
     return camino
 ```
 
-Con 5 pasos se equivoca en siete décimas. Euler, en cuatro grados, y el de cuatro miradas, en seis milésimas. Con el doble de pasos, el error de este baja a la cuarta parte. Una mirada, la mitad. Dos, la cuarta parte. Cuatro, dieciséis veces menos. Y ahí se acaba el chollo: con cinco miradas no se consigue 32. Por eso casi todo el mundo se queda en cuatro.
+Con 5 pasos se equivoca en siete décimas. Euler, en cuatro grados, y el de cuatro miradas, en seis milésimas. Con el doble de pasos, el error de este baja a la cuarta parte. Una mirada, la mitad. Dos, la cuarta parte. Cuatro, dieciséis veces menos. Y ahí se acaba el chollo: con cinco miradas no se consigue 32. Por eso, cuando alguien lo escribe a mano, casi siempre son cuatro.
 
 ## Llevar al límite
 
@@ -191,9 +191,9 @@ runge_kutta(lambda t, y: 10 if 3 < t < 3.5 else 0, 0, 0, 10, 5) = [0, 0.0, 0.0, 
 ```arreglo
 caso: [round(y) for y in runge_kutta(lambda t, y: -3 * y, 70, 0, 10, 4)]
 pista: Al principio la gota cambia muchísimo y hacen falta pasos cortos. Después está fría, no pasa nada y se podría ir a zancadas. ¿Cómo puede saber el programa si un paso le ha salido bien sin conocer la respuesta?
-idea: Dar cada paso **dos veces**: una entero, y otra en dos mitades. Si las dos llegan casi al mismo sitio, el paso era bueno y el siguiente puede ser el doble de largo. Si no, se tira y se prueba con la mitad. Ya no se le dice cuántos pasos dar, sino cuánto se le permite equivocarse.
+idea: Dar cada paso **dos veces**: una entero, y otra en dos mitades. Si las dos llegan casi al mismo sitio, el paso era bueno y el siguiente puede ser el doble de largo. Si no, se tira y se prueba con la mitad. Ya no se le dice cuántos pasos dar, sino cuánto se le permite equivocarse en cada uno.
 prueba: round(runge_kutta_con_cuidado(lambda t, y: -3 * y, 70, 0, 10, 0.01)[-1][1], 3) = 0.003; len(runge_kutta_con_cuidado(lambda t, y: -3 * y, 70, 0, 10, 0.01)) = 19; round(runge_kutta_con_cuidado(lambda t, y: -0.1 * (y - 20), 90, 0, 20, 0.001)[-1][1], 3) = 29.473
-cuesta: Cada paso se calcula el triple, y los que salen mal se tiran. Y como los pasos ya no son iguales, tiene que devolver también a qué hora es cada uno.
+cuesta: Cada paso se calcula el triple, y los que salen mal se tiran. Como los pasos ya no son iguales, tiene que devolver también a qué hora es cada uno. El margen es para cada paso, y los fallos se suman: si algo crece deprisa, al final pueden ser mucho más que el margen. Y solo sabe ir hacia delante.
 ```
 
 ```arreglado
@@ -236,14 +236,14 @@ margen: 0.0001
 ```predecir
 pregunta: Aquí las miradas pesan 1, 3, 3 y 1. ¿Entre cuánto hay que dividir?
 respuesta: 8
-comprobar: da 2 * 4 / (runge_kutta_tres_octavos(lambda t, y: 1, 0, 0, 1, 1)[-1]) // 1
+comprobar: da round((3 * 3 * (1 / 3) ** 2 + 3 * 3 * (2 / 3) ** 2 + 3) / runge_kutta_tres_octavos(lambda t, y: 3 * t * t, 0, 0, 1, 1)[-1])
 si 4: Son cuatro miradas, pero no todas cuentan una vez.
 si 6: Eso era con 1, 2, 2 y 1.
 pista: Si todas vieran lo mismo, la media tendría que ser eso mismo.
 explicacion: 1 + 3 + 3 + 1. Los pesos siempre suman lo que hay debajo. De ahí el nombre: «la regla de los tres octavos».
 ```
 
-Con el café se equivoca exactamente lo mismo, y en otros casos, un poquito menos. A cambio, las cuentas son más incómodas. En un ordenador da igual una que otra. Se ha quedado la primera por costumbre, y porque en 1901 las cuentas las hacía una persona.
+Con el café se equivoca exactamente lo mismo. En muchos otros casos, un poco menos, y en alguno, bastante más. A cambio, las cuentas son más incómodas. En un ordenador da igual una que otra. Se ha quedado la primera por costumbre, y porque en 1901 las cuentas las hacía una persona.
 
 ### Acordarse de lo que vio
 
@@ -268,7 +268,7 @@ pista: Una por vuelta. ¿Y fuera del bucle?
 explicacion: Una por paso y la del principio, porque en el primer paso todavía no hay un «antes» que recordar.
 ```
 
-Con 80 pasos mira 81 veces, las mismas que la oficial con 20, y se equivoca en dos milésimas. La oficial, en dos cienmilésimas. Aquí pierde. Pero hay una cosa que solo hace esta: **si ya has dado mil pasos, el siguiente te cuesta una sola mirada**.
+Con 80 pasos mira 81 veces, casi las mismas que la oficial con 20, y se equivoca en dos milésimas. La oficial, en dos cienmilésimas. Aquí pierde. Compensa **cuando los pasos tienen que ser cortos por otro motivo**, como en la previsión del tiempo, donde en un paso largo el viento se saltaría casillas del mapa. Entonces cada paso cuesta una sola mirada, como en Euler, y se equivoca mucho menos que él.
 
 ```datos
 round(abs(20 + 70 * math.exp(-2) - runge_kutta(lambda t, y: -0.1 * (y - 20), 90, 0, 20, 20)[-1]), 5) == 0.00002 = True
@@ -281,7 +281,7 @@ round(abs(20 + 70 * math.exp(-2) - runge_kutta(lambda t, y: -0.1 * (y - 20), 90,
 | Algo cambia con suavidad, que es casi siempre | `runge_kutta` |
 | Cambia a ratos muy deprisa, o solo sabes cuánto te puedes equivocar | `runge_kutta_con_cuidado`, un arreglo de «Llevar al límite» |
 | Algo se abre, se cierra o choca a una hora que conoces | `runge_kutta_por_tramos`, el otro |
-| Cada mirada es carísima y hay muchísimos pasos | `adams` |
+| Los pasos tienen que ser cortos de todas formas, y cada mirada es cara | `adams` |
 | Haces las cuentas con tercios | `runge_kutta_tres_octavos`, que da casi lo mismo |
 | El ritmo solo depende de la hora | `simpson`, de la etapa 5 |
 
@@ -351,7 +351,7 @@ array([8.47])
 
 ### Qué hace distinto
 
-Es el mismo método con dos miradas más. Con seis saca dos respuestas, una mejor que la otra. Lo que se separan le dice cuánto se está equivocando, y con eso alarga o acorta el paso siguiente. Es la idea de `runge_kutta_con_cuidado`, pero sin calcular todo dos veces.
+Es otro método de la misma familia, con seis miradas. Con ellas saca dos respuestas, una mejor que la otra. Lo que se separan le dice cuánto se está equivocando, y con eso alarga o acorta el paso siguiente. Es la idea de `runge_kutta_con_cuidado`, pero sin calcular todo dos veces.
 
 ### Cuánto se gana
 
@@ -418,7 +418,7 @@ Se hace con cualquier cálculo que se acerque a la respuesta: se prueba con un c
 
 ### Cuándo escribir la tuya
 
-Cuando no hay SciPy: en un videojuego, en el ordenador de un dron, en otro lenguaje. Son diez líneas, se copian en cualquier sitio y cada paso cuesta siempre lo mismo. Con Python delante, `solve_ivp`.
+Cuando no hay SciPy: en un videojuego, en el ordenador de un dron, en otro lenguaje. Son doce líneas, se copian en cualquier sitio y cada paso cuesta siempre lo mismo. Con Python delante, `solve_ivp`.
 
 ## Resolver
 
@@ -510,11 +510,11 @@ Así trabaja casi todo el mundo cuando no conoce la respuesta: se refina hasta q
 
 ### A qué hora se llega
 
-Vas en bici, y la velocidad cambia por el camino: el viento sube con las horas, hay cuestas y te cansas. `ritmo(t, x)` dice a cuántos kilómetros por hora vas en la hora `t` y en el kilómetro `x`. Escribe `hora_de_llegada`, que recibe el ritmo y a cuántos kilómetros está el sitio, y devuelve cuántas horas tardas. Nunca son más de 24. Usa 100 pasos.
+Vas en bici, y la velocidad cambia por el camino: el viento sube con las horas, hay cuestas y te cansas. `ritmo(t, x)` dice a cuántos kilómetros por hora vas en la hora `t` y en el kilómetro `x`. Escribe `hora_de_llegada`, que recibe el ritmo y a cuántos kilómetros está el sitio, y devuelve cuántas horas tardas. Nunca son más de 24, y nunca vas hacia atrás. Usa 100 pasos.
 
 ```problema
 clase: Combinarlo
-casos: round(hora_de_llegada(lambda t, x: 20, 60), 3) = 3.0; round(hora_de_llegada(lambda t, x: 20 - 2 * t, 36), 3) = 2.0; round(hora_de_llegada(lambda t, x: 20 - x / 5, 50), 3) = 3.466; round(hora_de_llegada(lambda t, x: 15 + 5 * math.sin(t), 40), 3) = 2.151
+casos: round(hora_de_llegada(lambda t, x: 20, 60), 3) = 3.0; round(hora_de_llegada(lambda t, x: 20 - t / 2, 36), 3) = 1.842; round(hora_de_llegada(lambda t, x: 20 - x / 5, 50), 3) = 3.466; round(hora_de_llegada(lambda t, x: 15 + 5 / (1 + t), 40), 3) = 2.272
 pista: Este código supone que vas siempre como al salir. ¿Sabrías decir en qué kilómetro estás en una hora concreta?
 pista: Eso lo dice `runge_kutta(ritmo, 0, 0, hora, 100)[-1]`. Ahora busca la hora en la que lo que has hecho menos lo que hay que hacer da 0. `biseccion`, entre una hora muy pequeña, como 0.001, y 24.
 ```

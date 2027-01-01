@@ -21,7 +21,7 @@ Y todo, por un número que dice lo bien que crían, `r`. Con 2,5 y el estanque l
 2. El segundo: 2,5 × 0,4 × 0,6 = **0,6**.
 3. El tercero: 2,5 × 0,6 × 0,4 = **0,6**.
 
-Y ahí se queda para siempre. Ha encontrado su sitio. ¿Pasará siempre? Prueba a cambiar cuánto crían:
+Y ahí se queda para siempre. Ha encontrado su sitio. ¿Pasará siempre? Prueba a cambiar cuánto crían. Cada pez del dibujo son diez:
 
 ```dibujo
 peces
@@ -167,7 +167,7 @@ round(logistico(3.9, 0.2, 100)[-1], 2) = 0.93 | Falla. De verdad es 0,45. Cada a
 ```arreglo
 caso: [round(x, 2) for x in logistico(4.5, 0.5, 3)]
 pista: Lo que falla es el `1 - x`, que puede ser negativo. ¿Qué cuenta se hace cada vez más pequeña sin llegar nunca a 0?
-idea: Cambiar de fórmula. Una potencia con el exponente negativo es muy pequeña, pero siempre mayor que 0. Si hay de más, quedan poquísimos, y no menos que ninguno. La inventó William Ricker en 1954, contando salmones.
+idea: Cambiar de fórmula. Una potencia con el exponente negativo es muy pequeña, pero nunca baja de 0. Si hay de más, quedan poquísimos, y no menos que ninguno. La inventó William Ricker en 1954, contando salmones.
 prueba: [round(x, 2) for x in ricker(4.5, 0.5, 6)] = [0.5, 4.74, 0.0, 0.0, 0.0, 0.17, 7.07]; min(ricker(4.5, 0.5, 200)) > 0 = True
 cuesta: Ya no es una parte del estanque: 1 es lo que cabe a gusto, y algunos años se pasa de largo. Y también es caótica, con otros valores de `r`.
 ```
@@ -177,7 +177,7 @@ ricker
 ```
 
 ```python-nuevo
-`math.exp()`: El número *e*, 2,718…, elevado a lo que se le diga. Da 1 con 0, mucho con un número grande, y casi 0, pero nunca 0 ni menos, con uno negativo.
+`math.exp()`: El número *e*, 2,718…, elevado a lo que se le diga. Da 1 con 0, mucho con un número grande, y casi 0 con uno negativo. Menos de 0, nunca. Con uno muy negativo, como −800, Python ya no distingue y da 0.
 ```
 
 ```arreglo
@@ -198,7 +198,7 @@ logistico_con_cifras
 
 **Ya sabes** que «no hay azar» y «se puede predecir» son dos cosas distintas, y que en una cuenta así los redondeos no se compensan: crecen.
 
-**Hoy** por esto la previsión del tiempo vale para una semana larga y no para un mes, por muchos satélites que haya. Y por esto un generador de azar de un ordenador puede ser una cuenta fija: nadie sabría distinguirla.
+**Hoy** por esto la previsión del tiempo vale para una semana larga y no para un mes, por muchos satélites que haya. Y por esto un generador de azar de un ordenador puede ser una cuenta fija: a simple vista no se distingue. Para guardar un secreto no vale, como se vio con el póker de la etapa 14.
 
 ## Variantes
 
@@ -227,7 +227,7 @@ pista: ¿Cuántos `*` hay en la línea que se repite?
 explicacion: Tres cada año, una más que la oficial. Y una resta, como ella.
 ```
 
-Para una persona, son la misma cuenta. Para un ordenador, no: redondea en sitios distintos. Con 3,9, hasta el año 50 dan lo mismo. En el 70, una dice 0,91 y la otra, 0,26. **Las dos están mal**: con cifras de sobra sale 0,38. Cuando un resultado cambia solo por el orden de las cuentas, es que ya no queda en él ninguna cifra buena.
+Para una persona, son la misma cuenta. Para un ordenador, no: redondea en sitios distintos. Con 3,9, hasta el año 50 dan lo mismo. En el 70, una dice 0,91 y la otra, 0,26. **Las dos están mal**: con cifras de sobra sale 0,38. Si dos maneras de hacer la misma cuenta no coinciden en una cifra, esa cifra no vale. Aquí no coinciden ni en la primera.
 
 ```datos
 [round(f(3.9, 0.2, 70)[-1], 2) for f in (logistico, logistico_restando)] == [0.91, 0.26] = True
@@ -317,7 +317,7 @@ print(round(logistico(Decimal("3.9"), Decimal("0.2"), 100)[-1], 2))
 
 ### Qué hace distinto
 
-No da una respuesta, sino muchas. Es lo que se hace con el tiempo: el centro europeo de predicción calcula cincuenta y una previsiones a la vez, cincuenta de ellas con el comienzo un poco cambiado. Si en cuarenta llueve, te dicen «80 % de probabilidad de lluvia». No es que llueva al azar. Es que no se sabe en cuál de las cincuenta y una estamos.
+No da una respuesta, sino muchas. Es lo que se hace con el tiempo: el centro europeo de predicción calcula cincuenta y una previsiones a la vez, cincuenta de ellas con el comienzo un poco cambiado. Si en cuarenta y una llueve, te dicen «80 % de probabilidad de lluvia». No es que llueva al azar. Es que no se sabe en cuál de las cincuenta y una estamos.
 
 ### Cuánto se gana
 
@@ -333,7 +333,7 @@ importa: import numpy as np
 prepara: peces = [random.uniform(0.1, 0.9) for _ in range(n)]
 da: 8 a 800
 al crecer: se dispara
-explicacion: Con diez, poca cosa. Cuantos más hay, más se gana: las vueltas de Python son siempre cincuenta, y lo demás lo hace NumPy de una pasada.
+explicacion: Con diez, poca cosa. Crece hasta unos mil, porque las vueltas de Python son siempre cincuenta y lo demás lo hace NumPy de una pasada. De ahí en adelante se queda parecido.
 ```
 
 ### Qué límites quita
@@ -419,7 +419,7 @@ Con 3,2, cada dos años vuelve a haber lo mismo. Escribe `anos_del_ciclo`, que r
 
 ```problema
 clase: Darle la vuelta
-casos: anos_del_ciclo(2.8) = 1; anos_del_ciclo(3.2) = 2; anos_del_ciclo(3.5) = 4; anos_del_ciclo(3.83) = 3; anos_del_ciclo(3.74) = 5; anos_del_ciclo(3.9) = 0
+casos: anos_del_ciclo(2.8) = 1; anos_del_ciclo(3.2) = 2; anos_del_ciclo(3.5) = 4; anos_del_ciclo(3.83) = 3; anos_del_ciclo(3.74) = 5; anos_del_ciclo(3.9) = 0; anos_del_ciclo(3.583) = 24; anos_del_ciclo(2.96) = 1
 pista: Este código solo mira si se parece al año de antes. ¿Y al de dos antes? ¿Y al de tres?
 pista: En la lista, el último es `camino[-1]`, y el de hace `ciclo` años, `camino[-1 - ciclo]`. Prueba los ciclos en orden y devuelve el primero que sirva.
 ```
@@ -505,7 +505,7 @@ def lo_mas_que_se_puede(r):
     return pesca
 ```
 
-Con 2,8 se puede pescar 0,28 todos los años. Y con 0,29 se acaban. No hay aviso: el estanque aguanta, aguanta, y de pronto cae. Con el bacalao de Terranova pasó en 1992, después de siglos pescando: hubo que cerrar la pesca, y más de treinta años después aún no se ha recuperado del todo.
+Con 2,8 se puede pescar 0,28 todos los años. Y con 0,29 se acaban. No hay aviso: el estanque aguanta, aguanta, y de pronto cae. Con el bacalao de Terranova pasó en 1992, después de siglos pescando: hubo que cerrar la pesca. Se volvió a abrir en 2024, con los bancos todavía lejos de lo que fueron.
 
 ### Si ya ha salido, no hace falta seguir
 

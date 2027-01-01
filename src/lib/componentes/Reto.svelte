@@ -19,6 +19,8 @@
 		etiqueta: string;
 		/** Lo que se lee en su cabecera. */
 		titulo?: string;
+		/** La función que se pide. */
+		funcion: string;
 		inicio: string;
 		/** Cómo se llamaba antes la función. Lo guardado con ese nombre se conserva. */
 		antes?: string;
@@ -39,6 +41,7 @@
 		clave,
 		etiqueta,
 		titulo = '',
+		funcion,
 		inicio,
 		antes = '',
 		casos,
@@ -66,7 +69,6 @@
 	/** Se añadió un caso mientras se comprobaban los demás. */
 	let faltaUno = false;
 
-	const funcion = $derived(casos.split('(')[0] ?? '');
 	/** Los casos del reto. Detrás van los que añadió quien lo resuelve. */
 	const deReto = $derived(casos.split('; ').length);
 	const propios = $derived(almacen.casosDe(clave));

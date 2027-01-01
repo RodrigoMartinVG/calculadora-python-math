@@ -27,7 +27,7 @@ Para verlas todas de una vez, se hace una tabla. Con cada `r` se deja pasar much
 
 Ahora cada fila se pone de pie: una columna con un punto en cada valor. Una al lado de otra, muy juntas, forman un dibujo.
 
-**Ahora tú.** Con 3,84, los últimos años son 0,149; 0,488; 0,959; 0,149; 0,488; 0,959… ¿Cuántos puntos tiene su columna? ¿Te lo esperabas ahí, después de 3,9 y 3,7, que no acaban en nada?
+**Ahora tú.** Con 3,84, los últimos años son 0,149; 0,488; 0,959; 0,149; 0,488; 0,959… ¿Cuántos puntos tiene su columna? ¿Te lo esperabas ahí, tan cerca de 3,9, que no acaba?
 
 ```datos
 [[round(x, 3) for x in valores] for r, valores in bifurcacion(2.8, 3.2, 2)] == [[0.643], [0.513, 0.799]] = True
@@ -72,7 +72,7 @@ pregunta: De {desde} a {hasta}, con {columnas} columnas. ¿Qué `r` le toca a la
 comprobar: da round(100 * bifurcacion({desde}, {hasta}, {columnas})[1][0])
 con: 2, 3, 11; 2, 4, 5; 3, 4, 3; 1, 3, 5; 2.5, 3.5, 6; 3, 3.6, 7; 1, 2, 21; 0, 4, 9
 pista: ¿Cuántos huecos hay entre {columnas} columnas?
-explicacion: Siempre hay un hueco menos que columnas. Es lo de los postes de una valla.
+explicacion: Siempre hay un hueco menos que columnas.
 ```
 
 ## Ejecutar
@@ -108,7 +108,9 @@ Primero 1, después 2, después 4. ¿Y cuando parece que ya todo es un caos, qu�
 
 **Por qué llega el caos.** Los cortes vienen cada vez más seguidos: 3; 3,449; 3,544; 3,564; 3,569… Cada hueco es unas 4,67 veces más corto que el anterior. Así que antes de 3,57 ya han pasado **infinitos** cortes, y no se repite nunca.
 
-**De dónde sale el 4,67.** Lo encontró Mitchell Feigenbaum en 1975, con una calculadora de bolsillo. Era tan lenta que, mientras esperaba, se ponía a adivinar dónde estaría el corte siguiente, y así vio que siempre salía de la misma división. Luego probó con otra fórmula que no tenía nada que ver, y **salió el mismo número**. Sale en grifos, en líquidos que se calientan y en circuitos. No depende de los peces, sino de cualquier cosa que suba, baje y se repita.
+**De dónde sale el 4,67.** Lo encontró Mitchell Feigenbaum en 1975, con una calculadora de bolsillo. Era tan lenta que, mientras esperaba, se ponía a adivinar dónde estaría el corte siguiente, y así vio que siempre salía de la misma división. Luego probó con otra fórmula que no tenía nada que ver, y **salió el mismo número**.
+
+Sale en grifos, en líquidos que se calientan y en circuitos. No depende de los peces. Le pasa a casi todo lo que se repite con una curva que sube y baja, y que arriba es redonda, como la de los peces.
 
 **El claro de 3,84.** En medio del caos hay franjas en las que de pronto todo se ordena. La más ancha empieza en 3,83, con tres valores. Y cada uno de los tres se parte en dos, y en cuatro: dentro del dibujo está otra vez el dibujo entero, en pequeño.
 
@@ -172,7 +174,7 @@ caso: [(r, len(valores)) for r, valores in bifurcacion(3.4, 3.45, 2)]
 pista: ¿Cuántos años hay que esperar? Depende de la columna, y no se sabe antes. ¿En qué se nota que se ha esperado poco?
 idea: Esperar cuatro veces más y volver a contar. Si ahora salen menos valores, es que no se había calmado, y se vuelve a probar con cuatro veces más. Cuando ya no bajan, se acabó.
 prueba: [(r, len(valores)) for r, valores in bifurcacion_con_paciencia(3.4, 3.45, 2)] = [(3.4, 2), (3.45, 4)]; [(r, len(valores)) for r, valores in bifurcacion_con_paciencia(2.8, 3.2, 2)] = [(2.8, 1), (3.2, 2)]
-cuesta: Cada columna se hace al menos dos veces. Y justo encima de un corte, como en el 3, no se calma ni en diez mil años: se queda en tres valores pegados.
+cuesta: Donde hay calma, cada columna se hace al menos dos veces. Y justo encima de un corte, como en el 3, no se calma ni en diez mil años: se queda en tres valores pegados.
 ```
 
 ```arreglado
@@ -193,7 +195,7 @@ bifurcacion_desde
 
 **Ya sabes** mirar qué hace un programa con todos los valores de un dato a la vez, y desconfiar de los números redondos: son los que menos se parecen a los demás.
 
-**Hoy** se hacen mapas así para saber con cuánto viento empieza a vibrar un puente, o con qué pulso pierde el ritmo un corazón. No se busca un resultado, sino **dónde cambia de carácter**.
+**Hoy** se hacen mapas así al estudiar cosas que cambian de golpe: con cuánto viento empieza a vibrar un puente, o con qué pulso pierde el ritmo un corazón. No se busca un resultado, sino **dónde cambia de carácter**.
 
 ## Variantes
 
@@ -207,7 +209,7 @@ En lugar de terminar un estanque y empezar el siguiente, pasa **un año en todos
 funcion: bifurcacion_por_anos
 la-oficial-usa: logistico
 tipo: Otra idea
-mide: años que calcula = 4; años que calcula = 6
+mide: veces que pasa por esa línea = 4; veces que pasa por esa línea = 6
 datos: 2.8, 3.92, 15; 3.2, 3.3, 2
 iguales: 0 <= desde <= 4 and 0 <= hasta <= 4 and 2 <= columnas <= 6
 ```
@@ -222,17 +224,19 @@ pista: Mira cuántos números tiene la lista `peces`.
 explicacion: Uno por columna. La oficial guarda los 600 años de una columna y los tira. Esta guarda un año de todas.
 ```
 
-Calculan los mismos años, y aquí no se gana nada. Pero en este orden, la línea 7 hace **la misma cuenta con muchos números a la vez**, y eso es justo lo que sabe hacer NumPy. Muchas veces, para ir más deprisa no hay que cambiar las cuentas, sino el orden.
+Calculan los mismos años: 600 veces con 15 columnas son los 9000 de la otra. Aquí no se gana nada. Pero en este orden, la línea 6 hace **la misma cuenta con muchos números a la vez**, y eso es justo lo que sabe hacer NumPy. Muchas veces, para ir más deprisa no hay que cambiar las cuentas, sino el orden.
 
 ### Un número que dice si hay caos
 
-Hay caos si dos comienzos casi iguales se separan. Así que se mide eso: por cuánto se multiplica, cada año, una diferencia pequeñísima. La derivada lo dice: `r * (1 - 2 * x)`. Si es mayor que 1, se separan. Si es menor, se juntan. Se hace la media de muchos años, con logaritmos, porque son multiplicaciones.
+Hay caos si dos comienzos casi iguales se separan. Así que se mide eso: por cuánto se multiplica, cada año, una diferencia pequeñísima. La derivada lo dice: `r * (1 - 2 * x)`. Si es mayor que 1, sin mirar el signo, se separan. Si es menor, se juntan. Cada año multiplica lo que dejó el anterior, y hay que hacer la media de muchos años. Con logaritmos, multiplicar se convierte en sumar, y la media es la de siempre.
 
 ```variante
 funcion: desorden
 tipo: Otra idea
 llama: desorden(desde)
-mide: cuentas = 4 + 6; cuentas = todas
+con: logistico
+la-oficial-usa: logistico
+mide: años que calcula = 4; años que calcula = 4
 datos: 3.9, 4, 2; 3.2, 4, 2
 iguales: 1.2 < desde < 2.9 and 2 <= columnas <= 4
 compara: (otra > 0) == (len(una[0][1]) > 10)
@@ -402,7 +406,7 @@ def zonas_tranquilas(desde, hasta, columnas):
     return [round(r, 3) for r, valores in mapa if len(valores) <= 8]
 ```
 
-Con 31 columnas salen cuatro claros. Con más columnas saldrían más, y cada vez más estrechos. Está demostrado que hay infinitos, y que entre dos trozos de caos, por juntos que estén, siempre hay alguno.
+Con 31 columnas salen cuatro, de tres claros: 3,83 y 3,84 son el mismo. Con más columnas saldrían más, y cada vez más estrechos. Está demostrado que hay infinitos, y que entre dos trozos de caos, por juntos que estén, siempre hay alguno.
 
 ### Dónde se parte
 
@@ -410,7 +414,7 @@ En algún sitio entre 2,8 y 3,3, el estanque pasa de un valor a dos. Escribe `do
 
 ```problema
 clase: Darle la vuelta
-casos: round(donde_se_parte(2.8, 3.3, 1), 2) = 3.0; round(donde_se_parte(3.3, 3.5, 2), 2) = 3.45; round(donde_se_parte(3.5, 3.555, 4), 3) = 3.544; round(donde_se_parte(3, 3.2, 1), 2) = 3.0
+casos: round(donde_se_parte(2.8, 3.3, 1), 2) = 3.0; round(donde_se_parte(3.3, 3.5, 2), 2) = 3.45; round(donde_se_parte(3.5, 3.555, 4), 3) = 3.544; round(donde_se_parte(3, 3.2, 1), 2) = 3.0; round(donde_se_parte(2, 3.5, 2), 2) = 3.45
 pista: Este código prueba una sola vez, en medio. ¿Hacia qué mitad hay que ir según lo que salga?
 pista: Es la bisección, con otra pregunta. Si en medio acaba en más de `cuantos`, ya se ha partido: el sitio está a la izquierda, y `hasta` pasa a ser el medio. Si no, lo es `desde`.
 ```
@@ -463,7 +467,7 @@ def donde_empieza_el_caos(cortes):
     return sitio
 ```
 
-Con cuatro cortes sale 3,56996, y el valor bueno es 3,569946. Se ha calculado dónde acaba una lista infinita mirando solo cuatro números. Es lo que hacía Feigenbaum con su calculadora: no esperar al siguiente corte, sino adivinarlo.
+Con cuatro cortes sale 3,56996, y el valor bueno es 3,569946. Se ha calculado dónde acaba una lista infinita mirando solo los últimos cortes. Es lo que hacía Feigenbaum con su calculadora: no esperar al siguiente corte, sino adivinarlo.
 
 ```datos
 round(3.569945672, 6) = 3.569946

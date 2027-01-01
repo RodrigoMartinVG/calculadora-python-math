@@ -2,7 +2,7 @@
 	import { decir } from './numeros.ts';
 	import Tamano from './Tamano.svelte';
 
-	/** Un estanque donde caben cien peces, año a año. Cuánto crían se elige. */
+	/** Un estanque donde caben mil peces, año a año. Cada uno del dibujo son diez. */
 	const CABEN = 100;
 	let r = $state(2.5);
 	let anos = $state([0.2]);
@@ -25,7 +25,11 @@
 	}
 </script>
 
-<svg viewBox="0 0 328 146" role="img" aria-label="Un estanque con {nadan} peces. Caben {CABEN}">
+<svg
+	viewBox="0 0 328 146"
+	role="img"
+	aria-label="Un estanque con {nadan * 10} peces. Caben {CABEN * 10}"
+>
 	<rect width="328" height="146" rx="8" />
 	{#each SITIOS.slice(0, nadan) as { x, y, mira }, i (i)}
 		<path

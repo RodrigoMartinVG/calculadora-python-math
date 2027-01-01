@@ -434,6 +434,19 @@ def test_un_caso_propio_se_compara_con_lo_que_pide_el_enunciado():
 
 
 @pytest.mark.parametrize(
+    "datos, esperado, bien",
+    [
+        ("1, 3", "0.33", True),
+        ("1, 3", "0.34", False),
+        ("2, 3", "0.7", True),
+        ("1, 30", "0.0", False),
+    ],
+)
+def test_un_caso_propio_se_puede_escribir_redondeado(datos, esperado, bien):
+    assert motor.pedir_caso(ENTRE, "entre", datos, esperado)["bien"] == bien
+
+
+@pytest.mark.parametrize(
     "datos, esperado, mal",
     [
         ("", "8", "datos"),

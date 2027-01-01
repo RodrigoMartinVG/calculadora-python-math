@@ -30,6 +30,18 @@ test.beforeEach(({ page }) => {
 });
 test.afterEach(() => expect(errores).toEqual([]));
 
+test('un caso propio vale también si los del reto van redondeados', async ({ page }) => {
+	await page.goto('fichas/metodo-de-euler/resolver');
+	await page.getByRole('heading', { name: 'El cotilleo del instituto' }).click();
+	await expect(editor(page)).toBeVisible();
+	await anadir(page, '200, 1, 1', '5.5');
+	await expect(page.getByText('Añadido: rumor(200, 1, 1) debe dar 5.5')).toBeVisible();
+	await page.getByRole('button', { name: 'Añadir un caso tuyo' }).click();
+	await expect(page.getByLabel('Los datos')).toHaveAttribute('placeholder', '1000, 1, 1');
+	await anadir(page, '1000, 1, 1', '7');
+	await expect(page.getByText('Ese ya está.')).toBeVisible();
+});
+
 test('un caso propio se piensa antes de programar, y se queda @telefono', async ({ page }) => {
 	await page.goto('fichas/euclides/resolver');
 	await expect(editor(page)).toBeVisible();

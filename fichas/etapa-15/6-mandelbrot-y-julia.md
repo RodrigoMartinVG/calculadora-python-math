@@ -111,7 +111,7 @@ Prueba con uno de dentro de la mancha, y con uno pegado al borde. ¿Cuáles tard
 
 **De hecho, es el estanque.** Con un cambio de letras, la cuenta de los peces se convierte en esta. A cada `r` le toca un `c` de la raya horizontal del mapa: `r/2 * (1 - r/2)`. Al 3, donde el estanque se partía en dos, le toca el −0,75, que es justo donde el corazón se une al círculo. Y al claro del 3,84 le toca el −1,77. Ahí hay una mancha diminuta **con la misma forma que la grande**.
 
-**No se acaba.** Por mucho que se amplíe el borde, sale más. Y aunque en la pantalla se vean motas sueltas, en 1982 se demostró que están todas unidas, por hilos demasiado finos para verlos.
+**No se acaba.** Por mucho que se amplíe el borde, sale más. Y aunque en la pantalla se vean motas sueltas, en 1982 se publicó la prueba de que están todas unidas, por hilos demasiado finos para verlos.
 
 ```lineas
 1: Recibe el número que se prueba, y cuánta paciencia hay.
@@ -166,6 +166,8 @@ def julia(z, c, vueltas):
 
 Quitas una línea y sale **otro dibujo para cada `c`**. Se llaman conjuntos de Julia, por Gaston Julia, que los estudió en 1918 sin llegar a ver ninguno. El mapa de Mandelbrot es el índice de todos: si un `c` está en la mancha, su dibujo es de una pieza. Si está fuera, es polvo. En «Ejecutar», al terminar, sale el de tu punto.
 
+Aquí la señal del 2 solo vale si `c` está a 2 o menos del centro. Con uno más lejano, pasar de 2 ya no asegura nada: empezando en 3 y sumando −6, sale 3 otra vez, para siempre.
+
 ## Llevar al límite
 
 ```limite
@@ -186,7 +188,7 @@ cuesta: Una comparación más por vuelta, también para los que se escapan. Y ju
 se_escapa_o_se_repite
 ```
 
-El último `if` es cierto en las vueltas 0, 1, 3, 7, 15… Cada vez se guarda un valor el doble de tarde, así que tarde o temprano cabe entero cualquier ciclo, por largo que sea.
+El último `if` compara `vuelta` y la siguiente en binario, cifra a cifra, y es cierto si no comparten ningún 1. Le pasa al 7 y al 8, que son `0111` y `1000`. O sea, en las vueltas 0, 1, 3, 7, 15… Cada vez se guarda un valor el doble de tarde, así que tarde o temprano cabe entero cualquier ciclo, por largo que sea.
 
 ```arreglo
 caso: [se_escapa(x / 100, 100) for x in (41, 42, 43, 44, 45)]
@@ -378,7 +380,7 @@ magma [0.0, 0.19, 0.39, 0.65, 0.96]
 
 `jet`, la del arcoíris, se aclara hasta la mitad y luego se oscurece. El valor más alto y el más bajo se parecen, y en medio hay rayas brillantes que no son nada de los datos. `magma` siempre va a más: lo que se ve más claro es mayor, también en blanco y negro y para quien confunde el rojo con el verde.
 
-No es una manía. En Harvard probaron con médicos y pacientes de verdad: con el dibujo de siempre, en tres dimensiones y con el arcoíris, encontraban el 39 % de las zonas enfermas de las arterias. Con uno plano y una escala que solo se oscurece, el 91 %.
+No es una manía. En Harvard lo probaron con arterias de pacientes de verdad. Con el dibujo de siempre, en tres dimensiones y con el arcoíris, quienes miraban encontraban el 39 % de las zonas peligrosas. Con uno plano y unos colores pensados para eso, el 91 %.
 
 ### Cuándo escribir la tuya
 
@@ -445,7 +447,7 @@ Con más paciencia, el borde retrocede: 0,33; 0,251; 0,25. Siempre se ve la manc
 
 ### Cuánto mide
 
-De la mancha no se sabe el área exacta: no hay fórmula. Pero se puede medir tirando gotas. Escribe `area_del_mapa`, que recibe cuántas gotas, cuántas vueltas y la semilla. Cada gota cae al azar entre −2 y 0,5 a lo ancho, y entre −1,2 y 1,2 a lo alto. Devuelve **la parte de gotas que se queda, multiplicada por lo que mide el rectángulo**.
+De la mancha no se sabe el área exacta. Hay una suma infinita que la da, pero va tan despacio que no sirve. Lo que sí se puede es medirla tirando gotas. Escribe `area_del_mapa`, que recibe cuántas gotas, cuántas vueltas y la semilla. Cada gota cae al azar, primero entre −2 y 0,5 a lo ancho, y después entre −1,2 y 1,2 a lo alto. Devuelve **la parte de gotas que se queda, multiplicada por lo que mide el rectángulo**.
 
 ```python-nuevo
 `.uniform()`: Un número al azar entre los dos que se le dan, con decimales.
@@ -486,11 +488,11 @@ def area_del_mapa(gotas, vueltas, semilla):
     return dentro / gotas * 2.5 * 2.4
 ```
 
-El valor bueno es 1,5066, y se sabe así, contando puntos: nadie ha encontrado una fórmula que dé ese número. Es el mismo π de las gotas de lluvia de la etapa 14, pero con una figura de la que no se sabe la respuesta.
+El valor bueno es 1,5066, y se sabe así, contando puntos. Es el mismo método de las gotas de lluvia de la etapa 14, pero con una figura de la que no se sabe la respuesta.
 
 ### De una pieza o polvo
 
-Con un `c` de la mancha se quedan muchos comienzos. Con uno de fuera, casi ninguno. Escribe `cuantos_se_quedan`, que recibe `c`, el lado de una cuadrícula y las vueltas. La cuadrícula va de −2 a 2 a lo ancho y a lo alto, con `lado` puntos en cada dirección. Cada punto es **un comienzo**, y a todos se les suma el mismo `c`. Devuelve cuántos aguantan todas las vueltas.
+Con un `c` del corazón se quedan muchos comienzos. Con uno que esté bien fuera de la mancha, ninguno de los que se prueben. Escribe `cuantos_se_quedan`, que recibe `c`, el lado de una cuadrícula y las vueltas. La cuadrícula va de −2 a 2 a lo ancho y a lo alto, con `lado` puntos en cada dirección. Cada punto es **un comienzo**, y a todos se les suma el mismo `c`. Devuelve cuántos aguantan todas las vueltas.
 
 ```problema
 clase: Combinarlo
@@ -553,4 +555,4 @@ def se_escapa(c, vueltas):
     return vueltas
 ```
 
-Casi siempre dice lo mismo, una vuelta más tarde. Pintado, el mapa se reconoce, pero las franjas salen con picos donde tendrían que ser redondas. Es de esos fallos que no se ven en los números y saltan a la vista en el dibujo.
+La mitad de las veces dice lo mismo, y casi todas las demás, una o dos vueltas más. Pintado, el mapa se reconoce, pero las franjas salen con picos donde tendrían que ser redondas. Es de esos fallos que no se ven en los números y saltan a la vista en el dibujo.

@@ -16,6 +16,7 @@
 	clave={id}
 	titulo="Tu reto"
 	etiqueta="Tu código"
+	funcion={bloque.funcion}
 	inicio={bloque.inicio}
 	antes={algoritmo.funcion}
 	casos={bloque.casos}

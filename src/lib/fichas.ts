@@ -202,6 +202,17 @@ export const llenar = (llamada: string, datos: string[]) =>
 /** Las clases empiezan con mayúscula. Sus casos son expresiones enteras: `a + b`. */
 export const esClase = (nombre: string) => /^\p{Lu}/u.test(nombre);
 
+/**
+ * La función que pide un reto: de las que escribe su solución, la que usa el primer caso.
+ *
+ * No siempre es lo primero que se lee en él: `round(rumor(1000, 1, 1), 1)`.
+ */
+export function laQueSePide(casos: string, solucion: string) {
+	const [primero = ''] = casos.split(' = ');
+	const suyas = [...solucion.matchAll(/^(?:def|class) (\w+)/gm)].map(([, nombre]) => nombre!);
+	return suyas.find((nombre) => new RegExp(`\\b${nombre}\\b`).test(primero)) ?? '';
+}
+
 export interface Algoritmo {
 	/** El nombre de la función, o de la clase. */
 	funcion: string;
@@ -285,6 +296,7 @@ export type Bloque =
 	| { tipo: 'destinos'; importa: string; destinos: Destino[] }
 	| {
 			tipo: 'cambiar';
+			funcion: string;
 			inicio: string;
 			casos: string;
 			pista: string;

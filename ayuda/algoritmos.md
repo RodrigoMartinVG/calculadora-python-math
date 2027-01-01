@@ -1875,7 +1875,7 @@ round(a_pasos, 2), round(float(bueno), 2)
 recibe: lo mismo que `euler`
 da: la lista de lo que hay después de cada paso, con el comienzo delante
 
-`solve_ivp` usa por dentro el mismo método, y además vigila cuánto se equivoca.
+`solve_ivp` usa por dentro uno de la misma familia, y además vigila cuánto se equivoca.
 
 ```python
 from scipy.integrate import solve_ivp

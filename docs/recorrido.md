@@ -1690,7 +1690,7 @@ Los números de una fórmula son números, y las letras, textos. Solo las cuenta
 
 **La web tiene que aprender.** Animar una simulación larga sin frenar la página, mapas de miles de puntos y números complejos como dato.
 
-**Respuesta.** Dando pasos pequeños: se mira cómo cambia ahora, se avanza un poco y se vuelve a mirar. Da igual que sea un número o una lista de ellos. Cuánto te equivocas depende del tamaño del paso y de cuántas veces mires en cada uno. Pero hay cosas que no se dejan: si dos comienzos casi iguales acaban en sitios distintos, no hay paso que lo arregle. Lo que falta no es calcular mejor, sino saber con más cifras cómo empezó. Por eso se sabe dónde estará la Luna dentro de mil años, y no si lloverá dentro de veinte días.
+**Respuesta.** Dando pasos pequeños: se mira cómo cambia ahora, se avanza un poco y se vuelve a mirar. Da igual que sea un número o una lista de ellos. Cuánto te equivocas depende del tamaño del paso y de cuántas veces mires en cada uno. Pero hay cosas que no se dejan: si dos comienzos casi iguales acaban en sitios distintos, no hay paso que lo arregle. Lo que falta no es calcular mejor, sino saber con más cifras cómo empezó. Por eso se sabe cuándo será cada eclipse de este siglo, y no si lloverá dentro de veinte días.
 
 **Problemas mezclados.** Una pastilla cada ocho horas (`medicina`), un perro que corre hacia quien pasea (`lo_alcanza`), con qué fuerza lanzar (`con_que_fuerza`), cuántas veces hay que mezclar una baraja para que vuelva a estar como al principio (`vuelve_a_empezar`), a qué solución lleva cada punto (`a_que_raiz`) y un grifo que gotea (`ritmo_del_grifo`).
 
@@ -1727,7 +1727,7 @@ Los números de una fórmula son números, y las letras, textos. Solo las cuenta
 - **Se resuelve:** que el programa elija el tamaño del paso (`runge_kutta_con_cuidado`), y partir el camino donde algo se abre o se cierra (`runge_kutta_por_tramos`).
 - **Variantes:** con otros pesos (`runge_kutta_tres_octavos`), y aprovechar la cuesta de antes en lugar de mirar más (`adams`).
 - **En la práctica:** `solve_ivp`, de SciPy.
-- **Se mide:** la tuya y `solve_ivp`, pidiendo el mismo error.
+- **Se mide:** la tuya y `solve_ivp`, con ocho cifras buenas en las dos.
 - **Una costumbre:** comprobar que el error baja como tiene que bajar.
 - **Resolver:** la velocidad de quien se tira en paracaídas (`velocidad_cayendo`), el área de una curva (`area_debajo`), cuántos pasos hacen falta (`pasos_que_hacen_falta`) y a qué hora se llega con el viento en contra (`hora_de_llegada`).
 - **Rómpelo:** hace la media de las cuatro miradas como si valieran lo mismo.
@@ -1738,7 +1738,7 @@ Los números de una fórmula son números, y las letras, textos. Solo las cuenta
 
 - **Sabrás explicar por qué** la misma función sirve para una cosa que cambia o para muchas.
 - **Se empieza por** la foto de un columpio. ¿Va o viene? Con la foto no se sabe: hace falta otro número, la velocidad. El estado son los dos juntos.
-- **Python nuevo:** `math.sin()` y `math.pi`. En la práctica, arreglos de NumPy que se operan enteros.
+- **Python nuevo:** `math.sin()`, `math.pi`, `__rmul__` y los saltos en una lista, `lista[::8]`. En la práctica, arreglos de NumPy que se operan enteros.
 - **Dibujo:** el péndulo, y al lado su ángulo y su velocidad en un plano. *Pregunta:* ¿Va a ir más deprisa o se va a frenar? *Deja tocar:* desde dónde se suelta.
 - **Cambiar:** añadir rozamiento (`pendulo_que_para`).
 - **Al límite:** Con un solo número es Euler. El péndulo gana energía de la nada, y acaba dando vueltas. Y un planeta se aleja de su estrella.
@@ -1756,7 +1756,7 @@ Los números de una fórmula son números, y las letras, textos. Solo las cuenta
 
 - **Sabrás explicar por qué** una fórmula sin azar puede ser imprevisible.
 - **Se empieza por** los peces de un estanque, año tras año. Si hay pocos, crían mucho. Si hay muchos, no hay comida, y al año siguiente quedan pocos.
-- **Python nuevo:** nada, solo lo ya visto.
+- **Python nuevo:** `math.exp()`, y cuentas con más cifras, `localcontext`.
 - **Dibujo:** los años, y debajo la curva que lleva de un año al siguiente, con el recorrido rebotando en ella. Al lado, otro estanque que empieza casi igual. *Pregunta:* ¿El año que viene habrá más o menos? *Deja tocar:* cuánto crían.
 - **Cambiar:** medir cuándo se separan dos estanques casi iguales (`cuando_se_separan`).
 - **Al límite:** Sin peces no hay peces. Con `r` mayor que 4, la población se vuelve negativa. Y a partir de unos setenta años, el resultado depende de en qué orden se hagan las cuentas.
@@ -1774,7 +1774,7 @@ Los números de una fórmula son números, y las letras, textos. Solo las cuenta
 
 - **Sabrás explicar por qué** el caos llega duplicando: 1, 2, 4, 8….
 - **Se empieza por** un grifo que gotea. Poco abierto: tic, tic, tic. Un poco más: tic-tac, tic-tac. Y más todavía, sin ningún ritmo.
-- **Python nuevo:** nada. En la práctica, `np.unique()`.
+- **Python nuevo:** `math.log()`. En la práctica, `np.linspace()` y `np.unique()`.
 - **Dibujo:** el mapa, columna a columna. *Pregunta:* ¿En cuántos valores acaba esta? *Deja tocar:* una columna, para ver su recorrido.
 - **Cambiar:** mirar con lupa una zona (`lupa`).
 - **Al límite:** Con una sola columna avisa. Cerca de donde se parte salen líneas que no existen, porque no ha dado tiempo. Y con `r = 4` sale un solo punto, cuando debería salir el caos entero.
@@ -1792,7 +1792,7 @@ Los números de una fórmula son números, y las letras, textos. Solo las cuenta
 
 - **Sabrás explicar por qué** basta con pasar de 2 para saber que se escapa.
 - **Se empieza por** una cuenta que se repite: multiplica por sí mismo y suma el de partida. Con 1 sale 1, 2, 5, 26… y se escapa. Con −1 sale −1, 0, −1, 0… y se queda.
-- **Python nuevo:** números complejos, `1j`. En la práctica, `meshgrid` y elegir con una condición.
+- **Python nuevo:** números complejos, `1j` y `complex()`, y `math.log2()`. En la práctica, `meshgrid`, elegir con una condición y los colores de Matplotlib.
 - **Dibujo:** el mapa, y encima el recorrido de un punto. Al terminar, su conjunto de Julia. *Pregunta:* ¿Ya se sabe que se escapa? *Deja tocar:* cualquier punto del mapa.
 - **Cambiar:** el mismo `c` para todos, y que cambie el comienzo: un conjunto de Julia (`julia`).
 - **Al límite:** El 0 no se mueve. Cerca del borde, con pocas vueltas dice que se queda, y se escapa. Y los colores salen a escalones.
@@ -1880,7 +1880,7 @@ Los números de una fórmula son números, y las letras, textos. Solo las cuenta
 `fft(senal)`
 
 - **Sabrás explicar por qué** separar pares e impares evita casi todo el trabajo.
-- **Python nuevo:** saltos en una lista `lista[::2]`.
+- **Python nuevo:** nada, solo lo ya visto. Los saltos en una lista, `lista[::2]`, salieron en la etapa 15.
 - **Dibujo:** llamadas. *Compara:* la transformada directa y la rápida.
 - **Cambiar:** multiplicar polinomios con ella.
 - **Al límite:** Con un largo que no es potencia de 2, falla.

@@ -50,6 +50,7 @@
 			<Reto
 				clave="{id}:{problema.funcion}"
 				etiqueta="Tu código para {problema.funcion}"
+				funcion={problema.funcion}
 				inicio={problema.inicio}
 				casos={problema.casos}
 				pistas={problema.pistas}

@@ -11,7 +11,7 @@ De muchas cosas no se sabe cómo estarán mañana, pero sí a qué ritmo cambian
 | Una sola cosa | [runge_kutta](algoritmo/runge_kutta) |
 | Varias a la vez, o algo que se mueve | [simular](algoritmo/simular), o `simular_fino` si hacen falta más cifras |
 | Una vez al año, de golpe | Un bucle, como [logistico](algoritmo/logistico) |
-| Y necesitas muchas cifras, o muy deprisa | `solve_ivp`, de `scipy` |
+| Lo que sea, y hacen falta muchas cifras o ir muy deprisa | `solve_ivp`, de `scipy` |
 
 ## Seguir algo que se enfría
 
