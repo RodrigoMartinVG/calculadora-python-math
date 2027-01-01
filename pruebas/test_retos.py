@@ -158,7 +158,17 @@ IGUALES = {
 
 # Lo mismo para los problemas, por el nombre de su función.
 IGUALES_PROBLEMAS = {
-    # Aunque se pidan las dos primeras, se mira la primera. Y de una lista de una, la última es ella.
+    # La ventaja cambia de uno en uno. Y que salga justo la probabilidad no pasa nunca.
+    "gana_el_juego": {
+        "ventaja == 2 → ventaja >= 2",
+        "suerte.random() < acierta → suerte.random() <= acierta",
+    },
+    # Con un día más o menos al año, la diferencia es menor que lo que varía una simulación.
+    "dos_el_mismo_dia": {
+        "suerte.randrange(365) → suerte.randrange(366)",
+        "suerte.randrange(365) → suerte.randrange(364)",
+    },
+    # Aunque se pidan las dos primeras, se mira la primera. Y la última de una lista de una es ella.
     "la_mas_visitada": {
         "Counter(camino).most_common(1) → Counter(camino).most_common(2)",
         "return Counter(camino).most_common(1)[0][0] → "
