@@ -965,7 +965,28 @@ const monticulo: Trazo[] = (() => {
 	];
 })();
 
+/** reinas(4, []): con la primera en la esquina no salen; una más allá, sí. */
+const reinas: Trazo[] = (() => {
+	const reina = (fila: number, columna: number, desde: number, hasta?: number): Trazo => ({
+		d: punto(54.5 + (columna + 0.5) * 13, 4 + (fila + 0.5) * 13, 4),
+		desde,
+		...(hasta !== undefined && { hasta }),
+		clase: hasta === undefined ? 'pleno' : 'tenue'
+	});
+	return [
+		...[0, 1, 2, 3, 4].flatMap((i): Trazo[] => [
+			{ d: `M54.5 ${4 + i * 13}h52`, desde: 0, clase: 'tenue' },
+			{ d: `M${54.5 + i * 13} 4v52`, desde: 0, clase: 'tenue' }
+		]),
+		reina(0, 0, 1, 4),
+		reina(1, 2, 2, 3),
+		reina(1, 3, 3, 4),
+		...[1, 3, 0, 2].map((columna, fila) => reina(fila, columna, 4 + fila))
+	];
+})();
+
 export const esquemas: Record<string, EsquemaDatos> = {
+	reinas: { fases: 7, trazos: reinas },
 	equilibrados: { fases: 2, trazos: signos },
 	quien_queda: { fases: 4, trazos: corro },
 	ordenar_enlazando: { fases: 4, trazos: cadena },

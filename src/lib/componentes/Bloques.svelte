@@ -20,6 +20,7 @@
 	import Ventaja from './Ventaja.svelte';
 	import ArbolAMano from '#lib/figuras/ArbolAMano.svelte';
 	import MonticuloAMano from '#lib/figuras/MonticuloAMano.svelte';
+	import ReinasAMano from '#lib/figuras/ReinasAMano.svelte';
 	import Suelo from '#lib/figuras/Suelo.svelte';
 	import TorresAMano from '#lib/figuras/TorresAMano.svelte';
 
@@ -35,7 +36,8 @@
 		suelo: Suelo,
 		torres: TorresAMano,
 		arbol: ArbolAMano,
-		monticulo: MonticuloAMano
+		monticulo: MonticuloAMano,
+		reinas: ReinasAMano
 	};
 </script>
 

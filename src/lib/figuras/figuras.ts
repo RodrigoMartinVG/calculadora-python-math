@@ -47,6 +47,7 @@ import Plano from './Plano.svelte';
 import Polinomios from './Polinomios.svelte';
 import Producto from './Producto.svelte';
 import Puntos from './Puntos.svelte';
+import Reinas from './Reinas.svelte';
 import Relojes from './Relojes.svelte';
 import Ruedas from './Ruedas.svelte';
 import Saltos from './Saltos.svelte';
@@ -672,6 +673,22 @@ export const figuras: Record<string, Figura> = {
 		senala: true,
 		cabe: (r) => llegan(r, 12),
 		aviso: 'El dibujo sale con hasta 12 enteros de tres cifras como mucho.'
+	},
+	reinas: {
+		componente: Reinas,
+		senala: true,
+		cabe: (r) => {
+			const { n, puestas } = r.pasos[0]!.variables;
+			const lado = entero(n) ?? 0;
+			const todas = lista(puestas).map((c) => entero(c) ?? -1);
+			return (
+				lado > 0 &&
+				lado <= 8 &&
+				todas.length <= lado &&
+				todas.every((columna) => columna >= 0 && columna < lado)
+			);
+		},
+		aviso: 'El dibujo sale con tableros de 1 a 8, y las columnas dentro del tablero.'
 	},
 	los_menores: {
 		componente: Monton,

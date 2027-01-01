@@ -17,6 +17,8 @@ import algoritmos
 
 # Cambios que dan siempre lo mismo que la solución, o algo igual de bueno.
 IGUALES = {
+    # Se pone una en cada llamada: nunca hay más de n.
+    "ocho-reinas": {"len(puestas) == n → len(puestas) >= n"},
     # El primero se vuelve a colgar, y como ya está, no va a ningún lado. Y si es el que se busca,
     # el bucle ya se ha parado antes de elegir el lado.
     "arbol-de-busqueda": {"1 → 0", "cual < nodo.valor → cual <= nodo.valor"},
@@ -136,6 +138,10 @@ IGUALES = {
 
 # Lo mismo para los problemas, por el nombre de su función.
 IGUALES_PROBLEMAS = {
+    # Solo se cogen billetes que no se pasan: nunca se baja de cero.
+    "pagar_justo": {"total == 0 → total <= 0"},
+    # Se escribe un signo en cada llamada: no se puede pasar de largo.
+    "abrir_y_cerrar": {"len(escrito) == 2 * parejas → len(escrito) >= 2 * parejas"},
     # Meter otra vez el primero no cambia el árbol: ya está, y no se guarda dos veces.
     "mirar": {"1 → 0"},
     # El trabajo que se busca sale siempre: el bucle no llega a dar una vuelta de más.
