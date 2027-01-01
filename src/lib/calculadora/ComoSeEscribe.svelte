@@ -6,7 +6,19 @@
 	/** Lo que se puede escribir, con cómo se ve. Se dibuja leyéndolo: no puede decir otra cosa. */
 	let { conMatrices }: { conMatrices: boolean } = $props();
 
-	const DE_TODO = ['x^2', '1/2', 'sqrt 2', 'sin 2x', 'e^-x', 'ln x', 'pi', '|x|', 'inf', 'n!'];
+	const DE_TODO = [
+		'x^2',
+		'1/2',
+		'sqrt 2',
+		'sin 2x',
+		'e^-x',
+		'ln x',
+		'pi',
+		'|x|',
+		'inf',
+		'n!',
+		'30°'
+	];
 	const DE_MATRICES = ['2A + 3B', 'A B', 'A^2', 'A^-1', 'A^T', 'det(A)', 'A - 2I'];
 	const ver = (texto: string) => latex(leer(texto, { matrices: ['A', 'B'] }));
 </script>
@@ -22,7 +34,8 @@
 		{/each}
 	</dl>
 	<p class="nota">
-		Como en papel, o como en Python: <code>2*x**2</code> también vale.
+		Como en papel, o como en Python: <code>2*x**2</code> también vale. Los ángulos van en radianes
+		si no llevan °.
 		{#if conMatrices}En la cuenta con las dos, <code>I</code> es la identidad.{/if}
 	</p>
 </details>

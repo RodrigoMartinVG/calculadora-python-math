@@ -11,7 +11,8 @@ from vistas import en_latex, libreria
 CIFRAS = 10
 CIFRAS_CASILLA = 6  # en una matriz caben menos
 LARGO = 60  # caracteres: un número exacto más largo no hay quien lo lea
-LARGO_ENTERO = LARGO_CASILLA = 30
+LARGO_ENTERO = 40  # 2¹⁰⁰ y 30! se leen enteros
+LARGO_CASILLA = 30
 
 
 def leer(valor):

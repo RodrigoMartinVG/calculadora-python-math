@@ -29,6 +29,7 @@ Como en papel, y solo aquí: lo que queda en el cuaderno es Python. Lee el texto
 | `1/2 x`, `1/2x` | (1/2) · x. Se lee de izquierda a derecha | `Rational(1, 2)*x` |
 | `0,1` o `0.1` | La décima justa | `Rational("0.1")` |
 | `e^-x`, `π/2`, `√2`, `∞` | El número e, π, la raíz, el infinito | `exp(-x)`, `pi/2`, `sqrt(2)`, `oo` |
+| `sen 30°` | Treinta grados, en radianes. Sin °, los ángulos son radianes | `sin(30*pi/180)` |
 | `ln x`, `log x` | El logaritmo natural, los dos. En otra base, `log_2 x` | `log(x)`, `log(x, 2)` |
 | `sin^2 x`, `sin^-1 x` | (sin x)², arcsin x | `sin(x)**2`, `asin(x)` |
 | <code>&#124;x&#124;</code>, `n!`, `x_1`, `λ` | El valor absoluto, el factorial, una letra con su número, una letra griega | `Abs(x)`, `factorial(n)`, `x_1`, `λ` |
@@ -38,6 +39,7 @@ Como en papel, y solo aquí: lo que queda en el cuaderno es Python. Lee el texto
 - **Se ve qué se ha entendido** mientras se escribe: la fórmula como en un libro y, al lado, cómo queda en Python. `sympy` lee `sen x` como e·n·s·x y no avisa.
 - **Detrás de una función sin paréntesis, entra lo que va pegado:** `sin 2x` es sin(2x), y `sin x cos x`, sin(x) · cos(x).
 - **Una palabra que no se conoce no se parte en letras.** Se dice cuál es, y cómo escribirla si eran letras que se multiplican.
+- **Lo que se podría entender mal no se adivina.** `1.000.000`, `3 1/2` y `f(2)` no valen, y se dice qué escribir.
 - **También vale Python:** `x**2`, `2*x`, `sqrt(x)`.
 - **En una casilla de una matriz vale lo mismo que en una fórmula:** `1/2`, `√2`, `a + 1`. Se puede pegar una tabla de una hoja de cálculo.
 - **Las letras son números reales.** Es lo corriente, y sin decirlo √(x²) no sale |x| ni se sabe derivar |x|.
@@ -56,11 +58,12 @@ Inversa de A                                         ⧉  •••  ✕
 
 1. **El exacto y su decimal van juntos.** Si el exacto no hay quien lo lea, delante va el decimal.
 2. **Lo dudoso se dice:** «hay infinitas soluciones», «por la izquierda es −∞ y por la derecha, ∞».
-3. **Que no haya resultado también es un resultado.** «No tiene inversa: su determinante es 0». Si `sympy` no encuentra una integral, se dice que puede existir, y va su valor con decimales.
-4. **Debajo va el Python que lo calcula.** La línea que importa, a la vista. El código entero se abre.
-5. **Se puede usar como dato,** copiar en LaTeX o en Python, quitar y abrir en el laboratorio.
-6. **Mientras calcula se ve cuánto lleva,** y se puede detener.
-7. **La página no se mueve si ya se ve el resultado.** Así se pulsa otro botón sin buscarlo. Si no se ve, se lleva hasta él.
+3. **Lo que se pierde al simplificar se dice.** (x² − 1)/(x − 1) da x + 1, pero en x = 1 la primera no tiene valor.
+4. **Que no haya resultado también es un resultado.** «No tiene inversa: su determinante es 0». Si `sympy` no encuentra una integral, se dice que puede existir, y va su valor con decimales.
+5. **Debajo va el Python que lo calcula.** La línea que importa, a la vista. El código entero se abre.
+6. **Se puede usar como dato,** copiar en LaTeX o en Python, quitar y abrir en el laboratorio.
+7. **Mientras calcula se ve cuánto lleva,** y se puede detener.
+8. **La página no se mueve si ya se ve el resultado.** Así se pulsa otro botón sin buscarlo. Si no se ve, se lleva hasta él.
 
 ### El cuaderno que queda debajo
 

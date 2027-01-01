@@ -41,6 +41,7 @@ const IGUALES: Record<string, string> = {
 	'–': '-',
 	'·': '*',
 	'×': '*',
+	º: '°',
 	'⋅': '*',
 	'÷': '/',
 	'[': '(',
@@ -50,6 +51,9 @@ const IGUALES: Record<string, string> = {
 	'’': "'",
 	'′': "'"
 };
+/** Los grados se pasan a radianes, que es como los quiere Python. */
+const PI: Nodo = { que: 'constante', nombre: 'pi' };
+const MEDIA_VUELTA: Nodo = { que: 'numero', texto: '180' };
 /** `f(x) = …` o `y = …`: lo que va delante solo le pone nombre. */
 const DELANTE = /^\s*[fghyFGH]\s*(?:\(\s*\p{L}\s*\))?\s*=(?!=)/u;
 
@@ -89,6 +93,9 @@ function trocear(texto: string, conocidas: Set<string>): Pieza[] {
 			i += espacio.length;
 			continue;
 		}
+		const miles = /^\d{1,3}(?:\.\d{3}(?!\d))+(?:,\d+)?/.exec(resto)?.[0];
+		if (miles && /\..*[.,]/.test(miles))
+			throw new Ilegible(`Los miles van sin puntos: ${miles.replaceAll('.', '')}.`);
 		// Una coma pegada entre dos cifras es de un decimal. Con un espacio detrás, separa datos.
 		const numero = /^(?:\d+(?:[.,]\d+)?|\.\d+)(?:e[+-]?\d+)?/.exec(resto)?.[0];
 		if (numero) {
@@ -96,7 +103,7 @@ function trocear(texto: string, conocidas: Set<string>): Pieza[] {
 			i += numero.length;
 			continue;
 		}
-		const letras = /^(?:(?![ⁿᵀ])\p{L})+/u.exec(resto)?.[0];
+		const letras = /^(?:(?![ⁿᵀº])\p{L})+/u.exec(resto)?.[0];
 		if (letras) {
 			for (const parte of separar(letras, conocidas)) poner('nombre', parte);
 			i += letras.length;
@@ -136,7 +143,7 @@ function trocear(texto: string, conocidas: Set<string>): Pieza[] {
 			continue;
 		}
 		const signo = IGUALES[resto[0]!] ?? resto[0]!;
-		if (!"+-*/^()|!,;'√∞=".includes(signo))
+		if (!"+-*/^()|!,;'√∞=°".includes(signo))
 			throw new Ilegible(`No sé qué es «${[...resto][0]}» en una cuenta.`);
 		poner('signo', signo);
 		i++;
@@ -192,8 +199,12 @@ export function leer(texto: string, { matrices = [] }: Modo = {}): Nodo {
 		for (;;) {
 			if (tomar('*')) a = { que: 'por', a, b: conSigno() };
 			else if (tomar('/')) a = { que: 'entre', a, b: conSigno() };
-			else if (empieza()) a = { que: 'por', a, b: potencia() };
-			else return a;
+			else if (empieza()) {
+				const [antes, suya] = [piezas[aqui - 1]!, ver()!];
+				if (antes.clase === 'numero' && suya.clase === 'numero')
+					throw new Ilegible(`Entre ${antes.texto} y ${suya.texto} falta un signo.`);
+				a = { que: 'por', a, b: potencia() };
+			} else return a;
 		}
 	}
 	function conSigno(): Nodo {
@@ -205,6 +216,7 @@ export function leer(texto: string, { matrices = [] }: Modo = {}): Nodo {
 		let a = pieza();
 		for (;;) {
 			if (tomar('!')) a = { que: 'funcion', nombre: 'factorial', datos: [a] };
+			else if (tomar('°')) a = { que: 'entre', a: { que: 'por', a, b: PI }, b: MEDIA_VUELTA };
 			else if (conMatrices && tomar("'")) a = { que: 'traspuesta', de: a };
 			else if (!tomar('^')) return a;
 			else if (conMatrices && /^t$/i.test(ver()?.texto ?? '')) {
@@ -268,6 +280,10 @@ export function leer(texto: string, { matrices = [] }: Modo = {}): Nodo {
 		const escrito = nombreDe(piezas[aqui++]);
 		const suyo = GRIEGAS[escrito] ?? escrito;
 		const indice = ver()?.clase === 'indice' ? piezas[aqui++]!.texto : '';
+		if (!indice && /^[fgh]$/.test(suyo) && es('(') && ver()!.pegada)
+			throw new Ilegible(
+				`${suyo}(…) no se puede usar aquí: escribe su fórmula. Su valor en un punto lo da un botón.`
+			);
 		if (indice) return { que: 'letra', nombre: `${suyo}_${indice}` };
 		if (matrices.includes(suyo) || (conMatrices && suyo === 'I'))
 			return { que: 'matriz', nombre: suyo };

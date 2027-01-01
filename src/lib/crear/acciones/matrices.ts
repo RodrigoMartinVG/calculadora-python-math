@@ -40,7 +40,7 @@ function conListas(una: Nombre) {
 	};
 	return {
 		trasponer: { cuenta: `[list(columna) for columna in zip(*${A})]`, trae: '' },
-		por: (B: Nombre) => {
+		por: (B: Nombre): { cuenta: string; trae: string; nota?: string } => {
 			const fila = deFila(B.nombre);
 			const casilla = `sum(a * b for a, b in zip(${fila}, columna))`;
 			return {

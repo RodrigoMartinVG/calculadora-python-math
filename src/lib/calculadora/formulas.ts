@@ -73,6 +73,55 @@ const ceroACero = (d: Datos) => {
 	};
 };
 
+/** Por lo que se divide en un cociente de polinomios. Nada, si hay algo más que polinomios. */
+function divisores(nodo: Nodo): Nodo[] | null {
+	const de = (...suyos: Nodo[]) => {
+		const todos = suyos.map(divisores);
+		return todos.every((uno) => uno !== null) ? todos.flat() : null;
+	};
+	switch (nodo.que) {
+		case 'numero':
+		case 'letra':
+			return [];
+		case 'menos':
+			return de(nodo.de);
+		case 'mas':
+		case 'resta':
+		case 'por':
+			return de(nodo.a, nodo.b);
+		case 'entre':
+			return de(nodo.a, nodo.b)?.concat(nodo.b) ?? null;
+		case 'elevado': {
+			const suyos = divisores(nodo.a);
+			if (nodo.b.que === 'numero' && /^\d+$/.test(nodo.b.texto)) return suyos;
+			const alReves = nodo.b.que === 'menos' && nodo.b.de.que === 'numero';
+			return alReves && suyos ? [...suyos, nodo.a] : null;
+		}
+		default:
+			return null;
+	}
+}
+/** Los puntos donde se dividía entre 0 y que al simplificar ya no se ven: el 1 de (x² − 1)/(x − 1). */
+function perdidos(d: Datos) {
+	const suyos = (divisores(una(d).nodo) ?? []).filter((nodo) => letras(nodo).length);
+	if (!suyos.length || suyas(d).length > 1) return null;
+	const x = variable(suyas(d)[0]!);
+	const entre = suyos.map((nodo) => new Escritor().escribir(nodo)).join(', ');
+	const ceros = `{r for uno in [${entre}] for p in [numer(together(uno))] if p.has(${x}) for r in real_roots(p)}`;
+	const sigue = `abs(denom(together(simplify(${f(d)}))).subs(${x}, r).evalf()) > 1e-9`;
+	const escrito = 'str(r) if r.is_rational else f"≈ {float(r):.6g}"';
+	return {
+		de: ['denom', 'numer', 'real_roots', 'simplify', 'together'],
+		expresion: `" y ".join(${escrito} for r in sorted(${ceros}) if ${sigue})`
+	};
+}
+const sinEsos = (d: Datos, puntos: string | null) => {
+	const suyos = /^'(.+)'$/.exec(puntos ?? '')?.[1]?.replaceAll('-', '−');
+	return suyos
+		? [`En ${suyas(d)[0]} = ${suyos}, ${f(d)} no tiene valor: se divide entre 0. Aquí ya no se ve.`]
+		: [];
+};
+
 const SIMPLIFICAR: Operacion = {
 	id: 'simplificar',
 	texto: 'Simplificar',
@@ -80,10 +129,15 @@ const SIMPLIFICAR: Operacion = {
 	titulo: (d) => (suyas(d).length ? `${f(d)} simplificada` : 'Cuenta'),
 	codigo: (d) => ({ de: ['simplify'], lineas: [`simplify(${f(d)})`] }),
 	enunciado: enPapel,
-	leer: (lectura, d) =>
+	pregunta: perdidos,
+	leer: (lectura, d, puntos) =>
 		sinNumero(lectura)
 			? frase('No tiene valor: se divide entre 0.')
-			: sola(lectura, ...(suyas(d).length ? igual(d, lectura, 'Ya estaba simplificada.') : []))
+			: sola(
+					lectura,
+					...(suyas(d).length ? igual(d, lectura, 'Ya estaba simplificada.') : []),
+					...sinEsos(d, puntos)
+				)
 };
 
 export const CON_UNA: Operacion[] = [
