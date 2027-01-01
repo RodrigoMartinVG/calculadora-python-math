@@ -2689,15 +2689,16 @@ def ataques(puestas, fila, columna):
 
 def reinas_arreglando(n, semilla):
     azar = random.Random(semilla)
-    puestas = [azar.randrange(n) for _ in range(n)]
     while True:
-        malas = [fila for fila in range(n) if ataques(puestas, fila, puestas[fila]) > 0]
-        if len(malas) == 0:
-            return puestas
-        fila = azar.choice(malas)
-        cuentas = [ataques(puestas, fila, columna) for columna in range(n)]
-        menos = min(cuentas)
-        puestas[fila] = azar.choice([c for c in range(n) if cuentas[c] == menos])
+        puestas = [azar.randrange(n) for _ in range(n)]
+        for _ in range(10 * n):
+            malas = [fila for fila in range(n) if ataques(puestas, fila, puestas[fila]) > 0]
+            if len(malas) == 0:
+                return puestas
+            fila = azar.choice(malas)
+            cuentas = [ataques(puestas, fila, columna) for columna in range(n)]
+            menos = min(cuentas)
+            puestas[fila] = azar.choice([c for c in range(n) if cuentas[c] == menos])
 
 
 def grafo_buscando(conexiones):

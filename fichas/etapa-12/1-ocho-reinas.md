@@ -206,7 +206,7 @@ reinas_revisando
 ```arreglo
 caso: reinas(30, [])
 pista: Hasta ahora se construye con cuidado, y al fallar se deshace. ¿Y si se empieza con un tablero lleno, aunque esté mal?
-idea: Poner las 30 al azar y arreglar. Se coge una que esté atacada y se lleva a la casilla de su fila donde menos la ataquen. Y otra vez, hasta que no haya ninguna.
+idea: Poner las 30 al azar y arreglar. Se coge una que esté atacada y se lleva a la casilla de su fila donde menos la ataquen. Y otra vez, hasta que no haya ninguna. A veces se queda moviendo siempre las mismas: si tras unos cientos de arreglos sigue mal, se tira el tablero y se empieza con otro.
 prueba: len(reinas_arreglando(30, 1)) = 30; reinas_arreglando(8, 1) = [6, 1, 5, 2, 0, 3, 7, 4]; reinas_arreglando(1, 5) = [0]
 cuesta: Si no hay solución, no acaba nunca: con 3 estaría moviendo reinas toda la vida. La de volver atrás sí puede decir que no.
 ```

@@ -86,3 +86,39 @@ def test_lo_que_cuentan_los_cuadrados_magicos():
     todos = frozenset(range(1, 10))
     assert 14_000 < llamadas(todos, [], True) < 15_000 and llamadas(todos, [], False) > 600_000
     assert math.factorial(16) > 20 * 10**12  # los órdenes de un cuadrado de cuatro por cuatro
+
+
+def test_lo_que_cuenta_el_laberinto():
+    texto = next(a for a in CIERRES if a.parent.name == "etapa-12").read_text()
+    ambiente = {"distancias": algoritmos.distancias}
+    exec(bloque(texto, "solucion"), ambiente)
+    red, entrada, pasos, huecos = (ambiente[n] for n in ("red", "entrada", "pasos", "huecos"))
+    arriba, abajo = sorted(casilla for casilla in huecos if huecos[casilla] == "S")
+    assert pasos[abajo] == 37 and pasos[arriba] == 75 and len(huecos) == len(pasos) == 282
+    recta = [math.dist(entrada, salida) for salida in (arriba, abajo)]
+    assert recta[0] < recta[1]
+
+    def rutas(hasta):
+        """Todas las que no repiten casilla."""
+        quedan, cuantas = [[entrada]], 0
+        while quedan:
+            camino = quedan.pop()
+            if camino[-1] == hasta:
+                cuantas += 1
+            else:
+                quedan += [[*camino, otra] for otra in red[camino[-1]] if otra not in camino]
+        return cuantas
+
+    assert rutas(abajo) == 4 and rutas(arriba) == 68
+
+    # Con la pila: cada nota lleva de dónde viene, como en `camino`.
+    viene, notas = {}, [(entrada, None)]
+    while notas:
+        casilla, desde = notas.pop()
+        if casilla not in viene:
+            viene[casilla] = desde
+            notas += [(otra, casilla) for otra in red[casilla]]
+    camino = [abajo]
+    while viene[camino[-1]]:
+        camino.append(viene[camino[-1]])
+    assert len(camino) - 1 == 45

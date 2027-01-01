@@ -143,6 +143,11 @@ IGUALES = {
 
 # Lo mismo para los problemas, por el nombre de su función.
 IGUALES_PROBLEMAS = {
+    # Un litro más de los que caben es una situación a la que no se llega nunca.
+    "jarras": {
+        "range(chica + 1) → range(chica + 2)",
+        "range(grande + 1) → range(grande + 2)",
+    },
     # Sumar de dos en dos, o empezar todos en otro número, no cambia quién tiene más.
     "te_presento": {
         "comunes[otro] = comunes.get(otro, 0) + 1 → comunes[otro] = comunes.get(otro, 0) + 2",
