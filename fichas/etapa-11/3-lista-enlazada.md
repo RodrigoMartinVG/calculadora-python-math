@@ -477,7 +477,7 @@ Alguien se equivocó con una flecha, y quien recorra la cadena puede que no acab
 
 ```problema
 clase: Darle la vuelta
-casos: da_vueltas([1, 2, 0]) = True; da_vueltas([1, 2, None]) = False; da_vueltas([1, 2, 3, 2]) = True; da_vueltas([None, 2, 1]) = False; da_vueltas([2, None, 1]) = False; da_vueltas([1, 0, None]) = True; da_vueltas([0]) = True; da_vueltas([1, 1]) = True
+casos: da_vueltas([1, 2, 0]) = True; da_vueltas([1, 2, None]) = False; da_vueltas([1, None]) = False; da_vueltas([1, 2, 3, 2]) = True; da_vueltas([None, 2, 1]) = False; da_vueltas([2, None, 1]) = False; da_vueltas([1, 0, None]) = True; da_vueltas([0]) = True; da_vueltas([1, 1]) = True
 pista: Este código mira si alguna flecha va hacia atrás. Pero puede que a ese nodo no se llegue, y se puede ir hacia atrás y salir. Hay que andar el camino.
 pista: Pon a andar a dos desde el nodo 0, y que uno dé dos pasos cada vez. Si hay vuelta, el rápido acaba alcanzando al lento por detrás: son el mismo nodo, y eso se pregunta con `is`.
 ```
