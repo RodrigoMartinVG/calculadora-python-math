@@ -53,6 +53,8 @@ export type Lectura =
 export interface Parte {
 	/** Cómo se llama, si hay varios: `L`. En LaTeX. */
 	nombre?: string;
+	/** Lo que va entre el nombre y la fórmula, si no es un «=». */
+	signo?: string;
 	formula: string;
 	decimal?: string;
 	justo?: boolean;
@@ -68,6 +70,10 @@ export interface Respuesta {
 	sin?: boolean;
 	partes: Parte[];
 	notas: string[];
+	/** No llegó a terminar. */
+	detenida?: boolean;
+	/** Lo que da es una gráfica, que no se guarda. */
+	dibuja?: boolean;
 }
 
 /* ---------- La operación ---------- */
@@ -89,6 +95,8 @@ export interface Operacion {
 	id: string;
 	/** Lo que pone el botón. */
 	texto: string;
+	/** Cómo se pide en la búsqueda, y otras palabras con las que se encuentra. */
+	busca?: [texto: string, claves?: string];
 	/** Lo que se lee detrás de la última casilla. */
 	campos?: Campo[];
 	/** Cómo se escribe en matemáticas, para decirlo también así. */

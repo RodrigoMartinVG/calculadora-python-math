@@ -82,6 +82,10 @@ function cifrasLatex(texto: string) {
 const AUTOVALORES: Operacion = {
 	id: 'autovalores',
 	texto: 'Autovalores',
+	busca: [
+		'Autovalores de una matriz',
+		'autovectores, valores propios, vectores propios, eigenvalores'
+	],
 	titulo: (d) => `Autovalores y autovectores de ${una(d).nombre}`,
 	no: porQueNo,
 	pregunta: seEscriben,
@@ -143,6 +147,7 @@ export const CON_UNA: Operacion[] = [
 	{
 		id: 'inversa',
 		texto: 'Inversa',
+		busca: ['Invertir una matriz', 'inversa'],
 		titulo: (d) => `Inversa de ${una(d).nombre}`,
 		no: porQueNo,
 		codigo: (d) =>
@@ -156,6 +161,7 @@ export const CON_UNA: Operacion[] = [
 	{
 		id: 'determinante',
 		texto: 'Determinante',
+		busca: ['Determinante de una matriz'],
 		titulo: (d) => `Determinante de ${una(d).nombre}`,
 		no: porQueNo,
 		codigo: (d) =>
@@ -169,6 +175,7 @@ export const CON_UNA: Operacion[] = [
 	{
 		id: 'rango',
 		texto: 'Rango',
+		busca: ['Rango de una matriz'],
 		titulo: (d) => `Rango de ${una(d).nombre}`,
 		codigo: (d) => ({ lineas: [`${una(d).nombre}.rank()`] }),
 		enunciado: (d) => `\\operatorname{rango} ${enLatex(una(d))}`,
@@ -187,6 +194,7 @@ export const CON_UNA: Operacion[] = [
 	{
 		id: 'nucleo',
 		texto: 'Núcleo',
+		busca: ['Núcleo de una matriz', 'kernel, espacio nulo, sistema homogéneo'],
 		titulo: (d) => `Núcleo de ${una(d).nombre}`,
 		codigo: (d) => ({ lineas: [`${una(d).nombre}.nullspace()`] }),
 		enunciado: (d) => `\\ker ${enLatex(una(d))}`,
@@ -203,6 +211,7 @@ export const CON_UNA: Operacion[] = [
 	{
 		id: 'traspuesta',
 		texto: 'Trasponer',
+		busca: ['Trasponer una matriz', 'transpuesta'],
 		titulo: (d) => `Traspuesta de ${una(d).nombre}`,
 		codigo: (d) => ({ lineas: [`${una(d).nombre}.T`] }),
 		enunciado: (d) => `${enLatex(una(d))}^{T}`
@@ -210,6 +219,7 @@ export const CON_UNA: Operacion[] = [
 	{
 		id: 'potencia',
 		texto: 'Potencia',
+		busca: ['Elevar una matriz a un número', 'potencia'],
 		campos: [{ id: 'n', antes: '', de: '2', entero: [-999, 999] }],
 		titulo: (d) => `${una(d).nombre} elevada a ${latex(d.campos.n!)}`,
 		no: porQueNo,
@@ -228,6 +238,7 @@ export const CON_UNA: Operacion[] = [
 	{
 		id: 'escalonada',
 		texto: 'Forma escalonada',
+		busca: ['Forma escalonada de una matriz', 'gauss, gauss-jordan, reducida, pivotes'],
 		mas: true,
 		titulo: (d) => `Forma escalonada reducida de ${una(d).nombre}`,
 		codigo: (d) => ({ lineas: [`${una(d).nombre}.rref()`] }),
@@ -248,6 +259,7 @@ export const CON_UNA: Operacion[] = [
 	{
 		id: 'caracteristico',
 		texto: 'Polinomio característico',
+		busca: ['Polinomio característico de una matriz'],
 		mas: true,
 		titulo: (d) => `Polinomio característico de ${una(d).nombre}`,
 		no: porQueNo,
@@ -262,6 +274,7 @@ export const CON_UNA: Operacion[] = [
 	{
 		id: 'diagonalizar',
 		texto: 'Diagonalizar',
+		busca: ['Diagonalizar una matriz'],
 		mas: true,
 		titulo: (d) => `Diagonalizar ${una(d).nombre}`,
 		no: porQueNo,
@@ -294,6 +307,7 @@ export const CON_UNA: Operacion[] = [
 	{
 		id: 'traza',
 		texto: 'Traza',
+		busca: ['Traza de una matriz'],
 		mas: true,
 		titulo: (d) => `Traza de ${una(d).nombre}`,
 		no: porQueNo,
@@ -303,6 +317,7 @@ export const CON_UNA: Operacion[] = [
 	{
 		id: 'imagen',
 		texto: 'Imagen',
+		busca: ['Imagen de una matriz', 'espacio columna, base'],
 		mas: true,
 		titulo: (d) => `Imagen de ${una(d).nombre}`,
 		codigo: (d) => ({ lineas: [`${una(d).nombre}.columnspace()`] }),
@@ -320,6 +335,7 @@ export const CON_UNA: Operacion[] = [
 	{
 		id: 'lu',
 		texto: 'LU',
+		busca: ['Descomposición LU de una matriz', 'factorizar'],
 		mas: true,
 		titulo: (d) => `Descomposición LU de ${una(d).nombre}`,
 		codigo: (d) => ({
@@ -339,6 +355,7 @@ export const CON_UNA: Operacion[] = [
 	{
 		id: 'qr',
 		texto: 'QR',
+		busca: ['Descomposición QR de una matriz', 'factorizar, gram-schmidt, ortogonal'],
 		mas: true,
 		titulo: (d) => `Descomposición QR de ${una(d).nombre}`,
 		no: (d) => {
@@ -364,6 +381,7 @@ export const CON_UNA: Operacion[] = [
 	{
 		id: 'jordan',
 		texto: 'Forma de Jordan',
+		busca: ['Forma de Jordan de una matriz'],
 		mas: true,
 		titulo: (d) => `Forma de Jordan de ${una(d).nombre}`,
 		no: porQueNo,
@@ -456,13 +474,14 @@ const suma = (id: string, signo: '+' | '-', titulo: string): Operacion => ({
 });
 
 export const CON_DOS: Operacion[] = [
-	producto('a_por_b', 0),
+	{ ...producto('a_por_b', 0), busca: ['Multiplicar matrices', 'producto'] },
 	producto('b_por_a', 1),
 	suma('suma', '+', 'A más B'),
 	suma('resta', '-', 'A menos B'),
 	{
 		id: 'sistema',
 		texto: 'A x = B',
+		busca: ['Resolver un sistema de ecuaciones', 'Ax = b, ecuaciones lineales'],
 		titulo: () => 'La x de A x = B',
 		no(d) {
 			const [a, b] = dos(d).map((m) => medidas(m)[0]);
@@ -503,9 +522,17 @@ export function cuentaLibre(texto: string, nodo: Nodo): Operacion {
 		id: 'libre',
 		texto: 'Calcular',
 		titulo: () => texto,
+		no(d) {
+			try {
+				const lado = ladoDe(nodo, suyas(d));
+				medir(nodo, { ...suyas(d), I: [lado, lado] });
+				return '';
+			} catch (error) {
+				return (error as Error).message;
+			}
+		},
 		codigo(d, escritor: Escritor) {
 			escritor.lado = ladoDe(nodo, suyas(d));
-			medir(nodo, { ...suyas(d), I: [escritor.lado, escritor.lado] });
 			const sinMatriz = !esMatriz(nodo) && ![...todos(nodo)].some(({ que }) => que === 'matriz');
 			const cuenta = sinMatriz ? escritor.formula(nodo) : escritor.escribir(nodo);
 			const ordenar = conMas(d) || letras(nodo).length || /\.exp\(\)/.test(cuenta);

@@ -339,7 +339,8 @@ test('la portada dice qué es esto y lleva a donde quieras ir @telefono', async 
 	);
 	const puertas = {
 		'Aprender a programar': 'Aprender',
-		'Hacer una cuenta': 'Laboratorio',
+		'Hacer una cuenta': 'Calculadora',
+		'Escribir tus programas': 'Laboratorio',
 		'Saber cómo se hace algo': 'Consulta'
 	};
 	for (const [quiero, sitio] of Object.entries(puertas)) {

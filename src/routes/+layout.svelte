@@ -5,7 +5,6 @@
 	import '#lib/estilo.css';
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
-	import House from '@lucide/svelte/icons/house';
 	import Moon from '@lucide/svelte/icons/moon';
 	import Search from '@lucide/svelte/icons/search';
 	import Sun from '@lucide/svelte/icons/sun';
@@ -19,6 +18,7 @@
 	let { children } = $props();
 
 	const enAprender = $derived(/^\/(aprender|fichas)/.test(page.route.id ?? ''));
+	const enCalculadora = $derived(page.route.id === '/calculadora');
 	const enLaboratorio = $derived(page.route.id === '/laboratorio');
 	const enConsulta = $derived(page.route.id?.startsWith('/consulta') ?? false);
 	/** Al construir la web no se sabe qué tema tiene cada equipo. */
@@ -43,8 +43,9 @@
 <div class={{ ventana: enLaboratorio }}>
 	<header>
 		<nav aria-label="Principal">
-			<a class="inicio" href={resolve('/')}><House /><span>Algoritmos</span></a>
+			<a class="inicio" href={resolve('/')}>Algoritmos</a>
 			<a href={resolve('/aprender')} class={{ aqui: enAprender }}>Aprender</a>
+			<a href={resolve('/calculadora')} class={{ aqui: enCalculadora }}>Calculadora</a>
 			<a href={resolve('/laboratorio')} class={{ aqui: enLaboratorio }}>Laboratorio</a>
 			<a href={resolve('/consulta')} class={{ aqui: enConsulta }}>Consulta</a>
 		</nav>
@@ -130,56 +131,39 @@
 		color: var(--gris);
 		background: var(--pieza);
 	}
-	.inicio > :global(.lucide-icon) {
-		display: none;
-	}
-	/* En un teléfono, los enlaces ocupan casi todo: el inicio y la búsqueda son un icono. */
-	@media (max-width: 34rem) {
+	/* Donde no cabe todo en una línea, los cuatro enlaces van en la suya. */
+	@media (max-width: 52rem) {
 		header {
+			flex-wrap: wrap;
 			gap: 0;
-			padding: 0 0.5rem;
+			height: auto;
+			padding: 0.25rem 0.5rem;
+		}
+		/* Parte la línea: lo que va después empieza en otra. */
+		header::before {
+			flex-basis: 100%;
+			order: 1;
+			content: '';
 		}
 		nav {
-			flex: 1;
-			gap: 0;
-			justify-content: space-between;
-			/* La mayor con la que caben los tres, desde 320 píxeles. */
-			font-size: min((100vw - 9.75rem) / 13.6, 1rem);
-		}
-		a {
-			padding: 0.35rem 0.3rem;
+			display: contents;
 		}
 		.inicio {
-			display: grid;
-			place-items: center;
-			width: 2.25rem;
-			height: 2.75rem;
 			margin-left: 0;
-			padding: 0;
-		}
-		.inicio > :global(.lucide-icon) {
-			display: block;
-		}
-		.inicio span,
-		.buscar span,
-		.buscar kbd {
-			position: absolute;
-			width: 1px;
-			height: 1px;
-			overflow: hidden;
-			clip-path: inset(50%);
-		}
-		.buscar {
-			justify-content: center;
-			width: 2.25rem;
-			min-height: 2.75rem;
-			padding: 0;
-			color: var(--texto);
-			background: none;
-			border-color: transparent;
+			padding: 0.2rem 0.5rem;
 		}
 		.equipo {
-			gap: 0;
+			margin-left: auto;
+		}
+		a:not(.inicio) {
+			display: grid;
+			flex: 1 1 auto;
+			order: 2;
+			place-items: center;
+			min-height: 2.5rem;
+			padding: 0 0.25rem;
+			/* La mayor con la que caben los cuatro, desde 320 píxeles. */
+			font-size: min((100vw - 3.6rem) / 19, 1rem);
 		}
 	}
 	@media (pointer: coarse) {

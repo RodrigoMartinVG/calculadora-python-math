@@ -13,7 +13,7 @@ La misma en todas las áreas, para aprenderla una vez.
 | **En medio** | ¿Qué hago con los dos? | Las cuentas que usan ambos, y cambiarlos de sitio |
 | **Debajo** | ¿Cuánto da? | Los resultados, el último arriba |
 
-- **Un solo botón azul: Calcular.** En Matrices calcula la cuenta que se escribe con las dos, como `2A + 3B`. En Fórmulas, cada una se calcula al pulsar Intro en su casilla, y el azul es el de `f`.
+- **Un solo botón azul.** En Matrices es Calcular, y hace la cuenta que se escribe con las dos, como `2A + 3B`. En Fórmulas está al lado de `f`, y hace lo mismo que Intro en su casilla: Calcular si no hay letras, y Simplificar si las hay.
 - **El número que hace falta va en el propio botón:** «Potencia 2», «Integrar de 0 a 1». Así se ve qué va a pasar antes de pulsar.
 - **Lo que no se puede se ve apagado, y dice por qué:** «A × B no se puede: A tiene 3 columnas y B, 2 filas».
 - **Delante, lo de cada día.** El resto, en «Más».
@@ -60,10 +60,12 @@ Inversa de A                                         ⧉  •••  ✕
 4. **Debajo va el Python que lo calcula.** La línea que importa, a la vista. El código entero se abre.
 5. **Se puede usar como dato,** copiar en LaTeX o en Python, quitar y abrir en el laboratorio.
 6. **Mientras calcula se ve cuánto lleva,** y se puede detener.
+7. **La página no se mueve si ya se ve el resultado.** Así se pulsa otro botón sin buscarlo. Si no se ve, se lleva hasta él.
 
 ### El cuaderno que queda debajo
 
 - **Cada cuenta es un bloque normal** de un cuaderno que se llama «Calculadora». Se crea con la primera cuenta, y se puede cambiar de nombre.
+- **Una cuenta que falla no deja bloque:** «Ejecutar todo» se pararía en ella. Su código se ve igual en el resultado.
 - **Cada bloque se basta solo:** lleva sus datos, y copiado en otro sitio funciona. Encima lleva un comentario que dice qué calcula.
 - **Quitar una cuenta quita su bloque,** si no lo has cambiado. Si lo has cambiado, ya es tuyo.
 - **Se guardan las últimas 50.** Un cuaderno que crece solo acaba por no poder abrirse. Lo que quieras conservar se cambia o se copia a otro.
@@ -89,8 +91,8 @@ Con `sympy`, que da la cuenta exacta.
 
 | | A la vista | En «Más» |
 |---|---|---|
-| **Con una** | Simplificar, desarrollar, factorizar, derivar, integrar, integrar entre dos números, límite, Taylor, sumar, su valor en un punto, dónde vale cero, dibujar | Derivar varias veces, fracciones simples |
-| **Con las dos** | f + g, f − g, f · g, f / g, f(g(x)), ¿son iguales? | |
+| **Con una** | Calcular o simplificar, desarrollar, factorizar, derivar, integrar, integrar entre dos números, límite, Taylor, sumar, su valor en un punto, dónde vale cero, dibujar | Derivar varias veces, fracciones simples, gradiente y hessiana, resolver y′ = f |
+| **Con las dos** | f + g, f − g, f · g, f / g, f(g(x)), ¿son iguales?, dibujarlas juntas | |
 
 - **Una cuenta sin letras también es una fórmula:** `3/4 + 1/6` e Intro.
 - **El límite se hace por los dos lados,** y solo hay uno si coinciden.

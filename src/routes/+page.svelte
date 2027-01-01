@@ -1,6 +1,7 @@
 <script lang="ts">
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
 	import BookOpen from '@lucide/svelte/icons/book-open';
+	import Calculator from '@lucide/svelte/icons/calculator';
 	import FlaskConical from '@lucide/svelte/icons/flask-conical';
 	import GraduationCap from '@lucide/svelte/icons/graduation-cap';
 	import Search from '@lucide/svelte/icons/search';
@@ -30,7 +31,7 @@
 			algoritmo a mano, lo ves funcionar paso a paso y lo cambias. Después, lo usas para calcular.
 		</p>
 		<Seguir fichas={data.fichas} cierres={data.cierres}>
-			<a class="boton" href={resolve('/laboratorio')}>Hacer una cuenta</a>
+			<a class="boton" href={resolve('/calculadora')}>Hacer una cuenta</a>
 		</Seguir>
 		<p class="nota">Desde cero y en español. Sin instalar nada ni crear una cuenta.</p>
 	</div>
@@ -48,19 +49,34 @@
 			otro día.
 		</p>
 	</a>
+	<a class="pieza puerta" href={resolve('/calculadora')}>
+		<div class="muestra" aria-hidden="true">
+			<div class="cuenta">
+				<Matriz texto="[[2, 1], [5, 3]]" /><sup>−1</sup> =
+				<Matriz texto="[[3, -1], [-5, 2]]" />
+				<code>A.inv()</code>
+			</div>
+		</div>
+		<span class="zona"><Calculator />Calculadora</span>
+		<h3>Hacer una cuenta</h3>
+		<p>
+			Matrices y fórmulas, escritas como en papel. Pulsas lo que quieres y sale el resultado, con el
+			código que lo calcula.
+		</p>
+	</a>
 	<a class="pieza puerta" href={resolve('/laboratorio')}>
 		<div class="muestra" aria-hidden="true">
 			<div class="cuaderno">
-				<span>[1]</span><code>A = [[2, 1], [1, 3]]</code>
-				<span>[2]</span><code>from sympy import Matrix<br />Matrix(A).inv()</code>
-				<Matriz texto="[[3/5, -1/5], [-1/5, 2/5]]" />
+				<span>[1]</span><code>notas = [7, 4, 9, 8]</code>
+				<span>[2]</span><code>sum(notas) / len(notas)</code>
+				<code class="da">7.0</code>
 			</div>
 		</div>
 		<span class="zona"><FlaskConical />Laboratorio</span>
-		<h3>Hacer una cuenta</h3>
+		<h3>Escribir tus programas</h3>
 		<p>
-			Matrices, ecuaciones, gráficas o datos. Rellenas un formulario y ves el código que lo
-			resuelve, o lo escribes tú.
+			Cuadernos de Python para probar ideas y guardarlas, con datos, gráficas y funciones tuyas. Si
+			no sabes cómo empezar, un formulario escribe el código.
 		</p>
 	</a>
 	<a class="pieza puerta" href={resolve('/consulta')}>
@@ -166,7 +182,7 @@
 	}
 	.puertas {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
 		gap: 1rem;
 	}
 	.puerta {
@@ -216,9 +232,30 @@
 	.cuaderno span {
 		color: var(--gris);
 	}
-	.cuaderno > :global(.rueda) {
+	.da {
 		grid-column: 2;
 		color: var(--acento);
+	}
+	.cuenta {
+		display: grid;
+		grid-template-columns: repeat(4, auto);
+		gap: 0.75rem 0.5rem;
+		align-items: center;
+		justify-content: center;
+		font-family: var(--mono);
+	}
+	.cuenta sup {
+		align-self: start;
+		margin-left: -0.35rem;
+		font-size: 0.8125rem;
+	}
+	.cuenta > :global(.rueda:nth-last-child(2)) {
+		color: var(--acento);
+	}
+	.cuenta code {
+		grid-column: 1 / -1;
+		color: var(--gris);
+		text-align: center;
 	}
 	.busqueda {
 		overflow: hidden;

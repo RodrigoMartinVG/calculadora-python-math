@@ -1,0 +1,219 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+import { bloque, codigo } from './cuaderno.ts';
+
+const zona = (page: Page, nombre: string) =>
+	page.getByRole('region', { name: nombre, exact: true });
+const casilla = (page: Page, nombre: string, fila: number, columna: number) =>
+	page.getByLabel(`${nombre}, fila ${fila}, columna ${columna}`, { exact: true });
+const formula = (page: Page, nombre: string) => page.getByLabel(`${nombre}, como en papel`);
+const boton = (donde: ReturnType<typeof zona>, nombre: string) =>
+	donde.getByRole('button', { name: nombre, exact: true });
+/** Cada resultado, el último primero. */
+const resultado = (page: Page, lugar = 1) => page.getByRole('article').nth(lugar - 1);
+const casillas = (page: Page, nombre: string) =>
+	zona(page, nombre)
+		.getByRole('textbox')
+		.evaluateAll((cajas) =>
+			cajas.flatMap((c) => (c.closest('td') ? [c] : [])).map((c) => (c as HTMLInputElement).value)
+		);
+const cabe = async (page: Page) =>
+	expect(
+		await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+	).toBeLessThanOrEqual(0);
+
+async function abrir(page: Page, area?: 'Fórmulas') {
+	await page.goto('calculadora');
+	if (area) await page.getByRole('button', { name: area, exact: true }).click();
+}
+
+test('una matriz se invierte, y el resultado se vuelve a usar @telefono', async ({ page }) => {
+	await abrir(page);
+	// Trae un ejemplo: el primer botón ya da algo.
+	await boton(zona(page, 'A'), 'Inversa').click();
+	await expect(resultado(page).getByRole('heading')).toHaveText('Inversa de A');
+	await expect(resultado(page)).toContainText('A.inv()');
+	await expect(resultado(page)).toBeInViewport();
+	await resultado(page).getByRole('button', { name: 'Usar como B' }).click();
+	expect(await casillas(page, 'B')).toEqual(['3', '-1', '-5', '2']);
+	await boton(zona(page, 'Con las dos'), 'A × B').click();
+	await resultado(page).getByRole('button', { name: 'Usar como A' }).click();
+	expect(await casillas(page, 'A')).toEqual(['1', '0', '0', '1']);
+	await cabe(page);
+
+	// Lo mismo otra vez no se repite, y con otros datos sí.
+	await page.getByRole('button', { name: 'Calcular', exact: true }).click();
+	await expect(resultado(page)).toContainText('2*A + 3*B');
+	await page.getByRole('button', { name: 'Calcular', exact: true }).click();
+	await expect(page.getByRole('article')).toHaveCount(3);
+	await casilla(page, 'A', 1, 1).fill('1/2');
+	await page.getByRole('button', { name: 'Calcular', exact: true }).click();
+	await expect(page.getByRole('article')).toHaveCount(4);
+});
+
+test('lo que no se puede se ve apagado, y dice por qué', async ({ page }) => {
+	await abrir(page);
+	const A = zona(page, 'A');
+	await A.getByRole('button', { name: 'Añadir una columna a A' }).click();
+	const inversa = boton(A, 'Inversa');
+	await expect(inversa).toHaveAttribute('aria-disabled', 'true');
+	await inversa.click({ force: true });
+	await expect(A.getByRole('status')).toHaveText(
+		'Hace falta una matriz cuadrada, y A es de 2 × 3.'
+	);
+	await expect(page.getByRole('article')).toHaveCount(0);
+	await expect(page.getByText('Para sumar o restar tienen que medir lo mismo')).toBeVisible();
+	// Lo que se quita vuelve al agrandar, y el motivo desaparece.
+	await casilla(page, 'A', 1, 3).fill('9');
+	const quitar = A.getByRole('button', { name: 'Quitar una columna a A' });
+	await quitar.click();
+	await expect(A.getByRole('status')).toBeEmpty();
+	await A.getByRole('button', { name: 'Añadir una columna a A' }).click();
+	await expect(casilla(page, 'A', 1, 3)).toHaveValue('9');
+	// Una casilla que no se entiende dice cuál es.
+	await casilla(page, 'A', 2, 1).fill('2 +');
+	await expect(A).toContainText('A, fila 2, columna 1.');
+});
+
+test('la matriz se recorre con el teclado, y se pega una tabla', async ({ page }) => {
+	await abrir(page);
+	await casilla(page, 'B', 1, 1).click();
+	await page.keyboard.type('7');
+	await page.keyboard.press('Enter');
+	await expect(casilla(page, 'B', 1, 2)).toBeFocused();
+	await page.keyboard.press('ArrowDown');
+	await expect(casilla(page, 'B', 2, 2)).toBeFocused();
+	await casilla(page, 'B', 1, 1).evaluate((caja) => {
+		const portapapeles = new DataTransfer();
+		portapapeles.setData('text', '1\t0,5\t3\n4\t5\t6\n');
+		caja.dispatchEvent(
+			new ClipboardEvent('paste', { clipboardData: portapapeles, bubbles: true, cancelable: true })
+		);
+	});
+	expect(await casillas(page, 'B')).toEqual(['1', '0.5', '3', '4', '5', '6']);
+	await page.getByRole('button', { name: 'Cambiar A y B de sitio' }).click();
+	expect(await casillas(page, 'A')).toEqual(['1', '0.5', '3', '4', '5', '6']);
+});
+
+test('una fórmula se escribe como en papel, y se ve cómo se ha entendido @telefono', async ({
+	page
+}) => {
+	await abrir(page, 'Fórmulas');
+	const f = zona(page, 'f');
+	await formula(page, 'f').fill('1/2 x² sen x');
+	await expect(f.getByText('Rational(1, 2)*x**2*sin(x)')).toBeVisible();
+	await boton(f, 'Derivar').click();
+	await expect(resultado(page).getByRole('heading')).toHaveText('Derivada de f');
+	await resultado(page).getByRole('button', { name: 'Usar como g' }).click();
+	await expect(formula(page, 'g')).toHaveValue(/cos\(x\)/);
+	await cabe(page);
+
+	// Con números es una calculadora corriente. Da el exacto y el decimal.
+	await formula(page, 'f').fill('1/3 + 0,25');
+	await formula(page, 'f').press('Enter');
+	await expect(resultado(page).getByRole('heading')).toHaveText('Cuenta');
+	await expect(resultado(page)).toContainText('0.5833333333');
+	await expect(resultado(page)).toContainText('han entrado como fracciones');
+
+	// Una palabra que no se conoce se dice, y no se puede calcular.
+	await formula(page, 'f').fill('perro x');
+	await expect(f).toContainText('perro');
+	await expect(boton(f, 'Derivar')).toHaveAttribute('aria-disabled', 'true');
+
+	// Con varias letras se elige respecto de cuál.
+	await formula(page, 'f').fill('a x^2');
+	await f.getByRole('combobox', { name: 'respecto de' }).selectOption('a');
+	await boton(f, 'Integrar').click();
+	await expect(resultado(page)).toContainText('integrate(f, a)');
+});
+
+test('cada cuenta es un bloque de un cuaderno del laboratorio', async ({ page }) => {
+	await abrir(page);
+	await boton(zona(page, 'A'), 'Determinante').click();
+	await expect(resultado(page).getByRole('button', { name: 'Abrir en el cuaderno' })).toBeVisible();
+	await boton(zona(page, 'B'), 'Rango').click();
+	await expect(resultado(page).getByRole('button', { name: 'Abrir en el cuaderno' })).toBeVisible();
+	// Una que falla no deja bloque: pararía «Ejecutar todo».
+	await casilla(page, 'A', 1, 1).fill('0');
+	await casilla(page, 'A', 1, 2).fill('0');
+	await boton(zona(page, 'A'), 'Inversa').click();
+	await expect(resultado(page)).toContainText('No tiene inversa: su determinante es 0.');
+	await expect(resultado(page)).toContainText('A.inv()');
+
+	await resultado(page, 3).getByRole('button', { name: 'Abrir en el cuaderno' }).click();
+	await expect(page).toHaveTitle('Calculadora · Laboratorio');
+	await expect(codigo(page, 1)).toBeFocused();
+	await expect(codigo(page, 1)).toContainText('# Determinante de A');
+	await expect(page.locator('.cm-content')).toHaveCount(2);
+	// Lo que dio sigue ahí: es el mismo Python.
+	await expect(bloque(page, 1).locator('.valor')).toHaveText('1');
+	await page.getByRole('button', { name: 'Ejecutar todo' }).click();
+	await expect(bloque(page, 2).locator('.orden')).not.toContainText('[2]');
+	await expect(bloque(page, 2).locator('.valor')).toHaveText('2');
+	await codigo(page, 2).press('ControlOrMeta+End');
+	await page.keyboard.type(' + 1');
+
+	// Al quitar una cuenta se va su bloque, si no lo has cambiado.
+	await page.getByRole('link', { name: 'Calculadora', exact: true }).click();
+	await resultado(page, 3).getByRole('button', { name: 'Quitar: Determinante de A' }).click();
+	await expect(page.getByRole('article')).toHaveCount(2);
+	await page.getByRole('button', { name: 'Deshacer' }).click();
+	await expect(page.getByRole('article')).toHaveCount(3);
+	await page.getByRole('button', { name: 'Con todos los resultados' }).click();
+	await page.getByRole('menuitem', { name: 'Quitar todos' }).click();
+	await expect(page.getByRole('article')).toHaveCount(0);
+	await page.getByRole('button', { name: 'Abrir el cuaderno' }).click();
+	await expect(page.locator('.cm-content')).toHaveCount(1);
+	await expect(codigo(page, 1)).toContainText('+ 1');
+});
+
+test('los resultados siguen ahí otro día, sin esperar a Python', async ({ page }) => {
+	await abrir(page, 'Fórmulas');
+	await formula(page, 'f').fill('x^2 - 2');
+	await boton(zona(page, 'f'), 'Dónde vale cero').click();
+	await expect(resultado(page)).toContainText('1.414213562');
+	await boton(zona(page, 'f'), 'Dibujar de -5 a 5').click();
+	await expect(resultado(page).getByRole('img', { name: 'Gráfica de f' })).toBeVisible({
+		timeout: 40_000
+	});
+	await page.route('**/*pyodide*', (ruta) => ruta.abort());
+	await page.reload();
+	await expect(formula(page, 'f')).toHaveValue('x^2 - 2');
+	await expect(resultado(page, 2)).toContainText('1.414213562');
+	await expect(resultado(page).getByRole('button', { name: 'Dibujar otra vez' })).toBeVisible();
+});
+
+test('una cuenta que no acaba se detiene, y se puede seguir', async ({ page }) => {
+	await abrir(page, 'Fórmulas');
+	await formula(page, 'f').fill('1/(x^7 + x + a)');
+	await boton(zona(page, 'f'), 'Integrar').click();
+	await expect(resultado(page)).toContainText('Calculando…');
+	await expect(resultado(page)).toContainText(/\d+ s/);
+	await resultado(page).getByRole('button', { name: 'Detener' }).click();
+	await expect(resultado(page)).toContainText('La detuviste antes de que terminara.');
+	await boton(zona(page, 'g'), 'Derivar').click();
+	await expect(resultado(page)).toContainText('diff(g, x)');
+	await expect(resultado(page).getByRole('button', { name: 'Usar como f' })).toBeVisible();
+});
+
+test('la calculadora es accesible @telefono', async ({ page }) => {
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await abrir(page);
+	const revisar = async () => {
+		for (const colorScheme of ['light', 'dark'] as const) {
+			await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+			const { violations } = await new AxeBuilder({ page }).analyze();
+			expect(violations.map(({ id, nodes }) => [colorScheme, id, nodes[0]?.html])).toEqual([]);
+		}
+	};
+	await page.getByText('Cómo se escribe').click();
+	await zona(page, 'A').getByRole('button', { name: 'Más', exact: true }).click();
+	await zona(page, 'A').getByRole('button', { name: 'Añadir una fila a A' }).click();
+	await boton(zona(page, 'B'), 'Autovalores').click();
+	await resultado(page).getByRole('button', { name: 'Ver el código entero' }).click();
+	await expect(resultado(page)).toContainText('from sympy import Matrix');
+	await revisar();
+	await page.getByRole('button', { name: 'Fórmulas', exact: true }).click();
+	await formula(page, 'f').fill('a x');
+	await revisar();
+});

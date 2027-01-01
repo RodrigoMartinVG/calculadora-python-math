@@ -76,6 +76,7 @@ const ceroACero = (d: Datos) => {
 const SIMPLIFICAR: Operacion = {
 	id: 'simplificar',
 	texto: 'Simplificar',
+	busca: ['Simplificar una fórmula', 'hacer una cuenta con fracciones'],
 	titulo: (d) => (suyas(d).length ? `${f(d)} simplificada` : 'Cuenta'),
 	codigo: (d) => ({ de: ['simplify'], lineas: [`simplify(${f(d)})`] }),
 	enunciado: enPapel,
@@ -90,6 +91,7 @@ export const CON_UNA: Operacion[] = [
 	{
 		id: 'desarrollar',
 		texto: 'Desarrollar',
+		busca: ['Desarrollar una fórmula', 'quitar paréntesis, expandir'],
 		titulo: (d) => `${f(d)} sin paréntesis`,
 		no: sinLetras,
 		codigo: (d) => ({ de: ['expand'], lineas: [`expand(${f(d)})`] }),
@@ -99,6 +101,7 @@ export const CON_UNA: Operacion[] = [
 	{
 		id: 'factorizar',
 		texto: 'Factorizar',
+		busca: ['Factorizar un polinomio', 'fórmula, descomponer'],
 		titulo: (d) => `${f(d)} como un producto`,
 		no: sinLetras,
 		codigo: (d) => ({ de: ['factor'], lineas: [`factor(${f(d)})`] }),
@@ -109,6 +112,7 @@ export const CON_UNA: Operacion[] = [
 	{
 		id: 'derivar',
 		texto: 'Derivar',
+		busca: ['Derivar una función', 'derivada'],
 		titulo: (d) => `Derivada de ${f(d)}`,
 		no: sinLetras,
 		codigo: (d) => ({
@@ -121,6 +125,7 @@ export const CON_UNA: Operacion[] = [
 	{
 		id: 'integrar',
 		texto: 'Integrar',
+		busca: ['Integrar una función', 'integral, primitiva, antiderivada'],
 		titulo: (d) => `Integral de ${f(d)}`,
 		no: sinLetras,
 		codigo: (d) => ({ de: ['integrate'], lineas: [`integrate(${f(d)}, ${variable(d.x)})`] }),
@@ -142,6 +147,7 @@ export const CON_UNA: Operacion[] = [
 	{
 		id: 'integral',
 		texto: 'Integrar',
+		busca: ['Área debajo de una función', 'integral definida'],
 		campos: [
 			{ id: 'a', antes: 'de', de: '0' },
 			{ id: 'b', antes: 'a', de: '1' }
@@ -175,6 +181,7 @@ export const CON_UNA: Operacion[] = [
 	{
 		id: 'limite',
 		texto: 'Límite',
+		busca: ['Límite de una función', 'tiende a infinito'],
 		campos: [{ id: 'a', antes: 'en', de: '0' }],
 		titulo: (d) => `Límite de ${f(d)} en ${enTexto(d, 'a')}`,
 		no: sinLetras,
@@ -212,6 +219,7 @@ export const CON_UNA: Operacion[] = [
 	{
 		id: 'taylor',
 		texto: 'Taylor',
+		busca: ['Desarrollo de Taylor de una función', 'maclaurin, serie, aproximar'],
 		campos: [
 			{ id: 'a', antes: 'en', de: '0' },
 			{ id: 'n', antes: 'grado', de: '5', entero: [0, 30] }
@@ -256,6 +264,7 @@ export const CON_UNA: Operacion[] = [
 	{
 		id: 'sumar',
 		texto: 'Sumar',
+		busca: ['Sumar una serie', 'sumatorio, suma infinita'],
 		campos: [
 			{ id: 'a', antes: 'de', de: '1' },
 			{ id: 'b', antes: 'a', de: '∞' }
@@ -286,6 +295,7 @@ export const CON_UNA: Operacion[] = [
 	{
 		id: 'valor',
 		texto: 'Valor',
+		busca: ['Valor de una función en un punto', 'evaluar, sustituir'],
 		campos: [{ id: 'a', antes: 'en', de: '2' }],
 		titulo: (d) => `${f(d)} en ${d.x} = ${enTexto(d, 'a')}`,
 		no: sinLetras,
@@ -308,6 +318,7 @@ export const CON_UNA: Operacion[] = [
 	{
 		id: 'ceros',
 		texto: 'Dónde vale cero',
+		busca: ['Dónde vale cero una función', 'raíces, resolver una ecuación, despejar'],
 		titulo: (d) => `Dónde vale cero ${f(d)}`,
 		no: sinLetras,
 		pregunta: (d) => ({
@@ -331,9 +342,11 @@ export const CON_UNA: Operacion[] = [
 			if (texto === 'Reals') return frase('Vale cero siempre.');
 			if (texto === 'EmptySet' || (lectura.varios && !lectura.varios.length))
 				return frase('Nunca vale cero, con números reales.');
-			if (/\bn\b|_n|ImageSet/.test(texto) && !lectura.varios)
-				return sola(lectura, 'Hay infinitos: uno por cada entero n.');
-			if (!lectura.varios) return sola(lectura);
+			if (!lectura.varios)
+				return {
+					partes: [{ ...parte(lectura, d.x), signo: '\\in' }],
+					notas: /\bn\b|_n|ImageSet/.test(texto) ? ['Hay infinitos: uno por cada entero n.'] : []
+				};
 			// Los repetidos, una vez, y se dice cuántas salen.
 			const textos = lectura.varios.map(textoDe);
 			const distintos = lectura.varios.filter((_, i) => textos.indexOf(textos[i]!) === i);
@@ -356,6 +369,7 @@ export const CON_UNA: Operacion[] = [
 	{
 		id: 'dibujar',
 		texto: 'Dibujar',
+		busca: ['Dibujar una función', 'gráfica, curva'],
 		campos: [
 			{ id: 'a', antes: 'de', de: '-5' },
 			{ id: 'b', antes: 'a', de: '5' }
@@ -372,6 +386,7 @@ export const CON_UNA: Operacion[] = [
 	{
 		id: 'derivar_n',
 		texto: 'Derivar',
+		busca: ['Derivar varias veces una función', 'segunda derivada'],
 		mas: true,
 		campos: [{ id: 'n', antes: 'veces', de: '2', entero: [1, 30] }],
 		titulo: (d) => `Derivada número ${enTexto(d, 'n')} de ${f(d)}`,
@@ -390,6 +405,7 @@ export const CON_UNA: Operacion[] = [
 	{
 		id: 'fracciones',
 		texto: 'Fracciones simples',
+		busca: ['Separar en fracciones simples', 'fracciones parciales'],
 		mas: true,
 		titulo: (d) => `${f(d)} en fracciones simples`,
 		no: sinLetras,
@@ -401,6 +417,7 @@ export const CON_UNA: Operacion[] = [
 	{
 		id: 'gradiente',
 		texto: 'Gradiente y hessiana',
+		busca: ['Gradiente y hessiana de una función', 'derivadas parciales, varias variables'],
 		mas: true,
 		titulo: (d) => `Gradiente y hessiana de ${f(d)}`,
 		no: (d) =>
@@ -432,6 +449,7 @@ export const CON_UNA: Operacion[] = [
 	{
 		id: 'diferencial',
 		texto: 'Resolver y′ = f',
+		busca: ['Resolver una ecuación diferencial', 'edo'],
 		mas: true,
 		titulo: (d) => `Las funciones y(x) con y′ = ${f(d)}`,
 		no: (d) =>
@@ -502,16 +520,20 @@ export const CON_DOS: Operacion[] = [
 	cuentaDeDos('resta', 'f − g', 'f menos g', (a, b) => `${pone(a)} - ${pone(b)}`, 'f - g'),
 	cuentaDeDos('producto', 'f · g', 'f por g', (a, b) => `${pone(a)} \\cdot ${pone(b)}`, 'f*g'),
 	cuentaDeDos('division', 'f / g', 'f entre g', (a, b) => `\\frac{${a}}{${b}}`, 'f/g'),
-	cuentaDeDos(
-		'compuesta',
-		'f(g(x))',
-		'f de g',
-		(a, b) => `f\\left(g\\right),\\; f = ${a},\\; g = ${b}`,
-		'f.subs(x, g)'
-	),
+	{
+		...cuentaDeDos(
+			'compuesta',
+			'f(g(x))',
+			'f de g',
+			(a, b) => `f\\left(g\\right),\\; f = ${a},\\; g = ${b}`,
+			'f.subs(x, g)'
+		),
+		busca: ['Componer dos funciones', 'composición']
+	},
 	{
 		id: 'iguales',
 		texto: '¿f = g?',
+		busca: ['Saber si dos fórmulas son iguales', 'identidad'],
 		titulo: () => '¿Son iguales f y g?',
 		codigo(d) {
 			const resta = 'resta = simplify(f - g)';
@@ -548,7 +570,7 @@ export const CON_DOS: Operacion[] = [
 	},
 	{
 		id: 'dibujar_las_dos',
-		texto: 'Dibujar las dos',
+		texto: 'Dibujar',
 		campos: [
 			{ id: 'a', antes: 'de', de: '-5' },
 			{ id: 'b', antes: 'a', de: '5' }

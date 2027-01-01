@@ -92,6 +92,17 @@ const buscar = async (page: Page, texto: string) => {
 
 test('lo que se busca para hacerlo lleva a hacerlo @telefono', async ({ page }) => {
 	await page.goto('');
+	await buscar(page, 'forma de jordan');
+	await page.getByRole('option').first().click();
+	// Estaba en «Más»: se abre, y se ve señalado.
+	const jordan = page
+		.getByRole('region', { name: 'A', exact: true })
+		.getByRole('button', { name: 'Forma de Jordan' });
+	await expect(jordan).toBeInViewport();
+	await expect(jordan).toBeFocused();
+
+	// En el laboratorio, lo mismo se hace con lo que hay en él.
+	await page.goto('laboratorio');
 	await buscar(page, 'invertir una matriz');
 	const primera = page.getByRole('option').first();
 	await expect(primera).toContainText('Invertir una matriz');

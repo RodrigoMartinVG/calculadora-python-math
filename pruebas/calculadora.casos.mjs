@@ -244,6 +244,7 @@ export const CASOS = [
 export const PAPEL = {
 	'2x^2 sin x': '2*x**2*sin(x)',
 	'2x² sen x': '2*x**2*sin(x)',
+	'seno x + coseno(x)': 'sin(x) + cos(x)',
 	'1/2 x': 'Rational(1, 2)*x',
 	'1/2x': 'Rational(1, 2)*x',
 	'1/(2x)': '1/(2*x)',

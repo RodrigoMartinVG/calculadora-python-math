@@ -66,8 +66,8 @@ Una puerta nueva, **Calculadora**, al lado de Aprender, Laboratorio y Consulta. 
   - [x] Cómo es la pantalla y qué hace cada cosa, en [docs/calculadora.md](docs/calculadora.md)
   - [x] Escribir como en papel, viendo qué se ha entendido
   - [x] Las operaciones con matrices y con fórmulas, cada una con sus cuatro pruebas
-  - [ ] La pantalla, los resultados y el cuaderno que queda debajo
-  - [ ] Una puerta en la barra y en la portada, y que el buscador lleve a ella
+  - [x] La pantalla, los resultados y el cuaderno que queda debajo
+  - [x] Una puerta en la barra y en la portada, y que el buscador lleve a ella
   - [ ] Los botones escriben Python corriente, `sorted(v)` y no `insercion(v)`, también los de la memoria
   - [ ] Comprobarla con cuentas corrientes en Chrome, en Safari y en un teléfono simulado
 - [ ] **C5. Números y Ecuaciones**
