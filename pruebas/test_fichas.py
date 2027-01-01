@@ -415,6 +415,18 @@ def nombres_de(red):
     return list(dict.fromkeys(re.findall(r'"([^"]+)"', red)))
 
 
+def formula(azar, partes, signos, largo=4):
+    """Una cuenta cualquiera escrita con espacios, con paréntesis unos dentro de otros."""
+    trozos = []
+    for _ in range(azar.randint(1, largo)):
+        signo = azar.choice(signos)
+        # Lo que hay en un paréntesis puede valer 0, y no se divide entre él.
+        dentro = largo > 1 and signo != "/" and azar.random() < 0.3
+        suya = f"( {formula(azar, partes, signos, largo - 1)} )" if dentro else azar.choice(partes)
+        trozos += [signo, suya]
+    return " ".join(trozos[1:])
+
+
 def de_ejemplo(ejemplo, azar, todos=()):
     """Datos parecidos a uno de ejemplo: funciones, matrices de cualquier medida, listas…"""
     if ejemplo.startswith("lambda x, y"):
@@ -425,6 +437,10 @@ def de_ejemplo(ejemplo, azar, todos=()):
         return [lambda x: 7.3 - x, lambda x: x**3 - 100, lambda x: 41 - 0.1 * x * x]
     if ejemplo.startswith("{"):
         return [{}]
+    if ejemplo.startswith('"') and re.search(r" [+*] ", ejemplo):
+        # Con letras, solo sumas y productos. Sin ellas, las cuatro operaciones.
+        partes, signos = ("01234xy", "+*") if re.search("[a-z]", ejemplo) else ("123456789", "+-*/")
+        return [formula(azar, partes, signos) for _ in range(160)]
     if ejemplo.startswith('"'):
         for otro in todos:
             if otro.startswith('[["') and ejemplo in otro:

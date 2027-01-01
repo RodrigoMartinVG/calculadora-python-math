@@ -1464,51 +1464,91 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 
 **Pregunta de apertura.** ¿Cómo trabaja un programa con fórmulas en lugar de números?
 
-**Problema de cierre.** Una calculadora que deriva la fórmula que escribas.
+**Presentación.** Escribes `2 + 3 × 4` en una calculadora barata y da 20. En el teléfono da 14. Ninguna está rota: una hace las cuentas según llegan, y la otra espera. Hasta ahora los programas de esta web recibían números y devolvían números. En esta etapa reciben **una fórmula**, escrita como texto, y trabajan con ella. Primero la calculan. Después la guardan entera, con su forma, y eso cambia todo: una fórmula guardada se puede mirar por partes, derivar y volver a escribir más corta. Es lo que hacen por dentro una hoja de cálculo, un buscador y el propio Python cada vez que lee tu código.
+
+**Problema de cierre.** Una plancha de cartón de 80 por 50, y una caja que se hace cortando las esquinas. ¿Cuánto hay que cortar para que quepa lo más posible? Tu programa deriva la fórmula que escribas, y la bisección de la etapa 5 encuentra dónde vale 0.
 
 **El laboratorio gana.** Derivar y simplificar fórmulas propias, y las de `sympy`.
 
-**La web tiene que aprender.** Fórmulas como entrada, y árboles que cambian de forma.
+**La web tiene que aprender.** Dibujar una fórmula como un árbol, que crece al leerla, se recorre al derivarla y se encoge al simplificarla.
+
+**Respuesta.** Igual que trabaja con una lista: guardándola por partes. Una fórmula es un signo con dos lados, y cada lado es otra fórmula, más pequeña. Por eso una función que se llama a sí misma la recorre entera en seis líneas, y cada regla de las matemáticas acaba siendo una línea del programa. Lo que no sabe es qué significa. Aplica las reglas sin cansarse y sin entender nada, y a veces el resultado, siendo correcto, no hay quien lo lea.
+
+**Problemas mezclados.** Cuántos átomos hay en una fórmula química (`cuantos_atomos`), un texto comprimido que se despliega (`desplegar`), lo mejor que puedes sacar si el rival juega bien (`lo_mejor`), todo lo que puede salir poniendo paréntesis (`segun_los_parentesis`), una frase con «y», «o» y «no» (`es_cierto`) y la recta que toca una curva (`la_que_toca`).
+
+Los números de una fórmula son números, y las letras, textos. Solo las cuentas son objetos. Con una clase también para cada número y para cada letra, el código era el doble de largo y no enseñaba nada más.
 
 ### 13.1 Evaluar expresiones
 
-`calcular(texto)`
+`calcular(texto)`, con `operar(a, signo, b)`
 
-- **Sabrás explicar por qué** la multiplicación espera su turno en una pila.
-- **Python nuevo:** `split`, `float`, `get`, un diccionario de funciones.
-- **Dibujo:** casillas. *Pregunta:* ¿Se opera ya, o se espera?
-- **Cambiar:** añadir potencias.
-- **Al límite:** Un paréntesis sin cerrar termina en error.
+- **Sabrás explicar por qué** la suma espera a que pase la multiplicación, y dónde espera.
+- **Se empieza por** la calculadora barata y el teléfono. Se hace la cuenta con dos montones de papeles, leyendo de izquierda a derecha y sin mirar lo que viene.
+- **Python nuevo:** nada, solo lo ya visto. Una lista hace de pila, con `append` y `pop`.
+- **Dibujo:** lo que se ha leído, el montón de los números y el de los signos. *Pregunta:* ¿se opera ya, o se espera? *Deja tocar:* los signos de la cuenta.
+- **Cambiar:** añadir potencias, que se hacen de derecha a izquierda (`calcular_con_potencias`).
+- **Al límite:** Dividir entre cero avisa. Cinco mil paréntesis seguidos no son un problema. Con todo pegado no sabe leer, y con `2 3 +` contesta 5 sin avisar.
+- **Se resuelve:** separar los signos antes de empezar (`calcular_sin_espacios`), y saber en cada momento si toca un número o un signo (`calcular_con_aviso`).
+- **Variantes:** por vueltas, como en el papel: los paréntesis, las multiplicaciones y las sumas (`calcular_por_vueltas`), y partir por el signo que se hace el último (`calcular_partiendo`).
+- **En la práctica:** `eval`, y por qué no se usa con lo que escribe otra persona.
+- **Se mide:** sumas y multiplicaciones cada vez más largas, con la tuya y con `eval`.
+- **Una costumbre:** no ejecutar lo que escribe otra persona.
+- **Resolver:** una cuenta con letras (`con_letras`), enseñar en qué orden se hace (`con_parentesis`), poner los signos que faltan (`llegar_a`) y una hoja de cálculo (`hoja`).
+- **Rómpelo:** opera solo si el que espera es más fuerte, y no si es igual.
 
 ### 13.2 Árboles de expresiones
 
-`Suma(a, b)`, `Producto(a, b)`, `Numero(valor)`, `Variable(nombre)`
+`leer_formula(texto)`, con `Operacion`, `Suma(a, b)` y `Producto(a, b)`
 
 - **Sabrás explicar por qué** en un árbol no hacen falta paréntesis.
-- **Python nuevo:** herencia.
-- **Dibujo:** nodos. *Deja tocar:* Cambia el orden de las operaciones y mira cómo cambia el árbol.
-- **Cambiar:** calcular el valor para una x dada.
-- **Al límite:** Al escribirlo, hay que volver a poner los paréntesis.
+- **Se empieza por** el cuadro de un torneo: se ve quién juega con quién, y la final está arriba. Una cuenta es igual, y la final es la última que se hace.
+- **Python nuevo:** herencia, y un dato de la clase entera: `signo = "+"`.
+- **Dibujo:** los trozos ya leídos, cada uno con su árbol, y los signos que esperan. *Pregunta:* ¿Cuál de los dos signos quedará más abajo? *Deja tocar:* los signos, y el árbol cambia de forma.
+- **Cambiar:** calcular lo que vale para una x dada (`cuanto_vale`).
+- **Al límite:** Los paréntesis de más no dejan rastro. Al escribirlo vuelven, y algunos sobran. La resta no la conoce.
+- **Se resuelve:** poner solo los que hacen falta (`escribir_formula`), y leer una resta como una suma (`leer_con_restas`).
+- **Variantes:** de arriba abajo, partiendo por el último signo (`leer_partiendo`), y con listas dentro de listas, sin clases (`leer_en_listas`).
+- **En la práctica:** `ast`, con el que Python lee tu código.
+- **Se mide:** fórmulas cada vez más largas, con la tuya y con `ast.parse`.
+- **Una costumbre:** dejar que Python escriba lo de siempre, con `@dataclass`.
+- **Resolver:** cuántas rondas hacen falta si se calcula a la vez todo lo que se puede (`rondas`), escribirla con el signo al final (`al_final`), cambiar una letra por otra fórmula (`poner_en_lugar`) y si dos fórmulas valen siempre lo mismo (`valen_lo_mismo`).
+- **Rómpelo:** al llegar un signo junta solo una vez.
 
 ### 13.3 Derivación simbólica
 
 `derivar(e, x)`
 
 - **Sabrás explicar por qué** cada regla de derivar es una línea de código.
-- **Python nuevo:** `isinstance`.
-- **Dibujo:** nodos. *Pregunta:* ¿Qué regla toca en este nodo?
-- **Cambiar:** añadir la regla de la potencia.
-- **Al límite:** El resultado es correcto, pero larguísimo.
+- **Se empieza por** un huerto que crece por dos lados a la vez. Lo que gana son dos tiras: es la regla del producto.
+- **Python nuevo:** nada. Vuelve `isinstance`.
+- **Dibujo:** el árbol, con el camino hasta donde está, y debajo lo que sale de cada parte. *Pregunta:* ¿Qué regla toca aquí? *Deja tocar:* los signos.
+- **Cambiar:** añadir la regla de la potencia (`derivar_con_potencias`).
+- **Al límite:** El resultado es correcto, pero larguísimo. Y si se le da el texto en lugar del árbol, dice 0 tan tranquila.
+- **Se resuelve:** llevar a la vez lo que vale y lo que cambia, sin escribir la fórmula (`valor_y_cambio`), y avisar si llega algo que no es una letra (`derivar_con_aviso`).
+- **Variantes:** con `match` (`derivar_con_match`), y mirando muy de cerca, como en la etapa 5 (`cambio_de_cerca`). Con el arreglo, son las tres maneras de derivar que se usan.
+- **En la práctica:** `sympy`, con `diff` y `lambdify`.
+- **Se mide:** aquí la tuya gana siempre, y se dice por qué.
+- **Una costumbre:** probar con números lo que has hecho con letras.
+- **Resolver:** dónde está y a qué velocidad va (`como_se_mueve`), si una fórmula es la derivada de otra (`es_su_derivada`), cuánto cambia con cada letra (`pendientes`) y dónde vale 0 (`donde_vale_cero`).
+- **Rómpelo:** se olvida de que puede haber otras letras.
 
 ### 13.4 Simplificación de expresiones
 
 `simplificar(e)`
 
 - **Sabrás explicar por qué** no hay una única forma «más simple».
-- **Python nuevo:** una condición en una línea `a if … else b`, `sympy`.
-- **Dibujo:** nodos. *Compara:* tu resultado y el de SymPy.
-- **Cambiar:** juntar términos iguales.
-- **Al límite:** x + x se queda igual: no sabe que es 2x.
+- **Se empieza por** una receta que alguien ha copiado de un programa: 0 huevos, 1 vez la harina, y 2 por 3 cucharadas.
+- **Python nuevo:** `type(e)`, que es la clase de un objeto.
+- **Dibujo:** el árbol, que se encoge desde abajo. *Pregunta:* ¿En qué se queda esto? *Deja tocar:* la fórmula de la que sale.
+- **Cambiar:** que dos iguales que se suman sean el doble (`simplificar_dobles`).
+- **Al límite:** Los números separados por una letra no se juntan. Y no sabe que (x + 1)·(x + 1) es lo mismo que x·x + 2·x + 1.
+- **Se resuelve:** llevar los números delante (`simplificar_numeros_delante`), y pasar a una forma en la que dos iguales se escriben igual (`en_potencias`).
+- **Variantes:** una regla cada vez, hasta que no cambie nada (`simplificar_por_vueltas`), y las reglas en una tabla, en lugar de en el código (`simplificar_con_reglas`).
+- **En la práctica:** `simplify`, `expand` y `factor`, de `sympy`. Cada una tiene su idea de lo que es más simple.
+- **Se mide:** lo que tarda la tuya y lo que tarda `expand`, y lo que deja cada una.
+- **Una costumbre:** simplificar también el código que ya funciona.
+- **Resolver:** cuánto se ahorra (`lo_que_sobra`), una fórmula a la que se le dan solo algunos datos (`con_lo_que_se_sabe`), complicarla sin que cambie (`disfrazar`) y escribirla como en un libro (`como_en_un_libro`).
+- **Rómpelo:** mira si sobra algo antes de simplificar lo de dentro.
 
 
 ## Etapa 14. Azar

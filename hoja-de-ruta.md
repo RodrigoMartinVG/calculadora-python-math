@@ -6,6 +6,28 @@ Qué está hecho, qué se está haciendo y qué viene. Cambia a medida que se av
 
 ## Ahora
 
+**Bloque 4. Simular y analizar** · En marcha
+
+Las etapas 13 a 16, con 23 fichas, y con ellas termina el recorrido. Al acabarlo podrás hacer que un programa derive fórmulas, imite el azar, siga el movimiento de un péndulo y descomponga un sonido. Qué lleva cada ficha está en [docs/recorrido.md](docs/recorrido.md#bloque-4-simular-y-analizar).
+
+Va una entrega por etapa y en orden. Las fichas nacen completas, como en los dos bloques anteriores.
+
+- [ ] Entrega 35. **La etapa 13, Símbolos y árboles**: cuatro fichas, los mezclados y el cierre. En marcha
+  - [x] Qué lleva cada una, en [docs/recorrido.md](docs/recorrido.md#etapa-13-símbolos-y-árboles)
+  - [ ] Lo que la web tiene que aprender: dibujar una fórmula como un árbol, que crece al leerla, se recorre al derivarla y se encoge al simplificarla
+  - [ ] Evaluar expresiones, con un montón de números y otro de signos que esperan
+  - [ ] Árboles de expresiones, con el cuadro de un torneo
+  - [ ] Derivación simbólica, con un huerto que crece por dos lados
+  - [ ] Simplificación, con una receta copiada de un programa
+  - [ ] Seis problemas mezclados, y el cierre: la caja más grande que sale de una plancha de cartón
+  - [ ] En Consulta, los algoritmos de fórmulas
+  - [ ] Una lectura de principio a fin
+  - [ ] Comprobar lo suyo en Chrome, en Safari y en un teléfono simulado. Lo demás lo comprueba GitHub
+- [ ] Entrega 36. **La etapa 14, Azar**: seis fichas, los mezclados y el cierre
+- [ ] Entrega 37. **La etapa 15, Movimiento**: seis fichas, los mezclados y el cierre
+- [ ] Entrega 38. **La etapa 16, Grandes datos**: siete fichas, los mezclados y el cierre
+- [ ] Recoger lo que digas del bloque
+
 **Bloque 3. Herramientas** · Por revisar
 
 Las etapas 9 a 12, con 25 fichas. Al terminarlo podrás resolver sistemas de ecuaciones, cifrar un mensaje, guardar datos para encontrarlos al momento y buscar el camino más corto. Qué lleva cada ficha está en [docs/recorrido.md](docs/recorrido.md#bloque-3-herramientas).
@@ -348,6 +370,15 @@ Cada una es un pull request que se publica terminado.
 | 33 | **Etapa 11 completa** | Pilas, colas, árboles y tablas por dentro, los mezclados y el cierre | Por revisar |
 | 34 | **Etapa 12 completa** | Redes y caminos, los mezclados y el cierre | Por revisar |
 
+## Entregas del cuarto bloque
+
+| | Entrega | Qué incluye | Estado |
+|---|---|---|---|
+| 35 | **Etapa 13 completa** | Fórmulas: calcularlas, guardarlas, derivarlas y simplificarlas, los mezclados y el cierre | En marcha |
+| 36 | **Etapa 14 completa** | Barajar, estimar con dados y resumir datos, los mezclados y el cierre | |
+| 37 | **Etapa 15 completa** | Ecuaciones que dicen cómo cambia algo, caos y fractales, los mezclados y el cierre | |
+| 38 | **Etapa 16 completa** | Ajustar datos, autovalores y sonido, los mezclados y el cierre | |
+
 ## Los cuatro bloques
 
 Cada bloque empieza por la ficha que más exige a la web, terminada como cualquier otra. Así, si el formato no aguanta, se sabe con una ficha y no con veinte.
@@ -357,7 +388,7 @@ Cada bloque empieza por la ficha que más exige a la web, terminada como cualqui
 | **1. Lo básico** | 1 a 4 | Criba de Eratóstenes | Listas, tablas, bucles anidados, comparar trabajo |
 | **2. Técnicas** | 5 a 8 | Mergesort | Recursión, funciones como entrada, gráficas, clases |
 | **3. Herramientas** | 9 a 12 | La etapa 9, en orden | Objetos que apuntan a otros, relojes, redes |
-| **4. Simular y analizar** | 13 a 16 | Método de Euler | Fórmulas, azar, `numpy`, animación y sonido |
+| **4. Simular y analizar** | 13 a 16 | La etapa 13, en orden | Fórmulas, azar, `numpy`, animación y sonido |
 
 Las entregas de cada bloque se detallan al llegar, con lo aprendido en el anterior.
 
@@ -406,6 +437,8 @@ Lo que se decidió distinto de lo previsto, y por qué.
 
 | Fecha | Cambio | Motivo |
 |---|---|---|
+| 1 ene 2027 | El cuarto bloque empieza por la etapa 13 y sigue en orden, y no por el método de Euler | Lo pediste: paso a paso y sin huecos. La web ya sabe hacer casi todo lo que pedía Euler |
+| 1 ene 2027 | En las fórmulas de la etapa 13 solo son objetos las cuentas. Los números son números, y las letras, textos | Con una clase para cada cosa el código era el doble de largo, y no enseñaba nada más |
 | 31 dic 2026 | Si Python se rompe, la web enciende otro y lo dice | Salió al probar la etapa 11 en el navegador: la lista enlazada, con 3000 números, lo rompía. En las pruebas de Python no se veía, porque fuera del navegador sí hay sitio |
 | 31 dic 2026 | En la etapa 11, cada ficha resuelve algo con su estructura, y la clase se ve encima. No es la clase sola | Una pila suelta no se puede ejecutar ni comparar con nada. Así se ve para qué sirve, y por dentro |
 | 31 dic 2026 | Las seis estructuras se usan igual: `poner` y `quitar` | Lo que cambia entre ellas es qué te devuelven, y con los mismos nombres se nota |

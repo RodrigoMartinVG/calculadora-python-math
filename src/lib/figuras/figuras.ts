@@ -6,23 +6,27 @@ import Azar from './Azar.svelte';
 import Bajada from './Bajada.svelte';
 import Binario from './Binario.svelte';
 import Biseccion from './Biseccion.svelte';
+import Bosque from './Bosque.svelte';
 import Candado from './Candado.svelte';
 import Cifras from './Cifras.svelte';
 import Cajones from './Cajones.svelte';
 import Corro from './Corro.svelte';
 import Criba from './Criba.svelte';
 import Cruce from './Cruce.svelte';
+import Cuenta from './Cuenta.svelte';
 import Derivada from './Derivada.svelte';
 import Determinante from './Determinante.svelte';
 import Distancia from './Distancia.svelte';
 import Division from './Division.svelte';
 import Divisores from './Divisores.svelte';
 import Doblar from './Doblar.svelte';
+import Encoge from './Encoge.svelte';
 import Escalera from './Escalera.svelte';
 import Euclides from './Euclides.svelte';
 import Factorial from './Factorial.svelte';
 import Fibonacci from './Fibonacci.svelte';
 import Flechas from './Flechas.svelte';
+import { altura, hojas, leerFormula, todas, trozos } from './formula.ts';
 import Foto from './Foto.svelte';
 import Fracciones from './Fracciones.svelte';
 import Grafo from './Grafo.svelte';
@@ -54,6 +58,7 @@ import Profundidad from './Profundidad.svelte';
 import Puntos from './Puntos.svelte';
 import Reinas from './Reinas.svelte';
 import { AVISO_RED, cabeLaRed } from './red.ts';
+import Reglas from './Reglas.svelte';
 import Relojes from './Relojes.svelte';
 import Ruedas from './Ruedas.svelte';
 import Saltos from './Saltos.svelte';
@@ -135,6 +140,18 @@ const textos = (texto: string | undefined, letras: number) => {
 		todos.every((uno) => typeof uno === 'string' && uno.length > 0 && uno.length <= letras)
 		? todos.length
 		: 0;
+};
+const AVISO_FORMULA = 'El dibujo sale con fórmulas cortas, de números y letras, sumas y productos.';
+/** Si el árbol cabe a lo ancho y a lo alto, y el recorrido está entero. */
+const cabeLaFormula = (r: Recorrido, cuantas: number) => {
+	const entera = leerFormula(sinComillas(r.pasos[0]!.variables.e));
+	return (
+		!!entera &&
+		r.total_pasos === r.pasos.length &&
+		hojas(entera) <= cuantas &&
+		altura(entera) <= 7 &&
+		todas(entera).every(({ texto }) => texto.length < 4)
+	);
 };
 /** Los números que se ordenan metiéndolos de uno en uno. */
 const llegan = (r: Recorrido, hasta: number) => {
@@ -720,6 +737,30 @@ export const figuras: Record<string, Figura> = {
 		cabe: (recorrido) => cabeLaRed(recorrido, true),
 		aviso: AVISO_RED
 	},
+	calcular: {
+		componente: Cuenta,
+		cabe: (r) => {
+			const cuenta = leer(r.pasos[0]!.variables.texto);
+			const todos = typeof cuenta === 'string' ? trozos(cuenta) : [];
+			return todos.length > 0 && todos.length <= 15 && todos.every((uno) => uno.length < 5);
+		},
+		aviso: 'El dibujo sale con cuentas de hasta 15 trozos, separados por espacios.'
+	},
+	leer_formula: {
+		componente: Bosque,
+		cabe: (r) => {
+			const escrita = leer(r.pasos[0]!.variables.texto);
+			const entera = typeof escrita === 'string' ? leerFormula(escrita) : null;
+			return (
+				!!entera &&
+				trozos(escrita as string).length <= 15 &&
+				todas(entera).every(({ texto }) => texto.length < 4)
+			);
+		},
+		aviso: 'El dibujo sale con fórmulas de hasta 15 trozos, separados por espacios.'
+	},
+	derivar: { componente: Reglas, cabe: (r) => cabeLaFormula(r, 8), aviso: AVISO_FORMULA },
+	simplificar: { componente: Encoge, cabe: (r) => cabeLaFormula(r, 10), aviso: AVISO_FORMULA },
 	recorrer: {
 		componente: Profundidad,
 		senala: true,

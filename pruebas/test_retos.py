@@ -15,8 +15,17 @@ from test_fichas import PROBLEMAS, RUTAS, Ficha, campos
 
 import algoritmos
 
+SIN_POTENCIA = {"(": 0, ")": 1, "+": 2, "-": 2, "*": 3, "/": 3}
+FUERZA = SIN_POTENCIA | {"^": 4}
+
 # Cambios que dan siempre lo mismo que la solución, o algo igual de bueno.
 IGUALES = {
+    # Lo fuerte que es cada signo solo importa comparado con los demás. Los cuatro primeros cambios
+    # los dejan en el mismo orden. Con los otros dos, a + (b - c) da lo mismo que (a + b) - c.
+    "evaluar-expresiones": {
+        f"fuerza = {FUERZA} → fuerza = {FUERZA | cambio}"
+        for cambio in ({"(": -1}, {")": 2}, {"^": 3}, {"^": 5}, {"+": 1}, {"/": 4})
+    },
     # Se pone una en cada llamada: nunca hay más de n.
     "ocho-reinas": {"len(puestas) == n → len(puestas) >= n"},
     # Solo se pide por dónde se va: salir con un minuto de más o de menos no cambia el camino.
@@ -138,11 +147,15 @@ IGUALES = {
         " → largo = [[0] * (len(b) + 2) for _ in range(len(a) + 1)]",
         "range(len(a) + 1) → range(len(a) + 2)",
     },
-    "distancia-de-edicion": {"a == '' → a <= ''", "b == '' → b <= ''"},
 }
 
 # Lo mismo para los problemas, por el nombre de su función.
 IGUALES_PROBLEMAS = {
+    # Los signos quedan en el mismo orden, de menos a más fuerte.
+    "con_parentesis": {
+        f"fuerza = {SIN_POTENCIA} → fuerza = {SIN_POTENCIA | cambio}"
+        for cambio in ({"(": -1}, {")": 2})
+    },
     # Un litro más de los que caben es una situación a la que no se llega nunca.
     "jarras": {
         "range(chica + 1) → range(chica + 2)",
@@ -166,13 +179,8 @@ IGUALES_PROBLEMAS = {
     },
     # Con dos equipos no hay más restos que 0 y 1.
     "dos_equipos": {"lejos[nombre] % 2 == 1 → lejos[nombre] % 2 >= 1"},
-    # En el dibujo solo hay tres signos, y el punto va antes que las letras.
-    "cuando_arde": {
-        "bosque[f][c] != '.' → bosque[f][c] > '.'",
-        "bosque[f][c] == 'F' → bosque[f][c] >= 'F'",
-        "len(bosque[0]) → len(bosque[-1])",
-    },
-    "islas": {"letra == '#' → letra <= '#'"},
+    # Todas las filas miden lo mismo.
+    "cuando_arde": {"len(bosque[0]) → len(bosque[-1])"},
     # No acaba nunca, y el 1 no es primo.
     "los_primeros_primos": {
         "numero = 2 → numero = 1",
@@ -213,8 +221,6 @@ IGUALES_PROBLEMAS = {
     "las_ultimas": {"len(cola) == cuantas → len(cola) >= cuantas"},
     # Nadie llega antes del minuto 0: lo que queda libre antes, da igual desde cuándo.
     "esperas": {"libres.poner(0) → libres.poner(-1)"},
-    # Quedan dos operaciones, y de las dos solo el `-` llega ahí.
-    "calcular_al_reves": {"parte == '-' → parte >= '-'"},
     # Entre los dos extremos están todas las buenas, y sobra alguna.
     "la_mas_corta": {
         "range(-b, b + litros // a + 1) → range(-b, b + litros // a + 0)",
@@ -237,8 +243,6 @@ IGUALES_PROBLEMAS = {
     # Los códigos del 0 al 255 llegan a la «ÿ», y dos números siempre comparten el 1.
     "leer_letras": {"range(256) → range(255)", "range(256) → range(257)"},
     "abrir_con_otra": {"p == 1 → p <= 1"},
-    # En el código solo hay cifras y la «?», que va detrás de todas.
-    "cifra_borrada": {"cifra == '?' → cifra >= '?'"},
     # Un doble es par: nunca es 9.
     "tarjeta_valida": {
         "lugar % 2 == 1 → lugar % 2 >= 1",
@@ -304,7 +308,6 @@ IGUALES_PROBLEMAS = {
     "como_se_escribe": {
         "exp == 0 → exp <= 0",
         "exp == 1 → exp <= 1",
-        "letra != '' → letra > ''",
         "c != 0 → c > 0",
     },
     # Ahí ya se sabe que son distintos, no hay números negativos, y 0/2 es 0/1.
@@ -385,8 +388,6 @@ IGUALES_PROBLEMAS = {
     },
     # Una vuelta de más apunta en la casilla de antes una paga que nunca sale a cuenta.
     "una_de_cada": {"range(total, valor - 1, -1) → range(total, valor - 2, -1)"},
-    "mientras_escribe": {"a == '' → a <= ''", "b == '' → b <= ''"},
-    "que_cambiar": {"a == '' → a <= ''", "b == '' → b <= ''"},
     # Contar de dos en dos, o empezar todas en lo mismo, no cambia cuál es la mayor.
     "la_mas_usada": {
         "cuantas[palabra] += 1 → cuantas[palabra] += 2",
@@ -406,7 +407,6 @@ IGUALES_PROBLEMAS = {
         " → mejor = [[1] * len(cuesta[0]) for _ in cuesta]",
     },
     "mejor_carga_grande": {"i == len(pesos) → i >= len(pesos)"},
-    "maneras_de_separar": {"texto == '' → texto <= ''"},
     # La última casilla es la de hoy o una que todavía vale 0.
     "abonos": {
         "dias == [] → dias <= []",
@@ -465,7 +465,6 @@ IGUALES_PROBLEMAS = {
     # Herón llega igual desde cualquier primer intento.
     "dispersion": {"heron(total / len(notas), 1) → heron(total / len(notas), 2)"},
     "cuantas_se_repiten": {"num == 0 → num <= 0"},
-    "valor_de": {"cifra == '1' → cifra >= '1'"},
     # Con decimales, justo igual no pasa.
     "cuadra": {"abs(sum(precios) - total) < 0.005 → abs(sum(precios) - total) <= 0.005"},
     "cabe": {"tablero < diagonal → tablero <= diagonal"},
@@ -610,8 +609,6 @@ IGUALES_PROBLEMAS = {
     },
     # El día 0 pondría un 0 donde ya hay un 0.
     "calendario": {"range(1, dias + 1) → range(0, dias + 1)"},
-    # Solo hay tres letras, y la A es la primera y la I, la última.
-    "robot": {"orden == 'A' → orden <= 'A'", "orden == 'I' → orden >= 'I'"},
     # Todas las alturas son mayores que 0: vale cualquier borde más bajo, y un borde no es cumbre.
     "cumbres": {
         "la_tapan == 1 → la_tapan <= 1",
@@ -674,12 +671,20 @@ PARECIDAS = {
 }
 
 
+def con_un_texto(nodo):
+    """`letra == "a"`: nadie escribe `<=` por error cuando pregunta si dos textos son iguales."""
+    return isinstance(nodo.ops[0], (ast.Eq, ast.NotEq)) and any(
+        isinstance(lado, ast.Constant) and type(lado.value) is str
+        for lado in (nodo.left, *nodo.comparators)
+    )
+
+
 def estropear(nodo):
     """Los cambios que admite un trozo del código. Cada uno lo deja modificado."""
     if isinstance(nodo, ast.BoolOp):
         for i in range(len(nodo.values)):
             yield lambda x, i=i: x.values.pop(i)
-    if isinstance(nodo, ast.Compare):
+    if isinstance(nodo, ast.Compare) and not con_un_texto(nodo):
         for otra in PARECIDAS.get(type(nodo.ops[0]), ()):
             yield lambda x, otra=otra: x.ops.__setitem__(0, otra())
     if isinstance(nodo, ast.Constant) and type(nodo.value) is int:

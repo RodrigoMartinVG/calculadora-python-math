@@ -6,7 +6,7 @@ Aprender enseña una cosa detrás de otra. En Consulta se entra con una pregunta
 
 ## Ordenada por lo que se quiere hacer
 
-Doce temas. Cada uno junta sus recetas, sus algoritmos y sus librerías, y cabe en una pantalla: se ven los nombres, y lo demás se abre.
+Trece temas. Cada uno junta sus recetas, sus algoritmos y sus librerías, y cabe en una pantalla: se ven los nombres, y lo demás se abre.
 
 | Tema | Algoritmos | Librerías |
 |---|---|---|
@@ -20,6 +20,7 @@ Doce temas. Cada uno junta sus recetas, sus algoritmos y sus librerías, y cabe 
 | **Combinaciones y azar** | `pascal`, `factorial`, `permutaciones`, `subconjuntos`, `cabe`, `reinas`, `fibonacci`, `particiones`, `monedas`, `azar` | `random`, `itertools`, `math` |
 | **Matrices y ecuaciones** | `producto_escalar`, `transpuesta`, `sumar`, `traza`, `producto`, `determinante`, `determinante_rapido`, `escalonar`, `resolver`, `identidad`, `inversa`, `potencia_matriz` | `numpy`, `sympy`, `scipy` |
 | **Funciones y gráficas** | `biseccion`, `newton`, `derivada`, `trapecio`, `punto_medio`, `simpson`, `Polinomio`, `dividir` | `matplotlib`, `sympy`, `scipy`, `math` |
+| **Fórmulas con letras** | `calcular`, `operar`, `leer_formula`, `Operacion`, `Suma`, `Producto`, `derivar`, `simplificar` | `sympy` |
 | **Redes y simulaciones** | `grafo`, `distancias`, `recorrer`, `componentes`, `mapa`, `dijkstra`, `vida`, `vecinos`, `hanoi` | `networkx`, `random` |
 | **Datos y archivos** | | `statistics`, `pandas`, `collections` |
 

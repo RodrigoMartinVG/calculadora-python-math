@@ -653,6 +653,65 @@ AYUDA = {
 
     Con tramos negativos se equivoca: dijkstra_corrigiendo. Para ir a un solo sitio en un mapa
     grande, dijkstra_hacia.""",
+    "operar": """Hace una cuenta cuando el signo es un texto: operar(a, signo, b).
+
+    >>> operar(7, "-", 4)
+    3
+
+    Conoce +, -, * y /. Cualquier otro lo toma por una división.""",
+    "calcular": """Lo que vale una cuenta escrita en un texto: calcular(texto).
+
+    >>> calcular("2 + 3 * 4")
+    14.0
+    >>> calcular("( 2 + 3 ) * 4")
+    20.0
+
+    Cada cosa va separada por espacios, también los paréntesis. Si está todo pegado,
+    calcular_sin_espacios. Si está mal escrita puede contestar igual: calcular_con_aviso.""",
+    "Operacion": """Lo que tienen en común Suma y Producto: dos lados, y cómo se escriben.
+
+    >>> Suma(2, Producto(3, "x"))
+    ( 2 + ( 3 * x ) )
+
+    No se usa sola, porque no tiene signo. Sirve para preguntar si algo es una cuenta:
+    isinstance(e, Operacion).""",
+    "Suma": """Una suma que no se calcula, solo se guarda: Suma(a, b).
+
+    >>> Suma("x", 3)
+    ( x + 3 )
+    >>> Suma("x", 3).a
+    'x'
+
+    Cada lado es un número, una letra entre comillas u otra cuenta. No comprueba lo que recibe.""",
+    "Producto": """Un producto que no se calcula, solo se guarda: Producto(a, b).
+
+    >>> Producto(2, Suma("x", 3))
+    ( 2 * ( x + 3 ) )
+
+    Cada lado es un número, una letra entre comillas u otra cuenta. No comprueba lo que recibe.""",
+    "leer_formula": """Una fórmula escrita en un texto, guardada como un árbol: leer_formula(texto).
+
+    >>> leer_formula("2 * x + 3")
+    ( ( 2 * x ) + 3 )
+    >>> leer_formula("2 * x + 3").signo
+    '+'
+
+    Con espacios entre cada cosa. Conoce la suma, el producto, las letras y los números enteros. Con
+    restas, leer_con_restas.""",
+    "derivar": """La derivada de una fórmula, también como fórmula: derivar(e, x).
+
+    >>> derivar(leer_formula("x * x"), "x")
+    ( ( 1 * x ) + ( x * 1 ) )
+
+    Sale sin simplificar: simplificar. Recibe un árbol, y no un texto: con un texto contesta 0 sin
+    avisar.""",
+    "simplificar": """La misma fórmula sin lo que sobra: simplificar(e).
+
+    >>> simplificar(leer_formula("1 * x + 0 * 5"))
+    'x'
+
+    Quita los 0 y los 1, y hace las cuentas entre números. No junta x + x. Llegan más
+    lejos simplificar_numeros_delante y en_potencias.""",
 }
 
 # Las de `algoritmos/variantes.py`.
@@ -2226,4 +2285,101 @@ DE_VARIANTES = {
 
     El último dato es una función que dice lo que falta desde un punto, sin pasarse nunca. Si no se
     llega, None.""",
+    "calcular_por_vueltas": """Lo que vale una cuenta, por vueltas, como en el papel.
+
+    >>> calcular_por_vueltas("2 + 3 * 4")
+    14.0
+
+    Lee la cuenta entera muchas veces. Con una muy larga tarda mucho más que calcular.""",
+    "calcular_partiendo": """Lo que vale una cuenta, partiéndola por el signo que se hace el último.
+
+    >>> calcular_partiendo("2 + 3 * 4")
+    14.0
+
+    Se llama a sí misma por cada signo. Con unos mil signos seguidos no llega al final.""",
+    "calcular_sin_espacios": """Lo que vale una cuenta, aunque esté todo pegado.
+
+    >>> calcular_sin_espacios("2+3*4")
+    14.0
+
+    Separa todos los signos, también el de un número negativo: con -3 falla.""",
+    "calcular_con_aviso": """Lo que vale una cuenta, si está bien escrita. Si no, ValueError.
+
+    >>> calcular_con_aviso("( 2 + 3 ) * 4")
+    20.0
+
+    Dice qué es lo que no esperaba. Las cosas van separadas por espacios.""",
+    "leer_partiendo": """Una fórmula como árbol, partiéndola por el signo que se hace el último.
+
+    >>> leer_partiendo("2 * x + 3")
+    ( ( 2 * x ) + 3 )
+
+    Empieza por arriba. Con unos mil signos seguidos no llega al final.""",
+    "leer_en_listas": """Una fórmula como listas dentro de listas, sin clases.
+
+    >>> leer_en_listas("2 * x + 3")
+    [[2, '*', 'x'], '+', 3]
+
+    derivar y simplificar no entienden estas listas.""",
+    "escribir_formula": """El texto de una fórmula, solo con los paréntesis que hacen falta.
+
+    >>> escribir_formula(Producto(2, Suma("x", 3)))
+    '2 * ( x + 3 )'
+
+    Al volver a leerlo, el árbol puede tener otra forma, pero vale lo mismo.""",
+    "leer_con_restas": """Una fórmula con restas: las guarda como sumas de algo por -1.
+
+    >>> leer_con_restas("x - 3")
+    ( x + ( -1 * 3 ) )
+
+    El signo tiene que llevar un espacio a cada lado.""",
+    "derivar_con_match": """La derivada de una fórmula, con un caso por cada regla.
+
+    >>> derivar_con_match(leer_formula("x * x"), "x")
+    ( ( 1 * x ) + ( x * 1 ) )
+
+    Da lo mismo que derivar. match existe desde Python 3.10.""",
+    "cambio_de_cerca": """Cuánto cambia una fórmula en un punto, mirándola muy de cerca.
+
+    >>> round(cambio_de_cerca(leer_formula("x * x"), "x", 5), 6)
+    10.0
+
+    Es casi exacto, y no del todo. La fórmula no puede tener otras letras.""",
+    "valor_y_cambio": """Lo que vale una fórmula en un punto y cuánto cambia, a la vez.
+
+    >>> valor_y_cambio(leer_formula("x * x + y"), "x", {"x": 5, "y": 1})
+    (26, 10)
+
+    Hay que decir lo que vale cada letra. No da la fórmula de la derivada, solo su valor ahí.""",
+    "derivar_con_aviso": """La derivada de una fórmula. Si llega un texto sin leer, ValueError.
+
+    >>> derivar_con_aviso(leer_formula("3 * x"), "x")
+    ( ( 0 * x ) + ( 3 * 1 ) )
+
+    Solo mira lo que recibe, y no cada parte.""",
+    "simplificar_por_vueltas": """La fórmula sin lo que sobra, repitiendo hasta que nada cambie.
+
+    >>> simplificar_por_vueltas(leer_formula("1 * x + 0 * 5"))
+    'x'
+
+    Mira muchas veces lo mismo. Da lo mismo que simplificar.""",
+    "simplificar_con_reglas": """La fórmula sin lo que sobra, con las reglas en una tabla.
+
+    >>> simplificar_con_reglas(leer_formula("1 * x + 0 * 5"))
+    'x'
+
+    Para añadir una regla se añade una fila. Da lo mismo que simplificar.""",
+    "simplificar_numeros_delante": """La fórmula más corta, con los números juntos y delante.
+
+    >>> simplificar_numeros_delante(leer_formula("2 * x * 3"))
+    ( 6 * x )
+
+    Cambia el orden: los números van primero. No junta x + x.""",
+    "en_potencias": """Los números de una fórmula con una letra, como los de un polinomio.
+
+    >>> en_potencias(leer_formula("( x + 1 ) * ( x + 1 )"), "x")
+    [1, 2, 1]
+
+    El primero es el de la potencia mayor. Dos fórmulas que valen siempre lo mismo dan la misma
+    lista. Con más letras no sirve.""",
 }

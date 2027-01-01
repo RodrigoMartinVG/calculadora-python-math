@@ -1582,3 +1582,140 @@ dijkstra(mapa(carreteras), "casa"), nx.single_source_dijkstra_path_length(suya, 
 ```salida
 ({'casa': 0, 'parque': 1, 'plaza': 3}, {'casa': 0, 'parque': 1, 'plaza': 3})
 ```
+
+## operar
+
+recibe: un número, un signo entre comillas y otro número
+da: un número
+
+Viene en Python, en el módulo `operator`, con una función para cada signo.
+
+```python
+import operator
+
+operar(7, "-", 4), operator.sub(7, 4)
+```
+
+```salida
+(3, 3)
+```
+
+## calcular
+
+recibe: un texto, con espacios entre cada cosa
+da: un número con decimales
+
+En Python es `eval`, pero solo con textos que hayas escrito tú: ejecuta cualquier código, y no solo cuentas.
+
+```python
+calcular("2 + 3 * ( 7 - 4 )"), eval("2 + 3 * (7 - 4)")
+```
+
+```salida
+(11.0, 11)
+```
+
+## Operacion
+
+recibe: sus dos lados
+da: nada útil por sí sola: se usan `Suma` y `Producto`
+
+Sirve para preguntar si algo es una cuenta, sin que importe cuál. En `sympy`, todas son `sympy.Expr`.
+
+```python
+formula = leer_formula("2 * x + 3")
+isinstance(formula, Operacion), isinstance(formula.b, Operacion)
+```
+
+```salida
+(True, False)
+```
+
+## Suma
+
+recibe: dos lados. Cada uno es un entero, una letra u otra cuenta
+da: una fórmula, con `.a`, `.b` y `.signo`
+
+En `sympy` se suma con el signo de siempre.
+
+```python
+import sympy
+
+x = sympy.Symbol("x")
+Suma("x", 3), x + 3
+```
+
+```salida
+(( x + 3 ), x + 3)
+```
+
+## Producto
+
+recibe: dos lados. Cada uno es un entero, una letra u otra cuenta
+da: una fórmula, con `.a`, `.b` y `.signo`
+
+En `sympy` se multiplica con el signo de siempre. Un número delante lo reparte él solo.
+
+```python
+import sympy
+
+x = sympy.Symbol("x")
+Producto(2, Suma("x", 3)), 2 * (x + 3)
+```
+
+```salida
+(( 2 * ( x + 3 ) ), 2*x + 6)
+```
+
+## leer_formula
+
+recibe: un texto con sumas y productos, con espacios entre cada cosa
+da: una fórmula, o un entero o una letra si no hay nada que operar
+
+En `sympy` es `sympy.sympify`. Como `eval`, solo con textos que hayas escrito tú.
+
+```python
+import sympy
+
+leer_formula("2 * x + 3"), sympy.sympify("2 * x + 3")
+```
+
+```salida
+(( ( 2 * x ) + 3 ), 2*x + 3)
+```
+
+## derivar
+
+recibe: una fórmula y una letra entre comillas
+da: otra fórmula, sin acortar
+
+En `sympy` es `sympy.diff`, que además la acorta un poco.
+
+```python
+import sympy
+
+x = sympy.Symbol("x")
+derivar(leer_formula("x * x"), "x"), sympy.diff(x * x, x)
+```
+
+```salida
+(( ( 1 * x ) + ( x * 1 ) ), 2*x)
+```
+
+## simplificar
+
+recibe: una fórmula
+da: otra que vale lo mismo, sin lo que sobra
+
+En `sympy` es `sympy.simplify`, que prueba muchas reglas y se queda con la más corta.
+
+```python
+import sympy
+
+x = sympy.Symbol("x")
+simplificar(leer_formula("1 * x + 0 * 5")), sympy.simplify(1 * x + 0 * 5)
+```
+
+```salida
+('x', x)
+```

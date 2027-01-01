@@ -18,7 +18,7 @@ from .etapa_4 import acumular, insercion
 from .etapa_5 import cifras_binarias, derivada, trapecio
 from .etapa_6 import determinante, factorial, mezclar, permutaciones
 from .etapa_7 import distancia, fibonacci, monedas, subsecuencia
-from .etapa_8 import clases, dividir, es_equivalencia
+from .etapa_8 import Polinomio, clases, dividir, es_equivalencia
 from .etapa_9 import determinante_rapido, identidad, inversa, potencia_matriz, resolver
 from .etapa_10 import (
     azar,
@@ -30,6 +30,16 @@ from .etapa_10 import (
 )
 from .etapa_11 import ArbolBusqueda, Cola, Monticulo, Nodo, Pila, desenlazar
 from .etapa_12 import cabe, distancias, recorrer, reinas
+from .etapa_13 import (
+    Operacion,
+    Producto,
+    Suma,
+    calcular,
+    derivar,
+    leer_formula,
+    operar,
+    simplificar,
+)
 
 
 def mcd_corto(a, b):
@@ -2930,6 +2940,237 @@ def dijkstra_minuto_a_minuto(red, inicio):
                     llegan.setdefault(minuto + minutos, []).append(vecino)
         minuto += 1
     return lejos
+
+
+def calcular_por_vueltas(texto):
+    trozos = texto.split()
+    while "(" in trozos:
+        fin = trozos.index(")")
+        inicio = max(i for i in range(fin) if trozos[i] == "(")
+        dentro = " ".join(trozos[inicio + 1 : fin])
+        trozos[inicio : fin + 1] = [str(calcular_por_vueltas(dentro))]
+    for vuelta in ["*", "/"], ["+", "-"]:
+        i = 1
+        while i < len(trozos):
+            if trozos[i] in vuelta:
+                a, b = float(trozos[i - 1]), float(trozos[i + 1])
+                trozos[i - 1 : i + 2] = [str(operar(a, trozos[i], b))]
+            else:
+                i += 2
+    return float(trozos[0])
+
+
+def calcular_partiendo(texto):
+    fuerza = {"+": 1, "-": 1, "*": 2, "/": 2}
+    trozos = texto.split()
+    dentro, corte, menor = 0, None, 2
+    for i, trozo in enumerate(trozos):
+        if trozo == "(":
+            dentro += 1
+        elif trozo == ")":
+            dentro -= 1
+        elif dentro == 0 and trozo in fuerza and fuerza[trozo] <= menor:
+            corte, menor = i, fuerza[trozo]
+    if len(trozos) == 1:
+        return float(texto)
+    if corte is None:
+        return calcular_partiendo(" ".join(trozos[1:-1]))
+    a = calcular_partiendo(" ".join(trozos[:corte]))
+    b = calcular_partiendo(" ".join(trozos[corte + 1 :]))
+    return operar(a, trozos[corte], b)
+
+
+def calcular_sin_espacios(texto):
+    for signo in "()+-*/":
+        texto = texto.replace(signo, f" {signo} ")
+    return calcular(texto)
+
+
+def calcular_con_aviso(texto):
+    abiertos = 0
+    toca_numero = True
+    for trozo in texto.split():
+        cierra = trozo in (")", "+", "-", "*", "/")
+        if cierra == toca_numero:
+            raise ValueError(f"aquí no puede ir {trozo}")
+        if trozo == "(":
+            abiertos += 1
+        elif trozo == ")":
+            abiertos -= 1
+        else:
+            toca_numero = not toca_numero
+        if abiertos < 0:
+            raise ValueError("se cierra un paréntesis que no está abierto")
+    if toca_numero or abiertos > 0:
+        raise ValueError("está a medias")
+    return calcular(texto)
+
+
+def leer_partiendo(texto):
+    fuerza = {"+": 1, "*": 2}
+    trozos = texto.split()
+    dentro, corte, menor = 0, None, 2
+    for i, trozo in enumerate(trozos):
+        if trozo == "(":
+            dentro += 1
+        elif trozo == ")":
+            dentro -= 1
+        elif dentro == 0 and trozo in fuerza and fuerza[trozo] <= menor:
+            corte, menor = i, fuerza[trozo]
+    if len(trozos) == 1:
+        return texto if texto.isalpha() else int(texto)
+    if corte is None:
+        return leer_partiendo(" ".join(trozos[1:-1]))
+    clase = Suma if menor == 1 else Producto
+    return clase(
+        leer_partiendo(" ".join(trozos[:corte])),
+        leer_partiendo(" ".join(trozos[corte + 1 :])),
+    )
+
+
+def leer_en_listas(texto):
+    fuerza = {"(": 0, ")": 1, "+": 2, "*": 3}
+    partes, signos = [], []
+    for trozo in f"( {texto} )".split():
+        if trozo not in fuerza:
+            partes.append(trozo if trozo.isalpha() else int(trozo))
+        elif trozo == "(":
+            signos.append(trozo)
+        else:
+            while fuerza[signos[-1]] >= fuerza[trozo]:
+                b, a = partes.pop(), partes.pop()
+                partes.append([a, signos.pop(), b])
+            if trozo == ")":
+                signos.pop()
+            else:
+                signos.append(trozo)
+    return partes.pop()
+
+
+def escribir_formula(e):
+    if not isinstance(e, Operacion):
+        return str(e)
+    lados = []
+    for lado in e.a, e.b:
+        texto = escribir_formula(lado)
+        if isinstance(e, Producto) and isinstance(lado, Suma):
+            texto = f"( {texto} )"
+        lados.append(texto)
+    return f" {e.signo} ".join(lados)
+
+
+def leer_con_restas(texto):
+    return leer_formula(texto.replace(" - ", " + -1 * "))
+
+
+def derivar_con_match(e, x):
+    match e:
+        case Suma(a=a, b=b):
+            return Suma(derivar_con_match(a, x), derivar_con_match(b, x))
+        case Producto(a=a, b=b):
+            una = Producto(derivar_con_match(a, x), b)
+            otra = Producto(a, derivar_con_match(b, x))
+            return Suma(una, otra)
+        case _:
+            return 1 if e == x else 0
+
+
+def cambio_de_cerca(e, x, donde):
+    poco = 0.001
+    antes = calcular(str(e).replace(x, str(donde - poco)))
+    despues = calcular(str(e).replace(x, str(donde + poco)))
+    return (despues - antes) / (2 * poco)
+
+
+def valor_y_cambio(e, x, valores):
+    if isinstance(e, str):
+        return valores[e], 1 if e == x else 0
+    if isinstance(e, int):
+        return e, 0
+    a, cambia_a = valor_y_cambio(e.a, x, valores)
+    b, cambia_b = valor_y_cambio(e.b, x, valores)
+    if isinstance(e, Suma):
+        return a + b, cambia_a + cambia_b
+    return a * b, cambia_a * b + a * cambia_b
+
+
+def derivar_con_aviso(e, x):
+    if isinstance(e, str) and not e.isalpha():
+        raise ValueError("esto es un texto: primero hay que leerlo con leer_formula")
+    return derivar(e, x)
+
+
+def simplificar_por_vueltas(e):
+    if not isinstance(e, Operacion):
+        return e
+    if isinstance(e.a, int) and isinstance(e.b, int):
+        return operar(e.a, e.signo, e.b)
+    if isinstance(e, Producto) and 0 in (e.a, e.b):
+        return 0
+    nada = 0 if isinstance(e, Suma) else 1
+    if e.a == nada:
+        return simplificar_por_vueltas(e.b)
+    if e.b == nada:
+        return simplificar_por_vueltas(e.a)
+    nueva = type(e)(simplificar_por_vueltas(e.a), simplificar_por_vueltas(e.b))
+    if str(nueva) == str(e):
+        return e
+    return simplificar_por_vueltas(nueva)
+
+
+def simplificar_con_reglas(e):
+    if not isinstance(e, Operacion):
+        return e
+    a, b = simplificar_con_reglas(e.a), simplificar_con_reglas(e.b)
+    if isinstance(a, int) and isinstance(b, int):
+        return operar(a, e.signo, b)
+    reglas = [
+        (0, "+", "?", b),
+        ("?", "+", 0, a),
+        (1, "*", "?", b),
+        ("?", "*", 1, a),
+        (0, "*", "?", 0),
+        ("?", "*", 0, 0),
+    ]
+    for izquierda, signo, derecha, queda in reglas:
+        if e.signo == signo and izquierda in ("?", a) and derecha in ("?", b):
+            return queda
+    return type(e)(a, b)
+
+
+def simplificar_numeros_delante(e):
+    if not isinstance(e, Operacion):
+        return e
+    numero = 0 if isinstance(e, Suma) else 1
+    otras = []
+    por_ver = [e]
+    while len(por_ver) > 0:
+        parte = por_ver.pop()
+        if type(parte) is type(e):
+            por_ver += [parte.b, parte.a]
+        elif isinstance(parte, int):
+            numero = operar(numero, e.signo, parte)
+        else:
+            otras.append(simplificar_numeros_delante(parte))
+    junta = numero
+    for otra in otras:
+        junta = type(e)(junta, otra)
+    return simplificar(junta)
+
+
+def en_potencias(e, x):
+    if not isinstance(e, Operacion):
+        return [1, 0] if e == x else [e]
+    a, b = en_potencias(e.a, x), en_potencias(e.b, x)
+    if isinstance(e, Producto):
+        total = (Polinomio(a) * Polinomio(b)).coeficientes
+    else:
+        largo = max(len(a), len(b))
+        a, b = [0] * (largo - len(a)) + a, [0] * (largo - len(b)) + b
+        total = [suyo + otro for suyo, otro in zip(a, b, strict=True)]
+    while len(total) > 1 and total[0] == 0:
+        total = total[1:]
+    return total
 
 
 __all__ = list(DE_VARIANTES)

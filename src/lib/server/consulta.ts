@@ -152,6 +152,7 @@ const ORDEN = [
 	'azar',
 	'matrices',
 	'funciones',
+	'formulas',
 	'redes',
 	'datos',
 	'python'

@@ -8,6 +8,7 @@ import Divide from '@lucide/svelte/icons/divide';
 import Grid from '@lucide/svelte/icons/grid-3x3';
 import ListOrdered from '@lucide/svelte/icons/list-ordered';
 import Shapes from '@lucide/svelte/icons/shapes';
+import Variable from '@lucide/svelte/icons/variable';
 import Waypoints from '@lucide/svelte/icons/waypoints';
 
 const ICONOS: Record<string, typeof Shapes> = {
@@ -18,6 +19,7 @@ const ICONOS: Record<string, typeof Shapes> = {
 	redes: Waypoints,
 	azar: Dices,
 	funciones: ChartSpline,
+	formulas: Variable,
 	datos: ChartColumn,
 	python: Code
 };

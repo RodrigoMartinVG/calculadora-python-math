@@ -73,6 +73,16 @@ from .etapa_11 import (
     quien_queda,
 )
 from .etapa_12 import cabe, componentes, dijkstra, distancias, grafo, mapa, recorrer, reinas
+from .etapa_13 import (
+    Operacion,
+    Producto,
+    Suma,
+    calcular,
+    derivar,
+    leer_formula,
+    operar,
+    simplificar,
+)
 
 __all__ = [
     "ArbolBusqueda",
@@ -80,8 +90,11 @@ __all__ = [
     "Fraccion",
     "Monticulo",
     "Nodo",
+    "Operacion",
     "Pila",
     "Polinomio",
+    "Producto",
+    "Suma",
     "Tabla",
     "a_base",
     "acumular",
@@ -91,6 +104,7 @@ __all__ = [
     "buscar_maximo",
     "buscar_ordenada",
     "cabe",
+    "calcular",
     "cesar",
     "cifrar",
     "cifras_binarias",
@@ -101,6 +115,7 @@ __all__ = [
     "criba",
     "delata",
     "derivada",
+    "derivar",
     "descifrar",
     "desde_restos",
     "desenlazar",
@@ -130,6 +145,7 @@ __all__ = [
     "interseccion",
     "inversa",
     "inverso",
+    "leer_formula",
     "los_menores",
     "mapa",
     "mcd",
@@ -139,6 +155,7 @@ __all__ = [
     "monedas",
     "multiplicar",
     "newton",
+    "operar",
     "ordenar_con_arbol",
     "ordenar_enlazando",
     "particiones",
@@ -156,6 +173,7 @@ __all__ = [
     "recorrer",
     "reinas",
     "resolver",
+    "simplificar",
     "simpson",
     "subconjuntos",
     "subsecuencia",
