@@ -3,7 +3,6 @@
 	import FolderOpen from '@lucide/svelte/icons/folder-open';
 	import PanelLeftClose from '@lucide/svelte/icons/panel-left-close';
 	import Plus from '@lucide/svelte/icons/plus';
-	import Search from '@lucide/svelte/icons/search';
 	import type { Component } from 'svelte';
 	import { almacen } from '#lib/almacen.svelte.ts';
 	import { esCodigo } from '#lib/archivos.ts';
@@ -65,11 +64,6 @@
 	</button>
 </div>
 <div class="corre">
-	<!-- Solo en un teléfono: en lo demás está en la barra de arriba. -->
-	<button type="button" class="buscar" onclick={() => (mesa.buscando = true)}>
-		<Search />Buscar
-	</button>
-
 	<nav aria-label="Explorador">
 		<div class="grupo">
 			<h3>Cuadernos</h3>
@@ -157,16 +151,6 @@
 		padding: 0.85rem 0.6rem 1.5rem;
 		overflow: auto;
 		overscroll-behavior: contain;
-	}
-	.buscar {
-		justify-content: flex-start;
-		width: 100%;
-		min-height: 2.25rem;
-		padding: 0 0.6rem;
-		font-size: 0.875rem;
-		font-weight: 400;
-		color: var(--gris);
-		background: var(--pieza);
 	}
 	.grupo {
 		display: flex;
@@ -270,11 +254,6 @@
 			display: none;
 		}
 	}
-	@media (min-width: 34.01rem) {
-		.buscar {
-			display: none;
-		}
-	}
 	@media (hover: none) {
 		li:not(:hover, :focus-within, .abierto) > :global(.icono) {
 			opacity: 1;
@@ -285,7 +264,6 @@
 			width: 2.75rem;
 			margin: 0;
 		}
-		.buscar,
 		.grupo button,
 		li > :global(.icono),
 		.abrir,
