@@ -421,7 +421,7 @@ El primer caso es pollo, arroz y aceite. Con más alimentos que condiciones habr
 
 ### La curva que pasa por todos
 
-`evaluar` recibe los números de un polinomio y dice por dónde pasa. Ahora al revés. Escribe `curva_por`, que recibe una lista de puntos y devuelve los números del polinomio que pasa por todos, **empezando por el que va suelto**. Con dos puntos es una recta; con tres, una parábola.
+`evaluar` recibe los números de un polinomio y dice por dónde pasa. Ahora al revés. Escribe `curva_por`, que recibe una lista de puntos y devuelve los números del polinomio que pasa por todos, **empezando por el que va suelto**: al revés que en `evaluar`. Con dos puntos es una recta; con tres, una parábola.
 
 ```problema
 clase: Darle la vuelta

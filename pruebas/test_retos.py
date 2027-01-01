@@ -164,6 +164,12 @@ IGUALES = {
 
 # Lo mismo para los problemas, por el nombre de su función.
 IGUALES_PROBLEMAS = {
+    # Que sumen 0 se cumple siempre justo, se diga una vez o dos.
+    "fuerza_de_cada_uno": {"a, b = ([[1] * equipos], [0]) → a, b = ([[2] * equipos], [0])"},
+    # Ese número es el de la altura de la parábola, y la hora no depende de él.
+    "hora_de_mas_calor": {
+        "a = [[1, h, h * h] for h, _ in medidas] → a = [[2, h, h * h] for h, _ in medidas]"
+    },
     # `ortogonalizar` recibe una sola flecha: la primera es también la última.
     "empuje": {
         "direccion = ortogonalizar([carretera])[0] → direccion = ortogonalizar([carretera])[-1]"

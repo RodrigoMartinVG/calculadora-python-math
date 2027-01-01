@@ -25,6 +25,7 @@
 	import GrifoAMano from '#lib/figuras/GrifoAMano.svelte';
 	import EscapaAMano from '#lib/figuras/EscapaAMano.svelte';
 	import PecesAMano from '#lib/figuras/PecesAMano.svelte';
+	import CercaAMano from '#lib/figuras/CercaAMano.svelte';
 	import CuadroAMano from '#lib/figuras/CuadroAMano.svelte';
 	import HuertoAMano from '#lib/figuras/HuertoAMano.svelte';
 	import MonedaAMano from '#lib/figuras/MonedaAMano.svelte';
@@ -59,7 +60,8 @@
 		peces: PecesAMano,
 		grifo: GrifoAMano,
 		escapa: EscapaAMano,
-		rectas: RectasAMano
+		rectas: RectasAMano,
+		cerca: CercaAMano
 	};
 </script>
 

@@ -49,6 +49,7 @@ import Lluvia from './Lluvia.svelte';
 import Mandelbrot from './Mandelbrot.svelte';
 import Mapa from './Mapa.svelte';
 import Maximo from './Maximo.svelte';
+import Medidas from './Medidas.svelte';
 import Mergesort from './Mergesort.svelte';
 import Mesas from './Mesas.svelte';
 import Miradas from './Miradas.svelte';
@@ -872,6 +873,14 @@ export const figuras: Record<string, Figura> = {
 		componente: Miradas,
 		cabe: (r) => haySolucion(r) && Number(r.pasos[0]!.variables.pasos) <= 50,
 		aviso: 'El dibujo sale con entre 1 y 50 pasos, si se puede calcular hasta el final.'
+	},
+	minimos_cuadrados: {
+		componente: Medidas,
+		cabe: ({ pasos, resultado }) => {
+			const filas = matriz(pasos[0]!.variables.a);
+			return !!resultado && filas.length <= 6 && filas[0]!.length <= 3;
+		},
+		aviso: 'El dibujo sale con hasta 6 medidas y 3 incógnitas que tengan solución.'
 	},
 	ortogonalizar: {
 		componente: Sombra,

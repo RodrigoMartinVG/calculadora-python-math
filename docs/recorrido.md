@@ -1866,7 +1866,7 @@ Los números de una fórmula son números, y las letras, textos. Solo las cuenta
 - **Sabrás explicar por qué** la mejor respuesta posible es una sombra.
 - **Se empieza por** dos paquetes, pesados uno a uno y juntos: 2,1, 3,2 y 5,0. No cuadran. Sobran 0,3, y lo más justo es repartirlos: 2,0 y 3,1.
 - **Python nuevo:** nada, solo lo ya visto.
-- **Dibujo:** cada medida al lado de lo que tendría que haber salido, con un cuadrado en lo que se equivoca. *Pregunta:* ¿Qué se hace con lo que sobra? *Deja tocar:* se mueven las respuestas a mano para intentar ganarle. En «A mano», dos pesadas de lo mismo y el punto de la recta que queda más cerca.
+- **Dibujo:** cada medida al lado de lo que tendría que haber salido, con un cuadrado en lo que se equivoca. *Pregunta:* ¿Qué se hace con lo que sobra? *Deja tocar:* se mueven las respuestas a mano para intentar ganarle. En «Entender», dos pesadas de lo mismo y el punto de la recta que queda más cerca.
 - **Cambiar:** fiarse más de unas medidas que de otras (`minimos_con_pesos`).
 - **Al límite:** Con dos columnas casi iguales se para, o da −998 y 1000. Con menos medidas que incógnitas, avisa.
 - **Se resuelve:** sacar antes las sombras, sin multiplicar la tabla por sí misma (`minimos_con_sombras`), y preferir las respuestas pequeñas (`minimos_con_freno`).
@@ -1874,7 +1874,7 @@ Los números de una fórmula son números, y las letras, textos. Solo las cuenta
 - **En la práctica:** `np.linalg.lstsq`, y `curve_fit` cuando no es una recta ni nada parecido.
 - **Se mide:** la tuya y `np.linalg.lstsq`, con muchas medidas.
 - **Una costumbre:** guardar unos datos para el final, y comprobar con ellos.
-- **Resolver:** cuánto pedir por un piso (`precio_de_un_piso`), la medida que no cuadra (`la_mas_rara`), un torneo en el que no han jugado todos contra todos (`fuerza_de_cada_uno`) y a qué hora hace más calor (`hora_de_mas_calor`).
+- **Resolver:** cuánto pedir por un piso (`precio_de_un_piso`), la medida que no cuadra (`la_mas_rara`), a qué hora hace más calor (`hora_de_mas_calor`) y un torneo en el que no han jugado todos contra todos (`fuerza_de_cada_uno`).
 - **Rómpelo:** usa solo las primeras medidas.
 
 ### 16.4 Regresión lineal
