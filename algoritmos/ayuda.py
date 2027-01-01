@@ -2034,7 +2034,7 @@ DE_VARIANTES = {
     >>> sorted(contar_a_saltos(["sol", "mar", "sol"], 10))
     [['mar', 1], ['sol', 2]]
 
-    Hacen falta más casillas que palabras distintas. Si no, no acaba nunca.""",
+    Hacen falta, por lo menos, tantas casillas como palabras distintas. Si no, no acaba nunca.""",
     "TablaQueCrece": """Una tabla que se hace más grande al llenarse, y sirve también con números.
 
     >>> edades = TablaQueCrece()
@@ -2079,8 +2079,7 @@ DE_VARIANTES = {
     >>> los_menores_de_paso([9, 4, 7, 1, 8], 2)
     [1, 4]
 
-    Sirve aunque los números lleguen de uno en uno y no quepan todos. Solo con números, y hay que
-    pedir al menos uno.""",
+    Sirve aunque los números lleguen de uno en uno y no quepan todos. Solo con números.""",
     "atender_por_llegada": """En qué orden se atiende: lo más urgente y, en empate, por llegada.
 
     >>> atender_por_llegada([(2, "Leo"), (1, "Zoe"), (2, "Ana")])

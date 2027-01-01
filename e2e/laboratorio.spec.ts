@@ -93,6 +93,30 @@ test('se detiene a mano y se recupera', async ({ page }) => {
 	await expect(page.getByText('La memoria se vació')).toHaveCount(0);
 });
 
+test('si Python se rompe, se enciende otra vez y se dice', async ({ page }) => {
+	// Miles de objetos que apuntan uno a otro: al soltarlos no cabe en el Python de la web.
+	const cadena = [
+		'class Nodo:',
+		'    def __init__(self, siguiente):',
+		'        self.siguiente = siguiente',
+		'',
+		'nodo = None',
+		'for i in range(50000):',
+		'    nodo = Nodo(nodo)',
+		'nodo = None'
+	].join('\n');
+	await abrir(page, 'x = 5\nx', cadena, 'x', '1 + 1');
+	await ejecutar(page, 1);
+	await expect(bloque(page, 1).locator('.valor')).toHaveText('5');
+	await ejecutar(page, 2);
+	await expect(bloque(page, 2)).toContainText('Python se quedó sin sitio y se paró.');
+	await expect(page.getByText('La memoria se vació')).toBeVisible();
+	await ejecutar(page, 4);
+	await expect(bloque(page, 4).locator('.valor')).toHaveText('2');
+	await ejecutar(page, 3);
+	await expect(bloque(page, 3)).toContainText('Usas un nombre que no existe');
+});
+
 test('un bloque borrado mientras se ejecuta se puede detener', async ({ page }) => {
 	await abrir(page, 'while True:\n    pass', '1 + 1');
 	await ejecutar(page, 1);

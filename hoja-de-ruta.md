@@ -39,7 +39,7 @@ Va una entrega por etapa y en orden. Las fichas nacen completas, como en el segu
   - [x] En Consulta, un tema nuevo, «Restos y secretos», con once algoritmos
   - [x] Una lectura de principio a fin: 48 cosas corregidas. La más seria no era de esta etapa sola: en las fichas de la 9 y de la 10, la última frase del paso a paso no salía nunca
   - [x] Comprobar lo suyo en Chrome, en Safari y en un teléfono simulado. Lo demás lo comprueba GitHub
-- [ ] Entrega 33. **La etapa 11, Estructuras por dentro**: seis fichas, los mezclados y el cierre. En marcha
+- [x] [Entrega 33](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/46). **La etapa 11, Estructuras por dentro**: seis fichas, los mezclados y el cierre. Por revisar
   - [x] Qué lleva cada una, en [docs/recorrido.md](docs/recorrido.md#etapa-11-estructuras-por-dentro)
   - [x] Lo que la web tiene que aprender: dibujar objetos que apuntan a otros, con sus flechas, y recibir una lista de nombres o de palabras
   - [x] Pila, con cada paréntesis unido a su pareja
@@ -50,10 +50,22 @@ Va una entrega por etapa y en orden. Las fichas nacen completas, como en el segu
   - [x] Montículo, con el árbol y la lista a la vez. En «A mano», una sala de urgencias
   - [x] Seis problemas mezclados, y el cierre: las palabras que más se repiten en el comienzo del *Quijote*
   - [x] En Consulta, un tema nuevo, «Guardar y encontrar», con catorce algoritmos y la librería `heapq`
-  - [ ] Una lectura de principio a fin
-  - [ ] Comprobar lo suyo en Chrome, en Safari y en un teléfono simulado. Lo demás lo comprueba GitHub
+  - [x] Una lectura de principio a fin. Encontró 34 cosas, y están corregidas casi todas. La más seria: una variante se recomendaba para árboles de miles de pisos, y con mil fallaba
+  - [x] Que una cadena de miles de nodos no rompa Python. En el navegador se quedaba sin sitio al soltarla, y había que recargar la página
+  - [x] Comprobar lo suyo en Chrome, en Safari y en un teléfono simulado, y las apuestas de las 62 fichas que hay, una por una. Lo demás lo comprueba GitHub
 - [ ] Entrega 34. **La etapa 12, Explorar**: seis fichas, los mezclados y el cierre. En marcha
   - [x] Qué lleva cada una, en [docs/recorrido.md](docs/recorrido.md#etapa-12-explorar)
+  - [x] Lo que la web tiene que aprender: una lista de parejas como dato, una función que entrega de uno en uno, y una red que se dibuja sola y se cambia tocándola
+  - [x] Ocho reinas, con un tablero que dice quién ataca a quién, y las reinas que se quitan al volver atrás
+  - [x] Representar un grafo, con la misma red escrita de tres maneras
+  - [ ] Recorrido en anchura, con un rumor que corre de unos a otros
+  - [ ] Recorrido en profundidad, con una cueva y un taco de notas
+  - [ ] Componentes conexas, con pueblos después de una nevada
+  - [ ] Dijkstra, con los mismos pueblos y los minutos de cada carretera
+  - [ ] Seis problemas mezclados, y el cierre: salir de un laberinto dibujado con letras
+  - [ ] En Consulta, los algoritmos de redes
+  - [ ] Una lectura de principio a fin
+  - [ ] Comprobar lo suyo en Chrome, en Safari y en un teléfono simulado. Lo demás lo comprueba GitHub
 - [ ] Recoger lo que digas del bloque
 
 **Bloque 2. Técnicas** · Por revisar
@@ -332,9 +344,9 @@ Cada una es un pull request que se publica terminado.
 | | Entrega | Qué incluye | Estado |
 |---|---|---|---|
 | 31 | **Etapa 9 completa** | Determinante por eliminación, forma escalonada, sistemas, inversa y potencia de matrices, los mezclados y el cierre | Por revisar |
-| 32 | **Etapa 10 completa** | Restos, congruencias, primos grandes y cifrado, los mezclados y el cierre | En marcha |
-| 33 | **Etapa 11 completa** | Pilas, colas, árboles y tablas por dentro, los mezclados y el cierre | |
-| 34 | **Etapa 12 completa** | Redes y caminos, los mezclados y el cierre | |
+| 32 | **Etapa 10 completa** | Restos, congruencias, primos grandes y cifrado, los mezclados y el cierre | Por revisar |
+| 33 | **Etapa 11 completa** | Pilas, colas, árboles y tablas por dentro, los mezclados y el cierre | Por revisar |
+| 34 | **Etapa 12 completa** | Redes y caminos, los mezclados y el cierre | En marcha |
 
 ## Los cuatro bloques
 
@@ -394,6 +406,7 @@ Lo que se decidió distinto de lo previsto, y por qué.
 
 | Fecha | Cambio | Motivo |
 |---|---|---|
+| 31 dic 2026 | Si Python se rompe, la web enciende otro y lo dice | Salió al probar la etapa 11 en el navegador: la lista enlazada, con 3000 números, lo rompía. En las pruebas de Python no se veía, porque fuera del navegador sí hay sitio |
 | 31 dic 2026 | En la etapa 11, cada ficha resuelve algo con su estructura, y la clase se ve encima. No es la clase sola | Una pila suelta no se puede ejecutar ni comparar con nada. Así se ve para qué sirve, y por dentro |
 | 31 dic 2026 | Las seis estructuras se usan igual: `poner` y `quitar` | Lo que cambia entre ellas es qué te devuelven, y con los mismos nombres se nota |
 | 31 dic 2026 | Consulta tiene un tema más, «Guardar y encontrar» | La pregunta no es qué estructura usar, sino qué le vas a pedir. En «Listas» no se encontraría |

@@ -15,7 +15,7 @@
 <div class="llegadas">
 	<span class="rotulo">Llegan</span>
 	{#each numeros as numero, i (i)}
-		{@const estado = { ahora: entrando && i === van - 1, pasado: i < van }}
+		{const estado = $derived({ ahora: entrando && i === van - 1, pasado: i < van })}
 		{#if alCambiar}
 			<button
 				type="button"

@@ -276,7 +276,7 @@ for (const [ficha, [resultado, vueltas]] of Object.entries(FICHAS)) {
 		}
 		// De una tabla grande se dice cuántas filas tiene: entera está debajo del dibujo.
 		const da = resultado?.split(' = ')[1] ?? '';
-		const filas = da.startsWith('[[') ? `${JSON.parse(da).length} filas` : da;
+		const filas = da.startsWith('[[') ? `${da.split('], [').length} filas` : da;
 		await expect
 			.poll(async () => {
 				const dicho = await frase.innerText();
@@ -1084,7 +1084,7 @@ test('las flechas cambian, las cajas no, y en el otro orden se pierde algo @tele
 	await paso.press('End');
 	await expect(escena).toContainText('Las cajas siguen en el orden en que llegaron.');
 	await escena.getByRole('button', { name: 'Cambiar las dos flechas en el otro orden' }).click();
-	await expect(escena).toContainText('Al 17 ya no lo apunta nadie: está perdido.');
+	await expect(escena).toContainText('Desde primero ya no se llega al 17: está perdido.');
 	await escena.getByRole('button', { name: 'Volver al orden bueno' }).click();
 	await expect(escena).not.toContainText('perdido');
 	await escena.getByRole('button', { name: /^10/ }).click();

@@ -1,5 +1,6 @@
 """El motor que ejecuta código y anota sus pasos."""
 
+import gc
 import json
 import sys
 
@@ -601,3 +602,28 @@ def test_una_funcion_que_entrega_de_una_en_una_es_una_sola_llamada():
 )
 def test_que_clase_de_dato_es(escrita, clase):
     assert motor.leer_entrada(escrita)[1] == clase
+
+
+def test_los_objetos_se_sueltan_de_uno_en_uno():
+    """Al de la web no le queda sitio para soltar mil seguidos. Lo que se devuelve no se toca."""
+    fuente = """
+class Nodo:
+    def __init__(self, valor, siguiente):
+        self.valor, self.siguiente = valor, siguiente
+
+def cadena(n):
+    primero = None
+    for i in range(n):
+        primero = Nodo(i, primero)
+    return {}
+"""
+    ejecucion = motor.Ejecucion(fuente.format("primero.valor"), "cadena(3)")
+    nodo = ejecucion.finales["primero"]
+    segundo = nodo.siguiente
+    del ejecucion
+    gc.collect()
+    assert vars(nodo) == vars(segundo) == {}
+
+    devuelto = motor.Ejecucion(fuente.format("primero"), "cadena(3)").valor
+    gc.collect()
+    assert devuelto.siguiente.siguiente.valor == 0

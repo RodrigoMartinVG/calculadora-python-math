@@ -15,7 +15,9 @@
 | **Menús y ventanas con lo que trae el navegador** | `popover` y `<dialog>` ya cierran con Escape, quedan encima de todo y devuelven el cursor a su sitio. No hace falta una librería de componentes. |
 | **El cuaderno es un archivo propio, `cuaderno.py`** | Usa solo lo que ya viene con Python, y se prueba sin navegador. |
 | **«Ver paso a paso» graba primero, con `sys.settrace`** | Es la pieza de Python con la que están hechos los depuradores. Parar Python a mitad de una línea dejaría sin responder al cuaderno, y no se podría ir hacia atrás. Con la grabación se va a cualquier paso, y se trabaja con copias de los datos para que nada cambie. |
-| **Un error suelta sus llamadas de una en una** | Con una recursión sin final, Python guarda casi mil dentro del error, y las suelta todas de golpe. En Safari no hay sitio para eso, y Python se rompe. `soltar`, en `motor.py`, lo hace en cuanto el error está explicado. Queda un caso: quien recoge ese error en su propio código, con `except RecursionError`, en Safari tiene que recargar la página. |
+| **Un error suelta sus llamadas de una en una** | Con una recursión sin final, Python guarda casi mil dentro del error, y las suelta todas de golpe. En Safari no hay sitio para eso, y Python se rompe. `soltar`, en `motor.py`, lo hace en cuanto el error está explicado. Queda un caso: quien recoge ese error en su propio código, con `except RecursionError`, rompe Python en Safari, y se enciende otro. |
+| **Los objetos de una ficha se vacían uno a uno** | Al soltar el primer nodo de una cadena, Python suelta al que apuntaba, y ese al suyo, todos a medias. Con unos 1800 seguidos el Python de la web se rompe en Chrome, y con menos en Safari. Al acabar cada cálculo, el motor los vacía antes de soltarlos. Lo que se ejecuta sin seguir sus líneas, como los tiempos de «Cuánto se gana», no pasa de 900. |
+| **Si Python se rompe, se enciende otro y se dice** | Antes había que recargar la página. El del laboratorio vuelve vacío, igual que al detenerlo a mano. |
 | **`@cache`, con la versión escrita en Python** | Python trae dos, una en C y otra en Python, y usa la primera porque es más rápida. En el navegador, una función con esa que se llama a sí misma rompe Python con 400 llamadas seguidas, y en Safari, con menos de 100. Con la otra sale un `RecursionError`, como siempre, hacia las 490. SymPy, que recuerda mucho, va entre un 10 y un 30 % más despacio. |
 | **Los archivos propios son archivos de verdad** | Están en una carpeta de Pyodide donde Python busca al hacer `import`. Así `import`, `open` y `runpy` funcionan como en cualquier equipo, sin órdenes inventadas. Lo único que se añade: cuando un archivo cambia, el próximo `import` lo lee otra vez, sin tener que reiniciar. |
 | **Autocompletado con `@codemirror/autocomplete`** | Ya venía dentro del modo de Python de CodeMirror, así que no pesa más. Los nombres salen de lo que hay definido, no de una lista aparte. Se acepta con Tab y nunca con Intro, para que no escriba lo que no querías. |
@@ -40,6 +42,7 @@
 ## Alternativas descartadas
 
 - **JupyterLite:** un cuaderno ya hecho, pero sería otra aplicación dentro de esta, con su propia interfaz y almacenamiento.
+- **Decirle a Python cuánto sitio hay de verdad** (`PyUnstable_ThreadState_SetStackProtection`): evita que se rompa con una cadena de objetos, pero con ese límite deja de funcionar lo corriente. Una suma escrita de cien números ya da error.
 - **jedi para autocompletar:** acierta más, pero pesa 1,3 MB y tarda en cargar. Para lo que se escribe aquí basta con mirar lo definido.
 - **`%run` y `!pip`:** son de Jupyter, no de Python, y fuera de ahí no funcionan.
 - **Astro:** excelente para contenido; el laboratorio será más aplicación que contenido.

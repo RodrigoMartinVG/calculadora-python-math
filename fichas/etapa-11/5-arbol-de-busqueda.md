@@ -115,11 +115,11 @@ Escribe los mismos números en orden, de menor a mayor. ¿Qué forma tiene ahora
 
 **Por qué sale en orden.** En cada cruce, **todo** lo que cuelga a la izquierda es menor, no solo el que está justo debajo. Así que basta con leer la izquierda entera, luego el cruce y luego la derecha entera. Y para leer la izquierda, que también es un árbol, se hace lo mismo.
 
-**Por qué el orden de llegada lo decide todo.** Si llegan mezclados, cada cruce parte más o menos por la mitad, y el árbol queda ancho y bajo. Si llegan ya en orden, cada uno se cuelga a la derecha del anterior. Queda una rama sola: una lista enlazada, con lo peor de las dos cosas.
+**Por qué el orden de llegada lo decide todo.** Si llegan mezclados, cada cruce parte más o menos por la mitad, y el árbol queda ancho y bajo: con 500 números al azar salen unos 20 pisos. Si llegan ya en orden, cada uno se cuelga a la derecha del anterior, y los mismos 500 son 500 pisos. Es una rama sola: una lista enlazada, que hay que recorrer entera.
 
 **Qué sabe hacer que la tabla hash no.** La tabla encuentra uno exacto, y más deprisa. El árbol contesta también a «¿cuál va después?», «¿cuáles hay entre 5 y 10?», «¿cuál es el menor?». En la tabla los vecinos caen cada uno en una punta.
 
-**De dónde viene.** Se publicó varias veces hacia 1960, por personas que no se conocían. En 1962, dos matemáticos soviéticos, Gueorgui Adelson-Velski y Evgueni Landis, encontraron cómo hacer que el árbol **se enderece solo** mientras crece. Así, da igual en qué orden lleguen.
+**De dónde viene.** Lo encontraron varias personas hacia 1960, cada una por su cuenta. En 1962, dos matemáticos soviéticos, Gueorgui Adelson-Velski y Evgueni Landis, encontraron cómo hacer que el árbol **se enderece solo** mientras crece. Así, da igual en qué orden lleguen.
 
 ```lineas
 1: Una clase nueva: un cruce, con todo lo que cuelga de él.
@@ -214,7 +214,7 @@ ordenar_con_arbol_barajando
 ```
 
 ```python-nuevo
-`random.shuffle()`: Baraja una lista. No devuelve otra: cambia la que recibe.
+`random.shuffle()`: El `.shuffle()` de la etapa 10, sin hacer antes un generador. Desordena la misma lista.
 ```
 
 ```arreglo
@@ -250,7 +250,7 @@ La primera hace el mismo árbol sin que la función se llame a sí misma. La seg
 
 ### Bajando con un bucle
 
-Para colgar un número solo se baja. Con un `while` basta, y no se acumulan llamadas: aguanta una rama de cien mil pisos.
+Para colgar un número solo se baja. Con un `while` basta, y al colgar no se acumulan llamadas.
 
 ```variante
 funcion: ordenar_con_arbol_bajando
@@ -271,7 +271,7 @@ pista: Son las mismas comparaciones que hacía la oficial. ¿Cuántas eran sin e
 explicacion: Las 6 de antes, y dos más del 14, que pasa por el 8 y por el 10.
 ```
 
-Es más larga y se lee peor, porque hay que recordar quién quedó `encima`. Pero leer el árbol, al final, sigue siendo recursivo: ahí sí hay que volver a subir.
+Es más larga y se lee peor, porque hay que recordar quién quedó `encima`. Y no lo arregla todo: leer el árbol, al final, sigue siendo recursivo, porque ahí sí hay que volver a subir. Con mil números ya en orden falla igual que la oficial.
 
 ### Con una lista y por mitades
 
@@ -286,17 +286,21 @@ iguales: len(numeros) > 0
 ```
 
 ```predecir
-pregunta: Llegan del 1 al 100, ya en orden. La oficial compara 4950 veces. ¿Y esta?
-respuesta: 480
-comprobar: veces 7 ordenar_con_mitades(list(range(1, 101)))
-si 4950: Aquí no hay rama que se tuerza: la lista siempre se puede partir por la mitad.
-si 100: Con una comparación por número no se sabe dónde va.
-si 50: Son menos de siete **por cada número**, y hay cien.
-pista: Buscar entre cien cuesta unas seis o siete comparaciones, y entre pocos, menos. ¿Cuánto es eso, cien veces?
-explicacion: Entre cuatro y cinco por número. Una lista en orden es el árbol más bajo que puede haber.
+pregunta: Llegan del 1 al 8, ya en orden. La oficial compara 28 veces. ¿Y esta?
+respuesta: 13
+comprobar: veces 7 ordenar_con_mitades([1, 2, 3, 4, 5, 6, 7, 8])
+si 28: Aquí no hay rama que se tuerza: la lista siempre se puede partir por la mitad.
+si 8: Con una comparación por número no siempre se sabe dónde va.
+si 24: Tres solo hacen falta con siete en la lista. Con menos, menos.
+pista: Cada número cae al final, así que de cada mitad se queda la derecha. Con siete en la lista se mira el de en medio y quedan tres; el de en medio de esos, y queda uno; y ese. ¿Y con menos?
+explicacion: Ninguna, una, una, dos, dos, dos, dos y tres. Con cien números en orden son 480, y la oficial hace 4950. Una lista en orden es el árbol más bajo que puede haber.
 ```
 
-¿Y dónde está la trampa? En `insert`, que mueve a todos los de detrás. **El árbol no mueve a nadie; la lista no se tuerce nunca.** Con miles de números gana la lista, porque mover es muy barato. Con millones, y si llegan sin parar, el árbol.
+¿Y dónde está la trampa? En `insert`, que mueve a todos los de detrás. **El árbol no mueve a nadie; la lista no se tuerce nunca.** Con unos miles van a la par, porque mover es muy barato. Con decenas de miles, y si llegan mezclados, gana el árbol, y cada vez por más.
+
+```datos
+veces(7, "ordenar_con_mitades(list(range(1, 101)))") = 480
+```
 
 ### Cuál usar
 
@@ -304,7 +308,7 @@ explicacion: Entre cuatro y cinco por número. Una lista en orden es el árbol m
 |---|---|
 | Quieres ver cómo se cuelgan | `ordenar_con_arbol` |
 | Puede llegar cualquier cosa: en orden, repetidos o nada | `ordenar_con_arbol_barajando`, el arreglo de «Llevar al límite» |
-| El árbol puede tener miles de pisos | `ordenar_con_arbol_bajando` |
+| Quieres ver cómo se baja sin que la función se llame a sí misma | `ordenar_con_arbol_bajando` |
 | Tienes unos miles, y preguntas más que añades | `ordenar_con_mitades`, o `insort`, que es lo mismo |
 | Solo quieres ordenar una vez | `sorted` |
 
@@ -352,7 +356,7 @@ importa: import random
 prepara: numeros = random.sample(range(10 * n), n)
 da: 8 a 120
 al crecer: se detiene
-explicacion: Unas decenas de veces, y siempre parecido. Las dos hacen casi las mismas comparaciones. La diferencia es hacerlas en Python, de nodo en nodo, o en C y con todo seguido en la memoria.
+explicacion: Unas decenas de veces, y siempre parecido. Tu árbol compara el doble: en muchos cruces pregunta si es menor, y después si es mayor. Pero la diferencia grande es otra: hacerlo en Python, de nodo en nodo, o en C y con todo seguido en la memoria.
 ```
 
 ### Qué límites quita
@@ -488,7 +492,7 @@ def puesto_al_llegar(tiempos):
     return puestos
 ```
 
-Con un árbol también se puede, si cada cruce apunta cuántos tiene debajo. Así funcionan las clasificaciones de los juegos en los que compiten millones.
+Con un árbol también se puede, si cada cruce apunta cuántos tiene debajo. Y entonces no hay que mover a nadie al meter uno.
 
 ### ¿Está bien hecho?
 

@@ -49,7 +49,7 @@
 		{/each}
 	</svg>
 	{#each nudos as { id, texto, x, piso, estado, fijo } (id)}
-		{@const tocable = !!alTocar && !fijo}
+		{const tocable = $derived(!!alTocar && !fijo)}
 		<svelte:element
 			this={tocable ? 'button' : 'span'}
 			type={tocable ? 'button' : undefined}
@@ -59,7 +59,7 @@
 			class={['nudo', estado]}
 			style:left="{x * 100}%"
 			style:top="calc({piso + 0.5} * var(--piso))"
-			onclick={tocable ? () => alTocar(texto, id) : undefined}
+			onclick={tocable ? () => alTocar?.(texto, id) : undefined}
 		>
 			{texto}
 		</svelte:element>

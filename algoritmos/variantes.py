@@ -2446,7 +2446,7 @@ class ColaQueCrece:
     def poner(self, dato):
         if self.cuantos == len(self.datos):
             delante, detras = self.datos[self.primero :], self.datos[: self.primero]
-            self.datos = delante + detras + [None] * self.cuantos
+            self.datos = delante + detras + [None] * max(self.cuantos, 1)
             self.primero = 0
         sitio = (self.primero + self.cuantos) % len(self.datos)
         self.datos[sitio] = dato

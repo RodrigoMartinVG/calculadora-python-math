@@ -92,14 +92,14 @@ El texto, con una marca en la letra que toca, y la pila. Cuando algo se cierra, 
 23 si len(abiertos.datos) == 0: La pila está vacía: todo lo que se abrió se ha cerrado.
 23: Queda algo en la pila. Se abrió, y nadie lo cerró.
 fin si valor: Devuelve {valor}. Se han cerrado al revés de como se abrieron, igual que las cajas.
-fin: Devuelve {valor}. Alguna caja se ha quedado sin cerrar, o se ha cerrado antes que la que tenía dentro.
+fin: Devuelve {valor}. Algo se ha quedado sin cerrar, o se ha cerrado algo que no tocaba.
 ```
 
 ```pregunta
-21 si len(set(abiertos.datos)) > 1 and abiertos.datos[-1] == pareja[letra]: Llega `{letra}`. En la pila hay {len(abiertos.datos)}. ¿Con cuál se compara?
+17 si veces[17] <= len(texto) and len(set(abiertos.datos)) > 1 and pareja.get(texto[veces[17] - 1]) == abiertos.datos[-1]: En la pila hay {len(abiertos.datos)}. Si ahora se cierra uno, ¿cuál tiene que ser?
 opciones: {sorted(set(abiertos.datos))}
 respuesta: {abiertos.datos[-1]}
-comprobar: {pareja[letra]}
+comprobar: {pareja[luego(20)["letra"]]}
 acierto: Sí. Es el último que se abrió, y los de debajo ni se miran.
 fallo: Ese está debajo. No se puede cerrar una caja con otra abierta dentro.
 ```
@@ -310,6 +310,8 @@ json.loads('{"notas": [7, 8}')
 JSONDecodeError: Expecting ',' delimiter: line 1 column 16 (char 15)
 ```
 
+Esperaba una coma, porque detrás del 8 solo puede venir otra cosa de la lista, o un `]`. Se ha encontrado con un `}`.
+
 ### Qué hace distinto
 
 Comprueba y construye a la vez. Cuando se abre un corchete empieza una lista; cuando se cierra, la termina y la mete en la de fuera. También usa una pila, aunque no se ve: cada corchete es una función que llama a otra, y la pila es la de llamadas.
@@ -396,6 +398,8 @@ La clase, casi nunca: con `append` y `pop` basta. La función, cuando el texto n
 
 Cuatro problemas, de menos a más, y al final una función con un fallo, para romperla. No hacen falta para seguir.
 
+En alguno se mira `.datos` para ver el de arriba sin quitarlo. Es saltarse la costumbre que acabas de leer: una pila de verdad tendría un método para eso.
+
 ### La calculadora sin paréntesis
 
 Hay calculadoras en las que la operación se escribe **después** de los números: `3 4 +` es 3 + 4. Con `3 4 + 2 *` se suma primero y luego se multiplica por 2. Nunca hacen falta paréntesis. Escribe `calcular_al_reves`, que recibe la cuenta como texto y da el resultado. Solo hay sumas, restas y multiplicaciones.
@@ -445,7 +449,7 @@ def calcular_al_reves(cuenta):
     return numeros.quitar()
 ```
 
-Las cosas salen de una pila al revés de como entraron. Es el fallo más corriente al usarlas. Las calculadoras científicas de HP funcionaron así durante décadas. Y Python también, por dentro: antes de ejecutar `3 + 4`, lo convierte en «pon el 3, pon el 4, suma».
+Las cosas salen de una pila al revés de como entraron. Es el fallo más corriente al usarlas. Las calculadoras científicas de HP funcionaron así durante décadas. Y Python también, por dentro: antes de ejecutar `a + b`, lo convierte en «pon `a`, pon `b`, suma».
 
 ### La ruta más corta
 

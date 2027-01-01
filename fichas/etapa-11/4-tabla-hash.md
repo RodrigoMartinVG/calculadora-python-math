@@ -156,6 +156,11 @@ Pon una sola casilla y vuelve a ejecutarlo. ¿En qué se ha convertido la tabla?
 30: Recorre las casillas, y dentro de cada una, las parejas.
 ```
 
+```python-nuevo
+`return`, sin nada detrás: Termina la función. Lo que devuelve es `None`.
+`[par for casilla in casillas for par in casilla]`: Dos bucles en una línea. Se leen de izquierda a derecha: por cada casilla, y por cada pareja que haya dentro.
+```
+
 Las palabras salen en el orden de las casillas, y no en el que llegaron. Si cambias cuántas casillas hay, cambia el orden. Por eso una tabla no sirve para **ordenar**.
 
 ## Cambiar
@@ -222,7 +227,7 @@ TablaQueCrece, contar_con_tabla_que_crece
 ```
 
 ```python-nuevo
-`hash()`: El número que Python saca de un dato para guardarlo en un diccionario o en un conjunto. El de un número entero es él mismo.
+`hash()`: El número que Python saca de un dato para guardarlo en un diccionario o en un conjunto. El de 5 es 5; el de un texto cambia cada vez que se abre Python.
 ```
 
 **Ya sabes** encontrar algo sin buscarlo.
@@ -255,6 +260,10 @@ si 10000: Eso sería comparar todas con todas. La primera no tiene con quién.
 si 5000: Muy cerca. Es 0 + 1 + 2 + … + 99.
 pista: La primera, con ninguna. La segunda, con una. ¿Y la última?
 explicacion: Todas son nuevas, y para saber que una no está hay que mirarlas todas.
+```
+
+```python-nuevo
+`for … else`: Lo del `else` se hace si el bucle ha llegado al final sin pasar por un `break`. Aquí: se han mirado todas, y no estaba.
 ```
 
 Con cuatro o cinco palabras distintas es la más rápida de todas: hacer la cuenta de la casilla también cuesta. Por eso hay que fijarse en cuántas **distintas** hay, más que en cuántas llegan.
@@ -308,7 +317,7 @@ pista: Detrás de la 4 viene la 0. Es un reloj.
 explicacion: Prueba la 4, la 0 y la 1, que están ocupadas, y se queda en la 2.
 ```
 
-Todo está seguido en la memoria, y eso es muy rápido. A cambio, si está llena y llega una palabra nueva, **no acaba nunca** de buscar sitio. Por eso siempre se deja de sobra. Los diccionarios de Python funcionan así.
+Todo está seguido en la memoria, y eso es muy rápido. A cambio, si está llena y llega una palabra nueva, **no acaba nunca** de buscar sitio. Por eso siempre se deja de sobra. Los diccionarios de Python también van a saltos, pero no a la casilla de al lado: calculan a cuál ir después.
 
 ### Cuál usar
 
@@ -401,10 +410,6 @@ sum(precio[cosa] for cosa in ["pan", "pan", "queso"])
 8.9
 ```
 
-```python-nuevo
-`dict()`: Hace un diccionario con una lista de parejas.
-```
-
 ### Cuándo escribir la tuya
 
 En Python, nunca. Lo que sí vas a escribir algún día es **la clave**: qué es lo que hace que dos cosas sean «la misma» para ti. ¿Dos clientes con el mismo nombre? ¿Con el mismo correo, en mayúsculas o en minúsculas? Eso ningún lenguaje puede saberlo.
@@ -419,7 +424,7 @@ En unos días seguidos gastaste justo 100 euros, y no te acuerdas de cuáles. Es
 
 ```problema
 clase: Usarlo
-casos: dias_que_suman([30, 80, 50, 20], 130) = [80, 50]; dias_que_suman([3, 8, 5], 11) = [3, 8]; dias_que_suman([1, 2], 50) = None; dias_que_suman([4], 4) = [4]; dias_que_suman([], 10) = None; dias_que_suman([1, 2, 3, 4], 7) = [3, 4]
+casos: dias_que_suman([30, 80, 50, 20], 130) = [80, 50]; dias_que_suman([3, 8, 5], 11) = [3, 8]; dias_que_suman([1, 2], 50) = None; dias_que_suman([4], 4) = [4]; dias_que_suman([], 10) = None; dias_que_suman([1, 2, 3, 4], 7) = [3, 4]; dias_que_suman([1, 4, 2, 3], 5) = [1, 4]
 pista: Apunta cuánto llevas gastado al acabar cada día. Si ahora llevas 160 y un día llevabas 30, ¿cuánto has gastado en medio?
 pista: Este código lo hace, pero no encuentra los tramos que empiezan el primer día. Antes de empezar llevabas 0, y eso también hay que apuntarlo: `cuando = {0: 0}`.
 ```
@@ -519,7 +524,7 @@ def mejor_racha(dias):
     return mejor
 ```
 
-Hay un `while` dentro de un `for`, y aun así cada día se mira un par de veces como mucho: solo se cuenta desde donde empieza una racha. Sin ese `if`, una racha de mil días se contaría mil veces.
+Otra vez un `while` dentro de un `for` que no es lento: solo se cuenta desde donde empieza una racha, y cada día se mira un par de veces como mucho. Sin ese `if`, una racha de mil días se contaría mil veces.
 
 ### El mismo cumpleaños
 
@@ -551,7 +556,7 @@ def primer_choque(semilla, dias):
         vistos.add(dia)
 ```
 
-Cada semilla es otra fiesta. Lo normal es que baste con **veintitantas**, y no con cientos. Es lo que pasa en tu tabla: con 365 casillas, los choques empiezan cuando está casi vacía. Por eso toda tabla tiene que saber qué hacer con ellos, por muchas casillas que tenga.
+Cada semilla es otra fiesta. La mitad de las veces basta con **23 personas**, y casi nunca hacen falta más de sesenta. Es lo que pasa en tu tabla: con 365 casillas, los choques empiezan cuando está casi vacía. Por eso toda tabla tiene que saber qué hacer con ellos, por muchas casillas que tenga.
 
 ### Una por casilla
 

@@ -39,6 +39,12 @@ async function encender(modulo: string) {
 	return { python, atender: python.pyimport(modulo).atender as Atender };
 }
 
+/** Sin sitio para más llamadas, o sin memoria, el Python de la web se rompe y ya no sirve. */
+const caido = (error: unknown) =>
+	error instanceof RangeError ||
+	error instanceof WebAssembly.RuntimeError ||
+	String(error).includes('fatally failed');
+
 /** `propias` son los pedidos que atiende el navegador y no Python, como descargar librerías. */
 export function atender(
 	modulo: 'motor' | 'cuaderno',
@@ -62,7 +68,7 @@ export function atender(
 				: JSON.parse(atender(data.orden, JSON.stringify(data.argumentos)));
 			self.postMessage({ tipo: 'respuesta', id: data.id, salida });
 		} catch (error) {
-			self.postMessage({ tipo: 'error', id: data.id, mensaje: String(error) });
+			self.postMessage({ tipo: caido(error) ? 'caida' : 'error', id: data.id });
 		}
 	};
 	// De uno en uno y en orden: mientras se descarga una librería también pueden llegar pedidos.

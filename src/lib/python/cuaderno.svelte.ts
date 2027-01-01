@@ -1,6 +1,6 @@
 /** El laboratorio: su propio Python, lo que da cada bloque y lo que queda definido. */
 import { almacen, type Archivos, type Libreria, type Trozo } from '#lib/almacen.svelte.ts';
-import { Conexion } from './conexion.svelte.ts';
+import { Caida, Conexion } from './conexion.svelte.ts';
 import { explicarLibreria, mensajeDe } from './errores.ts';
 import type { ErrorPython, Forma } from './python.svelte.ts';
 import type { Seguimiento } from '#lib/pasos.ts';
@@ -276,8 +276,9 @@ class Sesion {
 				this.#anotar(clave, { estado: 'hecho', codigo, numero, ...resto });
 				return !resto.error;
 			} catch (error) {
-				if (tanda === this.#tanda)
-					this.#anotar(clave, { estado: 'hecho', codigo, fallo: mensajeDe(error) });
+				if (tanda !== this.#tanda) return false;
+				if (error instanceof Caida) this.reiniciar(); // lo que había definido se ha perdido con él
+				this.#anotar(clave, { estado: 'hecho', codigo, fallo: mensajeDe(error) });
 				return false;
 			}
 		});

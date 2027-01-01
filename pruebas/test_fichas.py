@@ -424,9 +424,13 @@ def de_ejemplo(ejemplo, azar):
         con_minutos = type(ast.literal_eval(ejemplo)[0][-1]) is int
         redes = [[azar.sample("abcde", 2) for _ in range(cuantas % 8)] for cuantas in range(160)]
         for red in redes:
-            sueltos = [nombre for nombre in "abcde" if nombre not in {x for dos in red for x in dos}]
+            sueltos = [
+                nombre for nombre in "abcde" if nombre not in {x for dos in red for x in dos}
+            ]
             red += [[nombre, azar.choice("abcde".replace(nombre, ""))] for nombre in sueltos]
-        return [[[*dos, azar.randint(1, 9)] if con_minutos else dos for dos in red] for red in redes]
+        return [
+            [[*dos, azar.randint(1, 9)] if con_minutos else dos for dos in red] for red in redes
+        ]
     if ejemplo.startswith("[["):
         # Donde la ficha solo pone unos y ceros, como en un tablero, van unos y ceros.
         menor, mayor = (-9, 9) if re.search(r"[2-9]", ejemplo) else (0, 1)

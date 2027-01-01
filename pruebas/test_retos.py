@@ -163,8 +163,6 @@ IGUALES_PROBLEMAS = {
     "el_de_en_medio": {"numero <= -abajo.datos[0] → numero < -abajo.datos[0]"},
     # Que entre alguien de más no cambia quién fue el primero en coincidir.
     "primer_choque": {"azar(semilla, dias + 1) → azar(semilla, dias + 2)"},
-    # Si hay vuelta, desde la última también se cae en ella. Y si no, también se acaba.
-    "da_vueltas": {"lento = rapido = nodos[0] → lento = rapido = nodos[-1]"},
     # Dos valores iguales no se distinguen: da igual cuál se engancha antes.
     "juntar_cadenas": {"una.valor <= otra.valor → una.valor < otra.valor"},
     # Se cuenta también desde el segundo día, y sale menos. O el primero se cuenta en el bucle.

@@ -331,6 +331,21 @@ def soltar(error):
         marcos.pop()
 
 
+def objetos_de(valores):
+    """Todos los objetos a los que se llega desde ahí, aunque sea pasando por otros."""
+    vistos, por_ver = {}, list(valores)
+    while por_ver:
+        uno = por_ver.pop()
+        if type(uno) in (list, tuple, set):
+            por_ver.extend(uno)
+        elif type(uno) is dict:
+            por_ver.extend(uno.values())
+        elif es_objeto(uno) and id(uno) not in vistos:
+            vistos[id(uno)] = uno
+            por_ver.extend(vars(uno).values())
+    return vistos
+
+
 def explicar_error(error):
     lineas = [getattr(error, "lineno", None)]
     tramo = error.__traceback__
@@ -388,6 +403,8 @@ def leer_guion(bloque):
 
 class Ejecucion:
     """Ejecuta una expresión, como mcd(48, 18), y anota cada paso."""
+
+    marco = valor = inicio = finales = None
 
     def __init__(
         self,
@@ -462,6 +479,19 @@ class Ejecucion:
         if self.inicio and not self.detenido:
             self.entera = self.al_final(entera and f"trazar({entera})")
             self.ademas = limpio(self.al_final(ademas))
+
+    def __del__(self):
+        """Vacía los objetos que ya no hacen falta, de uno en uno.
+
+        Al soltar el primero de una cadena, Python suelta a quien apuntaba, ese al suyo, y así. Con
+        mil seguidos, al de la web no le queda sitio y se cae entero. Lo que se ha devuelto no se
+        toca, porque quien lo pidió puede estar usándolo.
+        """
+        marco = dict(self.marco.f_locals) if self.marco else {}
+        usados = objetos_de([self.valor])
+        for cual, objeto in objetos_de([marco, self.finales, self.inicio]).items():
+            if cual not in usados:
+                vars(objeto).clear()
 
     def dibujar_objetos(self, variables):
         """Los objetos que han salido hasta ahora, y a cuáles apuntan ellos y las variables.

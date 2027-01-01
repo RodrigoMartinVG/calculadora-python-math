@@ -87,7 +87,7 @@ El árbol y, debajo, la lista. Son la misma cosa: cuando dos se cambian en uno, 
 8: El {dato} no es menor que el {self.datos[(i - 1) // 2]}, que está encima. Ahí se queda.
 10: Se cambian el {self.datos[i]} y el {self.datos[arriba]}.
 34: Ahora, a sacar. Todavía no ha salido ninguno.
-35 si len(salida) == cuantos: Ya están los que se pedían.
+35 si len(salida) >= cuantos: Ya están los que se pedían.
 35 si len(monticulo.datos) == 0: No queda nadie más.
 35: {"Falta" if cuantos - len(salida) == 1 else "Faltan"} {cuantos - len(salida)}. El siguiente es el de arriba.
 36 si len(monticulo.datos) == 1: Sale el {monticulo.datos[0]}, y no queda nadie.
@@ -243,7 +243,7 @@ pista: `sorted` los pone todos en orden, y después se cogen los diez primeros.
 explicacion: Los 990 que no se van a mirar también quedan en su sitio exacto.
 ```
 
-Una línea, y `sorted` es muy rápido. Lo que no puede hacer es atender a quien **va llegando**: con cada uno habría que ordenar otra vez.
+Una línea, y `sorted` es muy rápido. Si ya los tienes todos, le gana a tu montículo, sean mil o cien mil: está escrito en C. Lo que no puede hacer es atender a quien **va llegando**: con cada uno habría que ordenar otra vez.
 
 ### Guardando solo los que hacen falta
 
@@ -254,7 +254,7 @@ funcion: los_menores_de_paso
 tipo: Otra idea
 mide: entran en el montículo = 33; entran en el montículo = 5 + 8
 datos: [7, 4, 9, 2, 6, 3], 2; [1, 2, 3, 4, 5, 6, 7, 8], 3; [8, 7, 6, 5, 4, 3, 2, 1], 3
-iguales: cuantos > 0
+iguales: cuantos >= 0
 ```
 
 ```predecir
@@ -359,7 +359,7 @@ De cinco, ha mirado dos. Con `len([n for n in numeros if es_alto(n)]) > 0` la re
 
 ### Cuándo escribir la tuya
 
-Nunca hace falta: `heapq` está en todas partes. Lo que hay que saber es **cuándo** usarlo. La pista es una frase: «de todos los que tengo, dame siempre el que más o el que menos, mientras siguen llegando».
+Nunca hace falta: `heapq` viene con Python. Lo que hay que saber es **cuándo** usarlo. La pista es una frase: «de todos los que tengo, dame siempre el que más o el que menos, mientras siguen llegando».
 
 ## Resolver
 
@@ -476,7 +476,7 @@ def unir_tablones(largos):
     return pagado
 ```
 
-Así se comprimen los archivos `.zip`. En lugar de tablones hay letras, y en lugar de su largo, cuántas veces salen: las que menos salen se unen antes, y les toca un código más largo. Se le ocurrió a David Huffman en 1951, para librarse del examen final.
+Es la mitad de cómo se comprime un archivo `.zip`. Primero se quitan los trozos repetidos, y después se hace esto: en lugar de tablones hay letras, y en lugar de su largo, cuántas veces salen; las que menos salen se unen antes, y les toca un código más largo. Se le ocurrió a David Huffman en 1951, para librarse del examen final.
 
 ### El de en medio
 
@@ -521,7 +521,7 @@ def el_de_en_medio(numeros):
     return salida
 ```
 
-Se llama **mediana**, y a menudo dice más que la media. Si en una sala con diez personas entra alguien con mil millones, la media de lo que tienen se dispara, y la mediana casi no se mueve.
+Es la **mediana** de la etapa 4, y ahora sin ordenar otra vez con cada dato que llega.
 
 ### Siempre por la izquierda
 
