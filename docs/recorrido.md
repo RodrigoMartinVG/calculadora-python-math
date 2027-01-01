@@ -1555,71 +1555,127 @@ Los números de una fórmula son números, y las letras, textos. Solo las cuenta
 
 **Pregunta de apertura.** ¿Cómo se responde con dados a una pregunta que no se sabe calcular?
 
-**Problema de cierre.** La probabilidad de que en un grupo de 23 personas dos cumplan años el mismo día: algo más de la mitad.
+**Presentación.** En 1946, un matemático que se recuperaba de una enfermedad hacía solitarios, y quiso saber cuántos se ganan. Intentó calcularlo, y era larguísimo. Entonces pensó: ¿y si juego cien y cuento? Un ordenador juega cien mil en lo que tardas en leer esta frase. Hasta ahora, los programas de esta web daban siempre lo mismo con los mismos datos. En esta etapa **tiran dados**. Uno solo no dice nada. Muchos juntos, sí: dicen el área de un lago, cuánto se aleja alguien que camina sin rumbo o qué palabra viene después. Y como aquí lo que sale cambia, hay que aprender otra cosa: cuánto fiarse.
 
-**El laboratorio gana.** Simular, resumir datos y dibujar histogramas.
+**Problema de cierre.** Una empresa tiene 116 personas. ¿En cuántas de cada 10 empresas así hay tres que cumplen años el mismo día? Salen 8. Con dos personas hay una fórmula corta; con tres, ya no. En la simulación solo cambia un 2 por un 3.
 
-**La web tiene que aprender.** Repetir un algoritmo miles de veces y mostrar el conjunto. `numpy` se carga solo cuando hace falta.
+**El laboratorio gana.** Barajar, simular, resumir datos y dibujar cómo se reparten.
+
+**La web tiene que aprender.** Repetir un algoritmo miles de veces y mostrar el conjunto. Y pedir otra tirada con un botón.
+
+**Respuesta.** Jugando muchas veces y contando. Una tirada no dice nada, pero el conjunto es muy terco: con la misma pregunta sale casi lo mismo, y se sabe cuánto es ese «casi». Para tener una cifra más hacen falta cien veces más tiradas, así que nunca da un resultado muy fino. A cambio contesta preguntas para las que no hay fórmula, y casi sin cambiar el programa. Con una condición: que el azar esté bien hecho. Un fallo pequeño al barajar no da ningún error. Solo da, para siempre, resultados un poco torcidos.
+
+**Problemas mezclados.** El concurso de las tres puertas (`cambiar_de_puerta`), lo que tarda una web para casi todos (`para_casi_todos`), un juego de tenis que se gana por dos (`gana_el_juego`), dos hospitales y una media que engaña (`el_mejor`), una moneda trucada que se vuelve justa (`moneda_justa`) y cuántas tiradas dura el juego de la oca (`tiradas_hasta`).
+
+**La semilla es un dato más.** Todas las funciones con azar llevan al final `semilla=None`. Sin ella, cada vez sale algo distinto; con ella, siempre lo mismo. Es como lo hacen `numpy` y `scikit-learn`, se puede comprobar, y es la costumbre que ya se aprendió en la 10.6.
 
 ### 14.1 Barajar bien
 
-`barajar(lista)`
+`barajar(lista, semilla=None)`
 
 - **Sabrás explicar por qué** el método que parece natural favorece unos órdenes.
-- **Python nuevo:** `random`.
-- **Dibujo:** histograma. *Compara:* barajar bien y mal treinta mil veces.
-- **Cambiar:** sacar k cartas sin barajar todo.
-- **Al límite:** Con la misma semilla, la baraja sale siempre igual.
+- **Se empieza por** tres cartas y un dado. Si cada carta se cambia con una cualquiera, hay 27 caminos para 6 órdenes, y 27 no se reparte entre 6.
+- **Python nuevo:** nada. Vuelven `random.Random` y `.randrange()`, de la 10.6.
+- **Dibujo:** las cartas, con las que ya están fijas, y debajo lo que sale al barajar miles de veces, bien y mal. *Pregunta:* ¿Entre cuántas se elige ahora? *Deja tocar:* barajar otra vez.
+- **Cambiar:** sacar k cartas sin barajarlas todas (`repartir`).
+- **Al límite:** Con la misma semilla, la baraja sale igual: sirve para repetir una prueba. Pero viendo ocho cartas se puede averiguar la semilla, como pasó en una web de póker en 1999. Y con canciones, tres seguidas de la misma persona son azar de verdad, y a nadie se lo parece.
+- **Se resuelve:** azar que no se puede repetir (`barajar_en_secreto`), y repartir las de cada cual por toda la lista (`barajar_repartiendo`), que es lo que acabó haciendo Spotify.
+- **Variantes:** cambiar cada carta por una cualquiera (`barajar_a_lo_loco`), y darle un número a cada una y ordenar (`barajar_ordenando`).
+- **En la práctica:** `random.shuffle`, `random.sample` y `permutation`, de NumPy.
+- **Se mide:** listas cada vez más largas, con la tuya y con NumPy.
+- **Una costumbre:** probar el azar contando.
+- **Resolver:** el amigo invisible (`amigo_invisible`), deshacer una baraja si sabes la semilla (`desbarajar`), hacer equipos (`equipos`) y cuánta gente se lleva su propio abrigo (`con_su_abrigo`).
+- **Rómpelo:** deja de barajar cuando quedan dos.
 
 ### 14.2 Quicksort y quickselect
 
-`quickselect(lista, k)`
+`quickselect(lista, k, semilla=None)`. En la librería está también `quicksort(lista)`
 
-- **Sabrás explicar por qué** elegir el pivote al azar evita el peor caso.
+- **Sabrás explicar por qué** elegir al azar evita el peor caso.
+- **Se empieza por** una carrera sin clasificación. Para saber quién fue el tercero no hace falta ordenarlos a todos: se coge uno, se mira quién llegó antes, y la mitad que sobra se olvida.
 - **Python nuevo:** nada, solo lo ya visto.
-- **Dibujo:** casillas. *Enseña el fallo:* Usa siempre el primero como pivote en una lista ordenada.
-- **Cambiar:** quicksort en la misma lista, sin copias.
-- **Al límite:** Con todos los datos iguales, un reparto descuidado se vuelve lentísimo.
+- **Dibujo:** la lista partida en tres: los menores, los iguales y los mayores. Lo que se descarta se apaga. *Pregunta:* ¿Con qué parte se sigue? *Deja tocar:* el puesto que se busca.
+- **Cambiar:** seguir con las dos partes, en lugar de con una: es quicksort (`ordenar_partiendo`).
+- **Al límite:** Si se pide un puesto que no hay, avisa. Con todos los datos iguales acaba en una vuelta. Da el valor, pero no de quién es. Y con un hueco (`nan`) entre los datos contesta cualquier cosa.
+- **Se resuelve:** decir con qué se mide (`quickselect_por`), y apartar los huecos antes de empezar (`quickselect_sin_huecos`).
+- **Variantes:** elegir siempre el primero, que con una lista ya ordenada es lentísimo (`quickselect_con_el_primero`); en la misma lista, sin copias (`quickselect_en_su_sitio`), y elegir con cuidado para que nunca salga mal (`quickselect_seguro`).
+- **En la práctica:** `sorted`, `statistics.median` y `np.partition`.
+- **Se mide:** aquí `sorted` gana aunque haga más trabajo, y se dice por qué.
+- **Una costumbre:** mirar en qué se va el tiempo, con `cProfile`.
+- **Resolver:** la nota de corte (`nota_de_corte`), los que más cerca están de un número (`los_mas_cercanos`), dónde poner la parada del autobús (`donde_poner`) y cuánta gente junta la mitad del dinero (`la_mitad_del_dinero`).
+- **Rómpelo:** se olvida de que puede haber varios iguales.
 
 ### 14.3 Monte Carlo
 
-`estimar_pi(puntos)`
+`estimar_pi(puntos, semilla=None)`
 
 - **Sabrás explicar por qué** una cifra más cuesta cien veces más puntos.
-- **Python nuevo:** nada, solo lo ya visto.
-- **Dibujo:** plano. *Deja tocar:* Lanza más puntos y mira el error.
-- **Cambiar:** el área bajo una curva.
-- **Al límite:** Nunca da dos veces lo mismo.
+- **Se empieza por** un patio cuadrado con una fuente redonda. Empieza a llover. Contando gotas se sabe qué parte del patio ocupa la fuente, sin medir nada.
+- **Python nuevo:** `.random()`.
+- **Dibujo:** el patio con sus gotas, y debajo cómo se va acercando. *Pregunta:* ¿Esta gota cae dentro? *Deja tocar:* más gotas, y otra lluvia.
+- **Cambiar:** el área que hay debajo de una curva (`area_al_azar`).
+- **Al límite:** Sin gotas avisa. Con diez da 3,6, y lo dice igual de convencida que con un millón. Con cien mil solo acierta dos decimales.
+- **Se resuelve:** decir también cuánto se puede equivocar (`estimar_pi_con_margen`), y una gota en cada baldosa (`estimar_pi_repartiendo`).
+- **Variantes:** sin azar, mirando el centro de cada baldosa (`estimar_pi_en_rejilla`), y medir alturas en lugar de contar (`estimar_pi_por_alturas`).
+- **En la práctica:** NumPy, con todas las gotas a la vez.
+- **Se mide:** cada vez más gotas, con la tuya y con NumPy.
+- **Una costumbre:** probar la simulación con algo que ya sepas.
+- **Resolver:** las apuestas del caballero de Méré (`gana_la_apuesta`), a cuánta gente hay que preguntar en una encuesta (`a_cuantos_preguntar`), cuánta tierra hay en una isla (`isla`) y cuántos sobres hacen falta para llenar un álbum (`sobres`).
+- **Rómpelo:** pasa a porcentaje a medio camino, y pierde los decimales.
 
 ### 14.4 Media, varianza y mediana
 
-`resumir(datos)`
+`resumir(datos)`, que da la media, la desviación y la mediana
 
-- **Sabrás explicar por qué** un solo dato extremo mueve la media, pero no la mediana.
+- **Sabrás explicar por qué** un solo dato muy grande mueve la media, pero no la mediana.
+- **Se empieza por** cinco personas en un bar y lo que gana cada una. Entra una estrella del fútbol, y de media son todos ricos.
 - **Python nuevo:** nada, solo lo ya visto.
-- **Dibujo:** recta. *Deja tocar:* Arrastra un dato y mira qué se mueve.
-- **Cambiar:** el rango entre cuartiles.
-- **Al límite:** Con una lista vacía, falla.
+- **Dibujo:** los datos en una recta que se apoya en la media, como un balancín. *Pregunta:* ¿A qué lado de la media hay más gente? *Deja tocar:* arrastrar cada dato.
+- **Cambiar:** entre qué dos números está la mitad de en medio (`cuartiles`).
+- **Al límite:** Con una lista vacía avisa. Con un solo dato, la desviación es 0. Si los datos son pares, la mediana se queda con uno de los dos de en medio. Un dato mal escrito, 1,71 entre centímetros, lo estropea todo sin avisar.
+- **Se resuelve:** la mitad entre los dos (`resumir_con_pares`), y quitar los extremos antes de hacer la media (`media_recortada`).
+- **Variantes:** de una pasada, con los cuadrados, que falla con números enormes (`resumir_con_cuadrados`), y dato a dato, sin guardarlos (`resumir_al_vuelo`).
+- **En la práctica:** `statistics`, NumPy y el `describe` de `pandas`.
+- **Se mide:** cada vez más datos, con la tuya y con NumPy.
+- **Una costumbre:** decir de cuántos es la media.
+- **Resolver:** en qué examen te fue mejor (`en_cual_mejor`), qué nota hace falta en el último (`nota_necesaria`), quién es más regular (`el_mas_regular`) y si una diferencia puede ser casualidad (`por_casualidad`).
+- **Rómpelo:** coge el de en medio sin ordenar.
 
 ### 14.5 Paseos aleatorios
 
-`paseo(pasos)`
+`paseo(pasos, semilla=None)`
 
 - **Sabrás explicar por qué** tras 400 pasos se está a unos 20 del comienzo.
-- **Python nuevo:** `Counter`.
-- **Dibujo:** histograma. *Pregunta:* ¿A qué distancia estarán la mayoría?
-- **Cambiar:** un paseo en dos dimensiones.
-- **Al límite:** El promedio de la posición es 0, y eso engaña.
+- **Se empieza por** alguien que sale de una puerta y echa una moneda a cada paso: cara, a la derecha; cruz, a la izquierda. ¿Dónde estará después de cien?
+- **Python nuevo:** nada. Vuelve `Counter`.
+- **Dibujo:** el camino, que baja paso a paso, y debajo dónde acaban mil como él. *Pregunta:* ¿Dónde puede estar dentro de dos pasos? *Deja tocar:* otro paseo.
+- **Cambiar:** por una plaza, en cuatro direcciones (`paseo_en_plano`).
+- **Al límite:** Con 0 pasos no se mueve. La media de quinientos paseos es casi 0, y parece decir que nadie se aleja. Con diez millones de pasos no termina, y solo se quería saber el final.
+- **Se resuelve:** medir la distancia y no el sitio (`distancia_tipica`), y echar todas las monedas a la vez (`final_de_paseo`).
+- **Variantes:** con `accumulate` (`paseo_de_golpe`), y sin azar: de cuántas maneras se llega a cada sitio, que es el triángulo de Pascal (`donde_acaba`).
+- **En la práctica:** NumPy, con mil paseos en una tabla.
+- **Se mide:** paseos cada vez más largos, con la tuya y con NumPy.
+- **Una costumbre:** probar con varias semillas antes de creerse algo.
+- **Resolver:** la racha más larga (`racha_mas_larga`), jugar hasta arruinarse (`llega_a_la_meta`), cuánto se tarda en salir de un pasillo (`hasta_salir`) y cuánto tiempo va ganando cada cual (`en_cabeza`).
+- **Rómpelo:** rebota en la puerta, y nunca pasa al otro lado.
 
 ### 14.6 Cadenas de Markov
 
-`evolucionar(p, estado, pasos)`
+`encadenar(sigue, estado, pasos, semilla=None)`
 
 - **Sabrás explicar por qué** con el tiempo, el comienzo se olvida.
-- **Python nuevo:** `numpy`, producto con `@`.
-- **Dibujo:** nodos. *Deja tocar:* Cambia el estado inicial y mira dónde acaba.
-- **Cambiar:** simular un solo recorrido.
-- **Al límite:** Si la cadena va y viene entre dos estados, nunca se asienta.
+- **Se empieza por** el teclado del móvil, que propone la palabra siguiente. Se hace con un texto muy corto: se apunta qué ha venido detrás de cada palabra y se saca un papel al azar.
+- **Python nuevo:** nada. Un diccionario de listas, como las redes de la etapa 12.
+- **Dibujo:** las palabras unidas por flechas, con la de ahora marcada, y debajo cuántas veces se ha pasado por cada una. *Pregunta:* ¿Cuál puede venir ahora? *Deja tocar:* por qué palabra se empieza.
+- **Cambiar:** aprender la tabla de un texto (`aprender`).
+- **Al límite:** Si detrás de una palabra nunca vino nada, falla. Si solo va y viene entre dos, el comienzo no se olvida nunca.
+- **Se resuelve:** empezar otra vez cuando no hay por dónde seguir (`encadenar_sin_atascarse`), y saltar de vez en cuando a cualquier sitio (`encadenar_con_saltos`), como hacía Google con las páginas.
+- **Variantes:** con probabilidades en lugar de papeles repetidos (`encadenar_con_pesos`), y repartir a mucha gente a la vez, sin azar (`repartir_gente`), que es la potencia de matrices de la 9.5.
+- **En la práctica:** NumPy, con la tabla y `matrix_power`.
+- **Se mide:** repartir a la gente con la tuya y con NumPy.
+- **Una costumbre:** guardar lo aprendido en un archivo.
+- **Resolver:** inventar nombres letra a letra (`inventar`), en qué idioma está escrito algo (`que_idioma`), la página a la que más gente llega (`la_mas_visitada`) y mirar dos palabras atrás en lugar de una (`aprender_de_dos`).
+- **Rómpelo:** quita los papeles repetidos.
 
 
 ## Etapa 15. Movimiento

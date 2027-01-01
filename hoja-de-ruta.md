@@ -23,7 +23,19 @@ Va una entrega por etapa y en orden. Las fichas nacen completas, como en los dos
   - [x] En Consulta, los algoritmos de fórmulas
   - [x] Una lectura de principio a fin
   - [x] Comprobar lo suyo en Chrome, en Safari y en un teléfono simulado. Lo demás lo comprueba GitHub
-- [ ] Entrega 36. **La etapa 14, Azar**: seis fichas, los mezclados y el cierre
+- [ ] Entrega 36. **La etapa 14, Azar**: seis fichas, los mezclados y el cierre. En marcha
+  - [x] Qué lleva cada una, en [docs/recorrido.md](docs/recorrido.md#etapa-14-azar)
+  - [ ] Lo que la web tiene que aprender: repetir un algoritmo miles de veces y mostrar el conjunto, y pedir otra tirada con un botón
+  - [ ] Barajar bien, con tres cartas y un dado
+  - [ ] Quicksort y quickselect, con una carrera sin clasificación
+  - [ ] Monte Carlo, con la lluvia sobre un patio
+  - [ ] Media, varianza y mediana, con un balancín
+  - [ ] Paseos aleatorios, con una moneda a cada paso
+  - [ ] Cadenas de Markov, con el teclado que propone la palabra siguiente
+  - [ ] Seis problemas mezclados, y el cierre: tres personas que cumplen años el mismo día
+  - [ ] En Consulta, los algoritmos del azar y los de resumir datos
+  - [ ] Una lectura de principio a fin
+  - [ ] Comprobar lo suyo en Chrome, en Safari y en un teléfono simulado. Lo demás lo comprueba GitHub
 - [ ] Entrega 37. **La etapa 15, Movimiento**: seis fichas, los mezclados y el cierre
 - [ ] Entrega 38. **La etapa 16, Grandes datos**: siete fichas, los mezclados y el cierre
 - [ ] Recoger lo que digas del bloque
@@ -375,7 +387,7 @@ Cada una es un pull request que se publica terminado.
 | | Entrega | Qué incluye | Estado |
 |---|---|---|---|
 | 35 | **Etapa 13 completa** | Fórmulas: calcularlas, guardarlas, derivarlas y simplificarlas, los mezclados y el cierre | Por revisar |
-| 36 | **Etapa 14 completa** | Barajar, estimar con dados y resumir datos, los mezclados y el cierre | |
+| 36 | **Etapa 14 completa** | Barajar, estimar con dados y resumir datos, los mezclados y el cierre | En marcha |
 | 37 | **Etapa 15 completa** | Ecuaciones que dicen cómo cambia algo, caos y fractales, los mezclados y el cierre | |
 | 38 | **Etapa 16 completa** | Ajustar datos, autovalores y sonido, los mezclados y el cierre | |
 
@@ -437,6 +449,9 @@ Lo que se decidió distinto de lo previsto, y por qué.
 
 | Fecha | Cambio | Motivo |
 |---|---|---|
+| 1 ene 2027 | Las funciones con azar llevan la semilla como último dato, y se puede no poner | Así se puede comprobar lo que dice cada ficha, y es como lo hacen las librerías que se usan de verdad |
+| 1 ene 2027 | Las cadenas de Markov se simulan, con palabras en lugar de una tabla de números | La tabla ya se hizo en la etapa 9, con las bicis. Lo nuevo es tirar los dados y ver que sale lo mismo |
+| 1 ene 2027 | El cierre del azar es de tres personas que cumplen años el mismo día, y no de dos | Para dos hay una fórmula de una línea. Con tres se ve para qué sirve simular |
 | 1 ene 2027 | El cuarto bloque empieza por la etapa 13 y sigue en orden, y no por el método de Euler | Lo pediste: paso a paso y sin huecos. La web ya sabe hacer casi todo lo que pedía Euler |
 | 1 ene 2027 | En las fórmulas de la etapa 13 solo son objetos las cuentas. Los números son números, y las letras, textos | Con una clase para cada cosa el código era el doble de largo, y no enseñaba nada más |
 | 31 dic 2026 | Si Python se rompe, la web enciende otro y lo dice | Salió al probar la etapa 11 en el navegador: la lista enlazada, con 3000 números, lo rompía. En las pruebas de Python no se veía, porque fuera del navegador sí hay sitio |
