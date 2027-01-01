@@ -222,7 +222,7 @@ La primera manera de «A mano». Solo cambian dos cosas: pasa por todas, y elige
 funcion: barajar_a_lo_loco
 tipo: Punto de partida
 mide: tiradas = 7; tiradas = 7
-datos: ["A", "B", "C", "D"], 7; ["A", "B"], 3; [1, 2, 3, 4, 5, 6, 7, 8], 1
+datos: ["A", "B", "C", "D"], 7; ["A", "B"], 3; ["as", "dos", "tres", "cuatro", "sota", "caballo", "rey"], 1
 compara: sorted(una) == sorted(otra)
 iguales: True
 ```
@@ -247,7 +247,7 @@ A cada carta se le da un número al azar, y se ordenan por su número.
 funcion: barajar_ordenando
 tipo: Otra idea
 mide: números al azar = 7; números al azar = 5
-datos: ["A", "B", "C", "D"], 7; ["A", "B"], 3; [1, 2, 3, 4, 5, 6, 7, 8], 1
+datos: ["A", "B", "C", "D"], 7; ["A", "B"], 3; ["as", "dos", "tres", "cuatro", "sota", "caballo", "rey"], 1
 compara: sorted(una) == sorted(otra)
 iguales: True
 ```

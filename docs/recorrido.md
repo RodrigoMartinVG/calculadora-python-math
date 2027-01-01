@@ -1596,11 +1596,11 @@ Los números de una fórmula son números, y las letras, textos. Solo las cuenta
 - **Python nuevo:** nada, solo lo ya visto.
 - **Dibujo:** la lista partida en tres: los menores, los iguales y los mayores. Lo que se descarta se apaga. *Pregunta:* ¿Con qué parte se sigue? *Deja tocar:* el puesto que se busca.
 - **Cambiar:** seguir con las dos partes, en lugar de con una: es quicksort (`ordenar_partiendo`).
-- **Al límite:** Si se pide un puesto que no hay, avisa. Con todos los datos iguales acaba en una vuelta. Da el valor, pero no de quién es. Y con un hueco (`nan`) entre los datos contesta cualquier cosa.
+- **Al límite:** Si se pide un puesto que no hay, avisa. Con todos los datos iguales acaba en una vuelta. Da el valor, pero no de quién es. Y con un hueco (`nan`) entre los datos, a veces dice que no hay nadie en ese puesto.
 - **Se resuelve:** decir con qué se mide (`quickselect_por`), y apartar los huecos antes de empezar (`quickselect_sin_huecos`).
 - **Variantes:** elegir siempre el primero, que con una lista ya ordenada es lentísimo (`quickselect_con_el_primero`); en la misma lista, sin copias (`quickselect_en_su_sitio`), y elegir con cuidado para que nunca salga mal (`quickselect_seguro`).
 - **En la práctica:** `sorted`, `statistics.median` y `np.partition`.
-- **Se mide:** aquí `sorted` gana aunque haga más trabajo, y se dice por qué.
+- **Se mide:** con listas cortas, `sorted` gana aunque haga más trabajo, y se dice por qué. Con las muy largas se igualan.
 - **Una costumbre:** mirar en qué se va el tiempo, con `cProfile`.
 - **Resolver:** la nota de corte (`nota_de_corte`), los que más cerca están de un número (`los_mas_cercanos`), dónde poner la parada del autobús (`donde_poner`) y cuánta gente junta la mitad del dinero (`la_mitad_del_dinero`).
 - **Rómpelo:** se olvida de que puede haber varios iguales.
@@ -1619,7 +1619,7 @@ Los números de una fórmula son números, y las letras, textos. Solo las cuenta
 - **Variantes:** sin azar, mirando el centro de cada baldosa (`estimar_pi_en_rejilla`), y medir alturas en lugar de contar (`estimar_pi_por_alturas`).
 - **En la práctica:** NumPy, con todas las gotas a la vez.
 - **Se mide:** cada vez más gotas, con la tuya y con NumPy.
-- **Una costumbre:** probar la simulación con algo que ya sepas.
+- **Una costumbre:** decidir antes cuántas tiradas vas a hacer. (Probar con algo que ya sepas es la de la 5.6.)
 - **Resolver:** las apuestas del caballero de Méré (`gana_la_apuesta`), a cuánta gente hay que preguntar en una encuesta (`a_cuantos_preguntar`), cuánta tierra hay en una isla (`isla`) y cuántos sobres hacen falta para llenar un álbum (`sobres`).
 - **Rómpelo:** pasa a porcentaje a medio camino, y pierde los decimales.
 
@@ -1648,7 +1648,7 @@ Los números de una fórmula son números, y las letras, textos. Solo las cuenta
 - **Sabrás explicar por qué** tras 400 pasos se está a unos 20 del comienzo.
 - **Se empieza por** alguien que sale de una puerta y echa una moneda a cada paso: cara, a la derecha; cruz, a la izquierda. ¿Dónde estará después de cien?
 - **Python nuevo:** nada. Vuelve `Counter`.
-- **Dibujo:** el camino, que baja paso a paso, y debajo dónde acaban mil como él. *Pregunta:* ¿Dónde puede estar dentro de dos pasos? *Deja tocar:* otro paseo.
+- **Dibujo:** el camino, que baja paso a paso, y debajo dónde acaban mil como él. *Pregunta:* ¿Dónde no puede estar dentro de dos pasos? *Deja tocar:* otro paseo.
 - **Cambiar:** por una plaza, en cuatro direcciones (`paseo_en_plano`).
 - **Al límite:** Con 0 pasos no se mueve. La media de quinientos paseos es casi 0, y parece decir que nadie se aleja. Con diez millones de pasos no termina, y solo se quería saber el final.
 - **Se resuelve:** medir la distancia y no el sitio (`distancia_tipica`), y echar todas las monedas a la vez (`final_de_paseo`).
@@ -1656,7 +1656,7 @@ Los números de una fórmula son números, y las letras, textos. Solo las cuenta
 - **En la práctica:** NumPy, con mil paseos en una tabla.
 - **Se mide:** paseos cada vez más largos, con la tuya y con NumPy.
 - **Una costumbre:** probar con varias semillas antes de creerse algo.
-- **Resolver:** la racha más larga (`racha_mas_larga`), jugar hasta arruinarse (`llega_a_la_meta`), cuánto se tarda en salir de un pasillo (`hasta_salir`) y cuánto tiempo va ganando cada cual (`en_cabeza`).
+- **Resolver:** la racha más larga (`misma_direccion`), cuánto tiempo va ganando una persona (`en_cabeza`), cuántas caras salieron si solo se sabe dónde acabó (`cuantas_caras`) y jugar hasta arruinarse (`llega_a_la_meta`).
 - **Rómpelo:** rebota en la puerta, y nunca pasa al otro lado.
 
 ### 14.6 Cadenas de Markov

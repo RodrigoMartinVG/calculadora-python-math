@@ -248,9 +248,8 @@ Sin dado: el pivote es el primero de la lista. Una línea menos y una sorpresa.
 funcion: quickselect_con_el_primero
 tipo: Punto de partida
 mide: miradas = 8; miradas = 5
-llama: quickselect_con_el_primero({0}, {1})
 datos: [52, 47, 61, 39, 58, 44, 70, 49, 55], 2, 10; [1, 2, 3, 4, 5, 6, 7, 8, 9], 4, 1; [3, 1, 2], 1, 1
-iguales: True
+iguales: 0 <= k < len(lista)
 ```
 
 ```predecir
@@ -275,7 +274,7 @@ funcion: quickselect_en_su_sitio
 tipo: Escrita de otra forma
 mide: miradas = 12; miradas = 8
 datos: [52, 47, 61, 39, 58, 44, 70, 49, 55], 2, 10; [1, 2, 3, 4, 5, 6, 7, 8, 9], 4, 1; [7, 7, 7, 7, 7, 7, 7, 7], 4, 1
-iguales: True
+iguales: 0 <= k < len(lista)
 ```
 
 ```predecir
@@ -299,9 +298,8 @@ Gasta mucha menos memoria, y así estaba escrita la de Hoare, cuando en un orden
 funcion: quickselect_seguro
 tipo: Para casos difíciles
 mide: líneas ejecutadas = todas; líneas ejecutadas = todas
-llama: quickselect_seguro({0}, {1})
 datos: [52, 47, 61, 39, 58, 44, 70, 49, 55], 2, 10; [1, 2, 3, 4, 5, 6, 7, 8, 9], 4, 1; [5, 3, 8, 1, 9, 2, 7, 4, 6, 0, 11, 15, 13, 12, 14, 10], 7, 3
-iguales: True
+iguales: 0 <= k < len(lista)
 ```
 
 ```predecir

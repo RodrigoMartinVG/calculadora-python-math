@@ -53,7 +53,8 @@ def campos(bloque):
 def separar_datos(datos):
     """«[2, 5], 3» son dos datos: las comas de una lista, un lambda o un texto no separan."""
     lista = r"\[(?:[^\[\]]|\[[^\[\]]*\])*\]"
-    trozos = re.findall(rf"""(?:"[^"]*"|lambda [\w, ]+:|{lista}|[^,\[\]])+""", datos)
+    diccionario = r"\{[^{}]*\}"
+    trozos = re.findall(rf"""(?:"[^"]*"|lambda [\w, ]+:|{lista}|{diccionario}|[^,\[\]])+""", datos)
     return [trozo.strip() for trozo in trozos]
 
 
@@ -444,8 +445,15 @@ def de_ejemplo(ejemplo, azar, todos=()):
     if ejemplo.startswith("lambda"):
         # Cruzan el 0 una sola vez, en un número que no es entero.
         return [lambda x: 7.3 - x, lambda x: x**3 - 100, lambda x: 41 - 0.1 * x * x]
-    if ejemplo.startswith("{"):
+    if ejemplo == "{}":
         return [{}]
+    if ejemplo.startswith("{"):
+        # De cada sitio se puede ir a uno o a varios de los otros.
+        sitios = list(ast.literal_eval(ejemplo))
+        return [
+            {sitio: azar.choices(sitios, k=azar.randint(1, 4)) for sitio in sitios}
+            for _ in range(160)
+        ]
     if ejemplo.startswith('"') and re.search(r" [+*] ", ejemplo):
         # Con letras, solo sumas y productos. Sin ellas, las cuatro operaciones.
         partes, signos = ("01234xy", "+*") if re.search("[a-z]", ejemplo) else ("123456789", "+-*/")
@@ -454,6 +462,8 @@ def de_ejemplo(ejemplo, azar, todos=()):
         for otro in todos:
             if otro.startswith('[["') and ejemplo in otro:
                 return nombres_de(otro)
+            if otro.startswith('{"') and ejemplo in otro:
+                return list(ast.literal_eval(otro))
         if len(ejemplo) == 3:
             return ["A", "B", "C"]
         return ["".join(azar.choices("abc", k=largo % 7)) for largo in range(70)]

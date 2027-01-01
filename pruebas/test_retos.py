@@ -20,6 +20,8 @@ FUERZA = SIN_POTENCIA | {"^": 4}
 
 # Cambios que dan siempre lo mismo que la solución, o algo igual de bueno.
 IGUALES = {
+    # Que una gota caiga justo en la curva no pasa nunca: habría que acertar todos los decimales.
+    "monte-carlo": {"y <= f(x) → y < f(x)"},
     # Con un solo elemento, él es el pivote, y las otras dos partes quedan vacías.
     "quicksort-y-quickselect": {
         "len(lista) <= 1 → len(lista) < 1",
@@ -156,6 +158,23 @@ IGUALES = {
 
 # Lo mismo para los problemas, por el nombre de su función.
 IGUALES_PROBLEMAS = {
+    # Aunque se pidan las dos primeras, se mira la primera. Y de una lista de una, la última es ella.
+    "la_mas_visitada": {
+        "Counter(camino).most_common(1) → Counter(camino).most_common(2)",
+        "return Counter(camino).most_common(1)[0][0] → "
+        "return Counter(camino).most_common(1)[-1][0]",
+    },
+    # Un camino tiene al menos la salida: los pasos no bajan de 0.
+    "en_cabeza": {"pasos == 0 → pasos <= 0"},
+    # Al partir entre 2 sobra 0 o 1.
+    "cuantas_caras": {"(pasos + final) % 2 == 1 → (pasos + final) % 2 >= 1"},
+    # Se mueve de uno en uno, y se para justo en la meta.
+    "llega_a_la_meta": {"hay == meta → hay >= meta"},
+    # Todas las caras de un dado salen igual de a menudo, y por encima del 6 no hay ninguna.
+    "gana_la_apuesta": {
+        "suerte.randrange(1, 7) == 6 → suerte.randrange(1, 7) == 5",
+        "suerte.randrange(1, 7) == 6 → suerte.randrange(1, 7) >= 6",
+    },
     # Al terminar, todos los paréntesis están cerrados y queda un solo montón.
     "cuantos_atomos": {"return montones[0] → return montones[-1]"},
     # Partir por un número deja un lado que no es una cuenta, y de ahí no sale nada.
