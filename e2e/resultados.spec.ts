@@ -114,7 +114,8 @@ test('una fórmula de sympy se ve como en un libro', async ({ page }) => {
 	await expect(bloque(page, 5).getByRole('table', { name: 'Matriz de 2 por 2' })).toBeVisible();
 
 	// Y las 900 cosas que trae `import *` no tapan lo que uno define.
-	await expect(memoria(page).getByRole('listitem')).toHaveCount(2);
+	await expect(memoria(page).getByRole('listitem')).toHaveCount(1);
+	await expect(memoria(page)).toContainText('Traído con import: np.');
 	await expect(memoria(page)).toContainText('Y todo lo de sympy, que trajo import *.');
 });
 

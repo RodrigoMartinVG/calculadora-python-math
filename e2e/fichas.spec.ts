@@ -1174,6 +1174,7 @@ test('el azar se repite, y lo que cierra una clave lo abre la otra @telefono', a
 	const escena = page.locator('.escena');
 	await page.goto('fichas/generador-pseudoaleatorio/ejecutar');
 	await escena.getByRole('button', { name: '16', exact: true }).click();
+	await expect(escena).toContainText('de 52'); // ya ha llegado lo nuevo
 	await paso.press('End');
 	await expect(escena).toContainText('16 números, 16 horas distintas de 16.');
 	await escena.getByRole('button', { name: '6', exact: true }).first().click();
