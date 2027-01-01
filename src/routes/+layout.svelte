@@ -166,6 +166,38 @@
 			font-size: min((100vw - 3.6rem) / 19, 1rem);
 		}
 	}
+	/* En el laboratorio la cabecera no se va al bajar, y cada línea es una menos de código. */
+	@media (min-width: 22rem) and (max-width: 34rem) {
+		.ventana > header {
+			flex-wrap: nowrap;
+			padding: 0.25rem 0.35rem;
+		}
+		.ventana > header::before,
+		.ventana .inicio {
+			display: none;
+		}
+		.ventana a:not(.inicio) {
+			order: 0;
+			min-height: 2.75rem;
+			padding: 0 0.15rem;
+			font-size: min((100vw - 7rem) / 19, 1rem);
+		}
+		.ventana .equipo {
+			gap: 0;
+		}
+		.ventana .buscar {
+			justify-content: center;
+			width: 2.5rem;
+			padding: 0;
+			color: var(--texto);
+			background: none;
+			border-color: transparent;
+		}
+		.ventana .buscar span {
+			position: absolute;
+			clip-path: inset(50%);
+		}
+	}
 	@media (pointer: coarse) {
 		kbd {
 			display: none;

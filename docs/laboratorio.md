@@ -52,7 +52,7 @@ Hay tres niveles, y ninguna acción está fuera del suyo. Así se sabe a qué af
 
 **Buscar**, con Ctrl + K o ⌘ + K, funciona en toda la web. Encuentra cuadernos, archivos, fichas y todo lo que hay en Consulta. Desde el laboratorio, una página de Consulta se abre a la derecha, sin dejar el cuaderno.
 
-**En un teléfono se ve una zona cada vez**, y se cambia con los botones de abajo. Al escribir código aparece encima del teclado una fila con lo que más cuesta encontrar: paréntesis, corchetes, dos puntos, igual y sangría.
+**En un teléfono se ve una zona cada vez**, y se cambia con los botones de abajo. La cabecera de la web ocupa ahí una sola línea, porque no se va al bajar. Al escribir código aparece encima del teclado una fila con lo que más cuesta encontrar: paréntesis, corchetes, dos puntos, igual y sangría.
 
 ## Qué pasa en cada caso
 
