@@ -36,7 +36,7 @@ Va una entrega por etapa y en orden. Las fichas nacen completas, como en los dos
   - [x] En Consulta, los algoritmos del azar y los de resumir datos
   - [x] Una lectura de principio a fin
   - [x] Comprobar lo suyo en Chrome, en Safari y en un teléfono simulado. Lo demás lo comprueba GitHub
-- [x] Entrega 37. **La etapa 15, Movimiento**: seis fichas, los mezclados y el cierre. Por revisar
+- [x] [Entrega 37](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/50). **La etapa 15, Movimiento**: seis fichas, los mezclados y el cierre. Por revisar
   - [x] Qué lleva cada una, en [docs/recorrido.md](docs/recorrido.md#etapa-15-movimiento)
   - [x] Lo que la web tiene que aprender: animar una simulación larga, mapas de miles de puntos y números complejos como dato
   - [x] Método de Euler, con un café que se enfría
