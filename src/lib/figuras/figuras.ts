@@ -11,6 +11,7 @@ import Biseccion from './Biseccion.svelte';
 import Bosque from './Bosque.svelte';
 import Candado from './Candado.svelte';
 import Cifras from './Cifras.svelte';
+import Columpio from './Columpio.svelte';
 import Cajones from './Cajones.svelte';
 import Camino from './Camino.svelte';
 import Corro from './Corro.svelte';
@@ -866,5 +867,14 @@ export const figuras: Record<string, Figura> = {
 		componente: Miradas,
 		cabe: (r) => haySolucion(r) && Number(r.pasos[0]!.variables.pasos) <= 50,
 		aviso: 'El dibujo sale con entre 1 y 50 pasos, si se puede calcular hasta el final.'
+	},
+	simular: {
+		componente: Columpio,
+		cabe: ({ ademas, pasos }) =>
+			!!ademas &&
+			(ademas as (number | null)[][]).flat().every((uno) => uno !== null) &&
+			lista(pasos[0]!.variables.estado).length <= 4 &&
+			Number(pasos[0]!.variables.pasos) <= 200,
+		aviso: 'El dibujo sale con entre 1 y 200 pasos y hasta cuatro números en el estado.'
 	}
 };
