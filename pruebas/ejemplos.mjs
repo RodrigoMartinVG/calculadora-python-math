@@ -21,7 +21,8 @@ const RUTAS = [
 /** Los que cada vez dan otra cosa: solo se mira que no fallen. */
 const CAMBIAN = [
 	'Comparar dos métodos cuando los datos crecen',
-	'Una costumbre: medir antes de cambiar nada'
+	'Una costumbre: medir antes de cambiar nada',
+	'Una costumbre: mirar en qué se va el tiempo'
 ];
 
 process.on('uncaughtException', (error) => {
