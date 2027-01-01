@@ -97,7 +97,7 @@ Arriba, la cuenta, con una marca en el trozo que toca. Debajo, los dos montones.
 19 si fuerza[signos[-1]] > fuerza[trozo]: Arriba espera un `{signos[-1]}`, más fuerte que `{trozo}`. Ya se puede hacer.
 19: Arriba espera un `{signos[-1]}`, más débil que `{trozo}`. Tiene que seguir esperando.
 20: Coge los dos números de arriba. El primero que sale es el de la derecha.
-21: Hace {a:g} {signos[-1]} {b:g}, y deja el resultado en el montón.
+21: Hace {f"{a:g}"} {signos[-1]} {f"{b:g}"}, y deja el resultado en el montón.
 22 si trozo == ")": Ya no queda nada por hacer dentro.
 22: `{trozo}` no cierra nada.
 23: Quita la tapa.

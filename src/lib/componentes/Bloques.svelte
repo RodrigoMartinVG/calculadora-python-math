@@ -20,6 +20,7 @@
 	import Ventaja from './Ventaja.svelte';
 	import ArbolAMano from '#lib/figuras/ArbolAMano.svelte';
 	import CuadroAMano from '#lib/figuras/CuadroAMano.svelte';
+	import HuertoAMano from '#lib/figuras/HuertoAMano.svelte';
 	import MonticuloAMano from '#lib/figuras/MonticuloAMano.svelte';
 	import ReinasAMano from '#lib/figuras/ReinasAMano.svelte';
 	import RumorAMano from '#lib/figuras/RumorAMano.svelte';
@@ -41,7 +42,8 @@
 		monticulo: MonticuloAMano,
 		reinas: ReinasAMano,
 		rumor: RumorAMano,
-		cuadro: CuadroAMano
+		cuadro: CuadroAMano,
+		huerto: HuertoAMano
 	};
 </script>
 

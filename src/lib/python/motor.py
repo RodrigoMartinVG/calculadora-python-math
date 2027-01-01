@@ -131,11 +131,20 @@ def lleva_objetos(valor):
     return es_objeto(valor)
 
 
+def de_la_libreria(valor):
+    """Si su clase viene de `algoritmos` y dice cómo se escribe: `1/2` o `( x + 3 )`."""
+    suya = type(valor)
+    return suya.__module__.startswith("algoritmos") and not sin_escribir(valor)
+
+
 def por_dentro(variables):
-    """Un objeto se enseña por dentro, con los nombres del código: `self.num`, `self.den`."""
+    """Un objeto se enseña por dentro, con los nombres del código: `self.num`, `self.den`.
+
+    Si su clase no está a la vista, sino en la librería, se enseña como se escribe.
+    """
     vistas = {}
     for nombre, valor in variables.items():
-        if es_objeto(valor):
+        if es_objeto(valor) and not de_la_libreria(valor):
             vistas |= {f"{nombre}.{suyo}": nombrado(uno) for suyo, uno in vars(valor).items()}
         else:
             vistas[nombre] = en_corto(valor)
@@ -929,9 +938,14 @@ def coincide(valor, esperado):
     if lleva_objetos(valor):
         return texto(valor) == esperado.strip()
     # Un tercio no es ningún decimal: `1/3` se compara por cómo se lee.
-    return en_corto(valor) == esperado.strip() or iguales(
-        valor, eval(esperado, {"math": math, **CONOCIDAS})
-    )
+    if en_corto(valor) == esperado.strip():
+        return True
+    try:
+        return iguales(valor, eval(esperado, {"math": math, **CONOCIDAS}))
+    except NameError:
+        if esperado.startswith("( "):  # se esperaba una fórmula, `( x + 3 )`, y ha dado otra cosa
+            return False
+        raise
 
 
 def pedir_casos(fuente, casos, archivos=None, propios=()):

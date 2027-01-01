@@ -131,7 +131,7 @@ class Variante:
         Las que no devuelven lo mismo que la oficial, cómo se comparan.
         """
         if "compara" in self.datos:
-            return eval(self.datos["compara"], {"una": una, "otra": otra})
+            return eval(self.datos["compara"], vars(algoritmos) | {"una": una, "otra": otra})
         if "margen" in self.datos and una is not None and otra is not None:
             margen = float(self.datos["margen"])
             if isinstance(una, list):
@@ -318,10 +318,12 @@ def test_las_preguntas_se_contestan_con_lo_que_pasa_despues(ficha):
         return {k: valer(v, sabe) for k, v in exacto.items()} | señalados
 
     def valer(escrito, sabe):
-        """Una fórmula con letras, como `( x + 3 )`, se queda como está: aquí la x no vale nada."""
+        """Una fórmula, como `( x + 3 )` o `( 2 * 3 )`, se queda como está: no se calcula."""
+        if escrito.startswith("( "):
+            return escrito
         try:
             return eval(escrito, sabe)
-        except NameError:
+        except NameError:  # una lista con fórmulas dentro
             return escrito
 
     def luego(linea):

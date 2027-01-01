@@ -72,7 +72,7 @@
 	alTocar={alCambiar && !alElegir
 		? (texto, id) => {
 				if (texto === '+' || texto === '*')
-					alCambiar([JSON.stringify(escribirFormula(cambiarSigno(entera, id))), primero.x!], fin);
+					alCambiar([JSON.stringify(escribirFormula(cambiarSigno(entera, id)))], fin);
 			}
 		: undefined}
 />

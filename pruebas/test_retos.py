@@ -153,6 +153,9 @@ IGUALES = {
 IGUALES_PROBLEMAS = {
     # Un número más de los que hacen falta.
     "valen_lo_mismo": {"range(equis + 1) → range(equis + 2)"},
+    "es_su_derivada": {"range(10) → range(9)", "range(10) → range(11)"},
+    # Con seis o siete pasos ya no se mueve. Veinte son de sobra.
+    "donde_vale_cero": {"range(20) → range(19)", "range(20) → range(21)"},
     # Los signos quedan en el mismo orden, de menos a más fuerte.
     "con_parentesis": {
         f"fuerza = {SIN_POTENCIA} → fuerza = {SIN_POTENCIA | cambio}"

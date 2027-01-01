@@ -59,6 +59,8 @@ PALABRAS = {
     ast.Continue: "continue",
     ast.Break: "break",
     ast.AnnAssign: "El tipo de un dato",
+    ast.Match: "match",
+    ast.MatchClass: "case Suma(a=a, b=b)",
     ast.IfExp: "elegir en una línea",
 }
 # Lo que se entiende sin explicarlo: nombres, números, sumar y restar.
@@ -77,6 +79,8 @@ SIN_EXPLICAR += (
     ast.Slice,
     ast.comprehension,
     ast.ExceptHandler,
+    ast.match_case,
+    ast.MatchAs,
 )
 
 
