@@ -1,10 +1,11 @@
 """Qué clase de cosa es un valor, para saber qué se puede hacer con él en la memoria.
 
-Las listas y las matrices de números corrientes ya las reconoce `forma`, que también usan las
-fichas. Aquí está lo demás: lo exacto, lo de sympy y numpy, los conjuntos, las parejas…
+`forma`, en `motor.py`, dice cuáles se pueden escribir como dato de una ficha, y son pocas. Aquí
+caben todas las del laboratorio, también las de sympy y numpy.
 """
 
 import cmath
+import math
 from fractions import Fraction
 
 from vistas import MAX_FORMULA, formula, libreria
@@ -35,7 +36,7 @@ def que_es(valor, escrito, nombres):
 
 def de_python(valor):
     if type(valor) is float:
-        return {"clase": "decimal"} if valor - valor == 0 else None  # ni infinito ni nan
+        return {"clase": "decimal"} if math.isfinite(valor) else None
     if isinstance(valor, Fraction):
         return {"clase": "fraccion"}
     if type(valor) is complex:
@@ -59,9 +60,7 @@ def de_sympy(valor, escrito, nombres):
         return matriz("sympy", filas, valor.shape) | latex(valor, escrito)
     if isinstance(valor, sympy.Expr) and not isinstance(valor, sympy.Symbol):
         if not valor.free_symbols:
-            if not valor.is_number or not valor.is_finite:
-                return None
-            if valor.is_real is None:
+            if not valor.is_number or not valor.is_finite or valor.is_real is None:
                 return None
             clase = "exacto" if valor.is_real else "exacto_complejo"
             suyas = {} if valor.is_real else {"partes": partes([valor])}
