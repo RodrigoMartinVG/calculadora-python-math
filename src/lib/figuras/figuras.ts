@@ -48,6 +48,7 @@ import Mapa from './Mapa.svelte';
 import Maximo from './Maximo.svelte';
 import Mergesort from './Mergesort.svelte';
 import Mesas from './Mesas.svelte';
+import Miradas from './Miradas.svelte';
 import Mitades from './Mitades.svelte';
 import Monedas from './Monedas.svelte';
 import Monton from './Monton.svelte';
@@ -860,5 +861,10 @@ export const figuras: Record<string, Figura> = {
 		componente: Cuestas,
 		cabe: (r) => haySolucion(r) && Number(r.pasos[0]!.variables.pasos) <= 100,
 		aviso: 'El dibujo sale con entre 1 y 100 pasos, si se puede calcular hasta el final.'
+	},
+	runge_kutta: {
+		componente: Miradas,
+		cabe: (r) => haySolucion(r) && Number(r.pasos[0]!.variables.pasos) <= 50,
+		aviso: 'El dibujo sale con entre 1 y 50 pasos, si se puede calcular hasta el final.'
 	}
 };
