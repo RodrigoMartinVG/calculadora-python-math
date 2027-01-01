@@ -47,7 +47,7 @@ Ninguna ficha da por hecho que lo hiciste. No es la primera puerta: es una ayuda
 
 De lo que más se nota a lo más fino.
 
-- [x] **T1. Lo que hoy no se explica en ningún sitio,** en Consulta. Sirve con tour o sin él
+- [x] **T1. Lo que hoy no se explica en ningún sitio,** en Consulta. Es la [entrega 44](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/57). Sirve con tour o sin él
   - [x] Leer un error: se empieza por la última línea. Llegó con el buscador, que no lo encontraba
   - [x] Los tipos: por qué `3` y `'3'` no son lo mismo. También
   - [x] Dentro y fuera de una función: qué se ve desde cada lado, y cómo se cambia algo de fuera
