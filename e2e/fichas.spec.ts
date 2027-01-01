@@ -1053,6 +1053,7 @@ test('una foto torcida se endereza, y una aplastada no tiene vuelta @telefono', 
 
 	await page.goto('fichas/potencia-de-matrices/ejecutar');
 	await escena.getByRole('button', { name: '20', exact: true }).click();
+	await expect(page.locator('.resultado')).toContainText(', 20) =');
 	await paso.press('End');
 	await expect(escena).toContainText('7 productos. De noche en noche serían 20.');
 	expect(await fuera(page)).toEqual([]);

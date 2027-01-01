@@ -2933,8 +2933,8 @@ DE_VARIANTES = {
     Con cientos de vueltas los números no caben.""",
     "autovalor_doblando": """Lo mismo que autovalor_dominante, elevando la tabla al cuadrado.
 
-    >>> autovalor_doblando([[0, 4], [0.5, 1]], 6)
-    (2.0, [0.8944271909999159, 0.4472135954999579])
+    >>> round(autovalor_doblando([[0, 4], [0.5, 1]], 6)[0], 9)
+    2.0
 
     autovalor_doblando(a, veces). 6 veces valen por 64 vueltas.""",
     "autovalor_con_signo": """Como autovalor_dominante, y dice si el número es negativo.

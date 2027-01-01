@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import { globSync, readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
@@ -233,6 +234,32 @@ test('el problema de una etapa se resuelve en el laboratorio', async ({ page }) 
 	await page.goto('aprender/3');
 	await expect(page.getByText('Resuelto', { exact: true })).toBeVisible();
 });
+
+/** El Python de la web es más lento que el del ordenador, y se para con menos: se prueba aquí. */
+for (const ruta of globSync('fichas/etapa-*/cierre.md').sort()) {
+	const etapa = /etapa-(\d+)/.exec(ruta)![1]!;
+	test(`la solución del cierre de la etapa ${etapa} funciona en la web`, async ({ page }) => {
+		const solucion = /```solucion\n(.*?)\n```/s.exec(readFileSync(ruta, 'utf8'))![1]!;
+		await page.goto(`aprender/${etapa}`);
+		// La primera vez puede que la página todavía no conteste.
+		await expect(async () => {
+			await page.getByRole('button', { name: 'Resolver en el laboratorio' }).click();
+			await expect(page).toHaveURL(/laboratorio/, { timeout: 2000 });
+		}).toPass();
+		// Los dos primeros no traen datos, y el cuaderno se abre vacío.
+		const vacio = page.getByRole('button', { name: /^Probar un algoritmo/ });
+		await expect(codigo(page, 1).or(vacio)).toBeVisible();
+		if (await vacio.isVisible()) {
+			await vacio.click();
+			await panel(page, 'Problema').click();
+		}
+		await codigo(page, 1).fill(solucion);
+		await ejecutar(page, 1);
+		await expect(bloque(page, 1).locator('.orden')).toContainText('[1]');
+		await page.getByRole('button', { name: 'Comprobar' }).click();
+		await expect(page.getByText(/^Sí: respuesta vale/)).toBeVisible();
+	});
+}
 
 test('mide lo que tarda cada método', async ({ page }) => {
 	await page.goto('fichas/subarreglo-maximo/entender');

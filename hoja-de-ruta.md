@@ -63,6 +63,7 @@ Va una entrega por etapa y en orden. Las fichas nacen completas, como en los dos
   - [x] Seis problemas mezclados, y el cierre: tres notas en un octavo de segundo
   - [x] Una lectura de principio a fin
   - [x] Un fallo antiguo que salió al probar: en un teléfono, las tablas anchas de los textos no se podían recorrer con el teclado
+  - [x] Una prueba nueva resuelve los dieciséis cierres en el laboratorio de la web. Antes solo se comprobaban con el Python del ordenador
   - [x] Comprobar lo suyo en Chrome, en Safari y en un teléfono simulado. Lo demás lo comprueba GitHub
 - [ ] Recoger lo que digas del bloque
 

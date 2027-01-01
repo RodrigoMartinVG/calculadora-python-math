@@ -182,6 +182,8 @@ IGUALES_PROBLEMAS = {
         "range(1, len(senal) // 2) → range(0, len(senal) // 2)",
         "40 <= por_minuto[k] <= 200 → 39 <= por_minuto[k] <= 200",
         "40 <= por_minuto[k] <= 200 → 40 <= por_minuto[k] <= 201",
+        # El espejo queda siempre por encima de 200.
+        "range(1, len(senal) // 2) → range(1, len(senal) // 1)",
     },
     # Otra vez el espejo.
     "melodia": {"range(1, largo // 2 + 1) → range(1, largo // 2 + 2)"},

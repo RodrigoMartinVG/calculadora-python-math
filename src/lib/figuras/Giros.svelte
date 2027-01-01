@@ -239,11 +239,15 @@
 	}
 	label {
 		display: grid;
-		grid-template-columns: 6.5rem 1fr 1.5rem;
+		grid-template-columns: 6.5rem minmax(0, 1fr) 1.5rem;
 		align-items: center;
 		gap: 0.5rem;
 		font-size: 0.8125rem;
 		color: var(--gris);
+	}
+	input {
+		width: 100%;
+		min-width: 0;
 	}
 	output {
 		font-family: var(--mono);
