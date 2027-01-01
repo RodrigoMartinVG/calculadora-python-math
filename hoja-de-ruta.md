@@ -11,7 +11,7 @@ El recorrido de Aprender está escrito entero. Lo que sigue son otras dos cosas,
 | Hoja | Para qué | Avance |
 |---|---|---|
 | **Aprender**, en esta misma | Aprender a programar con 91 algoritmos | 91 de 91 fichas, por revisar |
-| [**La calculadora**](hoja-de-ruta-calculadora.md) | Tener un resultado sin buscar cómo se escribe | 4 de 7, y espera tu prueba |
+| [**La calculadora**](hoja-de-ruta-calculadora.md) | Tener un resultado sin buscar cómo se escribe | 4 de 7 |
 | [**El tour de Python**](hoja-de-ruta-tour.md) | Un paseo corto por el lenguaje | 0 de 6 |
 
 **En qué orden:** primero la calculadora, que ya tiene su pantalla, con Matrices y Fórmulas. El tour empieza mientras la pruebas, y lo que apuntes decide cómo son las demás áreas.

@@ -62,7 +62,7 @@ Una puerta nueva, **Calculadora**, al lado de Aprender, Laboratorio y Consulta. 
   - [x] Los datos de una función por su nombre: `np.linspace(0, 1, nu…` da `num=`
   - [x] Se acepta también con Intro, y los paréntesis se cierran solos
   - [x] Casi cien casos que se comprueban solos, y una lista de nombres que avisa si deja de ser verdad
-- [x] **[C4. La Calculadora, con Matrices y Fórmulas](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/56).** Son las dos áreas más distintas: si la pantalla sirve para las dos, sirve para las demás. **Aquí la pruebas tú,** con cuentas de las que haces de verdad
+- [x] **C4. La Calculadora, con Matrices y Fórmulas.** Es la [entrega 43](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/56). Son las dos áreas más distintas: si la pantalla sirve para las dos, sirve para las demás. **Aquí la pruebas tú,** con cuentas de las que haces de verdad
   - [x] Cómo es la pantalla y qué hace cada cosa, en [docs/calculadora.md](docs/calculadora.md)
   - [x] Escribir como en papel, viendo qué se ha entendido
   - [x] Las operaciones con matrices y con fórmulas, cada una con sus cuatro pruebas
