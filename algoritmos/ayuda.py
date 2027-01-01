@@ -636,8 +636,8 @@ AYUDA = {
     No va por el camino más corto.""",
     "componentes": """Los grupos de una red que no están unidos entre sí: componentes(red).
 
-    >>> componentes({"A": ["B"], "B": ["A"], "C": []})
-    [{'A', 'B'}, {'C'}]
+    >>> componentes({1: [2], 2: [1], 3: []})
+    [{1, 2}, {3}]
 
     Las uniones tienen que ir en los dos sentidos. Si no, componentes_ida_y_vuelta.""",
     "mapa": """Una red en la que cada tramo cuesta algo: mapa(carreteras).
@@ -648,7 +648,7 @@ AYUDA = {
     Es lo que recibe dijkstra.""",
     "dijkstra": """Lo que cuesta llegar a cada punto por el mejor camino: dijkstra(red, inicio).
 
-    >>> dijkstra(mapa([["A", "B", 5], ["B", "C", 3], ["A", "C", 9]]), "A")
+    >>> dijkstra({"A": {"B": 5, "C": 9}, "B": {"C": 3}, "C": {}}, "A")
     {'A': 0, 'B': 5, 'C': 8}
 
     Con tramos negativos se equivoca: dijkstra_corrigiendo. Para ir a un solo sitio en un mapa
@@ -2101,7 +2101,9 @@ DE_VARIANTES = {
     "reinas_revisando": """Las reinas, mirando antes si las que le dan ya se atacan.
 
     >>> print(reinas_revisando(5, [0, 1]))
-    None""",
+    None
+
+    Si se sabe que las que le dan valen, reinas hace lo mismo.""",
     "ataques": """Cuántas reinas atacan a la de esa fila si se pone en esa columna.
 
     >>> ataques([0, 1, 3], 0, 0)
@@ -2117,7 +2119,9 @@ DE_VARIANTES = {
     "grafo_buscando": """Una red, releyendo todas las parejas para cada uno.
 
     >>> grafo_buscando([["Ana", "Leo"], ["Leo", "Eva"]])
-    {'Ana': ['Leo'], 'Leo': ['Ana', 'Eva'], 'Eva': ['Leo']}""",
+    {'Ana': ['Leo'], 'Leo': ['Ana', 'Eva'], 'Eva': ['Leo']}
+
+    Con miles de parejas tarda mucho más que grafo, y da lo mismo.""",
     "grafo_en_tabla": """Una red en una tabla de unos y ceros, con los nombres aparte.
 
     >>> grafo_en_tabla([["Ana", "Leo"], ["Leo", "Eva"]])
@@ -2139,11 +2143,15 @@ DE_VARIANTES = {
     "distancias_corrigiendo": """A cuántos pasos está cada punto, repasando hasta que nada cambie.
 
     >>> distancias_corrigiendo({"A": ["B"], "B": ["A", "C"], "C": ["B"]}, "A")
-    {'A': 0, 'B': 1, 'C': 2}""",
+    {'A': 0, 'B': 1, 'C': 2}
+
+    Repasa la red entera muchas veces. distancias mira a cada uno una vez.""",
     "distancias_por_dias": """A cuántos pasos está cada punto, paso a paso y sin cola.
 
     >>> distancias_por_dias({"A": ["B"], "B": ["A", "C"], "C": ["B"]}, "A")
-    {'A': 0, 'B': 1, 'C': 2}""",
+    {'A': 0, 'B': 1, 'C': 2}
+
+    Como distancias, no da a quien no se llega.""",
     "distancia_por_los_dos_lados": """Los pasos entre dos puntos, saliendo de los dos a la vez.
 
     >>> distancia_por_los_dos_lados({"A": ["B"], "B": ["A", "C"], "C": ["B"]}, "A", "C")
@@ -2156,10 +2164,18 @@ DE_VARIANTES = {
     {'A': 0, 'B': 1}
 
     Para redes de un solo sentido, como los enlaces de una página a otra.""",
+    "recorrer_en_lista": """Lo mismo que recorrer, ya guardado en una lista.
+
+    >>> recorrer_en_lista({"A": ["B", "C"], "B": ["A"], "C": ["A"]}, "A")
+    ['A', 'C', 'B']
+
+    Se puede usar las veces que haga falta. Hasta que no acaba con la red entera, no da nada.""",
     "recorrer_en_anchura": """Visita una red por cercanía: primero los vecinos, después los suyos.
 
     >>> list(recorrer_en_anchura({"A": ["B", "C"], "B": ["A"], "C": ["A"]}, "A"))
-    ['A', 'B', 'C']""",
+    ['A', 'B', 'C']
+
+    Entrega de uno en uno, y se gasta: para usarlo dos veces, list.""",
     "recorrer_llamandose": """Visita una red hasta el fondo, llamándose a sí misma.
 
     >>> list(recorrer_llamandose({"A": ["B", "C"], "B": ["A"], "C": ["A"]}, "A", set()))
@@ -2168,8 +2184,10 @@ DE_VARIANTES = {
     El último dato son los visitados: al empezar, ninguno. Con un camino de mil puntos, falla.""",
     "componentes_pintando": """Los grupos de una red, pintando cada uno como su vecino.
 
-    >>> componentes_pintando({"A": ["B"], "B": ["A"], "C": []})
-    [{'A', 'B'}, {'C'}]""",
+    >>> componentes_pintando({1: [2], 2: [1], 3: []})
+    [{1, 2}, {3}]
+
+    En una red larga repasa muchas veces lo mismo. componentes, no.""",
     "jefe": """Quién representa al grupo de un punto: jefe(jefes, punto).
 
     >>> jefe({"A": "A", "B": "A", "C": "B"}, "C")
@@ -2178,23 +2196,26 @@ DE_VARIANTES = {
     De camino va acortando las cadenas: cambia el diccionario que recibe.""",
     "componentes_uniendo": """Los grupos de una red, uniendo los de cada dos vecinos.
 
-    >>> componentes_uniendo({"A": ["B"], "B": ["A"], "C": []})
-    [{'A', 'B'}, {'C'}]
+    >>> componentes_uniendo({1: [2], 2: [1], 3: []})
+    [{1, 2}, {3}]
 
     La idea sirve también si las uniones van llegando de una en una.""",
     "componentes_ida_y_vuelta": """Los grupos en los que se puede ir y volver, con flechas.
 
-    >>> componentes_ida_y_vuelta({"A": ["B"], "B": ["A", "C"], "C": []})
-    [{'A', 'B'}, {'C'}]""",
+    >>> componentes_ida_y_vuelta({1: [2], 2: [1, 3], 3: []})
+    [{1, 2}, {3}]
+
+    Todos los puntos tienen que estar en el diccionario, aunque su lista
+    esté vacía. Si no, KeyError.""",
     "dijkstra_sin_monton": """Lo que cuesta llegar a cada punto, buscando el menor cada vez.
 
-    >>> dijkstra_sin_monton(mapa([["A", "B", 5], ["B", "C", 3], ["A", "C", 9]]), "A")
+    >>> dijkstra_sin_monton({"A": {"B": 5, "C": 9}, "B": {"C": 3}, "C": {}}, "A")
     {'A': 0, 'B': 5, 'C': 8}
 
     Es como se publicó en 1959. Con pocos puntos va igual de bien.""",
     "dijkstra_minuto_a_minuto": """Lo que cuesta llegar a cada punto, con un reloj.
 
-    >>> dijkstra_minuto_a_minuto(mapa([["A", "B", 5], ["B", "C", 3], ["A", "C", 9]]), "A")
+    >>> dijkstra_minuto_a_minuto({"A": {"B": 5, "C": 9}, "B": {"C": 3}, "C": {}}, "A")
     {'A': 0, 'B': 5, 'C': 8}
 
     Solo con números enteros, de 1 en adelante, y no muy grandes.""",

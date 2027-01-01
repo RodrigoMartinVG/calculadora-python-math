@@ -32,9 +32,9 @@
 			};
 		})
 	);
-	/** De una clase se prueba una expresión entera. */
-	const entera = $derived(esClase(funcion));
 	const primera = $derived(acierta[0]!.expresion);
+	/** De una clase se prueba una expresión entera. Y con `yield`, también: `list(recorrer(…))`. */
+	const entera = $derived(esClase(funcion) || !primera.startsWith(`${funcion}(`));
 	const ejemplo = $derived(entera ? primera : primera.slice(funcion.length + 1, -1));
 
 	let datos = $state('');

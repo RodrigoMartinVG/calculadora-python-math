@@ -1,7 +1,7 @@
 # Combinaciones y azar
 
 resumen: De cuántas formas puede pasar algo, cuál es la mejor, y probarlo tirando los dados.
-algoritmos: pascal, factorial, permutaciones, subconjuntos, fibonacci, particiones, monedas, azar
+algoritmos: pascal, factorial, permutaciones, subconjuntos, cabe, reinas, fibonacci, particiones, monedas, azar
 librerias: random, itertools, math
 
 Hay dos maneras de saber qué probabilidad tiene algo: contar todos los casos, o repetirlo muchas veces y ver cuántas sale. Con el ordenador se pueden hacer las dos y comparar.

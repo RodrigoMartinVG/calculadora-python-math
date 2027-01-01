@@ -274,6 +274,9 @@ def test_cada_paso_tiene_su_frase(ficha):
             elif "devuelve" in paso and (paso["frase"] or siempre or expresion == ficha.ejemplo):
                 assert paso["frase"], (expresion, "la última")
                 valor = paso["devuelve"]
+                if motor.entrega(fuente, ficha.datos["funcion"]):  # no devuelve: va entregando
+                    assert paso["frase"].startswith("Ha terminado. ")
+                    continue
                 if valor.startswith("{") and "[" in valor:  # una red, tampoco
                     valor = f"un diccionario con {valor.count('[')} listas"
                 if valor.startswith("[["):  # una tabla no se lee en una frase: se dice cuánto mide
@@ -405,7 +408,11 @@ def par(request):
     return request.param
 
 
-def de_ejemplo(ejemplo, azar):
+def nombres_de(red):
+    return list(dict.fromkeys(re.findall(r'"([^"]+)"', red)))
+
+
+def de_ejemplo(ejemplo, azar, todos=()):
     """Datos parecidos a uno de ejemplo: funciones, matrices de cualquier medida, listas…"""
     if ejemplo.startswith("lambda x, y"):
         # Las tres reparten en grupos: la década, el resto y ser iguales.
@@ -416,18 +423,20 @@ def de_ejemplo(ejemplo, azar):
     if ejemplo.startswith("{"):
         return [{}]
     if ejemplo.startswith('"'):
+        for otro in todos:
+            if otro.startswith('[["') and ejemplo in otro:
+                return nombres_de(otro)
         if len(ejemplo) == 3:
             return ["A", "B", "C"]
         return ["".join(azar.choices("abc", k=largo % 7)) for largo in range(70)]
     if ejemplo.startswith('[["'):
-        # Redes de cinco nombres, todos unidos a alguien. Las carreteras llevan también los minutos.
-        con_minutos = type(ast.literal_eval(ejemplo)[0][-1]) is int
-        redes = [[azar.sample("abcde", 2) for _ in range(cuantas % 8)] for cuantas in range(160)]
+        # Redes con los mismos nombres, todos unidos a alguien. Las carreteras llevan los minutos.
+        con_minutos, nombres = type(ast.literal_eval(ejemplo)[0][-1]) is int, nombres_de(ejemplo)
+        redes = [[azar.sample(nombres, 2) for _ in range(cuantas % 8)] for cuantas in range(160)]
         for red in redes:
-            sueltos = [
-                nombre for nombre in "abcde" if nombre not in {x for dos in red for x in dos}
-            ]
-            red += [[nombre, azar.choice("abcde".replace(nombre, ""))] for nombre in sueltos]
+            unidos = {nombre for pareja in red for nombre in pareja}
+            for nombre in [nombre for nombre in nombres if nombre not in unidos]:
+                red.append([nombre, azar.choice([otro for otro in nombres if otro != nombre])])
         return [
             [[*dos, azar.randint(1, 9)] if con_minutos else dos for dos in red] for red in redes
         ]
@@ -468,7 +477,7 @@ def test_una_variante_hace_lo_mismo_con_los_datos_que_dice(par):
         )
     )
     azar, probados = random.Random(1), 0
-    al_azar = [de_ejemplo(ejemplo, azar) for ejemplo in ejemplos[:pide]]
+    al_azar = [de_ejemplo(ejemplo, azar, ejemplos) for ejemplo in ejemplos[:pide]]
     # Casi ninguna lista al azar son monedas de verdad: después, las listas que se enseñan.
     ensenan = zip(*map(separar_datos, variante.datos["datos"].split("; ")), strict=True)
     ensenadas = [

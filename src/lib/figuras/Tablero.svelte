@@ -65,7 +65,13 @@
 		{/each}
 		<svg viewBox="0 0 {n} {n}" aria-hidden="true">
 			{#each rayas as [una, otra] (`${una.f},${una.c},${otra.f},${otra.c}`)}
-				<line x1={una.c + 0.5} y1={una.f + 0.5} x2={otra.c + 0.5} y2={otra.f + 0.5} />
+				{const corta = $derived(0.34 / Math.hypot(otra.c - una.c, otra.f - una.f))}
+				<line
+					x1={una.c + 0.5 + (otra.c - una.c) * corta}
+					y1={una.f + 0.5 + (otra.f - una.f) * corta}
+					x2={otra.c + 0.5 - (otra.c - una.c) * corta}
+					y2={otra.f + 0.5 - (otra.f - una.f) * corta}
+				/>
 			{/each}
 		</svg>
 	</div>
@@ -118,13 +124,13 @@
 	}
 	.casilla.gris::before {
 		content: '';
-		width: 30%;
-		height: 30%;
-		background: linear-gradient(45deg, transparent 45%, var(--tenue) 45% 55%, transparent 55%);
+		width: calc(var(--lado) * 0.36);
+		height: calc(var(--lado) * 0.36);
+		background: linear-gradient(45deg, transparent 42%, var(--tenue) 42% 58%, transparent 58%);
 	}
-	.casilla :global(svg) {
-		width: 62%;
-		height: 62%;
+	.casillas .casilla :global(svg.lucide-icon) {
+		width: calc(var(--lado) * 0.62);
+		height: calc(var(--lado) * 0.62);
 		animation: llega 0.3s var(--curva);
 	}
 	.casilla.fija {

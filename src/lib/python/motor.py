@@ -25,7 +25,7 @@ import algoritmos
 
 ARCHIVO = "<ficha>"
 LIMITE = 1_000_000  # líneas ejecutadas antes de detenerse
-MAX_PASOS = 2000  # pasos que se guardan para mostrarlos
+MAX_PASOS = 2500  # pasos que se guardan para mostrarlos: caben ocho reinas enteras, con 2312
 MAX_VUELTAS = 200  # vueltas que se guardan para la tabla
 HONDO = 100  # llamadas esperando a partir de las que hay que cuidar el sitio
 MAX_ELEMENTOS = 120  # listas más largas se muestran abreviadas
@@ -185,6 +185,17 @@ def metodo_de(nodo):
 
 def es_clase(fuente, nombre):
     return any(isinstance(n, ast.ClassDef) and n.name == nombre for n in ast.parse(fuente).body)
+
+
+def entrega(fuente, nombre):
+    """Si es una función con `yield`. Lo que da no es un valor: hay que pedírselo, con `list`."""
+    suya = [n for n in ast.parse(fuente).body if getattr(n, "name", None) == nombre]
+    return any(isinstance(n, ast.Yield | ast.YieldFrom) for f in suya for n in ast.walk(f))
+
+
+def se_escribe_entera(fuente, nombre):
+    """Si para usarla no bastan los datos entre paréntesis: `Fraccion(1, 2) - Fraccion(1, 3)`."""
+    return es_clase(fuente, nombre) or entrega(fuente, nombre)
 
 
 def llenar(plantilla, datos):
@@ -941,9 +952,9 @@ def parametros(fuente, funcion):
 def llamar(oficial, funcion, datos):
     """La llamada con esos datos, `f(3, 4)`, o None si no son los que pide la función.
 
-    Con una clase se escribe la expresión entera: `Fraccion(1, 2) - Fraccion(1, 3)`.
+    Con una clase se escribe la expresión entera, y con las que llevan `yield`, también.
     """
-    if es_clase(oficial, funcion):
+    if se_escribe_entera(oficial, funcion):
         try:
             usa = {n.id for n in ast.walk(ast.parse(datos, mode="eval")) if isinstance(n, ast.Name)}
         except SyntaxError:
@@ -1008,7 +1019,7 @@ def pedir_romper(rota, oficial, funcion, datos, vale):
     expresion = llamar(oficial, funcion, datos)
     if not expresion:
         return {"mal": "datos"}
-    if not es_clase(oficial, funcion):
+    if not se_escribe_entera(oficial, funcion):
         pide = ast.unparse(parametros(oficial, funcion))
         try:
             datos = expresion[len(funcion) + 1 : -1]
@@ -1018,6 +1029,8 @@ def pedir_romper(rota, oficial, funcion, datos, vale):
         if not cumple:
             return {"mal": "vale"}
     e, mal = segun(oficial, expresion)
+    if inspect.isgenerator(e.valor):  # le falta `list`: así no hay nada que comparar
+        return {"mal": "datos"}
     if mal == "falla" and se_detiene(oficial, e.error):
         r = Ejecucion(rota, expresion)
         tipo = e.error["tipo"]

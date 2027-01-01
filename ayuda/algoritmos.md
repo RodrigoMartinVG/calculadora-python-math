@@ -1434,3 +1434,151 @@ los_menores(precios, 2), heapq.nsmallest(2, precios), heapq.nlargest(2, precios)
 ```salida
 ([2, 3], [2, 3], [9, 7])
 ```
+
+## cabe
+
+recibe: una lista con la columna de cada reina puesta, y la columna que se quiere probar en la fila siguiente
+da: `True` o `False`
+
+```python
+puestas = [0, 2]
+cabe([0], 2), [columna for columna in range(4) if cabe(puestas, columna)]
+```
+
+```salida
+(True, [])
+```
+
+## reinas
+
+recibe: el tamaño del tablero y una lista con las reinas que ya están puestas, vacía si no hay ninguna
+da: una lista con la columna de cada reina, o `None` si no se puede
+
+Python no la trae. Los problemas con reglas se escriben para `milp`, de SciPy, que busca la solución.
+
+```python
+tablero = reinas(6, [])
+for columna in tablero:
+    print("." * columna + "R" + "." * (5 - columna))
+print(reinas(3, []), reinas(4, [1]))
+```
+
+```salida
+.R....
+...R..
+.....R
+R.....
+..R...
+....R.
+None [1, 3, 0, 2]
+```
+
+## grafo
+
+recibe: una lista de parejas
+da: un diccionario con los vecinos de cada uno
+
+En `networkx` es `nx.Graph(conexiones)`.
+
+```python
+import networkx as nx
+
+conexiones = [["Ana", "Leo"], ["Leo", "Eva"]]
+grafo(conexiones), nx.to_dict_of_lists(nx.Graph(conexiones))
+```
+
+```salida
+({'Ana': ['Leo'], 'Leo': ['Ana', 'Eva'], 'Eva': ['Leo']}, {'Ana': ['Leo'], 'Leo': ['Ana', 'Eva'], 'Eva': ['Leo']})
+```
+
+## distancias
+
+recibe: un diccionario con los vecinos de cada uno, y desde dónde se empieza
+da: un diccionario con los pasos que hay hasta cada uno al que se llega
+
+En `networkx` es `nx.single_source_shortest_path_length(red, inicio)`.
+
+```python
+import networkx as nx
+
+conexiones = [["Ana", "Leo"], ["Leo", "Eva"], ["Eva", "Hugo"], ["Ana", "Hugo"]]
+suyas = nx.single_source_shortest_path_length(nx.Graph(conexiones), "Ana")
+distancias(grafo(conexiones), "Ana"), dict(suyas) == distancias(grafo(conexiones), "Ana")
+```
+
+```salida
+({'Ana': 0, 'Leo': 1, 'Hugo': 1, 'Eva': 2}, True)
+```
+
+## recorrer
+
+recibe: un diccionario con los vecinos de cada uno, y desde dónde se empieza
+da: los puntos, de uno en uno y sin repetir, yendo hasta el fondo antes de volver
+
+Entrega de uno en uno y se gasta. Para tenerlos todos, `list(recorrer(red, inicio))`. En `networkx` es `nx.dfs_preorder_nodes(red, inicio)`, que puede elegir otra salida en cada cruce.
+
+```python
+import networkx as nx
+
+red = grafo([["A", "B"], ["A", "C"], ["B", "D"], ["C", "E"]])
+list(recorrer(red, "A")), list(nx.dfs_preorder_nodes(nx.Graph(red), "A"))
+```
+
+```salida
+(['A', 'C', 'E', 'B', 'D'], ['A', 'B', 'D', 'C', 'E'])
+```
+
+## componentes
+
+recibe: un diccionario con los vecinos de cada uno
+da: una lista con un conjunto por grupo
+
+En `networkx` es `nx.connected_components(red)`.
+
+```python
+import networkx as nx
+
+red = grafo([["Ana", "Leo"], ["Hugo", "Luz"], ["Leo", "Eva"]])
+suyas = list(nx.connected_components(nx.Graph(red)))
+[sorted(grupo) for grupo in componentes(red)], componentes(red) == suyas
+```
+
+```salida
+([['Ana', 'Eva', 'Leo'], ['Hugo', 'Luz']], True)
+```
+
+## mapa
+
+recibe: una lista con dos sitios y lo que cuesta ir de uno a otro, por cada tramo
+da: un diccionario con los vecinos de cada uno y lo que cuesta llegar a ellos
+
+En `networkx` se añaden con `.add_weighted_edges_from(carreteras)`.
+
+```python
+red = mapa([["casa", "plaza", 4], ["casa", "parque", 1]])
+red, red["casa"]["parque"]
+```
+
+```salida
+({'casa': {'plaza': 4, 'parque': 1}, 'plaza': {'casa': 4}, 'parque': {'casa': 1}}, 1)
+```
+
+## dijkstra
+
+recibe: un diccionario con los vecinos de cada uno y lo que cuesta llegar a ellos, y desde dónde se empieza
+da: un diccionario con lo que cuesta llegar a cada sitio, del más cercano al más lejano
+
+En `networkx` es `nx.single_source_dijkstra_path_length(red, inicio)`. Con miles de sitios, `dijkstra`, de `scipy.sparse.csgraph`.
+
+```python
+import networkx as nx
+
+carreteras = [["casa", "plaza", 4], ["casa", "parque", 1], ["parque", "plaza", 2]]
+suya = nx.Graph()
+suya.add_weighted_edges_from(carreteras)
+dijkstra(mapa(carreteras), "casa"), nx.single_source_dijkstra_path_length(suya, "casa")
+```
+
+```salida
+({'casa': 0, 'parque': 1, 'plaza': 3}, {'casa': 0, 'parque': 1, 'plaza': 3})
+```

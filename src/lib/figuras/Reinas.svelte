@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { PropsFigura } from './figuras.ts';
-	import { entero, leer, lista } from './numeros.ts';
+	import { cifras, leer, lista } from './numeros.ts';
 	import Tablero, { seAtacan, type Reina } from './Tablero.svelte';
 	import Tamano from './Tamano.svelte';
 
@@ -31,8 +31,15 @@
 	const mira = $derived(
 		paso.linea === 12 && columna !== null ? { f: fila, c: columna } : undefined
 	);
-	/** Quien ataca la casilla que se prueba: la primera que encuentra `cabe`. */
+	/** Quien ataca la casilla que se prueba: la primera que encuentra `cabe`. Al final, todas. */
 	const rayas = $derived.by((): [Reina, Reina][] => {
+		if (fin)
+			return reinas.flatMap((una, i) =>
+				reinas
+					.slice(i + 1)
+					.filter((otra) => seAtacan(una, otra))
+					.map((otra): [Reina, Reina] => [una, otra])
+			);
 		const ataca = mira && reinas.find((reina) => seAtacan(reina, mira));
 		return ataca ? [[ataca, mira]] : [];
 	});
@@ -84,8 +91,8 @@
 {:else}
 	<p>
 		{#if fin && lleno}
-			Se han puesto {entero(`${recorrido.total_llamadas - 1}`)}. Comprobando solo con el tablero
-			lleno serían {sinComprobar.toLocaleString('es-ES')}.
+			Se han puesto {cifras(recorrido.total_llamadas - 1)}. Comprobando solo con el tablero lleno
+			serían {cifras(sinComprobar)}.
 		{:else if fin}
 			Ha mirado todo lo que podía valer{fijadas.length ? ' con esas puestas' : ''}: no hay ninguna
 			manera.

@@ -1,6 +1,7 @@
 import type { Component } from 'svelte';
 import type { Recorrido } from '#lib/python/python.svelte.ts';
 import Acumulados from './Acumulados.svelte';
+import Anchura from './Anchura.svelte';
 import Azar from './Azar.svelte';
 import Bajada from './Bajada.svelte';
 import Binario from './Binario.svelte';
@@ -47,9 +48,10 @@ import Permutaciones from './Permutaciones.svelte';
 import Plano from './Plano.svelte';
 import Polinomios from './Polinomios.svelte';
 import Producto from './Producto.svelte';
+import Profundidad from './Profundidad.svelte';
 import Puntos from './Puntos.svelte';
 import Reinas from './Reinas.svelte';
-import { cabeLaRed } from './red.ts';
+import { AVISO_RED, cabeLaRed } from './red.ts';
 import Relojes from './Relojes.svelte';
 import Ruedas from './Ruedas.svelte';
 import Saltos from './Saltos.svelte';
@@ -694,6 +696,18 @@ export const figuras: Record<string, Figura> = {
 	},
 	grafo: {
 		componente: Grafo,
+		senala: true,
+		cabe: cabeLaRed,
+		aviso: AVISO_RED
+	},
+	distancias: {
+		componente: Anchura,
+		senala: true,
+		cabe: cabeLaRed,
+		aviso: AVISO_RED
+	},
+	recorrer: {
+		componente: Profundidad,
 		senala: true,
 		cabe: cabeLaRed,
 		aviso: AVISO_RED

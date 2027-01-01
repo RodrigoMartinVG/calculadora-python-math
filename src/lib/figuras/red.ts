@@ -38,6 +38,9 @@ export function unirOSeparar(conexiones: Conexion[], nueva: Conexion): Conexion[
 export const escribirConexiones = (conexiones: Conexion[]) =>
 	`[${conexiones.map((suya) => `[${suya.map((dato) => JSON.stringify(dato)).join(', ')}]`).join(', ')}]`;
 
+export const AVISO_RED =
+	'El dibujo sale con hasta 10 nombres, de 7 letras como mucho, y hasta 18 líneas.';
+
 /** Si la red cabe en el dibujo: de dos a diez nombres cortos, y sin recortar ningún paso. */
 export function cabeLaRed(recorrido: Recorrido, conMinutos = false) {
 	const conexiones = conexionesDe(recorrido);

@@ -285,8 +285,7 @@ for punto in vistos:
     for vecino in ${red}[punto]:
         if vecino not in vistos:
             vistos.append(vecino)
-vistos`,
-			etapa: 12
+vistos`
 		},
 		{
 			texto: `El camino ${pesada ? 'que menos cuesta' : 'más corto'} de ${primero} a ${ultimo}`,
@@ -296,8 +295,7 @@ nx.shortest_path(
     ${suya},
     ${enPython(primero)},
     ${enPython(ultimo)},${pesada ? '\n    weight="weight",' : ''}
-)`,
-			etapa: 12
+)`
 		},
 		{
 			texto: 'Dibujarla',

@@ -17,10 +17,10 @@ Doce temas. Cada uno junta sus recetas, sus algoritmos y sus librerías, y cabe 
 | **Guardar y encontrar** | `Pila`, `equilibrados`, `Cola`, `quien_queda`, `Nodo`, `poner_en_orden`, `desenlazar`, `ordenar_enlazando`, `Tabla`, `contar`, `ArbolBusqueda`, `ordenar_con_arbol`, `Monticulo`, `los_menores` | `collections`, `heapq`, `bisect` |
 | **Conjuntos y grupos** | `interseccion`, `clases`, `es_equivalencia` | `collections`, `pandas` |
 | **Textos y palabras** | `subsecuencia`, `distancia` | `difflib`, `collections` |
-| **Combinaciones y azar** | `pascal`, `factorial`, `permutaciones`, `subconjuntos`, `fibonacci`, `particiones`, `monedas`, `azar` | `random`, `itertools`, `math` |
+| **Combinaciones y azar** | `pascal`, `factorial`, `permutaciones`, `subconjuntos`, `cabe`, `reinas`, `fibonacci`, `particiones`, `monedas`, `azar` | `random`, `itertools`, `math` |
 | **Matrices y ecuaciones** | `producto_escalar`, `transpuesta`, `sumar`, `traza`, `producto`, `determinante`, `determinante_rapido`, `escalonar`, `resolver`, `identidad`, `inversa`, `potencia_matriz` | `numpy`, `sympy`, `scipy` |
 | **Funciones y gráficas** | `biseccion`, `newton`, `derivada`, `trapecio`, `punto_medio`, `simpson`, `Polinomio`, `dividir` | `matplotlib`, `sympy`, `scipy`, `math` |
-| **Redes y simulaciones** | `vida`, `vecinos`, `hanoi` | `networkx`, `random` |
+| **Redes y simulaciones** | `grafo`, `distancias`, `recorrer`, `componentes`, `mapa`, `dijkstra`, `vida`, `vecinos`, `hanoi` | `networkx`, `random` |
 | **Datos y archivos** | | `statistics`, `pandas`, `collections` |
 
 **Python básico va aparte.** Son las piezas del lenguaje, por grupos y en el orden en que se aprenden, y cada palabra que explican las fichas, con el sitio donde sale.

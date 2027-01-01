@@ -1408,10 +1408,10 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **Sabrás explicar por qué** cambiar la cola por una pila cambia todo el recorrido.
 - **Se empieza por** una cueva a oscuras, con un taco de notas: en cada cruce se apuntan las salidas, y se coge siempre la nota de arriba.
 - **Python nuevo:** nada. Vuelve `yield`, que salió con las torres, y ahora se ve para qué sirve.
-- **Dibujo:** la cueva, con lo recorrido y la pila de notas. *Compara:* los pasos hasta un cruce, con la pila y con la cola. *Pregunta:* ¿A qué cruce se va ahora? *Deja tocar:* los pasillos.
+- **Dibujo:** la cueva, con lo recorrido y la pila de notas. *Compara:* lo que habría que andar de verdad por la cueva, con la pila y con la cola. *Pregunta:* ¿A qué cruce se va ahora? *Deja tocar:* los pasillos.
 - **Cambiar:** parar al encontrar la salida (`hasta_la_salida`).
 - **Al límite:** Con vueltas no se pierde. No da el camino más corto. Y lo que entrega se gasta: la segunda vez que se recorre, está vacío.
-- **Se resuelve:** guardarlo en una lista, y usar la anchura cuando lo que importa es lo cerca que está.
+- **Se resuelve:** guardarlo en una lista (`recorrer_en_lista`), y usar la anchura cuando lo que importa es lo cerca que está.
 - **Variantes:** la misma línea por línea, con una cola (`recorrer_en_anchura`), y llamándose a sí misma (`recorrer_llamandose`).
 - **En la práctica:** `os.walk`, que recorre las carpetas de un disco y también entrega de una en una, y `networkx`.
 - **Se mide:** la tuya y `scipy`, que lo hace sin Python por medio.

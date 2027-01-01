@@ -28,8 +28,7 @@ def test_acierta_en_los_casos_que_se_ensenan(ficha):
     assert len(casos) >= 3
     for expresion, esperado in casos:
         funcion = ficha.datos["funcion"]
-        # De una clase se escribe la expresión entera.
-        entera = motor.es_clase(ficha.fuente, funcion)
+        entera = motor.se_escribe_entera(ficha.fuente, funcion)
         dado = romper(ficha, expresion if entera else expresion[len(funcion) + 1 : -1])
         assert dado["bien"], expresion
         # Se enseñan como si ya se hubieran probado: tienen que estar escritos igual.

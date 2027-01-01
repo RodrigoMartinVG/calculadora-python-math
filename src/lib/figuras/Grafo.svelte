@@ -86,7 +86,9 @@
 			<thead>
 				<tr>
 					<th></th>
-					{#each nombres as nombre (nombre)}<th scope="col" title={nombre}>{nombre[0]}</th>{/each}
+					{#each nombres as nombre (nombre)}<th scope="col" title={nombre}>
+							{nombre.slice(0, 2)}
+						</th>{/each}
 				</tr>
 			</thead>
 			<tbody>
@@ -198,11 +200,15 @@
 	}
 	th,
 	td {
-		width: 1.1875rem;
+		width: 1.125rem;
 		padding: 0;
+		border: 0;
 		text-align: center;
 		font-weight: 400;
 		color: var(--gris);
+	}
+	thead th {
+		font-size: 0.625rem;
 	}
 	tbody th {
 		width: auto;

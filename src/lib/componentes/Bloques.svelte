@@ -21,6 +21,7 @@
 	import ArbolAMano from '#lib/figuras/ArbolAMano.svelte';
 	import MonticuloAMano from '#lib/figuras/MonticuloAMano.svelte';
 	import ReinasAMano from '#lib/figuras/ReinasAMano.svelte';
+	import RumorAMano from '#lib/figuras/RumorAMano.svelte';
 	import Suelo from '#lib/figuras/Suelo.svelte';
 	import TorresAMano from '#lib/figuras/TorresAMano.svelte';
 
@@ -37,7 +38,8 @@
 		torres: TorresAMano,
 		arbol: ArbolAMano,
 		monticulo: MonticuloAMano,
-		reinas: ReinasAMano
+		reinas: ReinasAMano,
+		rumor: RumorAMano
 	};
 </script>
 

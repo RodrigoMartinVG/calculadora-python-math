@@ -92,7 +92,7 @@ fin: Devuelve un diccionario con {len(valor)} listas. Para saber a quién conoce
 ```
 
 ```pregunta
-5 si veces[5] in (0, 3): En la lista de {uno} ya pone {otro}. Falta apuntarlo al revés. ¿En la lista de quién se escribe ahora?
+5 si veces[5] in (1, 4): En la lista de {uno} ya pone {otro}. Falta apuntarlo al revés. ¿En la lista de quién se escribe ahora?
 opciones: {list(dict.fromkeys(nombre for pareja in conexiones for nombre in pareja))}
 respuesta: {otro}
 comprobar: {[quien for quien, suyos in luego(3)["red"].items() if suyos[-1] == uno and quien not in red[uno][:-1]][0]}

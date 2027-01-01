@@ -1,10 +1,10 @@
 # Redes y simulaciones
 
 resumen: Cosas unidas entre sí, y cosas que cambian paso a paso.
-algoritmos: vida, vecinos, hanoi
+algoritmos: grafo, distancias, recorrer, componentes, mapa, dijkstra, vida, vecinos, hanoi
 librerias: networkx, random
 
-Una red son puntos y uniones: calles, amistades, páginas que se enlazan. Una simulación repite una regla muchas veces y mira qué pasa. Tus algoritmos de redes llegan en la etapa 12.
+Una red son puntos y uniones: calles, amistades, páginas que se enlazan. Una simulación repite una regla muchas veces y mira qué pasa.
 
 ## Apuntar una red en un diccionario
 
@@ -23,28 +23,63 @@ False
 A
 ```
 
-## Ver hasta dónde se llega
+## Hacer la red con una lista de parejas
 
-Se parte de un punto y se van apuntando los vecinos que aún no se habían visto.
+`grafo` reparte las parejas: cada uno, con la lista de los suyos.
 
 ```python
-red = {"A": ["B", "C"], "B": ["A", "D"], "C": ["A"], "D": ["B"], "E": []}
-
-vistos = ["A"]
-for punto in vistos:
-    for vecino in red[punto]:
-        if vecino not in vistos:
-            vistos.append(vecino)
-print(vistos)
+red = grafo([["Ana", "Leo"], ["Leo", "Eva"], ["Hugo", "Luz"]])
+red
 ```
 
 ```salida
-['A', 'B', 'C', 'D']
+{'Ana': ['Leo'], 'Leo': ['Ana', 'Eva'], 'Eva': ['Leo'], 'Hugo': ['Luz'], 'Luz': ['Hugo']}
+```
+
+## Ver hasta dónde se llega
+
+`distancias` dice a cuántos pasos está cada uno. A quien no sale, no se llega.
+
+```python
+red = grafo([["Ana", "Leo"], ["Leo", "Eva"], ["Hugo", "Luz"]])
+lejos = distancias(red, "Ana")
+lejos, "Luz" in lejos
+```
+
+```salida
+({'Ana': 0, 'Leo': 1, 'Eva': 2}, False)
+```
+
+## Contar cuántos grupos hay
+
+`componentes` da los que están unidos entre sí, aunque sea pasando por otros.
+
+```python
+red = grafo([["Ana", "Leo"], ["Leo", "Eva"], ["Hugo", "Luz"]])
+grupos = componentes(red)
+len(grupos), [sorted(grupo) for grupo in grupos]
+```
+
+```salida
+(2, [['Ana', 'Eva', 'Leo'], ['Hugo', 'Luz']])
+```
+
+## Llegar por donde menos cuesta
+
+Si cada tramo cuesta algo, se hace la red con `mapa`, y `dijkstra` dice lo que cuesta llegar a cada sitio.
+
+```python
+red = mapa([["casa", "plaza", 4], ["casa", "parque", 1], ["parque", "plaza", 2]])
+dijkstra(red, "casa")
+```
+
+```salida
+{'casa': 0, 'parque': 1, 'plaza': 3}
 ```
 
 ## Encontrar el camino más corto
 
-`networkx` lo trae hecho.
+Cuando se quiere saber por dónde se va, y no solo lo lejos que está, `networkx` lo trae hecho.
 
 ```python
 import networkx as nx

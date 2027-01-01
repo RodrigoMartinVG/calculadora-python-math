@@ -2796,9 +2796,13 @@ def distancias_de_ida(red, inicio):
     return distancias(completa, inicio)
 
 
+def recorrer_en_lista(red, inicio):
+    return list(recorrer(red, inicio))
+
+
 def recorrer_en_anchura(red, inicio):
     vistos = set()
-    pendientes = ColaQueCrece()
+    pendientes = Cola(1 + sum(len(red[sitio]) for sitio in red))
     pendientes.poner(inicio)
     while len(pendientes) > 0:
         actual = pendientes.quitar()
