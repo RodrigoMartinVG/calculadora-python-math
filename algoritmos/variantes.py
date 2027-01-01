@@ -2696,7 +2696,8 @@ def reinas_arreglando(n, semilla):
             return puestas
         fila = azar.choice(malas)
         cuentas = [ataques(puestas, fila, columna) for columna in range(n)]
-        puestas[fila] = azar.choice([c for c in range(n) if cuentas[c] == min(cuentas)])
+        menos = min(cuentas)
+        puestas[fila] = azar.choice([c for c in range(n) if cuentas[c] == menos])
 
 
 def grafo_buscando(conexiones):
