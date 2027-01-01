@@ -208,6 +208,34 @@ const FICHAS = {
 		'en 15 vueltas'
 	],
 	'mandelbrot-y-julia': ['se_escapa(0.4+0.4j, 30) = 9', 'en 10 vueltas'],
+	'pivoteo-parcial': [
+		'resolver_estable([[0.0001, 1], [1, 1]], [1, 2]) = [1.0001000100010002, 0.9998999899989999]',
+		'en 2 vueltas, más 1 del bucle de dentro'
+	],
+	'gram-schmidt': [
+		'ortogonalizar([[8, 6], [0, 5]]) = [[0.8, 0.6], [-0.6000000000000001, 0.8]]',
+		'en 2 vueltas, más 1 del bucle de dentro'
+	],
+	'minimos-cuadrados': [
+		'minimos_cuadrados([[1, 0], [0, 1], [1, 1]], [2.1, 3.2, 5.0]) = [2.0, 3.0999999999999996]',
+		''
+	],
+	'regresion-lineal': [
+		'ajustar_recta([1, 2, 3, 4, 5], [4, 5, 9, 10, 12]) = (1.6999999999999993, 2.1)',
+		'en 5 vueltas'
+	],
+	'potencia-iterada': [
+		'autovalor_dominante([[0, 4], [0.5, 1]], 12) = (1.9995898895250366, [0.8944009837513474, 0.44726600615810497])',
+		'en 12 vueltas'
+	],
+	'transformada-de-fourier': [
+		'dft([16, 3, 0, -3, -16, -3, 0, 3]) = [0j, (40.48528137423857+1.021405182655144e-14j), (-2.204364238465236e-15-3.552713678800501e-15j), …] (8 elementos)',
+		'en 8 vueltas, más 64 del bucle de dentro'
+	],
+	'transformada-rapida': [
+		'fft([16, 3, 0, -3, -16, -3, 0, 3]) = [0j, (40.48528137423857+8.881784197001252e-16j), 0j, …] (8 elementos)',
+		'en 15 llamadas'
+	],
 	'subarreglo-maximo': ['mejor_tramo([2, -5, 4, -1, 3, -6, 5, -2]) = 6', 'en 8 vueltas'],
 	'juego-de-la-vida': ['vida(tablero) = 5 filas de 5', 'en 5 vueltas, más 25 del bucle de dentro']
 };
@@ -755,7 +783,8 @@ test('una etapa entera no dice que falte nada', async ({ page }) => {
 		[9, 5],
 		[10, 8],
 		[14, 6],
-		[15, 6]
+		[15, 6],
+		[16, 7]
 	] as const) {
 		await page.goto(`aprender/${etapa}`);
 		const fichas = page.locator('main li').filter({ has: page.getByRole('link') });
@@ -1537,6 +1566,131 @@ test('lo que se simula se cambia en el dibujo, y se ve moverse @telefono', async
 	await mapa.click({ position: { x: width * 0.9, y: height * 0.1 } });
 	await expect(resultado).toContainText(/se_escapa\(1\.\d+\+1\.\d+j, 30\) = 1/);
 	await expect(escena.locator('figcaption')).toContainText('es polvo');
+	expect(await fuera(page)).toEqual([]);
+	await revisar(page);
+});
+
+test('los datos grandes se tocan a mano: rectas, pesos, gallinas y las teclas de un teléfono @telefono', async ({
+	page
+}) => {
+	const mesa = page.getByRole('main');
+	const pulsar = (name: string) => mesa.getByRole('button', { name, exact: true }).click();
+	/** La primera vez puede que la página no esté lista: se repite hasta que conteste. */
+	const hasta = async (hacer: () => Promise<void>, dice: string | RegExp) =>
+		expect(async () => {
+			await hacer();
+			await expect(mesa).toContainText(dice, { timeout: 500 });
+		}).toPass();
+
+	await page.goto('fichas/pivoteo-parcial/al-limite');
+	const separa = mesa.getByRole('slider', { name: 'Cuánto se separan' });
+	await hasta(() => separa.press('End'), 'Cuánto se separan: 90 grados');
+	await separa.press('Home');
+	await expect(mesa).toContainText('Cuánto se separan: 3 grados');
+	await revisar(page);
+
+	await page.goto('fichas/minimos-cuadrados/entender');
+	await hasta(() => mesa.getByRole('slider', { name: 'Peso' }).fill('5'), 'y se llega de pie');
+	await revisar(page);
+
+	await page.goto('fichas/regresion-lineal/a-mano');
+	await expect(mesa).toContainText('Bájalo todo lo que puedas.');
+	await revisar(page);
+
+	await page.goto('fichas/potencia-iterada/a-mano');
+	await hasta(async () => {
+		await pulsar('20 y 0');
+		await pulsar('Pasa un año');
+	}, 'Año 1.');
+	for (let i = 0; i < 3; i++) await pulsar('Pasa un año');
+	await expect(mesa).toContainText('Año 4.');
+	await expect(mesa).toContainText('120 pollos');
+	await revisar(page);
+
+	await page.goto('fichas/transformada-de-fourier/a-mano');
+	await hasta(() => pulsar('1'), 'Tecla 1: 697 y 1209 vueltas por segundo.');
+	await pulsar('#');
+	await expect(mesa).toContainText('Tecla #: 941 y 1477 vueltas por segundo.');
+	await revisar(page);
+
+	await page.goto('fichas/transformada-de-fourier/al-limite');
+	const vueltas = mesa.getByRole('slider', { name: 'Vueltas' });
+	await hasta(() => vueltas.fill('7'), 'La onda da 7 vueltas. Por los puntos, parece que da 1.');
+	await revisar(page);
+
+	await page.goto('fichas/transformada-rapida/a-mano');
+	const medidas = mesa.getByRole('slider', { name: 'Medidas' });
+	await hasta(() => medidas.press('End'), /1.048.576/);
+	await expect(mesa).toContainText('31 horas');
+	await revisar(page);
+});
+
+test('en los datos grandes, lo que se mueve en el dibujo cambia la cuenta @telefono', async ({
+	page
+}) => {
+	const escena = page.locator('.escena');
+	const resultado = page.locator('.resultado');
+	const paso = page.getByRole('slider', { name: 'Paso' });
+	const tocar = (name: string) => escena.getByRole('button', { name, exact: true }).click();
+
+	// Con tres cifras, sin cambiar filas sale mal; con dieciséis, bien las dos.
+	await page.goto('fichas/pivoteo-parcial/ejecutar');
+	await expect(resultado).toContainText('0.9998999899989999');
+	await expect(escena.locator('.mal').first()).toBeVisible();
+	await escena.getByRole('slider', { name: 'En una calculadora' }).press('End');
+	await expect(escena.locator('.mal')).toHaveCount(0);
+	await revisar(page);
+
+	await page.goto('fichas/gram-schmidt/ejecutar');
+	await expect(resultado).toContainText('[[8, 6], [0, 5]]');
+	await paso.press('End');
+	await escena.getByRole('button', { name: 'Punta de la flecha 1' }).press('ArrowRight');
+	await expect(resultado).toContainText('[[8, 6], [1, 5]]');
+	await paso.press('End');
+	await tocar('Añadir otra flecha');
+	await expect(resultado).toContainText('[4, -2]');
+	await paso.press('End');
+	await expect(escena).toContainText('Ha sobrado una');
+	expect(await fuera(page)).toEqual([]);
+	await revisar(page);
+
+	await page.goto('fichas/minimos-cuadrados/ejecutar');
+	await expect(resultado).toContainText('= [2.0, 3.09');
+	await paso.press('End');
+	await tocar('Poner los de la función');
+	await expect(escena).toContainText('empate');
+	await revisar(page);
+
+	await page.goto('fichas/regresion-lineal/ejecutar');
+	await expect(resultado).toContainText('[4, 5, 9, 10, 12]');
+	await paso.press('End');
+	await tocar('5');
+	await escena.getByRole('slider', { name: 'Vale' }).press('Home');
+	await expect(resultado).toContainText('[4, 5, 9, 10, 0]');
+	await revisar(page);
+
+	await page.goto('fichas/potencia-iterada/ejecutar');
+	await expect(resultado).toContainText('[[0, 4], [0.5, 1]], 12');
+	await tocar('Giro');
+	await expect(resultado).toContainText('[[0, -1], [1, 0]], 12');
+	await paso.press('End');
+	await expect(escena).toContainText('12 vueltas');
+	await revisar(page);
+
+	await page.goto('fichas/transformada-de-fourier/ejecutar');
+	await expect(resultado).toContainText('[16, 3, 0, -3, -16, -3, 0, 3]');
+	await escena.getByRole('slider', { name: 'La de 3 vueltas' }).press('Home');
+	await expect(resultado).toContainText('[10, 7, 0, -7, -10, -7, 0, 7]');
+	await paso.press('End');
+	await expect(escena).toContainText('7 vueltas: a');
+	expect(await fuera(page)).toEqual([]);
+	await revisar(page);
+
+	// Ocho medidas son quince llamadas y doce multiplicaciones, en lugar de sesenta y cuatro.
+	await page.goto('fichas/transformada-rapida/ejecutar');
+	await expect(resultado).toContainText('en 15 llamadas');
+	await paso.press('End');
+	await expect(escena).toContainText('12 multiplicaciones. Con la de antes serían 64.');
 	expect(await fuera(page)).toEqual([]);
 	await revisar(page);
 });

@@ -15,7 +15,7 @@ El truco es separar las medidas de los lugares **pares** y las de los **impares*
 
 Y ahora se juntan, una de cada lado. **Cada pareja da dos notas**: una sumando y otra restando.
 
-| | Sumando | Restando |
+| Pareja | Sumando | Restando |
 |---|---|---|
 | 6 y 2 | 6 + 2 = **8** | 6 − 2 = **4** |
 | 6 y 0 | 6 + 0 = **6** | 6 − 0 = **6** |

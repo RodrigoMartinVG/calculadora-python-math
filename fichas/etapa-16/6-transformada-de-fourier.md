@@ -18,7 +18,7 @@ Lo de abajo es lo único que viaja por el cable: la suma. Y quien lo recibe sabe
 
 Con algo más pequeño. Mides una señal cuatro veces y sale 6, 1, 0 y 1. Dentro puede haber tres cosas:
 
-| | | | | |
+| Medida | 1.ª | 2.ª | 3.ª | 4.ª |
 |---|---|---|---|---|
 | Nada que se mueva | 1 | 1 | 1 | 1 |
 | Una onda lenta, de 1 vuelta | 1 | 0 | −1 | 0 |
