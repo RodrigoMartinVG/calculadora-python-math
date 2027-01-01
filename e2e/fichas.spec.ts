@@ -273,6 +273,9 @@ async function fuera(page: Page) {
 			...(await page.locator('.lienzo').evaluate(async (panel) => {
 				// El dibujo se ajusta al panel después de que cambie la ventana, no a la vez.
 				for (let vez = 0; vez < 4; vez++) await new Promise(requestAnimationFrame);
+				// Y se mide donde se queda cada cosa, no por donde va pasando.
+				for (const una of panel.getAnimations({ subtree: true }))
+					if (una.effect?.getComputedTiming().endTime !== Infinity) una.finish();
 				const borde = panel.getBoundingClientRect().right;
 				return [...panel.querySelectorAll('*')]
 					.filter((cosa) => cosa.getBoundingClientRect().right > borde)
@@ -1121,6 +1124,7 @@ test('los números enormes se leen sin que ocupen la pantalla @telefono', async 
 	const escena = page.locator('.escena');
 	await page.goto('fichas/potencia-modular/ejecutar');
 	await escena.getByRole('button', { name: '1000', exact: true }).click();
+	await expect(page.locator('.resultado')).toContainText(', 1000, '); // ya ha llegado lo nuevo
 	await paso.press('End');
 	await expect(escena).toContainText('El número entero tendría 904 cifras.');
 	expect(await fuera(page)).toEqual([]);
