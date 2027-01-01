@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tema } from '#lib/tema.svelte.ts';
 	import type { PropsFigura } from './figuras.ts';
 	import { decir } from './numeros.ts';
 	import Tamano from './Tamano.svelte';
@@ -48,6 +49,7 @@
 	/** Son miles de puntos: se pintan en un lienzo. */
 	let lienzo = $state<HTMLCanvasElement>();
 	$effect(() => {
+		void tema.oscuro;
 		const pincel = lienzo?.getContext('2d');
 		if (!lienzo || !pincel) return;
 		pincel.clearRect(0, 0, lienzo.width, lienzo.height);

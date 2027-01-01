@@ -20,8 +20,8 @@ FUERZA = SIN_POTENCIA | {"^": 4}
 
 # Cambios que dan siempre lo mismo que la solución, o algo igual de bueno.
 IGUALES = {
-    # Con un decimal más en la condición se quedan los mismos.
-    "diagrama-de-bifurcacion": {"round(x, 4) → round(x, 5)"},
+    # Con un decimal más o menos en la condición se quedan los mismos.
+    "diagrama-de-bifurcacion": {"round(x, 4) → round(x, 5)", "round(x, 4) → round(x, 3)"},
     # Que dos estanques se separen justo 0,1 no pasa nunca.
     "mapa-logistico": {"abs(x - otro) > 0.1 → abs(x - otro) >= 0.1"},
     # Que una gota caiga justo en la curva no pasa nunca: habría que acertar todos los decimales.
@@ -162,6 +162,20 @@ IGUALES = {
 
 # Lo mismo para los problemas, por el nombre de su función.
 IGUALES_PROBLEMAS = {
+    # El que más tarda de los casos se escapa mucho antes.
+    "pi_escondido": {
+        f"se_escapa(complex(-0.75, altura), 100000) → se_escapa(complex(-0.75, altura), {cuantas})"
+        for cuantas in (99999, 100001)
+    },
+    # Nunca da más vueltas de las que se le piden.
+    "area_del_mapa": {"se_escapa(c, vueltas) == vueltas → se_escapa(c, vueltas) >= vueltas"},
+    # Y empezar un poco antes, o partir una vez más o menos, no mueve lo que se redondea.
+    "borde_derecho": {
+        "se_escapa(medio, vueltas) == vueltas → se_escapa(medio, vueltas) >= vueltas",
+        "desde, hasta = (0, 1) → desde, hasta = (-1, 1)",
+        "range(30) → range(29)",
+        "range(30) → range(31)",
+    },
     # En tantos años, uno más o menos no cambia ni el mayor ni el menor en tres decimales.
     "entre_que_valores": {
         "logistico(r, 0.5, 1000) → logistico(r, 0.5, 999)",

@@ -23,6 +23,7 @@
 	import CafeAMano from '#lib/figuras/CafeAMano.svelte';
 	import FotosAMano from '#lib/figuras/FotosAMano.svelte';
 	import GrifoAMano from '#lib/figuras/GrifoAMano.svelte';
+	import EscapaAMano from '#lib/figuras/EscapaAMano.svelte';
 	import PecesAMano from '#lib/figuras/PecesAMano.svelte';
 	import CuadroAMano from '#lib/figuras/CuadroAMano.svelte';
 	import HuertoAMano from '#lib/figuras/HuertoAMano.svelte';
@@ -55,7 +56,8 @@
 		cafe: CafeAMano,
 		fotos: FotosAMano,
 		peces: PecesAMano,
-		grifo: GrifoAMano
+		grifo: GrifoAMano,
+		escapa: EscapaAMano
 	};
 </script>
 

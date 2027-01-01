@@ -1729,8 +1729,8 @@ Los números de una fórmula son números, y las letras, textos. Solo las cuenta
 - **En la práctica:** `solve_ivp`, de SciPy.
 - **Se mide:** la tuya y `solve_ivp`, pidiendo el mismo error.
 - **Una costumbre:** comprobar que el error baja como tiene que bajar.
-- **Resolver:** la velocidad de quien se tira en paracaídas (`caida_con_aire`), el área de una curva (`area_debajo`), cuántos pasos hacen falta (`pasos_que_hacen_falta`) y a qué hora se llega con el viento en contra (`hora_de_llegada`).
-- **Rómpelo:** mira a medio camino, pero con la hora del principio.
+- **Resolver:** la velocidad de quien se tira en paracaídas (`velocidad_cayendo`), el área de una curva (`area_debajo`), cuántos pasos hacen falta (`pasos_que_hacen_falta`) y a qué hora se llega con el viento en contra (`hora_de_llegada`).
+- **Rómpelo:** hace la media de las cuatro miradas como si valieran lo mismo.
 
 ### 15.3 Sistemas de ecuaciones diferenciales
 
@@ -1793,11 +1793,11 @@ Los números de una fórmula son números, y las letras, textos. Solo las cuenta
 - **Sabrás explicar por qué** basta con pasar de 2 para saber que se escapa.
 - **Se empieza por** una cuenta que se repite: multiplica por sí mismo y suma el de partida. Con 1 sale 1, 2, 5, 26… y se escapa. Con −1 sale −1, 0, −1, 0… y se queda.
 - **Python nuevo:** números complejos, `1j`. En la práctica, `meshgrid` y elegir con una condición.
-- **Dibujo:** el mapa, y encima el recorrido de un punto. *Pregunta:* ¿Ya se sabe que se escapa? *Deja tocar:* cualquier punto del mapa.
+- **Dibujo:** el mapa, y encima el recorrido de un punto. Al terminar, su conjunto de Julia. *Pregunta:* ¿Ya se sabe que se escapa? *Deja tocar:* cualquier punto del mapa.
 - **Cambiar:** el mismo `c` para todos, y que cambie el comienzo: un conjunto de Julia (`julia`).
 - **Al límite:** El 0 no se mueve. Cerca del borde, con pocas vueltas dice que se queda, y se escapa. Y los colores salen a escalones.
 - **Se resuelve:** parar en cuanto se repita, para poder dar muchas más vueltas (`se_escapa_o_se_repite`), y contar también la parte de vuelta que sobra (`se_escapa_suave`).
-- **Variantes:** sin complejos, con dos números (`se_escapa_sin_complejos`), y el mapa con letras, que fue como se vio la primera vez (`mandelbrot_con_letras`).
+- **Variantes:** sin complejos, con dos números (`se_escapa_sin_complejos`), y con un atajo, sin dar vueltas en los dos trozos que tienen fórmula (`se_escapa_con_atajo`).
 - **En la práctica:** NumPy y `plt.imshow`.
 - **Se mide:** mapas cada vez más grandes, con la tuya y con NumPy.
 - **Una costumbre:** elegir colores que no engañen.

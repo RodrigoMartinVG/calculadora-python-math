@@ -143,3 +143,11 @@ export function elevar(base: bigint, exp: bigint, m: bigint) {
 		if (e % 2n === 1n) total = (total * b) % m;
 	return total;
 }
+
+const PARTE = String.raw`[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?`;
+const COMPLEJO = new RegExp(String.raw`^(?:(${PARTE})|(${PARTE})j|(${PARTE})((?=[+-])${PARTE})j)$`);
+/** Un número complejo de Python, como `(0.4-0.5j)`, en sus dos partes. Uno real tiene la segunda a 0. */
+export function complejo(texto: string | undefined): [number, number] | null {
+	const partes = COMPLEJO.exec(texto?.replace(/^\((.*)\)$/, '$1') ?? '');
+	return partes && [Number(partes[1] ?? partes[3] ?? 0), Number(partes[2] ?? partes[4] ?? 0)];
+}

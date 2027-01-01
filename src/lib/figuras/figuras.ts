@@ -46,6 +46,7 @@ import Intervalos from './Intervalos.svelte';
 import Jarras from './Jarras.svelte';
 import Largos from './Largos.svelte';
 import Lluvia from './Lluvia.svelte';
+import Mandelbrot from './Mandelbrot.svelte';
 import Mapa from './Mapa.svelte';
 import Maximo from './Maximo.svelte';
 import Mergesort from './Mergesort.svelte';
@@ -54,7 +55,7 @@ import Miradas from './Miradas.svelte';
 import Mitades from './Mitades.svelte';
 import Monedas from './Monedas.svelte';
 import Monton from './Monton.svelte';
-import { decimal, entero, leer, lista, matriz, sinComillas } from './numeros.ts';
+import { complejo, decimal, entero, leer, lista, matriz, sinComillas } from './numeros.ts';
 import Newton from './Newton.svelte';
 import Noches from './Noches.svelte';
 import Palabras from './Palabras.svelte';
@@ -901,5 +902,16 @@ export const figuras: Record<string, Figura> = {
 			);
 		},
 		aviso: 'El dibujo sale entre 0 y 4, de menos a más, y con entre 2 y 200 columnas.'
+	},
+	se_escapa: {
+		componente: Mandelbrot,
+		cabe: ({ pasos }) => {
+			const { c, vueltas } = pasos[0]!.variables;
+			const donde = complejo(c);
+			return (
+				!!donde && Math.hypot(...donde) <= 2.4 && entero(vueltas)! >= 1 && entero(vueltas)! <= 200
+			);
+		},
+		aviso: 'El dibujo sale con un número a 2,4 o menos del centro, y con entre 1 y 200 vueltas.'
 	}
 };

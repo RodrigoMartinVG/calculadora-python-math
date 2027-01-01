@@ -173,6 +173,8 @@ def usa(codigo):
                 cosas.add('""')
             case ast.Constant(value=int() | float()):
                 pass
+            case ast.Constant(value=complex()):
+                cosas.add("0.4+0.4j")
             case ast.Constant(value=bytes()):
                 cosas.add('b""')
             case ast.Call(func=ast.Name(id="range"), args=[_, _, _]):
