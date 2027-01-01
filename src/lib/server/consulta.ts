@@ -366,7 +366,15 @@ export type Tema = NonNullable<ReturnType<typeof paginaTema>>;
 
 export interface Entrada {
 	texto: string;
-	que: 'Tema' | 'Algoritmo' | 'Variante' | 'Librería' | 'Función' | 'Cómo se hace' | 'Python';
+	que:
+		| 'Tema'
+		| 'Algoritmo'
+		| 'Variante'
+		| 'Librería'
+		| 'Función'
+		| 'Cómo se hace'
+		| 'Tropiezo'
+		| 'Python';
 	/** Una línea que dice qué es, o de dónde. */
 	de: string;
 	/** Su página dentro de Consulta, y lo que hay que abrir en ella. */
@@ -378,6 +386,11 @@ export interface Entrada {
 	/** El nombre corto de una librería. */
 	corto?: string;
 }
+
+const CLASE_DE: Record<string, Entrada['que']> = {
+	'Lo principal': 'Función',
+	'Dónde se tropieza': 'Tropiezo'
+};
 
 /** Todo lo que hay en Consulta, para buscarlo y para saber qué hay debajo del cursor. */
 export const indice: Entrada[] = [
@@ -416,7 +429,7 @@ export const indice: Entrada[] = [
 		apartados.flatMap(({ titulo, ejemplos }) =>
 			ejemplos.map((uno): Entrada => ({
 				texto: uno.titulo,
-				que: titulo === 'Lo principal' ? 'Función' : 'Cómo se hace',
+				que: CLASE_DE[titulo] ?? 'Cómo se hace',
 				de: `Con ${nombre}`,
 				ruta: `libreria/${nombre}#${uno.id}`,
 				claves: sinMarcas(uno.texto).trim(),

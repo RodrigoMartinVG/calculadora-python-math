@@ -65,7 +65,26 @@ Las mismas páginas se abren a la derecha, sin dejar el cuaderno.
 
 ## Buscar
 
-Mira en todo a la vez: temas, algoritmos, librerías, sus funciones, recetas y palabras de Python. Cada resultado dice qué es. Delante va lo que se llama como lo que se busca.
+Se busca por lo que se quiere hacer: «invertir una matriz», «raíces de un polinomio». Quien ya sabe el nombre, `mcd` o `numpy`, también llega.
+
+| Desde | Qué mira |
+|---|---|
+| **Cualquier página**, con ⌘K, Ctrl+K o la lupa de arriba | Tus cuadernos y archivos, las fichas, todo Consulta y lo que se hace en el laboratorio |
+| **Consulta** | Solo Consulta |
+
+**Cómo decide:**
+
+- **Entiende la palabra, no las letras.** «Derivar», «derivada» y «derivadas» son la misma. «Invertir» encuentra «inversa», y «ruta», «camino»: las parejas están en `src/lib/consulta/palabras.ts`.
+- **Las palabras de relleno no cuentan:** «cómo hacer una tabla de verdad» busca «tabla» y «verdad».
+- **Mira el principio de las palabras,** y no el medio. «Límite» no encuentra «ilimitado».
+- **Delante va lo que lo lleva en el nombre.** Después, lo que lo dice al explicarse. Entre iguales, primero lo que se hace y al final las variantes y las palabras de Python.
+- **Detrás va lo que lleva en el nombre la palabra más rara,** aunque le falte otra: `inversa`, sin decir «matriz».
+- **Si nada lleva todas las palabras,** lo dice, y enseña lo que más se parece. Una letra de más o de menos no lo impide.
+- **Si no hay nada,** propone búsquedas que sí dan algo y los temas de Consulta. Nunca se queda en blanco.
+
+**Lo del laboratorio lleva a hacerlo.** «Inversa de una matriz» abre la memoria en tu matriz, con «Inversa» señalada. Si no tienes ninguna, abre su formulario, y al añadirla te deja en el mismo sitio. La lista está en `src/lib/crear/operaciones.ts`.
+
+Las búsquedas corrientes, con lo que tiene que salir delante, están en `e2e/buscador.spec.ts`. Si alguien busca algo normal y no lo encuentra, se añade ahí.
 
 ## Dónde está escrito
 

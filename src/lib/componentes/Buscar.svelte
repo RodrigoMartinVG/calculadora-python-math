@@ -3,7 +3,8 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { almacen } from '#lib/almacen.svelte.ts';
-	import { mesa } from '#lib/laboratorio.svelte.ts';
+	import { OPERACIONES } from '#lib/crear/operaciones.ts';
+	import { llevarA, mesa } from '#lib/laboratorio.svelte.ts';
 	import { buscarEn } from '#lib/consulta/buscar.ts';
 	import { direccion } from '#lib/consulta/enlaces.ts';
 	import type { Entrada } from '#lib/server/consulta.ts';
@@ -37,42 +38,70 @@
 	const id = $props.id();
 	let busca = $state('');
 	let elegida = $state(0);
+	let cuadro: HTMLInputElement;
+	function probar(idea: string) {
+		busca = idea;
+		elegida = 0;
+		cuadro.focus();
+	}
 
 	const tuyas = $derived([
 		...almacen.cuadernos.map(({ id, nombre }) => ({
 			id: `${id}`,
-			nombre,
+			texto: nombre,
 			que: 'Cuaderno',
+			de: '',
 			ir: () => enLaMesa(() => mesa.abrirCuaderno(id))
 		})),
 		...Object.keys(almacen.archivos).map((nombre) => ({
 			id: nombre,
-			nombre,
+			texto: nombre,
 			que: 'Archivo',
+			de: '',
 			ir: () => enLaMesa(() => mesa.abrirArchivo(nombre))
 		}))
 	]);
-	/** Primero lo tuyo, después las fichas y después lo de Consulta que más se parece. */
-	const halladas = $derived(
-		[
-			...tuyas.filter(({ nombre, que }) => encaja(busca, nombre, que)),
-			...(busca.trim() ? contenido.fichas : [])
-				.filter(({ titulo, de }) => encaja(busca, titulo, de))
-				.map(({ id, titulo }) => ({
-					id: `ficha/${id}`,
-					nombre: titulo,
-					que: 'Ficha',
-					ir: () => goto(resolve('/fichas/[ficha]/[paso]', { ficha: id, paso: 'a-mano' }))
-				})),
-			...buscarEn(contenido.indice, busca).map(({ texto, que, ruta }) => ({
-				id: ruta,
-				nombre: texto,
-				que,
-				// En el laboratorio se abre al lado, sin dejar el cuaderno.
-				ir: () => (enLaboratorio ? mesa.consultar(ruta) : goto(direccion(ruta)))
-			}))
-		].slice(0, 12)
-	);
+	/** Todo lo que se puede encontrar, y a dónde lleva. */
+	const todo = $derived([
+		...OPERACIONES.map((una) => ({
+			id: `hacer/${una.texto}`,
+			texto: una.texto,
+			que: 'Laboratorio',
+			de: una.accion
+				? 'Con lo que tengas en la memoria, o con algo nuevo'
+				: 'Se rellena un formulario y sale el código',
+			claves: una.claves ?? '',
+			nombres: [] as string[],
+			ir: () => enLaMesa(() => llevarA(una))
+		})),
+		...contenido.fichas.map(({ id, titulo, de }) => ({
+			id: `ficha/${id}`,
+			texto: titulo,
+			que: 'Ficha',
+			de,
+			claves: '',
+			nombres: [] as string[],
+			ir: () => goto(resolve('/fichas/[ficha]/[paso]', { ficha: id, paso: 'a-mano' }))
+		})),
+		...contenido.indice.map(({ ruta, texto, que, de, claves, nombres = [] }) => ({
+			id: ruta,
+			texto,
+			que,
+			de,
+			claves,
+			nombres,
+			// En el laboratorio se abre al lado, sin dejar el cuaderno.
+			ir: () => (enLaboratorio ? mesa.consultar(ruta) : goto(direccion(ruta)))
+		}))
+	]);
+	const TOPE = 12;
+	const hallado = $derived(buscarEn(todo, busca));
+	/** Primero lo tuyo, y después lo que más se parece. */
+	const mias = $derived(tuyas.filter(({ texto, que }) => encaja(busca, texto, que)));
+	const halladas = $derived([...mias, ...hallado.hallado].slice(0, TOPE));
+	const parecidas = $derived(!hallado.justo && !mias.length && halladas.length > 0);
+	/** Para quien no sabe qué se puede pedir. Cada una da algo. */
+	const IDEAS = ['invertir una matriz', 'raíces de un polinomio', 'camino más corto'];
 
 	function abrir(cosa: (typeof halladas)[number] | undefined) {
 		if (!cosa) return;
@@ -100,11 +129,15 @@
 		autocomplete="off"
 		spellcheck="false"
 		autofocus
-		placeholder="Una ficha, un cuaderno, mcd, numpy, ordenar…"
+		placeholder="¿Qué quieres hacer?"
+		bind:this={cuadro}
 		bind:value={busca}
 		oninput={() => (elegida = 0)}
 		onkeydown={teclas}
 	/>
+	{#if parecidas}
+		<p class="nota" role="status">Nada lleva todas esas palabras. Esto es lo que más se parece.</p>
+	{/if}
 	<div id="{id}-lista" role="listbox" aria-label="Resultados">
 		{#each halladas as cosa, i (cosa.id)}
 			<!-- Las teclas las recibe el cuadro de texto. -->
@@ -116,7 +149,8 @@
 				aria-selected={i === elegida}
 				onclick={() => abrir(cosa)}
 			>
-				<span>{cosa.nombre}</span><span class="que">{cosa.que}</span>
+				<span class="nombre">{cosa.texto}</span><span class="que">{cosa.que}</span>
+				{#if cosa.de}<span class="de">{cosa.de}</span>{/if}
 			</div>
 		{/each}
 	</div>
@@ -124,8 +158,28 @@
 		<p class="aviso" role="alert">
 			Las fichas y Consulta no se pudieron traer. Revisa la conexión y vuelve a abrir la búsqueda.
 		</p>
-	{:else if estado === 'listo' && !halladas.length}
-		<p class="nota" role="status">No hay nada con «{busca}». Prueba con una palabra más corta.</p>
+	{:else if !busca.trim() || (estado === 'listo' && !halladas.length)}
+		<div class="ideas">
+			<p class="nota" role="status">
+				{#if busca.trim()}No hay nada con «{busca}».{/if}
+				Prueba a decir qué quieres hacer, o
+				<a
+					href={resolve('/consulta')}
+					onclick={(evento) => {
+						if (enLaboratorio) {
+							evento.preventDefault();
+							mesa.consultar('');
+						}
+						alCerrar();
+					}}
+				>
+					mira los temas
+				</a>.
+			</p>
+			{#each IDEAS as idea (idea)}
+				<button type="button" onclick={() => probar(idea)}>{idea}</button>
+			{/each}
+		</div>
 	{/if}
 </Dialogo>
 
@@ -138,10 +192,10 @@
 		margin: 0.75rem -0.5rem 0;
 	}
 	[role='option'] {
-		display: flex;
-		gap: 1rem;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		gap: 0 1rem;
 		align-items: baseline;
-		justify-content: space-between;
 		padding: 0.5rem;
 		border-radius: 6px;
 		cursor: pointer;
@@ -152,8 +206,28 @@
 	[role='option']:hover {
 		background: var(--sutil);
 	}
+	.nombre {
+		overflow-wrap: anywhere;
+	}
+	.de {
+		grid-column: 1 / -1;
+		overflow: hidden;
+		font-size: 0.875rem;
+		color: var(--gris);
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.ideas {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		margin-top: 0.75rem;
+	}
+	.ideas p {
+		flex-basis: 100%;
+		margin: 0 0 0.25rem;
+	}
 	.que {
-		flex: none;
 		font-size: 0.875rem;
 		color: var(--gris);
 	}

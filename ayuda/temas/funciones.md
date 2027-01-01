@@ -84,6 +84,27 @@ print(round(izq, 5))
 1.73205
 ```
 
+## Encontrar las raíces de un polinomio
+
+Son los números en los que vale 0. Se da la lista de sus coeficientes, desde la potencia más alta: aquí, x² − 3x + 2. `sympy` las da exactas y dice cuántas veces sale cada una. `numpy` las da con decimales, y siempre puede: también las de x² + 1, que nunca vale 0 con números normales y las tiene complejas.
+
+```python
+import numpy as np
+from sympy import Poly, roots, symbols
+
+p = [1, -3, 2]
+x = symbols("x")
+print(roots(Poly(p, x)))
+print(np.roots(p))
+print(np.roots([1, 0, 1]))
+```
+
+```salida
+{2: 1, 1: 1}
+[2. 1.]
+[-0.+1.j  0.-1.j]
+```
+
 ## Medir la pendiente en un punto
 
 Cuánto sube entre dos puntos muy juntos, dividido entre lo que se avanza.

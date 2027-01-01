@@ -4,7 +4,7 @@ Qué falta para usar el laboratorio cada día, y por dónde va. Las demás hojas
 
 **Última actualización:** 1 de enero de 2027
 
-**Avance: 0 de 7**
+**Avance: 1 de 7** · Ahora, la C2
 
 ## Para qué
 
@@ -31,12 +31,14 @@ Todo sigue el mismo camino, se entre por donde se entre:
 
 De lo que más se nota a lo más fino.
 
-- [ ] **C1. Que todo se encuentre.** Hoy «invertir una matriz», «raíces de un polinomio», «tabla de verdad» o «binomial» no dan nada
-  - [ ] El buscador entiende las palabras de la calle, los plurales y las formas del verbo
-  - [ ] Encuentra también lo que hacen los botones del laboratorio, y lleva a donde están
-  - [ ] Delante va lo que más se parece. «Límite» no lleva a una variante del factorial
-  - [ ] Si no hay nada, lo dice y propone por dónde seguir
-  - [ ] Una lista de búsquedas corrientes, cada una con lo que tiene que salir, que se comprueba sola
+- [x] **C1. Que todo se encuentre.** «Invertir una matriz», «raíces de un polinomio», «tabla de verdad» o «binomial» no daban nada. Por revisar
+  - [x] El buscador entiende las palabras de la calle, los plurales y las formas del verbo
+  - [x] Encuentra también lo que hacen los botones del laboratorio, y lleva a donde están
+  - [x] Delante va lo que más se parece. «Límite» no lleva a una variante del factorial
+  - [x] Si no hay nada, lo dice y propone por dónde seguir
+  - [x] Una lista de búsquedas corrientes, cada una con lo que tiene que salir, que se comprueba sola
+  - [x] Diez recetas nuevas en Consulta, para lo que se buscaba y no existía: raíces de un polinomio, tabla de verdad, binomial, complejos, límites, integrales, autovalores, tipos y leer un error
+  - [x] La lupa, también en el teléfono
 - [ ] **C2. Que se pueda seguir.** Hoy la memoria no ofrece nada para una fracción, un complejo, un conjunto, una fórmula o una matriz de `sympy` o de `numpy`. Ni siquiera para la inversa que sale de su propio botón
   - [ ] Reconoce y dibuja esos objetos
   - [ ] Cada uno tiene sus operaciones

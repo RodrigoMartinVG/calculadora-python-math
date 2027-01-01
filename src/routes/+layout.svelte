@@ -5,6 +5,7 @@
 	import '#lib/estilo.css';
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
+	import House from '@lucide/svelte/icons/house';
 	import Moon from '@lucide/svelte/icons/moon';
 	import Search from '@lucide/svelte/icons/search';
 	import Sun from '@lucide/svelte/icons/sun';
@@ -42,7 +43,7 @@
 <div class={{ ventana: enLaboratorio }}>
 	<header>
 		<nav aria-label="Principal">
-			<a class="inicio" href={resolve('/')}>Algoritmos</a>
+			<a class="inicio" href={resolve('/')}><House /><span>Algoritmos</span></a>
 			<a href={resolve('/aprender')} class={{ aqui: enAprender }}>Aprender</a>
 			<a href={resolve('/laboratorio')} class={{ aqui: enLaboratorio }}>Laboratorio</a>
 			<a href={resolve('/consulta')} class={{ aqui: enConsulta }}>Consulta</a>
@@ -56,7 +57,7 @@
 					aria-keyshortcuts="Control+K Meta+K"
 					onclick={() => (mesa.buscando = true)}
 				>
-					<Search />Buscar <kbd class="etiqueta">{enMac() ? '⌘ K' : 'Ctrl K'}</kbd>
+					<Search /><span>Buscar</span> <kbd class="etiqueta">{enMac() ? '⌘ K' : 'Ctrl K'}</kbd>
 				</button>
 				{const nombre = $derived(tema.oscuro ? 'Tema claro' : 'Tema oscuro')}
 				<button
@@ -129,7 +130,10 @@
 		color: var(--gris);
 		background: var(--pieza);
 	}
-	/* En un teléfono, los enlaces ocupan casi todo. Se busca desde el explorador o desde Consulta. */
+	.inicio > :global(.lucide-icon) {
+		display: none;
+	}
+	/* En un teléfono, los enlaces ocupan casi todo: el inicio y la búsqueda son un icono. */
 	@media (max-width: 34rem) {
 		header {
 			gap: 0;
@@ -139,17 +143,43 @@
 			flex: 1;
 			gap: 0;
 			justify-content: space-between;
-			/* La mayor con la que caben los cuatro, desde 320 píxeles. */
-			font-size: min((100vw - 6.75rem) / 18.6, 1rem);
+			/* La mayor con la que caben los tres, desde 320 píxeles. */
+			font-size: min((100vw - 9.75rem) / 13.6, 1rem);
 		}
 		a {
 			padding: 0.35rem 0.3rem;
 		}
 		.inicio {
+			display: grid;
+			place-items: center;
+			width: 2.25rem;
+			height: 2.75rem;
 			margin-left: 0;
+			padding: 0;
+		}
+		.inicio > :global(.lucide-icon) {
+			display: block;
+		}
+		.inicio span,
+		.buscar span,
+		.buscar kbd {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
 		}
 		.buscar {
-			display: none;
+			justify-content: center;
+			width: 2.25rem;
+			min-height: 2.75rem;
+			padding: 0;
+			color: var(--texto);
+			background: none;
+			border-color: transparent;
+		}
+		.equipo {
+			gap: 0;
 		}
 	}
 	@media (pointer: coarse) {

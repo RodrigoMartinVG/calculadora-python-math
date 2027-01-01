@@ -1,7 +1,14 @@
 <script lang="ts">
-	import { crear, dondeSeDefine, editar, poner, seguirFuncion } from '#lib/laboratorio.svelte.ts';
+	import {
+		crear,
+		dondeSeDefine,
+		editar,
+		mesa,
+		poner,
+		seguirFuncion
+	} from '#lib/laboratorio.svelte.ts';
 	import { enCurso, type Nombre } from '#lib/python/cuaderno.svelte.ts';
-	import { acciones, deUnaVariable } from './hacer.ts';
+	import { acciones, deUnaVariable, type Accion } from './hacer.ts';
 
 	/** Lo que se puede hacer con un nombre de la memoria. */
 	let { uno }: { uno: Nombre } = $props();
@@ -15,13 +22,32 @@
 			.map((linea) => linea.trim())
 			.join(' ');
 	const escrito = $derived(dondeSeDefine(uno.nombre));
-	const todas = $derived(acciones(uno, cuaderno.definido.nombres, escrito?.hallado));
+	/** Si se llegó buscando algo, va lo primero. */
+	const esPedida = ({ texto }: { texto: string }) => !!mesa.pedida && texto.startsWith(mesa.pedida);
+	const todas = $derived(
+		acciones(uno, cuaderno.definido.nombres, escrito?.hallado).toSorted(
+			(a, b) => Number(esPedida(b)) - Number(esPedida(a))
+		)
+	);
+	/** Las señaladas van las primeras de todas. */
+	const pedidas = $derived(todas.filter(esPedida).length);
 	const seDibuja = $derived(deUnaVariable(uno) || (uno.forma === 'lista' && uno.texto !== '[]'));
 </script>
+
+{#snippet accion({ texto, codigo, etapa }: Accion, pedida = false)}
+	<li>
+		<button type="button" class={{ pedida }} title={codigo} onclick={() => poner(codigo)}>
+			{texto}
+			<code>{corto(codigo)}</code>
+			{#if etapa}<small>Lo construirás en la etapa {etapa}</small>{/if}
+		</button>
+	</li>
+{/snippet}
 
 {#if todas.length || escrito || uno.propia}
 	<h3>Qué hacer con {uno.nombre}</h3>
 	<ul>
+		{#each todas.slice(0, pedidas) as una (una.texto)}{@render accion(una, true)}{/each}
 		{#if uno.propia}
 			<li>
 				<button type="button" onclick={() => seguirFuncion(uno.nombre)}>Ver paso a paso</button>
@@ -41,15 +67,7 @@
 				</button>
 			</li>
 		{/if}
-		{#each todas as { texto, codigo, etapa } (texto)}
-			<li>
-				<button type="button" title={codigo} onclick={() => poner(codigo)}>
-					{texto}
-					<code>{corto(codigo)}</code>
-					{#if etapa}<small>Lo construirás en la etapa {etapa}</small>{/if}
-				</button>
-			</li>
-		{/each}
+		{#each todas.slice(pedidas) as una (una.texto)}{@render accion(una)}{/each}
 	</ul>
 {/if}
 
@@ -75,6 +93,9 @@
 		text-align: left;
 		border: 0;
 		border-radius: 6px;
+	}
+	.pedida {
+		background: var(--tinte);
 	}
 	button:hover {
 		background: var(--sutil);

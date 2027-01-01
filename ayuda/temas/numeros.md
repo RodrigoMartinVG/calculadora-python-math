@@ -118,3 +118,25 @@ print(round(2.5), round(3.5))
 3 4 3
 2 4
 ```
+
+## Hacer cuentas con números complejos
+
+Se escriben con `j`, pegada al número. El módulo es la distancia al cero, y el argumento, el ángulo, en radianes.
+
+```python
+import cmath
+import math
+
+z = 3 + 4j
+print(z * (1 - 2j))
+print("módulo", abs(z))
+print("argumento", cmath.phase(z), "o", math.degrees(cmath.phase(z)), "grados")
+print("partes", z.real, z.imag, "y su conjugado", z.conjugate())
+```
+
+```salida
+(11-2j)
+módulo 5.0
+argumento 0.9272952180016122 o 53.13010235415598 grados
+partes 3.0 4.0 y su conjugado (3-4j)
+```

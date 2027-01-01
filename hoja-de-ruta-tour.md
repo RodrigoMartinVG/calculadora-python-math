@@ -48,8 +48,8 @@ Ninguna ficha da por hecho que lo hiciste. No es la primera puerta: es una ayuda
 De lo que más se nota a lo más fino.
 
 - [ ] **T1. Lo que hoy no se explica en ningún sitio,** en Consulta. Sirve con tour o sin él
-  - [ ] Leer un error: se empieza por la última línea
-  - [ ] Los tipos: por qué `3` y `'3'` no son lo mismo
+  - [x] Leer un error: se empieza por la última línea. Llegó con el buscador, que no lo encontraba
+  - [x] Los tipos: por qué `3` y `'3'` no son lo mismo. También
   - [ ] Dentro y fuera de una función
   - [ ] `@dataclass`
   - [ ] Una tabla para quien viene de JavaScript o Java

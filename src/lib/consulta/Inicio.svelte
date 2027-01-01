@@ -18,11 +18,11 @@
 
 	const enMesa = $derived(page.route.id === '/laboratorio');
 	const TOPE = 20;
-	const hallado = $derived(buscarEn(indice, busca));
+	const { hallado, justo } = $derived(buscarEn(indice, busca));
 	const de = (que: Entrada['que']) => indice.filter((entrada) => entrada.que === que);
 	const temas = $derived(de('Tema').filter(({ ruta }) => ruta !== 'python'));
 	const python = $derived(indice.find(({ ruta }) => ruta === 'python'));
-	const enCodigo = ({ que }: Entrada) => que !== 'Tema' && que !== 'Cómo se hace';
+	const enCodigo = ({ que }: Entrada) => !['Tema', 'Cómo se hace', 'Tropiezo'].includes(que);
 
 	let resultados = $state<HTMLElement>();
 	/** Con Intro se abre lo primero. */
@@ -77,7 +77,10 @@
 		{/if}
 		<p class="nota" role="status">
 			{#if !hallado.length}
-				No hay nada con «{busca}». Prueba con una palabra más corta.
+				No hay nada con «{busca}». Prueba a decir qué quieres hacer, como «ordenar una lista», o
+				entra por un tema: bórralo y los verás.
+			{:else if !justo}
+				Nada lleva todas esas palabras. Esto es lo que más se parece.
 			{:else if hallado.length > TOPE}
 				Los {TOPE} que más se parecen, de {hallado.length}.
 			{:else}

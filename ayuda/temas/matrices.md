@@ -157,6 +157,26 @@ print(A * A.inv() == Matrix.eye(2))
 True
 ```
 
+## Calcular los autovalores y los autovectores
+
+Un autovector es una flecha que la matriz solo estira, sin girarla. El autovalor dice cuánto. `sympy` los da exactos, y `numpy`, con decimales.
+
+```python
+import numpy as np
+from sympy import Matrix
+
+A = [[2, 1], [1, 2]]
+for valor, veces, flechas in Matrix(A).eigenvects():
+    print(valor, "sale", veces, "vez, con", flechas[0].tolist())
+print(np.linalg.eig(A).eigenvalues)
+```
+
+```salida
+1 sale 1 vez, con [[-1], [1]]
+3 sale 1 vez, con [[1], [1]]
+[3. 1.]
+```
+
 ## Resolver con más condiciones que números
 
 Con medidas de verdad casi nunca encajan todas. `lstsq` busca los números que menos fallan. Devuelve varias cosas, y los números son la primera.

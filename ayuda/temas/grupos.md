@@ -89,3 +89,40 @@ print(sorted(ocupadas))
 True False
 [(0, 1), (1, 1), (2, 2)]
 ```
+
+## Hacer una tabla de verdad
+
+`product` da todos los casos, y `sep="\t"` los pone en columnas. «Si p, entonces q» solo es falso cuando p se cumple y q no: se escribe `not p or q`.
+
+```python
+from itertools import product
+
+print("p", "q", "si p, q", sep="\t")
+for p, q in product([True, False], repeat=2):
+    print(p, q, not p or q, sep="\t")
+```
+
+```salida
+p	q	si p, q
+True	True	True
+True	False	False
+False	True	True
+False	False	True
+```
+
+## Saber si una frase es siempre verdad
+
+Lo es si se cumple en todos los casos. Aquí, que negar «p y q» es lo mismo que decir «no p o no q». Si no lo es, se pueden ver los casos en los que falla: los de «p o q» son uno.
+
+```python
+from itertools import product
+
+casos = list(product([True, False], repeat=2))
+print(all((not (p and q)) == (not p or not q) for p, q in casos))
+print([(p, q) for p, q in casos if not (p or q)])
+```
+
+```salida
+True
+[(False, False)]
+```

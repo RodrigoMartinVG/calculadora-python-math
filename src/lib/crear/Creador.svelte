@@ -71,11 +71,14 @@
 			class="icono"
 			aria-label="Cerrar"
 			title="Cerrar"
-			onclick={() => (mesa.creando = null)}
+			onclick={() => (mesa.creando = mesa.pedida = null)}
 		>
 			<X />
 		</button>
 	</div>
+	{#if mesa.pedida}
+		<p class="nota">Después, en la memoria, pulsa «{mesa.pedida}».</p>
+	{/if}
 	<div class="fila arriba">
 		{#if nombre !== undefined}
 			<label>

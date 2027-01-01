@@ -1,0 +1,158 @@
+import { expect, test, type Page } from '@playwright/test';
+import { buscarEn, type Buscable } from '../src/lib/consulta/buscar.ts';
+import { casi, raiz } from '../src/lib/consulta/palabras.ts';
+import { OPERACIONES } from '../src/lib/crear/operaciones.ts';
+import { abrir, bloque, ejecutar, memoria } from './cuaderno.ts';
+
+/** Lo que alguien escribiría, y lo que tiene que salir entre los tres primeros de Consulta. */
+const CORRIENTES: [busca: string, sale: string][] = [
+	['invertir una matriz', 'Calcular el determinante y la inversa'],
+	['raíces de un polinomio', 'Encontrar las raíces de un polinomio'],
+	['tabla de verdad', 'Hacer una tabla de verdad'],
+	['cómo hacer una tabla de verdad', 'Hacer una tabla de verdad'],
+	['binomial', 'Calcular una probabilidad binomial'],
+	['módulo de un complejo', 'Hacer cuentas con números complejos'],
+	['números complejos', 'Hacer cuentas con números complejos'],
+	['tipos', 'Saber de qué tipo es algo'],
+	['límite', 'Calcular un límite'],
+	['leer un error', 'Leer un mensaje de error'],
+	['inverso módulo', 'Inverso modular'],
+	['derivadas', 'Derivar una fórmula'],
+	['integral', 'Integrar una fórmula'],
+	['ruta más corta', 'Encontrar el camino más corto'],
+	['recta de regresión', 'Regresión lineal'],
+	['autovalores', 'Calcular los autovalores y los autovectores'],
+	['resolver una ecuación', 'Resolver un sistema de ecuaciones'],
+	['números primos', 'Divisores y primos'],
+	['cómo leer un csv', 'Leer una tabla de un archivo CSV'],
+	['desviación típica', 'stdev(datos)'],
+	['cifrar un mensaje', 'cifrar'],
+	['ordenar por un criterio', 'Ordenar por un criterio'],
+	['contar palabras', 'Contar las palabras de un texto'],
+	['for', 'for y range'],
+	['raíz', 'raiz'],
+	// Con una letra de menos, o dos cambiadas.
+	['derivda', 'Derivar una fórmula'],
+	['matrzi inversa', 'Calcular el determinante y la inversa'],
+	// Por su nombre, lo primero.
+	['mcd', 'mcd'],
+	['numpy', 'numpy'],
+	['%', '%']
+];
+
+test('las búsquedas corrientes encuentran lo suyo', async ({ request }) => {
+	const { indice, fichas } = await (await request.get('buscar.json')).json();
+	const todo: Buscable[] = [
+		...fichas.map(({ titulo, de }: Record<string, string>) => ({
+			texto: titulo!,
+			que: 'Ficha',
+			de: de!,
+			claves: ''
+		})),
+		...indice
+	];
+	for (const [busca, sale] of CORRIENTES) {
+		const { hallado, justo } = buscarEn(todo, busca);
+		const primeros = hallado.slice(0, 3).map(({ texto }) => texto);
+		expect(primeros, busca).toContain(sale);
+		expect(justo, busca).toBe(true);
+	}
+	for (const nombre of ['mcd', 'numpy', '%'])
+		expect(buscarEn(todo, nombre).hallado[0]!.texto).toBe(nombre);
+	// Una parte: lo dice, y enseña lo que más se acerca. Nada de nada: no se inventa.
+	const parte = buscarEn(todo, 'matriz ornitorrinco');
+	expect([parte.justo, parte.hallado.length > 5]).toEqual([false, true]);
+	expect(buscarEn(todo, 'ornitorrinco').hallado).toEqual([]);
+	expect(buscarEn(todo, '  ').hallado).toEqual([]);
+});
+
+test('las formas de una palabra son la misma', () => {
+	for (const [una, ...otras] of [
+		['derivar', 'derivada', 'derivadas', 'derivacion'],
+		['matriz', 'matrices'],
+		['raiz', 'raices'],
+		['red', 'redes'],
+		['tipo', 'tipos'],
+		['clase', 'clases'],
+		['integrar', 'integral', 'integrales'],
+		['complejo', 'complejos']
+	])
+		for (const otra of otras) expect(raiz(otra), `${una} y ${otra}`).toBe(raiz(una!));
+	expect(raiz('media')).not.toBe(raiz('medir'));
+	expect(['matrz', 'matrizz', 'matris', 'matrzi'].map((mal) => casi(mal, 'matriz'))).toEqual(
+		Array(4).fill(true)
+	);
+	expect([casi('matriz', 'motril'), casi('mar', 'matriz')]).toEqual([false, false]);
+});
+
+const buscar = async (page: Page, texto: string) => {
+	await page.getByRole('button', { name: /^Buscar/ }).click();
+	await page.getByRole('combobox', { name: 'Buscar' }).fill(texto);
+};
+
+test('lo que se busca para hacerlo lleva a hacerlo @telefono', async ({ page }) => {
+	await page.goto('');
+	await buscar(page, 'invertir una matriz');
+	const primera = page.getByRole('option').first();
+	await expect(primera).toContainText('Invertir una matriz');
+	await expect(primera).toContainText('Laboratorio');
+	await primera.click();
+
+	// No hay ninguna matriz: se crea, y queda señalado lo que se quería hacer.
+	await expect(page.getByText('Después, en la memoria, pulsa «Inversa».')).toBeVisible();
+	await page.getByLabel('Fila 0, columna 0').fill('2');
+	await page.getByLabel('Fila 1, columna 1').fill('4');
+	await page.getByRole('button', { name: 'Añadir al cuaderno' }).click();
+	const inversa = memoria(page).getByRole('button', { name: /^Inversa/ });
+	await expect(inversa).toBeInViewport();
+	await expect(inversa).toHaveClass(/pedida/);
+
+	// Ya hay una: va directo a ella.
+	await buscar(page, 'determinante de una matriz');
+	await page.getByRole('option').first().click();
+	await expect(page.getByRole('button', { name: 'Añadir al cuaderno' })).toHaveCount(0);
+	await expect(memoria(page).getByRole('button', { name: /^Determinante/ })).toHaveClass(/pedida/);
+	await expect(inversa).not.toHaveClass(/pedida/);
+});
+
+test('una búsqueda sin suerte propone otras @telefono', async ({ page }) => {
+	await page.goto('aprender');
+	await buscar(page, 'ornitorrinco');
+	const ventana = page.getByRole('dialog');
+	await expect(ventana).toContainText('No hay nada con «ornitorrinco»');
+	await ventana.getByRole('button', { name: 'raíces de un polinomio' }).click();
+	await expect(page.getByRole('combobox', { name: 'Buscar' })).toBeFocused();
+	await expect(page.getByRole('option').first()).toContainText('Raíces de un polinomio');
+	await page.getByRole('combobox', { name: 'Buscar' }).fill('matriz ornitorrinco');
+	await expect(ventana).toContainText('Esto es lo que más se parece');
+	await expect(page.getByRole('option').first()).toContainText('matriz');
+	await page.getByRole('combobox', { name: 'Buscar' }).fill('');
+	await ventana.getByRole('link', { name: 'mira los temas' }).click();
+	await expect(page).toHaveURL(/consulta\/?$/);
+	await expect(ventana).toHaveCount(0);
+	const ancho = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+	expect(ancho).toBeLessThanOrEqual(0);
+});
+
+test('todo lo que promete el laboratorio existe', async ({ page }) => {
+	await abrir(page, [
+		'A = [[2, 1], [1, 3]]\nv = [3, 1, 2]\ndef f(x):\n    return x**2 - 3',
+		'# Polinomio: x**2 - 3*x + 2\np = [1, -3, 2]',
+		'# Ecuaciones, con x, y:\n# 2x + y = 5\n# x + 3y = 10\nM = [[2, 1], [1, 3]]\nb = [5, 10]',
+		'ventas = [{"día": "lunes", "kilos": 3}, {"día": "martes", "kilos": 5}]\nred = {"A": ["B"], "B": ["A", "C"], "C": ["B"]}'
+	]);
+	for (const i of [1, 2, 3, 4]) await ejecutar(page, i);
+	await expect(bloque(page, 4).locator('.orden')).toContainText('[4]');
+	for (const { texto, accion } of OPERACIONES) {
+		await buscar(page, texto);
+		await expect(page.getByRole('option').first(), texto).toContainText(texto);
+		await page.keyboard.press('Enter');
+		const formulario = page.getByRole('button', { name: 'Añadir al cuaderno' });
+		if (accion) await expect(memoria(page).locator('.pedida').first(), texto).toContainText(accion);
+		else {
+			await expect(formulario, texto).toBeVisible();
+			await page.getByRole('button', { name: 'Cerrar', exact: true }).click();
+		}
+		await expect(formulario).toHaveCount(0);
+	}
+});

@@ -112,3 +112,24 @@ print(math.factorial(10))
 13983816
 3628800
 ```
+
+## Calcular una probabilidad binomial
+
+La de acertar justo `k` veces de `n`, si cada vez se acierta con probabilidad `p`. Aquí, tres caras en diez monedas.
+
+```python
+from math import comb
+
+
+def binomial(k, n, p):
+    return comb(n, k) * p**k * (1 - p) ** (n - k)
+
+
+print("justo 3:", binomial(3, 10, 0.5))
+print("3 o menos:", sum(binomial(k, 10, 0.5) for k in range(4)))
+```
+
+```salida
+justo 3: 0.1171875
+3 o menos: 0.171875
+```

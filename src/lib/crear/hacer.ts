@@ -159,7 +159,7 @@ function conPolinomio({ nombre: p }: Nombre, memoria: Nombre[]): Accion[] {
 [c * (len(${p}) - 1 - i) for i, c in enumerate(${p}[:-1])]`
 		},
 		{
-			texto: 'Dónde vale cero',
+			texto: 'Raíces: dónde vale cero',
 			codigo: `import numpy as np\n\nnp.roots(${p})`
 		}
 	];
@@ -328,21 +328,48 @@ function leerValor({ tipo, texto }: Nombre) {
 	return [texto, primera].flatMap((valor) => hallar(`valor = ${valor}`))[0];
 }
 
+/** Lo que es algo de la memoria. De eso depende qué se puede hacer con ello. */
+export type Clase =
+	'matriz' | 'lista' | 'polinomio' | 'entero' | 'pandas' | 'tabla' | 'red' | 'textos' | 'funcion';
+
 /** `escrito` es lo que se sabe por el código en el que se define, si se reconoce. */
-export function acciones(uno: Nombre, memoria: Nombre[], escrito?: Hallado): Accion[] {
-	if (uno.forma === 'matriz') return conMatriz(uno, memoria, escrito);
+export function claseDeNombre(uno: Nombre, escrito?: Hallado): Clase | null {
+	if (uno.forma === 'matriz') return 'matriz';
 	if (uno.forma === 'lista')
 		return escrito?.que === 'polinomio' && escrito.coeficientes.length === lista(uno.texto).length
-			? conPolinomio(uno, memoria)
-			: conLista(uno);
-	if (uno.tipo === 'int') return conEntero(uno);
-	if (uno.tipo === 'DataFrame')
-		return conPandas(uno, escrito?.que === 'tabla' ? escrito : undefined);
-	const valor = leerValor(uno);
-	if (valor?.que === 'tabla') return conTabla(uno, valor, memoria);
-	if (valor?.que === 'red') return conRed(uno, valor);
-	if (uno.tipo === 'list' && /^\[["']/.test(uno.texto)) return [contar(uno.nombre)];
-	return deUnaVariable(uno) ? conFuncion(uno) : [];
+			? 'polinomio'
+			: 'lista';
+	if (uno.tipo === 'int') return 'entero';
+	if (uno.tipo === 'DataFrame') return 'pandas';
+	const valor = leerValor(uno)?.que;
+	if (valor === 'tabla' || valor === 'red') return valor;
+	if (uno.tipo === 'list' && /^\[["']/.test(uno.texto)) return 'textos';
+	return deUnaVariable(uno) ? 'funcion' : null;
+}
+
+export function acciones(uno: Nombre, memoria: Nombre[], escrito?: Hallado): Accion[] {
+	switch (claseDeNombre(uno, escrito)) {
+		case 'matriz':
+			return conMatriz(uno, memoria, escrito);
+		case 'polinomio':
+			return conPolinomio(uno, memoria);
+		case 'lista':
+			return conLista(uno);
+		case 'entero':
+			return conEntero(uno);
+		case 'pandas':
+			return conPandas(uno, escrito?.que === 'tabla' ? escrito : undefined);
+		case 'tabla':
+			return conTabla(uno, leerValor(uno) as Tabla, memoria);
+		case 'red':
+			return conRed(uno, leerValor(uno) as Red);
+		case 'textos':
+			return [contar(uno.nombre)];
+		case 'funcion':
+			return conFuncion(uno);
+		default:
+			return [];
+	}
 }
 
 /** Trozos de Python que funcionan tal cual, para cambiarlos. */

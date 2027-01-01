@@ -89,6 +89,48 @@ round(biseccion(velocidad, 0, 4), 6)
 2.0
 ```
 
+## Integrar una fórmula
+
+Sin límites da la fórmula de la que esta es la derivada. Con ellos, el área entre dos puntos. Se comprueba derivando el resultado: se vuelve al principio.
+
+```python
+from sympy import diff, integrate, symbols
+
+x = symbols("x")
+f = x**2
+F = integrate(f, x)
+print(F)
+print(integrate(f, (x, 0, 2)))
+print(diff(F, x) == f)
+```
+
+```salida
+x**3/3
+8/3
+True
+```
+
+## Calcular un límite
+
+A qué se acerca una fórmula cuando la letra se acerca a un valor. Por los dos lados puede no ser lo mismo: se dice con `"+"`, desde los mayores, o `"-"`, desde los menores. Si no se dice, `sympy` mira solo desde los mayores: del límite de 1/x en 0 contesta que es infinito, y en realidad no existe.
+
+```python
+from sympy import limit, oo, sin, symbols
+
+x = symbols("x")
+print(limit(sin(x) / x, x, 0))
+print(limit((1 + 1 / x) ** x, x, oo))
+print(limit(1 / x, x, 0, "+"), limit(1 / x, x, 0, "-"))
+print(limit(1 / x, x, 0))
+```
+
+```salida
+1
+E
+oo -oo
+oo
+```
+
 ## Lo mismo, con `sympy`
 
 Conoce también potencias, raíces y senos. La primera vez se descarga, y tarda un poco.

@@ -50,6 +50,57 @@ print(round(x, 4))
 0.6667
 ```
 
+## Saber de qué tipo es algo
+
+El tipo dice qué se puede hacer con un valor. `3` es un número, y `"3"`, un texto: por eso `+` suma en un caso y pega en el otro. Se pasa de uno a otro con `int()`, `float()` o `str()`.
+
+```python
+for valor in [3, 3.0, "3", True, None, [3], (3,), {3}, {"a": 3}]:
+    print(type(valor).__name__, valor)
+print(3 + 3, "3" + "3", int("3") + 3)
+```
+
+```salida
+int 3
+float 3.0
+str 3
+bool True
+NoneType None
+list [3]
+tuple (3,)
+set {3}
+dict {'a': 3}
+6 33 6
+```
+
+# Cuando algo falla
+
+## Leer un mensaje de error
+
+Se empieza por la última línea: primero, la clase de error, y detrás, qué pasó. Las de arriba dicen dónde. La de más abajo es la línea que falló, y la de encima, quien la llamó.
+
+| Dice | Suele ser |
+|---|---|
+| `NameError` | Un nombre mal escrito, o un bloque que falta por ejecutar |
+| `SyntaxError` | Falta un paréntesis, unas comillas o los dos puntos |
+| `IndentationError` | Espacios de más o de menos al comienzo de una línea |
+| `TypeError` | Dos cosas que no casan, como un número y un texto, o un dato de menos |
+| `ValueError` | El tipo está bien y el valor no: `int("hola")` |
+| `IndexError` y `KeyError` | Se pide una casilla o un nombre que no está |
+| `ZeroDivisionError` | Se divide entre 0 |
+
+```python
+notas = [7, 9]
+try:
+    print(notas[5])
+except IndexError as error:
+    print(type(error).__name__, "→", error)
+```
+
+```salida
+IndexError → list index out of range
+```
+
 # Decidir y repetir
 
 ## Elegir entre varios casos

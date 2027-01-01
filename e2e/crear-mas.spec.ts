@@ -381,7 +381,7 @@ test('lo que se ofrece hacer con tablas, redes, polinomios y sistemas funciona',
 		p: {
 			'Su valor': '0',
 			Derivarlo: '[2, -3]',
-			'Dónde vale cero': 'array([2., 1.])'
+			'Raíces: dónde vale cero': 'array([2., 1.])'
 		},
 		A: { 'Resolver el sistema con b': '{(1, 3)}' },
 		t: {

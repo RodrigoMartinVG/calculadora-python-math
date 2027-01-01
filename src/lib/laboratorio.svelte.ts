@@ -1,6 +1,8 @@
 /** Qué se está viendo en el laboratorio. Lo que se escribe está en el almacén. */
 import { almacen } from './almacen.svelte.ts';
+import { acciones, claseDeNombre } from './crear/hacer.ts';
 import { hallar, ultimaLlamada, type Hallado } from './crear/leer.ts';
+import type { Operacion } from './crear/operaciones.ts';
 import { conImportes, unir, type Obra } from './crear/python.ts';
 import { enCurso } from './python/cuaderno.svelte.ts';
 
@@ -79,6 +81,8 @@ class Mesa {
 	vigiladas = $state<Record<string, Vigilada[]>>({});
 	/** El nombre que está abierto en la memoria. */
 	mirado = $state<string | null>(null);
+	/** Lo que se buscó, con el comienzo de su botón: la memoria lo pone delante y lo señala. */
+	pedida = $state<string | null>(null);
 	/** Escribe en el editor en el que está el cursor. */
 	escribir = $state.raw<((texto: string) => void) | null>(null);
 
@@ -141,6 +145,7 @@ class Mesa {
 		this.zona = 'centro';
 		this.creando = null;
 		this.siguiendo = null;
+		this.pedida = null;
 		if (id === almacen.cuaderno.id) return;
 		this.aqui = null;
 		almacen.abrirCuaderno(id);
@@ -170,6 +175,26 @@ export function usar(codigo: string, archivos: Record<string, string> = {}) {
 export function crear(que: Que, lugar = trasElCursor(), de?: string) {
 	mesa.abrirCuaderno();
 	mesa.creando = { que, lugar, de };
+}
+/**
+ * Lleva a donde se hace algo que se buscó: a la memoria, si ya hay con qué, o a su formulario.
+ */
+export function llevarA({ que, con = que as never, accion }: Operacion) {
+	mesa.abrirCuaderno();
+	const { nombres } = enCurso().definido;
+	const sirve = (uno: (typeof nombres)[number]) => {
+		const escrito = dondeSeDefine(uno.nombre)?.hallado;
+		return (
+			claseDeNombre(uno, escrito) === con &&
+			acciones(uno, nombres, escrito).some(({ texto }) => texto.startsWith(accion!))
+		);
+	};
+	const suyo = accion && nombres.findLast((uno) => !uno.traido && sirve(uno));
+	if (suyo) {
+		mesa.mirado = suyo.nombre;
+		mesa.ver('memoria');
+	} else crear(que);
+	mesa.pedida = accion ?? null;
 }
 /** Vuelve a abrir en su formulario algo que ya está escrito en un bloque. */
 export function editar(bloque: number, hallado: Hallado) {
@@ -208,6 +233,7 @@ export function poner(codigo: string, lugar = trasElCursor()) {
 export function terminar(obra: Obra) {
 	if (!mesa.creando) return;
 	const { editar, lugar } = mesa.creando;
+	const { pedida } = mesa;
 	mesa.creando = null;
 	if (obra.nombre) mesa.mirado = obra.nombre;
 	const bloque = almacen.bloques.find(({ id }) => id === editar?.bloque);
@@ -217,7 +243,15 @@ export function terminar(obra: Obra) {
 		hallar(bloque.codigo).find(
 			({ nombre, que }) => nombre === editar?.hallado.nombre && que === editar.hallado.que
 		);
-	if (!bloque || !suyo) return poner(unir(obra), Math.min(lugar, almacen.bloques.length));
+	if (!bloque || !suyo) {
+		poner(unir(obra), Math.min(lugar, almacen.bloques.length));
+		// Se creó para hacer algo con ello: se queda a la vista, con su botón señalado.
+		if (pedida) {
+			mesa.pedida = pedida;
+			mesa.ver('memoria');
+		}
+		return;
+	}
 	const codigo = conImportes(
 		bloque.codigo.slice(0, suyo.principio) + obra.codigo + bloque.codigo.slice(suyo.fin),
 		obra.importa
