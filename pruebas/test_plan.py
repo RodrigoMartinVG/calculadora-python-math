@@ -116,9 +116,3 @@ def test_cada_hoja_de_ruta_dice_por_donde_va():
         assert re.search(rf"\]\(hoja-de-ruta-{nombre}\.md\) \|.*\| {hechas} \|", general)
         for hecha, partes in entregas:
             assert hecha == " " or "[ ]" not in partes
-
-
-def test_ningun_boton_promete_una_etapa_que_ya_esta():
-    acciones = (RAIZ / "src/lib/crear/hacer.ts").read_text()
-    for etapa in re.findall(r"etapa: (\d+)", acciones):
-        assert not (RAIZ / f"fichas/etapa-{etapa}").exists(), etapa

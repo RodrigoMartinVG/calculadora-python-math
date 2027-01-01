@@ -44,6 +44,10 @@ export function lista(texto: string | undefined) {
 	return elementos;
 }
 
+/** Lo de dentro de una lista de numpy, escrito como una de Python: `array([1., 2.])` es `[1., 2.]`. */
+export const comoLista = (texto: string) =>
+	texto.replace(/^array\((\[[^]*?\]).*\)$/s, '$1').replace(/,\s+/g, ', ');
+
 /** Una lista de filas: '[[1, 2], [3, 4]]' pasa a [['1', '2'], ['3', '4']]. */
 export const matriz = (texto: string | undefined) =>
 	/^\[\[.*\]\]$/.test(texto ?? '')
@@ -104,8 +108,24 @@ export const MUY_LARGO = 160;
 export const abreviar = (frase: string, resultado: string) =>
 	frase.replace(resultado, () => resumir(resultado, MUY_LARGO));
 
+/** Los tipos de sympy que no se llaman como lo que son. */
+const TIPOS: Record<string, string> = {
+	Add: 'fórmula',
+	Mul: 'fórmula',
+	Pow: 'fórmula',
+	MutableDenseMatrix: 'Matrix',
+	ImmutableDenseMatrix: 'Matrix'
+};
 /** El tipo de un valor y, si es una lista de números, cuánto mide: `list 2 × 2` o `list de 3`. */
-export function tipoYMedida(tipo: string, forma: string | null | undefined, texto: string) {
+export function tipoYMedida(
+	suyo: string,
+	forma: string | null | undefined,
+	texto: string,
+	es?: { clase: string | null; medidas?: [number, number]; cuantos?: number } | null
+) {
+	const tipo = es?.clase === 'formula' ? 'fórmula' : (TIPOS[suyo] ?? suyo);
+	if (es?.medidas) return `${tipo} ${es.medidas.join(' × ')}`;
+	if (es?.cuantos) return `${tipo} de ${es.cuantos}`;
 	if (!texto.endsWith(']')) return tipo; // se cortó por ser muy larga
 	const filas = forma === 'matriz' ? matriz(texto) : [];
 	const ancho = filas[0]?.length ?? 0;

@@ -48,7 +48,7 @@ Hay tres niveles, y ninguna acción está fuera del suyo. Así se sabe a qué af
 
 **Un cuaderno vacío pregunta qué quieres hacer** y ofrece por dónde empezar. Una de las opciones es un paseo: un cuaderno con notas que explica el laboratorio usándolo. Está en `ayuda/paseo.md`.
 
-**La memoria** es una lista con cada nombre, su tipo y un resumen de su valor. Se llama así porque es lo que se pierde al reiniciar. Al elegir un nombre se ve su contenido dibujado. Solo está lo tuyo: los algoritmos se ven al comienzo del cuaderno, y de una librería traída entera con `import *` se dice que está, sin poner sus cientos de nombres.
+**La memoria** es una lista con cada nombre, su tipo y un resumen de su valor. Se llama así porque es lo que se pierde al reiniciar. Al elegir un nombre se ve su contenido dibujado: una matriz con sus corchetes, una fórmula como en un libro, un número complejo en el plano. Solo está lo tuyo: los algoritmos se ven al comienzo del cuaderno, y lo que se trae con `import` va en una línea aparte, y de una librería traída entera con `import *` se dice que está, sin poner sus cientos de nombres.
 
 **Buscar**, con Ctrl + K o ⌘ + K, funciona en toda la web. Encuentra cuadernos, archivos, fichas y todo lo que hay en Consulta. Desde el laboratorio, una página de Consulta se abre a la derecha, sin dejar el cuaderno.
 
@@ -128,19 +128,33 @@ En la fórmula de una función:
 Al elegir un nombre en la memoria salen sus operaciones, y cada una añade un bloque con el código a la vista.
 
 - **Un botón nuevo escribe Python y sus librerías, directamente:** `sorted(v)`, y no `insercion(v)`. Así lo que se ve sirve en cualquier Python. La librería `algoritmos` es para Aprender, y para usarla cuando se quiera. Los botones que ya la usan, como trasponer, que escribe `transpuesta(A)`, se cambian en la entrega C3 de [la calculadora](../hoja-de-ruta-calculadora.md).
-- **Si el algoritmo tendrá su ficha y todavía no la tiene,** se dice en qué etapa se construye. Al hacer la ficha, se quita.
 - **Con decimales, las matrices se pasan antes a fracciones.** Un 0.1 no es una décima justa. Con él, `sympy` da por buena la inversa de una matriz que no tiene, y una sola solución donde hay infinitas.
+- **El resultado lleva nombre,** y así se sigue con él: la inversa de `A` es `A_inversa`, y al elegirla salen sus propias operaciones. El nombre está en el código y se cambia ahí. Debajo del botón sale «Seguir con A_inversa», que la abre. No lo llevan las respuestas que no son una cosa con la que seguir, como «es primo» o un resumen.
+- **El bloque nuevo cae debajo de lo que usa.** Si el cursor está más arriba que el bloque en el que se definió `A`, va detrás de ese, y el cuaderno se puede ejecutar entero de arriba abajo.
 
 | Si es… | Ofrece |
 |---|---|
-| Una matriz | Trasponer, multiplicar, sumar, aplicarla a un vector, resolver el sistema, determinante e inversa |
+| Una matriz, de listas, de `sympy` o de `numpy` | Trasponer, multiplicar, sumar, aplicarla a un vector, resolver el sistema, determinante e inversa. Cada una con lo suyo: `M.T` en `sympy`, `N @ N` en `numpy` |
 | Una función de una variable | Su valor en un punto, tabla de valores, dibujarla, dónde vale cero, pendiente y área |
-| Una lista de números | Ordenar, dónde está el mayor, sumas acumuladas, mejor tramo, resumen, cuántas veces sale cada uno y dibujarla |
-| Un polinomio | Su valor en un punto, convertirlo en función, derivarlo y dónde vale cero |
+| Una fórmula de `sympy` | Derivarla, integrarla, dónde vale cero, su valor en un punto, dibujarla, a qué se acerca, simplificarla, quitar los paréntesis, ponerla como un producto y convertirla en función |
+| Una ecuación de `sympy` | Despejar y pasarlo todo a un lado |
+| Una lista de números, también de `numpy` o exactos | Ordenar, dónde está el mayor, sumas acumuladas, mejor tramo, resumen, cuántas veces sale cada uno, dibujarla y usarla como polinomio |
+| Un polinomio | Su valor en un punto, convertirlo en función, derivarlo y sus raíces |
+| Un número entero | Factores, divisores, si es primo y cómo se escribe en base 2 |
+| Un decimal | Redondearlo y la fracción que más se le parece |
+| Una fracción | Su decimal, su parte entera y lo que sobra, y la más parecida con un número pequeño abajo |
+| Un número exacto, como √2 | Su decimal y treinta cifras |
+| Un número complejo | Módulo y argumento, sus partes, su conjugado y su inverso. Se dibuja en el plano |
+| Un conjunto | Ordenarlo, sus parejas, sus subconjuntos y, si hay otro, juntarlos, lo que comparten y lo que solo tiene uno |
+| Puntos: una lista de parejas de números | Separarlos en dos listas, dibujarlos y la recta que más se acerca |
+| Uniones: una lista de parejas de nombres | Convertirla en una red |
+| Cuentas: cuántas veces sale cada cosa | De mayor a menor, cuánto suman, la que más y dibujarlas |
+| Un texto | Cuántas veces sale cada letra, separarlo en palabras y darle la vuelta |
 | Una tabla de datos | Una columna, sumarla, ordenar por ella, agrupar, contar y pasarla a `pandas`. También si viene de un `.csv` o ya es de `pandas` |
 | Una red | Los vecinos de un punto, cuántas uniones tiene cada uno, hasta dónde se llega, el camino más corto y dibujarla |
-| Un número entero | Factores, divisores, si es primo y cómo se escribe en base 2 |
 | Una función tuya | [Verla paso a paso](#ver-paso-a-paso) |
+
+Qué es cada cosa lo dice Python, en `src/lib/python/que_es.py`, mirando el valor y no cómo está escrito. Lo que se ofrece está en `src/lib/crear/acciones/`. `npm run operaciones` pulsa todos los botones con el Python de la web: los de cada clase de cosa, que tienen que dar lo que se calculó a mano, y los que salen después con cada resultado.
 
 ## Ver paso a paso
 

@@ -44,6 +44,46 @@ export type Hallado = Leido & {
 const ENTERO = /^-?\d+$/;
 const MUCHAS = 30;
 
+/** Los nombres que se escriben en un código, sin los que solo existen dentro de una cuenta. */
+export function usados(codigo: string) {
+	const nombres = new Set<string>();
+	raizDe(codigo)
+		.cursor()
+		.iterate(({ name, from, to }) => {
+			if (name === 'VariableName') nombres.add(codigo.slice(from, to));
+		});
+	for (const [, letras] of codigo.matchAll(/\bfor ([\p{L}\d_, ]+) in\b/gu))
+		for (const letra of letras!.split(/, */)) nombres.delete(letra);
+	return nombres;
+}
+
+/** Los nombres que deja definidos un código al ejecutarlo. Dentro de una función no cuentan. */
+export function queDefine(codigo: string) {
+	const nombres = new Set<string>();
+	const apuntar = (nodo: Nodo) =>
+		nodo.cursor().iterate(({ name, from, to }) => {
+			if (name === 'VariableName') nombres.add(codigo.slice(from, to));
+			return !/^(Member|Call)Expression$/.test(name); // `a[0] = 1` no define `a`
+		});
+	raizDe(codigo)
+		.cursor()
+		.iterate(({ name, node }) => {
+			if (/^(Function|Class)Definition$/.test(name)) {
+				const suyo = node.getChild('VariableName');
+				if (suyo) apuntar(suyo);
+				return false;
+			}
+			if (name !== 'AssignStatement') return;
+			const ultimo = node.getChildren('AssignOp').at(-1);
+			for (const hijo of hijos(node)) if (ultimo && hijo.to <= ultimo.from) apuntar(hijo);
+		});
+	return nombres;
+}
+
+/** Si encima de donde se define pone que es un polinomio. */
+export const esPolinomio = (codigo: string, nombre: string) =>
+	new RegExp(`^# Polinomio:.*\\n${nombre} =`, 'mu').test(codigo);
+
 /** Los nombres que usa una expresión, o null si no está bien escrita. */
 export function nombresDe(expresion: string): string[] | null {
 	if (!expresion.trim() || expresion.includes('\n')) return null;

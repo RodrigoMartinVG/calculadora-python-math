@@ -218,3 +218,24 @@ def una_vez():
     assert cronometrar(lenta, "", ["una_vez()", "len(veces) > 1000"], 1)["iguales"]
     # Los datos con los que se mide no quedan en la memoria.
     assert "a" not in nombres(pedir("ejecutar", "", 1, {}))
+
+
+def test_lo_importado_se_distingue_de_lo_propio(ejecutar):
+    codigo = """import math
+import os.path as rutas
+from math import pi, sqrt as raiz
+from areas import lado
+x = 5"""
+    r = ejecutar(codigo, {"areas.py": "def lado(a):\n    return a"})
+    suyos = {n["nombre"]: n["importado"] for n in r["nombres"]}
+    assert suyos == {
+        "math": True,
+        "rutas": True,
+        "pi": True,
+        "raiz": True,
+        "lado": False,  # es de un archivo propio
+        "x": False,
+    }
+    # Si después se llama así otra cosa, ya es de quien escribe.
+    r = ejecutar("pi = 3")
+    assert {n["nombre"]: n["importado"] for n in r["nombres"]}["pi"] is False

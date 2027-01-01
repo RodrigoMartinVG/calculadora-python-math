@@ -33,6 +33,7 @@ from carpeta import atributos
 from copias import aparte, funcion_de, nombres_de
 from motor import forma, soltar, texto
 from pasos import breve
+from que_es import que_es
 from vistas import vista
 
 import algoritmos
@@ -50,6 +51,7 @@ sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
 ambiente = {"__name__": "__main__"}
 con_asterisco = set()
+importados = {}  # cada nombre que se trajo con `import`, y de dónde
 escritos = {}  # el código de cada bloque ejecutado, para poder seguir sus funciones
 exec(INICIO, ambiente)
 
@@ -88,6 +90,7 @@ def correr(codigo, origen, nombres, numero):
             arbol = ast.parse(codigo, origen)
             if nombres is ambiente:
                 con_asterisco.update(enteras(arbol))
+                importados.update(sueltos(arbol))
             partes = partir(arbol, origen) if numero else [compile(arbol, origen, "exec")]
             for parte in partes:
                 valor = eval(parte, nombres)
@@ -174,7 +177,9 @@ def definido():
     intactos = [n for n in algoritmos.__all__ if ambiente.get(n) is getattr(algoritmos, n)]
     return {
         "nombres": [
-            describir(n, ambiente[n]) | {"traido": traido(n)} for n in nombres if n not in intactos
+            describir(n, ambiente[n]) | {"traido": traido(n), "importado": importado(n)}
+            for n in nombres
+            if n not in intactos
         ],
         "algoritmos": intactos,
     }
@@ -184,6 +189,30 @@ def enteras(arbol):
     """Las librerías de las que un código trae todo, con `from … import *`."""
     traen = (paso for paso in ast.walk(arbol) if isinstance(paso, ast.ImportFrom) and paso.module)
     return {paso.module for paso in traen if paso.names[0].name == "*"}
+
+
+def sueltos(arbol):
+    """Los nombres que trae cada `import`: `{"plt": ("matplotlib.pyplot", None)}`."""
+    nombres = {}
+    for paso in ast.walk(arbol):
+        if isinstance(paso, ast.Import):
+            for uno in paso.names:
+                libreria = uno.name if uno.asname else uno.name.split(".")[0]
+                nombres[uno.asname or libreria] = libreria, None
+        elif isinstance(paso, ast.ImportFrom) and paso.module:
+            for uno in paso.names:
+                nombres[uno.asname or uno.name] = paso.module, uno.name
+    return nombres
+
+
+def importado(nombre):
+    """Si es de una librería y vino con `import`. Lo de un archivo propio es de quien escribe."""
+    libreria, suyo = importados.get(nombre, (None, None))
+    modulo = sys.modules.get(libreria)
+    if not modulo or os.path.dirname(getattr(modulo, "__file__", None) or "") == carpeta.CARPETA:
+        return False
+    original = getattr(modulo, suyo, None) if suyo else modulo
+    return ambiente[nombre] is original  # después pudo pasar a ser otra cosa
 
 
 def traido(nombre):
@@ -222,6 +251,7 @@ def describir(nombre, valor):
         "tipo": type(valor).__name__,
         "texto": escrito[:5000],
         "forma": forma(valor),
+        "es": None if funcion else que_es(valor, escrito, ambiente),
         "guarda": guarda or None,
         "propia": bool(funcion) and es_propio(funcion.__code__.co_filename),
     }

@@ -25,6 +25,7 @@ App personal para aprender programación con algoritmos matemáticos y usarlos c
 - `npm run dev` abre la web; `npm run check` revisa tipos; `npm run format` da formato.
 - `uv run pytest` comprueba algoritmos, fichas y motor; `uv run ruff format .` y `uv run ruff check .`, el estilo.
 - `npm run ejemplos` ejecuta los ejemplos de Consulta con el Python de la web. Con `-- --escribir` pone en cada uno lo que da.
+- `npm run operaciones` pulsa todos los botones de la memoria con el Python de la web.
 - `npm run e2e` construye la web y la usa en Chrome.
 
 ## Detalles que no se ven a simple vista

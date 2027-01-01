@@ -13,6 +13,7 @@ import motor
 import pasar
 import pasos
 import pytest
+import que_es
 import vistas
 
 AQUI = os.getcwd()
@@ -30,7 +31,18 @@ def pedir():
     # Un archivo propio puede llamarse como uno de estos, y entonces los tapa.
     sys.modules |= {
         modulo.__name__: modulo
-        for modulo in (carpeta, colores, copias, cuaderno, cuentas, motor, pasar, pasos, vistas)
+        for modulo in (
+            carpeta,
+            colores,
+            copias,
+            cuaderno,
+            cuentas,
+            motor,
+            pasar,
+            pasos,
+            que_es,
+            vistas,
+        )
     }
     os.chdir(AQUI)
     sys.path[:] = rutas

@@ -1,6 +1,6 @@
 <script lang="ts">
 	/** Lo que hace una matriz de 2 por 2 con el plano: a dónde lleva un cuadrado. */
-	let { nombre, filas }: { nombre: string; filas: string[][] } = $props();
+	let { nombre, filas }: { nombre: string; filas: (string | number)[][] } = $props();
 
 	const L = 190;
 	const [a, b, c, d] = $derived(filas.flat().map(Number) as [number, number, number, number]);

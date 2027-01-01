@@ -13,15 +13,40 @@ export interface ErrorBloque extends ErrorPython {
 	/** El algoritmo de la librería en el que saltó, si fue en uno. */
 	dentro: string | null;
 }
+/** Lo que dice `que_es.py` de un valor. */
+export interface Es {
+	clase: string | null;
+	/** Su LaTeX, si se lee mejor así. */
+	formula?: string;
+	/** De una matriz o una lista: de qué está hecha. */
+	de?: 'lista' | 'exacta' | 'sympy' | 'numpy';
+	medidas?: [alto: number, ancho: number];
+	filas?: string[][] | null;
+	cuantos?: number;
+	compleja?: boolean;
+	/** De una fórmula: cada letra, con el nombre que tiene en el cuaderno. */
+	letras?: Record<string, string | null>;
+	entero?: boolean;
+	/** De unas soluciones: cada una lleva varios números. */
+	juntas?: boolean;
+	/** De cada número complejo que lleva. */
+	partes?: [real: number, imaginaria: number][];
+	/** De unas uniones: cada una lleva un número. */
+	pesada?: boolean;
+}
 export interface Nombre {
 	nombre: string;
 	tipo: string;
 	texto: string;
 	forma: Forma | null;
+	/** Qué clase de cosa es, si se reconoce, y lo que hace falta para ofrecer algo con ella. */
+	es?: Es | null;
 	/** Lo que lleva dentro un objeto de una clase tuya o de los algoritmos: `{num: '1', den: '2'}`. */
 	guarda?: Record<string, string> | null;
 	/** De qué librería vino, si fue con `import *`. */
 	traido?: string | null;
+	/** Si vino de una librería con `import`, por su nombre. */
+	importado?: boolean;
 	/** Es una función escrita aquí o en un archivo propio: se puede ver paso a paso. */
 	propia?: boolean;
 }

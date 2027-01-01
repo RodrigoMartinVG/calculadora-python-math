@@ -4,7 +4,7 @@ Qué falta para usar el laboratorio cada día, y por dónde va. Las demás hojas
 
 **Última actualización:** 1 de enero de 2027
 
-**Avance: 1 de 7** · Ahora, la C2
+**Avance: 2 de 7** · Ahora, la C3
 
 ## Para qué
 
@@ -25,7 +25,7 @@ Todo sigue el mismo camino, se entre por donde se entre:
 
 - **Se entra por tres puertas:** el buscador, si sabes cómo se llama; la memoria, si ya tienes el dato, y «+ Crear», si empiezas de cero.
 - **Nunca se acaba en un callejón.** Todo lo que sale de un botón tiene sus propios botones.
-- **Se ve el código antes de añadirlo,** y lo que puede engañar se dice al lado del resultado, no dentro del código.
+- **Se ve el código antes de añadirlo,** y lo que puede engañar se dice en un comentario, encima de la cuenta.
 
 ## Entregas
 
@@ -39,11 +39,13 @@ De lo que más se nota a lo más fino.
   - [x] Una lista de búsquedas corrientes, cada una con lo que tiene que salir, que se comprueba sola
   - [x] Diez recetas nuevas en Consulta, para lo que se buscaba y no existía: raíces de un polinomio, tabla de verdad, binomial, complejos, límites, integrales, autovalores, tipos y leer un error
   - [x] La lupa, también en el teléfono
-- [ ] **C2. Que se pueda seguir.** Hoy la memoria no ofrece nada para una fracción, un complejo, un conjunto, una fórmula o una matriz de `sympy` o de `numpy`. Ni siquiera para la inversa que sale de su propio botón
-  - [ ] Reconoce y dibuja esos objetos
-  - [ ] Cada uno tiene sus operaciones
-  - [ ] Lo que sale de un botón lleva nombre, y se puede cambiar
-  - [ ] Un bloque nuevo cae debajo de aquel del que depende
+- [x] **C2. Que se pueda seguir.** La memoria no ofrecía nada para una fracción, un complejo, un conjunto, una fórmula o una matriz de `sympy` o de `numpy`. Ni siquiera para la inversa que sale de su propio botón. Por revisar
+  - [x] Reconoce 26 clases de cosas, y eran 9. Las fórmulas se ven como en un libro, los complejos, en el plano, y las matrices exactas, con sus fracciones
+  - [x] Cada una tiene sus operaciones
+  - [x] Lo que sale de un botón lleva nombre, y se puede cambiar. «Seguir con…» lo abre
+  - [x] Un bloque nuevo cae debajo de aquel del que depende
+  - [x] Lo que se trae con `import` va aparte, y no se mezcla con lo tuyo
+  - [x] Una prueba pulsa todos los botones, y también los que salen con cada resultado
 - [ ] **C3. Que los botones escriban Python corriente.** `sorted(v)`, y no `insercion(v)`. Si ese algoritmo lo construiste en Aprender, un enlace lleva a su ficha
 - [ ] **C4. La fórmula.** Una cosa más que se crea, al lado de la matriz: x²·sen x, escrita en Python y vista como en un libro. De ella salen derivar, integrar, simplificar, los límites y las ecuaciones
 - [ ] **C5. Una prueba tuya de veinte minutos,** con diez cuentas de verdad. Dice si hace falta lo que sigue, y en qué orden
@@ -84,5 +86,6 @@ Cada operación trae cuatro pruebas: un caso corriente, uno sin solución, uno c
 
 | Fecha | Cambio | Motivo |
 |---|---|---|
+| 1 ene 2027 | Lo que puede engañar va en un comentario del código, y no aparte | El comentario va con el código a donde se lleve, y la web no tiene que explicar nada por su cuenta |
 | 1 ene 2027 | La calculadora tiene su propia hoja | Para ver su avance sin buscarlo entre las fichas |
 | 1 ene 2027 | Tu prueba de veinte minutos pasa de la primera a la quinta | Al probar 23 búsquedas y 11 clases de objeto ya se ha visto qué falla. No hace falta que lo encuentres tú |

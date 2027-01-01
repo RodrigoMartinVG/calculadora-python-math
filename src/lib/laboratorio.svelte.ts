@@ -1,7 +1,14 @@
 /** Qué se está viendo en el laboratorio. Lo que se escribe está en el almacén. */
 import { almacen } from './almacen.svelte.ts';
 import { acciones, claseDeNombre } from './crear/hacer.ts';
-import { hallar, ultimaLlamada, type Hallado } from './crear/leer.ts';
+import {
+	esPolinomio,
+	hallar,
+	queDefine,
+	ultimaLlamada,
+	usados,
+	type Hallado
+} from './crear/leer.ts';
 import type { Operacion } from './crear/operaciones.ts';
 import { conImportes, unir, type Obra } from './crear/python.ts';
 import { enCurso } from './python/cuaderno.svelte.ts';
@@ -159,6 +166,15 @@ export function trasElCursor() {
 	const lugar = almacen.bloques.findIndex(({ id }) => id === mesa.aqui);
 	return lugar < 0 ? almacen.bloques.length : lugar + 1;
 }
+/** El último bloque en el que se define un nombre, sea lo que sea. */
+const ultimoCon = (nombre: string) =>
+	almacen.bloques.findLastIndex(({ codigo, nota }) => !nota && queDefine(codigo).has(nombre));
+/** Donde se está, pero siempre debajo de lo que usa: así el cuaderno se ejecuta de arriba abajo. */
+export function trasLoQueUsa(codigo: string) {
+	const suyos = [...usados(codigo)];
+	const deMemoria = enCurso().definido.nombres.filter(({ nombre }) => suyos.includes(nombre));
+	return Math.max(trasElCursor(), ...deMemoria.map(({ nombre }) => ultimoCon(nombre) + 1));
+}
 /** Pone un bloque en el cuaderno abierto y deja el cursor en él. */
 export function insertar(codigo = '', lugar?: number, nota = false) {
 	mesa.abrirCuaderno();
@@ -183,10 +199,10 @@ export function llevarA({ que, con = que as never, accion }: Operacion) {
 	mesa.abrirCuaderno();
 	const { nombres } = enCurso().definido;
 	const sirve = (uno: (typeof nombres)[number]) => {
-		const escrito = dondeSeDefine(uno.nombre)?.hallado;
+		const contexto = { memoria: nombres, ...loEscrito(uno.nombre) };
 		return (
-			claseDeNombre(uno, escrito) === con &&
-			acciones(uno, nombres, escrito).some(({ texto }) => texto.startsWith(accion!))
+			claseDeNombre(uno, contexto) === con &&
+			acciones(uno, contexto).some(({ texto }) => texto.startsWith(accion!))
 		);
 	};
 	const suyo = accion && nombres.findLast((uno) => !uno.traido && sirve(uno));
@@ -267,4 +283,12 @@ export function dondeSeDefine(nombre: string) {
 		if (hallado) return { bloque: id, hallado };
 	}
 	return null;
+}
+/** Lo que dice de un nombre el código en el que se define. */
+export function loEscrito(nombre: string) {
+	const codigo = almacen.bloques[ultimoCon(nombre)]?.codigo;
+	return {
+		escrito: dondeSeDefine(nombre)?.hallado,
+		polinomio: !!codigo && esPolinomio(codigo, nombre)
+	};
 }

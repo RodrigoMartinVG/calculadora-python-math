@@ -15,6 +15,8 @@ const AYUDAS: Record<string, string> = {
 	ZeroDivisionError: 'En esa línea se divide entre 0.',
 	NonInvertibleMatrixError:
 		'Esa matriz no tiene inversa: su determinante es 0. Alguna fila sale de sumar y multiplicar las otras.',
+	LinAlgError:
+		'Esa cuenta no tiene solución con esa matriz. Lo normal es que su determinante sea 0: alguna fila sale de sumar y multiplicar las otras.',
 	ValueError: 'Ese valor no sirve para lo que se le pide.',
 	KeyError: 'Se busca una clave que no está en el diccionario.',
 	RecursionError: 'Una función se llama a sí misma demasiadas veces.',

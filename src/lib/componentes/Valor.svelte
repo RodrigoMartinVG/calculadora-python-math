@@ -1,27 +1,37 @@
 <script lang="ts">
 	import Barras from '#lib/figuras/Barras.svelte';
+	import EnElPlano from '#lib/figuras/EnElPlano.svelte';
 	import Movimiento from '#lib/figuras/Movimiento.svelte';
-	import { lista, matriz, resumir } from '#lib/figuras/numeros.ts';
+	import { comoLista, lista, matriz, real, resumir } from '#lib/figuras/numeros.ts';
 	import type { Nombre } from '#lib/python/cuaderno.svelte.ts';
+	import Formula from './Formula.svelte';
 	import Matriz from './Matriz.svelte';
 
 	/** El contenido de una variable, dibujado si se puede. */
-	let { nombre, texto, forma, guarda }: Nombre = $props();
+	let { nombre, texto, forma, guarda, es }: Nombre = $props();
 
-	const numeros = $derived(forma === 'lista' ? lista(texto).map(Number) : []);
-	const filas = $derived(forma === 'matriz' ? matriz(texto) : []);
+	const numeros = $derived(
+		forma === 'lista' || (es?.clase === 'lista' && !es.compleja)
+			? lista(comoLista(texto)).map(real)
+			: []
+	);
+	const filas = $derived(es?.filas ?? (forma === 'matriz' ? matriz(texto) : []));
+	const decimales = $derived(filas.map((fila) => fila.map(real)));
 	const deDosPorDos = $derived(
-		filas.length === 2 &&
-			filas.every((fila) => fila.length === 2 && fila.every((v) => isFinite(+v)))
+		decimales.length === 2 &&
+			decimales.every((fila) => fila.length === 2 && fila.every(Number.isFinite))
 	);
 </script>
 
 {#if numeros.length > 1 && numeros.every(Number.isFinite)}
 	<Barras {nombre} {numeros} />
 {:else if filas.length && filas.length <= 20 && filas.every((fila) => fila.length <= 20)}
-	<Matriz {texto} />
-	{#if deDosPorDos}<Movimiento {nombre} {filas} />{/if}
+	<Matriz {filas} />
+	{#if deDosPorDos}<Movimiento {nombre} filas={decimales} />{/if}
+{:else if es?.formula}
+	<Formula latex={es.formula} />
 {/if}
+{#if es?.partes?.length}<EnElPlano {nombre} numeros={es.partes} />{/if}
 {#if guarda}
 	<dl aria-label="Lo que guarda {nombre}">
 		{#each Object.entries(guarda) as [suyo, valor] (suyo)}

@@ -42,6 +42,7 @@ jobs:
       - run: npm run check
       - run: npm run ejemplos
       - run: npm run problemas
+      - run: npm run operaciones
 
   partes:
     name: Pruebas en ${{ matrix.navegador }}, ${{ matrix.parte }} de 6

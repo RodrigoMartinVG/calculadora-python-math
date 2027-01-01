@@ -147,6 +147,7 @@ Se une a los límites porque muchas veces son lo mismo. `es_primo` no termina co
 | El recorrido y el temario dicen lo mismo, y ningún tema se apoya en uno posterior | Ya funciona |
 | Las afirmaciones de las fichas, las predicciones, las soluciones y los casos límite | Ya funciona |
 | Las soluciones de todos los retos y problemas, con el Python de la web y sin pasar de 5 segundos | Ya funciona |
+| Todos los botones de la memoria, con lo que da cada uno y lo que se puede hacer después | Ya funciona |
 | Cada paso de cada ficha tiene dibujo y frase | Ya funciona |
 | Ninguna ficha usa Python sin explicar | Ya funciona |
 | Los nombres de los algoritmos no se repiten ni tapan nada de Python | Entrega 4 |

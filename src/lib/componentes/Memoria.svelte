@@ -2,11 +2,15 @@
 	import Hacer from '#lib/crear/Hacer.svelte';
 	import { mesa } from '#lib/laboratorio.svelte.ts';
 	import { resumir, tipoYMedida } from '#lib/figuras/numeros.ts';
-	import { enCurso } from '#lib/python/cuaderno.svelte.ts';
+	import { enCurso, type Nombre } from '#lib/python/cuaderno.svelte.ts';
 	import Valor from './Valor.svelte';
 
 	const cuaderno = $derived(enCurso());
-	const nombres = $derived(cuaderno.definido.nombres.filter(({ traido }) => !traido));
+	/** Lo que vino con `import` va aparte: lo que se mira aquí es lo que uno define. */
+	const deFuera = ({ importado, propia }: Nombre) => importado && !propia;
+	const todos = $derived(cuaderno.definido.nombres.filter(({ traido }) => !traido));
+	const nombres = $derived(todos.filter((uno) => !deFuera(uno)));
+	const importados = $derived(todos.filter(deFuera).map(({ nombre }) => nombre));
 	/** Las librerías de las que se trajo todo, con `import *`. */
 	const enteras = $derived([
 		...new Set(cuaderno.definido.nombres.flatMap(({ traido }) => traido ?? []))
@@ -26,7 +30,7 @@
 	{:else}
 		<ul>
 			{#each nombres as uno (uno.nombre)}
-				{const { nombre, tipo, texto, forma, guarda } = $derived(uno)}
+				{const { nombre, tipo, texto, forma, es } = $derived(uno)}
 				<li>
 					<button
 						type="button"
@@ -34,18 +38,21 @@
 						onclick={() => (mesa.mirado = mesa.mirado === nombre ? null : nombre)}
 					>
 						<code>{nombre}</code>
-						<span class="etiqueta">{tipoYMedida(tipo, forma, texto)}</span>
+						<span class="etiqueta">{tipoYMedida(tipo, forma, texto, es)}</span>
 						<span class="resumen">{resumir(texto, 30)}</span>
 					</button>
 					{#if mesa.mirado === nombre}
 						<div class="dentro" {@attach (caja) => caja.scrollIntoView({ block: 'nearest' })}>
-							<Valor {nombre} {tipo} {texto} {forma} {guarda} />
+							<Valor {...uno} />
 							<Hacer {uno} />
 						</div>
 					{/if}
 				</li>
 			{/each}
 		</ul>
+	{/if}
+	{#if importados.length}
+		<p class="nota">Traído con <code>import</code>: <code>{importados.join(', ')}</code>.</p>
 	{/if}
 	{#if enteras.length}
 		<p class="nota">
