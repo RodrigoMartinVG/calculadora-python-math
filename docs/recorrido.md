@@ -1920,7 +1920,7 @@ Los números de una fórmula son números, y las letras, textos. Solo las cuenta
 - **Sabrás explicar por qué** comparar con cada onda dice cuánto hay de ella.
 - **Se empieza por** un teléfono. Cada tecla toca dos notas a la vez, y al otro lado saben cuál has pulsado. ¿Cómo se separan dos notas que ya están sumadas?
 - **Python nuevo:** `math.cos()` y `cmath.exp()`, un punto que da vueltas.
-- **Dibujo:** la señal, enrollada alrededor de un punto cada vez más deprisa. Cuando da tantas vueltas como una de sus notas, se va toda hacia un lado. *Pregunta:* ¿Se irá a un lado o se quedará en el centro? *Deja tocar:* cuánto hay de cada onda. En «A mano», se mezclan dos notas y se escuchan.
+- **Dibujo:** un paseo: cada medida es un paso, en una dirección que gira cada vez más deprisa. Cuando da tantas vueltas como una de sus ondas, todos los pasos van al mismo lado. *Pregunta:* ¿Acabará lejos o volverá al principio? *Deja tocar:* cuánto hay de cada onda. En «A mano», las teclas de un teléfono, que se ven y se escuchan. En «Llevar al límite», las medidas que engañan.
 - **Cambiar:** recuperar la señal a partir de las notas (`volver_a_sonar`).
 - **Al límite:** Una onda que da siete vueltas en ocho medidas es idéntica a otra que da una. Si una nota no da un número entero de vueltas, se reparte por todas. Y donde no hay nada sale polvo, y no un cero.
 - **Se resuelve:** apagar poco a poco los bordes (`dft_con_ventana`), y llamar cero a lo que lo es (`dft_limpia`).
@@ -1938,13 +1938,13 @@ Los números de una fórmula son números, y las letras, textos. Solo las cuenta
 - **Sabrás explicar por qué** separar pares e impares evita casi todo el trabajo.
 - **Se empieza por** un segundo de música: 44 100 medidas. Con la ficha anterior, casi dos mil millones de cuentas para un segundo. Un teléfono lo hace muchas veces por segundo sin calentarse.
 - **Python nuevo:** nada. Vuelven los saltos en una lista, `senal[::2]` y `senal[1::2]`.
-- **Dibujo:** las llamadas, que se parten por la mitad y se vuelven a juntar de dos en dos. *Pregunta:* ¿Qué medidas le tocan? *Compara:* las multiplicaciones de la directa y de la rápida. *Deja tocar:* el largo, hasta un millón, solo con las cuentas.
+- **Dibujo:** las llamadas, que se parten por la mitad y se vuelven a juntar de dos en dos. *Pregunta:* ¿Qué medidas le tocan? *Compara:* las multiplicaciones de la directa y de la rápida. En «A mano» se cambia el largo, hasta un millón, solo con las cuentas.
 - **Cambiar:** multiplicar polinomios con ella (`multiplicar_con_fft`).
 - **Al límite:** Con una lista vacía, nada. Con tres medidas da otra cosa, y no avisa.
 - **Se resuelve:** partir mientras se pueda, y lo que quede impar, con la directa (`fft_de_cualquier_largo`).
 - **Variantes:** con los giros apuntados en una tabla (`fft_con_tabla`), y sin que se llame a sí misma (`fft_sin_llamadas`).
 - **En la práctica:** `scipy.fft`, y `fftconvolve`.
 - **Se mide:** la tuya y la de NumPy.
-- **Una costumbre:** comparar dos formas con datos al azar.
-- **Resolver:** volver atrás deprisa (`recuperar_deprisa`), multiplicar números larguísimos (`multiplicar_largos`), de cuántas formas suman los dados (`formas_de_sumar`) y cuánto hay que correr una grabación para que encaje con otra (`cuanto_correr`).
+- **Una costumbre:** probar todos los tamaños, y no solo los cómodos.
+- **Resolver:** qué nota suena en cada momento (`melodia`), de cuántas formas suman los dados (`formas_de_sumar`), volver atrás deprisa (`recuperar_deprisa`) y cuánto hay que correr una grabación para que encaje con otra (`cuanto_correr`).
 - **Rómpelo:** se olvida de que la segunda mitad resta.

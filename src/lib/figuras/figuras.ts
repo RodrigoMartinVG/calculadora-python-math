@@ -62,6 +62,7 @@ import { complejo, decimal, entero, leer, lista, matriz, sinComillas } from './n
 import Newton from './Newton.svelte';
 import Noches from './Noches.svelte';
 import Palabras from './Palabras.svelte';
+import ParesImpares from './ParesImpares.svelte';
 import Particiones from './Particiones.svelte';
 import Pascal from './Pascal.svelte';
 import Permutaciones from './Permutaciones.svelte';
@@ -884,6 +885,12 @@ export const figuras: Record<string, Figura> = {
 			return !!resultado && cuantas > 0 && cuantas <= 12;
 		},
 		aviso: 'El dibujo sale con señales de 1 a 12 medidas.'
+	},
+	fft: {
+		componente: ParesImpares,
+		cabe: ({ pasos, resultado }) =>
+			!!resultado && [2, 4, 8].includes(lista(pasos[0]!.variables.senal).length),
+		aviso: 'El dibujo sale con 2, 4 u 8 medidas.'
 	},
 	autovalor_dominante: {
 		componente: Abanico,

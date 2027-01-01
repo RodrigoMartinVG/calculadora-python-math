@@ -20,6 +20,8 @@ FUERZA = SIN_POTENCIA | {"^": 4}
 
 # Cambios que dan siempre lo mismo que la solución, o algo igual de bueno.
 IGUALES = {
+    # Con más ceros de la cuenta cabe igual, y el resultado es el mismo.
+    "transformada-rapida": {"n < largo → n <= largo", "n = 1 → n = 2"},
     # Mil vueltas son un tope: una más o una menos no cambia nada. Ni cambiar justo una millonésima.
     "potencia-iterada": {
         "max((abs(x - y) for x, y in zip(v, antes, strict=True))) < 1e-06"
@@ -171,6 +173,8 @@ IGUALES = {
 
 # Lo mismo para los problemas, por el nombre de su función.
 IGUALES_PROBLEMAS = {
+    # Otra vez el espejo.
+    "melodia": {"range(1, largo // 2 + 1) → range(1, largo // 2 + 2)"},
     # La onda que va después de la mitad es el espejo de otra que ya se ha mirado.
     "cada_cuantos_dias": {"range(1, n // 2 + 1) → range(1, n // 2 + 2)"},
     "cuanto_tarda_el_eco": {"range(1, len(senal) // 2 + 1) → range(1, len(senal) // 2 + 2)"},

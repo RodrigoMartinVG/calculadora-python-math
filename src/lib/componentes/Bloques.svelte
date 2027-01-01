@@ -25,6 +25,7 @@
 	import CuadroAMano from '#lib/figuras/CuadroAMano.svelte';
 	import EscapaAMano from '#lib/figuras/EscapaAMano.svelte';
 	import FotosAMano from '#lib/figuras/FotosAMano.svelte';
+	import CuentasAMano from '#lib/figuras/CuentasAMano.svelte';
 	import GallineroAMano from '#lib/figuras/GallineroAMano.svelte';
 	import GrifoAMano from '#lib/figuras/GrifoAMano.svelte';
 	import HuertoAMano from '#lib/figuras/HuertoAMano.svelte';
@@ -69,7 +70,8 @@
 		recta: RectaAMano,
 		gallinero: GallineroAMano,
 		teclado: TecladoAMano,
-		vueltas: VueltasAMano
+		vueltas: VueltasAMano,
+		cuentas: CuentasAMano
 	};
 </script>
 
