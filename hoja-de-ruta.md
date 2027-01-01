@@ -47,7 +47,8 @@ Va una entrega por etapa y en orden. Las fichas nacen completas, como en los dos
   - [x] Mandelbrot y Julia, con una cuenta que se repite
   - [x] Seis problemas mezclados, y el cierre: cuántos zorros soltar en una isla con conejos
   - [x] En Consulta, los algoritmos del movimiento
-  - [ ] Una lectura de principio a fin
+  - [x] Una lectura de principio a fin
+  - [x] Un fallo antiguo que salió al probar: en los problemas cuyos casos van redondeados, «Añadir un caso tuyo» no sabía a qué función llamar. Eran diez, desde la etapa 5
   - [ ] Comprobar lo suyo en Chrome, en Safari y en un teléfono simulado. Lo demás lo comprueba GitHub
 - [ ] Entrega 38. **La etapa 16, Grandes datos**: siete fichas, los mezclados y el cierre
 - [ ] Recoger lo que digas del bloque

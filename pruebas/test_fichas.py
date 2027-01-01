@@ -611,14 +611,17 @@ def test_el_paso_de_variantes_termina_diciendo_cual_usar(ficha):
 
 
 def test_todas_las_variantes_se_ensenan():
-    """Las del módulo salen en alguna ficha: comparadas o como arreglo."""
+    """Las del módulo salen en alguna ficha: comparadas, como arreglo o dentro de otra."""
     ensenadas = {variante.funcion for variante, _ in VARIANTES_Y_FICHAS}
+    escritas = {*re.findall(r"^(?:def|class) (\w+)", VARIANTES, re.M)}
+    for variante, _ in VARIANTES_Y_FICHAS:
+        ensenadas |= escritas & {*variante.datos.get("con", "").split(", ")}
     for ruta in RUTAS:
         bloques = separar_bloques(ruta.read_text())
         for lenguaje, contenido in bloques:
             if lenguaje == "arreglado":  # a veces son dos que van juntas
                 ensenadas |= {*contenido.split(", ")}
-    assert ensenadas == {*re.findall(r"^(?:def|class) (\w+)", VARIANTES, re.M)}
+    assert ensenadas == escritas
 
 
 def test_en_la_practica_tiene_todas_sus_partes(ficha):
@@ -694,8 +697,8 @@ def test_cada_escalon_tiene_dos_huecos():
         cambian = [(a, b) for a, b in zip(inicio, solucion, strict=True) if a != b]
         assert problema.inicio.count("___") == 2
         for con_hueco, entera in cambian:
-            antes, despues = con_hueco.split("___")
-            assert entera.startswith(antes) and entera.endswith(despues)
+            # Los dos pueden ir en la misma línea.
+            assert re.fullmatch(".+".join(map(re.escape, con_hueco.split("___"))), entera)
 
 
 @pytest.mark.parametrize("problema", PROBLEMAS, ids=lambda problema: problema.funcion)
@@ -749,7 +752,7 @@ def test_ningun_numero_lleva_punto_en_los_millares():
     """Para Python 1.000 es uno: quien lo copiara obtendría un resultado falso."""
     for ruta in (RAIZ / "fichas").glob("etapa-*/*.md"):
         # Lo que se ejecuta es de Python, y ahí 6.905 es un decimal como otro cualquiera.
-        ejecutado = r"```(?:datos|problema|cambiar|rompe)\n.*?\n```"
+        ejecutado = r"```(?:datos|problema|cambiar|rompe)\n.*?\n```|\nprueba: [^\n]*"
         texto = re.sub(ejecutado, "", ruta.read_text(), flags=re.S)
         assert not re.findall(r"(?<![\d.])[1-9]\d{0,2}(?:\.\d{3})+(?![\d.])", texto), ruta.name
         assert not re.findall(rf"(?<![\d{MILES}])\d{MILES}\d{{3}}(?![\d{MILES}])", texto), ruta.name

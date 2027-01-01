@@ -12,5 +12,7 @@ export function llevarAlLaboratorio(codigo: string, archivos: Archivos = {}) {
 	almacen.abrir();
 	almacen.completarArchivos(archivos);
 	mesa.archivo = null;
-	return goto(`${resolve('/laboratorio')}#bloque-${almacen.llevar(trae ? codigo : `import math\n\n${codigo}`)}`);
+	return goto(
+		`${resolve('/laboratorio')}#bloque-${almacen.llevar(trae ? codigo : `import math\n\n${codigo}`)}`
+	);
 }
