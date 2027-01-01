@@ -15,6 +15,11 @@
 	porque cada etapa usa lo de las anteriores, pero nada está bloqueado.
 </p>
 <Seguir fichas={data.fichas} cierres={data.cierres} entero />
+<p class="nota lectura">
+	¿No has programado nunca, o quieres ver Python deprisa antes de empezar? Tienes
+	<a href={resolve('/tour')}>el tour de Python</a>. No hace falta para las fichas: cada una explica
+	lo que usa.
+</p>
 
 {#each data.bloques as { titulo, podras, etapas } (titulo)}
 	<h2>{titulo}</h2>
@@ -64,15 +69,15 @@
 	ol {
 		margin-top: 1.25rem;
 	}
-	a,
-	div {
+	li > a,
+	li > div {
 		display: grid;
 		grid-template-columns: 1.75rem minmax(0, 1fr) auto;
 		gap: 0.25rem 1rem;
 		align-items: center;
 		padding: 1rem 1.25rem;
 	}
-	div {
+	li > div {
 		color: var(--gris);
 	}
 	.numero {
@@ -105,8 +110,8 @@
 		margin: 0.25rem 0 0;
 	}
 	@media (max-width: 34rem) {
-		a,
-		div {
+		li > a,
+		li > div {
 			grid-template-columns: 1.25rem minmax(0, 1fr);
 			gap: 0.25rem 0.75rem;
 			padding: 1rem;
@@ -115,7 +120,7 @@
 			align-self: start;
 			line-height: 1.6;
 		}
-		a > :global(:last-child) {
+		li > a > :global(:last-child) {
 			grid-column: 2;
 			margin-top: 0.35rem;
 		}

@@ -1,0 +1,102 @@
+/** Lee las páginas del tour al construir la web. Están en `tour/`, un archivo por bloque. */
+import { marked, type Token } from 'marked';
+import { resaltar } from '#lib/resaltar.ts';
+import type { Pagina } from '#lib/tour/tour.ts';
+import { indice } from './consulta.ts';
+import { breves } from './fichas.ts';
+
+const archivos = import.meta.glob<string>('/tour/*.md', {
+	query: '?raw',
+	import: 'default',
+	eager: true
+});
+
+const enLinea = (texto: string) => marked.parseInline(texto, { async: false });
+
+/** Lo que va en líneas «clave: valor». Protesta si se pide algo que no está. */
+function leer(texto: string, donde: string) {
+	const campos = new Map(
+		texto.split('\n').map((linea) => {
+			const corte = linea.indexOf(': ');
+			return [linea.slice(0, corte), linea.slice(corte + 2).trim()];
+		})
+	);
+	return {
+		opcional: (clave: string) => campos.get(clave) ?? '',
+		pedir(clave: string) {
+			const valor = campos.get(clave);
+			if (!valor) throw new Error(`${donde}: falta «${clave}»`);
+			return valor;
+		}
+	};
+}
+
+/** A dónde lleva «Más a fondo», con el nombre que tenga allí. */
+function destino(ruta: string, donde: string): Pagina['mas'] {
+	if (!ruta) return null;
+	const ficha = breves.find(({ id }) => `ficha/${id}` === ruta);
+	if (ficha) return { texto: ficha.titulo, ruta: ficha.id, ficha: true };
+	const receta = indice.find((entrada) => entrada.ruta === ruta);
+	if (!receta) throw new Error(`${donde}: «${ruta}» no existe`);
+	return { texto: receta.texto, ruta, ficha: false };
+}
+
+function pagina(titulo: string, partes: Token[], ruta: string): Pagina {
+	const donde = `${ruta}, «${titulo}»`;
+	const codigo = (clase: string) =>
+		(partes.find((p) => p.type === 'code' && p.lang === clase) as { text: string } | undefined)
+			?.text ?? '';
+	const [datos, ...resto] = partes.filter(({ type }) => type !== 'space');
+	if (datos?.type !== 'paragraph') throw new Error(`${donde}: faltan sus datos`);
+	const { pedir, opcional } = leer(datos.text as string, donde);
+	const salida = codigo('salida');
+	const tipo = codigo('adivina') ? 'adivina' : 'cambia';
+	const pide = leer(codigo(tipo), donde);
+	return {
+		id: pedir('id'),
+		titulo,
+		idea: enLinea(pedir('idea')),
+		texto: marked.parser(resto.filter(({ type }) => type !== 'code')),
+		codigo: codigo('python'),
+		lineas: salida.split('\n').length,
+		tarea:
+			tipo === 'adivina'
+				? {
+						tipo,
+						pide: enLinea(pide.pedir('pide')),
+						opciones: pide.pedir('opciones').split(' | '),
+						es: salida.split('\n').at(-1)!,
+						bien: enLinea(pide.pedir('bien'))
+					}
+				: {
+						tipo,
+						pide: enLinea(pide.pedir('pide')),
+						da: pide.pedir('da').replaceAll(' | ', '\n'),
+						con: pide.opcional('con'),
+						sin: pide.opcional('sin'),
+						pista: enLinea(pide.pedir('pista')),
+						bien: enLinea(pide.pedir('bien')),
+						solucion: resaltar(codigo('solucion'))
+					},
+		mas: destino(opcional('mas'), donde)
+	};
+}
+
+export const bloques = Object.keys(archivos)
+	.sort()
+	.map((ruta) => {
+		const [titulo, datos, ...partes] = marked
+			.lexer(archivos[ruta]!)
+			.filter(({ type }) => type !== 'space');
+		if (titulo?.type !== 'heading' || datos?.type !== 'paragraph')
+			throw new Error(`${ruta}: tiene que empezar con su título y sus datos`);
+		const trozos: [titulo: string, partes: Token[]][] = [];
+		for (const parte of partes)
+			if (parte.type === 'heading') trozos.push([parte.text as string, []]);
+			else trozos.at(-1)?.[1].push(parte);
+		return {
+			titulo: titulo.text as string,
+			podras: enLinea(leer(datos.text as string, ruta).pedir('podras')),
+			paginas: trozos.map(([titulo, partes]) => pagina(titulo, partes, ruta))
+		};
+	});

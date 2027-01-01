@@ -12,9 +12,9 @@ El recorrido de Aprender está escrito entero. Lo que sigue son otras dos cosas,
 |---|---|---|
 | **Aprender**, en esta misma | Aprender a programar con 91 algoritmos | 91 de 91 fichas, por revisar |
 | [**La calculadora**](hoja-de-ruta-calculadora.md) | Tener un resultado sin buscar cómo se escribe | 4 de 7 |
-| [**El tour de Python**](hoja-de-ruta-tour.md) | Un paseo corto por el lenguaje | 1 de 6 |
+| [**El tour de Python**](hoja-de-ruta-tour.md) | Un paseo corto por el lenguaje | 2 de 6 |
 
-**En qué orden:** primero la calculadora, que ya tiene su pantalla, con Matrices y Fórmulas. El tour empieza mientras la pruebas, y lo que apuntes decide cómo son las demás áreas.
+**En qué orden:** primero la calculadora, que ya tiene su pantalla, con Matrices y Fórmulas. El tour avanza mientras la pruebas, y lo que apuntes decide cómo son las demás áreas. Con su primer bloque hecho, se para a ver si ayuda.
 
 - [x] [Entrega 39](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/52). **La portada y las hojas de ruta**
   - [x] Una hoja para la calculadora y otra para el tour, con su avance y cómo se usará cada pantalla
@@ -25,6 +25,7 @@ El recorrido de Aprender está escrito entero. Lo que sigue son otras dos cosas,
 - [x] [Entrega 42](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/55). **Un autocompletar que ayude.** Es la C3
 - [x] [Entrega 43](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/56). **La Calculadora, con Matrices y Fórmulas.** Es la C4. Queda que la pruebes con cuentas de las tuyas
 - [x] [Entrega 44](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/57). **Lo que no se explicaba de Python.** Es la T1 de [el tour](hoja-de-ruta-tour.md)
+- [x] Entrega 45. **El tour de Python, con su primer bloque.** Es la T2. Queda que lo recorras y digas si ayuda a entrar en la primera ficha
 
 ## Bloque 4. Simular y analizar
 
@@ -377,6 +378,7 @@ Cada una va en su pull request, encima de la anterior.
 ## Te toca a ti
 
 - **Apuntar cinco o diez cuentas de las que haces de verdad.** Con ellas pruebas [la calculadora](hoja-de-ruta-calculadora.md) en cuanto tenga matrices y fórmulas, y deciden qué va delante.
+- **Recorrer [el tour](hoja-de-ruta-tour.md)** y, si puede ser, pasárselo a alguien que no programe. Después, abrir la primera ficha: si no se entra mejor, no se sigue con él.
 - **Usar la web con la estética nueva**, y decir qué cambiarías. Ya está publicada entera.
 
 ## Entregas del primer bloque

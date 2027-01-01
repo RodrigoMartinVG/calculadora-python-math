@@ -10,7 +10,7 @@ App personal para aprender programación con algoritmos matemáticos y usarlos c
 - Las pantallas y los dibujos siguen `docs/estetica.md`. Los dibujos existen para aprender, no para adornar.
 - Se trabaja en la versión real, sin demos ni maquetas. Cuándo algo está terminado, en `docs/plan.md`.
 - `hoja-de-ruta.md`, `hoja-de-ruta-calculadora.md` y `hoja-de-ruta-tour.md` están siempre al día: se actualizan al empezar una entrega, con cada parte terminada y cuando cambia el plan, con el motivo.
-- Cada ficha sale de `docs/recorrido.md`; el laboratorio, de `docs/laboratorio.md`, y Consulta, de `docs/consulta.md`. Si algo cambia, cambia ahí primero.
+- Cada ficha sale de `docs/recorrido.md`; el laboratorio, de `docs/laboratorio.md`; Consulta, de `docs/consulta.md`, y el tour, de `docs/tour.md`. Si algo cambia, cambia ahí primero.
 - Las fichas siguen `fichas/README.md`, y el orden de los temas, `temario.md`. Los comentarios se recogen al terminar cada bloque de cuatro etapas.
 
 ## Flujo

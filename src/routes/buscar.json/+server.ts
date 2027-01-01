@@ -1,6 +1,7 @@
 import { json } from '@sveltejs/kit';
 import { indice } from '#lib/server/consulta.ts';
 import { etapas } from '#lib/server/fichas.ts';
+import { bloques } from '#lib/server/tour.ts';
 
 export const prerender = true;
 
@@ -8,6 +9,13 @@ export const prerender = true;
 export const GET = () =>
 	json({
 		indice,
+		tour: bloques.flatMap(({ paginas }) =>
+			paginas.map(({ id, titulo, idea }) => ({
+				id,
+				titulo,
+				idea: idea.replace(/<[^>]+>/g, '')
+			}))
+		),
 		fichas: etapas.flatMap(({ numero, titulo, fichas }) =>
 			fichas.map((ficha) => ({
 				id: ficha.id,

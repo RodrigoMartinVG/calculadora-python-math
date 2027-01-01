@@ -17,9 +17,11 @@
 
 	let { children } = $props();
 
-	const enAprender = $derived(/^\/(aprender|fichas)/.test(page.route.id ?? ''));
+	const enAprender = $derived(/^\/(aprender|fichas|tour)/.test(page.route.id ?? ''));
 	const enCalculadora = $derived(page.route.id === '/calculadora');
 	const enLaboratorio = $derived(page.route.id === '/laboratorio');
+	/** Una página del tour cabe en la pantalla sin bajar: no se le quita sitio con márgenes. */
+	const justa = $derived(page.route.id === '/tour/[pagina]');
 	const enConsulta = $derived(page.route.id?.startsWith('/consulta') ?? false);
 	/** Al construir la web no se sabe qué tema tiene cada equipo. */
 	let abierta = $state(false);
@@ -74,7 +76,7 @@
 		</div>
 	</header>
 
-	<main>{@render children()}</main>
+	<main class={{ justa }}>{@render children()}</main>
 </div>
 {#if mesa.buscando}<Buscar alCerrar={() => (mesa.buscando = false)} />{/if}
 
@@ -211,6 +213,9 @@
 		max-width: 70rem;
 		margin: 0 auto;
 		padding: 2.5rem clamp(1.25rem, 4vw, 2.5rem) 5rem;
+	}
+	.justa {
+		padding-block: 1.25rem 1.5rem;
 	}
 	.ventana {
 		display: grid;

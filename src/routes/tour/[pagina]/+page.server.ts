@@ -1,0 +1,27 @@
+import { error } from '@sveltejs/kit';
+import { bloques } from '#lib/server/tour.ts';
+import type { EntryGenerator, PageServerLoad } from './$types';
+
+export const entries: EntryGenerator = () =>
+	bloques.flatMap(({ paginas }) => paginas.map(({ id }) => ({ pagina: id })));
+
+export const load: PageServerLoad = ({ params }) => {
+	for (const { titulo, paginas } of bloques) {
+		const numero = paginas.findIndex(({ id }) => id === params.pagina);
+		const pagina = paginas[numero];
+		if (!pagina) continue;
+		const breve = (lugar: number) => {
+			const otra = paginas[lugar];
+			return otra ? { id: otra.id, titulo: otra.titulo } : null;
+		};
+		return {
+			bloque: titulo,
+			numero,
+			paginas: paginas.map(({ id }) => id),
+			pagina,
+			anterior: breve(numero - 1),
+			siguiente: breve(numero + 1)
+		};
+	}
+	error(404, 'Esta página no existe');
+};

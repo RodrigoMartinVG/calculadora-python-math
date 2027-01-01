@@ -16,6 +16,7 @@ export interface Buscable {
 const PESOS = [10, 4, 1.5];
 /** Entre dos igual de parecidos, primero lo que se hace, y al final lo que solo es una palabra. */
 const CLASES: Record<string, number> = {
+	Tour: 0.5,
 	Variante: 0.55,
 	Python: 0.6,
 	Tropiezo: 0.75,

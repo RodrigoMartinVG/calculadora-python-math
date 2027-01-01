@@ -9,7 +9,7 @@
 
 	/** Cómo está el Python de la página en la que se está, y qué hace. */
 	const enLaboratorio = $derived(page.route.id === '/laboratorio');
-	const enConsulta = $derived(page.route.id?.startsWith('/consulta') ?? false);
+	const conEjemplos = $derived(/^\/(consulta|tour)/.test(page.route.id ?? ''));
 	/** El de un cuaderno, que dice además qué está haciendo. */
 	const sesion = $derived(
 		enLaboratorio
@@ -18,7 +18,7 @@
 				? calculadora.sesion
 				: null
 	);
-	const python = $derived(sesion?.python ?? (enConsulta ? aparte : deFichas));
+	const python = $derived(sesion?.python ?? (conEjemplos ? aparte : deFichas));
 	const enMarcha = $derived(python.estado === 'listo' ? (sesion?.ahora ?? null) : null);
 	/** Lo que termina en un instante no se dice: sería un parpadeo. */
 	let ahora = $state.raw<typeof enMarcha>(null);

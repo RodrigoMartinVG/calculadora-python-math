@@ -1,6 +1,9 @@
 <script lang="ts">
 	import { mesa } from '#lib/laboratorio.svelte.ts';
 
+	/** Lo que hay abajo en la página, para no taparlo cuando no hay teclado. */
+	let { suelo = '0px' }: { suelo?: string } = $props();
+
 	/** En un teléfono, encima del teclado: lo que más cuesta encontrar al escribir código. */
 	const TECLAS = [
 		['\t', 'Sangría'],
@@ -15,7 +18,7 @@
 		['_', '_']
 	] as const;
 
-	/** Lo que tapa el teclado: al salir, la página no cambia de tamaño. Sin él, van sobre las zonas. */
+	/** Lo que tapa el teclado: al salir, la página no cambia de tamaño. Sin él, van sobre el suelo. */
 	let tapado = $state(0);
 	function medir() {
 		const ventana = window.visualViewport;
@@ -37,7 +40,7 @@
 	class="teclas"
 	role="group"
 	aria-label="Teclas para escribir código"
-	style:bottom="max({tapado}px, 3.6rem)"
+	style:bottom="max({tapado}px, {suelo})"
 >
 	{#each TECLAS as [texto, nombre] (nombre)}
 		<!-- Al tocarla, el cursor sigue en el código. -->

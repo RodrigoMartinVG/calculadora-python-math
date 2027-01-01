@@ -46,7 +46,7 @@ const CORRIENTES: [busca: string, sale: string][] = [
 ];
 
 test('las búsquedas corrientes encuentran lo suyo', async ({ request }) => {
-	const { indice, fichas } = await (await request.get('buscar.json')).json();
+	const { indice, fichas, tour } = await (await request.get('buscar.json')).json();
 	const todo: Buscable[] = [
 		...fichas.map(({ titulo, de }: Record<string, string>) => ({
 			texto: titulo!,
@@ -54,7 +54,13 @@ test('las búsquedas corrientes encuentran lo suyo', async ({ request }) => {
 			de: de!,
 			claves: ''
 		})),
-		...indice
+		...indice,
+		...tour.map(({ titulo, idea }: Record<string, string>) => ({
+			texto: titulo!,
+			que: 'Tour',
+			de: idea!,
+			claves: 'tour de python'
+		}))
 	];
 	for (const [busca, sale] of CORRIENTES) {
 		const { hallado, justo } = buscarEn(todo, busca);

@@ -67,6 +67,8 @@ export interface Guardado {
 	problema: number | null;
 	/** Lo de la Calculadora. */
 	calculos: Calculos;
+	/** Del tour de Python, la última página que se abrió y las que se han hecho. */
+	tour: { ultima: string | null; hechas: string[] };
 }
 
 const CLAVE = 'algoritmos';
@@ -85,7 +87,8 @@ const vacio = (): Guardado => ({
 	archivos: {},
 	librerias: [],
 	problema: null,
-	calculos: alEmpezar()
+	calculos: alEmpezar(),
+	tour: { ultima: null, hechas: [] }
 });
 /** Una fecha como `2026-12-30`. Escritas así, se comparan como textos. */
 const hoy = () => new Date().toLocaleDateString('sv');
@@ -171,7 +174,9 @@ export function leerCopia(texto: string): Guardado | null {
 			datos.cuadernos.some(({ id }) => id === datos.abierto) &&
 			Object.values(datos.archivos).every((contenido) => typeof contenido === 'string') &&
 			datos.librerias.every((l) => typeof l?.nombre === 'string' && Array.isArray(l.modulos)) &&
-			sonCalculos(datos.calculos);
+			sonCalculos(datos.calculos) &&
+			Array.isArray(datos.tour.hechas) &&
+			datos.tour.hechas.every((pagina) => typeof pagina === 'string');
 		return bien ? datos : null;
 	} catch {
 		return null;
@@ -349,6 +354,20 @@ class Almacen {
 		this.#anotar(ficha, {
 			repaso: { toca: sumarDias(hoy(), nueva), espera: nueva, veces: veces + 1 }
 		});
+	}
+
+	get tour() {
+		return this.#datos.tour;
+	}
+	visitarTour(pagina: string) {
+		this.abrir();
+		this.#datos.tour.ultima = pagina;
+		this.#guardar();
+	}
+	hacerTour(pagina: string) {
+		const { hechas } = this.#datos.tour;
+		if (!hechas.includes(pagina)) hechas.push(pagina);
+		this.#guardar();
 	}
 
 	get problema() {

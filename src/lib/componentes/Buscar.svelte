@@ -19,8 +19,9 @@
 	interface Contenido {
 		indice: Entrada[];
 		fichas: { id: string; titulo: string; de: string }[];
+		tour: { id: string; titulo: string; idea: string }[];
 	}
-	let contenido = $state.raw<Contenido>({ indice: [], fichas: [] });
+	let contenido = $state.raw<Contenido>({ indice: [], fichas: [], tour: [] });
 	/** Mientras llega se busca en lo tuyo, que ya está aquí. */
 	let estado = $state<'espera' | 'listo' | 'fallo'>('espera');
 	fetch(resolve('/buscar.json'))
@@ -123,6 +124,24 @@
 			nombres,
 			// En el laboratorio se abre al lado, sin dejar el cuaderno.
 			ir: () => (enLaboratorio ? mesa.consultar(ruta) : goto(direccion(ruta)))
+		})),
+		{
+			id: 'tour',
+			texto: 'El tour de Python',
+			que: 'Tour',
+			de: 'Lo mínimo para empezar, en páginas cortas',
+			claves: 'aprender python desde cero, curso, tutorial, introducción, principiante, empezar',
+			nombres: [] as string[],
+			ir: () => goto(resolve('/tour'))
+		},
+		...contenido.tour.map(({ id, titulo, idea }) => ({
+			id: `tour/${id}`,
+			texto: titulo,
+			que: 'Tour',
+			de: idea,
+			claves: 'tour de python',
+			nombres: [] as string[],
+			ir: () => goto(resolve('/tour/[pagina]', { pagina: id }))
 		}))
 	]);
 	const TOPE = 12;

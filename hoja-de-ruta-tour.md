@@ -4,7 +4,7 @@ Un paseo corto por el lenguaje, y por dónde va. Las demás hojas están en la [
 
 **Última actualización:** 1 de enero de 2027
 
-**Avance: 1 de 6**
+**Avance: 2 de 6**
 
 ## Para qué
 
@@ -20,26 +20,30 @@ Ninguna ficha da por hecho que lo hiciste. No es la primera puerta: es una ayuda
 
 ## Cómo es una página
 
+Está explicada en [docs/tour.md](docs/tour.md).
+
 ```text
-┌────────────────────────────────────────────┐
-│ Lo mínimo para empezar         3 de 13 ▓▓░ │   dónde estás
-├────────────────────────────────────────────┤
-│ Nombres                                    │
-│ `=` guarda un valor. No es una ecuación.   │   una idea, en unas 90 palabras
-├────────────────────────────────────────────┤
-│ n = 5                                      │
-│ n = n + 1                        Ejecutar  │   un código corto, que se cambia
-├────────────────────────────────────────────┤
-│ 6                                          │
-├────────────────────────────────────────────┤
-│ Cámbialo para que dé 10.                   │   una sola cosa que hacer
-│ ← Anterior                     Siguiente → │
-└────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────┐
+│ El tour de Python · Lo mínimo para empezar   3 de 13 ▓▓▓░░░░ │   dónde estás
+├──────────────────────────────┬───────────────────────────────┤
+│ Nombres                      │ n = 5                         │
+│ Un valor se guarda con un    │ n = n + 1                     │   a la izquierda, una idea;
+│ nombre, y después se usa     │ n = n * 2                     │   a la derecha, un código
+│ por su nombre.               │ print(n)                      │   corto que se cambia
+│ …                            ├───────────────────────────────┤
+│                              │ ▶ Ejecutar                    │
+│ ┌ Ahora tú ────────────────┐ ├───────────────────────────────┤
+│ │ ¿Qué va a salir?         │ │ 12                            │   una sola cosa que hacer,
+│ │ [5] [11] [12]            │ │                               │   y lo que da
+│ └──────────────────────────┘ │                               │
+├──────────────────────────────┴───────────────────────────────┤
+│ ← Números y cuentas                                 Textos → │
+└──────────────────────────────────────────────────────────────┘
 ```
 
 - **Una pantalla, una idea, una cosa que hacer.** Sin bajar la página en un ordenador.
 - **Se pasa con el teclado,** y se puede saltar cualquier página.
-- **Cada bloque se cierra solo,** con un programa hecho con lo que se ha visto. Al terminarlo hay dos caminos: el bloque siguiente o Aprender. Ninguno es abandonar.
+- **Cada bloque se cierra solo,** con un programa hecho con lo que se ha visto. Al terminarlo hay dos caminos, y ninguno es abandonar. Hoy son Aprender y el laboratorio. Cuando haya otro bloque, también él.
 - **Recuerda por dónde ibas.**
 - **Enlaza, no repite.** «Más a fondo» lleva a la ficha o a la página de Consulta donde se trabaja.
 
@@ -54,7 +58,13 @@ De lo que más se nota a lo más fino.
   - [x] `@dataclass`: una clase que solo guarda datos
   - [x] Para quien viene de JavaScript o Java, dos tablas: cómo se escribe aquí lo que ya sabe, y lo que parece igual y hace otra cosa
   - [x] En el laboratorio, cualquier error lleva a una explicación. Antes, solo seis
-- [ ] **T2. La pantalla y el primer bloque,** «Lo mínimo para empezar»: 13 páginas
+- [x] **T2. La pantalla y el primer bloque,** «Lo mínimo para empezar»: 13 páginas. Es la entrega 45
+  - [x] Cómo es y por dónde se entra, en [docs/tour.md](docs/tour.md)
+  - [x] Las 13 páginas, de ejecutar una línea a los primos menores que 10. En cuatro se adivina qué va a salir, y en nueve se cambia o se arregla el código
+  - [x] Se corrige lo que sale en la pantalla, con una pista y una solución a mano. Nada impide pasar de página
+  - [x] En un portátil caben sin bajar, y se pasan con las flechas
+  - [x] Recuerda por dónde ibas y qué has hecho, también al pasar una copia a otro navegador
+  - [x] Se llega desde la portada, Aprender, «Python básico» y el buscador
 - [ ] **T3. Parar y mirar.** Lo haces tú y, si puede ser, alguien que no programe. Si con él no se entra mejor en la primera ficha, no se sigue
 - [ ] **T4. El segundo bloque,** «Lo de cada día»: 16 páginas
 - [ ] **T5. El tercer bloque,** «Programas que crecen»: 11 páginas
@@ -75,6 +85,8 @@ Lo que queda fuera: las librerías, que ya están en Consulta, y los hilos, los 
 
 | Fecha | Cambio | Motivo |
 |---|---|---|
+| 1 ene 2027 | El tour está dentro de Aprender, y no en la barra de arriba | La portada ya tiene cuatro entradas, una por cada cosa que se puede hacer. Esta es para quien quiera prepararse antes de la primera |
+| 1 ene 2027 | Lo que hay que hacer va debajo de la idea, y no debajo del código | Con el código y lo que da encima, en las páginas largas quedaba fuera de la pantalla |
 | 1 ene 2027 | La tabla para quien viene de otro lenguaje son dos | Lo que se escribe distinto se ve al momento. Lo que se escribe igual y hace otra cosa es lo que da fallos, y merece la suya |
 | 1 ene 2027 | El tour tiene su propia hoja | Para ver su avance sin buscarlo entre las fichas |
 | 1 ene 2027 | Después del primer bloque se para | Las 91 fichas ya explican mucho Python. Hay que ver si el tour añade algo antes de escribir otras 27 páginas |

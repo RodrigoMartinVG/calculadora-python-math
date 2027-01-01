@@ -6,6 +6,8 @@ librerias:
 
 Lo que se usa en cualquier programa. Al final está cada palabra que explican las fichas, con el sitio donde sale.
 
+¿No has programado nunca? [El tour de Python](/tour) explica estas piezas de una en una y en orden.
+
 ¿Ya programas en JavaScript o Java? Empieza por [lo que ya sabes, escrito en Python](python#lo-que-ya-sabes-escrito-en-python).
 
 # Guardar y enseñar

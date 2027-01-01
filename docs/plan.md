@@ -10,6 +10,7 @@ Lo hecho hasta ahora fue una demo. A partir de aquí se trabaja en la versión r
 | [temario.md](../temario.md) | Los 280 algoritmos, en 16 áreas, y las 16 etapas del recorrido |
 | [recorrido.md](recorrido.md) | Las 91 fichas del recorrido, una por una |
 | [calculadora.md](calculadora.md) | Cómo es la calculadora, cómo se escribe en ella y qué sabe hacer |
+| [tour.md](tour.md) | Cómo es el tour de Python, por dónde se entra y cómo se escribe una página |
 | [laboratorio.md](laboratorio.md) | Cómo funciona el laboratorio y cómo se une a las fichas |
 | [consulta.md](consulta.md) | Cómo se ordenan las librerías, las recetas y los algoritmos |
 | [estetica.md](estetica.md) | Cómo se ven las pantallas y los dibujos |
@@ -25,6 +26,7 @@ Lo hecho hasta ahora fue una demo. A partir de aquí se trabaja en la versión r
 - **Cada etapa:** una pregunta de apertura y su presentación, sus fichas, seis problemas mezclados, un problema de cierre con su escalón y la respuesta a la pregunta.
 - **El repaso:** en su propia página, tres preguntas cada vez, solo de lo que ya leíste y con otros números. Está explicado en [Usarla a solas](#usarla-a-solas).
 - **Cada ficha:** a mano, predecir, ejecutar, entender, cambiar, llevar al límite, variantes, en la práctica y resolver. El algoritmo oficial está siempre debajo del título. Los problemas del final son opcionales: no cuentan para dar la ficha por terminada, y se anotan aparte.
+- **El tour de Python:** 13 páginas cortas con lo mínimo del lenguaje, para quien quiera verlo antes de la primera ficha. Ninguna lo da por hecho. Está en [su documento](tour.md).
 - **Las ramas:** los otros 189 algoritmos, con el mismo formato. Se abren al terminar un bloque, según apetezca. No tienen fecha.
 
 **Calculadora.** Un resultado sin pensar en el código, con el Python que lo da. En su propio documento.

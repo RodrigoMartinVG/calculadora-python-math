@@ -1,4 +1,4 @@
-/** El Python de Consulta y de las fichas: prueba un código sin tocar ningún cuaderno. */
+/** El Python de Consulta, del tour y de las fichas: prueba un código sin tocar ningún cuaderno. */
 import type { Archivos } from '#lib/almacen.svelte.ts';
 import { nuevoPython, type Pedido, type Resultado } from './cuaderno.svelte.ts';
 import { mensajeDe } from './errores.ts';
@@ -14,6 +14,24 @@ export async function probar(codigo: string, archivos: Archivos): Promise<Result
 		const numero = ++ultimo;
 		const salida = await aparte.pedir('ejecutar', codigo, numero, archivos, tema.oscuro);
 		return { ...salida, estado: 'hecho', codigo, numero, archivos: {} };
+	} catch (error) {
+		return { estado: 'hecho', codigo, fallo: mensajeDe(error) };
+	}
+}
+
+/** Lo que da un programa que empieza de cero, como un archivo: no ve lo que se ejecutó antes. */
+export async function probarPrograma(codigo: string): Promise<Resultado> {
+	const nombre = 'programa.py';
+	try {
+		const salida = await aparte.pedir(
+			'ejecutar_archivo',
+			nombre,
+			{ [nombre]: codigo },
+			tema.oscuro
+		);
+		// Solo hay un archivo: no hace falta decir en cuál falla.
+		const error = salida.error && { ...salida.error, archivo: null };
+		return { ...salida, error, estado: 'hecho', codigo, archivos: {} };
 	} catch (error) {
 		return { estado: 'hecho', codigo, fallo: mensajeDe(error) };
 	}

@@ -29,7 +29,7 @@
 	});
 
 	const error = $derived(
-		resultado?.error ? explicarBloque(resultado.error, resultado.numero ?? null) : null
+		resultado?.error ? explicarBloque(resultado.error, resultado.numero ?? null, !python) : null
 	);
 	/** El texto de una tabla de pandas ya es un dibujo de la tabla: con ella delante, sobra. */
 	const valor = $derived(resultado?.tipo === 'DataFrame' && vista ? '' : (resultado?.valor ?? ''));
