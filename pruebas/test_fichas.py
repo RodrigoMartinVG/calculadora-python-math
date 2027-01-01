@@ -274,6 +274,8 @@ def test_cada_paso_tiene_su_frase(ficha):
             elif "devuelve" in paso and (paso["frase"] or siempre or expresion == ficha.ejemplo):
                 assert paso["frase"], (expresion, "la última")
                 valor = paso["devuelve"]
+                if valor.startswith("{") and "[" in valor:  # una red, tampoco
+                    valor = f"un diccionario con {valor.count('[')} listas"
                 if valor.startswith("[["):  # una tabla no se lee en una frase: se dice cuánto mide
                     filas = valor.count("]") - 1
                     valor = f"{filas} {'fila' if filas == 1 else 'filas'}"
@@ -417,6 +419,14 @@ def de_ejemplo(ejemplo, azar):
         if len(ejemplo) == 3:
             return ["A", "B", "C"]
         return ["".join(azar.choices("abc", k=largo % 7)) for largo in range(70)]
+    if ejemplo.startswith('[["'):
+        # Redes de cinco nombres, todos unidos a alguien. Las carreteras llevan también los minutos.
+        con_minutos = type(ast.literal_eval(ejemplo)[0][-1]) is int
+        redes = [[azar.sample("abcde", 2) for _ in range(cuantas % 8)] for cuantas in range(160)]
+        for red in redes:
+            sueltos = [nombre for nombre in "abcde" if nombre not in {x for dos in red for x in dos}]
+            red += [[nombre, azar.choice("abcde".replace(nombre, ""))] for nombre in sueltos]
+        return [[[*dos, azar.randint(1, 9)] if con_minutos else dos for dos in red] for red in redes]
     if ejemplo.startswith("[["):
         # Donde la ficha solo pone unos y ceros, como en un tablero, van unos y ceros.
         menor, mayor = (-9, 9) if re.search(r"[2-9]", ejemplo) else (0, 1)

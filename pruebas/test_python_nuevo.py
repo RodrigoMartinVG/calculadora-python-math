@@ -53,6 +53,7 @@ PALABRAS = {
     ast.ClassDef: "class",
     ast.Set: "Un conjunto",
     ast.SetComp: "un conjunto hecho de golpe",
+    ast.DictComp: "Un diccionario hecho de golpe",
     ast.GeneratorExp: "una cuenta hecha de golpe",
     ast.Try: "try",
     ast.Continue: "continue",

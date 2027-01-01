@@ -138,6 +138,12 @@ IGUALES = {
 
 # Lo mismo para los problemas, por el nombre de su función.
 IGUALES_PROBLEMAS = {
+    # Sumar de dos en dos, o empezar todos en otro número, no cambia quién tiene más.
+    "te_presento": {
+        "comunes[otro] = comunes.get(otro, 0) + 1 → comunes[otro] = comunes.get(otro, 0) + 2",
+        "comunes.get(otro, 0) → comunes.get(otro, 1)",
+        "comunes.get(otro, 0) → comunes.get(otro, -1)",
+    },
     # Solo se cogen billetes que no se pasan: nunca se baja de cero.
     "pagar_justo": {"total == 0 → total <= 0"},
     # Se escribe un signo en cada llamada: no se puede pasar de largo.

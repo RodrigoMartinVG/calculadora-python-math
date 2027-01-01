@@ -24,6 +24,7 @@ import Fibonacci from './Fibonacci.svelte';
 import Flechas from './Flechas.svelte';
 import Foto from './Foto.svelte';
 import Fracciones from './Fracciones.svelte';
+import Grafo from './Grafo.svelte';
 import Hanoi from './Hanoi.svelte';
 import Heron from './Heron.svelte';
 import Horner from './Horner.svelte';
@@ -48,6 +49,7 @@ import Polinomios from './Polinomios.svelte';
 import Producto from './Producto.svelte';
 import Puntos from './Puntos.svelte';
 import Reinas from './Reinas.svelte';
+import { cabeLaRed } from './red.ts';
 import Relojes from './Relojes.svelte';
 import Ruedas from './Ruedas.svelte';
 import Saltos from './Saltos.svelte';
@@ -689,6 +691,12 @@ export const figuras: Record<string, Figura> = {
 			);
 		},
 		aviso: 'El dibujo sale con tableros de 1 a 8, y las columnas dentro del tablero.'
+	},
+	grafo: {
+		componente: Grafo,
+		senala: true,
+		cabe: cabeLaRed,
+		aviso: AVISO_RED
 	},
 	los_menores: {
 		componente: Monton,
