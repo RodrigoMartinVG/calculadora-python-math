@@ -129,7 +129,7 @@ Se une a los límites porque muchas veces son lo mismo. `es_primo` no termina co
 | **Cambios** | Una rama y un pull request por entrega, chico y publicable. `main` siempre funciona |
 | **Código** | Lo más simple que resuelva el problema. Sin preparar nada para un futuro que no está en el plan |
 | **Pruebas** | Los algoritmos se comparan con una librería o con un método más lento, también con datos al azar. Un fallo corregido deja su prueba |
-| **Navegadores** | Chrome, Safari y teléfono. Al trabajar, solo las pruebas de lo que cambia. La vuelta entera la da GitHub en cada pull request, y sin ella en verde no hay entrega. En el ordenador se da entera cuando cambia algo que usa toda la web, como el motor de Python |
+| **Navegadores** | Chrome, Safari y teléfono. Al trabajar, solo las pruebas de lo que cambia. La vuelta entera la da GitHub en cada pull request, y sin ella en verde no hay entrega. En el ordenador se da entera cuando cambia algo que usa toda la web, como el motor de Python. En un Mac, la web construida mezcla las páginas de Consulta de `producto` y `Producto`, porque ahí dos archivos no pueden distinguirse solo por una mayúscula. Publicada va bien |
 | **Accesibilidad** | Contraste, teclado y texto alternativo. Todo lo que pide un dibujo se puede responder sin ratón |
 | **Velocidad** | Ninguna página descarga una librería que no usa |
 | **Datos** | Lo guardado no se pierde al actualizar la web. Nada sale del navegador |

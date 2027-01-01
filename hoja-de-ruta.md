@@ -50,7 +50,7 @@ Va una entrega por etapa y en orden. Las fichas nacen completas, como en los dos
   - [x] Una lectura de principio a fin
   - [x] Un fallo antiguo que salió al probar: en los problemas cuyos casos van redondeados, «Añadir un caso tuyo» no sabía a qué función llamar. Eran diez, desde la etapa 5
   - [x] Comprobar lo suyo en Chrome, en Safari y en un teléfono simulado. Lo demás lo comprueba GitHub
-- [x] Entrega 38. **La etapa 16, Grandes datos**: siete fichas, los mezclados y el cierre. Por revisar
+- [x] [Entrega 38](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/51). **La etapa 16, Grandes datos**: siete fichas, los mezclados y el cierre. Por revisar
   - [x] Qué lleva cada una, en [docs/recorrido.md](docs/recorrido.md#etapa-16-grandes-datos)
   - [x] Las siete funciones, sus variantes y, en Consulta, un tema nuevo: Señales y sonido
   - [x] Pivoteo parcial, con una calculadora que solo guarda tres cifras
