@@ -5,6 +5,8 @@ Lo hecho hasta ahora fue una demo. A partir de aquí se trabaja en la versión r
 | Documento | Qué dice |
 |---|---|
 | [hoja-de-ruta.md](../hoja-de-ruta.md) | Las entregas, su estado y lo que va cambiando |
+| [hoja-de-ruta-calculadora.md](../hoja-de-ruta-calculadora.md) | Lo mismo, para usar el laboratorio cada día |
+| [hoja-de-ruta-tour.md](../hoja-de-ruta-tour.md) | Lo mismo, para el tour de Python |
 | [temario.md](../temario.md) | Los 280 algoritmos, en 16 áreas, y las 16 etapas del recorrido |
 | [recorrido.md](recorrido.md) | Las 91 fichas del recorrido, una por una |
 | [laboratorio.md](laboratorio.md) | Cómo funciona el laboratorio y cómo se une a las fichas |
@@ -14,7 +16,7 @@ Lo hecho hasta ahora fue una demo. A partir de aquí se trabaja en la versión r
 
 ## Qué incluye el producto
 
-**Portada.** Un problema que se puede tocar y que explica qué es un algoritmo, dos entradas, Aprender y Laboratorio, y por dónde ibas.
+**Portada.** Qué es este sitio y para qué sirve, con un problema que se puede tocar. Tres entradas, según lo que quieras hacer: Aprender, Laboratorio y Consulta. Cómo es una ficha, qué sabrás hacer al final de cada bloque y por dónde ibas.
 
 **Aprender.**
 

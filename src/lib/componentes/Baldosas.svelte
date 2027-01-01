@@ -18,12 +18,15 @@
 			return `Con ${lado} no sirve: ${sobra[0]!.cuanto === 1 ? 'sobra' : 'sobran'} ${partes}.`;
 		}
 		if (lado < 6) return `Con ${lado} se cubre entero, pero hay una más grande que también sirve.`;
-		return 'Con 6 se cubre entero, y es la más grande que lo consigue: 8 a lo largo y 3 a lo alto.';
+		return 'Con 6 se cubre entero, y es la más grande. De una en una son 13 intentos. Con un algoritmo, 3.';
 	});
 </script>
 
 <div class="pieza">
-	<p class="cabecera"><Grid2x2 />Un suelo de 48 por 18</p>
+	<p class="cabecera"><Grid2x2 />Pruébalo: un suelo de 48 por 18</p>
+	<p class="pregunta">
+		¿Cuál es la baldosa cuadrada más grande que lo cubre entero sin cortar ninguna?
+	</p>
 	<div class="suelo"><Suelo baldosa={lado} /></div>
 	<div class="responde">
 		<label class="fila">
@@ -60,12 +63,22 @@
 		width: 1.5rem;
 		font: 500 1.125rem var(--mono);
 	}
+	.pregunta {
+		margin: 1rem 1.25rem 0;
+		font-weight: 500;
+		text-wrap: balance;
+	}
 	.suelo {
-		padding: 1.25rem;
+		padding: 1rem 1.25rem 1.25rem;
 	}
 	.responde p {
-		/* Dos renglones siempre, para que nada salte al mover la barra. */
+		/* Dos renglones siempre, o tres en un teléfono, para que nada salte al mover la barra. */
 		min-height: 3.2rem;
 		margin: 0.25rem 0 0;
+	}
+	@media (width < 30rem) {
+		.responde p {
+			min-height: 4.8rem;
+		}
 	}
 </style>

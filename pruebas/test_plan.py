@@ -105,6 +105,19 @@ def test_la_hoja_de_ruta_cuenta_bien_las_fichas():
     assert hoja.count("| En curso |") <= 1
 
 
+def test_cada_hoja_de_ruta_dice_por_donde_va():
+    """El avance se cuenta con las entregas tachadas, y la general dice lo mismo."""
+    general = (RAIZ / "hoja-de-ruta.md").read_text()
+    for nombre in ("calculadora", "tour"):
+        hoja = (RAIZ / f"hoja-de-ruta-{nombre}.md").read_text()
+        entregas = re.findall(r"^- \[(.)\] \*\*\w\d+\. .*((?:\n  - .*)*)", hoja, re.M)
+        hechas = f"{sum(hecha == 'x' for hecha, _ in entregas)} de {len(entregas)}"
+        assert f"**Avance: {hechas}**" in hoja
+        assert re.search(rf"\]\(hoja-de-ruta-{nombre}\.md\) \|.*\| {hechas} \|", general)
+        for hecha, partes in entregas:
+            assert hecha == " " or "[ ]" not in partes
+
+
 def test_ningun_boton_promete_una_etapa_que_ya_esta():
     acciones = (RAIZ / "src/lib/crear/hacer.ts").read_text()
     for etapa in re.findall(r"etapa: (\d+)", acciones):

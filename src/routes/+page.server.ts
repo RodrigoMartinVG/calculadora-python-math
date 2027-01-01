@@ -1,3 +1,24 @@
-import { breves, cierresBreves } from '#lib/server/fichas.ts';
+import { indice } from '#lib/server/consulta.ts';
+import { bloques, breves, cierresBreves } from '#lib/server/fichas.ts';
 
-export const load = () => ({ fichas: breves, cierres: cierresBreves });
+/** Tres preguntas de Consulta, para que se vea cómo se entra. Tienen que existir. */
+const PREGUNTAS = [
+	'Derivar una fórmula',
+	'Leer una tabla de un archivo CSV',
+	'Encontrar el camino más corto'
+];
+for (const pregunta of PREGUNTAS)
+	if (!indice.some(({ texto }) => texto === pregunta))
+		throw new Error(`La portada enseña «${pregunta}», y no está en Consulta`);
+
+export const load = () => ({
+	fichas: breves,
+	cierres: cierresBreves,
+	preguntas: PREGUNTAS,
+	bloques: bloques.map(({ titulo, podras, etapas }) => ({
+		titulo,
+		podras,
+		desde: etapas[0]!.numero,
+		hasta: etapas.at(-1)!.numero
+	}))
+});

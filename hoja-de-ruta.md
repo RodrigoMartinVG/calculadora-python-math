@@ -6,7 +6,24 @@ Qué está hecho, qué se está haciendo y qué viene. Cambia a medida que se av
 
 ## Ahora
 
-**Bloque 4. Simular y analizar** · Por revisar
+El recorrido de Aprender está escrito entero. Lo que sigue son otras dos cosas, y cada una tiene su hoja:
+
+| Hoja | Para qué | Avance |
+|---|---|---|
+| **Aprender**, en esta misma | Aprender a programar con 91 algoritmos | 91 de 91 fichas, por revisar |
+| [**La calculadora**](hoja-de-ruta-calculadora.md) | Tener un resultado sin buscar cómo se escribe | 0 de 7 |
+| [**El tour de Python**](hoja-de-ruta-tour.md) | Un paseo corto por el lenguaje | 0 de 6 |
+
+**En qué orden:** de lo que más se nota a lo más fino. Primero la portada, luego la calculadora hasta la fórmula, después tu prueba y, con lo que diga, lo demás. El tour empieza mientras tú haces esa prueba.
+
+- [ ] Entrega 39. **La portada y las hojas de ruta**
+  - [x] Una hoja para la calculadora y otra para el tour, con su avance y cómo se usará cada pantalla
+  - [x] Siete reglas para que una pantalla se entienda, en [docs/estetica.md](docs/estetica.md#que-se-entienda)
+  - [x] Una portada que dice qué es este sitio, para qué sirve y por dónde entrar según lo que quieras hacer
+
+## Bloque 4. Simular y analizar
+
+Por revisar.
 
 Las etapas 13 a 16, con 23 fichas, y con ellas termina el recorrido: las 91 fichas están escritas. Al acabarlo podrás hacer que un programa derive fórmulas, imite el azar, siga el movimiento de un péndulo y descomponga un sonido. Qué lleva cada ficha está en [docs/recorrido.md](docs/recorrido.md#bloque-4-simular-y-analizar).
 
@@ -354,7 +371,7 @@ Cada una va en su pull request, encima de la anterior.
 
 ## Te toca a ti
 
-- **Una prueba de veinte minutos** con la web completa: diez cuentas de las que haces de verdad, y apuntar qué cuesta encontrar o falta. Con eso empieza el [bloque 5](#bloque-5-calcular-cada-día-y-conocer-python).
+- **Más adelante, una prueba de veinte minutos** con diez cuentas de las que haces de verdad. Va después de los arreglos de [la calculadora](hoja-de-ruta-calculadora.md), y ahí se avisa.
 - **Usar la web con la estética nueva**, y decir qué cambiarías.
 - **Decidir cuándo se publica.** Las entregas van una encima de otra y se unen en orden.
 
@@ -433,24 +450,6 @@ Cada bloque empieza por la ficha que más exige a la web, terminada como cualqui
 
 Las entregas de cada bloque se detallan al llegar, con lo aprendido en el anterior.
 
-## Bloque 5. Calcular cada día y conocer Python
-
-El recorrido ya está completo, así que es lo siguiente. Empieza con una prueba tuya. Son dos cosas distintas de Aprender: tener un resultado sin buscar cómo se escribe, y dar un paseo corto por Python.
-
-Va al final por dos motivos. Ningún botón llega así antes que la ficha que lo explica. Y las etapas ya han construido una parte: con la 8 la web aprendió a mostrar objetos, y con la 13, a recibir fórmulas.
-
-| Orden | Qué | Para qué |
-|---|---|---|
-| 1 | **Una prueba tuya de veinte minutos**, con diez cuentas corrientes y la web completa | Saber qué falta de verdad, antes de tocar nada |
-| 2 | **Repasar este plan** y quitar lo que ya esté hecho | |
-| 3 | **La fórmula**, como una cosa más que se crea: x²·sen x. Un buscador que encuentra «invertir una matriz» o «raíces de un polinomio». Una memoria que reconoce fórmulas, fracciones, números complejos y conjuntos. Y los botones de hoy, pasados a Python | De una fórmula salen derivar, integrar, límites y ecuaciones, y hoy no se puede crear ninguna |
-| 4 | **Un catálogo de operaciones.** Primero eliges qué tienes, y después, qué quieres saber. Entran todas las ramas de las matemáticas por igual, dos operaciones de cada una en cada tanda | Rellenar los datos y que salga el código |
-| 5 | **Un paseo por Python**, en páginas muy cortas: el primer bloque, desde cero | Llegar a Aprender sabiendo qué es cada cosa |
-| 6 | Los otros dos bloques del paseo, y la segunda tanda de operaciones si usas la primera | |
-| 7 | El bloque extra del paseo, con temas sueltos que se leen en cualquier orden | |
-
-El orden del 3 al 7 puede cambiar con lo que diga tu prueba. La regla es la de siempre: nada por encima de Python. Cada botón escribe un código que funciona en cualquier otro sitio.
-
 ## Fichas terminadas
 
 | Etapa | Fichas |
@@ -478,6 +477,7 @@ Lo que se decidió distinto de lo previsto, y por qué.
 
 | Fecha | Cambio | Motivo |
 |---|---|---|
+| 1 ene 2027 | El bloque 5 se parte en dos hojas: [la calculadora](hoja-de-ruta-calculadora.md) y [el tour](hoja-de-ruta-tour.md). Antes que las dos va una portada nueva | Lo pediste, para ver el avance de cada una. La portada no decía qué es el sitio hasta el tercer párrafo, ni nombraba Consulta |
 | 1 ene 2027 | En la etapa 16, la potencia iterada se compara con la misma cuenta escrita con NumPy, y no con `np.linalg.eig` | `eig` halla todos los autovalores y la ficha solo uno: no se medía lo mismo |
 | 1 ene 2027 | En la etapa 16, `melodia` y las `barras` de la música ocupan el sitio de multiplicar números largos y de sumar dados | Lo de multiplicar ya se hace en «Cambiar» de esa ficha, y los dados habían salido en las etapas 3 y 8 |
 | 1 ene 2027 | En los mezclados de la etapa 16, bacterias, micrófonos y abrir radiadores, en lugar de neumáticos, botes y temperaturas | Los de antes se parecían demasiado a los problemas de las fichas |
@@ -501,7 +501,7 @@ Lo que se decidió distinto de lo previsto, y por qué.
 | 31 dic 2026 | La vuelta entera por los tres navegadores la da GitHub, y no también tu ordenador | Preguntaste si hacía falta pasar todas las pruebas todo el tiempo. Aquí tardaba más de una hora y GitHub repetía lo mismo. Aquí quedan las de lo que cambia |
 | 31 dic 2026 | El bloque 3 va en orden, desde la etapa 9, y no empieza por el árbol binario de búsqueda | Se empezaba por ahí para saber si la web podía con objetos que apuntan a otros. La etapa 8 ya enseñó objetos por dentro, y las entregas van ahora una detrás de otra |
 | 31 dic 2026 | En la etapa 9, las tablas pequeñas se limpian con fracciones, y no con decimales | Con decimales, lo que tendría que ser 0 sale casi 0, y una fila que no dice nada nuevo parece que sí. Se explica en la primera ficha, y «En la práctica» cuenta por qué las librerías lo hacen al revés |
-| 31 dic 2026 | Un [bloque 5](#bloque-5-calcular-cada-día-y-conocer-python), después de la etapa 16: calcular cada día y un paseo por Python | Salió de analizar tus ideas para más adelante. Lo decidiste así, y no repartido entre las etapas, para terminar antes lo que está empezado |
+| 31 dic 2026 | Un bloque 5, después de la etapa 16: calcular cada día y un paseo por Python | Salió de analizar tus ideas para más adelante. Lo decidiste así, y no repartido entre las etapas, para terminar antes lo que está empezado |
 | 31 dic 2026 | El cierre de la etapa 8 es una torre de libros que sobresale de la mesa, y no la suma suelta de 1 + 1/2 + … + 1/20 | Es la misma cuenta, pero con algo que se quiere saber: cuánto se puede asomar sin que se caiga |
 | 31 dic 2026 | Tres arreglos del laboratorio van ya, entre la entrega 29 y la 30 | Dos son errores: cuentas falsas con decimales y avisos que ya no eran verdad. El tercero es una norma, y si espera, habría que rehacer lo que se añada de aquí a la etapa 16 |
 | 31 dic 2026 | En la distancia de edición, «Cambiar» pide que cambiar dos letras de sitio cueste 1, y no que cambiar una cueste 2 | Que cueste 2 es la ficha de antes con otras palabras: pasa a los problemas. Escribir «teh» por «the» es un fallo muy común, y cuesta uno arreglarlo |

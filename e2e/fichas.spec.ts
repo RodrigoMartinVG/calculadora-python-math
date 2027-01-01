@@ -331,6 +331,34 @@ test('desde la portada se llega a todos los pasos y Python sigue encendido @tele
 	expect(motores).toBe(1);
 });
 
+test('la portada dice qué es esto y lleva a donde quieras ir @telefono', async ({ page }) => {
+	await page.goto('./');
+	const principal = page.getByRole('main');
+	await expect(principal.getByRole('heading', { level: 1 })).toHaveText(
+		'Aprende a programar con los algoritmos de las matemáticas'
+	);
+	const puertas = {
+		'Aprender a programar': 'Aprender',
+		'Hacer una cuenta': 'Laboratorio',
+		'Saber cómo se hace algo': 'Consulta'
+	};
+	for (const [quiero, sitio] of Object.entries(puertas)) {
+		await principal.getByRole('link', { name: `${sitio} ${quiero}` }).click();
+		await expect(page).toHaveURL(new RegExp(`/${sitio.toLowerCase()}/?$`));
+		await page.goto('./');
+	}
+	// Mover la baldosa no mueve lo que hay debajo.
+	const pieza = page.locator('.pieza', { has: page.getByRole('slider') });
+	const alto = () => pieza.evaluate((caja) => (caja as HTMLElement).offsetHeight);
+	const antes = await alto();
+	for (const lado of ['17', '6', '3']) {
+		await page.getByRole('slider').fill(lado);
+		expect(await alto()).toBe(antes);
+	}
+	await principal.getByRole('link', { name: /^Herramientas/ }).click();
+	await expect(page.getByRole('heading', { level: 1 })).toContainText('Transformar');
+});
+
 test('en la portada se prueban baldosas hasta dar con la que sirve @telefono', async ({ page }) => {
 	await page.goto('./');
 	const lado = page.getByRole('slider', { name: 'Lado de la baldosa' });

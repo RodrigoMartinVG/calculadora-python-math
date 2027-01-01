@@ -15,6 +15,20 @@ La de un buen programa de trabajo: precisa, compacta y ordenada. Se ve qué es c
 9. **Código, dibujo y variables, a la vista a la vez.** Se entiende al ver los tres cambiar juntos.
 10. **Lo que se lee no va en cajas.** El texto de una ficha sigue suelto, en una columna estrecha. En una pieza va lo que se usa: un código, un dibujo, una pregunta o una lista de cosas que se abren.
 
+## Que se entienda
+
+Lo anterior es cómo se ve. Esto, cómo se usa.
+
+1. **Se entra por lo que quieres hacer,** no por cómo se llama. «Invertir una matriz», y no `Matrix.inv`.
+2. **Lo primero que se ve dice dónde estás y para qué sirve.** Lo demás viene después.
+3. **Una pantalla propone un paso siguiente,** uno solo, y deja ver los otros.
+4. **Nunca un callejón.** Una búsqueda sin resultados, una lista vacía o un error dicen qué hacer ahora.
+5. **Pocas cosas a la vez.** Entre cinco y diez. El resto se abre.
+6. **Se ve qué va a pasar antes de pulsar,** y lo que pasó se puede deshacer.
+7. **Igual con ratón, con teclado y con el dedo.** Nada depende de señalar con el ratón.
+
+Antes de dar por buena una pantalla se mira cinco segundos como si fuera la primera vez. Hay que poder contestar qué es esto, qué puedo hacer aquí y qué hago ahora.
+
 ## Colores
 
 Están en `src/lib/estilo.css`, cada uno con su versión clara y oscura. No se escriben colores sueltos en los componentes. La web empieza con el tema del equipo, y se cambia con el botón de arriba a la derecha.
@@ -47,7 +61,7 @@ El acento también marca el elemento activo al usar el teclado.
 | Pantalla | Cómo se reparte |
 |---|---|
 | Barra de arriba | Dónde estás, enmarcado en azul. A la derecha, cómo va Python, buscar y el tema |
-| Portada | El suelo de baldosas en una pieza, con su control abajo. Cada puerta, otra pieza |
+| Portada | Qué es este sitio, en una frase, con un solo botón azul. Al lado, el suelo de baldosas en una pieza, con su control abajo. Después, tres puertas que se llaman por lo que quieres hacer, cada una en su pieza y con una muestra de lo que hay dentro. Al final, cómo se aprende aquí y hasta dónde llega |
 | Aprender | Las etapas en listas, una por bloque. El avance, en azul |
 | Fichas | El algoritmo oficial en una franja bajo el título. En «Ejecutar», el código, el dibujo y las variables en tres paneles. Lo que dice el dibujo y sus mandos, en la franja de abajo. En el teléfono, el dibujo va primero |
 | Laboratorio | Tres zonas con su cabecera, en [laboratorio.md](laboratorio.md) |

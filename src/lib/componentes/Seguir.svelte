@@ -1,6 +1,7 @@
 <script lang="ts">
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
 	import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
+	import type { Snippet } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { almacen } from '#lib/almacen.svelte.ts';
 	import { PASOS, type CierreBreve, type FichaBreve } from '#lib/fichas.ts';
@@ -10,8 +11,10 @@
 		cierres: CierreBreve[];
 		/** Con lo primero que falta, si no es lo mismo, y el repaso, aunque hoy no toque nada. */
 		entero?: boolean;
+		/** Otro botón, detrás de los suyos. */
+		children?: Snippet;
 	}
-	let { fichas, cierres, entero = false }: Props = $props();
+	let { fichas, cierres, entero = false, children }: Props = $props();
 
 	const sigue = $derived(almacen.siguiente(fichas, cierres));
 	const falta = $derived(entero ? almacen.falta(fichas) : undefined);
@@ -50,6 +53,7 @@
 				: 'Repaso'}
 		</a>
 	{/if}
+	{@render children?.()}
 	{#if falta && falta !== sigue}
 		<a
 			class="falta"
