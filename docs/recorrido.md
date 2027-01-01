@@ -1005,7 +1005,7 @@ Hay 14 piezas de dibujo para las 91 fichas: cuadrados, barras, puntos, recta, ca
 - **En la práctica:** `np.linalg.solve`, y `lstsq` si las condiciones no encajan del todo.
 - **Se mide:** 60 condiciones con la tuya y con NumPy.
 - **Una costumbre:** que el error diga qué ha pasado.
-- **Resolver:** una leche con la grasa justa (`mezcla_justa`), cuándo cuestan lo mismo dos tarifas (`donde_se_cruzan`), si supieras uno (`sabiendo`) y una barra que se calienta por las puntas (`barra_caliente`).
+- **Resolver:** una leche con la grasa justa (`mezcla_justa`), cuándo cuestan lo mismo dos tarifas (`donde_se_cruzan`), si supieras uno (`sabiendo`) y una barra que se calienta por las puntas (`calor_en_la_barra`).
 - **Rómpelo:** no mira si queda una fila imposible.
 
 ### 9.4 Inversa por Gauss-Jordan
@@ -1809,78 +1809,142 @@ Los números de una fórmula son números, y las letras, textos. Solo las cuenta
 
 **Pregunta de apertura.** ¿Cómo se saca una respuesta fiable de datos con ruido y redondeo?
 
-**Problema de cierre.** Descubrir qué notas suenan a la vez en un acorde.
+**Presentación.** El 1 de enero de 1801, desde un observatorio de Palermo, se vio un punto de luz que no estaba en ningún mapa. Se movía: era un planeta pequeño, Ceres. Se pudo seguir 41 días, y se perdió detrás del Sol. ¿Dónde buscarlo cuando volviera a verse? Solo había unas pocas medidas, hechas a mano y ninguna exacta. Carl Friedrich Gauss, con 24 años, calculó una órbita que no pasaba justo por ninguna de ellas, y que se equivocaba lo menos posible con todas. En diciembre, Ceres estaba donde había dicho. Hasta ahora los datos de las fichas eran exactos. Los de verdad no lo son, y los decimales del ordenador, tampoco. Aquí se aprende a sacar algo en claro de los dos.
+
+**Problema de cierre.** En una grabación de un octavo de segundo suenan tres notas a la vez. ¿Cuáles?
 
 **El laboratorio gana.** Ajustar datos, hallar autovalores y analizar frecuencias, y comparar con las librerías.
 
-**La web tiene que aprender.** Matrices grandes sin dibujarlas enteras, y sonido.
+**La web tiene que aprender.** Sonido: un botón para escuchar lo que se está mirando. Y comparar dos formas de hacer lo mismo con datos demasiado grandes para dibujarlos, solo con sus cuentas.
+
+**Respuesta.** Aceptando que ninguna respuesta va a cuadrar del todo, y buscando la que menos se equivoca con todos los datos a la vez. Esa es siempre una sombra: lo más cerca que se puede llegar. Con ella se ajusta una recta, se reparte un error entre tres pesadas o se sabe cuánto hay de una nota en un ruido. El redondeo es otra cosa: no viene de fuera, lo pone el ordenador en cada cuenta. Con un orden o con otro se queda en la última cifra o se lo come todo. Y a veces ni eso basta, porque la pregunta está mal hecha: si dos datos dicen casi lo mismo, un cambio pequeño da una respuesta muy distinta. Por eso una respuesta fiable son dos números: el resultado y cuánto te puedes fiar.
+
+**Problemas mezclados.** La órbita que pasa cerca de unos puntos (`orbita`), cuándo cambiar los neumáticos (`cuando_cambiarlas`), quién es la mejor de un torneo sin empates ni puntos (`la_mejor`), qué botes de pintura no hacen falta (`botes_que_sobran`), las pulsaciones por minuto de una señal con ruido (`pulsaciones`) y cuánto calienta cada radiador (`radiadores`).
+
+**Lo oficial va sin NumPy**, como en la etapa 15: números y listas. Lo que gana NumPy se ve en «En la práctica» de cada una.
 
 ### 16.1 Pivoteo parcial
 
 `resolver_estable(a, b)`
 
 - **Sabrás explicar por qué** dividir entre un número casi 0 arruina todo lo demás.
-- **Python nuevo:** partes de una matriz `a[i:, i]`, `argmax`.
-- **Dibujo:** tabla. *Enseña el fallo:* El mismo sistema sin cambiar filas da un resultado absurdo.
-- **Cambiar:** medir el error de la solución.
-- **Al límite:** Si la matriz es casi singular, ni así se salva.
+- **Se empieza por** una calculadora que solo guarda tres cifras, y dos condiciones: 0,0001x + y = 1 y x + y = 2. Salen casi 1 y 1. La calculadora dice 0 y 1. Con las dos mismas líneas en el otro orden, acierta.
+- **Python nuevo:** nada. Vuelve `max` con `key`.
+- **Dibujo:** la tabla, con la fila que se elige y por cuánto se multiplica. Debajo, el mismo sistema en una calculadora de pocas cifras, cambiando filas y sin cambiarlas. *Pregunta:* ¿Qué fila va primero? *Deja tocar:* cuántas cifras guarda la calculadora.
+- **Cambiar:** devolver también cuánto falla la respuesta al ponerla en su sitio (`resolver_y_comprobar`).
+- **Al límite:** Con 1e-20 acierta. Si una fila entera está multiplicada por algo enorme, se confunde de fila. Y con dos condiciones casi iguales da 0,67 y 1,33 donde tenía que dar 1 y 1.
+- **Se resuelve:** poner antes todas las filas a la misma escala (`resolver_con_escala`), y mirar cuánto falta, con fracciones, para volver a resolver solo eso (`resolver_repasando`).
+- **Variantes:** sin cambiar filas (`resolver_sin_cambiar`), y haciendo ceros también hacia arriba (`resolver_limpiando_todo`).
+- **En la práctica:** `np.linalg.solve`, `np.linalg.cond`, que dice cuántas cifras se van a perder, y `lu_factor`, que guarda el trabajo para otros totales.
+- **Se mide:** la tuya y `np.linalg.solve`, hasta 100 por 100.
+- **Una costumbre:** mover un poco los datos y ver cuánto se mueve la respuesta.
+- **Resolver:** cuánto poner de cada comida (`gramos_de_cada`), si quien juega llegará a doblar lo que lleva o lo perderá todo (`llegar_a_la_meta`), la curva que pasa por unos puntos (`curva_por`) y cuánto tiembla la respuesta (`cuanto_tiembla`).
+- **Rómpelo:** elige el número más grande, y se olvida de los negativos.
 
 ### 16.2 Gram-Schmidt
 
 `ortogonalizar(vectores)`
 
 - **Sabrás explicar por qué** restar la sombra deja solo lo perpendicular.
+- **Se empieza por** una bici y el viento. La carretera va en una dirección y el viento en otra. ¿Cuánto empuja, y cuánto solo molesta de lado? Con la carretera (4, 3) y el viento (1, 7), empuja 5 y molesta 5.
 - **Python nuevo:** nada, solo lo ya visto.
-- **Dibujo:** plano. *Deja tocar:* Mueve un vector y mira su sombra.
-- **Cambiar:** decir si unos vectores son independientes.
-- **Al límite:** Un vector que ya se podía formar con los otros se queda en nada, y se descarta.
+- **Dibujo:** el plano, con cada flecha, su sombra sobre las de antes y lo que queda. *Pregunta:* ¿Cuánto mide la sombra? *Deja tocar:* se mueve la punta de una flecha.
+- **Cambiar:** decir si unos vectores son independientes, parando en cuanto uno se queda en nada (`son_independientes`).
+- **Al límite:** Uno que ya se podía formar con los otros se descarta. Si todos son diminutos, los descarta todos. Y con dos casi iguales, lo que tenía que salir a 90 grados sale a 117.
+- **Se resuelve:** comparar con lo que medía cada uno (`ortogonalizar_en_proporcion`), y restar las sombras dos veces (`ortogonalizar_dos_veces`).
+- **Variantes:** medir todas las sombras antes de restar ninguna (`ortogonalizar_de_golpe`), y sin raíces, con fracciones (`ortogonalizar_sin_raices`).
+- **En la práctica:** `np.linalg.qr`.
+- **Se mide:** la tuya y `np.linalg.qr`.
+- **Una costumbre:** comprobar lo que prometes, y no cómo lo has hecho.
+- **Resolver:** cuánto empuja el viento (`empuje`), a qué distancia pasa una carretera (`a_que_distancia`), una flecha que salga de la mesa (`perpendicular_a`) y qué medidas aportan algo nuevo (`las_que_aportan`).
+- **Rómpelo:** no las deja de largo 1.
 
 ### 16.3 Mínimos cuadrados
 
 `minimos_cuadrados(a, b)`
 
 - **Sabrás explicar por qué** la mejor respuesta posible es una sombra.
-- **Python nuevo:** transponer con `.T`.
-- **Dibujo:** plano. *Pregunta:* ¿Qué punto de la recta queda más cerca?
-- **Cambiar:** dar más peso a unos datos.
-- **Al límite:** Con columnas casi iguales, la solución se dispara.
+- **Se empieza por** dos paquetes, pesados uno a uno y juntos: 2,1, 3,2 y 5,0. No cuadran. Sobran 0,3, y lo más justo es repartirlos: 2,0 y 3,1.
+- **Python nuevo:** nada, solo lo ya visto.
+- **Dibujo:** cada medida al lado de lo que tendría que haber salido, con un cuadrado en lo que se equivoca. *Pregunta:* ¿Qué se hace con lo que sobra? *Deja tocar:* se mueven las respuestas a mano para intentar ganarle. En «A mano», dos pesadas de lo mismo y el punto de la recta que queda más cerca.
+- **Cambiar:** fiarse más de unas medidas que de otras (`minimos_con_pesos`).
+- **Al límite:** Con dos columnas casi iguales se para, o da −998 y 1000. Con menos medidas que incógnitas, avisa.
+- **Se resuelve:** sacar antes las sombras, sin multiplicar la tabla por sí misma (`minimos_con_sombras`), y preferir las respuestas pequeñas (`minimos_con_freno`).
+- **Variantes:** a tientas, moviendo una cosa cada vez (`minimos_tanteando`), y cuesta abajo (`minimos_bajando`), que es como aprenden las redes neuronales.
+- **En la práctica:** `np.linalg.lstsq`, y `curve_fit` cuando no es una recta ni nada parecido.
+- **Se mide:** la tuya y `np.linalg.lstsq`, con muchas medidas.
+- **Una costumbre:** guardar unos datos para el final, y comprobar con ellos.
+- **Resolver:** cuánto pedir por un piso (`precio_de_un_piso`), la medida que no cuadra (`la_mas_rara`), un torneo en el que no han jugado todos contra todos (`fuerza_de_cada_uno`) y a qué hora hace más calor (`hora_de_mas_calor`).
+- **Rómpelo:** usa solo las primeras medidas.
 
 ### 16.4 Regresión lineal
 
 `ajustar_recta(x, y)`
 
 - **Sabrás explicar por qué** se minimizan cuadrados, y por eso pesan tanto los datos extremos.
+- **Se empieza por** un ascensor: cinco viajes, cuántos pisos y cuántos segundos. ¿Cuánto tarda por piso, y cuánto se va en abrir y cerrar las puertas? 2,1 segundos y 1,7.
 - **Python nuevo:** nada, solo lo ya visto.
-- **Dibujo:** gráfica. *Deja tocar:* Mueve la recta a mano e intenta ganarle al método.
-- **Cambiar:** ajustar una parábola.
-- **Al límite:** Un dato mal copiado tuerce toda la recta.
+- **Dibujo:** los viajes y la recta, con un cuadrado en lo que se equivoca cada uno. *Pregunta:* ¿Hacia qué lado tira este viaje? *Deja tocar:* en «A mano», se mueve la recta para intentar ganarle al método, y en «Ejecutar», los viajes.
+- **Cambiar:** ajustar una parábola (`ajustar_parabola`).
+- **Al límite:** Un cero de más en el último viaje tuerce toda la recta. Con algo que se dobla cada hora, dice que al empezar había menos que nada. Y con todas las x iguales, avisa.
+- **Se resuelve:** la cuesta del medio de todas las parejas (`recta_por_medianas`), y buscar la recta en los logaritmos (`ajustar_crecimiento`).
+- **Variantes:** de una sola pasada, sin guardar nada (`recta_de_una_pasada`), y con la ficha anterior (`recta_con_minimos`).
+- **En la práctica:** `np.polyfit`, y `linregress`, que dice también cuánto se puede equivocar la cuesta.
+- **Se mide:** la tuya y `np.polyfit`.
+- **Una costumbre:** mirar lo que sobra.
+- **Resolver:** cuándo se queda sin batería (`se_acaba_a_las`), a qué piso ha ido (`a_que_piso`), qué parte explica la recta (`cuanto_explica`) y el viaje que más la tuerce (`el_que_mas_tuerce`).
+- **Rómpelo:** divide entre lo que se separan las `y`.
 
 ### 16.5 Potencia iterada
 
 `autovalor_dominante(a, vueltas)`
 
 - **Sabrás explicar por qué** repetir una transformación empuja casi todo en la misma dirección.
+- **Se empieza por** un gallinero. Cada año, una gallina saca adelante 4 pollos, y de cada dos pollos, uno llega a gallina. Se empiece como se empiece, al cabo de unos años hay el doble de pollos que de gallinas, y cada año hay el doble de todo.
 - **Python nuevo:** nada, solo lo ya visto.
-- **Dibujo:** plano. *Pregunta:* ¿Hacia dónde acabarán apuntando las flechas?
-- **Cambiar:** contar cuántas vueltas hacen falta.
-- **Al límite:** Si dos autovalores empatan, no se decide.
+- **Dibujo:** el plano, con muchas flechas a las que se hace lo mismo. *Pregunta:* ¿Hacia dónde acabarán apuntando? *Deja tocar:* la tabla. En «A mano», el gallinero, año a año.
+- **Cambiar:** parar cuando ya no se mueve, y decir cuántas vueltas ha dado (`vueltas_hasta_parar`).
+- **Al límite:** No dice si el número es negativo. Si empieza justo en la dirección equivocada, se queda en ella. Y con un giro no hay dirección que valga, y contesta igual.
+- **Se resuelve:** mirar si se ha dado la vuelta (`autovalor_con_signo`), empezar por otra flecha (`autovalor_desde`) y negarse si no se para (`autovalor_si_para`).
+- **Variantes:** sin encoger en cada vuelta (`autovalor_sin_encoger`), y elevando la tabla al cuadrado una y otra vez (`autovalor_doblando`).
+- **En la práctica:** `np.linalg.eig`, que los da todos.
+- **Se mide:** la tuya y `np.linalg.eig`.
+- **Una costumbre:** comprobar la respuesta con lo que tiene que cumplir.
+- **Resolver:** qué parte de un gallinero son pollos (`parte_de_pollos`), qué web es la más importante sin lanzar ningún dado (`importancia`), el más pequeño (`el_menor`) y cuántos huevos hay que dejar para que no crezca (`para_que_no_crezca`).
+- **Rómpelo:** encoge dividiendo entre la suma.
 
 ### 16.6 Transformada discreta de Fourier
 
 `dft(senal)`
 
 - **Sabrás explicar por qué** comparar con cada onda dice cuánto hay de ella.
-- **Python nuevo:** `cmath`, la suma `sum`.
-- **Dibujo:** gráfica. *Deja tocar:* Mezcla ondas y mira aparecer sus frecuencias.
-- **Cambiar:** recuperar la señal original.
-- **Al límite:** Dos frecuencias muy distintas pueden parecer la misma.
+- **Se empieza por** un teléfono. Cada tecla toca dos notas a la vez, y al otro lado saben cuál has pulsado. ¿Cómo se separan dos notas que ya están sumadas?
+- **Python nuevo:** `math.cos()` y `cmath.exp()`, un punto que da vueltas.
+- **Dibujo:** la señal, enrollada alrededor de un punto cada vez más deprisa. Cuando da tantas vueltas como una de sus notas, se va toda hacia un lado. *Pregunta:* ¿Se irá a un lado o se quedará en el centro? *Deja tocar:* cuánto hay de cada onda. En «A mano», se mezclan dos notas y se escuchan.
+- **Cambiar:** recuperar la señal a partir de las notas (`volver_a_sonar`).
+- **Al límite:** Una onda que da siete vueltas en ocho medidas es idéntica a otra que da una. Si una nota no da un número entero de vueltas, se reparte por todas. Y donde no hay nada sale polvo, y no un cero.
+- **Se resuelve:** apagar poco a poco los bordes (`dft_con_ventana`), y llamar cero a lo que lo es (`dft_limpia`).
+- **Variantes:** con senos y cosenos, sin complejos (`dft_con_senos`), y solo una nota (`cuanto_suena`), que es lo que hace el teléfono.
+- **En la práctica:** `np.fft.rfft` y `np.fft.rfftfreq`.
+- **Se mide:** la tuya y `np.fft.fft`.
+- **Una costumbre:** probar con algo que hayas fabricado tú.
+- **Resolver:** cada cuántos días se repite algo (`cada_cuantos_dias`), qué tecla se ha pulsado (`que_tecla`), quitar un zumbido (`quitar_zumbido`) y cuánto se retrasa el eco (`cuanto_tarda_el_eco`).
+- **Rómpelo:** da media vuelta donde tenía que dar una.
 
 ### 16.7 Transformada rápida (FFT)
 
 `fft(senal)`
 
 - **Sabrás explicar por qué** separar pares e impares evita casi todo el trabajo.
-- **Python nuevo:** nada, solo lo ya visto. Los saltos en una lista, `lista[::2]`, salieron en la etapa 15.
-- **Dibujo:** llamadas. *Compara:* la transformada directa y la rápida.
-- **Cambiar:** multiplicar polinomios con ella.
-- **Al límite:** Con un largo que no es potencia de 2, falla.
+- **Se empieza por** un segundo de música: 44 100 medidas. Con la ficha anterior, casi dos mil millones de cuentas para un segundo. Un teléfono lo hace muchas veces por segundo sin calentarse.
+- **Python nuevo:** nada. Vuelven los saltos en una lista, `senal[::2]` y `senal[1::2]`.
+- **Dibujo:** las llamadas, que se parten por la mitad y se vuelven a juntar de dos en dos. *Pregunta:* ¿Qué medidas le tocan? *Compara:* las multiplicaciones de la directa y de la rápida. *Deja tocar:* el largo, hasta un millón, solo con las cuentas.
+- **Cambiar:** multiplicar polinomios con ella (`multiplicar_con_fft`).
+- **Al límite:** Con una lista vacía, nada. Con tres medidas da otra cosa, y no avisa.
+- **Se resuelve:** partir mientras se pueda, y lo que quede impar, con la directa (`fft_de_cualquier_largo`).
+- **Variantes:** con los giros apuntados en una tabla (`fft_con_tabla`), y sin que se llame a sí misma (`fft_sin_llamadas`).
+- **En la práctica:** `scipy.fft`, y `fftconvolve`.
+- **Se mide:** la tuya y la de NumPy.
+- **Una costumbre:** comparar dos formas con datos al azar.
+- **Resolver:** volver atrás deprisa (`recuperar_deprisa`), multiplicar números larguísimos (`multiplicar_largos`), de cuántas formas suman los dados (`formas_de_sumar`) y cuánto hay que correr una grabación para que encaje con otra (`cuanto_correr`).
+- **Rómpelo:** se olvida de que la segunda mitad resta.

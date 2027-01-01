@@ -2008,3 +2008,146 @@ for fila in mandelbrot(52, 17, 30):
 ....................................................
 ....................................................
 ```
+
+## resolver_estable
+
+recibe: una lista de filas, tantas como números se buscan, y la lista de totales
+da: la lista con los números que las cumplen, con decimales
+
+`np.linalg.solve` hace lo mismo, mucho más deprisa. Antes de fiarte, mira `np.linalg.cond`: si sale 10000, se pueden perder cuatro cifras.
+
+```python
+import numpy as np
+
+a, b = [[2, 1], [1, 3]], [7, 11]
+print(resolver_estable(a, b))
+print(np.linalg.solve(a, b), round(float(np.linalg.cond(a)), 1))
+```
+
+```salida
+[2.0, 3.0]
+[2. 3.] 2.6
+```
+
+## ortogonalizar
+
+recibe: una lista de flechas, cada una con la lista de sus números
+da: una lista de flechas de largo 1 y perpendiculares entre sí. Puede haber menos que las que entraron
+
+En NumPy, `np.linalg.qr`. Trabaja con columnas, y alguna flecha puede salir con el signo cambiado.
+
+```python
+import numpy as np
+
+flechas = [[4, 3], [1, 7]]
+print(ortogonalizar(flechas))
+q, r = np.linalg.qr(np.array(flechas).T)
+print(q.T.round(3))
+```
+
+```salida
+[[0.8, 0.6], [-0.6, 0.8]]
+[[-0.8 -0.6]
+ [-0.6  0.8]]
+```
+
+## minimos_cuadrados
+
+recibe: una lista de filas, una por medida, y la lista de lo que salió en cada una
+da: la lista de números que menos se equivocan con todas
+
+`np.linalg.lstsq` devuelve varias cosas, y la primera es esta. Aguanta mejor las columnas casi iguales.
+
+```python
+import numpy as np
+
+a, b = [[1, 0], [0, 1], [1, 1]], [2.1, 3.2, 5.0]
+print([round(x, 3) for x in minimos_cuadrados(a, b)])
+print(np.linalg.lstsq(a, b)[0].round(3))
+```
+
+```salida
+[2.0, 3.1]
+[2.  3.1]
+```
+
+## ajustar_recta
+
+recibe: la lista de las `x` y la de las `y`, igual de largas
+da: dos números: cuánto vale la recta en 0, y cuánto sube por cada 1 de `x`
+
+`np.polyfit` los da al revés: primero lo que sube. `linregress`, de SciPy, dice además cuánto se puede equivocar.
+
+```python
+import numpy as np
+
+pisos, segundos = [1, 2, 3, 4, 5], [4, 5, 9, 10, 12]
+print([round(x, 3) for x in ajustar_recta(pisos, segundos)])
+print(np.polyfit(pisos, segundos, 1).round(3))
+```
+
+```salida
+[1.7, 2.1]
+[2.1 1.7]
+```
+
+## autovalor_dominante
+
+recibe: una tabla cuadrada y cuántas veces se repite
+da: dos cosas: por cuánto crece en cada vuelta, y la dirección, que es una lista de largo 1
+
+`np.linalg.eig` da todos los autovalores, y también los negativos y los complejos.
+
+```python
+import numpy as np
+
+gallinero = [[0, 4], [0.5, 1]]
+cuanto, hacia = autovalor_dominante(gallinero, 60)
+print(round(cuanto, 6), [round(x, 3) for x in hacia])
+print(np.linalg.eig(gallinero).eigenvalues.round(6))
+```
+
+```salida
+2.0 [0.894, 0.447]
+[-1.  2.]
+```
+
+## dft
+
+recibe: la lista de medidas de una señal, tomadas cada el mismo tiempo
+da: una lista igual de larga de números complejos. El `k` es la onda que da `k` vueltas en toda la señal
+
+`np.fft.rfft` hace lo mismo muchísimo más deprisa, y solo da la primera mitad. La otra es un espejo.
+
+```python
+import numpy as np
+
+senal = [6, 1, 0, 1, 6, 1, 0, 1]
+print([round(abs(nota), 3) for nota in dft(senal)])
+print(abs(np.fft.rfft(senal)).round(3))
+```
+
+```salida
+[16.0, 0.0, 12.0, 0.0, 8.0, 0.0, 12.0, 0.0]
+[16.  0. 12.  0.  8.]
+```
+
+## fft
+
+recibe: la lista de medidas de una señal. Tienen que ser 1, 2, 4, 8, 16…
+da: lo mismo que `dft`
+
+En NumPy, `np.fft.fft`, que vale para cualquier largo.
+
+```python
+import numpy as np
+
+senal = [6, 1, 0, 1, 6, 1, 0, 1]
+print(np.allclose(fft(senal), np.fft.fft(senal)))
+print(np.allclose(fft(senal), dft(senal)))
+```
+
+```salida
+True
+True
+```

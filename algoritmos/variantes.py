@@ -5,6 +5,7 @@ Cada una se enseña en el paso «Variantes» de su ficha. Se traen por su nombre
     from algoritmos.variantes import mcd_restando
 """
 
+import cmath
 import math
 import random
 import secrets
@@ -44,6 +45,13 @@ from .etapa_13 import (
 )
 from .etapa_14 import estimar_pi, paseo, quickselect, resumir
 from .etapa_15 import euler, logistico, runge_kutta, se_escapa
+from .etapa_16 import (
+    ajustar_recta,
+    dft,
+    minimos_cuadrados,
+    ortogonalizar,
+    resolver_estable,
+)
 
 
 def mcd_corto(a, b):
@@ -3687,6 +3695,311 @@ def se_escapa_suave(c, vueltas):
             return vuelta - math.log2(math.log(abs(z)) / math.log(1000))
         z = z * z + c
     return vueltas
+
+
+def resolver_sin_cambiar(a, b):
+    a = [[float(x) for x in fila] + [y] for fila, y in zip(a, b, strict=True)]
+    n = len(a)
+    for i in range(n):
+        for k in range(i + 1, n):
+            factor = a[k][i] / a[i][i]
+            a[k] = [x - factor * y for x, y in zip(a[k], a[i], strict=True)]
+    solucion = [0.0] * n
+    for i in range(n - 1, -1, -1):
+        falta = a[i][n] - producto_escalar(a[i][:n], solucion)
+        solucion[i] = falta / a[i][i]
+    return solucion
+
+
+def resolver_limpiando_todo(a, b):
+    a = [[float(x) for x in fila] + [y] for fila, y in zip(a, b, strict=True)]
+    n = len(a)
+    for i in range(n):
+        p = max(range(i, n), key=lambda k: abs(a[k][i]))
+        a[i], a[p] = a[p], a[i]
+        for k in range(n):
+            if k != i:
+                factor = a[k][i] / a[i][i]
+                a[k] = [x - factor * y for x, y in zip(a[k], a[i], strict=True)]
+    return [a[i][n] / a[i][i] for i in range(n)]
+
+
+def resolver_con_escala(a, b):
+    mayores = [max(abs(x) for x in fila) for fila in a]
+    a = [[x / mayor for x in fila] for fila, mayor in zip(a, mayores, strict=True)]
+    b = [y / mayor for y, mayor in zip(b, mayores, strict=True)]
+    return resolver_estable(a, b)
+
+
+def resolver_repasando(a, b):
+    solucion = resolver_estable(a, b)
+    exactas = [[Fraction(x) for x in fila] for fila in a]
+    for _ in range(20):
+        x = [Fraction(y) for y in solucion]
+        falta = [float(y - producto_escalar(f, x)) for f, y in zip(exactas, b, strict=True)]
+        solucion = sumar([solucion], [resolver_estable(a, falta)])[0]
+    return solucion
+
+
+def ortogonalizar_de_golpe(vectores):
+    base = []
+    for v in vectores:
+        sombras = [producto_escalar(v, u) for u in base]
+        for sombra, u in zip(sombras, base, strict=True):
+            v = [x - sombra * y for x, y in zip(v, u, strict=True)]
+        largo = producto_escalar(v, v) ** 0.5
+        if largo > 1e-10:
+            base.append([x / largo for x in v])
+    return base
+
+
+def ortogonalizar_sin_raices(vectores):
+    base = []
+    for v in vectores:
+        v = [Fraction(x) for x in v]
+        for u in base:
+            parte = producto_escalar(v, u) / producto_escalar(u, u)
+            v = [x - parte * y for x, y in zip(v, u, strict=True)]
+        if any(v):
+            base.append(v)
+    return base
+
+
+def ortogonalizar_dos_veces(vectores):
+    base = []
+    for v in vectores:
+        for u in base + base:
+            sombra = producto_escalar(v, u)
+            v = [x - sombra * y for x, y in zip(v, u, strict=True)]
+        largo = producto_escalar(v, v) ** 0.5
+        if largo > 1e-10:
+            base.append([x / largo for x in v])
+    return base
+
+
+def ortogonalizar_en_proporcion(vectores):
+    base = []
+    for v in vectores:
+        entero = producto_escalar(v, v) ** 0.5
+        for u in base:
+            sombra = producto_escalar(v, u)
+            v = [x - sombra * y for x, y in zip(v, u, strict=True)]
+        largo = producto_escalar(v, v) ** 0.5
+        if largo > 1e-10 * entero:
+            base.append([x / largo for x in v])
+    return base
+
+
+def minimos_tanteando(a, b):
+    def fallo(x):
+        return sum((producto_escalar(fila, x) - y) ** 2 for fila, y in zip(a, b, strict=True))
+
+    x = [0.0] * len(a[0])
+    paso = 1.0
+    while paso > 1e-7:
+        mejor = x
+        for j in range(len(x)):
+            for cambio in (paso, -paso):
+                otra = x[:j] + [x[j] + cambio] + x[j + 1 :]
+                if fallo(otra) < fallo(mejor):
+                    mejor = otra
+        if mejor is x:
+            paso = paso / 2
+        x = mejor
+    return x
+
+
+def minimos_bajando(a, b, vueltas):
+    columnas = transpuesta(a)
+    paso = 1 / sum(producto_escalar(fila, fila) for fila in a)
+    x = [0.0] * len(columnas)
+    for _ in range(vueltas):
+        sobra = [producto_escalar(fila, x) - y for fila, y in zip(a, b, strict=True)]
+        cuesta = [producto_escalar(columna, sobra) for columna in columnas]
+        x = [v - paso * c for v, c in zip(x, cuesta, strict=True)]
+    return x
+
+
+def minimos_con_sombras(a, b):
+    columnas = transpuesta(a)
+    base = ortogonalizar(columnas)
+    juntas = producto(base, a)
+    totales = [producto_escalar(u, b) for u in base]
+    return resolver_estable(juntas, totales)
+
+
+def minimos_con_freno(a, b, freno):
+    n = len(a[0])
+    frenos = [[freno * x for x in fila] for fila in identidad(n)]
+    return minimos_cuadrados(a + frenos, b + [0] * n)
+
+
+def recta_de_una_pasada(x, y):
+    n = sx = sy = sxy = sxx = 0
+    for a, b in zip(x, y, strict=True):
+        n += 1
+        sx += a
+        sy += b
+        sxy += a * b
+        sxx += a * a
+    sube = (n * sxy - sx * sy) / (n * sxx - sx * sx)
+    return (sy - sube * sx) / n, sube
+
+
+def recta_con_minimos(x, y):
+    empieza, sube = minimos_cuadrados([[1, a] for a in x], y)
+    return empieza, sube
+
+
+def recta_por_medianas(x, y):
+    cuestas = []
+    for i in range(len(x)):
+        for j in range(i):
+            if x[i] != x[j]:
+                cuestas.append((y[i] - y[j]) / (x[i] - x[j]))
+    sube = resumir(cuestas)[2]
+    return resumir([b - sube * a for a, b in zip(x, y, strict=True)])[2], sube
+
+
+def ajustar_crecimiento(x, y):
+    empieza, sube = ajustar_recta(x, [math.log(b) for b in y])
+    return math.exp(empieza), math.exp(sube)
+
+
+def autovalor_sin_encoger(a, vueltas):
+    v = [1] * len(a)
+    for _ in range(vueltas):
+        antes = v
+        v = [producto_escalar(fila, v) for fila in a]
+    largo = producto_escalar(v, v) ** 0.5
+    return largo / producto_escalar(antes, antes) ** 0.5, [x / largo for x in v]
+
+
+def autovalor_doblando(a, veces):
+    b = a
+    for _ in range(veces):
+        b = producto(b, b)
+        mayor = max(abs(x) for fila in b for x in fila)
+        b = [[x / mayor for x in fila] for fila in b]
+    v = [sum(fila) for fila in b]
+    largo = producto_escalar(v, v) ** 0.5
+    v = [x / largo for x in v]
+    w = [producto_escalar(fila, v) for fila in a]
+    return producto_escalar(w, w) ** 0.5, v
+
+
+def autovalor_con_signo(a, vueltas):
+    v = [1.0] * len(a)
+    for _ in range(vueltas):
+        antes = v
+        v = [producto_escalar(fila, v) for fila in a]
+        cuanto = producto_escalar(v, v) ** 0.5
+        v = [x / cuanto for x in v]
+    if producto_escalar(antes, v) < 0:
+        cuanto = -cuanto
+    return cuanto, v
+
+
+def autovalor_desde(a, vueltas, v):
+    for _ in range(vueltas):
+        v = [producto_escalar(fila, v) for fila in a]
+        cuanto = producto_escalar(v, v) ** 0.5
+        v = [x / cuanto for x in v]
+    return cuanto, v
+
+
+def autovalor_si_para(a, vueltas):
+    v = [1.0] * len(a)
+    for _ in range(vueltas):
+        antes = v
+        v = [producto_escalar(fila, v) for fila in a]
+        cuanto = producto_escalar(v, v) ** 0.5
+        v = [x / cuanto for x in v]
+        if math.dist(v, antes) < 1e-9:
+            return cuanto, v
+    return None
+
+
+def dft_con_senos(senal):
+    n = len(senal)
+    notas = []
+    for k in range(n):
+        de_lado = de_alto = 0
+        for i in range(n):
+            angulo = 2 * math.pi * k * i / n
+            de_lado += senal[i] * math.cos(angulo)
+            de_alto -= senal[i] * math.sin(angulo)
+        notas.append(complex(de_lado, de_alto))
+    return notas
+
+
+def cuanto_suena(senal, k):
+    gira = 2 * math.cos(2 * math.pi * k / len(senal))
+    antes = ahora = 0
+    for x in senal:
+        antes, ahora = ahora, x + gira * ahora - antes
+    return max(ahora * ahora + antes * antes - gira * ahora * antes, 0) ** 0.5
+
+
+def dft_con_ventana(senal):
+    n = len(senal)
+    suave = [x * (1 - math.cos(2 * math.pi * i / n)) for i, x in enumerate(senal)]
+    return dft(suave)
+
+
+def dft_limpia(senal):
+    notas = dft(senal)
+    polvo = 1e-12 * sum(abs(x) for x in senal)
+    return [0 if abs(nota) <= polvo else nota for nota in notas]
+
+
+def fft_de_cualquier_largo(senal):
+    n = len(senal)
+    if n % 2 == 1:
+        return dft(senal)
+    if n < 2:
+        return senal
+    pares = fft_de_cualquier_largo(senal[::2])
+    impares = fft_de_cualquier_largo(senal[1::2])
+    notas = [0] * n
+    for k in range(n // 2):
+        girada = cmath.exp(-2j * cmath.pi * k / n) * impares[k]
+        notas[k] = pares[k] + girada
+        notas[k + n // 2] = pares[k] - girada
+    return notas
+
+
+def fft_con_tabla(senal):
+    n = len(senal)
+    giros = [cmath.exp(-2j * cmath.pi * k / n) for k in range(n // 2)]
+
+    def partir(senal):
+        n = len(senal)
+        if n < 2:
+            return senal
+        pares, impares = partir(senal[::2]), partir(senal[1::2])
+        salto = 2 * len(giros) // n
+        giradas = [giros[k * salto] * impares[k] for k in range(n // 2)]
+        suben = [x + y for x, y in zip(pares, giradas, strict=True)]
+        bajan = [x - y for x, y in zip(pares, giradas, strict=True)]
+        return suben + bajan
+
+    return partir(senal)
+
+
+def fft_sin_llamadas(senal):
+    grupos = [[x] for x in senal]
+    while len(grupos) > 1:
+        mitad = len(grupos) // 2
+        juntos = []
+        for pares, impares in zip(grupos[:mitad], grupos[mitad:], strict=True):
+            largo = 2 * len(pares)
+            giradas = [cmath.exp(-2j * cmath.pi * k / largo) * x for k, x in enumerate(impares)]
+            suben = [x + y for x, y in zip(pares, giradas, strict=True)]
+            bajan = [x - y for x, y in zip(pares, giradas, strict=True)]
+            juntos.append(suben + bajan)
+        grupos = juntos
+    return grupos[0]
 
 
 __all__ = list(DE_VARIANTES)

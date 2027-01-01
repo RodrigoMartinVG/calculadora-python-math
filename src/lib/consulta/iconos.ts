@@ -1,5 +1,6 @@
 /** El icono de cada tema, por el nombre de su archivo en `ayuda/temas`. */
 import Activity from '@lucide/svelte/icons/activity';
+import AudioLines from '@lucide/svelte/icons/audio-lines';
 import Calculator from '@lucide/svelte/icons/calculator';
 import ChartColumn from '@lucide/svelte/icons/chart-column';
 import ChartSpline from '@lucide/svelte/icons/chart-spline';
@@ -22,6 +23,7 @@ const ICONOS: Record<string, typeof Shapes> = {
 	funciones: ChartSpline,
 	formulas: Variable,
 	movimiento: Activity,
+	senales: AudioLines,
 	datos: ChartColumn,
 	python: Code
 };

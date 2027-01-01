@@ -1,8 +1,8 @@
 # Datos y archivos
 
 resumen: Leer y guardar archivos, usar los tuyos y sacar algo en claro de una tabla.
-algoritmos: resumir
-librerias: statistics, pandas, collections
+algoritmos: resumir, ajustar_recta, minimos_cuadrados
+librerias: statistics, pandas, collections, numpy, scipy
 
 Los archivos están a la izquierda del laboratorio, en Funciones y en Datos. Un programa los encuentra por su nombre, como en cualquier ordenador.
 
@@ -104,6 +104,48 @@ print(dict(total))
 
 ```salida
 {'comida': 20, 'bus': 6}
+```
+
+## Ajustar una recta a unos datos
+
+`linregress` da cuánto sube, dónde empieza y cuánto se puede equivocar lo que sube. Es [ajustar_recta](algoritmo/ajustar_recta), con más respuestas. Dibuja siempre los puntos: una recta se puede ajustar a cualquier cosa.
+
+```python
+from scipy.stats import linregress
+
+pisos = [1, 2, 3, 4, 5]
+segundos = [4, 5, 9, 10, 12]
+recta = linregress(pisos, segundos)
+print(f"{recta.slope:.2f} segundos por piso, y {recta.intercept:.2f} de puertas")
+print(f"por piso se puede equivocar en unos {recta.stderr:.2f}")
+```
+
+```salida
+2.10 segundos por piso, y 1.70 de puertas
+por piso se puede equivocar en unos 0.25
+```
+
+## Ajustar una curva que tú elijas
+
+Se escribe la fórmula como una función: primero la `x`, y después lo que hay que averiguar. `p0` es por dónde empezar a buscar. Aquí, a qué temperatura empezó un café, y cuánto pierde.
+
+```python
+import numpy as np
+from scipy.optimize import curve_fit
+
+
+def cafe(minuto, empieza, pierde):
+    return 20 + (empieza - 20) * np.exp(-pierde * minuto)
+
+
+minutos = [0, 5, 10, 15, 20]
+grados = [88, 63, 46, 35, 30]
+mejores = curve_fit(cafe, minutos, grados, p0=[80, 0.1])[0]
+print(mejores.round(3))
+```
+
+```salida
+[88.365  0.097]
 ```
 
 ## Guardar resultados en un archivo

@@ -6,7 +6,7 @@ Aprender enseña una cosa detrás de otra. En Consulta se entra con una pregunta
 
 ## Ordenada por lo que se quiere hacer
 
-Trece temas. Cada uno junta sus recetas, sus algoritmos y sus librerías, y cabe en una pantalla: se ven los nombres, y lo demás se abre.
+Quince temas. Cada uno junta sus recetas, sus algoritmos y sus librerías, y cabe en una pantalla: se ven los nombres, y lo demás se abre.
 
 | Tema | Algoritmos | Librerías |
 |---|---|---|
@@ -18,12 +18,13 @@ Trece temas. Cada uno junta sus recetas, sus algoritmos y sus librerías, y cabe
 | **Conjuntos y grupos** | `interseccion`, `clases`, `es_equivalencia` | `collections`, `pandas` |
 | **Textos y palabras** | `subsecuencia`, `distancia` | `difflib`, `collections` |
 | **Combinaciones y azar** | `pascal`, `factorial`, `permutaciones`, `subconjuntos`, `cabe`, `reinas`, `fibonacci`, `particiones`, `monedas`, `azar`, `barajar`, `estimar_pi`, `paseo`, `encadenar` | `random`, `itertools`, `math` |
-| **Matrices y ecuaciones** | `producto_escalar`, `transpuesta`, `sumar`, `traza`, `producto`, `determinante`, `determinante_rapido`, `escalonar`, `resolver`, `identidad`, `inversa`, `potencia_matriz` | `numpy`, `sympy`, `scipy` |
+| **Matrices y ecuaciones** | `producto_escalar`, `transpuesta`, `sumar`, `traza`, `producto`, `determinante`, `determinante_rapido`, `escalonar`, `resolver`, `resolver_estable`, `identidad`, `inversa`, `potencia_matriz`, `ortogonalizar`, `autovalor_dominante` | `numpy`, `sympy`, `scipy` |
 | **Funciones y gráficas** | `biseccion`, `newton`, `derivada`, `trapecio`, `punto_medio`, `simpson`, `Polinomio`, `dividir` | `matplotlib`, `sympy`, `scipy`, `math` |
 | **Fórmulas con letras** | `calcular`, `operar`, `leer_formula`, `Operacion`, `Suma`, `Producto`, `derivar`, `simplificar` | `sympy` |
 | **Cosas que cambian** | `euler`, `runge_kutta`, `simular`, `logistico`, `bifurcacion`, `se_escapa`, `mandelbrot` | `scipy`, `numpy`, `matplotlib` |
+| **Señales y sonido** | `dft`, `fft` | `numpy`, `scipy` |
 | **Redes y simulaciones** | `grafo`, `distancias`, `recorrer`, `componentes`, `mapa`, `dijkstra`, `vida`, `vecinos`, `hanoi` | `networkx`, `random` |
-| **Datos y archivos** | `resumir` | `statistics`, `pandas`, `collections` |
+| **Datos y archivos** | `resumir`, `ajustar_recta`, `minimos_cuadrados` | `statistics`, `pandas`, `collections`, `numpy`, `scipy` |
 
 **Python básico va aparte.** Son las piezas del lenguaje, por grupos y en el orden en que se aprenden, y cada palabra que explican las fichas, con el sitio donde sale.
 

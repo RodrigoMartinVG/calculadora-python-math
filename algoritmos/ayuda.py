@@ -805,6 +805,55 @@ AYUDA = {
     [[1, 2, 3, 3, 2], [20, 20, 20, 20, 4], [1, 2, 3, 3, 2]]
 
     mandelbrot(ancho, alto, vueltas). Para verlo, plt.imshow.""",
+    "resolver_estable": """Resuelve un sistema de ecuaciones con decimales: resolver_estable(a, b).
+
+    >>> resolver_estable([[2, 1], [1, 3]], [7, 11])
+    [2.0, 3.0]
+
+    a son las filas y b, los totales. Aguanta bien el redondeo. Si los datos son exactos y quieres
+    fracciones, resolver.""",
+    "ortogonalizar": """Flechas perpendiculares y de largo 1, que llegan a los mismos sitios.
+
+    >>> ortogonalizar([[4, 3], [1, 7]])
+    [[0.8, 0.6], [-0.6, 0.8]]
+
+    La que se podía formar con las de antes no sale. Con flechas casi iguales, mejor
+    ortogonalizar_dos_veces.""",
+    "minimos_cuadrados": """La respuesta que menos se equivoca, si hay más medidas que incógnitas.
+
+    >>> minimos_cuadrados([[1, 0], [0, 1], [1, 1]], [2, 3, 6])
+    [2.333333333333333, 3.3333333333333335]
+
+    minimos_cuadrados(a, b). Cada fila de a es una medida, y b, lo que salió. Lo que hace pequeño es
+    la suma de los errores al cuadrado.""",
+    "ajustar_recta": """La recta que mejor pasa entre unos puntos: ajustar_recta(x, y).
+
+    >>> ajustar_recta([1, 2, 3], [5, 6, 10])
+    (2.0, 2.5)
+
+    Da dos números: a qué altura empieza, con x = 0, y cuánto sube por cada 1 de x. Un solo dato muy
+    equivocado la tuerce: para eso, recta_por_medianas.""",
+    "autovalor_dominante": """Hacia dónde empuja una transformación que se repite, y con qué fuerza.
+
+    >>> autovalor_dominante([[0, 4], [0.5, 1]], 60)
+    (2.0, [0.894427190999916, 0.447213595499958])
+
+    autovalor_dominante(a, vueltas). La dirección es una flecha de largo 1. No dice si el número es
+    negativo: para eso, autovalor_con_signo.""",
+    "dft": """Cuánto hay de cada onda en una señal: dft(senal).
+
+    >>> [round(abs(x), 6) for x in dft([6, 1, 0, 1])]
+    [8.0, 6.0, 4.0, 6.0]
+
+    El número k es la onda que da k vueltas en toda la señal. Da números complejos: abs dice cuánto
+    hay. Con más de unas cientas medidas, fft.""",
+    "fft": """Lo mismo que dft, muchísimo más deprisa: fft(senal).
+
+    >>> [round(abs(x), 6) for x in fft([6, 1, 0, 1])]
+    [8.0, 6.0, 4.0, 6.0]
+
+    El largo tiene que ser 1, 2, 4, 8, 16… Con otro da mal el resultado y no avisa: para eso,
+    fft_de_cualquier_largo.""",
 }
 
 # Las de `algoritmos/variantes.py`.
@@ -2777,4 +2826,175 @@ DE_VARIANTES = {
     (5.08, 4.71)
 
     Sirve para que los colores del mapa no salgan a escalones.""",
+    "resolver_sin_cambiar": """Como resolver_estable, sin cambiar nunca el orden de las filas.
+
+    >>> resolver_sin_cambiar([[1e-20, 1], [1, 1]], [1, 2])
+    [0.0, 1.0]
+
+    Ahí debería dar 1 y 1. Está para compararla, y no para usarla.""",
+    "resolver_limpiando_todo": """Lo mismo que resolver_estable, haciendo ceros abajo y arriba.
+
+    >>> resolver_limpiando_todo([[2, 1], [1, 3]], [7, 11])
+    [2.0, 3.0]
+
+    Al final cada fila tiene un solo número, y no hay que ir hacia atrás. Trabaja más.""",
+    "resolver_con_escala": """Como resolver_estable, poniendo antes las filas a la misma escala.
+
+    >>> resolver_con_escala([[1, 1e20], [1, 1]], [1e20, 2])
+    [1.0, 1.0]
+
+    Hace falta cuando una fila está en milímetros y otra en kilómetros.""",
+    "resolver_repasando": """Como resolver_estable, y después mira cuánto falta y lo corrige.
+
+    >>> resolver_repasando([[641, 640], [640, 639]], [1281, 1279])
+    [1.0, 1.0]
+
+    Lo que falta lo calcula con fracciones, sin redondear. Sirve cuando las filas son casi
+    iguales.""",
+    "ortogonalizar_de_golpe": """Como ortogonalizar, midiendo las sombras antes de restarlas.
+
+    >>> ortogonalizar_de_golpe([[4, 3], [1, 7]])
+    [[0.8, 0.6], [-0.6, 0.8]]
+
+    Da lo mismo con flechas bien separadas. Con flechas casi iguales, sale peor.""",
+    "ortogonalizar_sin_raices": """Flechas perpendiculares exactas, con fracciones.
+
+    >>> [[str(x) for x in v] for v in ortogonalizar_sin_raices([[1, 2], [1, 1]])]
+    [['1', '2'], ['2/5', '-1/5']]
+
+    No las deja de largo 1. Sus ceros son ceros de verdad. Con muchas
+    flechas las fracciones se hacen larguísimas.""",
+    "ortogonalizar_dos_veces": """Como ortogonalizar, quitando las sombras dos veces.
+
+    >>> ortogonalizar_dos_veces([[4, 3], [1, 7]])
+    [[0.8, 0.6], [-0.5999999999999999, 0.8]]
+
+    Con flechas casi iguales, lo que da sí es perpendicular. Cuesta el doble.""",
+    "ortogonalizar_en_proporcion": """Como ortogonalizar, comparando lo que queda con lo que había.
+
+    >>> ortogonalizar_en_proporcion([[1e-11, 0], [0, 1e-11]])
+    [[1.0, 0.0], [0.0, 1.0]]
+
+    Sirve aunque todas sean diminutas, o enormes.""",
+    "minimos_tanteando": """Lo mismo que minimos_cuadrados, a tientas: mueve algo y mira si mejora.
+
+    >>> [round(x, 6) for x in minimos_tanteando([[1, 0], [0, 1], [1, 1]], [2, 3, 6])]
+    [2.333333, 3.333333]
+
+    No sabe nada de matrices. Tarda mucho más.""",
+    "minimos_bajando": """Lo mismo que minimos_cuadrados, dando pasos cuesta abajo.
+
+    >>> [round(x, 6) for x in minimos_bajando([[1, 0], [0, 1], [1, 1]], [2, 3, 6], 100)]
+    [2.333333, 3.333333]
+
+    minimos_bajando(a, b, vueltas). Cuantas más vueltas, más cerca. Así aprenden las redes
+    neuronales.""",
+    "minimos_con_sombras": """Como minimos_cuadrados, sacando antes las sombras de cada columna.
+
+    >>> [round(x, 9) for x in minimos_con_sombras([[1, 1], [1e-8, 0], [0, 1e-8]], [2, 1e-8, 1e-8])]
+    [1.0, 1.0]
+
+    Aguanta columnas casi iguales. Con columnas iguales del todo, falla.""",
+    "minimos_con_freno": """Como minimos_cuadrados, pero prefiere las respuestas pequeñas.
+
+    >>> [round(x, 3) for x in minimos_con_freno([[1, 1], [1, 1]], [2, 2], 0.01)]
+    [1.0, 1.0]
+
+    minimos_con_freno(a, b, freno). Con un freno mayor hace menos caso de los datos.""",
+    "recta_de_una_pasada": """Lo mismo que ajustar_recta, apuntando solo cinco sumas.
+
+    >>> recta_de_una_pasada([1, 2, 3], [5, 6, 10])
+    (2.0, 2.5)
+
+    No hace falta guardar los puntos. Con números muy grandes pierde cifras.""",
+    "recta_con_minimos": """Lo mismo que ajustar_recta, con minimos_cuadrados.
+
+    >>> [round(x, 9) for x in recta_con_minimos([1, 2, 3], [5, 6, 10])]
+    [2.0, 2.5]
+
+    Con una columna más, serviría para una parábola.""",
+    "recta_por_medianas": """Una recta entre puntos a la que no tuercen unos pocos datos malos.
+
+    >>> recta_por_medianas([1, 2, 3, 4, 5], [2, 4, 6, 8, 1000])
+    (0.0, 2.0)
+
+    Es la cuesta del medio de todas las parejas. Con muchos puntos tarda.""",
+    "ajustar_crecimiento": """Dónde empieza y por cuánto se multiplica cada vez algo que se dispara.
+
+    >>> [round(x, 9) for x in ajustar_crecimiento([0, 1, 2, 3], [5, 10, 20, 40])]
+    [5.0, 2.0]
+
+    ajustar_crecimiento(x, y). Todas las y tienen que ser mayores que 0.""",
+    "autovalor_sin_encoger": """Lo mismo que autovalor_dominante, encogiendo solo al final.
+
+    >>> autovalor_sin_encoger([[0, 4], [0.5, 1]], 60)[0]
+    2.0
+
+    Con cientos de vueltas los números no caben.""",
+    "autovalor_doblando": """Lo mismo que autovalor_dominante, elevando la tabla al cuadrado.
+
+    >>> autovalor_doblando([[0, 4], [0.5, 1]], 6)
+    (2.0, [0.8944271909999159, 0.4472135954999579])
+
+    autovalor_doblando(a, veces). 6 veces valen por 64 vueltas.""",
+    "autovalor_con_signo": """Como autovalor_dominante, y dice si el número es negativo.
+
+    >>> autovalor_con_signo([[-3, 0], [0, 1]], 50)[0]
+    -3.0
+
+    Lo sabe porque la flecha se da la vuelta cada vez.""",
+    "autovalor_desde": """Como autovalor_dominante, empezando con la flecha que digas.
+
+    >>> [round(x, 9) for x in autovalor_desde([[2, -1], [-1, 2]], 50, [1, 0])[1]]
+    [0.707106781, -0.707106781]
+
+    autovalor_desde(a, vueltas, v). Una que no tenga nada de especial suele ir bien.""",
+    "autovalor_si_para": """Como autovalor_dominante, y da None si la flecha no se queda quieta.
+
+    >>> autovalor_si_para([[0, -1], [1, 0]], 1000) is None
+    True
+
+    En cuanto se para, termina. Las vueltas son un tope.""",
+    "dft_con_senos": """Lo mismo que dft, con senos y cosenos.
+
+    >>> [round(abs(x), 6) for x in dft_con_senos([6, 1, 0, 1])]
+    [8.0, 6.0, 4.0, 6.0]
+
+    Cada número lleva en la parte real lo que hay de coseno, y en la otra, de seno.""",
+    "cuanto_suena": """Cuánto hay de una sola onda en una señal: cuanto_suena(senal, k).
+
+    >>> round(cuanto_suena([6, 1, 0, 1], 2), 6)
+    4.0
+
+    Es abs(dft(senal)[k]), sin calcular las demás.""",
+    "dft_con_ventana": """Como dft, apagando poco a poco el principio y el final de la señal.
+
+    >>> [round(abs(x), 6) for x in dft_con_ventana([4, -4, 4, -4, 4, -4, 4, -4])]
+    [0.0, 0.0, 0.0, 16.0, 32.0, 16.0, 0.0, 0.0]
+
+    Una nota que no da vueltas enteras se reparte menos. A cambio, cada una ocupa tres sitios.""",
+    "dft_limpia": """Como dft, con ceros de verdad donde no hay nada.
+
+    >>> dft_limpia([1, 1, 1, 1])
+    [(4+0j), 0, 0, 0]
+
+    Llama nada a lo que es un billón de veces menor que la señal.""",
+    "fft_de_cualquier_largo": """Como fft, con cualquier cantidad de medidas.
+
+    >>> [round(abs(x), 6) for x in fft_de_cualquier_largo([1, 2, 3])]
+    [6.0, 1.732051, 1.732051]
+
+    Parte por la mitad mientras puede. Si el largo es impar, va igual de despacio que dft.""",
+    "fft_con_tabla": """Lo mismo que fft, con los giros calculados una sola vez.
+
+    >>> [round(abs(x), 6) for x in fft_con_tabla([6, 1, 0, 1])]
+    [8.0, 6.0, 4.0, 6.0]
+
+    El largo tiene que ser 1, 2, 4, 8, 16…""",
+    "fft_sin_llamadas": """Lo mismo que fft, sin que la función se llame a sí misma.
+
+    >>> [round(abs(x), 6) for x in fft_sin_llamadas([6, 1, 0, 1])]
+    [8.0, 6.0, 4.0, 6.0]
+
+    Empieza con grupos de uno y los junta de dos en dos. El largo tiene que ser 1, 2, 4, 8, 16…""",
 }

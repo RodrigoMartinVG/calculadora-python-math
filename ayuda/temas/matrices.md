@@ -1,7 +1,7 @@
 # Matrices y ecuaciones
 
 resumen: Tablas de números: crearlas, multiplicarlas y resolver sistemas.
-algoritmos: producto_escalar, transpuesta, sumar, traza, producto, determinante, determinante_rapido, escalonar, resolver, identidad, inversa, potencia_matriz
+algoritmos: producto_escalar, transpuesta, sumar, traza, producto, determinante, determinante_rapido, escalonar, resolver, resolver_estable, identidad, inversa, potencia_matriz, ortogonalizar, autovalor_dominante
 librerias: numpy, sympy, scipy
 
 Una matriz es una lista de filas, y cada fila, una lista de números. `A[i][j]` es la fila i y la columna j, contando desde 0. En **Crear**, dentro del laboratorio, se escriben en una cuadrícula.
@@ -119,6 +119,25 @@ print(list(Matrix(A).solve(Matrix(b))))
 [1, 3]
 ```
 
+## Saber si te puedes fiar de un sistema
+
+`cond` dice cuánto se agranda un error pequeño. Con 1, nada. Con un millón, se pierden unas seis cifras de las dieciséis que hay. Estas dos filas dicen casi lo mismo.
+
+```python
+import numpy as np
+
+A = [[1000, 999], [999, 998]]
+print(f"{np.linalg.cond(A):.0f}")
+print(np.linalg.solve(A, [1999, 1997]).round(3))
+print(np.linalg.solve(A, [1999, 1997.01]).round(3))
+```
+
+```salida
+3992006
+[1. 1.]
+[10.99 -9.  ]
+```
+
 ## Calcular el determinante y la inversa
 
 El determinante dice cuánto se estira el plano. Si vale 0, no hay inversa.
@@ -168,4 +187,23 @@ print(np.linalg.matrix_power(A, 10).round(3))
 ```salida
 [[0.6   0.599]
  [0.4   0.401]]
+```
+
+## Saber dónde acaba algo que se repite
+
+`eig` da por cuánto se multiplica cada dirección, y las direcciones, una por columna. Manda la mayor. En este gallinero cada año hay el doble de todo, y el doble de pollos que de gallinas.
+
+```python
+import numpy as np
+
+A = [[0, 4], [0.5, 1]]
+valores, direcciones = np.linalg.eig(A)
+print(valores.round(6))
+v = direcciones[:, abs(valores).argmax()]
+print((v / v.sum()).round(3))
+```
+
+```salida
+[-1.  2.]
+[0.667 0.333]
 ```

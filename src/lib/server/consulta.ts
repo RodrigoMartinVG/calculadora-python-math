@@ -154,6 +154,7 @@ const ORDEN = [
 	'funciones',
 	'formulas',
 	'movimiento',
+	'senales',
 	'redes',
 	'datos',
 	'python'
