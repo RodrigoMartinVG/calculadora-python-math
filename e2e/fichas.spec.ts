@@ -944,6 +944,7 @@ test('una regla que no reparte bien se nota en el dibujo @telefono', async ({ pa
 	const escena = page.locator('.escena');
 	await expect(regla('Misma década')).toHaveAttribute('aria-pressed', 'true');
 	await regla('Los dos pares o los dos impares').click();
+	await expect(page.locator('.resultado')).toContainText('{24, 38}]');
 	await paso.press('End');
 	await expect(page.locator('.frase')).toContainText('Devuelve [{23, 27, 31, 45}, {24, 38}].');
 	await regla('Se llevan 5 o menos').click();

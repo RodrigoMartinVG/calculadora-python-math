@@ -1,3 +1,4 @@
+import { globSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { abrir, bloque, codigo, consulta, ejecutar, irACosas, panel, crear } from './cuaderno.ts';
@@ -8,7 +9,9 @@ const resultados = (page: Page) =>
 test('se entra por un tema, y cada cosa tiene su página @telefono', async ({ page }) => {
 	await page.goto('');
 	await page.getByRole('link', { name: 'Consulta', exact: true }).click();
-	await expect(page.getByRole('list', { name: 'Temas' }).getByRole('listitem')).toHaveCount(13);
+	// El de Python va aparte, debajo de los demás.
+	const temas = globSync('ayuda/temas/*.md').length - 1;
+	await expect(page.getByRole('list', { name: 'Temas' }).getByRole('listitem')).toHaveCount(temas);
 	await page.getByRole('link', { name: /^Divisores y primos/ }).click();
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Divisores y primos');
 
