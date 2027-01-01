@@ -11,6 +11,7 @@ import inspect
 import json
 import math
 import platform
+import random
 import re
 import sys
 from collections import Counter
@@ -22,6 +23,7 @@ import carpeta
 import pasar
 
 import algoritmos
+from algoritmos import variantes
 
 ARCHIVO = "<ficha>"
 LIMITE = 1_000_000  # líneas ejecutadas antes de detenerse
@@ -59,6 +61,8 @@ def texto(valor):
 
 
 def escribir(valor):
+    if isinstance(valor, random.Random):
+        return "un generador de azar"
     if isinstance(valor, int) and not isinstance(valor, bool):
         if valor.bit_length() > 14000:
             return f"un número de unas {int(valor.bit_length() * 0.30103) + 1} cifras"
@@ -107,6 +111,8 @@ def ordenado(conjunto):
 
 def es_objeto(valor):
     """Si es de una clase escrita en Python, como `Fraccion`, y se puede mirar por dentro."""
+    if isinstance(valor, random.Random):  # lo de dentro son 624 números que no dicen nada
+        return False
     return hasattr(valor, "__dict__") and isinstance(
         getattr(type(valor), "__init__", None), FunctionType
     )
@@ -276,6 +282,11 @@ def ventana(funcion, vistos, empieza):
     valores = [altura(funcion, tope * k / TRAMOS) for k in range(TRAMOS + 1)]
     cruza = any(y is not None and y * (valores[0] or 0) < 0 for y in valores)
     return (0 if cruza and min(vistos) >= 0 else -tope), tope
+
+
+def repetir(tirada, veces):
+    """Cuántas veces sale cada cosa al repetir algo con semillas distintas."""
+    return Counter(en_corto(tirada(semilla)) for semilla in range(veces))
 
 
 def limpio(valor):
@@ -547,6 +558,7 @@ class Ejecucion:
         try:
             sabe = CONOCIDAS | self.inicio
             sabe |= {"visto": self.visto, "trazar": trazar_curva, "ventana": ventana}
+            sabe |= {"variantes": variantes, "repetir": repetir}
             return eval(expresion, sabe) if expresion else None
         except Exception:
             return None

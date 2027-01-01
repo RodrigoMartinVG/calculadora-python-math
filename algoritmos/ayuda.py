@@ -712,6 +712,52 @@ AYUDA = {
 
     Quita los 0 y los 1, y hace las cuentas entre números. No junta x + x. Llegan más
     lejos simplificar_numeros_delante y en_potencias.""",
+    "barajar": """La lista en otro orden, con todos los órdenes igual de posibles: barajar(lista).
+
+    >>> barajar(["A", "B", "C", "D"], 7)
+    ['D', 'B', 'A', 'C']
+
+    La lista que le das no cambia. El último dato es la semilla: con la misma, sale siempre igual.
+    Si nadie debe adivinarlo, barajar_en_secreto.""",
+    "quickselect": """El valor que ocupa un puesto, sin ordenar la lista: quickselect(lista, k).
+
+    >>> quickselect([52, 47, 61, 39, 58], 0)
+    39
+    >>> quickselect([52, 47, 61, 39, 58], 2)
+    52
+
+    Los puestos se cuentan desde 0. En Python, sorted(lista)[k] suele tardar menos.""",
+    "quicksort": """La lista ordenada, partiéndola por un valor elegido al azar: quicksort(lista).
+
+    >>> quicksort([5, 2, 8, 2, 9])
+    [2, 2, 5, 8, 9]
+
+    La lista que le das no cambia. En Python, sorted.""",
+    "estimar_pi": """Cuánto vale π, más o menos, tirando puntos al azar: estimar_pi(puntos).
+
+    >>> estimar_pi(1000, 1)
+    3.112
+
+    Para una cifra más hacen falta cien veces más puntos. El valor bueno está en math.pi.""",
+    "resumir": """La media, la desviación y la mediana de unos datos: resumir(datos).
+
+    >>> resumir([12, 13, 15, 16, 19])
+    (15.0, 2.449489742783178, 15)
+
+    Un solo dato muy grande mueve la media y la desviación, pero no la mediana.""",
+    "paseo": """Por dónde pasa alguien que en cada paso va a un lado o al otro: paseo(pasos).
+
+    >>> paseo(6, 1)
+    [0, -1, -2, -1, -2, -1, 0]
+
+    Da todo el camino, con el 0 del comienzo. Si solo quieres el final, final_de_paseo.""",
+    "encadenar": """Ir de un sitio a otro, eligiendo al azar entre los que pueden venir después.
+
+    >>> encadenar({"sol": ["sol", "nube"], "nube": ["sol"]}, "sol", 5, 1)
+    ['sol', 'sol', 'sol', 'nube', 'sol', 'nube']
+
+    encadenar(sigue, estado, pasos). Lo que esté repetido en una lista sale más. Si detrás de algo
+    no viene nada, falla: para eso, encadenar_sin_atascarse.""",
 }
 
 # Las de `algoritmos/variantes.py`.
@@ -2382,4 +2428,154 @@ DE_VARIANTES = {
 
     El primero es el de la potencia mayor. Dos fórmulas que valen siempre lo mismo dan la misma
     lista. Con más letras no sirve.""",
+    "barajar_a_lo_loco": """La lista en otro orden, cambiando cada una por una cualquiera.
+
+    >>> barajar_a_lo_loco(["A", "B", "C", "D"], 7)
+    ['A', 'B', 'D', 'C']
+
+    No la uses: unos órdenes salen casi el doble que otros.""",
+    "barajar_ordenando": """La lista en otro orden, dando un número al azar a cada una y ordenando.
+
+    >>> barajar_ordenando(["A", "B", "C", "D"], 7)
+    ['D', 'B', 'A', 'C']
+
+    Es lo que se hace en una hoja de cálculo.""",
+    "barajar_en_secreto": """Una baraja que nadie puede repetir ni adivinar.
+
+    >>> sorted(barajar_en_secreto(["A", "B", "C", "D"]))
+    ['A', 'B', 'C', 'D']
+
+    No admite semilla. Para juegos con dinero.""",
+    "barajar_repartiendo": """La lista en otro orden, con los iguales bien repartidos por toda ella.
+
+    >>> barajar_repartiendo(["a", "a", "a", "b", "b", "b"], 4)
+    ['b', 'a', 'b', 'a', 'b', 'a']
+
+    Ya no todos los órdenes son posibles. Es lo que se espera de una lista de canciones.""",
+    "quickselect_con_el_primero": """El valor de un puesto, partiendo siempre por el primero.
+
+    >>> quickselect_con_el_primero([52, 47, 61], 0)
+    47
+
+    Con una lista ya ordenada es lentísimo.""",
+    "quickselect_en_su_sitio": """El valor de un puesto, moviendo los datos en una sola lista.
+
+    >>> quickselect_en_su_sitio([52, 47, 61], 0)
+    47
+
+    No hace listas nuevas en cada vuelta. Con muchos datos iguales es lento.""",
+    "quickselect_seguro": """El valor de un puesto, partiendo siempre por un sitio que no es malo.
+
+    >>> quickselect_seguro([52, 47, 61, 39, 58, 44, 70], 2)
+    47
+
+    No usa el azar. Casi siempre tarda más que quickselect.""",
+    "quickselect_por": """Quién ocupa un puesto, según la medida que le des.
+
+    >>> quickselect_por(["pera", "uva", "melón"], 0, len)
+    'uva'
+
+    quickselect_por(lista, k, medida). Si hay empate, devuelve uno cualquiera de ellos.""",
+    "quickselect_sin_huecos": """El valor de un puesto, sin contar los huecos (nan).
+
+    >>> quickselect_sin_huecos([3.0, float("nan"), 1.0], 0)
+    1.0
+
+    Solo con números.""",
+    "estimar_pi_con_margen": """Cuánto vale π, y cuánto se puede equivocar.
+
+    >>> estimar_pi_con_margen(1000, 1)
+    (3.112, 0.10513716754792284)
+
+    Acierta 95 de cada 100 veces. Con muy pocos puntos, el margen tampoco es de fiar.""",
+    "estimar_pi_repartiendo": """Cuánto vale π, con un punto al azar en cada casilla de una rejilla.
+
+    >>> estimar_pi_repartiendo(1000, 1)
+    3.1550468262226845
+
+    Se equivoca mucho menos. Usa el mayor cuadrado que quepa: con 1000, son 31 por 31.""",
+    "estimar_pi_en_rejilla": """Cuánto vale π, mirando el centro de cada casilla de una rejilla.
+
+    >>> estimar_pi_en_rejilla(1000)
+    3.1467221644120706
+
+    Sin azar. Usa el mayor cuadrado que quepa: con 1000, son 31 por 31.""",
+    "estimar_pi_por_alturas": """Cuánto vale π, con la altura media de un cuarto de círculo.
+
+    >>> estimar_pi_por_alturas(1000, 1)
+    3.099122100733299
+
+    Hay que saber la altura en cada sitio. Con un dibujo cualquiera no se puede.""",
+    "resumir_con_cuadrados": """La media, la desviación y la mediana, en una sola pasada.
+
+    >>> resumir_con_cuadrados([12, 13, 15, 16, 19])
+    (15.0, 2.449489742783178, 15)
+
+    Si los números son muy grandes y se parecen mucho, la desviación sale mal.""",
+    "resumir_al_vuelo": """La media y la desviación, dato a dato, sin tener que guardarlos.
+
+    >>> resumir_al_vuelo([12, 13, 15, 16, 19])
+    (15.0, 2.449489742783178)
+
+    La mediana no se puede así. Sirve con un archivo que no cabe en la memoria.""",
+    "resumir_con_pares": """Como resumir, con la mediana entre los dos de en medio si los hay.
+
+    >>> resumir_con_pares([1, 2, 3, 4])
+    (2.5, 1.118033988749895, 2.5)
+
+    La mediana puede ser un número que no está entre los datos.""",
+    "media_recortada": """La media sin los extremos: media_recortada(datos, fuera).
+
+    >>> media_recortada([170, 172, 168, 1.71], 1)
+    169.0
+
+    Quita tantos por abajo como por arriba. Tienen que quedar datos.""",
+    "paseo_de_golpe": """El mismo paseo, con todas las monedas echadas antes de andar.
+
+    >>> paseo_de_golpe(6, 1)
+    [0, -1, -2, -1, -2, -1, 0]
+
+    Da lo mismo que paseo.""",
+    "donde_acaba": """De cuántas maneras se llega a cada sitio en un paseo: donde_acaba(pasos).
+
+    >>> donde_acaba(2)
+    {-2: 1, 0: 2, 2: 1}
+
+    Sin azar. Dividiendo entre 2 ** pasos salen las probabilidades.""",
+    "distancia_tipica": """A cuánto del comienzo se acaba, repitiendo el paseo muchas veces.
+
+    >>> distancia_tipica(100, 500, 1)
+    10.259824559903546
+
+    distancia_tipica(pasos, veces). Sale casi la raíz de los pasos.""",
+    "final_de_paseo": """Dónde acaba un paseo, sin guardar por dónde pasa: final_de_paseo(pasos).
+
+    >>> final_de_paseo(10000000, 1)
+    1352
+
+    Solo da el final. El camino no se puede recuperar.""",
+    "encadenar_con_pesos": """Como encadenar, con cuántas veces viene cada cosa, sin repetirla.
+
+    >>> encadenar_con_pesos({"sol": {"sol": 3, "nube": 1}, "nube": {"sol": 1}}, "sol", 5, 1)
+    ['sol', 'sol', 'nube', 'sol', 'sol', 'sol']
+
+    También sirve con probabilidades, como 0.75 y 0.25.""",
+    "repartir_gente": """Qué parte de mucha gente está en cada sitio después de unos pasos.
+
+    >>> repartir_gente({"sol": ["sol", "nube"], "nube": ["sol"]}, "sol", 3)
+    {'sol': 0.625, 'nube': 0.375}
+
+    Sin azar. Es lo que da encadenar, si se repite muchísimas veces.""",
+    "encadenar_sin_atascarse": """Como encadenar. Si no hay por dónde seguir, salta a otro.
+
+    >>> encadenar_sin_atascarse({"hola": ["mundo"]}, "hola", 3)
+    ['hola', 'mundo', 'hola', 'mundo']
+
+    El salto es inventado: en los datos no estaba.""",
+    "encadenar_con_saltos": """Como encadenar, con un salto a cualquier sitio de vez en cuando.
+
+    >>> len(encadenar_con_saltos({"ping": ["pong"], "pong": ["ping"]}, "ping", 10))
+    11
+
+    Salta 15 de cada 100 veces. Así se olvida siempre por dónde se empezó.""",
 }

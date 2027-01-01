@@ -9,6 +9,7 @@ import math
 import random
 import secrets
 from fractions import Fraction
+from itertools import accumulate
 
 from .ayuda import DE_VARIANTES
 from .etapa_1 import mcd, potencia, raiz
@@ -40,6 +41,7 @@ from .etapa_13 import (
     operar,
     simplificar,
 )
+from .etapa_14 import estimar_pi, paseo, quickselect, resumir
 
 
 def mcd_corto(a, b):
@@ -3171,6 +3173,265 @@ def en_potencias(e, x):
     while len(total) > 1 and total[0] == 0:
         total = total[1:]
     return total
+
+
+def barajar_a_lo_loco(lista, semilla=None):
+    suerte = random.Random(semilla)
+    lista = list(lista)
+    for i in range(len(lista)):
+        j = suerte.randrange(len(lista))
+        lista[i], lista[j] = lista[j], lista[i]
+    return lista
+
+
+def barajar_ordenando(lista, semilla=None):
+    suerte = random.Random(semilla)
+    return sorted(lista, key=lambda carta: suerte.random())
+
+
+def barajar_en_secreto(lista):
+    lista = list(lista)
+    for i in range(len(lista) - 1, 0, -1):
+        j = secrets.randbelow(i + 1)
+        lista[i], lista[j] = lista[j], lista[i]
+    return lista
+
+
+def barajar_repartiendo(lista, semilla=None):
+    suerte = random.Random(semilla)
+    sitios = []
+    for suya in sorted(set(lista)):
+        hueco = 1 / lista.count(suya)
+        primera = hueco * suerte.random()
+        for i in range(lista.count(suya)):
+            sitios.append((primera + i * hueco, suya))
+    return [suya for sitio, suya in sorted(sitios)]
+
+
+def quickselect_con_el_primero(lista, k):
+    quedan = list(lista)
+    while quedan:
+        pivote = quedan[0]
+        menores = [x for x in quedan if x < pivote]
+        iguales = [x for x in quedan if x == pivote]
+        if k < len(menores):
+            quedan = menores
+        elif k < len(menores) + len(iguales):
+            return pivote
+        else:
+            quedan = [x for x in quedan if x > pivote]
+            k -= len(menores) + len(iguales)
+    raise IndexError("no hay nadie en ese puesto")
+
+
+def quickselect_en_su_sitio(lista, k, semilla=None):
+    suerte = random.Random(semilla)
+    lista = list(lista)
+    desde, hasta = 0, len(lista) - 1
+    while desde < hasta:
+        j = suerte.randrange(desde, hasta + 1)
+        lista[j], lista[hasta] = lista[hasta], lista[j]
+        corte = desde
+        for i in range(desde, hasta):
+            if lista[i] < lista[hasta]:
+                lista[i], lista[corte] = lista[corte], lista[i]
+                corte += 1
+        lista[corte], lista[hasta] = lista[hasta], lista[corte]
+        if k < corte:
+            hasta = corte - 1
+        elif k > corte:
+            desde = corte + 1
+        else:
+            return lista[k]
+    return lista[k]
+
+
+def quickselect_seguro(lista, k):
+    if len(lista) <= 5:
+        return sorted(lista)[k]
+    grupos = [lista[i : i + 5] for i in range(0, len(lista), 5)]
+    medios = [sorted(grupo)[len(grupo) // 2] for grupo in grupos]
+    pivote = quickselect_seguro(medios, len(medios) // 2)
+    menores = [x for x in lista if x < pivote]
+    iguales = [x for x in lista if x == pivote]
+    if k < len(menores):
+        return quickselect_seguro(menores, k)
+    if k < len(menores) + len(iguales):
+        return pivote
+    mayores = [x for x in lista if x > pivote]
+    return quickselect_seguro(mayores, k - len(menores) - len(iguales))
+
+
+def quickselect_por(lista, k, medida, semilla=None):
+    suerte = random.Random(semilla)
+    quedan = list(lista)
+    while quedan:
+        pivote = suerte.choice(quedan)
+        menores = [x for x in quedan if medida(x) < medida(pivote)]
+        iguales = [x for x in quedan if medida(x) == medida(pivote)]
+        if k < len(menores):
+            quedan = menores
+        elif k < len(menores) + len(iguales):
+            return pivote
+        else:
+            quedan = [x for x in quedan if medida(x) > medida(pivote)]
+            k -= len(menores) + len(iguales)
+    raise IndexError("no hay nadie en ese puesto")
+
+
+def quickselect_sin_huecos(lista, k, semilla=None):
+    datos = [x for x in lista if not math.isnan(x)]
+    return quickselect(datos, k, semilla)
+
+
+def estimar_pi_con_margen(puntos, semilla=None):
+    valor = estimar_pi(puntos, semilla)
+    parte = valor / 4
+    margen = 8 * (parte * (1 - parte) / puntos) ** 0.5
+    return valor, margen
+
+
+def estimar_pi_repartiendo(puntos, semilla=None):
+    suerte = random.Random(semilla)
+    lado = raiz(puntos)
+    dentro = 0
+    for fila in range(lado):
+        for columna in range(lado):
+            x = (columna + suerte.random()) / lado
+            y = (fila + suerte.random()) / lado
+            if x * x + y * y <= 1:
+                dentro += 1
+    return 4 * dentro / lado**2
+
+
+def estimar_pi_en_rejilla(puntos):
+    lado = raiz(puntos)
+    dentro = 0
+    for fila in range(lado):
+        for columna in range(lado):
+            x = (columna + 0.5) / lado
+            y = (fila + 0.5) / lado
+            if x * x + y * y <= 1:
+                dentro += 1
+    return 4 * dentro / lado**2
+
+
+def estimar_pi_por_alturas(puntos, semilla=None):
+    suerte = random.Random(semilla)
+    suma = 0
+    for _ in range(puntos):
+        x = suerte.random()
+        suma += (1 - x * x) ** 0.5
+    return 4 * suma / puntos
+
+
+def resumir_con_cuadrados(datos):
+    suma, cuadrados = 0, 0
+    for x in datos:
+        suma += x
+        cuadrados += x * x
+    media = suma / len(datos)
+    desviacion = (cuadrados / len(datos) - media**2) ** 0.5
+    mediana = quickselect(datos, len(datos) // 2)
+    return media, desviacion, mediana
+
+
+def resumir_al_vuelo(datos):
+    media, lejos = 0, 0
+    for cuantos, x in enumerate(datos, start=1):
+        antes = x - media
+        media += antes / cuantos
+        lejos += antes * (x - media)
+    return media, (lejos / cuantos) ** 0.5
+
+
+def resumir_con_pares(datos):
+    media, desviacion, mediana = resumir(datos)
+    otra = quickselect(datos, (len(datos) - 1) // 2)
+    return media, desviacion, (mediana + otra) / 2
+
+
+def media_recortada(datos, fuera):
+    quedan = sorted(datos)[fuera : len(datos) - fuera]
+    return sum(quedan) / len(quedan)
+
+
+def paseo_de_golpe(pasos, semilla=None):
+    suerte = random.Random(semilla)
+    monedas = [suerte.choice([-1, 1]) for _ in range(pasos)]
+    return list(accumulate(monedas, initial=0))
+
+
+def donde_acaba(pasos):
+    maneras = {0: 1}
+    for _ in range(pasos):
+        siguiente = {}
+        for lugar, cuantas in maneras.items():
+            for otro in (lugar - 1, lugar + 1):
+                siguiente[otro] = siguiente.get(otro, 0) + cuantas
+        maneras = siguiente
+    return maneras
+
+
+def distancia_tipica(pasos, veces, semilla=None):
+    suerte = random.Random(semilla)
+    cuadrados = 0
+    for _ in range(veces):
+        final = paseo(pasos, suerte.random())[-1]
+        cuadrados += final**2
+    return (cuadrados / veces) ** 0.5
+
+
+def final_de_paseo(pasos, semilla=None):
+    monedas = random.Random(semilla).getrandbits(pasos)
+    caras = monedas.bit_count()
+    return caras - (pasos - caras)
+
+
+def encadenar_con_pesos(sigue, estado, pasos, semilla=None):
+    suerte = random.Random(semilla)
+    camino = [estado]
+    for _ in range(pasos):
+        veces = sigue[estado]
+        estado = suerte.choices(list(veces), list(veces.values()))[0]
+        camino.append(estado)
+    return camino
+
+
+def repartir_gente(sigue, estado, pasos):
+    gente = {estado: 1}
+    for _ in range(pasos):
+        siguiente = {}
+        for aqui, parte in gente.items():
+            for otro in sigue[aqui]:
+                llega = parte / len(sigue[aqui])
+                siguiente[otro] = siguiente.get(otro, 0) + llega
+        gente = siguiente
+    return gente
+
+
+def encadenar_sin_atascarse(sigue, estado, pasos, semilla=None):
+    suerte = random.Random(semilla)
+    camino = [estado]
+    for _ in range(pasos):
+        if estado in sigue:
+            estado = suerte.choice(sigue[estado])
+        else:
+            estado = suerte.choice(list(sigue))
+        camino.append(estado)
+    return camino
+
+
+def encadenar_con_saltos(sigue, estado, pasos, semilla=None):
+    suerte = random.Random(semilla)
+    camino = [estado]
+    for _ in range(pasos):
+        if suerte.random() < 0.15:
+            estado = suerte.choice(list(sigue))
+        else:
+            estado = suerte.choice(sigue[estado])
+        camino.append(estado)
+    return camino
 
 
 __all__ = list(DE_VARIANTES)

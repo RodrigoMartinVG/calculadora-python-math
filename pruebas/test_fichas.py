@@ -318,8 +318,8 @@ def test_las_preguntas_se_contestan_con_lo_que_pasa_despues(ficha):
         return {k: valer(v, sabe) for k, v in exacto.items()} | señalados
 
     def valer(escrito, sabe):
-        """Una fórmula, como `( x + 3 )` o `( 2 * 3 )`, se queda como está: no se calcula."""
-        if escrito.startswith("( "):
+        """Una fórmula, como `( x + 3 )`, se queda como está: no se calcula. Y el dado, también."""
+        if escrito.startswith("( ") or escrito == "un generador de azar":
             return escrito
         try:
             return eval(escrito, sabe)

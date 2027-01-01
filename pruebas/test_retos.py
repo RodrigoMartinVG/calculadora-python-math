@@ -20,6 +20,11 @@ FUERZA = SIN_POTENCIA | {"^": 4}
 
 # Cambios que dan siempre lo mismo que la solución, o algo igual de bueno.
 IGUALES = {
+    # Con un solo elemento, él es el pivote, y las otras dos partes quedan vacías.
+    "quicksort-y-quickselect": {
+        "len(lista) <= 1 → len(lista) < 1",
+        "len(lista) <= 1 → len(lista) <= 0",
+    },
     # Lo fuerte que es cada signo solo importa comparado con los demás. Los cuatro primeros cambios
     # los dejan en el mismo orden. Con los otros dos, a + (b - c) da lo mismo que (a + b) - c.
     "evaluar-expresiones": {
