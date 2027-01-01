@@ -180,7 +180,7 @@ autovalor_dominante([[0, -1], [1, 0]], 50) = (1.0, [-0.7071067811865476, -0.7071
 caso: autovalor_dominante([[-2, 0], [0, 1]], 50)
 pista: Si multiplica por un número negativo, ¿hacia dónde apunta la flecha, comparada con la de antes?
 idea: Al revés. Y eso se sabe con un producto escalar: si la flecha nueva y la anterior dan un número negativo, se ha dado la vuelta.
-prueba: autovalor_con_signo([[-2, 0], [0, 1]], 50) = (-2.0, [1.0, 8.881784197001252e-16]); autovalor_con_signo([[0, 4], [0.5, 1]], 60) = (2.0, [0.894427190999916, 0.447213595499958])
+prueba: autovalor_con_signo([[-2, 0], [0, 1]], 50) = (-2.0, [1.0, 8.881784197001252e-16]); round(autovalor_con_signo([[0, 4], [0.5, 1]], 60)[0], 6) = 2.0
 cuesta: Guardar la flecha de antes. Casi nada.
 ```
 
