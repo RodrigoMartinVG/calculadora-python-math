@@ -4,7 +4,7 @@ Un paseo corto por el lenguaje, y por dónde va. Las demás hojas están en la [
 
 **Última actualización:** 1 de enero de 2027
 
-**Avance: 0 de 6**
+**Avance: 1 de 6**
 
 ## Para qué
 
@@ -47,12 +47,13 @@ Ninguna ficha da por hecho que lo hiciste. No es la primera puerta: es una ayuda
 
 De lo que más se nota a lo más fino.
 
-- [ ] **T1. Lo que hoy no se explica en ningún sitio,** en Consulta. Sirve con tour o sin él
+- [x] **T1. Lo que hoy no se explica en ningún sitio,** en Consulta. Sirve con tour o sin él
   - [x] Leer un error: se empieza por la última línea. Llegó con el buscador, que no lo encontraba
   - [x] Los tipos: por qué `3` y `'3'` no son lo mismo. También
-  - [ ] Dentro y fuera de una función
-  - [ ] `@dataclass`
-  - [ ] Una tabla para quien viene de JavaScript o Java
+  - [x] Dentro y fuera de una función: qué se ve desde cada lado, y cómo se cambia algo de fuera
+  - [x] `@dataclass`: una clase que solo guarda datos
+  - [x] Para quien viene de JavaScript o Java, dos tablas: cómo se escribe aquí lo que ya sabe, y lo que parece igual y hace otra cosa
+  - [x] En el laboratorio, cualquier error lleva a una explicación. Antes, solo seis
 - [ ] **T2. La pantalla y el primer bloque,** «Lo mínimo para empezar»: 13 páginas
 - [ ] **T3. Parar y mirar.** Lo haces tú y, si puede ser, alguien que no programe. Si con él no se entra mejor en la primera ficha, no se sigue
 - [ ] **T4. El segundo bloque,** «Lo de cada día»: 16 páginas
@@ -74,5 +75,6 @@ Lo que queda fuera: las librerías, que ya están en Consulta, y los hilos, los 
 
 | Fecha | Cambio | Motivo |
 |---|---|---|
+| 1 ene 2027 | La tabla para quien viene de otro lenguaje son dos | Lo que se escribe distinto se ve al momento. Lo que se escribe igual y hace otra cosa es lo que da fallos, y merece la suya |
 | 1 ene 2027 | El tour tiene su propia hoja | Para ver su avance sin buscarlo entre las fichas |
 | 1 ene 2027 | Después del primer bloque se para | Las 91 fichas ya explican mucho Python. Hay que ver si el tour añade algo antes de escribir otras 27 páginas |

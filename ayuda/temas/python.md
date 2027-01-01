@@ -6,6 +6,8 @@ librerias:
 
 Lo que se usa en cualquier programa. Al final está cada palabra que explican las fichas, con el sitio donde sale.
 
+¿Ya programas en JavaScript o Java? Empieza por [lo que ya sabes, escrito en Python](python#lo-que-ya-sabes-escrito-en-python).
+
 # Guardar y enseñar
 
 ## Cambiar dos variables entre sí
@@ -81,10 +83,11 @@ Se empieza por la última línea: primero, la clase de error, y detrás, qué pa
 
 | Dice | Suele ser |
 |---|---|
-| `NameError` | Un nombre mal escrito, o un bloque que falta por ejecutar |
+| `NameError` | Un nombre mal escrito, un bloque que falta por ejecutar, o algo que solo existe [dentro de una función](python#que-se-ve-dentro-y-fuera-de-una-funcion) |
+| `UnboundLocalError` | Dentro de una función se usa una variable [que aún no tiene valor ahí](python#cambiar-una-variable-de-fuera-desde-una-funcion) |
 | `SyntaxError` | Falta un paréntesis, unas comillas o los dos puntos |
 | `IndentationError` | Espacios de más o de menos al comienzo de una línea |
-| `TypeError` | Dos cosas que no casan, como un número y un texto, o un dato de menos |
+| `TypeError` | Dos cosas que no casan, porque son de [distinto tipo](python#saber-de-que-tipo-es-algo), o un dato de menos |
 | `ValueError` | El tipo está bien y el valor no: `int("hola")` |
 | `IndexError` y `KeyError` | Se pide una casilla o un nombre que no está |
 | `ZeroDivisionError` | Se divide entre 0 |
@@ -399,6 +402,65 @@ print(parte, sobra)
 3 2
 ```
 
+## Qué se ve dentro y fuera de una función
+
+Lo que se crea dentro de una función solo existe ahí, y desaparece cuando termina. De dentro sale lo que devuelve `return`. Desde dentro sí se puede leer lo de fuera.
+
+Aquí hay dos variables que se llaman `total`, y no se estorban. A la de dentro se la llama local, y a la de fuera, global.
+
+```python
+iva = 21
+total = 100
+
+
+def con_iva(precio):
+    total = precio + precio * iva / 100
+    return total
+
+
+print(con_iva(50))
+print(total)
+```
+
+```salida
+60.5
+100
+```
+
+## Cambiar una variable de fuera desde una función
+
+Lo normal es recibir el valor y devolver el nuevo. Si dentro hay un `=` con ese nombre, Python entiende que la variable es de la función, y la de fuera no cuenta. Por eso `vueltas = vueltas + 1` falla.
+
+Una lista o un diccionario de fuera sí se cambian desde dentro: `append` no crea otra lista. También existe `global vueltas`. Se usa poco, porque luego cuesta saber quién cambió qué.
+
+```python
+vueltas = 0
+apuntes = []
+
+
+def mal():
+    vueltas = vueltas + 1
+
+
+def una_mas(cuantas):
+    apuntes.append("una vuelta")
+    return cuantas + 1
+
+
+try:
+    mal()
+except UnboundLocalError as error:
+    print("No se pudo:", error)
+
+vueltas = una_mas(vueltas)
+print(vueltas, apuntes)
+```
+
+```salida
+No se pudo: cannot access local variable 'vueltas' where it is not associated with a value
+1 ['una vuelta']
+```
+
 ## Una función que se llama a sí misma
 
 Resuelve un caso más pequeño, y hay uno que ya no se llama. Sin ese caso no terminaría.
@@ -485,6 +547,40 @@ print(ana, ana.dinero)
 
 ```salida
 Ana: 30 € 30
+```
+
+## Crear una clase que solo guarda datos
+
+Para lo que va siempre junto, como el título y las páginas de un libro. Con `@dataclass` encima, Python escribe por ti cómo se crea, cómo se enseña y cuándo dos son iguales.
+
+Solo dices qué datos lleva. Detrás de cada uno va su tipo, que es para quien lo lee: Python no lo comprueba.
+
+| Se escribe | Para qué |
+|---|---|
+| `@dataclass(order=True)` | Se pueden ordenar. Mira los datos en el orden en que están |
+| `@dataclass(frozen=True)` | No se pueden cambiar, y sirven de clave en un diccionario |
+| `notas: list = field(default_factory=list)` | Una lista vacía nueva para cada uno. Con `= []` da un error |
+
+```python
+from dataclasses import dataclass, field
+
+
+@dataclass
+class Libro:
+    titulo: str
+    paginas: int
+    notas: list = field(default_factory=list)
+
+
+uno = Libro("Momo", 304)
+print(uno == Libro("Momo", 304))
+uno.notas.append("releer")
+print(uno)
+```
+
+```salida
+True
+Libro(titulo='Momo', paginas=304, notas=['releer'])
 ```
 
 ## Que entienda +, == y los demás signos
@@ -575,4 +671,96 @@ print("datos", "inserción", "sorted")
 for n in [200, 400, 800]:
     lista = list(range(n, 0, -1))
     print(n, f"{medir(insercion, lista):.2f} ms", f"{medir(sorted, lista):.2f} ms")
+```
+
+# Si vienes de JavaScript o Java
+
+## Lo que ya sabes, escrito en Python
+
+No hay llaves: lo que va dentro de un `if` o de una función lleva cuatro espacios delante. Tampoco hay punto y coma, ni se declara una variable: se le da un valor y ya existe.
+
+| En JavaScript o Java | En Python |
+|---|---|
+| `let x = 1;` o `int x = 1;` | `x = 1` |
+| `if (x > 0) {` y `else if` | `if x > 0:` y `elif` |
+| `&&`, `\|\|`, `!` | `and`, `or`, `not` |
+| `true`, `false`, `null` | `True`, `False`, `None` |
+| `x === null` o `x == null` | `x is None` |
+| `for (let i = 0; i < 3; i++)` | `for i in range(3):` |
+| `for (const x of v)` o `for (int x : v)` | `for x in v:` |
+| `i++` | `i += 1` |
+| `c ? a : b` | `a if c else b` |
+| `x => x + 1` o `x -> x + 1` | `lambda x: x + 1` |
+| `v.length` o `v.size()` | `len(v)` |
+| `v.push(4)` o `v.add(4)` | `v.append(4)` |
+| `v.filter(x => x > 2)` | `[x for x in v if x > 2]` |
+| `` `Hola, ${nombre}` `` | `f"Hola, {nombre}"` |
+| `new Map()` | `{}` |
+| `this.x` | `self.x`. En cada método, `self` va escrito delante de los demás datos |
+| `private` | No existe. Un `_` delante avisa de que es cosa de la clase |
+| `try`, `catch`, `throw` | `try`, `except`, `raise` |
+| `// una nota` | `# una nota` |
+
+```python
+precios = {"pan": 2, "leche": 3, "queso": 9}
+
+caros = [cosa for cosa in precios if precios[cosa] > 2 and cosa != "leche"]
+print(caros, len(precios))
+
+for i in range(3):
+    print(i, "par" if i % 2 == 0 else "impar")
+
+print(sorted(precios, key=lambda cosa: -precios[cosa]))
+```
+
+```salida
+['queso'] 3
+0 par
+1 impar
+2 par
+['queso', 'leche', 'pan']
+```
+
+## Lo que parece igual y no lo es
+
+Se lee bien a la primera, y hace otra cosa. Aquí es donde más se tropieza.
+
+| En JavaScript o Java | En Python |
+|---|---|
+| `7 / 2` da 3 en Java y 3.5 en JavaScript | Da 3.5. Para que dé 3 se escribe `7 // 2` |
+| `-7 % 3` da −1 | Da 2. Si se divide entre un positivo, el resto nunca es negativo |
+| `"3" + 4` da `"34"` | Da un error. Se escribe `"3" + str(4)` |
+| `a == b` mira si dos listas son la misma | Mira si tienen lo mismo dentro. Para saber si son la misma, `a is b` |
+| Una lista vacía en un `if` cuenta como verdadera en JavaScript | Cuenta como falsa |
+| Un entero muy grande se sale del límite o pierde cifras | No hay límite |
+| Con `let`, o en Java, lo que se crea dentro de un `if` o de un `for` termina con la llave | Sigue ahí después. Solo las funciones lo guardan para sí |
+| `function f(x, v = [])` crea en JavaScript una lista nueva cada vez | `def f(x, v=[]):` usa siempre la misma. Se pone `v=None`, y la lista se crea dentro |
+
+```python
+print(7 / 2, 7 // 2, -7 % 3, 2**100)
+
+a, b = [1, 2], [1, 2]
+print(a == b, a is b)
+print("con algo" if [] else "vacía")
+
+for i in range(3):
+    ultimo = i * 10
+print(i, ultimo)
+
+
+def apuntar(x, lista=[]):
+    lista.append(x)
+    return lista
+
+
+apuntar(1)
+print(apuntar(2))
+```
+
+```salida
+3.5 3 2 1267650600228229401496703205376
+True False
+vacía
+2 20
+[1, 2]
 ```

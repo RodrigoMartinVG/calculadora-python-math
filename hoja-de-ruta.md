@@ -12,7 +12,7 @@ El recorrido de Aprender está escrito entero. Lo que sigue son otras dos cosas,
 |---|---|---|
 | **Aprender**, en esta misma | Aprender a programar con 91 algoritmos | 91 de 91 fichas, por revisar |
 | [**La calculadora**](hoja-de-ruta-calculadora.md) | Tener un resultado sin buscar cómo se escribe | 4 de 7 |
-| [**El tour de Python**](hoja-de-ruta-tour.md) | Un paseo corto por el lenguaje | 0 de 6 |
+| [**El tour de Python**](hoja-de-ruta-tour.md) | Un paseo corto por el lenguaje | 1 de 6 |
 
 **En qué orden:** primero la calculadora, que ya tiene su pantalla, con Matrices y Fórmulas. El tour empieza mientras la pruebas, y lo que apuntes decide cómo son las demás áreas.
 
@@ -24,6 +24,7 @@ El recorrido de Aprender está escrito entero. Lo que sigue son otras dos cosas,
 - [x] [Entrega 41](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/54). **Una memoria que deja seguir.** Es la C2
 - [x] [Entrega 42](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/55). **Un autocompletar que ayude.** Es la C3
 - [x] [Entrega 43](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/56). **La Calculadora, con Matrices y Fórmulas.** Es la C4. Queda que la pruebes con cuentas de las tuyas
+- [x] Entrega 44. **Lo que no se explicaba de Python.** Es la T1 de [el tour](hoja-de-ruta-tour.md)
 
 ## Bloque 4. Simular y analizar
 

@@ -73,7 +73,7 @@
 				<button type="button" onclick={() => mesa.pedirLibreria(error.falta)}>
 					Traer {error.falta}
 				</button>
-			{:else if error.tema}
+			{:else}
 				<button type="button" onclick={() => mesa.consultar(error.tema)}>Ver la ayuda</button>
 			{/if}
 		{:else if resultado.valor}

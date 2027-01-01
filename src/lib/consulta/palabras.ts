@@ -6,7 +6,7 @@ const RELLENO = new Set(
 	`a al algo alguna alguno cada como con cual cuando de del desde donde e el ella en entre es esta este
 	esto hacer hace hago hay la las le lo los mas me mi mis mucho muy no o para pero poder por puedo que
 	quiero se ser si sin sobre son su sus tener tengo todo todos u un una unas uno unos usar y ya
-	calcular calculo encontrar hallar obtener sacar saber ver`.split(/\s+/)
+	calcular calculo encontrar hallar obtener sacar saber vengo ver`.split(/\s+/)
 );
 
 // De la más larga a la más corta. Las largas dejan al menos cuatro letras, y las cortas, tres:

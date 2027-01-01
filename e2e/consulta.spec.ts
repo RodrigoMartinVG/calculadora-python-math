@@ -56,6 +56,48 @@ test('se busca en todo, y se abre lo que se elige', async ({ page }) => {
 	await expect(page.getByText('Es un «si no» con otra condición')).toBeVisible();
 });
 
+test('quien ya programa tiene su tabla, y cada error, su explicación @telefono', async ({
+	page
+}) => {
+	await page.goto('consulta/python');
+	const abierto = page.locator('details[open]');
+	await page.getByRole('link', { name: 'lo que ya sabes, escrito en Python' }).click();
+	await expect(abierto.locator('summary')).toBeInViewport();
+	await expect(abierto.getByRole('row').nth(1)).toContainText('let x = 1; o int x = 1;');
+	const caben = () =>
+		page.evaluate(() =>
+			[...document.querySelectorAll('details[open] table')].every(
+				(tabla) => tabla.getBoundingClientRect().right <= innerWidth && tabla.clientWidth > 200
+			)
+		);
+	expect(await caben()).toBe(true);
+
+	// De la lista de errores se llega a la explicación de cada uno.
+	await page.goto('consulta/python#leer-un-mensaje-de-error');
+	expect(await caben()).toBe(true);
+	await page.getByRole('link', { name: 'dentro de una función' }).click();
+	await expect(page.locator('#que-se-ve-dentro-y-fuera-de-una-funcion')).toHaveAttribute('open');
+	await expect(page.getByText('60.5')).toBeInViewport();
+});
+
+test('en el laboratorio, todo error lleva a una explicación', async ({ page }) => {
+	await abrir(page, ['"3" + 4', 'n = 0\n\n\ndef f():\n    n = n + 1\n\n\nf()']);
+	const receta = (id: string) => consulta(page).locator(`details[open]#${id} summary`);
+	for (const [numero, lleva] of [
+		[1, 'leer-un-mensaje-de-error'],
+		[2, 'cambiar-una-variable-de-fuera-desde-una-funcion']
+	] as const) {
+		await ejecutar(page, numero);
+		await bloque(page, numero).getByRole('button', { name: 'Ver la ayuda' }).click();
+		await expect(receta(lleva)).toBeInViewport();
+	}
+	// Y de una se pasa a otra sin salir del panel.
+	await bloque(page, 1).getByRole('button', { name: 'Ver la ayuda' }).click();
+	await consulta(page).getByRole('link', { name: 'distinto tipo' }).click();
+	await expect(receta('saber-de-que-tipo-es-algo')).toBeInViewport();
+	await expect(page).toHaveURL(/\/laboratorio$/);
+});
+
 test('un ejemplo se prueba en su página, o se lleva al laboratorio', async ({ page }) => {
 	await page.goto('consulta/datos#leer-un-archivo-de-texto');
 	const receta = page.locator('details[open]');

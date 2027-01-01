@@ -47,7 +47,19 @@
 	.texto.texto :global(p) {
 		margin: 0;
 	}
-	.texto.texto :global(p + p) {
+	.texto.texto :global(:is(p + p, table)) {
 		margin-top: 0.75rem;
+	}
+	.texto.texto :global(:is(th, td code)) {
+		white-space: normal;
+	}
+	/* En una tabla estrecha pasa entero a la línea de abajo, y se parte solo si no cabe. */
+	.texto.texto :global(td code) {
+		display: inline-block;
+		max-width: 100%;
+		overflow-wrap: anywhere;
+	}
+	.texto.texto :global(:is(th, td)) {
+		padding: 0.5rem 1rem 0.5rem 0;
 	}
 </style>

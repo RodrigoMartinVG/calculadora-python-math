@@ -1,4 +1,4 @@
-import { DE_ERRORES } from '#lib/consulta/rutas.ts';
+import { DE_ERRORES, LEER_UN_ERROR } from '#lib/consulta/rutas.ts';
 import { cifras } from '#lib/figuras/numeros.ts';
 import type { ErrorBloque } from './cuaderno.svelte.ts';
 import type { Forma, Resumen } from './python.svelte.ts';
@@ -95,7 +95,7 @@ export function explicarBloque(
 			.join(' '),
 		original: [tipo, mensaje].filter(Boolean).join(': '),
 		/** La página de Consulta que lo explica. */
-		tema: DE_ERRORES[tipo] ?? '',
+		tema: DE_ERRORES[tipo] ?? LEER_UN_ERROR,
 		/** La librería que falta, si es eso. */
 		falta: tipo === 'ModuleNotFoundError' ? (/named '(\w+)/.exec(mensaje)?.[1] ?? '') : ''
 	};
