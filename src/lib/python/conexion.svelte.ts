@@ -5,11 +5,17 @@ type Mensaje =
 	| { tipo: 'fallo'; mensaje: string }
 	| { tipo: 'aviso'; mensaje: string }
 	| { tipo: 'respuesta'; id: number; salida: unknown }
-	| { tipo: 'error'; id: number; mensaje: string };
+	| { tipo: 'error' | 'caida'; id: number };
 
 interface Pendiente {
 	bien: (salida: never) => void;
 	mal: (error: Error) => void;
+}
+
+/** Python se ha roto con este cálculo. Ya hay otro encendido, pero vacío. */
+export class Caida extends Error {
+	override message =
+		'Python se quedó sin sitio y se paró. Pasa con demasiadas cosas una dentro de otra: llamadas, listas u objetos que apuntan a otros. Ya está encendido otra vez.';
 }
 
 type Pedidos = Record<string, { argumentos: unknown[]; salida: unknown }>;
@@ -60,7 +66,10 @@ export class Conexion<Ordenes extends Pedidos> {
 				const pendiente = this.#pendientes.get(data.id);
 				this.#pendientes.delete(data.id);
 				if (data.tipo === 'respuesta') pendiente?.bien(data.salida as never);
-				else pendiente?.mal(new Error('Algo falló al ejecutar Python. Recarga la página.'));
+				else if (data.tipo === 'caida') {
+					pendiente?.mal(new Caida());
+					this.reiniciar(new Caida().message);
+				} else pendiente?.mal(new Error('Algo falló al ejecutar Python. Recarga la página.'));
 			};
 		});
 		this.#preparado.catch(() => {}); // cada pedido recibe este error por su cuenta

@@ -47,16 +47,16 @@
 	);
 </script>
 
-<div class="dibujo" style:--n={letras.length} style:--alta={alta}>
+<div class="lectura" style:--n={letras.length} style:--alta={alta}>
 	<div class="texto">
 		<div class="letras">
 			{#each letras as letra, i (i)}
-				{@const estado = {
+				{const estado = $derived({
 					ahora: i === cual && !fin,
 					vista: i < cual || (fin && bien),
 					signo: ABREN.includes(letra) || PAREJA[letra],
 					mal: fin && leido.rojas.includes(i)
-				}}
+				})}
 				{#if alCambiar && estado.signo}
 					<button
 						type="button"
@@ -78,7 +78,7 @@
 			aria-hidden="true"
 		>
 			{#each vistas as { de, a, hondo, mal } (a)}
-				{@const y = (honda - hondo + 1) * 5}
+				{const y = $derived((honda - hondo + 1) * 5)}
 				<path class={{ mal }} d="M{de * 10 + 5} 0V{y}H{a * 10 + 5}V0" />
 			{/each}
 		</svg>
@@ -106,7 +106,7 @@
 </p>
 
 <style>
-	.dibujo {
+	.lectura {
 		--lado: min(2.25rem, calc((100cqw - 7rem) / var(--n)));
 		display: flex;
 		align-items: end;
@@ -220,7 +220,7 @@
 		color: var(--gris);
 	}
 	@container (max-width: 30rem) {
-		.dibujo {
+		.lectura {
 			--lado: min(2.25rem, calc(100cqw / var(--n)));
 			flex-direction: column;
 			align-items: center;

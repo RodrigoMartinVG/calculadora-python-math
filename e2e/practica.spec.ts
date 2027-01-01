@@ -51,6 +51,15 @@ test('se apuesta cuánto se gana, se mide y se lleva al laboratorio @telefono', 
 	await expect(bloque(page, 1).locator('.aviso')).toHaveCount(0);
 });
 
+test('una cadena de nodos se puede medir, y Python aguanta', async ({ page }) => {
+	await abrirPractica(page, 'lista-enlazada');
+	await apuesta(page, 'Con 800 números').getByRole('button', { name: 'Más lenta' }).click();
+	await expect(page.locator('.veredicto')).toHaveText(/^Aquí es .+ veces más rápida\./);
+	await page.getByRole('spinbutton', { name: 'Números' }).fill('900');
+	await page.getByRole('button', { name: 'Medir', exact: true }).click();
+	await expect(medida(page).getByRole('rowheader')).toHaveText(['5', '100', '800', '900']);
+});
+
 test('también se dice cuando la librería pierde', async ({ page }) => {
 	await abrirPractica(page, 'multiplicacion-campesina');
 	await apuesta(page, 'cuánto más rápida será aquí la de gmpy2')

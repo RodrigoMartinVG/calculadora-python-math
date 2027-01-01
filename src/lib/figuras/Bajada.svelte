@@ -124,7 +124,7 @@
 		alTocar={alElegir}
 	>
 		{#if camino.length}
-			{@const { x, piso } = nudos[camino[0]!]!}
+			{const { x, piso } = $derived(nudos[camino[0]!]!)}
 			<span
 				class="baja"
 				style:left="calc({x * 100}% + {lado} * 2.1rem)"

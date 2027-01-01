@@ -329,12 +329,12 @@ Todo lo contrario que tú. **Encuentra** el sitio enseguida, porque una lista no
 ### Cuánto se gana
 
 ```ventaja
-pregunta: Con 2000 números en cualquier orden, ¿cuánto más rápido será `insort`?
+pregunta: Con 800 números en cualquier orden, ¿cuánto más rápido será `insort`?
 una: ordenar_enlazando(numeros)
 otra: con_insort(numeros)
 crece: números
-con: 10, 200, 2000
-hasta: 3000
+con: 5, 100, 800
+hasta: 900
 importa: import random
 importa: from bisect import insort
 importa: def con_insort(numeros):
@@ -343,12 +343,14 @@ importa:     for numero in numeros:
 importa:         insort(orden, numero)
 importa:     return orden
 prepara: numeros = random.sample(range(10 * n), n)
-da: 20 a 500
+da: 10 a 200
 al crecer: se dispara
-explicacion: Decenas de veces, y cada vez más, **aunque mueva cientos de números cada vez**. Moverlos es copiar un trozo de memoria de golpe. Recorrer una cadena es ir saltando de un objeto a otro, y hacerlo en Python.
+explicacion: Decenas de veces, y cada vez más, **aunque mueva doscientos números cada vez**. Moverlos es copiar un trozo de memoria de golpe. Recorrer una cadena es ir saltando de un objeto a otro, y hacerlo en Python.
 ```
 
 Es la lección de esta ficha: que algo haga menos cosas no quiere decir que tarde menos. **Hay que medirlo.**
+
+Aquí no se puede pasar de 900. Cuando una cadena ya no hace falta, Python suelta el primer nodo; ese suelta al que apuntaba, y así, todos a medias hasta el último. En un navegador no hay sitio para miles.
 
 ### Qué límites quita
 

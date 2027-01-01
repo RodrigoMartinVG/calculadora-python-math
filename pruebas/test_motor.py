@@ -1,5 +1,6 @@
 """El motor que ejecuta código y anota sus pasos."""
 
+import gc
 import json
 import sys
 
@@ -555,3 +556,28 @@ def test_los_objetos_se_dibujan_con_sus_flechas():
 def test_un_objeto_que_dice_como_se_escribe_no_lleva_flechas():
     fuente = "def f(a):\n    mitad = Fraccion(a, 2)\n    return mitad"
     assert all("objetos" not in paso for paso in pasos(fuente, "f", ["1"])["pasos"])
+
+
+def test_los_objetos_se_sueltan_de_uno_en_uno():
+    """Al de la web no le queda sitio para soltar mil seguidos. Lo que se devuelve no se toca."""
+    fuente = """
+class Nodo:
+    def __init__(self, valor, siguiente):
+        self.valor, self.siguiente = valor, siguiente
+
+def cadena(n):
+    primero = None
+    for i in range(n):
+        primero = Nodo(i, primero)
+    return {}
+"""
+    ejecucion = motor.Ejecucion(fuente.format("primero.valor"), "cadena(3)")
+    nodo = ejecucion.finales["primero"]
+    segundo = nodo.siguiente
+    del ejecucion
+    gc.collect()
+    assert vars(nodo) == vars(segundo) == {}
+
+    devuelto = motor.Ejecucion(fuente.format("primero"), "cadena(3)").valor
+    gc.collect()
+    assert devuelto.siguiente.siguiente.valor == 0

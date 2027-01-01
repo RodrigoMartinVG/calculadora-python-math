@@ -111,7 +111,7 @@
 			</defs>
 			{#each e.flechas as a, i (i)}
 				{#if a !== null}
-					{@const nueva = i >= previo.flechas.length || previo.flechas[i] !== a}
+					{const nueva = $derived(i >= previo.flechas.length || previo.flechas[i] !== a)}
 					{#key a}
 						<path
 							class={['flecha', { nueva: nueva && !fin, suelta: !alcanza.has(i) && alReves }]}
@@ -123,8 +123,8 @@
 			{/each}
 		</svg>
 		{#each numeros as numero, i (i)}
-			{@const hay = i < e.flechas.length}
-			{@const toca = alElegir ? hay : !!alCambiar && i > 0}
+			{const hay = $derived(i < e.flechas.length)}
+			{const toca = $derived(alElegir ? hay : !!alCambiar && i > 0)}
 			<svelte:element
 				this={toca ? 'button' : 'span'}
 				type={toca ? 'button' : undefined}
