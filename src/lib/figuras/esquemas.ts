@@ -1293,6 +1293,117 @@ const cuestas: Trazo[] = [
 	...rectas.map(([x, y], i): Trazo => ({ d: punto(Math.max(3, x), y), desde: i, clase: 'pleno' }))
 ];
 
+/** resolver_estable: la fila con el número más grande sube a la primera línea. */
+const filas = (cual: number, y: number, desde: number, hasta?: number): Trazo[] => [
+	{ d: caja(38, y, 84, 15), desde, hasta, clase: cual ? 'tinte' : 'tenue' },
+	{ d: punto(50, y + 7.5, cual ? 5 : 1.5), desde, hasta, clase: 'pleno' },
+	{ d: `M70 ${y + 7.5}h14M96 ${y + 7.5}h14`, desde, hasta }
+];
+const pivote: Trazo[] = [
+	...filas(0, 4, 0, 1),
+	...filas(1, 23, 0, 1),
+	...filas(1, 4, 1),
+	...filas(0, 23, 1),
+	{ d: caja(38, 42, 84, 15), desde: 0, clase: 'tenue' },
+	{ d: 'M50 49.5h1M70 49.5h14M96 49.5h14', desde: 0 },
+	{ d: 'M132 31c10 0 10 -19 0 -19m4 -4l-4 4l4 4', desde: 1 }
+];
+
+/** ortogonalizar: a una flecha se le quita su sombra, y lo que queda sale a 90 grados. */
+const sombra: Trazo[] = [
+	{ d: 'M30 50H134m-6 -4l6 4l-6 4', desde: 0 },
+	{ d: 'M30 50L100 10m-7.5 .5l7.5 -.5l-4 6.5', desde: 0, clase: 'tenue' },
+	{ d: 'M100 10V50M94 50v-6h6', desde: 1, clase: 'tenue' },
+	{ d: 'M30 50H100', desde: 1, clase: 'tinte' },
+	{ d: 'M30 50V10m-4 6l4 -6l4 6', desde: 2 },
+	{ d: punto(30, 50), desde: 0, clase: 'pleno' }
+];
+
+/** minimos_cuadrados: tres medidas que no se cruzan en un punto, y el que menos falla con todas. */
+const sinCruce: Trazo[] = [
+	{ d: 'M22 12L138 46', desde: 0 },
+	{ d: 'M26 52L122 6', desde: 1 },
+	{ d: 'M127 4L91 58', desde: 2 },
+	{ d: punto(103, 25, 7), desde: 3, clase: 'tenue' },
+	{ d: punto(103, 25), desde: 3, clase: 'pleno' }
+];
+
+/** ajustar_recta: la recta que pasa más cerca de todos los puntos, y lo que falla en cada uno. */
+const medidos = [
+	[24, 46],
+	[48, 42],
+	[70, 29],
+	[92, 32],
+	[114, 15],
+	[138, 14]
+] as const;
+const cuesta = (x: number) => 53 - 0.3 * x;
+const recta: Trazo[] = [
+	{ d: `M10 ${cuesta(10)}L150 ${cuesta(150)}`, desde: 1, clase: 'tinte' },
+	{ d: medidos.map(([x, y]) => `M${x} ${y}V${cuesta(x).toFixed(1)}`).join(''), desde: 2 },
+	...medidos.map(([x, y]): Trazo => ({ d: punto(x, y, 2.5), desde: 0, clase: 'pleno' }))
+];
+
+/** autovalor_dominante: muchas flechas que, al empujarlas igual, acaban apuntando al mismo sitio. */
+const abanico = [0, 1, 2].flatMap((vueltas) =>
+	[-1, 1].flatMap((lado) =>
+		[-70, -35, 0, 35, 70].map((grados): Trazo => {
+			let [x, y] = [
+				lado * Math.cos((grados * Math.PI) / 180),
+				lado * Math.sin((grados * Math.PI) / 180)
+			];
+			for (let i = 0; i < vueltas * 2; i++) {
+				[x, y] = [1.6 * x + 0.5 * y, 0.5 * x + 0.5 * y];
+				const largo = Math.hypot(x, y);
+				[x, y] = [x / largo, y / largo];
+			}
+			return {
+				d: `M80 30L${(80 + 54 * x).toFixed(1)} ${(30 - 27 * y).toFixed(1)}`,
+				desde: vueltas,
+				hasta: vueltas === 1 ? 2 : undefined,
+				clase: vueltas < 2 ? 'tenue' : undefined
+			};
+		})
+	)
+);
+
+/** dft: lo que llega es una suma. Debajo, las dos ondas que llevaba dentro. */
+const onda = (medio: number, lenta: number, rapida: number) =>
+	`M${Array.from({ length: 149 }, (_, i) => {
+		const alto = lenta * Math.sin(i / 11.8) + rapida * Math.sin(i / 3.37);
+		return `${i + 6} ${(medio - alto).toFixed(1)}`;
+	}).join('L')}`;
+const ondas: Trazo[] = [
+	{ d: onda(14, 6, 5), desde: 0 },
+	{ d: onda(37, 6, 0), desde: 1, clase: 'tenue' },
+	{ d: onda(53, 0, 5), desde: 2, clase: 'tenue' }
+];
+
+/** fft: cada pareja de abajo da dos de arriba, y así piso a piso. */
+const pisos: Trazo[] = [1, 2].flatMap((salto, piso): Trazo[] =>
+	[0, 1, 2, 3]
+		.filter((i) => !(i & salto))
+		.map((i) => {
+			const [a, b] = [32 + i * 32, 32 + (i + salto) * 32];
+			const [abajo, arriba] = [52 - piso * 22, 30 - piso * 22];
+			return {
+				d: `M${a} ${abajo}V${arriba}M${b} ${abajo}V${arriba}M${a} ${abajo}L${b} ${arriba}M${b} ${abajo}L${a} ${arriba}`,
+				desde: piso + 1,
+				clase: 'tenue'
+			};
+		})
+);
+const mariposas: Trazo[] = [
+	...pisos,
+	...[0, 1, 2].flatMap((piso) =>
+		[0, 1, 2, 3].map((i): Trazo => ({
+			d: punto(32 + i * 32, 52 - piso * 22),
+			desde: piso,
+			clase: piso === 2 ? 'pleno' : 'tinte'
+		}))
+	)
+];
+
 /** runge_kutta: en un solo paso se mira la cuesta al empezar, dos veces en medio y al final. */
 const subida = (x: number) => 54 - 46 * (x / 160) ** 2;
 const miradas: Trazo[] = [
@@ -1393,6 +1504,13 @@ const mancha: Trazo[] = [
 
 export const esquemas: Record<string, EsquemaDatos> = {
 	euler: { fases: 3, trazos: cuestas },
+	resolver_estable: { fases: 2, trazos: pivote },
+	ortogonalizar: { fases: 3, trazos: sombra },
+	minimos_cuadrados: { fases: 4, trazos: sinCruce },
+	ajustar_recta: { fases: 3, trazos: recta },
+	autovalor_dominante: { fases: 3, trazos: abanico },
+	dft: { fases: 3, trazos: ondas },
+	fft: { fases: 3, trazos: mariposas },
 	runge_kutta: { fases: 5, trazos: miradas },
 	simular: { fases: 4, trazos: vaiven },
 	logistico: { fases: 3, trazos: gemelos },

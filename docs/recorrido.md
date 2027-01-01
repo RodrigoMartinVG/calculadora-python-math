@@ -1819,7 +1819,7 @@ Los números de una fórmula son números, y las letras, textos. Solo las cuenta
 
 **Respuesta.** Aceptando que ninguna respuesta va a cuadrar del todo, y buscando la que menos se equivoca con todos los datos a la vez. Esa es siempre una sombra: lo más cerca que se puede llegar. Con ella se ajusta una recta, se reparte un error entre tres pesadas o se sabe cuánto hay de una nota en un ruido. El redondeo es otra cosa: no viene de fuera, lo pone el ordenador en cada cuenta. Con un orden o con otro se queda en la última cifra o se lo come todo. Y a veces ni eso basta, porque la pregunta está mal hecha: si dos datos dicen casi lo mismo, un cambio pequeño da una respuesta muy distinta. Por eso una respuesta fiable son dos números: el resultado y cuánto te puedes fiar.
 
-**Problemas mezclados.** La órbita que pasa cerca de unos puntos (`orbita`), cuándo cambiar los neumáticos (`cuando_cambiarlas`), quién es la mejor de un torneo sin empates ni puntos (`la_mejor`), qué botes de pintura no hacen falta (`botes_que_sobran`), las pulsaciones por minuto de una señal con ruido (`pulsaciones`) y cuánto calienta cada radiador (`radiadores`).
+**Problemas mezclados.** La órbita que pasa cerca de unos puntos (`orbita`), cada cuánto se doblan unas bacterias (`cada_cuanto_se_dobla`), quién es la mejor de un torneo sin empates ni puntos (`la_mejor`), cuántas personas hablan en una sala con varios micrófonos (`cuantos_hablan`), las pulsaciones por minuto de una señal con ruido (`pulsaciones`) y cuánto hay que abrir cada radiador (`cuanto_abrir`).
 
 **Lo oficial va sin NumPy**, como en la etapa 15: números y listas. Lo que gana NumPy se ve en «En la práctica» de cada una.
 

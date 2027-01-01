@@ -173,6 +173,16 @@ IGUALES = {
 
 # Lo mismo para los problemas, por el nombre de su función.
 IGUALES_PROBLEMAS = {
+    "la_mejor": {
+        f"autovalor_dominante(gana, 200) → autovalor_dominante(gana, {n})" for n in (199, 201)
+    },
+    # Con unos segundos de medidas los ritmos van de 12 en 12: entre 39 y 40 no cae ninguno. Y la
+    # onda de 0 vueltas da 0 por minuto, que ya se queda fuera.
+    "pulsaciones": {
+        "range(1, len(senal) // 2) → range(0, len(senal) // 2)",
+        "40 <= por_minuto[k] <= 200 → 39 <= por_minuto[k] <= 200",
+        "40 <= por_minuto[k] <= 200 → 40 <= por_minuto[k] <= 201",
+    },
     # Otra vez el espejo.
     "melodia": {"range(1, largo // 2 + 1) → range(1, largo // 2 + 2)"},
     # La onda que va después de la mitad es el espejo de otra que ya se ha mirado.
