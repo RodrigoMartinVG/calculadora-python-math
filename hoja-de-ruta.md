@@ -11,10 +11,10 @@ El recorrido de Aprender está escrito entero. Lo que sigue son otras dos cosas,
 | Hoja | Para qué | Avance |
 |---|---|---|
 | **Aprender**, en esta misma | Aprender a programar con 91 algoritmos | 91 de 91 fichas, por revisar |
-| [**La calculadora**](hoja-de-ruta-calculadora.md) | Tener un resultado sin buscar cómo se escribe | 3 de 7 |
+| [**La calculadora**](hoja-de-ruta-calculadora.md) | Tener un resultado sin buscar cómo se escribe | 4 de 7, y espera tu prueba |
 | [**El tour de Python**](hoja-de-ruta-tour.md) | Un paseo corto por el lenguaje | 0 de 6 |
 
-**En qué orden:** primero la calculadora, que cambió de forma el 1 de enero: será una pantalla propia, con los datos a la vista. El tour empieza mientras la pruebas.
+**En qué orden:** primero la calculadora, que ya tiene su pantalla, con Matrices y Fórmulas. El tour empieza mientras la pruebas, y lo que apuntes decide cómo son las demás áreas.
 
 - [x] [Entrega 39](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/52). **La portada y las hojas de ruta**
   - [x] Una hoja para la calculadora y otra para el tour, con su avance y cómo se usará cada pantalla
@@ -23,7 +23,7 @@ El recorrido de Aprender está escrito entero. Lo que sigue son otras dos cosas,
 - [x] [Entrega 40](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/53). **Un buscador que encuentra lo corriente.** Es la C1 de [la calculadora](hoja-de-ruta-calculadora.md)
 - [x] [Entrega 41](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/54). **Una memoria que deja seguir.** Es la C2
 - [x] [Entrega 42](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/55). **Un autocompletar que ayude.** Es la C3
-- [ ] Entrega 43. **La Calculadora, con Matrices y Fórmulas.** Es la C4, en marcha
+- [x] [Entrega 43](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/56). **La Calculadora, con Matrices y Fórmulas.** Es la C4. Queda que la pruebes con cuentas de las tuyas
 
 ## Bloque 4. Simular y analizar
 

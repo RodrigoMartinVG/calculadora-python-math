@@ -4,7 +4,7 @@ Qué falta para hacer cuentas cada día sin pensar en el código, y por dónde v
 
 **Última actualización:** 1 de enero de 2027
 
-**Avance: 3 de 7** · Ahora, la C4, empezada. Cómo es cada cosa está en [docs/calculadora.md](docs/calculadora.md)
+**Avance: 4 de 7** · La C4 está hecha y espera tu prueba. Cómo es cada cosa está en [docs/calculadora.md](docs/calculadora.md)
 
 ## Para qué
 
@@ -62,7 +62,7 @@ Una puerta nueva, **Calculadora**, al lado de Aprender, Laboratorio y Consulta. 
   - [x] Los datos de una función por su nombre: `np.linspace(0, 1, nu…` da `num=`
   - [x] Se acepta también con Intro, y los paréntesis se cierran solos
   - [x] Casi cien casos que se comprueban solos, y una lista de nombres que avisa si deja de ser verdad
-- [ ] **C4. La Calculadora, con Matrices y Fórmulas.** Son las dos áreas más distintas: si la pantalla sirve para las dos, sirve para las demás. **Aquí la pruebas tú,** con cuentas de las que haces de verdad
+- [x] **[C4. La Calculadora, con Matrices y Fórmulas](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/56).** Son las dos áreas más distintas: si la pantalla sirve para las dos, sirve para las demás. **Aquí la pruebas tú,** con cuentas de las que haces de verdad
   - [x] Cómo es la pantalla y qué hace cada cosa, en [docs/calculadora.md](docs/calculadora.md)
   - [x] Escribir como en papel, viendo qué se ha entendido
   - [x] Las operaciones con matrices y con fórmulas, cada una con sus cuatro pruebas
