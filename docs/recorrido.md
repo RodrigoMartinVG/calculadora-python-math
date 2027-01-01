@@ -1885,14 +1885,14 @@ Los números de una fórmula son números, y las letras, textos. Solo las cuenta
 - **Se empieza por** un ascensor: cinco viajes, cuántos pisos y cuántos segundos. ¿Cuánto tarda por piso, y cuánto se va en abrir y cerrar las puertas? 2,1 segundos y 1,7.
 - **Python nuevo:** nada, solo lo ya visto.
 - **Dibujo:** los viajes y la recta, con un cuadrado en lo que se equivoca cada uno. *Pregunta:* ¿Hacia qué lado tira este viaje? *Deja tocar:* en «A mano», se mueve la recta para intentar ganarle al método, y en «Ejecutar», los viajes.
-- **Cambiar:** ajustar una parábola (`ajustar_parabola`).
+- **Cambiar:** una recta que tiene que empezar en 0 (`cuesta_desde_cero`).
 - **Al límite:** Un cero de más en el último viaje tuerce toda la recta. Con algo que se dobla cada hora, dice que al empezar había menos que nada. Y con todas las x iguales, avisa.
 - **Se resuelve:** la cuesta del medio de todas las parejas (`recta_por_medianas`), y buscar la recta en los logaritmos (`ajustar_crecimiento`).
 - **Variantes:** de una sola pasada, sin guardar nada (`recta_de_una_pasada`), y con la ficha anterior (`recta_con_minimos`).
 - **En la práctica:** `np.polyfit`, y `linregress`, que dice también cuánto se puede equivocar la cuesta.
 - **Se mide:** la tuya y `np.polyfit`.
 - **Una costumbre:** mirar lo que sobra.
-- **Resolver:** cuándo se queda sin batería (`se_acaba_a_las`), a qué piso ha ido (`a_que_piso`), qué parte explica la recta (`cuanto_explica`) y el viaje que más la tuerce (`el_que_mas_tuerce`).
+- **Resolver:** cuánto se tarda de un piso a otro (`cuanto_tarda_entre`), cuándo se queda sin batería (`se_acaba_a_las`), qué parte explica la recta (`cuanto_explica`) y el viaje que más la tuerce (`el_que_mas_tuerce`).
 - **Rómpelo:** divide entre lo que se separan las `y`.
 
 ### 16.5 Potencia iterada

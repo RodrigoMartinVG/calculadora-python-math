@@ -56,7 +56,7 @@ Va una entrega por etapa y en orden. Las fichas nacen completas, como en los dos
   - [x] Pivoteo parcial, con una calculadora que solo guarda tres cifras
   - [x] Gram-Schmidt, con una bici y el viento
   - [x] Mínimos cuadrados, con dos paquetes que no cuadran
-  - [ ] Regresión lineal, con un ascensor
+  - [x] Regresión lineal, con un ascensor
   - [ ] Potencia iterada, con un gallinero
   - [ ] Transformada de Fourier, con las teclas de un teléfono
   - [ ] FFT, con la misma cuenta un millón de veces más corta
@@ -466,7 +466,7 @@ El orden del 3 al 7 puede cambiar con lo que diga tu prueba. La regla es la de s
 | 13. Símbolos y árboles | 4 de 4 |
 | 14. Azar | 6 de 6 |
 | 15. Movimiento | 6 de 6 |
-| 16. Grandes datos | 3 de 7 |
+| 16. Grandes datos | 4 de 7 |
 
 ## Cambios de plan
 

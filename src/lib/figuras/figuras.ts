@@ -88,6 +88,7 @@ import Tickets from './Tickets.svelte';
 import Tramo from './Tramo.svelte';
 import Trapecio from './Trapecio.svelte';
 import Trasponer from './Trasponer.svelte';
+import Viajes from './Viajes.svelte';
 import Vida from './Vida.svelte';
 
 /** Un dibujo recibe lo que anotó Python y el paso que se está mirando. */
@@ -873,6 +874,14 @@ export const figuras: Record<string, Figura> = {
 		componente: Miradas,
 		cabe: (r) => haySolucion(r) && Number(r.pasos[0]!.variables.pasos) <= 50,
 		aviso: 'El dibujo sale con entre 1 y 50 pasos, si se puede calcular hasta el final.'
+	},
+	ajustar_recta: {
+		componente: Viajes,
+		cabe: ({ pasos, resultado }) => {
+			const [x, y] = ['x', 'y'].map((n) => lista(pasos[0]!.variables[n]).map(Number));
+			return !!resultado && x!.length <= 12 && Math.min(...x!, ...y!) >= 0;
+		},
+		aviso: 'El dibujo sale con hasta 12 datos, ninguno negativo, si tienen una recta.'
 	},
 	minimos_cuadrados: {
 		componente: Medidas,

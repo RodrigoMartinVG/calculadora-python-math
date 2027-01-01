@@ -30,6 +30,7 @@
 	import HuertoAMano from '#lib/figuras/HuertoAMano.svelte';
 	import MonedaAMano from '#lib/figuras/MonedaAMano.svelte';
 	import MonticuloAMano from '#lib/figuras/MonticuloAMano.svelte';
+	import RectaAMano from '#lib/figuras/RectaAMano.svelte';
 	import RectasAMano from '#lib/figuras/RectasAMano.svelte';
 	import ReinasAMano from '#lib/figuras/ReinasAMano.svelte';
 	import RumorAMano from '#lib/figuras/RumorAMano.svelte';
@@ -61,7 +62,8 @@
 		grifo: GrifoAMano,
 		escapa: EscapaAMano,
 		rectas: RectasAMano,
-		cerca: CercaAMano
+		cerca: CercaAMano,
+		recta: RectaAMano
 	};
 </script>
 
