@@ -20,6 +20,7 @@
 	import Ventaja from './Ventaja.svelte';
 	import ArbolAMano from '#lib/figuras/ArbolAMano.svelte';
 	import BarAMano from '#lib/figuras/BarAMano.svelte';
+	import CafeAMano from '#lib/figuras/CafeAMano.svelte';
 	import CuadroAMano from '#lib/figuras/CuadroAMano.svelte';
 	import HuertoAMano from '#lib/figuras/HuertoAMano.svelte';
 	import MonedaAMano from '#lib/figuras/MonedaAMano.svelte';
@@ -47,7 +48,8 @@
 		cuadro: CuadroAMano,
 		huerto: HuertoAMano,
 		bar: BarAMano,
-		moneda: MonedaAMano
+		moneda: MonedaAMano,
+		cafe: CafeAMano
 	};
 </script>
 

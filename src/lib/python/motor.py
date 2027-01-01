@@ -506,7 +506,9 @@ class Ejecucion:
             sys.settrace(self.seguir)
             try:
                 exec(codigo, ambiente)
-                self.valor = eval(llamada, ambiente)
+                # En los datos se puede usar math, como en `lambda x: math.sin(x)`. El código que
+                # se prueba no lo ve: si le hace falta, tiene que traerlo.
+                self.valor = eval(llamada, {"math": math} | ambiente)
             finally:
                 sys.settrace(None)
                 sys.setrecursionlimit(self.tope)
@@ -847,6 +849,8 @@ def forma(valor):
     """Qué clase de dato es, de los que se pueden escribir como entrada."""
     if type(valor) in (int, float):
         return "numero"
+    if type(valor) is complex:
+        return "complejo"
     if type(valor) is list and all(forma(x) == "numero" for x in valor):
         return "lista"
     if type(valor) is list and all(forma(fila) == "lista" for fila in valor):
@@ -886,7 +890,9 @@ def leer_entradas(entradas, ejemplos):
         _, pedida = leer_entrada(ejemplo)
         # Una lista sin nada vale por cualquiera.
         vacia = dato == "[]" and pedida in ("textos", "parejas", "tramos")
-        if suya != pedida and not vacia:
+        # Y -1 es también un número complejo.
+        real = suya == "numero" and pedida == "complejo"
+        if suya != pedida and not vacia and not real:
             return [], {"entrada_mala": escrita, "forma": pedida}
         datos.append(dato)
     return datos, None
@@ -1057,7 +1063,7 @@ def pedir_romper(rota, oficial, funcion, datos, vale):
         pide = ast.unparse(parametros(oficial, funcion))
         try:
             datos = expresion[len(funcion) + 1 : -1]
-            cumple = eval(f"(lambda {pide}: {vale})({datos})", dict(CONOCIDAS))
+            cumple = eval(f"(lambda {pide}: {vale})({datos})", {"math": math, **CONOCIDAS})
         except Exception:
             return {"mal": "datos"}
         if not cumple:

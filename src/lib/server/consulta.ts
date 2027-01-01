@@ -153,6 +153,7 @@ const ORDEN = [
 	'matrices',
 	'funciones',
 	'formulas',
+	'movimiento',
 	'redes',
 	'datos',
 	'python'

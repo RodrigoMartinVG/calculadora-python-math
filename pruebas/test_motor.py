@@ -68,6 +68,22 @@ def test_una_funcion_puede_ser_un_dato():
     assert (r["error"]["tipo"], r["error"]["linea"]) == ("ZeroDivisionError", 4)
 
 
+def test_los_datos_pueden_usar_math_y_el_codigo_tiene_que_traerlo():
+    r = pasos(MITAD, "mitad", ["lambda x: math.cos(x)", "0", "3"], ["lambda x: x", "0", "1"])
+    assert r["resultado"] == "1.5"
+    r = pasos("def f(x):\n    return math.sqrt(x)", "f", ["4"], ["1"])
+    assert r["error"]["tipo"] == "NameError"
+
+
+def test_un_numero_complejo_puede_ser_un_dato():
+    codigo = "def f(c):\n    return abs(c)"
+    assert pasos(codigo, "f", ["3+4j"], ["1+1j"])["resultado"] == "5.0"
+    assert pasos(codigo, "f", ["-2"], ["1+1j"])["resultado"] == "2"
+    for malo in ["3+4i", "j", "[1j]", ""]:
+        assert pasos(codigo, "f", [malo], ["1+1j"]) == {"entrada_mala": malo, "forma": "complejo"}
+    assert pasos(codigo, "f", ["1j"], ["1"]) == {"entrada_mala": "1j", "forma": "numero"}
+
+
 def test_pide_una_funcion_de_un_dato():
     for mala in ["x - 1", "3", "lambda: 3", "lambda x, y: x", "lambda x:", "abs"]:
         r = pasos(MITAD, "mitad", [mala, "0", "8"], ["lambda x: x", "0", "1"])

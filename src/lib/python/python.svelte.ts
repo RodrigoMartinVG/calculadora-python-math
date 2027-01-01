@@ -134,6 +134,7 @@ export interface Comparacion {
 /** Las clases de datos que se pueden escribir como entrada. */
 export type Forma =
 	| 'numero'
+	| 'complejo'
 	| 'lista'
 	| 'matriz'
 	| 'funcion'

@@ -17,6 +17,7 @@ import Corro from './Corro.svelte';
 import Criba from './Criba.svelte';
 import Cruce from './Cruce.svelte';
 import Cuenta from './Cuenta.svelte';
+import Cuestas from './Cuestas.svelte';
 import Derivada from './Derivada.svelte';
 import Descartes from './Descartes.svelte';
 import Determinante from './Determinante.svelte';
@@ -107,6 +108,11 @@ const entradas = ({ pasos }: Recorrido) => Object.values(pasos[0]?.variables ?? 
 const positivas = (r: Recorrido) => entradas(r).every((n) => n !== null && n > 0);
 const entre = (r: Recorrido, desde: number, hasta: number) =>
 	entradas(r).every((n) => n !== null && n >= desde && n <= hasta);
+/** Si se ha podido calcular la curva de verdad, para dibujarla detrás. */
+const haySolucion = ({ ademas }: Recorrido) => {
+	const curva = (ademas as { curva?: (number | null)[] } | null)?.curva;
+	return !!curva && curva.every((uno) => uno !== null);
+};
 /** Un solo dato, entre 1 y el que se diga. */
 const cabeUno = ({ pasos }: Recorrido, cual: string, hasta: number) => {
 	const n = entero(pasos[0]!.variables[cual]);
@@ -849,5 +855,10 @@ export const figuras: Record<string, Figura> = {
 			);
 		},
 		aviso: 'El dibujo sale con hasta 8 palabras de ocho letras como mucho, y entre 1 y 800 pasos.'
+	},
+	euler: {
+		componente: Cuestas,
+		cabe: (r) => haySolucion(r) && Number(r.pasos[0]!.variables.pasos) <= 100,
+		aviso: 'El dibujo sale con entre 1 y 100 pasos, si se puede calcular hasta el final.'
 	}
 };

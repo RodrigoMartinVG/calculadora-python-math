@@ -442,6 +442,16 @@ def de_ejemplo(ejemplo, azar, todos=()):
     if ejemplo.startswith("lambda x, y"):
         # Las tres reparten en grupos: la década, el resto y ser iguales.
         return [lambda x, y: x // 10 == y // 10, lambda x, y: x % 3 == y % 3, lambda x, y: x == y]
+    if ejemplo.startswith("lambda t, y"):
+        # A qué ritmo cambia algo: según cuánto hay, según la hora y según las dos cosas.
+        return [lambda t, y: -0.1 * (y - 20), lambda t, y: 2 * t - 3, lambda t, y: t - 0.05 * y]
+    if ejemplo.startswith("lambda t, estado"):
+        # Lo mismo con dos cosas: una que cae, un muelle y una que pasa a la otra.
+        return [
+            lambda t, estado: [estado[1], -10],
+            lambda t, estado: [estado[1], -2 * estado[0]],
+            lambda t, estado: [-0.1 * estado[0], 0.1 * estado[0] + t],
+        ]
     if ejemplo.startswith("lambda"):
         # Cruzan el 0 una sola vez, en un número que no es entero.
         return [lambda x: 7.3 - x, lambda x: x**3 - 100, lambda x: 41 - 0.1 * x * x]
@@ -491,6 +501,11 @@ def de_ejemplo(ejemplo, azar, todos=()):
         return [azar.choices(palabras, k=largo % 8) for largo in range(160)]
     if ejemplo.startswith("["):
         return [[azar.randint(-9, 9) for _ in range(largo % 8)] for largo in range(160)]
+    if ejemplo.endswith("j"):
+        return [complex(x / 8, y / 8) for x in range(-18, 10) for y in range(-10, 11)]
+    if "." in ejemplo:
+        # Entre 0 y el entero siguiente: una parte, o cuánto se cría.
+        return [math.ceil(float(ejemplo)) * parte / 40 for parte in range(41)]
     return range(-5, 50)
 
 

@@ -22,6 +22,13 @@ export const corto = (n: number, cuantas = 5) => `${Number(n.toPrecision(cuantas
 export const cifras = (n: number) =>
 	n.toLocaleString('es', { useGrouping: 'min2' }).replaceAll('.', '\u00a0');
 
+/** Un resultado con unas pocas cifras, para leer: 25,44 y 125 000. Lo que es casi nada, 0. */
+export const decir = (n: number, cuantas = 4) =>
+	(Math.abs(n) < 1e-4 ? 0 : n)
+		.toLocaleString('es', { maximumSignificantDigits: cuantas, useGrouping: 'min2' })
+		.replaceAll('.', '\u00a0')
+		.replace('-', '−');
+
 /** Una lista entera: '[2, 3]' pasa a ['2', '3'], y '[{1, 2}, {3}]', a ['{1, 2}', '{3}']. */
 export function lista(texto: string | undefined) {
 	const dentro = /^\[(.*)\]$/.exec(texto ?? '')?.[1];

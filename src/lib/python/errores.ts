@@ -113,6 +113,7 @@ export function explicarLibreria(nombre: string, fallo: string) {
 
 const FORMAS: Record<Forma, string> = {
 	numero: 'no es un número. Escribe algo como 48 o 0.5, con punto.',
+	complejo: 'no es un número. Escribe algo como -1 o 0.3+0.5j, con la jota pegada.',
 	lista: 'no es una lista de números. Escribe algo como [3, 1, 2], con corchetes y comas.',
 	matriz: 'no es una matriz. Escribe una lista de filas, como [[1, 2], [3, 4]].',
 	funcion: 'no es una función de un dato. Escribe algo como lambda x: x**2 - 2.',

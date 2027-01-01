@@ -758,6 +758,53 @@ AYUDA = {
 
     encadenar(sigue, estado, pasos). Lo que esté repetido en una lista sale más. Si detrás de algo
     no viene nada, falla: para eso, encadenar_sin_atascarse.""",
+    "euler": """Cómo cambia algo, paso a paso, si sabes a qué ritmo lo hace.
+
+    >>> euler(lambda t, y: -0.1 * (y - 20), 90, 0, 20, 5)
+    [90, 62.0, 45.2, 35.120000000000005, 29.072000000000003, 25.4432]
+
+    euler(f, y, t0, t1, pasos). f(t, y) dice a qué ritmo cambia y en ese momento. Con el doble de
+    pasos se equivoca la mitad. Para afinar mucho más, runge_kutta.""",
+    "runge_kutta": """Lo mismo que euler, mucho más fino: mira cuatro veces en cada paso.
+
+    >>> runge_kutta(lambda t, y: -0.1 * (y - 20), 90, 0, 20, 2)[-1]
+    29.84375
+
+    runge_kutta(f, y, t0, t1, pasos). Con el doble de pasos se equivoca dieciséis veces menos.""",
+    "simular": """Varias cosas que cambian a la vez, paso a paso: simular(f, estado, t0, t1, pasos).
+
+    >>> simular(lambda t, estado: [estado[1], -10], [20, 0], 0, 1, 2)
+    [[20, 0], [20.0, -5.0], [17.5, -10.0]]
+
+    El estado es una lista, y f(t, estado) da otra igual de larga, con el ritmo de cada número. Si
+    se mueve mucho rato, mejor simular_fino.""",
+    "logistico": """Una población que crece y se estorba, año a año: logistico(r, x, pasos).
+
+    >>> logistico(2, 0.1, 4)
+    [0.1, 0.18000000000000002, 0.2952, 0.41611392, 0.4859262511644672]
+
+    x es la parte que hay de lo que cabe, de 0 a 1, y r, cuánto crían. Con r mayor que 3,57 casi
+    siempre es imprevisible.""",
+    "bifurcacion": """Entre qué valores acaba moviéndose logistico, para muchas r.
+
+    >>> bifurcacion(2, 3.2, 3)
+    [(2.0, [0.5]), (2.6, [0.6154]), (3.2, [0.513, 0.7995])]
+
+    bifurcacion(desde, hasta, columnas). Da parejas: la r, y sus valores en orden.""",
+    "se_escapa": """En qué vuelta se pasa de 2 la cuenta z * z + c, si empieza en 0.
+
+    >>> se_escapa(0.5 + 0.5j, 50)
+    5
+    >>> se_escapa(-1, 50)
+    50
+
+    se_escapa(c, vueltas). Si da todas las vueltas, es que no se ha escapado todavía.""",
+    "mandelbrot": """El mapa de Mandelbrot: lo que da se_escapa en cada punto, fila a fila.
+
+    >>> mandelbrot(5, 3, 20)
+    [[1, 2, 3, 3, 2], [20, 20, 20, 20, 4], [1, 2, 3, 3, 2]]
+
+    mandelbrot(ancho, alto, vueltas). Para verlo, plt.imshow.""",
 }
 
 # Las de `algoritmos/variantes.py`.
@@ -2578,4 +2625,156 @@ DE_VARIANTES = {
     11
 
     Salta 15 de cada 100 veces. Así se olvida siempre por dónde se empezó.""",
+    "euler_sumando": """Como euler, diciendo cuánto mide el paso: euler_sumando(f, y, t0, t1, h).
+
+    >>> len(euler_sumando(lambda t, y: 1, 0, 0, 1, 0.1))
+    12
+
+    A veces da un paso de más: con 0.1 salen once, y no diez. Con euler no pasa.""",
+    "euler_de_golpe": """Lo mismo que euler, con accumulate en lugar de un bucle.
+
+    >>> euler_de_golpe(lambda t, y: 2 * t, 0, 0, 3, 3)
+    [0, 0.0, 2.0, 6.0]
+
+    Da exactamente lo mismo que euler.""",
+    "euler_hacia_atras": """Como euler, con el ritmo que hay al final de cada paso. No explota.
+
+    >>> [round(y, 4) for y in euler_hacia_atras(lambda t, y: -3 * y, 1, 0, 3, 3)]
+    [1, 0.25, 0.0625, 0.0156]
+
+    En cada paso tiene que averiguar cuánto vale con newton, y por eso es más lento.""",
+    "euler_afinado": """Como euler, juntando dos respuestas: con los pasos que pides y con el doble.
+
+    >>> euler_afinado(lambda t, y: -0.1 * (y - 20), 90, 0, 20, 5)[-1]
+    29.589185536000006
+
+    Con el doble de pasos se equivoca cuatro veces menos.""",
+    "runge_kutta_tres_octavos": """Como runge_kutta, mirando en otros sitios y con otros pesos.
+
+    >>> runge_kutta_tres_octavos(lambda t, y: t, 0, 0, 2, 2)
+    [0, 0.5, 2.0]
+
+    Se equivoca igual de poco que la otra.""",
+    "adams": """Como euler, pero aprovecha el ritmo del paso anterior: adams(f, y, t0, t1, pasos).
+
+    >>> adams(lambda t, y: -0.1 * (y - 20), 90, 0, 20, 20)[-1]
+    29.504843417794323
+
+    Mira una sola vez por paso, y con el doble de pasos se equivoca cuatro veces menos.""",
+    "runge_kutta_con_cuidado": """Como runge_kutta, eligiendo el tamaño de cada paso.
+
+    >>> len(runge_kutta_con_cuidado(lambda t, y: -0.1 * (y - 20), 90, 0, 20, 0.0001))
+    14
+
+    runge_kutta_con_cuidado(f, y, t0, t1, margen). Da parejas: el momento, y cuánto vale.""",
+    "runge_kutta_por_tramos": """Como runge_kutta, cuando el ritmo cambia de golpe.
+
+    >>> abierto, cerrado = lambda t, y: 10, lambda t, y: 0
+    >>> runge_kutta_por_tramos([(cerrado, 3), (abierto, 3.5)], 0, 0, 2)
+    [0, 0.0, 0.0, 2.5, 5.0]
+
+    Recibe parejas: cada función, y hasta cuándo vale.""",
+    "soltar_pendulo": """Un péndulo de un metro: soltar_pendulo(angulo, velocidad, segundos, pasos).
+
+    >>> [angulo for angulo, velocidad in soltar_pendulo(1, 0, 0.3, 3)]
+    [1, 1.0, 0.9175358434888261, 0.7526075304664784]
+
+    El ángulo va en radianes. Da parejas de ángulo y velocidad.""",
+    "Numeros": """Una lista de números que se puede sumar a otra y multiplicar por un número.
+
+    >>> (Numeros([1, 2]) + 10 * Numeros([3, 4])).valores
+    [31, 42]
+
+    Con ella, euler y runge_kutta valen también para varias cosas a la vez.""",
+    "simular_con_euler": """Lo mismo que simular, usando euler sin cambiarle nada.
+
+    >>> simular_con_euler(lambda t, estado: [estado[1], -10], [20, 0], 0, 1, 2)
+    [[20, 0], [20.0, -5.0], [17.5, -10.0]]
+
+    Por dentro, el estado es un objeto que sabe sumarse: Numeros.""",
+    "simular_fino": """Como simular, mirando cuatro veces en cada paso: mucho más fino.
+
+    >>> simular_fino(lambda t, estado: [estado[1], -10], [20, 0], 0, 1, 1)
+    [[20, 0], [15.0, -10.0]]
+
+    simular_fino(f, estado, t0, t1, pasos). Hace con varias cosas lo que runge_kutta con una.""",
+    "simular_por_turnos": """Algo que se mueve, cambiando primero la velocidad y después el sitio.
+
+    >>> simular_por_turnos(lambda t, sitio: [-10], [20], [0], 0, 1, 2)
+    [[20], [17.5], [12.5]]
+
+    simular_por_turnos(fuerza, sitio, velocidad, t0, t1, pasos). No gana ni pierde energía, así que
+    sirve para mucho tiempo.""",
+    "logistico_restando": """La misma cuenta que logistico, con los paréntesis quitados.
+
+    >>> logistico_restando(2, 0.25, 2)
+    [0.25, 0.375, 0.46875]
+
+    Da lo mismo, hasta que los decimales se notan.""",
+    "donde_se_queda": """Dónde se queda quieta la población de logistico, sin simular nada.
+
+    >>> donde_se_queda(2.5)
+    0.6
+
+    Solo es cierto hasta r = 3. Después va y viene.""",
+    "ricker": """Una población que crece y se estorba, y nunca baja de cero: ricker(r, x, pasos).
+
+    >>> [round(x, 3) for x in ricker(2, 0.5, 3)]
+    [0.5, 1.359, 0.663, 1.301]
+
+    Aquí el 1 es donde se queda, y puede pasarse. Es la que se usa con peces de verdad.""",
+    "logistico_con_cifras": """Como logistico, calculando con las cifras que pidas.
+
+    >>> logistico_con_cifras(3.9, 0.2, 100, 60)[-1]
+    0.4462483640256702
+
+    logistico_con_cifras(r, x, pasos, cifras). Para el doble de años, el doble de cifras.""",
+    "bifurcacion_por_anos": """Lo mismo que bifurcacion, con todas las r a la vez y año a año.
+
+    >>> bifurcacion_por_anos(2, 3.2, 3)
+    [(2.0, [0.5]), (2.6, [0.6154]), (3.2, [0.513, 0.7995])]
+
+    Es la forma que se pasa a NumPy sin pensar.""",
+    "desorden": """Cuánto se separan dos poblaciones casi iguales de logistico, de media cada año.
+
+    >>> round(desorden(3.9), 2), round(desorden(3.2), 2)
+    (0.47, -0.92)
+
+    Si sale más de 0, hay caos. Si sale menos, se van juntando.""",
+    "bifurcacion_con_paciencia": """Como bifurcacion, esperando más donde tarda en calmarse.
+
+    >>> bifurcacion_con_paciencia(2.99, 3.2, 2)
+    [(2.99, [0.6656]), (3.2, [0.513, 0.7995])]
+
+    Espera cuatro veces más mientras salgan menos valores que antes.""",
+    "bifurcacion_desde": """Como bifurcacion, empezando con la población que digas.
+
+    >>> [len(valores) for r, valores in bifurcacion_desde(3.2, 4, 2, 0.3)]
+    [2, 64]
+
+    bifurcacion_desde(desde, hasta, columnas, x). Con r = 4, el 0.5 lleva justo al 0.""",
+    "se_escapa_sin_complejos": """Lo mismo que se_escapa, con las dos partes de c por separado.
+
+    >>> se_escapa_sin_complejos(0.5, 0.5, 50)
+    5
+
+    se_escapa_sin_complejos(a, b, vueltas). No hace falta ninguna raíz.""",
+    "se_escapa_con_atajo": """Como se_escapa, sin dar vueltas donde ya se sabe que se queda.
+
+    >>> se_escapa_con_atajo(-0.1 + 0.2j, 1000000)
+    1000000
+
+    Lo sabe en las dos manchas más grandes del mapa. En lo demás, hace lo mismo.""",
+    "se_escapa_o_se_repite": """Como se_escapa, y para en cuanto un valor se repite.
+
+    >>> se_escapa_o_se_repite(-1, 10**12)
+    1000000000000
+
+    Si se repite, no se va a escapar nunca. Así se pueden pedir muchísimas vueltas.""",
+    "se_escapa_suave": """Como se_escapa, con decimales: cuánto de la última vuelta hacía falta.
+
+    >>> round(se_escapa_suave(1, 50), 2), round(se_escapa_suave(1.2, 50), 2)
+    (5.08, 4.71)
+
+    Sirve para que los colores del mapa no salgan a escalones.""",
 }

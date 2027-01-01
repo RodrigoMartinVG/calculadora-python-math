@@ -8,6 +8,7 @@ Cada una se enseña en el paso «Variantes» de su ficha. Se traen por su nombre
 import math
 import random
 import secrets
+from decimal import Decimal, localcontext
 from fractions import Fraction
 from itertools import accumulate
 
@@ -16,7 +17,7 @@ from .etapa_1 import mcd, potencia, raiz
 from .etapa_2 import a_base, criba, evaluar
 from .etapa_3 import producto, producto_escalar, sumar, transpuesta, vecinos
 from .etapa_4 import acumular, insercion
-from .etapa_5 import cifras_binarias, derivada, trapecio
+from .etapa_5 import cifras_binarias, derivada, newton, trapecio
 from .etapa_6 import determinante, factorial, mezclar, permutaciones
 from .etapa_7 import distancia, fibonacci, monedas, subsecuencia
 from .etapa_8 import Polinomio, clases, dividir, es_equivalencia
@@ -42,6 +43,7 @@ from .etapa_13 import (
     simplificar,
 )
 from .etapa_14 import estimar_pi, paseo, quickselect, resumir
+from .etapa_15 import euler, logistico, runge_kutta, se_escapa
 
 
 def mcd_corto(a, b):
@@ -3436,6 +3438,255 @@ def encadenar_con_saltos(sigue, estado, pasos, semilla=None):
             estado = suerte.choice(sigue[estado])
         camino.append(estado)
     return camino
+
+
+def euler_sumando(f, y, t0, t1, h):
+    camino = [y]
+    t = t0
+    while t < t1:
+        y = y + h * f(t, y)
+        t = t + h
+        camino.append(y)
+    return camino
+
+
+def euler_de_golpe(f, y, t0, t1, pasos):
+    h = (t1 - t0) / pasos
+    horas = [t0 + i * h for i in range(pasos)]
+    return list(accumulate(horas, lambda y, t: y + h * f(t, y), initial=y))
+
+
+def euler_hacia_atras(f, y, t0, t1, pasos):
+    h = (t1 - t0) / pasos
+
+    def avanzar(t, y):
+        return newton(lambda nueva: nueva - y - h * f(t, nueva), y)
+
+    camino = [y]
+    for i in range(1, pasos + 1):
+        y = avanzar(t0 + i * h, y)
+        camino.append(y)
+    return camino
+
+
+def euler_afinado(f, y, t0, t1, pasos):
+    una = euler(f, y, t0, t1, pasos)
+    doble = euler(f, y, t0, t1, 2 * pasos)
+    return [2 * buena - mala for mala, buena in zip(una, doble[::2], strict=True)]
+
+
+def runge_kutta_tres_octavos(f, y, t0, t1, pasos):
+    h = (t1 - t0) / pasos
+    camino = [y]
+    for i in range(pasos):
+        t = t0 + i * h
+        k1 = f(t, y)
+        k2 = f(t + h / 3, y + h * k1 / 3)
+        k3 = f(t + 2 * h / 3, y + h * (k2 - k1 / 3))
+        k4 = f(t + h, y + h * (k1 - k2 + k3))
+        y = y + h * (k1 + 3 * k2 + 3 * k3 + k4) / 8
+        camino.append(y)
+    return camino
+
+
+def adams(f, y, t0, t1, pasos):
+    h = (t1 - t0) / pasos
+    camino = [y]
+    antes = f(t0, y)
+    for i in range(pasos):
+        ahora = f(t0 + i * h, y)
+        y = y + h * (3 * ahora - antes) / 2
+        antes = ahora
+        camino.append(y)
+    return camino
+
+
+def runge_kutta_con_cuidado(f, y, t0, t1, margen):
+    t, h = t0, (t1 - t0) / 10
+    camino = [(t, y)]
+    while t < t1:
+        h = min(h, t1 - t)
+        entero = runge_kutta(f, y, t, t + h, 1)[-1]
+        mitades = runge_kutta(f, y, t, t + h, 2)[-1]
+        if abs(entero - mitades) > margen:
+            h = h / 2
+        else:
+            t, y = t + h, mitades
+            camino.append((t, y))
+            h = 2 * h
+    return camino
+
+
+def runge_kutta_por_tramos(tramos, y, t0, pasos):
+    camino = [y]
+    for f, hasta in tramos:
+        camino += runge_kutta(f, camino[-1], t0, hasta, pasos)[1:]
+        t0 = hasta
+    return camino
+
+
+def soltar_pendulo(angulo, velocidad, segundos, pasos):
+    h = segundos / pasos
+    camino = [[angulo, velocidad]]
+    for _ in range(pasos):
+        tira = -9.8 * math.sin(angulo)
+        angulo, velocidad = angulo + h * velocidad, velocidad + h * tira
+        camino.append([angulo, velocidad])
+    return camino
+
+
+class Numeros:
+    def __init__(self, valores):
+        self.valores = list(valores)
+
+    def __add__(self, otros):
+        return Numeros(a + b for a, b in zip(self.valores, otros.valores, strict=True))
+
+    def __rmul__(self, cuanto):
+        return Numeros(cuanto * a for a in self.valores)
+
+
+def simular_con_euler(f, estado, t0, t1, pasos):
+    camino = euler(lambda t, y: Numeros(f(t, y.valores)), Numeros(estado), t0, t1, pasos)
+    return [uno.valores for uno in camino]
+
+
+def simular_fino(f, estado, t0, t1, pasos):
+    h = (t1 - t0) / pasos
+
+    def mover(cuanto, cambios):
+        return [y + cuanto * cambio for y, cambio in zip(estado, cambios, strict=True)]
+
+    camino = [estado]
+    for i in range(pasos):
+        t = t0 + i * h
+        k1 = f(t, estado)
+        k2 = f(t + h / 2, mover(h / 2, k1))
+        k3 = f(t + h / 2, mover(h / 2, k2))
+        k4 = f(t + h, mover(h, k3))
+        juntas = zip(k1, k2, k3, k4, strict=True)
+        estado = mover(h / 6, [a + 2 * b + 2 * c + d for a, b, c, d in juntas])
+        camino.append(estado)
+    return camino
+
+
+def simular_por_turnos(fuerza, sitio, velocidad, t0, t1, pasos):
+    h = (t1 - t0) / pasos
+    camino = [sitio]
+    for i in range(pasos):
+        tira = fuerza(t0 + i * h, sitio)
+        velocidad = [v + h * a for v, a in zip(velocidad, tira, strict=True)]
+        sitio = [x + h * v for x, v in zip(sitio, velocidad, strict=True)]
+        camino.append(sitio)
+    return camino
+
+
+def logistico_restando(r, x, pasos):
+    camino = [x]
+    for _ in range(pasos):
+        x = r * x - r * x * x
+        camino.append(x)
+    return camino
+
+
+def donde_se_queda(r):
+    return 1 - 1 / r if r > 1 else 0
+
+
+def ricker(r, x, pasos):
+    camino = [x]
+    for _ in range(pasos):
+        x = x * math.exp(r * (1 - x))
+        camino.append(x)
+    return camino
+
+
+def logistico_con_cifras(r, x, pasos, cifras):
+    with localcontext(prec=cifras):
+        r, x = Decimal(str(r)), Decimal(str(x))
+        camino = [x]
+        for _ in range(pasos):
+            x = r * x * (1 - x)
+            camino.append(x)
+    return [float(x) for x in camino]
+
+
+def bifurcacion_por_anos(desde, hasta, columnas):
+    todas = [desde + (hasta - desde) * i / (columnas - 1) for i in range(columnas)]
+    peces = [0.5] * columnas
+    puntos = [set() for _ in todas]
+    for ano in range(1, 601):
+        peces = [r * x * (1 - x) for r, x in zip(todas, peces, strict=True)]
+        if ano > 536:
+            for suyos, x in zip(puntos, peces, strict=True):
+                suyos.add(round(x, 4))
+    return [(r, sorted(suyos)) for r, suyos in zip(todas, puntos, strict=True)]
+
+
+def desorden(r):
+    camino = logistico(r, 0.3, 2000)[500:]
+    estira = [abs(r * (1 - 2 * x)) for x in camino]
+    return sum(math.log(max(cuanto, 1e-12)) for cuanto in estira) / len(estira)
+
+
+def bifurcacion_con_paciencia(desde, hasta, columnas):
+    mapa = []
+    for i in range(columnas):
+        r = desde + (hasta - desde) * i / (columnas - 1)
+        espera, antes, ahora = 600, 65, 64
+        while ahora < antes:
+            antes = ahora
+            valores = {round(x, 4) for x in logistico(r, 0.5, espera)[-64:]}
+            ahora = len(valores)
+            espera = 4 * espera
+        mapa.append((r, sorted(valores)))
+    return mapa
+
+
+def bifurcacion_desde(desde, hasta, columnas, x):
+    mapa = []
+    for i in range(columnas):
+        r = desde + (hasta - desde) * i / (columnas - 1)
+        ultimos = logistico(r, x, 600)[-64:]
+        mapa.append((r, sorted({round(y, 4) for y in ultimos})))
+    return mapa
+
+
+def se_escapa_sin_complejos(a, b, vueltas):
+    x = y = 0
+    for vuelta in range(vueltas):
+        if x * x + y * y > 4:
+            return vuelta
+        x, y = x * x - y * y + a, 2 * x * y + b
+    return vueltas
+
+
+def se_escapa_con_atajo(c, vueltas):
+    if abs(c + 1) < 0.25 or abs(1 - (1 - 4 * c) ** 0.5) < 1:
+        return vueltas
+    return se_escapa(c, vueltas)
+
+
+def se_escapa_o_se_repite(c, vueltas):
+    z = guardado = 0
+    for vuelta in range(vueltas):
+        if abs(z) > 2:
+            return vuelta
+        z = z * z + c
+        if z == guardado:
+            return vueltas
+        if vuelta & (vuelta + 1) == 0:
+            guardado = z
+    return vueltas
+
+
+def se_escapa_suave(c, vueltas):
+    z = 0
+    for vuelta in range(vueltas):
+        if abs(z) > 1000:
+            return vuelta - math.log2(math.log(abs(z)) / math.log(1000))
+        z = z * z + c
+    return vueltas
 
 
 __all__ = list(DE_VARIANTES)

@@ -21,6 +21,7 @@ Trece temas. Cada uno junta sus recetas, sus algoritmos y sus librerías, y cabe
 | **Matrices y ecuaciones** | `producto_escalar`, `transpuesta`, `sumar`, `traza`, `producto`, `determinante`, `determinante_rapido`, `escalonar`, `resolver`, `identidad`, `inversa`, `potencia_matriz` | `numpy`, `sympy`, `scipy` |
 | **Funciones y gráficas** | `biseccion`, `newton`, `derivada`, `trapecio`, `punto_medio`, `simpson`, `Polinomio`, `dividir` | `matplotlib`, `sympy`, `scipy`, `math` |
 | **Fórmulas con letras** | `calcular`, `operar`, `leer_formula`, `Operacion`, `Suma`, `Producto`, `derivar`, `simplificar` | `sympy` |
+| **Cosas que cambian** | `euler`, `runge_kutta`, `simular`, `logistico`, `bifurcacion`, `se_escapa`, `mandelbrot` | `scipy`, `numpy`, `matplotlib` |
 | **Redes y simulaciones** | `grafo`, `distancias`, `recorrer`, `componentes`, `mapa`, `dijkstra`, `vida`, `vecinos`, `hanoi` | `networkx`, `random` |
 | **Datos y archivos** | `resumir` | `statistics`, `pandas`, `collections` |
 

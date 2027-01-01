@@ -197,6 +197,7 @@ def usa(codigo):
 def funciones(codigo):
     """Las que se definen, y también las clases, con lo que guardan y saben hacer sus objetos."""
     nombres = set(re.findall(r"^(?:def|class) (\w+)", codigo, re.M))
+    nombres |= set(re.findall(r"^    def (\w+)\((?!self)", codigo, re.M))  # dentro de otra
     suyo = re.findall(r"self\.(\w+) = |^    def (\w+)", codigo, re.M)
     comun = re.findall(r"^class .+:\n    (\w+) = ", codigo, re.M)  # un dato de la clase entera
     return nombres | {f".{guarda or hace}()" for guarda, hace in suyo} | {f".{x}()" for x in comun}

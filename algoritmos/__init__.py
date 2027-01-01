@@ -92,6 +92,15 @@ from .etapa_14 import (
     quicksort,
     resumir,
 )
+from .etapa_15 import (
+    bifurcacion,
+    euler,
+    logistico,
+    mandelbrot,
+    runge_kutta,
+    se_escapa,
+    simular,
+)
 
 __all__ = [
     "ArbolBusqueda",
@@ -109,6 +118,7 @@ __all__ = [
     "acumular",
     "azar",
     "barajar",
+    "bifurcacion",
     "biseccion",
     "buscar",
     "buscar_maximo",
@@ -145,6 +155,7 @@ __all__ = [
     "escalonar",
     "estimar_pi",
     "euclides_extendido",
+    "euler",
     "evaluar",
     "factorial",
     "factorizar",
@@ -158,7 +169,9 @@ __all__ = [
     "inversa",
     "inverso",
     "leer_formula",
+    "logistico",
     "los_menores",
+    "mandelbrot",
     "mapa",
     "mcd",
     "mejor_tramo",
@@ -189,8 +202,11 @@ __all__ = [
     "reinas",
     "resolver",
     "resumir",
+    "runge_kutta",
+    "se_escapa",
     "simplificar",
     "simpson",
+    "simular",
     "subconjuntos",
     "subsecuencia",
     "sumar",

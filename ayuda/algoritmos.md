@@ -1845,3 +1845,166 @@ print(encadenar(tiempo, "sol", 6, 2))
 ['sol', 'sol', 'sol', 'sol', 'sol', 'sol', 'nube']
 {'sol': 0.72, 'nube': 0.28}
 ```
+
+## euler
+
+recibe: una función que dice a qué ritmo cambia, cuánto hay al empezar, a qué hora se empieza, a qué hora se acaba y en cuántos pasos
+da: la lista de lo que hay después de cada paso, con el comienzo delante
+
+En `scipy`, `solve_ivp` elige los pasos y se equivoca mucho menos.
+
+```python
+from scipy.integrate import solve_ivp
+
+
+def cafe(t, y):
+    return -0.1 * (y - 20)
+
+
+a_pasos = euler(cafe, 90, 0, 20, 20)[-1]
+bueno = solve_ivp(cafe, (0, 20), [90], rtol=1e-8).y[0][-1]
+round(a_pasos, 2), round(float(bueno), 2)
+```
+
+```salida
+(28.51, 29.47)
+```
+
+## runge_kutta
+
+recibe: lo mismo que `euler`
+da: la lista de lo que hay después de cada paso, con el comienzo delante
+
+`solve_ivp` usa por dentro el mismo método, y además vigila cuánto se equivoca.
+
+```python
+from scipy.integrate import solve_ivp
+
+
+def cafe(t, y):
+    return -0.1 * (y - 20)
+
+
+bueno = solve_ivp(cafe, (0, 20), [90], rtol=1e-8).y[0][-1]
+round(runge_kutta(cafe, 90, 0, 20, 20)[-1], 4), round(float(bueno), 4)
+```
+
+```salida
+(29.4735, 29.4735)
+```
+
+## simular
+
+recibe: una función que da el ritmo de cada número, la lista con lo que hay al empezar, a qué hora se empieza, a qué hora se acaba y en cuántos pasos
+da: la lista de estados, uno por paso, con el comienzo delante
+
+`solve_ivp` hace lo mismo. En `.y` hay una fila por cada número del estado, y no una por momento.
+
+```python
+from scipy.integrate import solve_ivp
+
+
+def caida(t, estado):
+    return [estado[1], -9.8]
+
+
+a_pasos = simular(caida, [20, 0], 0, 2, 1000)[-1]
+bueno = solve_ivp(caida, (0, 2), [20, 0]).y[:, -1]
+[round(x, 2) for x in a_pasos], bueno.round(2).tolist()
+```
+
+```salida
+([0.42, -19.6], [0.4, -19.6])
+```
+
+## logistico
+
+recibe: cuánto crían, qué parte del sitio está ocupada al empezar, de 0 a 1, y cuántos años
+da: la lista con la parte ocupada cada año, empezando por la primera
+
+No hay librería para esto: es un bucle de una línea. Con `numpy` se siguen muchos estanques a la vez.
+
+```python
+import numpy as np
+
+logistico(3.2, np.array([0.1, 0.5, 0.9]), 200)[-1].round(3)
+```
+
+```salida
+array([0.513, 0.513, 0.513])
+```
+
+## bifurcacion
+
+recibe: la primera `r`, la última y cuántas se miran
+da: una lista de parejas: cada `r`, y los valores entre los que acaba moviéndose, de menor a mayor
+
+Con `numpy`, todas las `r` a la vez. Hacen falta muchas vueltas para que se calmen.
+
+```python
+import numpy as np
+
+r = np.linspace(2.8, 3.5, 3)
+x = np.full(3, 0.5)
+for _ in range(1000):
+    x = r * x * (1 - x)
+print(bifurcacion(2.8, 3.5, 3))
+x.round(4)
+```
+
+```salida
+[(2.8, [0.6429]), (3.15, [0.5335, 0.784]), (3.5, [0.3828, 0.5009, 0.8269, 0.875])]
+array([0.6429, 0.5335, 0.5009])
+```
+
+## se_escapa
+
+recibe: un número, que puede ser complejo, y cuántas vueltas se dan como mucho
+da: en qué vuelta pasa de 2, o todas las vueltas si no pasa
+
+Un número complejo se escribe con una jota pegada: `0.3 + 0.5j`.
+
+```python
+for c in [-1, 0.25, 0.3, 1, 0.3 + 0.5j]:
+    print(c, se_escapa(c, 100))
+```
+
+```salida
+-1 100
+0.25 100
+0.3 12
+1 3
+(0.3+0.5j) 100
+```
+
+## mandelbrot
+
+recibe: cuántos puntos a lo ancho, cuántos a lo alto y cuántas vueltas como mucho
+da: una lista de filas. Cada número es lo que da `se_escapa` en ese punto
+
+Va de −2 a 0,6 a lo ancho y de 1,2 a −1,2 de arriba abajo. Con letras se ve sin dibujar nada.
+
+```python
+for fila in mandelbrot(52, 17, 30):
+    print("".join("#" if vueltas == 30 else "." for vueltas in fila))
+```
+
+```salida
+....................................................
+....................................................
+.....................................#..............
+..................................#####.............
+.............................##############.........
+..........................####################......
+................#...#.....#####################.....
+................########.######################.....
+#############################################.......
+................########.######################.....
+................#...#.....#####################.....
+..........................####################......
+.............................##############.........
+..................................#####.............
+.....................................#..............
+....................................................
+....................................................
+```
