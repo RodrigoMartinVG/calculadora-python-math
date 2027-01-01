@@ -555,3 +555,49 @@ def test_los_objetos_se_dibujan_con_sus_flechas():
 def test_un_objeto_que_dice_como_se_escribe_no_lleva_flechas():
     fuente = "def f(a):\n    mitad = Fraccion(a, 2)\n    return mitad"
     assert all("objetos" not in paso for paso in pasos(fuente, "f", ["1"])["pasos"])
+
+
+CUEVA = """def recorrer(red, inicio):
+    for cruce in red:
+        yield cruce
+    yield inicio"""
+
+
+def test_una_funcion_que_entrega_de_una_en_una_es_una_sola_llamada():
+    r = pedir(
+        "pasos",
+        CUEVA,
+        "list(recorrer({0}, {1}))",
+        ['["A", "B"]', '"C"'],
+        ['["A"]', '"C"'],
+        {"frases": "3: Entrega {cruce}.\nfin: Ya no queda nada."},
+    )
+    assert r["resultado"] == "['A', 'B', 'C']"
+    assert [p["linea"] for p in r["pasos"]] == [2, 3, 2, 3, 2, 4, 4]
+    assert [p.get("entregado") for p in r["pasos"]] == [
+        *[None] * 2,
+        *[["'A'"]] * 2,
+        *[["'A'", "'B'"]] * 2,
+        ["'A'", "'B'", "'C'"],
+    ]
+    assert r["pasos"][1]["frase"] == "Entrega A." and r["pasos"][-1]["frase"] == "Ya no queda nada."
+    assert ["devuelve" in p for p in r["pasos"]] == [*[False] * 6, True]
+    assert r["total_vueltas"] == 2
+
+
+@pytest.mark.parametrize(
+    "escrita, clase",
+    [
+        ('[["Ana", "Leo"], ["Leo", "Eva"]]', "parejas"),
+        ('[["A", "B", 5], ["B", "C", 2.5]]', "tramos"),
+        ('["Ana", "Leo"]', "textos"),
+        ("[]", "lista"),
+        ("[[1, 2]]", "matriz"),
+        ('[["Ana", "Leo"], ["Eva"]]', None),
+        ('[["A", "B", 5], ["B", "C"]]', None),
+        ('[["Ana", 5]]', None),
+        ('{"A": []}', "diccionario"),
+    ],
+)
+def test_que_clase_de_dato_es(escrita, clase):
+    assert motor.leer_entrada(escrita)[1] == clase

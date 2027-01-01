@@ -25,6 +25,8 @@ export interface Paso {
 	devuelve?: string;
 	/** De qué llamada es, cuando la función se llama a sí misma. */
 	llamada?: number;
+	/** Lo que ha entregado hasta ahora una función con `yield`. */
+	entregado?: string[];
 	/** La función de encima en la que se está, si no es la de la ficha. */
 	dentro?: string;
 	/** Los objetos creados hasta ahora, y a cuáles apuntan las variables. Cada uno es su número. */
@@ -131,7 +133,16 @@ export interface Comparacion {
 
 /** Las clases de datos que se pueden escribir como entrada. */
 export type Forma =
-	'numero' | 'lista' | 'matriz' | 'funcion' | 'relacion' | 'texto' | 'textos' | 'diccionario';
+	| 'numero'
+	| 'lista'
+	| 'matriz'
+	| 'funcion'
+	| 'relacion'
+	| 'texto'
+	| 'textos'
+	| 'parejas'
+	| 'tramos'
+	| 'diccionario';
 
 type Ordenes = {
 	medir: { argumentos: [fuente: string, orden: string]; salida: string };

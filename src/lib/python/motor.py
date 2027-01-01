@@ -5,6 +5,9 @@ las demás de la librería `algoritmos`, que no se anotan.
 """
 
 import ast
+import builtins
+import dis
+import inspect
 import json
 import math
 import platform
@@ -153,12 +156,15 @@ def nombrar(funcion, nombre):
 def preparar(expresion):
     """La llamada lista para ejecutarla, y lo que se sigue: en `mcd(3, 1) / 10`, `mcd`.
 
+    Las que trae Python no: en `list(recorrer(red, "A"))`, `recorrer`.
+
     Si lo primero que se nombra es una clase, también el método que usa la expresión: en
     `Fraccion(1, 3) + Fraccion(1, 6)`, `__add__`.
     """
     arbol = ast.parse(expresion, mode="eval")
-    llamadas = (nodo for nodo in ast.walk(arbol) if isinstance(nodo, ast.Call))
-    nombre = next(uno.func.id for uno in llamadas if isinstance(uno.func, ast.Name))
+    llamadas = [nodo.func for nodo in ast.walk(arbol) if isinstance(nodo, ast.Call)]
+    nombres = [uno.id for uno in llamadas if isinstance(uno, ast.Name)]
+    nombre = next((uno for uno in nombres if not hasattr(builtins, uno)), nombres[0])
     metodo = metodo_de(arbol.body)
     arbol = ast.fix_missing_locations(NombrarFunciones(expresion).visit(arbol))
     return compile(arbol, "<llamada>", "eval"), nombre, metodo
@@ -421,6 +427,7 @@ class Ejecucion:
         self.finales = {}
         self.objetos = {}
         self.apretadas, self.seguida = set(), {}
+        self.en_pausa, self.entregado = set(), []
         self.marco = self.roto = None
         self.valor = self.error = None
         self.detenido = False
@@ -493,6 +500,17 @@ class Ejecucion:
             self.lineas += 1
             if self.lineas > LIMITE:
                 raise Detenido
+        # Con `yield` se entrega algo y se queda en pausa: ni ha terminado ni, al seguir, se la
+        # vuelve a llamar.
+        entrega = evento == "return" and marco.f_code.co_flags & inspect.CO_GENERATOR
+        if entrega and marco.f_code.co_code[marco.f_lasti] == dis.opmap["YIELD_VALUE"]:
+            self.en_pausa.add(marco)
+            if marco is self.marco:
+                self.entregado.append(en_corto(dato))
+            return self.seguir
+        if evento == "call" and marco in self.en_pausa:
+            self.en_pausa.remove(marco)
+            return self.seguir
         # Una lista hecha de golpe pasa por su línea una vez por elemento: se cuenta como una.
         if self.apretadas and evento != "call":
             antes = self.seguida.pop(marco, None)
@@ -584,6 +602,8 @@ class Ejecucion:
                 paso["llamada"] = self.pendientes[-1] if self.pendientes else 0
             if dentro:
                 paso["dentro"] = dentro
+            if self.entregado:
+                paso["entregado"] = self.entregado[:]
             if dibujo := self.dibujar_objetos(variables):
                 paso["objetos"] = dibujo
             # La ficha puede mirar también con qué se empezó y cuántas veces pasó cada línea, y
@@ -761,9 +781,15 @@ def forma(valor):
         return "lista"
     if type(valor) is list and all(forma(fila) == "lista" for fila in valor):
         return "matriz"
-    if type(valor) is dict:
-        return "diccionario"
-    return None
+    if type(valor) is list and all(type(x) is str for x in valor):
+        return "textos"
+    if type(valor) is list:
+        # Una red: quién se une con quién y, si es un mapa, cuánto hay entre los dos.
+        clases = {tuple(map(type, fila)) if type(fila) is list else None for fila in valor}
+        if clases == {(str, str)}:
+            return "parejas"
+        return "tramos" if clases <= {(str, str, int), (str, str, float)} else None
+    return "diccionario" if type(valor) is dict else None
 
 
 def leer_entrada(escrita):
@@ -776,8 +802,6 @@ def leer_entrada(escrita):
         valor = ast.literal_eval(nodo)
     except ValueError, SyntaxError:
         return escrita, None
-    if isinstance(valor, list) and valor and all(isinstance(x, str) for x in valor):
-        return repr(valor), "textos"
     return repr(valor), "texto" if isinstance(valor, str) else forma(valor)
 
 
@@ -790,7 +814,8 @@ def leer_entradas(entradas, ejemplos):
     for escrita, ejemplo in zip(entradas, ejemplos, strict=True):
         dato, suya = leer_entrada(escrita)
         _, pedida = leer_entrada(ejemplo)
-        vacia = dato == "[]" and pedida == "textos"  # una lista sin nada vale por las dos
+        # Una lista sin nada vale por cualquiera.
+        vacia = dato == "[]" and pedida in ("textos", "parejas", "tramos")
         if suya != pedida and not vacia:
             return [], {"entrada_mala": escrita, "forma": pedida}
         datos.append(dato)

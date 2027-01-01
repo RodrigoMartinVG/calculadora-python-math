@@ -119,6 +119,9 @@ const FORMAS: Record<Forma, string> = {
 	relacion: 'no es una función de dos datos. Escribe algo como lambda x, y: x < y.',
 	texto: 'no es un texto. Escríbelo entre comillas, como "A".',
 	textos: 'no es una lista de textos. Escribe algo como ["Ana", "Leo"], cada uno entre comillas.',
+	parejas: 'no es una lista de parejas. Escribe algo como [["Ana", "Leo"], ["Leo", "Eva"]].',
+	tramos:
+		'no es una lista de tramos. Escribe algo como [["A", "B", 5], ["B", "C", 3]], con un número al final de cada uno.',
 	diccionario: 'no es un diccionario. Para empezar con uno vacío, escribe {}.'
 };
 

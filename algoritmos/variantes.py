@@ -29,6 +29,7 @@ from .etapa_10 import (
     potencia_modular,
 )
 from .etapa_11 import ArbolBusqueda, Cola, Monticulo, Nodo, Pila, desenlazar
+from .etapa_12 import cabe, distancias, recorrer, reinas
 
 
 def mcd_corto(a, b):
@@ -2648,6 +2649,278 @@ def atender_por_llegada(personas):
         urgencia, llegada, nombre = espera.quitar()
         salida.append(nombre)
     return salida
+
+
+def reinas_probando(n):
+    for tablero in permutaciones(list(range(n))):
+        if all(cabe(tablero[:fila], tablero[fila]) for fila in range(n)):
+            return tablero
+    return None
+
+
+def reinas_apuntando(n, puestas, ocupadas):
+    fila = len(puestas)
+    if fila == n:
+        return puestas
+    for columna in range(n):
+        suyas = {("columna", columna), ("suma", fila + columna), ("resta", fila - columna)}
+        if len(suyas & ocupadas) == 0:
+            tablero = reinas_apuntando(n, puestas + [columna], ocupadas | suyas)
+            if tablero is not None:
+                return tablero
+    return None
+
+
+def reinas_revisando(n, puestas):
+    for fila in range(len(puestas)):
+        if not cabe(puestas[:fila], puestas[fila]):
+            return None
+    return reinas(n, puestas)
+
+
+def ataques(puestas, fila, columna):
+    cuantos = 0
+    for otra in range(len(puestas)):
+        if otra != fila:
+            if puestas[otra] == columna or abs(puestas[otra] - columna) == abs(fila - otra):
+                cuantos += 1
+    return cuantos
+
+
+def reinas_arreglando(n, semilla):
+    azar = random.Random(semilla)
+    puestas = [azar.randrange(n) for _ in range(n)]
+    while True:
+        malas = [fila for fila in range(n) if ataques(puestas, fila, puestas[fila]) > 0]
+        if len(malas) == 0:
+            return puestas
+        fila = azar.choice(malas)
+        cuentas = [ataques(puestas, fila, columna) for columna in range(n)]
+        puestas[fila] = azar.choice([c for c in range(n) if cuentas[c] == min(cuentas)])
+
+
+def grafo_buscando(conexiones):
+    red = {}
+    for pareja in conexiones:
+        for quien in pareja:
+            if quien not in red:
+                red[quien] = []
+                for uno, otro in conexiones:
+                    if uno == quien:
+                        red[quien].append(otro)
+                    if otro == quien:
+                        red[quien].append(uno)
+    return red
+
+
+def grafo_en_tabla(conexiones):
+    nombres = []
+    for pareja in conexiones:
+        for nombre in pareja:
+            if nombre not in nombres:
+                nombres.append(nombre)
+    tabla = [[0] * len(nombres) for _ in nombres]
+    for uno, otro in conexiones:
+        fila, columna = nombres.index(uno), nombres.index(otro)
+        tabla[fila][columna] = tabla[columna][fila] = 1
+    return nombres, tabla
+
+
+def grafo_sin_repetir(conexiones):
+    red = {}
+    for uno, otro in conexiones:
+        red.setdefault(uno, set()).add(otro)
+        red.setdefault(otro, set()).add(uno)
+    return red
+
+
+def grafo_con_todos(nombres, conexiones):
+    red = {nombre: [] for nombre in nombres}
+    for uno, otro in conexiones:
+        red[uno].append(otro)
+        red[otro].append(uno)
+    return red
+
+
+def distancias_por_dias(red, inicio):
+    lejos = {inicio: 0}
+    hoy = [inicio]
+    while len(hoy) > 0:
+        manana = []
+        for actual in hoy:
+            for vecino in red[actual]:
+                if vecino not in lejos:
+                    lejos[vecino] = lejos[actual] + 1
+                    manana.append(vecino)
+        hoy = manana
+    return lejos
+
+
+def distancias_corrigiendo(red, inicio):
+    lejos = {inicio: 0}
+    cambia = True
+    while cambia:
+        cambia = False
+        for uno in red:
+            for otro in red[uno]:
+                if uno in lejos and lejos[uno] + 1 < lejos.get(otro, math.inf):
+                    lejos[otro] = lejos[uno] + 1
+                    cambia = True
+    return lejos
+
+
+def distancia_por_los_dos_lados(red, inicio, fin):
+    if inicio == fin:
+        return 0
+    vistos, otros = {inicio}, {fin}
+    borde, otro_borde = {inicio}, {fin}
+    pasos = 0
+    while len(borde) > 0 and len(otro_borde) > 0:
+        if len(borde) > len(otro_borde):
+            vistos, otros = otros, vistos
+            borde, otro_borde = otro_borde, borde
+        borde = {vecino for actual in borde for vecino in red[actual]} - vistos
+        pasos += 1
+        if len(borde & otros) > 0:
+            return pasos
+        vistos = vistos | borde
+    return None
+
+
+def distancias_de_ida(red, inicio):
+    completa = dict(red)
+    for punto in red:
+        for vecino in red[punto]:
+            completa.setdefault(vecino, [])
+    return distancias(completa, inicio)
+
+
+def recorrer_en_anchura(red, inicio):
+    vistos = set()
+    pendientes = ColaQueCrece()
+    pendientes.poner(inicio)
+    while len(pendientes) > 0:
+        actual = pendientes.quitar()
+        if actual not in vistos:
+            vistos.add(actual)
+            yield actual
+            for vecino in red[actual]:
+                pendientes.poner(vecino)
+
+
+def recorrer_llamandose(red, actual, vistos):
+    vistos.add(actual)
+    yield actual
+    for vecino in red[actual]:
+        if vecino not in vistos:
+            yield from recorrer_llamandose(red, vecino, vistos)
+
+
+def componentes_pintando(red):
+    color = {}
+    for punto in red:
+        color[punto] = len(color)
+    cambia = True
+    while cambia:
+        cambia = False
+        for punto in red:
+            for vecino in red[punto]:
+                if color[punto] < color[vecino]:
+                    color[vecino] = color[punto]
+                    cambia = True
+    grupos = {}
+    for punto in red:
+        grupos.setdefault(color[punto], set()).add(punto)
+    return list(grupos.values())
+
+
+def jefe(jefes, punto):
+    while jefes[punto] != punto:
+        jefes[punto] = jefes[jefes[punto]]
+        punto = jefes[punto]
+    return punto
+
+
+def componentes_uniendo(red):
+    jefes = {punto: punto for punto in red}
+    for punto in red:
+        for vecino in red[punto]:
+            jefes[jefe(jefes, vecino)] = jefe(jefes, punto)
+    grupos = {}
+    for punto in red:
+        grupos.setdefault(jefe(jefes, punto), set()).add(punto)
+    return list(grupos.values())
+
+
+def componentes_ida_y_vuelta(red):
+    al_reves = {punto: [] for punto in red}
+    for punto in red:
+        for vecino in red[punto]:
+            al_reves[vecino].append(punto)
+    grupos = []
+    vistos = set()
+    for punto in red:
+        if punto not in vistos:
+            grupo = set(recorrer(red, punto)) & set(recorrer(al_reves, punto))
+            grupos.append(grupo)
+            vistos = vistos | grupo
+    return grupos
+
+
+def dijkstra_sin_monton(red, inicio):
+    lejos = {}
+    apuntados = {inicio: 0}
+    while len(apuntados) > 0:
+        actual = min(apuntados, key=apuntados.get)
+        lejos[actual] = apuntados.pop(actual)
+        for vecino, minutos in red[actual].items():
+            if vecino not in lejos:
+                total = lejos[actual] + minutos
+                apuntados[vecino] = min(total, apuntados.get(vecino, total))
+    return lejos
+
+
+def dijkstra_corrigiendo(red, inicio):
+    lejos = {inicio: 0}
+    for vuelta in range(len(red)):
+        cambia = False
+        for uno in red:
+            for otro, minutos in red[uno].items():
+                if uno in lejos and lejos[uno] + minutos < lejos.get(otro, math.inf):
+                    lejos[otro] = lejos[uno] + minutos
+                    cambia = True
+        if not cambia:
+            return lejos
+    raise ValueError("hay una vuelta que siempre mejora")
+
+
+def dijkstra_hacia(red, inicio, fin, falta):
+    decididos = set()
+    pendientes = Monticulo()
+    pendientes.poner((falta(inicio), 0, inicio))
+    while len(pendientes) > 0:
+        parece, total, actual = pendientes.quitar()
+        if actual == fin:
+            return total
+        if actual not in decididos:
+            decididos.add(actual)
+            for vecino, minutos in red[actual].items():
+                pendientes.poner((total + minutos + falta(vecino), total + minutos, vecino))
+    return None
+
+
+def dijkstra_minuto_a_minuto(red, inicio):
+    lejos = {}
+    llegan = {0: [inicio]}
+    minuto = 0
+    while len(llegan) > 0:
+        for actual in llegan.pop(minuto, []):
+            if actual not in lejos:
+                lejos[actual] = minuto
+                for vecino, minutos in red[actual].items():
+                    llegan.setdefault(minuto + minutos, []).append(vecino)
+        minuto += 1
+    return lejos
 
 
 __all__ = list(DE_VARIANTES)
