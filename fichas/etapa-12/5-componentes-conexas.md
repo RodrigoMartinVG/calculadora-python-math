@@ -332,7 +332,7 @@ pregunta: Una imagen de 200 por 200 puntos, con la mitad claros. ¿Cuánto más 
 una: len(componentes(red))
 otra: int(label(foto)[1])
 crece: foto
-con: 30, 80, 200
+con: 10, 50, 200
 hasta: 400
 importa: import numpy as np
 importa: from scipy.ndimage import label
@@ -340,9 +340,9 @@ prepara: foto = np.random.random((n, n)) < 0.5
 prepara: claros = {(f, c) for f in range(n) for c in range(n) if foto[f, c]}
 prepara: lados = [(-1, 0), (1, 0), (0, -1), (0, 1)]
 prepara: red = {(f, c): [(f + x, c + y) for x, y in lados if (f + x, c + y) in claros] for f, c in claros}
-da: 8 a 200
+da: 0.3 a 200
 al crecer: se dispara
-explicacion: Decenas de veces, y eso sin contar lo que se tarda en hacer la red. Con imágenes pequeñas gana menos, porque preparar el trabajo cuesta siempre lo mismo. Con las de una cámara, de millones de puntos, la tuya no serviría.
+explicacion: Decenas de veces, y eso sin contar lo que se tarda en hacer la red. Con una de 10 por 10 van parecidas, porque preparar el trabajo cuesta siempre lo mismo. Con las de una cámara, de millones de puntos, la tuya no serviría.
 ```
 
 ### Qué límites quita
