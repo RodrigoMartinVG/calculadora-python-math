@@ -205,7 +205,7 @@ ortogonalizar_dos_veces
 
 **Ya sabes** partir una flecha en lo que va en una dirección y lo que no, y que con decimales «nada» hay que compararlo con algo.
 
-**Hoy** cada vez que giras la cámara en un juego en tres dimensiones, sus tres ejes se van torciendo un poco con los redondeos. Cada cierto tiempo, el programa los vuelve a poner a 90 grados así.
+**Hoy** lo usa, por ejemplo, Godot, un programa para hacer videojuegos. Cada vez que algo gira, sus tres ejes se tuercen un poco con los redondeos, y de vez en cuando hay que volver a ponerlos a 90 grados. Para eso trae esta misma función.
 
 ## Variantes
 
@@ -248,7 +248,7 @@ Para poner las flechas a 90 grados no hace falta que midan 1. Si se dejan con el
 ```variante
 funcion: ortogonalizar_sin_raices
 tipo: Otra idea
-mide: sombras quitadas = 6; sombras quitadas = 7
+mide: sombras quitadas = 6; sombras quitadas = 9
 datos: [[8, 6], [0, 5]]; [[1, 1, 0], [0, 1, 1], [1, 0, 1]]; [[1, 2], [2, 4], [0, 1]]
 iguales: len({len(v) for v in vectores}) == 1
 compara: [[round(x, 6) for x in u] for u in una] == [[round(float(x) / float(producto_escalar(u, u)) ** 0.5, 6) for x in u] for u in otra]
@@ -276,6 +276,8 @@ Aquí «nada» es 0 de verdad, y `if any(v)` acierta siempre: no hay que elegir 
 | Los datos son enteros y quieres la respuesta exacta | `ortogonalizar_sin_raices` |
 | Las sombras se miden a la vez en muchos ordenadores | `ortogonalizar_de_golpe`, y otra pasada para corregir |
 | Es para un programa de verdad | `np.linalg.qr`. Es lo que sigue, «En la práctica» |
+
+Cada arreglo cura un fallo, y no el otro. Y si los números son de seis cifras o más, para saber si una flecha sobra usa `ortogonalizar_en_proporcion`: la oficial puede tomar lo que deja el redondeo por una dirección nueva.
 
 ## En la práctica
 
@@ -308,7 +310,7 @@ En `r` están la carretera, que mide 10, y el viento: 3 que empujan y 4 de lado.
 
 No resta sombras. Pone un espejo inclinado y refleja todas las flechas a la vez, hasta que la primera cae justo sobre un eje. Después, otro espejo para la segunda. Un espejo no tuerce nada, así que las direcciones salen siempre a 90 grados, aunque las flechas fueran casi iguales. Lo propuso Alston Householder en 1958.
 
-Y no tira ninguna: si una sobra, se inventa una dirección y deja un 0, o casi, en `r`.
+Y mientras quepan no tira ninguna: si una sobra, se inventa una dirección y deja un 0, o casi, en `r`.
 
 ### Cuánto se gana
 
@@ -418,7 +420,7 @@ def a_que_distancia(casa, a, b):
     return producto_escalar(hasta, base[1])
 ```
 
-En el primero, el pueblo `a` está en el cero y la casa, donde llegaba la punta del viento: es el mismo 4. Un mapa hace esto todo el rato, para saber por qué calle vas cuando el GPS te pone un poco al lado.
+En el primero, el pueblo `a` está en el cero y la casa, donde llegaba la punta del viento: es el mismo 4. El mapa del teléfono hace esto todo el rato, para saber por qué calle vas.
 
 ### Una flecha que salga de la mesa
 
@@ -496,4 +498,4 @@ def ortogonalizar(vectores):
     return base
 ```
 
-Guarda `v` sin dividirla entre su largo. Y no es solo que no midan 1: la sombra de las siguientes se calcula contando con eso, y sale el doble de larga, o diez veces. Un paso que parece de adorno, dejarlo bonito, era la mitad del cálculo. Cuando una cuenta da por hecho algo, busca los datos en los que no se cumple.
+Guarda `v` sin dividirla entre su largo. Y no es solo que no midan 1: la sombra de las siguientes se calcula contando con eso. Si la guardada mide el doble, la sombra sale el doble, y lo que se quita, cuatro veces más largo. Un paso que parece de adorno, dejarlo bonito, era la mitad del cálculo. Cuando una cuenta da por hecho algo, busca los datos en los que no se cumple.

@@ -54,12 +54,12 @@ def cuantos_hablan(grabaciones):
 
 ### La órbita de una luz
 
-Un astro da vueltas en círculo, y se ha visto unas cuantas noches. Cada vez se apuntó dónde estaba, con un poco de error. Escribe `orbita`, que recibe los puntos, y devuelve el círculo que pasa más cerca de todos: `[x, y, radio]`, con el centro y lo que mide de ahí al borde.
+Un astro da vueltas en círculo, y se ha visto unas cuantas noches. Cada vez se apuntó dónde estaba, con un poco de error. Escribe `orbita`, que recibe los puntos, y devuelve el círculo que mejor encaja: `[x, y, radio]`, con el centro y lo que mide de ahí al borde. En un círculo, `x² + y²` es siempre `a · x + b · y + c`, con unos números `a`, `b` y `c` que son los mismos para todos los puntos. Busca los que menos fallan en esa cuenta.
 
 ```problema
 casos: [round(v, 2) for v in orbita([(4, 1), (1, 4), (-2, 1)])] = [1.0, 1.0, 3.0]; [round(v, 2) for v in orbita([(3.1, 0), (2.2, 2.1), (0, 2.9), (-2.1, 2.2), (-3, 0.1)])] = [0.03, -0.1, 3.07]; [round(v, 2) for v in orbita([(13, 2), (12, 6), (8, 8), (4.1, 7)])] = [7.52, 2.57, 5.55]; [round(v, 2) for v in orbita([(6, 2), (2, 6), (-2, 2), (2, -2)])] = [2.0, 2.0, 4.0]
-pista: Este código pone el centro en la media de los puntos. Solo vale si se ha visto la vuelta entera. Con el centro en (`p`, `q`) y radio `r`, los puntos cumplen (x − p)² + (y − q)² = r². Multiplica los cuadrados y deja x² + y² solo a un lado.
-pista: Queda x² + y² = 2p · x + 2q · y + algo. Son tres números que no sabes, y cada punto da una fila: `[x, y, 1]`. De ese «algo» sale el radio: es r² − p² − q².
+pista: Este código pone el centro en la media de los puntos. Solo vale si se ha visto la vuelta entera. Lo que buscas primero son `a`, `b` y `c`, y cada punto da una condición. ¿Qué fila de la tabla es?
+pista: La fila es `[x, y, 1]`, y su medida, `x² + y²`. Con el centro en (`p`, `q`) y radio `r`, los puntos cumplen (x − p)² + (y − q)² = r². Si multiplicas los cuadrados, ves que `a` es 2p, `b` es 2q y `c` es r² − p² − q².
 ```
 
 ```empieza
@@ -78,14 +78,14 @@ def orbita(puntos):
     return [x, y, (resto + x * x + y * y) ** 0.5]
 ```
 
-**Venía de los mínimos cuadrados.** Un círculo no es una recta, y aun así vale. Lo que tiene que ir «en línea recta» son los números que buscas, no los que has medido. Es lo que hizo Gauss con Ceres, con una elipse y en tres dimensiones. En el tercer caso se ha visto menos de media vuelta, y basta para saber dónde está el centro.
+**Venía de los mínimos cuadrados.** Un círculo no es una recta, y aun así vale. Lo que tiene que ir «en línea recta» son los números que buscas, no los que has medido. Así se afinan las órbitas de verdad, con elipses y en tres dimensiones. En el tercer caso se ha visto menos de media vuelta, y basta para saber dónde está el centro. No sale exactamente el círculo que pasa más cerca de todos, pero casi, y sale de una vez.
 
 ### La mejor del torneo
 
-Han jugado todas contra todas. La tabla tiene un 1 donde la de la fila ganó a la de la columna. Varias tienen las mismas victorias, pero **no vale lo mismo ganar a la última que a la primera**. Escribe `la_mejor`, que devuelve el número de la mejor, si la fuerza de cada una es la suma de las fuerzas de las que ha ganado.
+Han jugado todas contra todas. La tabla tiene un 1 donde la de la fila ganó a la de la columna. A todas les ha ganado alguien. Varias tienen las mismas victorias, pero **no vale lo mismo ganar a la última que a la primera**. Escribe `la_mejor`, que devuelve el número de la mejor, si la fuerza de cada una va en proporción a la suma de las fuerzas de las que ha ganado.
 
 ```problema
-casos: la_mejor([[0, 0, 0, 0, 1], [1, 0, 0, 0, 1], [1, 1, 0, 0, 1], [1, 1, 1, 0, 0], [0, 0, 0, 1, 0]]) = 3; la_mejor([[0, 1, 0, 1, 1], [0, 0, 1, 0, 1], [1, 0, 0, 1, 1], [0, 1, 0, 0, 0], [0, 0, 0, 1, 0]]) = 2; la_mejor([[0, 0, 0, 0, 1], [1, 0, 0, 0, 0], [1, 1, 0, 1, 0], [1, 1, 0, 0, 0], [0, 1, 1, 1, 0]]) = 4; la_mejor([[0, 1, 1, 0], [0, 0, 1, 1], [0, 0, 0, 1], [1, 0, 0, 0]]) = 0
+casos: la_mejor([[0, 0, 0, 0, 1], [1, 0, 0, 0, 1], [1, 1, 0, 0, 1], [1, 1, 1, 0, 0], [0, 0, 0, 1, 0]]) = 3; la_mejor([[0, 1, 0, 1, 1], [0, 0, 1, 0, 1], [1, 0, 0, 1, 1], [0, 1, 0, 0, 0], [0, 0, 0, 1, 0]]) = 2; la_mejor([[0, 0, 0, 0, 1], [1, 0, 0, 0, 0], [1, 1, 0, 1, 0], [1, 1, 0, 0, 0], [0, 1, 1, 1, 0]]) = 4; la_mejor([[0, 1, 1, 0], [0, 0, 1, 1], [0, 0, 0, 1], [1, 0, 0, 0]]) = 0; la_mejor([[0, 0, 0, 1, 0, 0], [1, 0, 0, 1, 0, 0], [1, 1, 0, 0, 0, 1], [0, 0, 1, 0, 1, 1], [1, 1, 1, 0, 0, 1], [1, 1, 0, 0, 0, 0]]) = 4
 pista: Este código cuenta victorias y, si hay empate, se queda con la primera. Para saber la fuerza de una hay que saber antes la de las demás. Empieza dándoles la misma a todas, y calcúlalas otra vez. Y otra.
 pista: Sumar las fuerzas de las que has ganado es multiplicar la tabla por la lista de fuerzas. Si lo repites muchas veces, deja de cambiar. Ya tienes una función que lo hace.
 ```
@@ -106,10 +106,10 @@ def la_mejor(gana):
 
 ### A cuántas pulsaciones
 
-Un reloj mide cómo cambia la luz en tu muñeca, con `por_segundo` medidas. Ahí está tu corazón, pero también la respiración, que es más lenta y se nota más, y el ruido. Escribe `pulsaciones`, que devuelve **cuántas veces por minuto late**. Un corazón late entre 40 y 200, los dos incluidos.
+Un reloj mide cómo cambia la luz en tu muñeca, y toma `por_segundo` medidas cada segundo. Ahí está tu corazón, pero también la respiración, que es más lenta y se nota más, y el ruido. Escribe `pulsaciones`, que devuelve **cuántas veces por minuto late**. Un corazón late entre 40 y 200, los dos incluidos.
 
 ```problema
-casos: pulsaciones([0, 5, 8, 5, 2, 1, 3, 10, 12, 13, 8, 4, 4, 7, 9, 11, 8, 3, -2, -3, 1, 2, 3, -3, -9, -12, -11, -6, -4, -5, -9, -13, -13, -10, -5, -2, -2, -6, -8, -5], 8) = 72.0; pulsaciones([0, 6, 6, 2, 9, 13, 8, 3, 4, 7, -1, -8, -5, -3, -9, -14, -8, -2, -5, -7, 1, 6, 6, 3, 8, 12, 8, 4, 5, 7, 0, -7, -5, -4, -9, -14, -8, -3, -6, -7], 8) = 120.0; pulsaciones([0, 2, 3, 0, -2, -3, -2, 2, 2, 2, -2, -4, -2, 1, 2, 2, 0, -2, -3, -1, 3, 2, 2, -2, -4, -2, 1, 4, 1, 0, -2, -3], 8) = 75.0; pulsaciones([0, 9, 5, 2, 11, 10, -3, -4, 0, -6, -15, -7, 1, -3, -3, 9, 11, 3, 5, 9, 1, -10, -4, -3, -12, -11, 2, 5, -2, 6, 14, 6, -1, 3, 2, -10, -11, -3, -5, -9], 4) = 66.0; pulsaciones([5, 3, -2, -5, -3, 2], 4) = 40.0; pulsaciones([0, 5, -1, 4, 8, 2, 6, 9, 3, 6, 9, 1, 4, 6, -2, 0, 2, -6, -4, -1, -9, -6, -3, -9, -6, -2, -8, -4, 1, -5], 10) = 200.0
+casos: pulsaciones([0, 5, 8, 5, 2, 1, 3, 10, 12, 13, 8, 4, 4, 7, 9, 11, 8, 3, -2, -3, 1, 2, 3, -3, -9, -12, -11, -6, -4, -5, -9, -13, -13, -10, -5, -2, -2, -6, -8, -5], 8) = 72.0; pulsaciones([0, 6, 6, 2, 9, 13, 8, 3, 4, 7, -1, -8, -5, -3, -9, -14, -8, -2, -5, -7, 1, 6, 6, 3, 8, 12, 8, 4, 5, 7, 0, -7, -5, -4, -9, -14, -8, -3, -6, -7], 8) = 120.0; pulsaciones([0, 2, 3, 0, -2, -3, -2, 2, 2, 2, -2, -4, -2, 1, 2, 2, 0, -2, -3, -1, 3, 2, 2, -2, -4, -2, 1, 4, 1, 0, -2, -3], 8) = 75.0; pulsaciones([0, 9, 5, 2, 11, 10, -3, -4, 0, -6, -15, -7, 1, -3, -3, 9, 11, 3, 5, 9, 1, -10, -4, -3, -12, -11, 2, 5, -2, 6, 14, 6, -1, 3, 2, -10, -11, -3, -5, -9], 4) = 66.0; pulsaciones([5, 3, -2, -5, -3, 2], 4) = 40.0; pulsaciones([0, 5, -1, 4, 8, 2, 6, 9, 3, 6, 9, 1, 4, 6, -2, 0, 2, -6, -4, -1, -9, -6, -3, -9, -6, -2, -8, -4, 1, -5], 10) = 200.0; pulsaciones([6, -1, 5, 4, -5, 3, -11, 5, -3, 6, 4, -2, 3, -11, 4, -6, 7, 3, 1, 4, -10, 3, -8, 7, 1, 3, 4, -8, 3, -10], 10) = 80.0
 pista: Este código encuentra lo que más se nota, que casi siempre es la respiración. Hay que dejar fuera los ritmos que no pueden ser un corazón.
 pista: La onda que da `k` vueltas en `n` medidas da `60 * k * por_segundo / n` por minuto. Quédate con las que estén entre 40 y 200, y busca ahí la más fuerte.
 ```
@@ -133,12 +133,12 @@ def pulsaciones(senal, por_segundo):
 
 ### Cuánto abrir cada radiador
 
-Cada radiador calienta mucho su habitación, y un poco las de al lado. La tabla tiene una fila por habitación y una columna por radiador: cuántos grados sube esa habitación por cada punto que se abre. Escribe `cuanto_abrir`, que recibe la tabla, los grados que hace fuera y los que quieres en cada habitación, y devuelve cuánto hay que abrir cada uno, con un decimal. Si no se puede, `None`.
+Cada radiador calienta mucho su habitación, y un poco las de al lado. La tabla tiene una fila por habitación y una columna por radiador: cuántos grados sube esa habitación por cada punto que se abre. Escribe `cuanto_abrir`, que recibe la tabla, los grados que hace fuera y los que quieres en cada habitación, y devuelve cuánto hay que abrir cada uno, con un decimal. Si alguno tuviera que enfriar, `None`.
 
 ```problema
-casos: cuanto_abrir([[4, 1], [1, 4]], 10, [20, 20]) = [2.0, 2.0]; cuanto_abrir([[0, 2], [3, 1]], 5, [21, 20]) = [2.3, 8.0]; cuanto_abrir([[4, 1], [1, 4]], 10, [30, 12]) = None; cuanto_abrir([[4, 1, 0], [1, 3, 1], [0, 1, 5]], 0, [20, 21, 20]) = [3.8, 4.7, 3.1]; cuanto_abrir([[2, 1], [1, 2]], 8, [20, 14]) = [6.0, 0.0]
+casos: cuanto_abrir([[4, 1], [1, 4]], 10, [20, 20]) = [2.0, 2.0]; cuanto_abrir([[0, 2], [3, 1]], 5, [21, 20]) = [2.3, 8.0]; cuanto_abrir([[4, 1], [1, 4]], 10, [30, 12]) = None; cuanto_abrir([[4, 1, 0], [1, 3, 1], [0, 1, 5]], 0, [20, 21, 20]) = [3.8, 4.7, 3.1]; cuanto_abrir([[2, 1], [1, 2]], 8, [20, 14]) = [6.0, 0.0]; cuanto_abrir([[3, 1], [1, 3]], 5, [10, 20]) = [0.0, 5.0]
 pista: Este código solo piensa en el radiador de cada habitación, como si los demás no calentaran nada. Aquí todo depende de todo: es un sistema de ecuaciones. ¿Cuántos grados tienen que poner entre todos en cada habitación?
-pista: Los que quieres, menos los que ya hace fuera. En el segundo caso hay un 0 el primero, así que no vale cualquier forma de resolverlo. Y cuando tengas los números, míralos: ¿qué significaría abrir un radiador −1?
+pista: Los que quieres, menos los que ya hace fuera. En el segundo caso hay un 0 el primero, así que no vale cualquier forma de resolverlo. Y cuando tengas los números, míralos: ¿qué significaría abrir un radiador −1? ¿Y si sale −0,0000000000000003?
 ```
 
 ```empieza
@@ -150,9 +150,9 @@ def cuanto_abrir(tabla, fuera, quiero):
 def cuanto_abrir(tabla, fuera, quiero):
     faltan = [grados - fuera for grados in quiero]
     abrir = resolver_estable(tabla, faltan)
-    if min(abrir) < 0:
+    if min(abrir) < -1e-9:
         return None
-    return [round(x, 1) for x in abrir]
+    return [max(0.0, round(x, 1)) for x in abrir]
 ```
 
-**Venía del pivoteo parcial.** Lo nuevo es la última pregunta. El sistema siempre contesta: en el tercer caso dice que el segundo radiador tiene que **enfriar**. La cuenta está bien, y la respuesta no sirve. Un sistema de ecuaciones no sabe que habla de radiadores, y eso lo tienes que mirar tú.
+**Venía del pivoteo parcial.** En el último caso, el primer radiador tiene que quedarse cerrado. Por el redondeo sale un poquito menos que 0, y mirar solo si es negativo contestaría que no se puede. Lo nuevo es la última pregunta. El sistema siempre contesta: en el tercer caso dice que el segundo radiador tiene que **enfriar**. La cuenta está bien, y la respuesta no sirve. Un sistema de ecuaciones no sabe que habla de radiadores, y eso lo tienes que mirar tú.

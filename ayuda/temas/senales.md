@@ -52,7 +52,7 @@ print(hercios[mas_fuertes])
 
 ## Cada cuánto se repite algo
 
-No hace falta que sea un sonido. Aquí son las ventas de ocho semanas. Se quita la media, para que no tape lo demás, y se mira qué onda es la mayor: las medidas entre sus vueltas es cada cuánto se repite.
+No hace falta que sea un sonido. Aquí son las ventas de ocho semanas enteras. Se quita la media, para que no tape lo demás, y se mira qué onda es la mayor. Las medidas divididas entre sus vueltas dicen cada cuánto se repite. Con dos días buenos por semana puede salir 3,5.
 
 ```python
 import numpy as np

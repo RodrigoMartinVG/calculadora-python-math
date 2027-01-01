@@ -1809,7 +1809,7 @@ Los números de una fórmula son números, y las letras, textos. Solo las cuenta
 
 **Pregunta de apertura.** ¿Cómo se saca una respuesta fiable de datos con ruido y redondeo?
 
-**Presentación.** El 1 de enero de 1801, desde un observatorio de Palermo, se vio un punto de luz que no estaba en ningún mapa. Se movía: era un planeta pequeño, Ceres. Se pudo seguir 41 días, y se perdió detrás del Sol. ¿Dónde buscarlo cuando volviera a verse? Solo había unas pocas medidas, hechas a mano y ninguna exacta. Carl Friedrich Gauss, con 24 años, calculó una órbita que no pasaba justo por ninguna de ellas, y que se equivocaba lo menos posible con todas. En diciembre, Ceres estaba donde había dicho. Hasta ahora los datos de las fichas eran exactos. Los de verdad no lo son, y los decimales del ordenador, tampoco. Aquí se aprende a sacar algo en claro de los dos.
+**Presentación.** El 1 de enero de 1801, desde un observatorio de Palermo, se vio un punto de luz que no estaba en ningún mapa. Se movía: era un planeta pequeño, Ceres. Se pudo seguir 41 días, y se perdió detrás del Sol. ¿Dónde buscarlo cuando volviera a verse? Solo había unas pocas medidas, hechas a mano y ninguna exacta. Carl Friedrich Gauss, con 24 años, partió de tres de ellas y fue corrigiendo la órbita hasta que encajó lo mejor posible con todas. En diciembre, Ceres estaba donde había dicho. Hasta ahora los datos de las fichas eran exactos. Los de verdad no lo son, y los decimales del ordenador, tampoco. Aquí se aprende a sacar algo en claro de los dos.
 
 **Problema de cierre.** En una grabación de un octavo de segundo suenan tres notas a la vez. ¿Cuáles?
 
@@ -1946,5 +1946,5 @@ Los números de una fórmula son números, y las letras, textos. Solo las cuenta
 - **En la práctica:** `scipy.fft`, y `fftconvolve`.
 - **Se mide:** la tuya y la de NumPy.
 - **Una costumbre:** probar todos los tamaños, y no solo los cómodos.
-- **Resolver:** qué nota suena en cada momento (`melodia`), de cuántas formas suman los dados (`formas_de_sumar`), volver atrás deprisa (`recuperar_deprisa`) y cuánto hay que correr una grabación para que encaje con otra (`cuanto_correr`).
+- **Resolver:** qué nota suena en cada momento (`melodia`), las barras que saltan en un programa de música (`barras`), volver atrás deprisa (`recuperar_deprisa`) y cuánto hay que correr una grabación para que encaje con otra (`cuanto_correr`).
 - **Rómpelo:** se olvida de que la segunda mitad resta.

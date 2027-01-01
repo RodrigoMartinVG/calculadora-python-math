@@ -30,7 +30,7 @@ Para saber cuánto hay de cada una, **compárala con la señal**: multiplica los
 - La lenta: 6 + 0 − 0 + 0 = 6
 - La rápida: 6 − 1 + 0 − 1 = 4
 
-Hay de las tres. De verdad: esa señal la hice yo con 2 de la quieta, 3 de la lenta y 1 de la rápida. Súmalas y verás.
+Hay de las tres. De verdad: esa señal la hice yo con 2 de la quieta, 3 de la lenta y 1 de la rápida. Súmalas y verás. Con cuatro medidas, el 8 y el 4 se dividen entre 4, y el 6, entre 2. Por qué la lenta se divide entre menos sale en «Entender».
 
 **Ahora tú.** La señal es 5, −5, 5, −5. Compárala con las tres. ¿Qué lleva dentro?
 
@@ -122,7 +122,7 @@ fallo: Mira la señal: arriba, abajo y arriba otra vez. Eso es una vuelta, como 
 
 **Por qué se anula lo que no toca.** Cuando el punto está a la derecha, lo que se mide empuja hacia la derecha. Media vuelta después, hacia la izquierda. Si la señal también se ha dado la vuelta, los dos empujones van al mismo sitio. Si no, uno deshace el otro.
 
-**Qué dice cada número.** En la señal del ejemplo puse 10 de la onda de una vuelta y 6 de la de tres, y redondeé. Salen 40,49 y 23,51. Una onda de altura 10, medida 8 veces, da más o menos 10 × 8 ÷ 2. La mitad, porque la otra mitad está en el lugar 7.
+**Qué dice cada número.** En la señal del ejemplo puse 10 de la onda de una vuelta y 6 de la de tres, y redondeé. Salen 40,49 y 23,51. Una onda de altura 10, medida 8 veces, da más o menos 10 × 8 ÷ 2. La mitad, porque la otra mitad está en el lugar 7. La quieta y la más rápida no tienen otra mitad en ningún sitio, así que de esas sale la altura por 8.
 
 **Por qué sale todo dos veces.** El lugar 7 es igual que el 1, y el 5 que el 3. No hay más ondas: con 8 medidas, dar 7 vueltas hacia un lado se ve igual que dar una hacia el otro. Por eso solo se mira la primera mitad.
 
@@ -414,11 +414,11 @@ Cuatro problemas, de menos a más, y al final una función con un fallo, para ro
 
 ### Cada cuántos días se repite
 
-Tienes lo que ha vendido una panadería cada día. Escribe `cada_cuantos_dias`, que devuelve **cada cuántos días se repite** lo que más se nota.
+Tienes lo que ha vendido una panadería cada día. Escribe `cada_cuantos_dias`, que devuelve **cada cuántos días se repite** lo que más se nota. Los datos son vueltas enteras de lo que se repite: dos semanas, y no diez días.
 
 ```problema
 clase: Usarlo
-casos: cada_cuantos_dias([12, 14, 13, 18, 25, 30, 20, 13, 13, 15, 17, 26, 31, 19]) = 7.0; cada_cuantos_dias([10, 12, 20, 11, 9, 21, 10, 13, 19, 11, 12, 22]) = 3.0; cada_cuantos_dias([5, 7, 9, 7, 5, 3, 1, 3, 5, 7, 9, 7, 5, 3, 1, 3]) = 8.0; cada_cuantos_dias([20, 24, 26, 25, 21, 16, 12, 9, 8, 10, 14, 18]) = 12.0; cada_cuantos_dias([3, 9, 4, 8, 2, 9, 3, 10]) = 2.0
+casos: cada_cuantos_dias([12, 14, 13, 18, 25, 30, 20, 13, 13, 15, 17, 26, 31, 19]) = 7.0; cada_cuantos_dias([10, 12, 20, 11, 9, 21, 10, 13, 19, 11, 12, 22]) = 3.0; cada_cuantos_dias([5, 7, 9, 7, 5, 3, 1, 3, 5, 7, 9, 7, 5, 3, 1, 3]) = 8.0; cada_cuantos_dias([20, 24, 26, 25, 21, 16, 12, 9, 8, 10, 14, 18, 20, 24, 26, 25, 21, 16, 12, 9, 8, 10, 14, 18]) = 12.0; cada_cuantos_dias([3, 9, 4, 8, 2, 9, 3, 10]) = 2.0
 pista: Este código mira cuántos días hay entre los dos mejores. Basta con que uno de los buenos no sea el mejor para que se equivoque.
 pista: Busca la onda más fuerte, sin contar la de 0 vueltas, y solo hasta la mitad: `range(1, n // 2 + 1)`. Si da `k` vueltas en `n` días, cada una dura `n / k`.
 ```
@@ -437,7 +437,7 @@ def cada_cuantos_dias(ventas):
     return n / fuerte
 ```
 
-Con esto se encuentran planetas que nadie ha visto: la luz de una estrella baja un poco cada cierto tiempo, y ese tiempo es lo que tarda el planeta en dar la vuelta.
+Una panadería con dos días buenos por semana puede dar 3,5: son dos ondas por semana, y a veces esa se nota más que la de siete días. Con una idea parecida se encuentran planetas que nadie ha visto: la luz de una estrella baja un poco cada cierto tiempo, y ese tiempo es lo que tarda el planeta en dar la vuelta.
 
 ### Qué tecla se ha pulsado
 
@@ -491,7 +491,7 @@ def quitar_zumbido(senal, k):
     return [vuelta[-i].real / n for i in range(n)]
 ```
 
-El zumbido de los enchufes da 50 vueltas por segundo en casi todo el mundo, y 60 en casi toda América. Se cuela en las grabaciones, y también en los electrocardiogramas. Se quita así.
+El zumbido de los enchufes da 50 vueltas por segundo en casi todo el mundo, y 60 en gran parte de América. Se cuela en las grabaciones, y también en los electrocardiogramas. Se quita así.
 
 ### Cuánto tarda el eco
 
@@ -516,7 +516,7 @@ def cuanto_tarda_el_eco(senal):
     return max(range(1, len(senal) // 2 + 1), key=lambda d: parecidos[d].real)
 ```
 
-Si sabes cuánto tarda, sabes lo lejos que está la pared. Lo hacen los murciélagos, los barcos para ver el fondo y los sensores de aparcar de los coches. Un grito que se repite a sí mismo, como «aaaa», da problemas: se parece a sí mismo enseguida. Por eso los murciélagos no gritan siempre la misma nota.
+Si sabes cuánto tarda, sabes lo lejos que está la pared. Lo hacen los murciélagos, los barcos para ver el fondo y los sensores de aparcar de los coches. Pero no siempre se acierta. Un grito que se parece a sí mismo, como «aaaa», gana a su propio eco, y con gritos muy cortos pasa a menudo. Por eso los murciélagos no gritan siempre la misma nota.
 
 ### Una vuelta entera
 

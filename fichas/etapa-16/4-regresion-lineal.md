@@ -109,7 +109,7 @@ fallo: {"Está justo en el medio. Si se mueve, la recta entera sube o baja, pero
 
 **Por qué los de las puntas mandan tanto.** Un dato lejos del centro se multiplica por más. El del medio no cuenta nada para la cuesta; el de la punta, muchísimo. Es una palanca: con el mismo empujón, cuanto más lejos del apoyo, más se mueve.
 
-**Es la ficha anterior.** Cada viaje es una medida con dos incógnitas: las puertas entran una vez y cada piso, otra. Las filas serían `[1, 1]`, `[1, 2]`, `[1, 3]`… Como la tabla siempre es así, las dos ecuaciones se resuelven una sola vez, con letras, y queda esto.
+**Es la ficha anterior.** Cada viaje es una medida con dos incógnitas: las puertas cuentan una vez, y lo de cada piso, tantas como pisos. Las filas serían `[1, 1]`, `[1, 2]`, `[1, 3]`… Como la tabla siempre es así, las dos ecuaciones se resuelven una sola vez, con letras, y queda esto.
 
 **Por qué se llama regresión.** En 1886, Francis Galton comparó la altura de padres e hijos. Los hijos de padres muy altos eran altos, pero no tanto: volvían un poco hacia la media. Lo llamó «regresión hacia la mediocridad». La palabra se quedó, aunque casi nunca se usa ya para eso.
 
@@ -224,7 +224,7 @@ pista: `a * b` de cada pareja, y todo junto.
 explicacion: 4 + 10 + 27. Con cinco números así, no hace falta recordar ningún dato.
 ```
 
-Ejecuta más líneas, pero cada dato se mira una vez y se olvida. Así puede ajustar una recta un reloj de pulsera que no tiene sitio para guardar nada. Tiene un peligro, el de la primera ficha: si las `x` son números enormes y muy parecidos, como los años, resta dos números gigantes casi iguales.
+Ejecuta más líneas, pero cada dato se mira una vez y se olvida. Así puede ajustar una recta un reloj de pulsera que no tiene sitio para guardar nada. Tiene un peligro, el de la primera ficha: si las `x` son números enormes y muy parecidos, resta dos números gigantes casi iguales. Pasa con las horas, que un ordenador guarda como los segundos que han pasado desde 1970. Se arregla restándole a todas la primera.
 
 ### Con la ficha anterior
 
@@ -291,7 +291,7 @@ print(round(theilslopes(segundos, pisos).slope, 2))
 `np.polyfit()`: Los números del polinomio que mejor pasa entre unos puntos. El último dato es el grado: 1 es una recta, 2 una parábola. Empieza por el que multiplica a la potencia más alta: aquí, la cuesta va primero.
 `from scipy.stats import linregress, theilslopes`: Dos maneras de buscar una recta. `linregress` es la de esta ficha. `theilslopes` es la de las medianas, y recibe primero las `y`.
 `.slope`: La cuesta de la recta. También está `.intercept`, dónde empieza.
-`.stderr`: Lo que se puede equivocar la cuesta, hacia un lado o hacia el otro.
+`.stderr`: Lo que suele equivocarse la cuesta. Más o menos dos de cada tres veces se equivoca menos que eso. Con solo cinco datos, para estar casi seguro hay que contar con el triple.
 ```
 
 La cuesta es 2,1, más o menos 0,25. Con cinco viajes no se puede decir más. Si alguien te da una cuesta sin el «más o menos», pregúntaselo.
@@ -303,7 +303,7 @@ La cuesta es 2,1, más o menos 0,25. Con cinco viajes no se puede decir más. Si
 ### Cuánto se gana
 
 ```ventaja
-pregunta: Con 10 000 puntos, ¿cuánto más rápida será `np.polyfit`?
+pregunta: Con 10 000 puntos, ¿cuánto más rápida será `np.polyfit`?
 una: [round(v, 6) for v in reversed(ajustar_recta(x, y))]
 otra: np.polyfit(x, y, 1).round(6).tolist()
 margen: 0.00001
@@ -317,13 +317,13 @@ prepara: x = [random.uniform(0, 9) for _ in range(n)]
 prepara: y = [3 + 2 * v + random.uniform(-1, 1) for v in x]
 da: 1 a 50
 al crecer: se detiene
-explicacion: La tuya mira cada punto una vez. No hay mucho que ganar.
+explicacion: La tuya solo pasa tres veces por los datos. No hay mucho que ganar.
 ```
 
 ### Qué límites quita
 
 ```destinos
-ajustar_recta([1, 2, 3, 4, 5, 6, 7, 8], [4, 6, 7, 10, 13, 14, 16, 190]) = (-41.21428571428571, 16.38095238095238) → float(theilslopes([4, 6, 7, 10, 13, 14, 16, 190], [1, 2, 3, 4, 5, 6, 7, 8]).slope) = 2.125 | Desaparece | Con las medianas. `polyfit` y `linregress` se dejan engañar igual que la tuya.
+ajustar_recta([1, 2, 3, 4, 5, 6, 7, 8], [4, 6, 7, 10, 13, 14, 16, 190]) = (-41.21428571428571, 16.38095238095238) → float(theilslopes([4, 6, 7, 10, 13, 14, 16, 190], [1, 2, 3, 4, 5, 6, 7, 8]).slope) = 2.125 | Desaparece | Con las medianas. Hay 28 parejas, así que en medio quedan dos: SciPy hace la media, y la tuya se queda con una, 2,25. `polyfit` y `linregress` se dejan engañar igual que la tuya.
 ajustar_recta([0, 1, 2, 3, 4], [1, 2, 4, 8, 16]) = (-1.0, 3.6) → np.polyfit([0, 1, 2, 3, 4], [1, 2, 4, 8, 16], 1).round(6).tolist() = [3.6, -1.0] | Sigue | Le pides una recta y te da una recta. Que eso tenga sentido es cosa tuya.
 ```
 
@@ -374,7 +374,7 @@ La misma recta. Gira la cabeza y mira los dibujos: en el primero, lo que sobra v
 
 ### Cuándo escribir la tuya
 
-Son ocho líneas. Dentro de un programa que no usa NumPy, no compensa traerlo solo para esto.
+Son nueve líneas. Dentro de un programa que no usa NumPy, no compensa traerlo solo para esto.
 
 ## Resolver
 
@@ -434,7 +434,7 @@ En el tercer caso da 28,77: las cinco menos cuarto de la madrugada del día sigu
 
 ### Cuánto explica la recta
 
-Una recta pasa cerca de los puntos, y otra, lejísimos. Escribe `cuanto_explica`, que devuelve 1 si la recta acierta en todos y 0 si no ayuda nada. Compara dos sumas de cuadrados: la de lo que falla **la recta** y la de lo que fallaría decir siempre **la media**. Si la recta falla una cuarta parte, explica las otras tres.
+Una recta pasa cerca de los puntos, y otra, lejísimos. Escribe `cuanto_explica`, que devuelve 1 si la recta acierta en todos y 0 si no ayuda nada. Compara dos sumas de cuadrados: la de lo que falla **la recta** y la de lo que fallaría decir siempre **la media**. Si la recta falla una cuarta parte, explica las otras tres. Las `y` no son todas iguales.
 
 ```problema
 clase: Combinarlo
@@ -462,7 +462,7 @@ Se escribe R², y sale en casi todos los artículos. En el ascensor, los pisos e
 
 ### El dato que más la tuerce
 
-Antes de creerte una recta, conviene saber si depende de un solo dato. Escribe `el_que_mas_tuerce`, que devuelve la posición de aquel que, al quitarlo, **más cambia la cuesta**.
+Antes de creerte una recta, conviene saber si depende de un solo dato. Escribe `el_que_mas_tuerce`, que devuelve la posición de aquel que, al quitarlo, **más cambia la cuesta**. Quites el que quites, quedan datos en dos sitios por lo menos.
 
 ```problema
 clase: Combinarlo

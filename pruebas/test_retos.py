@@ -186,7 +186,13 @@ IGUALES_PROBLEMAS = {
     # Otra vez el espejo.
     "melodia": {"range(1, largo // 2 + 1) → range(1, largo // 2 + 2)"},
     # La onda que va después de la mitad es el espejo de otra que ya se ha mirado.
-    "cada_cuantos_dias": {"range(1, n // 2 + 1) → range(1, n // 2 + 2)"},
+    # Lo que se repite sale dos veces por lo menos: con una sola vuelta no hay nada que mirar.
+    "cada_cuantos_dias": {
+        "range(1, n // 2 + 1) → range(1, n // 2 + 2)",
+        "range(1, n // 2 + 1) → range(2, n // 2 + 1)",
+    },
+    # Es un margen para el redondeo: nada cae justo en él.
+    "cuanto_abrir": {"min(abrir) < -1e-09 → min(abrir) <= -1e-09"},
     "cuanto_tarda_el_eco": {"range(1, len(senal) // 2 + 1) → range(1, len(senal) // 2 + 2)"},
     # Después de tantas vueltas la flecha ya no se mueve: una más o una menos da lo mismo.
     "parte_de_pollos": {

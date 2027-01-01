@@ -115,7 +115,7 @@ fallo: Mira `senal[::2]`: desde el principio, de dos en dos.
 
 **Ya conocías la idea.** Mergesort partía la lista, ordenaba cada mitad y las juntaba. Allí también eran tantos pisos como veces se puede partir por la mitad.
 
-**De dónde sale.** James Cooley y John Tukey la publicaron en 1965. Uno de los motivos era militar: reconocer explosiones nucleares escuchando cómo temblaba el suelo, sin tener que ir a mirar. Años después se encontró que Gauss la había usado ya en 1805, para la órbita de los asteroides. No le dio importancia, y se quedó entre sus papeles, en latín, 160 años.
+**De dónde sale.** James Cooley y John Tukey la publicaron en 1965. Uno de los motivos era militar: reconocer explosiones nucleares escuchando cómo temblaba el suelo, sin tener que ir a mirar. Años después se encontró que Gauss la había usado ya en 1805, para la órbita de los asteroides. No le dio importancia. Se publicó en latín cuando ya había muerto, y pasó desapercibido.
 
 ```lineas
 1: `cmath`, para el punto que da vueltas.
@@ -142,7 +142,7 @@ fallo: Mira `senal[::2]`: desde el principio, de dos en dos.
 
 ## Cambiar
 
-Multiplicar dos polinomios es multiplicar todo por todo. (1 + 2x)(3 + 4x) es 3 + 10x + 8x². Pero si los pasas a notas, basta con multiplicar **nota con nota**, y volver. Con polinomios largos es muchísimo más rápido.
+Multiplicar dos polinomios, aquí de números enteros, es multiplicar todo por todo. (1 + 2x)(3 + 4x) es 3 + 10x + 8x². Pero si los pasas a notas, basta con multiplicar **nota con nota**, y volver. Con polinomios largos es muchísimo más rápido.
 
 Este código lo hace, y le falta una cosa. Una señal da la vuelta: después de la última medida viene la primera. Y como el resultado es más largo que los dos, lo que no cabe cae encima del principio. **Hazle sitio**: rellena los dos con ceros hasta que quepa el resultado, `len(p) + len(q) - 1`, y el total sea 1, 2, 4, 8…
 
@@ -182,7 +182,7 @@ Un número también es un polinomio: 345 es 5 + 4 × 10 + 3 × 10². Los récord
 fft([]) = [] | Correcto. Sin medidas no hay ondas.
 fft([5]) = [5] | Correcto. Una medida es su propia nota.
 [round(abs(x), 3) for x in fft([1, 0, 0, 0])] = [1.0, 1.0, 1.0, 1.0] | Correcto. Un golpe seco lleva todas las ondas por igual. Por eso una palmada sirve para probar cómo suena una sala.
-[round(abs(x), 3) for x in fft([1, 2, 3])] = [6.0, 2.0, 0] | Falla. Son 6, 1,732 y 1,732. Con tres medidas no hay dos mitades iguales: una se pierde, y no avisa.
+[round(abs(x), 3) for x in fft([1, 2, 3])] = [6.0, 2.0, 0] | Falla. Son 6; 1,732 y 1,732. Con tres medidas no hay dos mitades iguales: una se pierde, y no avisa.
 ```
 
 ```arreglo
@@ -219,7 +219,7 @@ Los giros se repiten: los de cada piso están también en el de arriba. Aquí se
 ```variante
 funcion: fft_con_tabla
 tipo: Escrita de otra forma
-mide: giros que calcula = 11; giros que calcula = 5
+mide: giros que calcula = 11; giros que calcula = 7
 datos: [6, 1, 0, 1]; [16, 3, 0, -3, -16, -3, 0, 3]; [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
 iguales: len(senal) in [1, 2, 4, 8, 16]
 compara: len(una) == len(otra) and all(abs(x - y) < 1e-9 for x, y in zip(una, otra))
@@ -235,7 +235,7 @@ pista: La tabla solo tiene los de la última vuelta, la de arriba.
 explicacion: 8 parejas, 8 giros. En los pisos de abajo se usan uno de cada dos, uno de cada cuatro…
 ```
 
-Calcular un giro es mucho más caro que multiplicar, así que en C esto se nota. En Python no: lo que se ahorra en giros se va en organizarse. Los programas de verdad guardan la tabla de una vez para otra, porque casi siempre se pide el mismo tamaño.
+Calcular un giro es mucho más caro que multiplicar, así que en C esto se nota. En Python no: lo que se ahorra en giros se va en organizarse. Muchos programas guardan la tabla de una vez para otra, porque casi siempre se pide el mismo tamaño.
 
 ### Sin llamarse a sí misma
 
@@ -244,7 +244,7 @@ Empieza por abajo: cada medida es un grupo de una nota. Se juntan los grupos de 
 ```variante
 funcion: fft_sin_llamadas
 tipo: Otra idea
-mide: llamadas a fft = 4; veces que junta = 5
+mide: llamadas a fft = 4; veces que junta = 6
 datos: [6, 1, 0, 1]; [16, 3, 0, -3, -16, -3, 0, 3]; [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
 iguales: len(senal) in [2, 4, 8, 16]
 compara: len(una) == len(otra) and all(abs(x - y) < 1e-9 for x, y in zip(una, otra))
@@ -300,8 +300,8 @@ La voz, su primer eco a la mitad de fuerza y el segundo a la cuarta parte, todo 
 ### Qué hace distinto
 
 - Vale para **cualquier cantidad**. Además de por la mitad, sabe partir en tres, en cinco y en siete. Y si el largo es un número primo, tiene otro truco.
-- Lleva la tabla de giros, y la guarda para la próxima vez.
-- No se llama a sí misma hasta el final: cuando los trozos son pequeños, los hace de golpe.
+- Calcula los giros una sola vez, antes de empezar, como `fft_con_tabla`.
+- No se llama a sí misma: va de abajo arriba, como `fft_sin_llamadas`.
 
 ### Cuánto se gana
 
@@ -319,7 +319,7 @@ prepara: random.seed(1)
 prepara: senal = [random.random() for _ in range(n)]
 da: 3 a 200
 al crecer: se dispara
-explicacion: La idea es la misma, así que esto es solo la diferencia entre Python y C. En la ficha anterior la distancia crecía sin parar, porque allí cambiaba la idea.
+explicacion: La idea es la misma: esto es solo la diferencia entre Python y C. Al principio crece, porque con pocas medidas cuesta más llamar a NumPy que hacer la cuenta. Pero se queda en decenas. En la ficha anterior crecía sin parar, porque allí cambiaba la idea.
 ```
 
 ### Qué límites quita
@@ -360,7 +360,7 @@ Cuatro problemas, de menos a más, y al final una función con un fallo, para ro
 
 ### Qué nota suena en cada momento
 
-Una transformada de toda una canción dice qué notas hay, y no **cuándo**. Se arregla partiéndola en trozos. Escribe `melodia`, que recibe la señal y lo que mide cada trozo, y devuelve cuántas vueltas da la onda más fuerte de cada uno.
+Una transformada de toda una canción dice qué notas hay, y no **cuándo**. Se arregla partiéndola en trozos. Escribe `melodia`, que recibe la señal y lo que mide cada trozo, y devuelve cuántas vueltas da la onda más fuerte de cada uno. Los trozos miden 2, 4, 8, 16… y caben justos.
 
 ```problema
 clase: Usarlo
@@ -388,43 +388,46 @@ def melodia(senal, largo):
 
 Así reconoce una canción el móvil: apunta las notas más fuertes de cada momento, y busca esa lista entre millones. El ruido del bar casi nunca es lo más fuerte.
 
-### De cuántas formas suman los dados
+### Las barras de la música
 
-¿De cuántas formas suman 10 tres dados? Se podría probar todas las tiradas, pero con diez dados son más de sesenta millones. Escribe `formas_de_sumar`, que recibe cuántos dados hay, hasta diez, y devuelve una lista: en el lugar `i`, de cuántas formas suman `i`.
+Los programas de música dibujan unas barras que saltan: a la izquierda los graves, a la derecha los agudos. Para el oído, el salto de una nota a la misma más aguda es siempre **el doble** de vueltas. Por eso la primera barra es la onda de 1 vuelta; la segunda, las de 2 y 3; la tercera, las de 4 a 7; y así, hasta quedarse justo antes de la mitad de las medidas. Escribe `barras`, que recibe 8, 16, 32… medidas y devuelve cuánto sube cada una: la altura de su onda más fuerte, redondeada.
 
 ```problema
 clase: Usarlo
-casos: formas_de_sumar(1) = [0, 1, 1, 1, 1, 1, 1]; formas_de_sumar(2) = [0, 0, 1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1]; formas_de_sumar(3)[10] = 27; formas_de_sumar(3)[9] = 25; formas_de_sumar(10)[35] = 4395456
-pista: Un dado es `[0, 1, 1, 1, 1, 1, 1]`: una forma de sacar cada número. Sumar dos dados es multiplicar esa lista por ella misma, como en «Cambiar». Este código va y vuelve con un solo dado.
-pista: Multiplicar las listas es multiplicar las notas. Con tres dados, cada nota por ella misma tres veces: `nota ** dados`.
+casos: barras([13, -4, 0, 4, -13, 4, 0, -4]) = [4, 9]; barras([12, -7, 3, -9, -8, 6, 2, 7, -3, 4, -17, -7, -1, -2, 12, 9]) = [3, 8, 6]; barras([16, 11, 8, -12, 7, -3, 3, 5, -11, 8, -4, 0, -8, -29, -13, -25, -6, -6, -15, 4, -7, 10, 4, -8, 0, -13, 13, 9, 9, 20, 7, 29]) = [12, 7, 5, 9]; barras([25, 11, 28, 18, 15, 29, 12, 22, 25, 11, 28, 18, 15, 29, 12, 22]) = [0, 0, 9]
+pista: Este código hace todas las barras igual de anchas, y con 8 medidas da lo mismo. Cada una tiene que abarcar el doble de ondas que la anterior.
+pista: Si una barra empieza en la onda `k`, llega hasta `2 * k - 1`, y la siguiente empieza en `2 * k`. Es un `while`, con `k` doblándose hasta llegar a `n // 2`. La altura de una onda es `abs(nota)` dividido entre `n / 2`.
 ```
 
 ```empieza
-def formas_de_sumar(dados):
-    n = 64
-    notas = fft([0] + [1] * 6 + [0] * (n - 7))
-    vuelta = fft(notas)
-    return [round(vuelta[-i].real / n) for i in range(6 * dados + 1)]
+def barras(senal):
+    n = len(senal)
+    notas = fft(senal)
+    alturas = []
+    for k in range(1, n // 2, 2):
+        fuerte = max(abs(nota) for nota in notas[k : k + 2])
+        alturas.append(round(fuerte / (n / 2)))
+    return alturas
 ```
 
 ```resuelto
-def formas_de_sumar(dados):
-    n = 64
-    notas = fft([0] + [1] * 6 + [0] * (n - 7))
-    vuelta = fft([nota**dados for nota in notas])
-    return [round(vuelta[-i].real / n) for i in range(6 * dados + 1)]
+def barras(senal):
+    n = len(senal)
+    notas = fft(senal)
+    alturas = []
+    k = 1
+    while k < n // 2:
+        fuerte = max(abs(nota) for nota in notas[k : 2 * k])
+        alturas.append(round(fuerte / (n / 2)))
+        k = 2 * k
+    return alturas
 ```
 
-Con tres dados, el 10 sale de 27 formas y el 9 de 25. A Galileo se lo preguntaron unos jugadores, que habían notado que el 10 salía un poco más. Contó a mano las 216.
-
-```datos
-6**10 > 60000000 = True
-6**3 = 216
-```
+En el último caso la señal no baja de 11, y aun así las dos primeras barras están en 0. Lo que no se mueve es la onda de 0 vueltas, y esa no suena. Un programa de música hace esto unas cuantas veces por segundo, cada vez con el trozo que está sonando. Para eso hacía falta que fuera rápida.
 
 ### Volver atrás deprisa
 
-En la ficha anterior, `volver_a_sonar` sacaba la señal de sus notas, despacio. Escribe `recuperar_deprisa`, que hace lo mismo usando `fft`.
+En la ficha anterior, `volver_a_sonar` sacaba la señal de sus notas, despacio. Escribe `recuperar_deprisa`, que hace lo mismo usando `fft`. Son 1, 2, 4, 8… notas.
 
 ```problema
 clase: Darle la vuelta
@@ -451,7 +454,7 @@ Ir y volver es casi lo mismo. Girar hacia un lado o hacia el otro solo cambia el
 
 ### Cuánto hay que correrla
 
-Dos personas han grabado el mismo concierto, y una empezó antes. Escribe `cuanto_correr`, que recibe las dos grabaciones y dice **cuántas medidas** hay que retrasar la primera para que encaje con la segunda. Lo que se sale por el final vuelve a entrar por el principio. En la segunda puede haber ruido.
+Dos personas han grabado el mismo concierto, y una empezó antes. Escribe `cuanto_correr`, que recibe las dos grabaciones y dice **cuántas medidas** hay que retrasar la primera para que encaje con la segunda. Lo que se sale por el final vuelve a entrar por el principio. En la segunda puede haber ruido. Las dos miden lo mismo: 1, 2, 4, 8…
 
 ```problema
 clase: Combinarlo

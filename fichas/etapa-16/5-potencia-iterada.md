@@ -169,7 +169,7 @@ Mira los casos cuarto y quinto. Cuando una cosa crece 100 y la otra 1, en 4 vuel
 ## Llevar al límite
 
 ```limite
-autovalor_dominante([[0, 4], [0.5, 1]], 60) = (2.0, [0.894427190999916, 0.447213595499958]) | Correcto. Con suficientes vueltas, ni un decimal de más.
+autovalor_dominante([[0, 4], [0.5, 1]], 60) = (2.0, [0.894427190999916, 0.447213595499958]) | Correcto. Con suficientes vueltas, sale 2 justo.
 autovalor_dominante([[0, 0], [0, 0]], 5) = ZeroDivisionError | Correcto. La flecha se queda en nada, y no apunta a ninguna parte.
 autovalor_dominante([[-2, 0], [0, 1]], 50) = (2.0, [1.0, 8.881784197001252e-16]) | Falla. Es −2: en cada vuelta la flecha se da la vuelta. Un largo nunca es negativo, y ahí se pierde el signo.
 autovalor_dominante([[2, -1], [-1, 2]], 50) = (1.0, [0.7071067811865476, 0.7071067811865476]) | Falla. El mayor es 3. Pero [1, 1] es justo la otra flecha que no gira, y se queda en ella para siempre.
@@ -205,7 +205,7 @@ caso: autovalor_dominante([[0, -1], [1, 0]], 50)
 pista: ¿Cómo se distingue una respuesta de una flecha que pasaba por ahí?
 idea: La respuesta se está quieta. En cada vuelta se compara con la anterior, y en cuanto no cambia, se devuelve. Si se acaban las vueltas y sigue moviéndose, `None`.
 prueba: autovalor_si_para([[0, -1], [1, 0]], 50) = None; round(autovalor_si_para([[0, 4], [0.5, 1]], 60)[0], 6) = 2.0
-cuesta: Quien la usa tiene que mirar si ha salido `None`. Y con un autovalor negativo también se niega: la flecha no para de darse la vuelta.
+cuesta: Quien la usa tiene que mirar si ha salido `None`. A veces solo faltaban vueltas, o el autovalor es negativo y la flecha no para de darse la vuelta. Y de la flecha mala del otro fallo no protege: esa se está quieta.
 ```
 
 ```arreglado
@@ -280,13 +280,19 @@ En 6 multiplicaciones hace lo que la oficial en 64. Pero no son iguales: multipl
 
 | Si… | Usa |
 |---|---|
-| Todos los números son positivos, como en una población | `autovalor_dominante` |
+| Todos los números son mayores que 0 | `autovalor_dominante` |
 | El autovalor puede ser negativo | `autovalor_con_signo`, un arreglo de «Llevar al límite» |
 | La tabla tiene negativos, o la flecha de unos puede ser la mala | `autovalor_desde`, con una al azar |
 | No sabes si hay respuesta | `autovalor_si_para` |
 | La tabla es pequeña, y va muy despacio | `autovalor_doblando` |
 | Nunca | `autovalor_sin_encoger` |
 | Es para un programa de verdad | `np.linalg.eig`. Es lo que sigue, «En la práctica» |
+
+Con ceros, como en el gallinero, casi siempre sirve la primera. Pero si las gallinas murieran después de criar, un año habría solo pollos y al otro solo gallinas, y no se calmaría nunca. `autovalor_si_para` lo dice.
+
+```datos
+(autovalor_si_para([[0, 4], [1, 0]], 200) is None) = True
+```
 
 ## En la práctica
 
@@ -434,7 +440,7 @@ Con esto, mirando solo cuántas crías hay entre los animales de una isla, se pu
 
 ### Cuántos vender cada año
 
-El gallinero se dobla cada año y ya no cabe. Escribe `para_que_no_crezca`, que devuelve **qué parte** hay que vender cada año, de todo por igual, para que siempre haya los mismos. Si sin vender ya va a menos, 0.
+El gallinero se dobla cada año y ya no cabe. Escribe `para_que_no_crezca`, que devuelve **qué parte** hay que vender cada año, de todo por igual, para que siempre haya los mismos. Si sin vender ya va a menos, 0. Parte de las gallinas sigue viva al año siguiente.
 
 ```problema
 clase: Darle la vuelta
@@ -459,7 +465,7 @@ En el segundo, cada hembra tiene dos crías y solo la mitad llega a adulta, y au
 
 ### El que menos estira
 
-`autovalor_dominante` encuentra la flecha que más se estira. Escribe `el_menor`, que devuelve cuánto se estira la que **menos**. Sin signo.
+De las flechas que la tabla no gira, `autovalor_dominante` encuentra la que más se estira. Escribe `el_menor`, que devuelve cuánto se estira la que **menos** de esas. Sin signo.
 
 ```problema
 clase: Darle la vuelta
@@ -486,7 +492,7 @@ round(1 / autovalor_dominante(inversa([[2, 1], [1, 2]]), 100)[0], 6) == 3 = True
 
 ### La página más importante
 
-Una página es importante si la enlazan páginas importantes. Parece una trampa: para saber una hay que saber las demás. Escribe `importancia`, que recibe una lista con los enlaces de cada página, por su número, y devuelve qué parte de la importancia tiene cada una.
+Una página es importante si la enlazan páginas importantes. Parece una trampa: para saber una hay que saber las demás. Escribe `importancia`, que recibe una lista con los enlaces de cada página, por su número, y devuelve qué parte de la importancia tiene cada una. De todas las páginas sale algún enlace.
 
 Cada página reparte 85 de cada 100 puntos suyos a partes iguales entre las que enlaza. Los otros 15 los reparte entre todas.
 
@@ -517,7 +523,7 @@ def importancia(enlaces):
     return [x / sum(v) for x in v]
 ```
 
-Es lo que en la etapa 14 salía soltando a alguien a hacer clic al azar durante miles de pasos. Aquí no hay azar: la respuesta es la flecha que no gira. En el primer caso, a la página 0 solo la enlaza una, pero es la más importante, y le da todo lo suyo.
+Es la tercera vez que sale esta respuesta. En la etapa 9 era un sistema de ecuaciones, y en la 14, alguien haciendo clic al azar durante miles de pasos. Aquí es la flecha que no gira, y esta es la manera que aguanta una red enorme. En el primer caso, a la página 0 solo la enlaza una, pero es la más importante, y le da todo lo suyo.
 
 ### Mide uno, más o menos
 

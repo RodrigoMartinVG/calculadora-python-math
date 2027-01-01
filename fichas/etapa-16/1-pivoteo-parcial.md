@@ -9,7 +9,7 @@ siguiente: Aquí había una respuesta exacta, y se trataba de no estropearla. Co
 
 ## A mano
 
-Tienes una calculadora barata, que solo guarda **tres cifras**. Si algo da 9998, apunta 10 000. Y hay que encontrar dos números:
+Tienes una calculadora barata, que solo guarda **tres cifras**. Si algo da 9998, apunta 10 000. Y hay que encontrar dos números:
 
 - La diezmilésima parte del primero, más el segundo, da 1.
 - Los dos juntos suman 2.
@@ -21,11 +21,11 @@ Se ve sin calcular nada: el segundo es casi 1, y el primero, también. Ahora haz
 | 0,0001 | 1 | 1 |
 | 1 | 1 | 2 |
 
-Para quitar la x de la segunda, se le resta la primera 10 000 veces:
+Para quitar la x de la segunda, se le resta la primera 10 000 veces:
 
-1. La y: 1 − 10 000 = −9999. Se apunta **−10 000**.
-2. El total: 2 − 10 000 = −9998. Se apunta **−10 000**.
-3. La y vale −10 000 entre −10 000, que es 1. Bien.
+1. La y: 1 − 10 000 = −9999. Se apunta **−10 000**.
+2. El total: 2 − 10 000 = −9998. Se apunta **−10 000**.
+3. La y vale −10 000 entre −10 000, que es 1. Bien.
 4. En la primera fila, 0,0001x = 1 − 1. Así que x vale **0**.
 
 ¿Cero? Tenía que ser casi 1. Ahora lo mismo, con las filas **en el otro orden**. A la de abajo se le resta la de arriba 0,0001 veces:
@@ -62,7 +62,7 @@ Es la eliminación de la etapa 9, con decimales en lugar de fracciones y una lí
 pregunta: En la primera columna hay 3, −8 y 5, de arriba abajo. ¿Qué fila se pone la primera? La de arriba es la 0.
 respuesta: 1
 comprobar: tras 1 p resolver_estable([[3, 1, 1], [-8, 1, 2], [5, 2, 1]], [5, -5, 8])
-si 2: El 5 es el mayor con signo. Pero lo que importa es entre cuánto se divide, y entre −8 se divide más que entre 5.
+si 2: El 5 es el mayor con signo. Pero lo que importa es entre cuánto se divide, y 8 es más que 5, con el signo que sea.
 si 0: Esa se usaría si no se eligiera. Aquí se busca la que tenga el número más grande.
 pista: Mira `abs`, en la línea 5.
 explicacion: −8 es el que está más lejos del 0. El signo da igual.
@@ -120,15 +120,15 @@ fin: Devuelve {valor}. Son los números que cumplen las {len(valor)} condiciones
 opciones: {range(i, n)}
 respuesta: {max(range(i, n), key=lambda k: abs(a[k][i]))}
 comprobar: {p}
-acierto: La {dicha}. Al dividir entre {round(a[int(dicha)][i], 4)}, las demás se quitan menos de una vez, y nada se agranda.
+acierto: La {dicha}. Al dividir entre {round(a[int(dicha)][i], 4)}, a las demás se les quita menos de una vez, y nada se dispara.
 fallo: Con la {dicha} habría que dividir entre {round(a[int(dicha)][i], 4)}, y a alguna habría que quitársela más de una vez. La {buena} tiene el número más grande.
 ```
 
 ## Entender
 
-**Por qué un número pequeño lo estropea todo.** Dividir entre 0,0001 es multiplicar por 10 000. Al sumar esa fila enorme a otra normal, lo de la otra ya no cabe en las cifras que se guardan. En la segunda fila había un 2, y desapareció: con un 2 o con un 1, se apuntaba lo mismo. Es como pesar una carta encima de un camión.
+**Por qué un número pequeño lo estropea todo.** Dividir entre 0,0001 es multiplicar por 10 000. Al sumar esa fila enorme a otra normal, lo de la otra ya no cabe en las cifras que se guardan. En la segunda fila había un 2, y desapareció: con un 2 o con un 1, se apuntaba lo mismo. Es como pesar una carta encima de un camión.
 
-**Por qué se arregla con la mayor arriba.** Si se divide entre el número más grande de la columna, el resultado nunca pasa de 1. Ninguna fila se agranda, y a ninguna se le borra lo que tenía.
+**Por qué se arregla con la mayor arriba.** Si se divide entre el número más grande de la columna, el resultado nunca pasa de 1. A cada fila se le suma o se le quita, como mucho, otra entera una vez. Los números pueden crecer un poco, pero no diez mil veces, y lo que había no se borra.
 
 **En la etapa 9 no hacía falta.** Allí había fracciones, que no redondean: bastaba con que el pivote no fuera 0. Son exactas y lentísimas. Con decimales se gana velocidad, y hay que tener este cuidado.
 
@@ -164,7 +164,7 @@ Con decimales no hay que fiarse: hay que comprobar. Cambia `resolver_y_comprobar
 ```cambiar
 funcion: resolver_y_comprobar
 pista: Lo que da una fila con la respuesta es `producto_escalar(fila, solucion)`. Y cada fila va con su total: `zip(a, b)`.
-casos: resolver_y_comprobar([[2, 1], [1, 3]], [7, 11]) = ([2.0, 3.0], 0.0); resolver_y_comprobar([[1, 1e20], [1, 1]], [1e20, 2]) = ([0.0, 1.0], 1.0); resolver_y_comprobar([[1, 1e20], [1, 1]], [1e20, -3]) = ([0.0, 1.0], 4.0); resolver_y_comprobar([[1, 1e20], [1, 3]], [1e20, 1]) = ([0.0, 1.0], 2.0); resolver_y_comprobar([[100000001, 99999999], [99999999, 99999997]], [200000000, 199999996]) = ([0.6666666733333333, 1.3333333333333333], 0.0)
+casos: resolver_y_comprobar([[2, 1], [1, 3]], [7, 11]) = ([2.0, 3.0], 0.0); resolver_y_comprobar([[1, 1e20], [1, 1]], [1e20, 2]) = ([0.0, 1.0], 1.0); resolver_y_comprobar([[1, 1e20], [1, 1]], [1e20, -3]) = ([0.0, 1.0], 4.0); resolver_y_comprobar([[1, 1e20, 0], [1, 1, 0], [1, 0, 1]], [1e20, 2, 5]) = ([0.0, 1.0, 0.0], 5.0); resolver_y_comprobar([[1, 1e20], [1, 3]], [1e20, 1]) = ([0.0, 1.0], 2.0); resolver_y_comprobar([[100000001, 99999999], [99999999, 99999997]], [200000000, 199999996]) = ([0.6666666733333333, 1.3333333333333333], 0.0)
 ```
 
 ```inicio
@@ -180,12 +180,12 @@ def resolver_y_comprobar(a, b):
     return solucion, max(fallos)
 ```
 
-Mira los dos últimos casos. En el cuarto, la comprobación caza el error. En el quinto no falla nada, y la respuesta buena era 1 y 1: 0,67 y 1,33 también cumplen las dos condiciones, hasta la última cifra que Python guarda. **Que cuadre no quiere decir que esté bien.** Ahí abajo se ve por qué.
+Mira los dos últimos casos. En el penúltimo, la comprobación caza el error. En el último no falla nada, y la respuesta buena era 1 y 1: 0,67 y 1,33 también cumplen las dos condiciones, hasta la última cifra que Python guarda. **Que cuadre no quiere decir que esté bien.** Ahí abajo se ve por qué.
 
 ## Llevar al límite
 
 ```limite
-resolver_estable([[1e-20, 1], [1, 1]], [1, 2]) = [1.0, 1.0] | Correcto. Es el sistema de la calculadora, mil billones de veces más difícil, y ni se nota.
+resolver_estable([[1e-20, 1], [1, 1]], [1, 2]) = [1.0, 1.0] | Correcto. Es el sistema de la calculadora, diez mil billones de veces más difícil, y ni se nota.
 resolver_estable([[1, 2], [2, 4]], [3, 6]) = ZeroDivisionError | Correcto. La segunda condición es la primera, dos veces. Hay infinitas respuestas, y se niega a dar una.
 resolver_estable([[1, 1e20], [1, 1]], [1e20, 2]) = [0.0, 1.0] | Falla. Es el primer caso, con la primera fila multiplicada por 1e20. Ahora los dos números de la columna son 1, y no sabe cuál es el pequeño.
 resolver_estable([[100000001, 99999999], [99999999, 99999997]], [200000000, 199999996]) = [0.6666666733333333, 1.3333333333333333] | Falla. Son 1 y 1. Las dos condiciones dicen casi lo mismo, y lo poco que las distingue está en la última cifra.
@@ -207,8 +207,8 @@ resolver_con_escala
 caso: resolver_estable([[100000001, 99999999], [99999999, 99999997]], [200000000, 199999996])
 pista: La respuesta no es buena, pero está cerca. ¿Y si se mira cuánto falta para llegar a los totales, y se vuelve a resolver solo eso?
 idea: Repasar. Lo que falta se calcula **con fracciones**, que no redondean, y es otro sistema con la misma tabla. Su respuesta es la corrección. Cada repaso deja menos error.
-prueba: resolver_repasando([[100000001, 99999999], [99999999, 99999997]], [200000000, 199999996]) = [1.0, 1.0]; resolver_repasando([[2, 1], [1, 3]], [7, 11]) = [2.0, 3.0]
-cuesta: Arregla el redondeo, y nada más. Si un total estaba mal medido, lo resuelve perfectamente mal.
+prueba: resolver_repasando([[100000001, 99999999], [99999999, 99999997]], [200000000, 199999996]) = [1.0, 1.0]; resolver_repasando([[100000001, 99999999], [99999999, 99999997]], [200000000.0, 199999996.0]) = [1.0, 1.0]; resolver_repasando([[2, 1], [1, 3]], [7, 11]) = [2.0, 3.0]
+cuesta: Entre decenas y cientos de veces más tiempo: resuelve veintiuna veces, y cuenta con fracciones. Y arregla el redondeo, nada más. Si un total estaba mal medido, lo resuelve perfectamente mal.
 ```
 
 ```arreglado
@@ -336,7 +336,7 @@ for totales in [[7, 11], [4, 7], [3, 4]]:
 
 ### Qué hace distinto
 
-Nada: es el mismo algoritmo, con la mayor arriba. Lo que cambia es que trabaja por bloques de números que están juntos en la memoria, y usa a la vez varias partes del procesador. Lleva así desde los años 70, primero con LINPACK y después con LAPACK, que es lo que NumPy tiene dentro.
+Nada: es el mismo algoritmo, con la mayor arriba. Lo que cambia es que trabaja por bloques de números que están juntos en la memoria, y usa a la vez varias partes del procesador. El algoritmo está en las librerías desde los años 70, con LINPACK. Lo de los bloques llegó en los 90 con LAPACK, que es lo que NumPy lleva dentro.
 
 ### Cuánto se gana
 
@@ -475,7 +475,7 @@ En el cuarto caso, una centésima de más en un total mueve la respuesta **diez*
 
 ### Doblar o nada
 
-En la ruleta, el rojo sale con probabilidad `p`, un poco menos de la mitad. Alguien entra con `tiene` monedas, apuesta una cada vez y no se va hasta llegar a `meta` o quedarse sin nada. Escribe `llegar_a_la_meta`, que devuelve con qué probabilidad lo consigue. Sin dados: hay una condición por cada cantidad de monedas.
+En la ruleta, el rojo sale con probabilidad `p`, un poco menos de la mitad. Alguien entra con `tiene` monedas, al menos una y menos que `meta`, apuesta una cada vez y no se va hasta llegar a `meta` o quedarse sin nada. Escribe `llegar_a_la_meta`, que devuelve con qué probabilidad lo consigue. Sin dados: hay una condición por cada cantidad de monedas.
 
 ```problema
 clase: Combinarlo
@@ -501,7 +501,7 @@ def llegar_a_la_meta(p, tiene, meta):
     return resolver_estable(filas, [0] * (meta - 2) + [p])[tiene - 1]
 ```
 
-Con 10 monedas y queriendo 20, en una ruleta de las de verdad se consigue 37 de cada 100 veces. Con un juego que casi parece justo, 49 contra 51, y queriendo pasar de 50 a 100, solo 12. Cuanto más rato se juega, más se nota esa diferencia tan pequeña. De eso vive un casino. En la etapa 14 esto se habría contestado lanzando miles de dados. Aquí son 99 ecuaciones, y sale exacto.
+Con 10 monedas y queriendo 20, en una ruleta de las de verdad se consigue 37 de cada 100 veces. Con un juego que casi parece justo, 49 contra 51, y queriendo pasar de 50 a 100, solo 12. Cuanto más rato se juega, más se nota esa diferencia tan pequeña. De eso vive un casino. En la etapa 14 lo contestaste jugando miles de noches, con una moneda justa. Aquí son 99 ecuaciones, y sale exacto.
 
 ```datos
 round(18 / 37, 3) == 0.486 = True

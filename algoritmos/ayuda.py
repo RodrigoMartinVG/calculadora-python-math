@@ -2894,7 +2894,7 @@ DE_VARIANTES = {
     >>> [round(x, 9) for x in minimos_con_sombras([[1, 1], [1e-8, 0], [0, 1e-8]], [2, 1e-8, 1e-8])]
     [1.0, 1.0]
 
-    Aguanta columnas casi iguales. Con columnas iguales del todo, falla.""",
+    Aguanta columnas casi iguales. Si una sobra, o es diminuta, lo dice con un ValueError.""",
     "minimos_con_freno": """Como minimos_cuadrados, pero prefiere las respuestas pequeñas.
 
     >>> [round(x, 3) for x in minimos_con_freno([[1, 1], [1, 1]], [2, 2], 0.01)]

@@ -108,7 +108,7 @@ print(dict(total))
 
 ## Ajustar una recta a unos datos
 
-`linregress` da cuánto sube, dónde empieza y cuánto se puede equivocar lo que sube. Es [ajustar_recta](algoritmo/ajustar_recta), con más respuestas. Dibuja siempre los puntos: una recta se puede ajustar a cualquier cosa.
+`linregress` da cuánto sube, dónde empieza y cuánto suele equivocarse lo que sube. Es [ajustar_recta](algoritmo/ajustar_recta), con más respuestas. Dibuja siempre los puntos: una recta se puede ajustar a cualquier cosa.
 
 ```python
 from scipy.stats import linregress
@@ -117,12 +117,12 @@ pisos = [1, 2, 3, 4, 5]
 segundos = [4, 5, 9, 10, 12]
 recta = linregress(pisos, segundos)
 print(f"{recta.slope:.2f} segundos por piso, y {recta.intercept:.2f} de puertas")
-print(f"por piso se puede equivocar en unos {recta.stderr:.2f}")
+print(f"por piso, lo normal es equivocarse en unos {recta.stderr:.2f}")
 ```
 
 ```salida
 2.10 segundos por piso, y 1.70 de puertas
-por piso se puede equivocar en unos 0.25
+por piso, lo normal es equivocarse en unos 0.25
 ```
 
 ## Ajustar una curva que tú elijas

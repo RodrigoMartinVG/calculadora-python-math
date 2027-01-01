@@ -103,7 +103,7 @@ Al más cercano se llega **de pie**, a 90 grados. Es la sombra de la ficha anter
 
 **Y de ahí salen las ecuaciones.** Estar a 90 grados es tener un producto escalar de 0. Así que los fallos, multiplicados por cada columna, tienen que dar 0. Eso es una ecuación por columna, y es lo que se calcula en `juntas` y `totales`. Con los paquetes, los fallos son 0,1, 0,1 y −0,1. Por la primera columna, que es 1, 0 y 1: 0,1 + 0 − 0,1 = 0.
 
-**De dónde sale.** Lo publicó Adrien-Marie Legendre en 1805, para calcular órbitas de cometas. Cuatro años después lo publicó Gauss, y dijo que él lo usaba desde mucho antes: así había encontrado Ceres, el asteroide perdido del principio de la etapa. A Legendre no le hizo ninguna gracia.
+**De dónde sale.** Lo publicó Adrien-Marie Legendre en 1805, para calcular órbitas de cometas. Cuatro años después lo publicó Gauss, el que encontró Ceres, el asteroide perdido del principio de la etapa. Y dijo que él lo usaba desde mucho antes. A Legendre no le hizo ninguna gracia.
 
 ```lineas
 1: Recibe la tabla, con una fila por medida, y lo que dio cada una.
@@ -145,7 +145,7 @@ def minimos_con_pesos(a, b, pesos):
     return resolver_estable(juntas, totales)
 ```
 
-En el último caso, la báscula grande es de fiar y las otras dos, no tanto. Los dos paquetes suman 7,67, mucho más cerca de 8 que antes.
+En el último caso, la tercera medida cuenta cuatro veces más que las otras dos. Los dos paquetes suman 7,67, mucho más cerca de 8 que antes.
 
 ```datos
 round(3.333 + 4.333, 2) == 7.67 = True
@@ -164,8 +164,8 @@ minimos_cuadrados([[1, 1], [1, 1.0001], [1, 0.9999]], [2, 2.1, 1.9]) = [-998.000
 caso: minimos_cuadrados([[1, 1], [1e-8, 0], [0, 1e-8]], [2, 1e-8, 1e-8])
 pista: Un 0,00000001 al cuadrado tiene dieciséis ceros. Sumado a un 1, desaparece. ¿Se puede evitar multiplicar la tabla por sí misma?
 idea: Sacar antes las direcciones de las columnas, con `ortogonalizar`. Las medidas se miran desde esos ejes, que son los buenos, y queda un sistema igual de pequeño sin haber elevado nada al cuadrado.
-prueba: minimos_con_sombras([[1, 1], [1e-8, 0], [0, 1e-8]], [2, 1e-8, 1e-8]) = [1.0, 1.0]; [round(x, 6) for x in minimos_con_sombras([[1, 0], [0, 1], [1, 1]], [2.1, 3.2, 5.0])] = [2.0, 3.1]
-cuesta: Más o menos el doble de cuentas. Es lo que hacen los programas serios.
+prueba: minimos_con_sombras([[1, 1], [1e-8, 0], [0, 1e-8]], [2, 1e-8, 1e-8]) = [1.0, 1.0]; [round(x, 6) for x in minimos_con_sombras([[1, 0], [0, 1], [1, 1]], [2.1, 3.2, 5.0])] = [2.0, 3.1]; minimos_con_sombras([[1, 1]], [2]) = ValueError
+cuesta: Más o menos el doble de cuentas. Y si una columna sobra, o es diminuta, avisa y no contesta.
 ```
 
 ```arreglado
@@ -174,7 +174,7 @@ minimos_con_sombras
 
 ```arreglo
 caso: minimos_cuadrados([[1, 1], [1, 1.0001], [1, 0.9999]], [2, 2.1, 1.9])
-pista: No hay ningún error de redondeo: −998 y 1000 fallan menos que 1 y 1. Pero nadie se las cree. ¿Cómo se le dice eso?
+pista: La culpa no es del redondeo: −998 y 1000 fallan menos que 1 y 1. Pero nadie se las cree. ¿Cómo se le dice eso?
 idea: Ponerle un freno. Se añaden unas medidas de mentira que dicen «cada número, más bien cerca de 0», con poca fuerza. Entre dos respuestas casi igual de buenas, gana la pequeña.
 prueba: [round(x, 3) for x in minimos_con_freno([[1, 1], [1, 1.0001], [1, 0.9999]], [2, 2.1, 1.9], 0.1)] = [0.997, 0.999]; [round(x, 3) for x in minimos_con_freno([[1, 0], [0, 1], [1, 1]], [2.1, 3.2, 5.0], 0)] = [2.0, 3.1]
 cuesta: Hay que elegir cuánto frenar, y la respuesta siempre sale un pelín más pequeña de lo que debería.
@@ -215,7 +215,7 @@ pista: Diez mitades son dividir entre 1024, más o menos mil. ¿Cuántas hacen f
 explicacion: Veinte mitades son un millón, y cuatro más, dieciséis millones. Es la búsqueda binaria de siempre.
 ```
 
-No hace falta saber nada del problema: solo cuánto falla cada respuesta. Sirve igual si en lugar de paquetes son los mandos de una máquina. Pero prueba cientos de respuestas para dos números, y con cien no acabaría.
+No hace falta saber nada del problema: solo cuánto falla cada respuesta. Sirve igual si en lugar de paquetes son los mandos de una máquina. Pero prueba cientos de respuestas para dos números, y con más incógnitas se dispara: con cuarenta ya hay que esperar un buen rato.
 
 ### Cuesta abajo
 
@@ -241,7 +241,7 @@ pista: Con 0 faltan 2, 4 y 12. El paso es 1 entre 3.
 explicacion: 18 entre 3. Con una sola incógnita llega de un salto: la cuesta apunta justo al fondo. Con dos ya tiene que ir girando.
 ```
 
-Con los paquetes, en 30 vueltas ya está en 2,0 y 3,1. Cada vuelta solo multiplica la tabla por una lista, así que da igual que haya mil incógnitas, o mil millones. Un modelo de lenguaje se ajusta así, cuesta abajo, con miles de millones de números a la vez.
+Con los paquetes, en 30 vueltas ya está en 2,0 y 3,1. Cada vuelta solo multiplica la tabla por una lista, así que caben miles de incógnitas. Cuántas vueltas hacen falta es otra cosa: si una columna tiene números de 80 y otra de 1, pueden no bastar cien mil. Por eso antes se ponen todas en la misma escala. Un modelo de lenguaje se ajusta así, cuesta abajo, con miles de millones de números a la vez.
 
 ```datos
 [round(x, 1) for x in minimos_bajando([[1, 0], [0, 1], [1, 1]], [2.1, 3.2, 5.0], 30)] == [2.0, 3.1] = True
@@ -255,7 +255,7 @@ Con los paquetes, en 30 vueltas ya está en 2,0 y 3,1. Cada vuelta solo multipli
 | Dos columnas se parecen, pero los datos son buenos | `minimos_con_sombras`, un arreglo de «Llevar al límite» |
 | Salen números enormes que nadie se cree | `minimos_con_freno`, el otro |
 | Solo sabes cuánto falla cada respuesta | `minimos_tanteando` |
-| Hay miles de incógnitas | `minimos_bajando` |
+| Hay miles de incógnitas, y las columnas están en la misma escala | `minimos_bajando` |
 | Es para un programa de verdad | `np.linalg.lstsq`. Es lo que sigue, «En la práctica» |
 
 ## En la práctica
@@ -309,7 +309,7 @@ La cocina estaba a unos 20 grados. Sale del café.
 ### Cuánto se gana
 
 ```ventaja
-pregunta: Con 10 000 medidas y 3 incógnitas, ¿cuánto más rápida será `np.linalg.lstsq`?
+pregunta: Con 10 000 medidas y 3 incógnitas, ¿cuánto más rápida será `np.linalg.lstsq`?
 una: [round(x, 6) for x in minimos_cuadrados(a, b)]
 otra: np.linalg.lstsq(a, b)[0].round(6).tolist()
 margen: 0.00001
@@ -335,7 +335,7 @@ minimos_cuadrados([[1, 1], [1, 1.0001], [1, 0.9999]], [2, 2.1, 1.9]) = [-998.000
 
 ### Una costumbre: guardar unos datos para el final
 
-Con más números que ajustar, siempre falla menos. Con tantos como medidas, no falla nada. ¿Es mejor? Hay una manera de saberlo: guardar la mitad de las medidas, ajustar con la otra mitad y ver cuánto falla **en las que no ha visto**.
+Con más números que ajustar, los cuadrados de los fallos nunca suman más. Con tantos como medidas, no falla nada. ¿Es mejor? Hay una manera de saberlo: guardar la mitad de las medidas, ajustar con la otra mitad y ver cuánto falla **en las que no ha visto**.
 
 ```python
 import random
@@ -403,7 +403,7 @@ def precio_de_un_piso(vendidos, metros, banos):
     return producto_escalar([1, metros, banos], numeros)
 ```
 
-La columna de unos es un truco que sale siempre: así se mete algo que no depende de nada. En el último caso, un piso de 0 metros y 0 baños cuesta 20 000 euros. No existe, pero el número dice algo: lo que se paga solo por la dirección.
+La columna de unos es un truco que sale siempre: así se mete algo que no depende de nada. En el último caso, un piso de 0 metros y 0 baños cuesta 20 000 euros. No existe, pero el número dice algo: lo que se paga solo por la dirección.
 
 ### La medida que no cuadra
 
@@ -453,11 +453,11 @@ def hora_de_mas_calor(medidas):
     return -c1 / (2 * c2)
 ```
 
-Una parábola, y se ha ajustado con la misma función. Lo que tiene que ser simple no es la curva, sino cómo entran en ella los números que buscas: cada uno, multiplicado por algo que ya sabes. Aquí las 14,82 son las tres menos diez.
+Una parábola, y se ha ajustado con la misma función. Lo que tiene que ser simple no es la curva, sino cómo entran en ella los números que buscas: cada uno, multiplicado por algo que ya sabes. Aquí las 14,82 son casi las tres menos diez.
 
 ### Un torneo a medias
 
-En un torneo no han jugado todos contra todos, y a unos les han tocado rivales más fáciles. Escribe `fuerza_de_cada_uno`, que recibe cuántos equipos hay y los partidos jugados: quién, contra quién y por cuántos puntos ganó el primero. Devuelve una fuerza para cada uno, de manera que **la diferencia entre dos sea el resultado de su partido**, lo mejor posible. Las fuerzas tienen que sumar 0.
+En un torneo no han jugado todos contra todos, y a unos les han tocado rivales más fáciles. Escribe `fuerza_de_cada_uno`, que recibe cuántos equipos hay y los partidos jugados: quién, contra quién y por cuántos puntos ganó el primero. Devuelve una fuerza para cada uno, de manera que **la diferencia entre dos sea el resultado de su partido**, lo mejor posible. Las fuerzas tienen que sumar 0, y todos están unidos por algún partido, aunque sea a través de otros.
 
 ```problema
 clase: Combinarlo
@@ -488,7 +488,7 @@ def fuerza_de_cada_uno(equipos, partidos):
 
 Así se hacen muchas clasificaciones deportivas cuando no da tiempo a una liga entera. En el último caso, el equipo 0 y el 2 no han jugado entre sí, y salen con la misma fuerza: si jugaran, lo más probable sería un empate.
 
-### La media de siempre
+### La versión corta
 
 Resuelve los tres casos de quien la escribió. Y además es más corta.
 

@@ -3736,7 +3736,9 @@ def resolver_repasando(a, b):
     exactas = [[Fraction(x) for x in fila] for fila in a]
     for _ in range(20):
         x = [Fraction(y) for y in solucion]
-        falta = [float(y - producto_escalar(f, x)) for f, y in zip(exactas, b, strict=True)]
+        falta = [
+            float(Fraction(y) - producto_escalar(f, x)) for f, y in zip(exactas, b, strict=True)
+        ]
         solucion = sumar([solucion], [resolver_estable(a, falta)])[0]
     return solucion
 
@@ -3823,6 +3825,8 @@ def minimos_bajando(a, b, vueltas):
 def minimos_con_sombras(a, b):
     columnas = transpuesta(a)
     base = ortogonalizar(columnas)
+    if len(base) < len(columnas):
+        raise ValueError("una columna sobra, o es diminuta")
     juntas = producto(base, a)
     totales = [producto_escalar(u, b) for u in base]
     return resolver_estable(juntas, totales)
@@ -3847,8 +3851,7 @@ def recta_de_una_pasada(x, y):
 
 
 def recta_con_minimos(x, y):
-    empieza, sube = minimos_cuadrados([[1, a] for a in x], y)
-    return empieza, sube
+    return tuple(minimos_cuadrados([[1, a] for a in x], y))
 
 
 def recta_por_medianas(x, y):
@@ -3971,7 +3974,9 @@ def fft_de_cualquier_largo(senal):
 
 def fft_con_tabla(senal):
     n = len(senal)
-    giros = [cmath.exp(-2j * cmath.pi * k / n) for k in range(n // 2)]
+    giros = []
+    for k in range(n // 2):
+        giros.append(cmath.exp(-2j * cmath.pi * k / n))
 
     def partir(senal):
         n = len(senal)

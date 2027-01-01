@@ -62,7 +62,7 @@ Hay que redondear, porque casi ninguna nota da un número entero de vueltas en e
 
 ## Pista
 
-No busques las tres ondas más fuertes de todas: una sería la nevera, y las otras, lo que la nevera deja en los lugares vecinos. Solo hay siete teclas. **Pregunta por esas siete**, y quédate con las tres que más suenen.
+No busques las tres ondas más fuertes de todas: una sería la nevera, y te faltaría una tecla. Solo hay siete teclas. **Pregunta por esas siete**, y quédate con las tres que más suenen.
 
 El diccionario ya viene de la más grave a la más aguda. Si recorres `teclas` y dejas pasar solo las buenas, salen en orden.
 
@@ -112,4 +112,4 @@ Con un octavo de segundo, los lugares van de 8 en 8 vueltas por segundo. Basta p
 
 En esta etapa se preguntaba cómo se saca una respuesta fiable de datos con ruido y redondeo. **Aceptando que ninguna respuesta va a cuadrar del todo, y buscando la que menos se equivoca con todos a la vez.** Esa es siempre una sombra: lo más cerca que se puede llegar. Con ella se ajusta una recta, se reparte un error entre tres pesadas o se sabe cuánto hay de un do en un ruido. El redondeo es otra cosa: no viene de fuera, lo pone el ordenador en cada cuenta. Con un orden se queda en la última cifra, y con otro se lo come todo. Y a veces la pregunta está mal hecha: si dos datos dicen casi lo mismo, un cambio pequeño da una respuesta muy distinta. Por eso una respuesta fiable son dos: el resultado, y cuánto te puedes fiar.
 
-Y con esto se acaba el temario. Empezó con un algoritmo de hace 2300 años, el de Euclides, que cabe en tres líneas. Ha terminado con uno de 1965 que cabe en doce. Entre los dos, casi siempre las mismas pocas ideas: repetir hasta que no cambie, partir por la mitad, guardar lo que ya se sabe, probar y comprobar. Cuando te encuentres un problema nuevo, empieza por ahí.
+Y con esto se acaba el temario. Empezó con un algoritmo de hace 2300 años, el de Euclides, que cabe en seis líneas. Ha terminado con uno de 1965 que cabe en doce. Entre los dos, casi siempre las mismas pocas ideas: repetir hasta que no cambie, partir por la mitad, guardar lo que ya se sabe, probar y comprobar. Cuando te encuentres un problema nuevo, empieza por ahí.
