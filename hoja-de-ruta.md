@@ -6,9 +6,9 @@ Qué está hecho, qué se está haciendo y qué viene. Cambia a medida que se av
 
 ## Ahora
 
-**Bloque 4. Simular y analizar** · En marcha
+**Bloque 4. Simular y analizar** · Por revisar
 
-Las etapas 13 a 16, con 23 fichas, y con ellas termina el recorrido. Al acabarlo podrás hacer que un programa derive fórmulas, imite el azar, siga el movimiento de un péndulo y descomponga un sonido. Qué lleva cada ficha está en [docs/recorrido.md](docs/recorrido.md#bloque-4-simular-y-analizar).
+Las etapas 13 a 16, con 23 fichas, y con ellas termina el recorrido: las 91 fichas están escritas. Al acabarlo podrás hacer que un programa derive fórmulas, imite el azar, siga el movimiento de un péndulo y descomponga un sonido. Qué lleva cada ficha está en [docs/recorrido.md](docs/recorrido.md#bloque-4-simular-y-analizar).
 
 Va una entrega por etapa y en orden. Las fichas nacen completas, como en los dos bloques anteriores.
 
@@ -50,7 +50,7 @@ Va una entrega por etapa y en orden. Las fichas nacen completas, como en los dos
   - [x] Una lectura de principio a fin
   - [x] Un fallo antiguo que salió al probar: en los problemas cuyos casos van redondeados, «Añadir un caso tuyo» no sabía a qué función llamar. Eran diez, desde la etapa 5
   - [x] Comprobar lo suyo en Chrome, en Safari y en un teléfono simulado. Lo demás lo comprueba GitHub
-- [ ] Entrega 38. **La etapa 16, Grandes datos**: siete fichas, los mezclados y el cierre. En marcha
+- [x] Entrega 38. **La etapa 16, Grandes datos**: siete fichas, los mezclados y el cierre. Por revisar
   - [x] Qué lleva cada una, en [docs/recorrido.md](docs/recorrido.md#etapa-16-grandes-datos)
   - [x] Las siete funciones, sus variantes y, en Consulta, un tema nuevo: Señales y sonido
   - [x] Pivoteo parcial, con una calculadora que solo guarda tres cifras
@@ -60,9 +60,10 @@ Va una entrega por etapa y en orden. Las fichas nacen completas, como en los dos
   - [x] Potencia iterada, con un gallinero
   - [x] Transformada de Fourier, con las teclas de un teléfono
   - [x] FFT, con la misma cuenta un millón de veces más corta
-  - [ ] Seis problemas mezclados, y el cierre: tres notas en un octavo de segundo
-  - [ ] Una lectura de principio a fin
-  - [ ] Comprobar lo suyo en Chrome, en Safari y en un teléfono simulado. Lo demás lo comprueba GitHub
+  - [x] Seis problemas mezclados, y el cierre: tres notas en un octavo de segundo
+  - [x] Una lectura de principio a fin
+  - [x] Un fallo antiguo que salió al probar: en un teléfono, las tablas anchas de los textos no se podían recorrer con el teclado
+  - [x] Comprobar lo suyo en Chrome, en Safari y en un teléfono simulado. Lo demás lo comprueba GitHub
 - [ ] Recoger lo que digas del bloque
 
 **Bloque 3. Herramientas** · Por revisar
@@ -351,6 +352,7 @@ Cada una va en su pull request, encima de la anterior.
 
 ## Te toca a ti
 
+- **Una prueba de veinte minutos** con la web completa: diez cuentas de las que haces de verdad, y apuntar qué cuesta encontrar o falta. Con eso empieza el [bloque 5](#bloque-5-calcular-cada-día-y-conocer-python).
 - **Usar la web con la estética nueva**, y decir qué cambiarías.
 - **Decidir cuándo se publica.** Las entregas van una encima de otra y se unen en orden.
 
@@ -414,7 +416,7 @@ Cada una es un pull request que se publica terminado.
 | 35 | **Etapa 13 completa** | Fórmulas: calcularlas, guardarlas, derivarlas y simplificarlas, los mezclados y el cierre | Por revisar |
 | 36 | **Etapa 14 completa** | Barajar, estimar con dados y resumir datos, los mezclados y el cierre | Por revisar |
 | 37 | **Etapa 15 completa** | Ecuaciones que dicen cómo cambia algo, caos y fractales, los mezclados y el cierre | Por revisar |
-| 38 | **Etapa 16 completa** | Ajustar datos, autovalores y sonido, los mezclados y el cierre | En marcha |
+| 38 | **Etapa 16 completa** | Ajustar datos, autovalores y sonido, los mezclados y el cierre | Por revisar |
 
 ## Los cuatro bloques
 
@@ -431,9 +433,9 @@ Las entregas de cada bloque se detallan al llegar, con lo aprendido en el anteri
 
 ## Bloque 5. Calcular cada día y conocer Python
 
-Empieza al terminar la etapa 16, cuando el recorrido esté completo. Son dos cosas distintas de Aprender: tener un resultado sin buscar cómo se escribe, y dar un paseo corto por Python.
+El recorrido ya está completo, así que es lo siguiente. Empieza con una prueba tuya. Son dos cosas distintas de Aprender: tener un resultado sin buscar cómo se escribe, y dar un paseo corto por Python.
 
-Va al final por dos motivos. Ningún botón llega así antes que la ficha que lo explica. Y las etapas que quedan ya construyen una parte: la 8 enseña a la web a mostrar objetos, y la 13, a recibir fórmulas.
+Va al final por dos motivos. Ningún botón llega así antes que la ficha que lo explica. Y las etapas ya han construido una parte: con la 8 la web aprendió a mostrar objetos, y con la 13, a recibir fórmulas.
 
 | Orden | Qué | Para qué |
 |---|---|---|
@@ -474,6 +476,9 @@ Lo que se decidió distinto de lo previsto, y por qué.
 
 | Fecha | Cambio | Motivo |
 |---|---|---|
+| 1 ene 2027 | En la etapa 16, la potencia iterada se compara con la misma cuenta escrita con NumPy, y no con `np.linalg.eig` | `eig` halla todos los autovalores y la ficha solo uno: no se medía lo mismo |
+| 1 ene 2027 | En la etapa 16, `melodia` y las `barras` de la música ocupan el sitio de multiplicar números largos y de sumar dados | Lo de multiplicar ya se hace en «Cambiar» de esa ficha, y los dados habían salido en las etapas 3 y 8 |
+| 1 ene 2027 | En los mezclados de la etapa 16, bacterias, micrófonos y abrir radiadores, en lugar de neumáticos, botes y temperaturas | Los de antes se parecían demasiado a los problemas de las fichas |
 | 1 ene 2027 | En la etapa 15, lo que se aprende es a seguir varias cosas a la vez (`simular`), y no la función del péndulo | El péndulo es un ejemplo. Con `simular` también se hacen una epidemia, un planeta o los conejos del cierre |
 | 1 ene 2027 | En la etapa 15 lo oficial se escribe sin NumPy, y NumPy va en «En la práctica» | Así no hay que esperar a que se cargue, y las mismas funciones valen después con sus arreglos sin cambiar nada |
 | 1 ene 2027 | En Mandelbrot se sigue un punto (`se_escapa`), y el mapa entero (`mandelbrot`) se hace con él | Un mapa son cientos de miles de líneas: paso a paso no se entendería nada. Un punto sí se puede seguir |
