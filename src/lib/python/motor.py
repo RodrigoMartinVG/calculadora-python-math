@@ -331,8 +331,9 @@ def buscar_bucles(fuente, funcion):
 
 
 def buscar_apretadas(fuente):
-    """Las líneas con una lista hecha de golpe, como `[x * 2 for x in lista]`."""
-    listas = [n for n in ast.walk(ast.parse(fuente)) if isinstance(n, ast.ListComp)]
+    """Las líneas con una lista hecha de golpe, como `[x * 2 for x in lista]`, o un conjunto."""
+    de_golpe = (ast.ListComp, ast.SetComp, ast.DictComp)
+    listas = [n for n in ast.walk(ast.parse(fuente)) if isinstance(n, de_golpe)]
     return {linea for n in listas for linea in range(n.lineno, n.end_lineno + 1)}
 
 

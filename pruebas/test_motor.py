@@ -330,6 +330,12 @@ def test_una_lista_hecha_de_golpe_es_un_solo_paso():
     assert pasos(sumas, "f", ["2000000"])["detenido"]
 
 
+def test_un_conjunto_hecho_de_golpe_tambien():
+    fuente = "def f(a):\n    b = {x % 2 for x in a}\n    return b"
+    r = pasos(fuente, "f", ["[1, 2, 3, 4]"])
+    assert [paso["linea"] for paso in r["pasos"]] == [2, 3, 3]
+
+
 def test_se_sigue_la_que_esta_escrita():
     """Aunque en la llamada haya antes otra, de la librería: esa se usa, y no se sigue."""
     doble = "def doble(a):\n    return [[2 * x for x in fila] for fila in a]"

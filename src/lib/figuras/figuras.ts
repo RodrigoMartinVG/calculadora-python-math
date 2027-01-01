@@ -66,6 +66,7 @@ import Polinomios from './Polinomios.svelte';
 import Producto from './Producto.svelte';
 import Profundidad from './Profundidad.svelte';
 import Puntos from './Puntos.svelte';
+import Ramas from './Ramas.svelte';
 import Reinas from './Reinas.svelte';
 import { AVISO_RED, cabeLaRed } from './red.ts';
 import Reglas from './Reglas.svelte';
@@ -889,5 +890,16 @@ export const figuras: Record<string, Figura> = {
 			);
 		},
 		aviso: 'El dibujo sale si crían entre 0 y 4, el estanque está entre 0 y 1, y hasta 200 años.'
+	},
+	bifurcacion: {
+		componente: Ramas,
+		cabe: ({ ademas, pasos }) => {
+			const { desde, hasta, columnas } = pasos[0]!.variables;
+			const [a, b, n] = [decimal(desde), decimal(hasta), entero(columnas)];
+			return (
+				!!ademas && a !== null && b !== null && a >= 0 && a < b && b <= 4 && n! >= 2 && n! <= 200
+			);
+		},
+		aviso: 'El dibujo sale entre 0 y 4, de menos a más, y con entre 2 y 200 columnas.'
 	}
 };

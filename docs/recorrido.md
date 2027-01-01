@@ -1774,17 +1774,17 @@ Los números de una fórmula son números, y las letras, textos. Solo las cuenta
 
 - **Sabrás explicar por qué** el caos llega duplicando: 1, 2, 4, 8….
 - **Se empieza por** un grifo que gotea. Poco abierto: tic, tic, tic. Un poco más: tic-tac, tic-tac. Y más todavía, sin ningún ritmo.
-- **Python nuevo:** nada. En la práctica, `np.linspace`.
+- **Python nuevo:** nada. En la práctica, `np.unique()`.
 - **Dibujo:** el mapa, columna a columna. *Pregunta:* ¿En cuántos valores acaba esta? *Deja tocar:* una columna, para ver su recorrido.
 - **Cambiar:** mirar con lupa una zona (`lupa`).
-- **Al límite:** Con una sola columna avisa. Justo donde se parte salen líneas que no existen, porque no ha dado tiempo. Y con `r = 4` sale un solo punto, cuando debería salir el caos entero.
+- **Al límite:** Con una sola columna avisa. Cerca de donde se parte salen líneas que no existen, porque no ha dado tiempo. Y con `r = 4` sale un solo punto, cuando debería salir el caos entero.
 - **Se resuelve:** esperar hasta que se repita (`bifurcacion_con_paciencia`), y empezar por un sitio menos redondo (`bifurcacion_desde`).
 - **Variantes:** todas las columnas a la vez, año a año (`bifurcacion_por_anos`), y un solo número que dice si hay caos (`desorden`).
 - **En la práctica:** NumPy, con `linspace` y todas las columnas a la vez.
 - **Se mide:** columnas, una a una y todas juntas.
 - **Una costumbre:** primero, en pequeño.
-- **Resolver:** los sitios tranquilos en medio del caos (`zonas_tranquilas`), entre qué valores se mueve (`entre_que_valores`), dónde se parte (`donde_se_parte`) y cada vez cuánto más cerca (`cada_vez_mas_cerca`), que es un número que sale en grifos, corazones y circuitos.
-- **Rómpelo:** no espera a que se calme.
+- **Resolver:** los sitios tranquilos en medio del caos (`zonas_tranquilas`), entre qué valores se mueve (`entre_que_valores`), dónde se parte (`donde_se_parte`) y dónde se amontonan todos los cortes (`donde_empieza_el_caos`), con un número que sale también en grifos y circuitos.
+- **Rómpelo:** espera cien años en lugar de seiscientos.
 
 ### 15.6 Mandelbrot y Julia
 

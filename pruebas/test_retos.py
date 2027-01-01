@@ -20,6 +20,8 @@ FUERZA = SIN_POTENCIA | {"^": 4}
 
 # Cambios que dan siempre lo mismo que la solución, o algo igual de bueno.
 IGUALES = {
+    # Con un decimal más en la condición se quedan los mismos.
+    "diagrama-de-bifurcacion": {"round(x, 4) → round(x, 5)"},
     # Que dos estanques se separen justo 0,1 no pasa nunca.
     "mapa-logistico": {"abs(x - otro) > 0.1 → abs(x - otro) >= 0.1"},
     # Que una gota caiga justo en la curva no pasa nunca: habría que acertar todos los decimales.
@@ -160,6 +162,28 @@ IGUALES = {
 
 # Lo mismo para los problemas, por el nombre de su función.
 IGUALES_PROBLEMAS = {
+    # En tantos años, uno más o menos no cambia ni el mayor ni el menor en tres decimales.
+    "entre_que_valores": {
+        "logistico(r, 0.5, 1000) → logistico(r, 0.5, 999)",
+        "logistico(r, 0.5, 1000) → logistico(r, 0.5, 1001)",
+        "ultimos = logistico(r, 0.5, 1000)[-400:] → ultimos = logistico(r, 0.5, 1000)[-399:]",
+        "ultimos = logistico(r, 0.5, 1000)[-400:] → ultimos = logistico(r, 0.5, 1000)[-401:]",
+    },
+    # Un año, una vuelta o un decimal más no mueven el corte tanto como se redondea.
+    "donde_se_parte": {
+        "logistico(medio, 0.5, 5000) → logistico(medio, 0.5, 4999)",
+        "logistico(medio, 0.5, 5000) → logistico(medio, 0.5, 5001)",
+        "range(20) → range(19)",
+        "range(20) → range(21)",
+        "round(x, 2) → round(x, 3)",
+        *(
+            "valores = {round(x, 2) for x in logistico(medio, 0.5, 5000)[-64:]} → "
+            f"valores = {{round(x, 2) for x in logistico(medio, 0.5, 5000)[-{cuantos}:]}}"
+            for cuantos in (63, 65)
+        ),
+    },
+    # Que el último hueco mida justo eso no pasa.
+    "donde_empieza_el_caos": {"hueco > 1e-07 → hueco >= 1e-07"},
     # No hay ciclos de cien años, y mil años o mil uno dan el mismo ciclo, empezado por otro sitio.
     "anos_del_ciclo": {
         "range(1, 101) → range(1, 102)",
