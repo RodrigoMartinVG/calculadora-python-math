@@ -12,17 +12,17 @@ Las etapas 13 a 16, con 23 fichas, y con ellas termina el recorrido. Al acabarlo
 
 Va una entrega por etapa y en orden. Las fichas nacen completas, como en los dos bloques anteriores.
 
-- [ ] Entrega 35. **La etapa 13, Símbolos y árboles**: cuatro fichas, los mezclados y el cierre. En marcha
+- [x] [Entrega 35](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/48). **La etapa 13, Símbolos y árboles**: cuatro fichas, los mezclados y el cierre. Por revisar
   - [x] Qué lleva cada una, en [docs/recorrido.md](docs/recorrido.md#etapa-13-símbolos-y-árboles)
-  - [ ] Lo que la web tiene que aprender: dibujar una fórmula como un árbol, que crece al leerla, se recorre al derivarla y se encoge al simplificarla
-  - [ ] Evaluar expresiones, con un montón de números y otro de signos que esperan
-  - [ ] Árboles de expresiones, con el cuadro de un torneo
-  - [ ] Derivación simbólica, con un huerto que crece por dos lados
-  - [ ] Simplificación, con una receta copiada de un programa
-  - [ ] Seis problemas mezclados, y el cierre: la caja más grande que sale de una plancha de cartón
-  - [ ] En Consulta, los algoritmos de fórmulas
-  - [ ] Una lectura de principio a fin
-  - [ ] Comprobar lo suyo en Chrome, en Safari y en un teléfono simulado. Lo demás lo comprueba GitHub
+  - [x] Lo que la web tiene que aprender: dibujar una fórmula como un árbol, que crece al leerla, se recorre al derivarla y se encoge al simplificarla
+  - [x] Evaluar expresiones, con un montón de números y otro de signos que esperan
+  - [x] Árboles de expresiones, con el cuadro de un torneo
+  - [x] Derivación simbólica, con un huerto que crece por dos lados
+  - [x] Simplificación, con una receta copiada de un programa
+  - [x] Seis problemas mezclados, y el cierre: la caja más grande que sale de una plancha de cartón
+  - [x] En Consulta, los algoritmos de fórmulas
+  - [x] Una lectura de principio a fin
+  - [x] Comprobar lo suyo en Chrome, en Safari y en un teléfono simulado. Lo demás lo comprueba GitHub
 - [ ] Entrega 36. **La etapa 14, Azar**: seis fichas, los mezclados y el cierre
 - [ ] Entrega 37. **La etapa 15, Movimiento**: seis fichas, los mezclados y el cierre
 - [ ] Entrega 38. **La etapa 16, Grandes datos**: siete fichas, los mezclados y el cierre
@@ -374,7 +374,7 @@ Cada una es un pull request que se publica terminado.
 
 | | Entrega | Qué incluye | Estado |
 |---|---|---|---|
-| 35 | **Etapa 13 completa** | Fórmulas: calcularlas, guardarlas, derivarlas y simplificarlas, los mezclados y el cierre | En marcha |
+| 35 | **Etapa 13 completa** | Fórmulas: calcularlas, guardarlas, derivarlas y simplificarlas, los mezclados y el cierre | Por revisar |
 | 36 | **Etapa 14 completa** | Barajar, estimar con dados y resumir datos, los mezclados y el cierre | |
 | 37 | **Etapa 15 completa** | Ecuaciones que dicen cómo cambia algo, caos y fractales, los mezclados y el cierre | |
 | 38 | **Etapa 16 completa** | Ajustar datos, autovalores y sonido, los mezclados y el cierre | |
