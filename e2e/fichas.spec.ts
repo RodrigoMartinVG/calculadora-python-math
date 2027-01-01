@@ -295,10 +295,14 @@ for (const [ficha, [resultado, vueltas]] of Object.entries(FICHAS)) {
 				expect(await fuera(page)).toEqual([]);
 			}
 		}
-		// De una tabla grande se dice cuántas filas tiene: entera está debajo del dibujo. Y lo que
+		// De una tabla grande o una red se dice cuánto tiene: entera está debajo del dibujo. Y lo que
 		// entrega de uno en uno no devuelve nada.
 		const da = resultado?.split(' = ')[1] ?? '';
-		const filas = da.startsWith('[[') ? `${da.split('], [').length} filas` : da;
+		const filas = da.startsWith('[[')
+			? `${da.split('], [').length} filas`
+			: da.includes(': [')
+				? `un diccionario con ${da.split(': [').length - 1} listas`
+				: da;
 		await expect
 			.poll(async () => {
 				const dicho = await frase.innerText();
