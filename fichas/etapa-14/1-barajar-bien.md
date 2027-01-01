@@ -429,23 +429,23 @@ Repetir hasta que salga bien parece una chapuza, y es lo justo: entre los repart
 
 ### Equipos
 
-Escribe `equipos`, que recibe los nombres, cuántos equipos se quieren y la semilla. Devuelve una lista de equipos hechos al azar. Nadie se queda fuera, y entre el más grande y el más pequeño hay como mucho una persona de diferencia.
+Escribe `repartir_equipos`, que recibe los nombres, cuántos equipos se quieren y la semilla. Devuelve una lista de equipos hechos al azar. Nadie se queda fuera, y entre el más grande y el más pequeño hay como mucho una persona de diferencia.
 
 ```problema
 clase: Usarlo
-casos: sorted([len(equipo) for equipo in equipos(list("ABCDEFG"), 3, 1)]) = [2, 2, 3]; sorted([len(equipo) for equipo in equipos(list("ABCDEFGHIJK"), 4, 2)]) = [2, 3, 3, 3]; sorted([quien for equipo in equipos(list("ABCDEFG"), 3, 5) for quien in equipo]) = ["A", "B", "C", "D", "E", "F", "G"]; len({str(equipos(list("ABCDEF"), 2, s)) for s in range(20)}) > 10 = True; sorted([len(equipo) for equipo in equipos(list("ABCDEF"), 2, 1)]) = [3, 3]
+casos: sorted([len(equipo) for equipo in repartir_equipos(list("ABCDEFG"), 3, 1)]) = [2, 2, 3]; sorted([len(equipo) for equipo in repartir_equipos(list("ABCDEFGHIJK"), 4, 2)]) = [2, 3, 3, 3]; sorted([quien for equipo in repartir_equipos(list("ABCDEFG"), 3, 5) for quien in equipo]) = ["A", "B", "C", "D", "E", "F", "G"]; len({str(repartir_equipos(list("ABCDEF"), 2, s)) for s in range(20)}) > 10 = True; sorted([len(equipo) for equipo in repartir_equipos(list("ABCDEF"), 2, 1)]) = [3, 3]
 pista: Este código se deja gente fuera: con 7 personas y 3 equipos, hace grupos de 2 y sobra una. ¿Cómo se reparten las cartas en una mesa?
 pista: De una en una, por turnos: la primera al primer equipo, la segunda al segundo… Con una baraja ya hecha, el primer equipo son las cartas 0, 3, 6…, que se cogen con `baraja[0::3]`.
 ```
 
 ```empieza
-def equipos(nombres, cuantos, semilla=None):
+def repartir_equipos(nombres, cuantos, semilla=None):
     cada = len(nombres) // cuantos
     return [nombres[i * cada : (i + 1) * cada] for i in range(cuantos)]
 ```
 
 ```resuelto
-def equipos(nombres, cuantos, semilla=None):
+def repartir_equipos(nombres, cuantos, semilla=None):
     baraja = barajar(nombres, semilla)
     return [baraja[i::cuantos] for i in range(cuantos)]
 ```

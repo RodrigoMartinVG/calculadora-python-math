@@ -25,15 +25,15 @@ Va una entrega por etapa y en orden. Las fichas nacen completas, como en los dos
   - [x] Comprobar lo suyo en Chrome, en Safari y en un teléfono simulado. Lo demás lo comprueba GitHub
 - [ ] Entrega 36. **La etapa 14, Azar**: seis fichas, los mezclados y el cierre. En marcha
   - [x] Qué lleva cada una, en [docs/recorrido.md](docs/recorrido.md#etapa-14-azar)
-  - [ ] Lo que la web tiene que aprender: repetir un algoritmo miles de veces y mostrar el conjunto, y pedir otra tirada con un botón
-  - [ ] Barajar bien, con tres cartas y un dado
-  - [ ] Quicksort y quickselect, con una carrera sin clasificación
-  - [ ] Monte Carlo, con la lluvia sobre un patio
-  - [ ] Media, varianza y mediana, con un balancín
-  - [ ] Paseos aleatorios, con una moneda a cada paso
-  - [ ] Cadenas de Markov, con el teclado que propone la palabra siguiente
-  - [ ] Seis problemas mezclados, y el cierre: tres personas que cumplen años el mismo día
-  - [ ] En Consulta, los algoritmos del azar y los de resumir datos
+  - [x] Lo que la web tiene que aprender: repetir un algoritmo miles de veces y mostrar el conjunto, y pedir otra tirada con un botón
+  - [x] Barajar bien, con tres cartas y un dado
+  - [x] Quicksort y quickselect, con una carrera sin clasificación
+  - [x] Monte Carlo, con la lluvia sobre un patio
+  - [x] Media, varianza y mediana, con un balancín
+  - [x] Paseos aleatorios, con una moneda a cada paso
+  - [x] Cadenas de Markov, con el teclado que propone la palabra siguiente
+  - [x] Seis problemas mezclados, y el cierre: tres personas que cumplen años el mismo día
+  - [x] En Consulta, los algoritmos del azar y los de resumir datos
   - [ ] Una lectura de principio a fin
   - [ ] Comprobar lo suyo en Chrome, en Safari y en un teléfono simulado. Lo demás lo comprueba GitHub
 - [ ] Entrega 37. **La etapa 15, Movimiento**: seis fichas, los mezclados y el cierre
@@ -439,7 +439,7 @@ El orden del 3 al 7 puede cambiar con lo que diga tu prueba. La regla es la de s
 | 11. Estructuras por dentro | 6 de 6 |
 | 12. Explorar | 6 de 6 |
 | 13. Símbolos y árboles | 4 de 4 |
-| 14. Azar | 0 de 6 |
+| 14. Azar | 6 de 6 |
 | 15. Movimiento | 0 de 6 |
 | 16. Grandes datos | 0 de 7 |
 
@@ -449,6 +449,7 @@ Lo que se decidió distinto de lo previsto, y por qué.
 
 | Fecha | Cambio | Motivo |
 |---|---|---|
+| 1 ene 2027 | En los paseos se resuelve quién va en cabeza y cuántas caras han salido, en lugar de la racha más larga y de cuánto se tarda en salir | La racha ya se resolvía en la etapa 8. Y quién va en cabeza sorprende: casi nunca se turnan |
 | 1 ene 2027 | Las funciones con azar llevan la semilla como último dato, y se puede no poner | Así se puede comprobar lo que dice cada ficha, y es como lo hacen las librerías que se usan de verdad |
 | 1 ene 2027 | Las cadenas de Markov se simulan, con palabras en lugar de una tabla de números | La tabla ya se hizo en la etapa 9, con las bicis. Lo nuevo es tirar los dados y ver que sale lo mismo |
 | 1 ene 2027 | El cierre del azar es de tres personas que cumplen años el mismo día, y no de dos | Para dos hay una fórmula de una línea. Con tres se ve para qué sirve simular |

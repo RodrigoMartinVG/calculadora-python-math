@@ -189,7 +189,7 @@ estimar_pi(100000, 1) = 3.13784 | Falla. Cien mil gotas, y ya se equivoca en la 
 caso: estimar_pi(10, 1)
 pista: Se sabe cuántas gotas han caído y qué parte ha ido dentro. Con eso basta para decir cuánto puede variar.
 idea: Devolver dos números: el resultado y su margen. De cada 100 lluvias, en unas 95 π queda dentro de ese margen. La cuenta es la de las encuestas, cuando dicen «con un error de tres puntos arriba o abajo».
-prueba: estimar_pi_con_margen(100, 1) = (3.2, 0.32); estimar_pi_con_margen(10, 1) = (3.6, 0.758946638440411); estimar_pi_con_margen(1000, 1) = (3.112, 0.10513716754792284)
+prueba: estimar_pi_con_margen(100, 1) = (3.2, 0.32); estimar_pi_con_margen(10, 1) = (3.6, 0.758946638440411); estimar_pi_con_margen(400, 1) = (3.09, 0.1676872088145068)
 cuesta: Con muy pocas gotas el margen engaña. Si todas caen dentro, dice que es 0.
 ```
 

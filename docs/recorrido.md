@@ -1584,7 +1584,7 @@ Los números de una fórmula son números, y las letras, textos. Solo las cuenta
 - **En la práctica:** `random.shuffle`, `random.sample` y `permutation`, de NumPy.
 - **Se mide:** listas cada vez más largas, con la tuya y con NumPy.
 - **Una costumbre:** probar el azar contando.
-- **Resolver:** el amigo invisible (`amigo_invisible`), deshacer una baraja si sabes la semilla (`desbarajar`), hacer equipos (`equipos`) y cuánta gente se lleva su propio abrigo (`con_su_abrigo`).
+- **Resolver:** el amigo invisible (`amigo_invisible`), deshacer una baraja si sabes la semilla (`desbarajar`), hacer equipos (`repartir_equipos`) y cuánta gente se lleva su propio abrigo (`con_su_abrigo`).
 - **Rómpelo:** deja de barajar cuando quedan dos.
 
 ### 14.2 Quicksort y quickselect

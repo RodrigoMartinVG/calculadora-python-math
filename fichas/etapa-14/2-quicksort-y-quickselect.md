@@ -410,20 +410,6 @@ mirar.runcall(puestos, tiempos)
 mirar.print_stats("tottime")
 ```
 
-```salida
-         2002 function calls in 0.086 seconds
-
-   Ordered by: internal time
-
-   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
-     1000    0.073    0.000    0.073    0.000 {built-in method builtins.sorted}
-     1000    0.009    0.000    0.009    0.000 {method 'index' of 'list' objects}
-        1    0.004    0.004    0.085    0.085 <bloque 3>:4(puestos)
-        1    0.000    0.000    0.000    0.000 {method 'disable' of '_lsprof.Profiler' objects}
-
-
-```
-
 ```python-nuevo
 `cProfile.Profile()`: Alguien que apunta cuántas veces se llama a cada función y cuánto tarda.
 `.runcall()`: Ejecuta una función mientras lo apunta. Primero la función y después sus datos.
