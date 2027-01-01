@@ -97,7 +97,7 @@ Las búsquedas corrientes, con lo que tiene que salir delante, están en `e2e/bu
 | `ayuda/algoritmos.md` | Qué recibe y qué da cada algoritmo, y lo que trae Python |
 | `algoritmos/ayuda.py` | Lo que dice `help()`: qué hace, un ejemplo y de qué no fiarse. También sale en su página |
 
-Un enlace a otra página se escribe `[numpy](libreria/numpy)`, `[mcd](algoritmo/mcd)` o `[Matrices](matrices)`. Si la página no existe, la web no se construye.
+Un enlace a otra página se escribe `[numpy](libreria/numpy)`, `[mcd](algoritmo/mcd)` o `[Matrices](matrices)`. Con una barra delante, `[el tour](/tour)`, sale de Consulta. Si la página no existe, la web no se construye.
 
 ## Por partes
 

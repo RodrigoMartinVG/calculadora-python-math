@@ -25,7 +25,7 @@ El recorrido de Aprender está escrito entero. Lo que sigue son otras dos cosas,
 - [x] [Entrega 42](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/55). **Un autocompletar que ayude.** Es la C3
 - [x] [Entrega 43](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/56). **La Calculadora, con Matrices y Fórmulas.** Es la C4. Queda que la pruebes con cuentas de las tuyas
 - [x] [Entrega 44](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/57). **Lo que no se explicaba de Python.** Es la T1 de [el tour](hoja-de-ruta-tour.md)
-- [x] Entrega 45. **El tour de Python, con su primer bloque.** Es la T2. Queda que lo recorras y digas si ayuda a entrar en la primera ficha
+- [x] [Entrega 45](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/58). **El tour de Python, con su primer bloque.** Es la T2. Queda que lo recorras y digas si ayuda a entrar en la primera ficha
 
 ## Bloque 4. Simular y analizar
 

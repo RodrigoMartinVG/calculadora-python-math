@@ -58,7 +58,7 @@ De lo que más se nota a lo más fino.
   - [x] `@dataclass`: una clase que solo guarda datos
   - [x] Para quien viene de JavaScript o Java, dos tablas: cómo se escribe aquí lo que ya sabe, y lo que parece igual y hace otra cosa
   - [x] En el laboratorio, cualquier error lleva a una explicación. Antes, solo seis
-- [x] **T2. La pantalla y el primer bloque,** «Lo mínimo para empezar»: 13 páginas. Es la entrega 45
+- [x] **T2. La pantalla y el primer bloque,** «Lo mínimo para empezar»: 13 páginas. Es la [entrega 45](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/58)
   - [x] Cómo es y por dónde se entra, en [docs/tour.md](docs/tour.md)
   - [x] Las 13 páginas, de ejecutar una línea a los primos menores que 10. En cuatro se adivina qué va a salir, y en nueve se cambia o se arregla el código
   - [x] Se corrige lo que sale en la pantalla, con una pista y una solución a mano. Nada impide pasar de página
