@@ -32,6 +32,8 @@ test.afterEach(() => expect(errores).toEqual([]));
 
 test('un caso propio vale también si los del reto van redondeados', async ({ page }) => {
 	await page.goto('fichas/metodo-de-euler/resolver');
+	// El primero viene abierto: se cierra, y queda solo este.
+	await page.getByRole('heading', { name: 'La bañera sin tapón' }).click();
 	await page.getByRole('heading', { name: 'El cotilleo del instituto' }).click();
 	await expect(editor(page)).toBeVisible();
 	await anadir(page, '200, 1, 1', '5.5');

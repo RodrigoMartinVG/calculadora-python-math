@@ -322,7 +322,7 @@ importa: import numpy as np
 prepara: erres = np.linspace(2.8, 3.92, n).tolist()
 da: 2 a 200
 al crecer: se dispara
-explicacion: Con diez columnas gana la tuya: seiscientas llamadas a NumPy para diez números no compensan. Con mil se da la vuelta. Y el dibujo de una pantalla entera tiene más de mil.
+explicacion: Con diez columnas gana la tuya: seiscientas llamadas a NumPy para diez números no compensan. Con cien ya se ha dado la vuelta. Y el dibujo de una pantalla entera tiene más de mil.
 ```
 
 ### Qué límites quita

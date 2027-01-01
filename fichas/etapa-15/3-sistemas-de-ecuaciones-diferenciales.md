@@ -354,7 +354,7 @@ importa:     return np.array([velocidades, -0.5 * velocidades])
 prepara: rapidez = [random.uniform(1, 9) for _ in range(n)]
 da: 3 a 300
 al crecer: se dispara
-explicacion: Con diez canicas gana la lista: preparar los arreglos cuesta más que mover veinte números. A partir de unas cien se da la vuelta. Crece hasta unas mil, y después se queda parecido.
+explicacion: Con diez canicas no compensa: preparar los arreglos cuesta tanto como mover veinte números. Con cien ya se gana, y con diez mil, unas veinte veces.
 ```
 
 ### Qué límites quita

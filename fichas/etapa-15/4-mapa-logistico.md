@@ -333,7 +333,7 @@ importa: import numpy as np
 prepara: peces = [random.uniform(0.1, 0.9) for _ in range(n)]
 da: 8 a 800
 al crecer: se dispara
-explicacion: Con diez, poca cosa. Crece hasta unos mil, porque las vueltas de Python son siempre cincuenta y lo demás lo hace NumPy de una pasada. De ahí en adelante se queda parecido.
+explicacion: Con diez no compensa. Cuantos más hay, más se gana, porque las vueltas de Python son siempre cincuenta y lo demás lo hace NumPy de una pasada. Con muchísimos se queda en unas decenas de veces.
 ```
 
 ### Qué límites quita

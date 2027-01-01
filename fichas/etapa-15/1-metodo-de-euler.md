@@ -322,7 +322,7 @@ importa:     return -0.1 * (y - 20)
 prepara: tazas = [random.uniform(5, 95) for _ in range(n)]
 da: 8 a 800
 al crecer: se dispara
-explicacion: Unas decenas de veces. Con diez tazas no compensa. Crece hasta unas mil, porque las vueltas de Python son siempre las mismas 20. De ahí en adelante se queda parecido: ya casi todo el tiempo son cuentas.
+explicacion: Unas decenas de veces. Con diez tazas no compensa. Cuantas más hay, más se gana, porque las vueltas de Python son siempre las mismas 20. Pero no sin fin: con muchísimas, casi todo el tiempo son ya las cuentas de NumPy, y se queda en unas decenas.
 ```
 
 ### Qué límites quita

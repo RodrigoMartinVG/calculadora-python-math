@@ -36,7 +36,7 @@ Va una entrega por etapa y en orden. Las fichas nacen completas, como en los dos
   - [x] En Consulta, los algoritmos del azar y los de resumir datos
   - [x] Una lectura de principio a fin
   - [x] Comprobar lo suyo en Chrome, en Safari y en un teléfono simulado. Lo demás lo comprueba GitHub
-- [ ] Entrega 37. **La etapa 15, Movimiento**: seis fichas, los mezclados y el cierre. En marcha
+- [x] Entrega 37. **La etapa 15, Movimiento**: seis fichas, los mezclados y el cierre. Por revisar
   - [x] Qué lleva cada una, en [docs/recorrido.md](docs/recorrido.md#etapa-15-movimiento)
   - [x] Lo que la web tiene que aprender: animar una simulación larga, mapas de miles de puntos y números complejos como dato
   - [x] Método de Euler, con un café que se enfría
@@ -49,7 +49,7 @@ Va una entrega por etapa y en orden. Las fichas nacen completas, como en los dos
   - [x] En Consulta, los algoritmos del movimiento
   - [x] Una lectura de principio a fin
   - [x] Un fallo antiguo que salió al probar: en los problemas cuyos casos van redondeados, «Añadir un caso tuyo» no sabía a qué función llamar. Eran diez, desde la etapa 5
-  - [ ] Comprobar lo suyo en Chrome, en Safari y en un teléfono simulado. Lo demás lo comprueba GitHub
+  - [x] Comprobar lo suyo en Chrome, en Safari y en un teléfono simulado. Lo demás lo comprueba GitHub
 - [ ] Entrega 38. **La etapa 16, Grandes datos**: siete fichas, los mezclados y el cierre
 - [ ] Recoger lo que digas del bloque
 
@@ -401,7 +401,7 @@ Cada una es un pull request que se publica terminado.
 |---|---|---|---|
 | 35 | **Etapa 13 completa** | Fórmulas: calcularlas, guardarlas, derivarlas y simplificarlas, los mezclados y el cierre | Por revisar |
 | 36 | **Etapa 14 completa** | Barajar, estimar con dados y resumir datos, los mezclados y el cierre | Por revisar |
-| 37 | **Etapa 15 completa** | Ecuaciones que dicen cómo cambia algo, caos y fractales, los mezclados y el cierre | En marcha |
+| 37 | **Etapa 15 completa** | Ecuaciones que dicen cómo cambia algo, caos y fractales, los mezclados y el cierre | Por revisar |
 | 38 | **Etapa 16 completa** | Ajustar datos, autovalores y sonido, los mezclados y el cierre | |
 
 ## Los cuatro bloques
