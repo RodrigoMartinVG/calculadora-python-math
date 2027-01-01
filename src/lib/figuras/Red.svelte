@@ -199,6 +199,11 @@
 		position: absolute;
 		inset: -0.5rem -0.25rem;
 	}
+	button.largo::before {
+		content: '';
+		position: absolute;
+		inset: -0.5rem;
+	}
 	button.punto:hover,
 	button.largo:hover {
 		border-color: var(--acento);

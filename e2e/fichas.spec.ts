@@ -132,6 +132,27 @@ const FICHAS = {
 		'en 5 vueltas'
 	],
 	monticulo: ['los_menores([7, 4, 9, 2, 6, 3], 2) = [2, 3]', 'en 6 vueltas'],
+	'ocho-reinas': ['reinas(4, []) = [1, 3, 0, 2]', 'en 9 llamadas'],
+	'representar-un-grafo': [
+		"grafo(conexiones) = {'Ana': ['Leo', 'Eva'], 'Leo': ['Ana', 'Luz'], 'Eva': ['Ana', 'Hugo'], 'Luz': ['Leo', 'Hugo'], 'Hugo': ['Eva', 'Luz', 'Nico'], 'Nico': ['Hugo']}",
+		'en 6 vueltas'
+	],
+	'recorrido-en-anchura': [
+		"distancias(grafo(conexiones), inicio) = {'Ana': 0, 'Leo': 1, 'Eva': 1, 'Luz': 2, 'Hugo': 2, 'Nico': 3}",
+		'en 6 vueltas, más 12 del bucle de dentro'
+	],
+	'recorrido-en-profundidad': [
+		"list(recorrer(grafo(conexiones), inicio)) = ['Entrada', 'Pozo', 'Sima', …] (6 elementos)",
+		'en 13 vueltas, más 12 del bucle de dentro'
+	],
+	'componentes-conexas': [
+		"componentes(grafo(conexiones)) = [{'Alba', 'Brea', 'Cima'}, …] (8 elementos)",
+		'en 8 vueltas'
+	],
+	dijkstra: [
+		"dijkstra(mapa(carreteras), inicio) = {'Alba': 0, 'Cima': 3, 'Brea': 5, 'Duna': 9, 'Eras': 10, 'Faro': 15}",
+		'en 15 vueltas, más 14 del bucle de dentro'
+	],
 	'subarreglo-maximo': ['mejor_tramo([2, -5, 4, -1, 3, -6, 5, -2]) = 6', 'en 8 vueltas'],
 	'juego-de-la-vida': ['vida(tablero) = 5 filas de 5', 'en 5 vueltas, más 25 del bucle de dentro']
 };
@@ -1155,6 +1176,98 @@ test('en «A mano» se cuelgan números y se cambian de sitio @telefono', async 
 	await tocar('4');
 	await expect(mesa).toContainText('El siguiente es el 4.');
 	await revisar(page);
+});
+
+test('las reinas se ponen a mano, y se ve quién ataca a quién @telefono', async ({ page }) => {
+	const mesa = page.getByRole('main');
+	const casilla = (f: number, c: number) =>
+		mesa.getByRole('button', { name: new RegExp(`^Fila ${f}, columna ${c}`) });
+	await page.goto('fichas/ocho-reinas/a-mano');
+	await expect(async () => {
+		await casilla(0, 0).click();
+		await expect(casilla(0, 0)).toHaveAccessibleName(/con una reina/, { timeout: 500 });
+	}).toPass();
+	await casilla(1, 1).click();
+	await expect(mesa).toContainText('Hay dos que se atacan.');
+	await revisar(page);
+	await mesa.getByRole('button', { name: 'Empezar de nuevo' }).click();
+	for (const [f, c] of [1, 3, 0, 2].entries()) await casilla(f, c).click();
+	await expect(mesa).toContainText('Eso es: cuatro reinas, y ninguna ataca a otra.');
+
+	// Con ocho hay más de dos mil pasos, y caben todos.
+	await page.goto('fichas/ocho-reinas/ejecutar');
+	await page.getByLabel('n', { exact: true }).fill('8');
+	await page.getByRole('button', { name: 'Ejecutar', exact: true }).click();
+	await expect(page.locator('.resultado')).toContainText('[0, 4, 7, 5, 2, 6, 1, 3]');
+	await page.getByRole('slider', { name: 'Paso' }).press('End');
+	await expect(page.locator('.frase')).toContainText('Devuelve [0, 4, 7, 5, 2, 6, 1, 3].');
+	expect(await fuera(page)).toEqual([]);
+	await revisar(page);
+});
+
+test('el rumor corre de día en día, y nadie se entera antes de tiempo @telefono', async ({
+	page
+}) => {
+	const mesa = page.getByRole('main');
+	const tocar = (nombre: string) =>
+		mesa.getByRole('button', { name: new RegExp(`^${nombre}`) }).click();
+	await page.goto('fichas/recorrido-en-anchura/a-mano');
+	await expect(async () => {
+		await tocar('Hugo');
+		await expect(mesa).toContainText('A Hugo solo se lo puede contar', { timeout: 500 });
+	}).toPass();
+	for (const nombre of ['Leo', 'Eva', 'Luz', 'Hugo', 'Nico']) await tocar(nombre);
+	await expect(mesa).toContainText('Ya lo saben todos. Nico, el día 3.');
+	await revisar(page);
+});
+
+test('una red se cambia tocándola, y el programa vuelve a pasar @telefono', async ({ page }) => {
+	const escena = page.locator('.escena');
+	const resultado = page.locator('.resultado');
+	const punto = (nombre: string) =>
+		escena.getByRole('button', { name: new RegExp(`^${nombre}[\\d?]*$`) });
+	const unir = async (uno: string, otro: string) => {
+		await punto(uno).click();
+		await punto(otro).click();
+	};
+
+	// Unir dos personas las apunta en las dos listas.
+	await page.goto('fichas/representar-un-grafo/ejecutar');
+	await expect(resultado).toContainText("'Nico': ['Hugo']");
+	await unir('Ana', 'Nico');
+	await expect(resultado).toContainText("'Nico': ['Hugo', 'Ana']");
+
+	// Con un atajo, Nico se entera dos días antes.
+	await page.goto('fichas/recorrido-en-anchura/ejecutar');
+	await expect(resultado).toContainText("'Nico': 3");
+	await unir('Ana', 'Nico');
+	await expect(resultado).toContainText("'Nico': 1");
+
+	// Una carretera entre dos grupos los hace uno, y quitarla los separa otra vez.
+	await page.goto('fichas/componentes-conexas/ejecutar');
+	const paso = page.getByRole('slider', { name: 'Paso' });
+	const pueblos = escena.getByRole('group', { name: /^Los pueblos/ });
+	await expect(resultado).toContainText('componentes');
+	await paso.press('End');
+	await expect(pueblos).toHaveAccessibleName(/Grupo 3/);
+	await unir('Alba', 'Duna');
+	await expect(pueblos).not.toHaveAccessibleName(/Grupo 3/);
+	await unir('Alba', 'Duna');
+	await expect(pueblos).toHaveAccessibleName(/Grupo 3/);
+
+	// Ocho minutos de Cima a Eras no compensan; seis, sí.
+	await page.goto('fichas/dijkstra/ejecutar');
+	await expect(resultado).toContainText("'Eras': 10");
+	await escena.getByRole('button', { name: '8, de Cima a Eras' }).click();
+	await escena.getByRole('button', { name: 'Un minuto menos' }).click();
+	await escena.getByRole('button', { name: '7, de Cima a Eras' }).waitFor();
+	await escena.getByRole('button', { name: 'Un minuto menos' }).click();
+	await expect(resultado).toContainText("'Eras': 9");
+	await paso.press('End');
+	expect(await fuera(page)).toEqual([]);
+	await revisar(page);
+	await punto('Faro').click();
+	await expect(resultado).toContainText("{'Faro': 0");
 });
 
 test('un texto se escribe entre comillas, y si no, se dice', async ({ page }) => {

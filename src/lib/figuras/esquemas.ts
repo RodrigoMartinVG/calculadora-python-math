@@ -985,8 +985,127 @@ const reinas: Trazo[] = (() => {
 	];
 })();
 
+/** La línea entre dos puntos, sin pisar sus círculos. */
+const union = ([x1, y1]: readonly [number, number], [x2, y2]: readonly [number, number], r = 8) => {
+	const largo = Math.hypot(x2 - x1, y2 - y1);
+	const [dx, dy] = [((x2 - x1) / largo) * r, ((y2 - y1) / largo) * r];
+	return `M${x1 + dx} ${y1 + dy}L${x2 - dx} ${y2 - dy}`;
+};
+
+/** Una red: cada línea que sale se apunta en dos listas, la de uno y la del otro. */
+const red: Trazo[] = (() => {
+	const gente = [
+		[14, 12],
+		[54, 12],
+		[14, 48],
+		[54, 48]
+	] as const;
+	const lineas = [
+		[0, 1],
+		[1, 2],
+		[2, 3],
+		[0, 2]
+	] as const;
+	const llevan = [0, 0, 0, 0];
+	return [
+		...gente.map(([x, y]): Trazo => ({ d: punto(x, y, 5), desde: 0, clase: 'pleno' })),
+		...gente.map((_, i): Trazo => ({ d: punto(88, 9 + i * 14, 3), desde: 0, clase: 'pleno' })),
+		...lineas.flatMap((pareja, i): Trazo[] => [
+			{ d: union(gente[pareja[0]]!, gente[pareja[1]]!, 5), desde: i + 1 },
+			...pareja.map((uno): Trazo => ({
+				d: caja(98 + 14 * llevan[uno]!++, 4.5 + uno * 14, 9, 9),
+				desde: i + 1,
+				clase: 'tinte'
+			}))
+		])
+	];
+})();
+
+/** La misma red, recorrida de dos maneras: el número dice en qué fase se llega a cada punto. */
+const recorrida = (fases: number[], marcas: (string | number)[]): Trazo[] => {
+	const puntos = [
+		[14, 30],
+		[50, 11],
+		[50, 49],
+		[96, 11],
+		[96, 49],
+		[136, 30]
+	] as const;
+	const lineas = [
+		[0, 1],
+		[0, 2],
+		[1, 3],
+		[2, 4],
+		[3, 5],
+		[4, 5]
+	] as const;
+	return [
+		...lineas.map(([a, b]): Trazo => ({ d: union(puntos[a], puntos[b]), desde: 0 })),
+		...puntos.flatMap(([x, y], i): Trazo[] => [
+			{ d: punto(x, y, 8), desde: 0, hasta: fases[i]!, clase: 'tenue' },
+			{ d: punto(x, y, 8), desde: fases[i]!, clase: 'tinte' },
+			{ texto: `${marcas[i]}`, x, y, desde: fases[i]! }
+		])
+	];
+};
+
+/** componentes: tres grupos sueltos, y cada uno se ve entero de una vez. */
+const sueltos: Trazo[] = [
+	[
+		[16, 14],
+		[46, 10],
+		[30, 44]
+	],
+	[
+		[82, 16],
+		[82, 48]
+	],
+	[
+		[116, 46],
+		[146, 50],
+		[132, 14]
+	]
+].flatMap((grupo, i): Trazo[] => {
+	const puntos = grupo as [number, number][];
+	return puntos.flatMap((uno, k): Trazo[] => [
+		...(k ? [{ d: union(puntos[k - 1]!, uno, 7), desde: 0 }] : []),
+		{ d: punto(...uno, 7), desde: 0, hasta: i + 1, clase: 'tenue' },
+		{ d: punto(...uno, 7), desde: i + 1, clase: 'tinte' },
+		{ texto: `${i + 1}`, x: uno[0], y: uno[1], desde: i + 1 }
+	]);
+});
+
+/** dijkstra: ir directo cuesta 7, y dando un rodeo, 3 y 2. */
+const rodeo: Trazo[] = (() => {
+	const [sale, medio, llega] = [
+		[16, 14],
+		[80, 48],
+		[144, 14]
+	] as const;
+	return [
+		{ d: union(sale, llega, 6), desde: 0, clase: 'tenue' },
+		{ d: union(sale, medio, 6), desde: 0, hasta: 1, clase: 'tenue' },
+		{ d: union(medio, llega, 6), desde: 0, hasta: 2, clase: 'tenue' },
+		{ texto: '7', x: 80, y: 6, desde: 0 },
+		{ texto: '3', x: 40, y: 39, desde: 0 },
+		{ texto: '2', x: 120, y: 39, desde: 0 },
+		{ d: punto(...sale, 6), desde: 0, clase: 'pleno' },
+		{ d: punto(...medio, 6), desde: 0, hasta: 1, clase: 'tenue' },
+		{ d: punto(...llega, 6), desde: 0, hasta: 2, clase: 'tenue' },
+		{ d: union(sale, medio, 6), desde: 1, clase: 'tinte' },
+		{ d: punto(...medio, 6), desde: 1, clase: 'pleno' },
+		{ d: union(medio, llega, 6), desde: 2, clase: 'tinte' },
+		{ d: punto(...llega, 6), desde: 2, clase: 'pleno' }
+	];
+})();
+
 export const esquemas: Record<string, EsquemaDatos> = {
 	reinas: { fases: 7, trazos: reinas },
+	grafo: { fases: 4, trazos: red },
+	distancias: { fases: 4, trazos: recorrida([1, 2, 2, 3, 3, 4], [0, 1, 1, 2, 2, 3]) },
+	recorrer: { fases: 6, trazos: recorrida([1, 6, 2, 5, 3, 4], [1, 6, 2, 5, 3, 4]) },
+	componentes: { fases: 3, trazos: sueltos },
+	dijkstra: { fases: 2, trazos: rodeo },
 	equilibrados: { fases: 2, trazos: signos },
 	quien_queda: { fases: 4, trazos: corro },
 	ordenar_enlazando: { fases: 4, trazos: cadena },
