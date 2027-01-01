@@ -23,7 +23,7 @@ Va una entrega por etapa y en orden. Las fichas nacen completas, como en los dos
   - [x] En Consulta, los algoritmos de fórmulas
   - [x] Una lectura de principio a fin
   - [x] Comprobar lo suyo en Chrome, en Safari y en un teléfono simulado. Lo demás lo comprueba GitHub
-- [x] Entrega 36. **La etapa 14, Azar**: seis fichas, los mezclados y el cierre. Por revisar
+- [x] [Entrega 36](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/49). **La etapa 14, Azar**: seis fichas, los mezclados y el cierre. Por revisar
   - [x] Qué lleva cada una, en [docs/recorrido.md](docs/recorrido.md#etapa-14-azar)
   - [x] Lo que la web tiene que aprender: repetir un algoritmo miles de veces y mostrar el conjunto, y pedir otra tirada con un botón
   - [x] Barajar bien, con tres cartas y un dado
