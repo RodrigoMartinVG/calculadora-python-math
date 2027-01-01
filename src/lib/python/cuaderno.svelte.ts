@@ -3,6 +3,8 @@ import { almacen, type Archivos, type Libreria, type Trozo } from '#lib/almacen.
 import { Caida, Conexion } from './conexion.svelte.ts';
 import { explicarLibreria, mensajeDe } from './errores.ts';
 import type { ErrorPython, Forma } from './python.svelte.ts';
+import type { Propuesta } from '#lib/completar/proponer.ts';
+import type { Lectura } from '#lib/calculadora/operacion.ts';
 import type { Seguimiento } from '#lib/pasos.ts';
 import { tema } from '#lib/tema.svelte.ts';
 
@@ -47,6 +49,8 @@ export interface Nombre {
 	traido?: string | null;
 	/** Si vino de una librería con `import`, por su nombre. */
 	importado?: boolean;
+	/** Su clase y las de las que viene, con su librería. */
+	clases?: string[];
 	/** Es una función escrita aquí o en un archivo propio: se puede ver paso a paso. */
 	propia?: boolean;
 }
@@ -79,6 +83,8 @@ interface Salida extends Definido {
 	forma: Forma | null;
 	/** Cómo se ve mejor que con su texto. */
 	vista: Vista | null;
+	/** Lo que pide la Calculadora: su fórmula y su decimal. */
+	lectura: Lectura | null;
 	/** Las que dibujó con matplotlib. */
 	graficas: Grafica[];
 	error: ErrorBloque | null;
@@ -117,13 +123,6 @@ export interface Curva {
 	puntos: [x: number, y: number | null][];
 	error: ErrorBloque | null;
 }
-/** Un nombre que se puede escribir a continuación. */
-export interface Propuesta {
-	nombre: string;
-	/** Con los nombres que usa el editor para sus iconos. */
-	clase: string;
-	datos: string;
-}
 /** Lo que queda al pasar unas funciones a un archivo. Con `linea`, el archivo está mal escrito. */
 export type Pasado =
 	| { linea: number }
@@ -140,7 +139,7 @@ export type Pasado =
 type Ordenes = {
 	definido: { argumentos: []; salida: Definido };
 	ayuda: { argumentos: []; salida: Record<string, string> };
-	completar: { argumentos: [escrito: string]; salida: Propuesta[] };
+	completar: { argumentos: [nombre: string]; salida: Propuesta[] };
 	preparar: {
 		argumentos: [codigo: string, archivos: Archivos, librerias: Libreria[]];
 		salida: void;
@@ -148,7 +147,14 @@ type Ordenes = {
 	traer: { argumentos: [nombre: string]; salida: Libreria | { fallo: string } };
 	ejecutar: {
 		/** `oscuro` es para las gráficas, que salen con los colores de la pantalla. */
-		argumentos: [codigo: string, numero: number, archivos: Archivos, oscuro: boolean];
+		argumentos: [
+			codigo: string,
+			numero: number,
+			archivos: Archivos,
+			oscuro: boolean,
+			/** Para la Calculadora: que diga también cómo se lee lo que da. */
+			leyendo?: boolean
+		];
 		salida: Salida;
 	};
 	ejecutar_archivo: {
@@ -229,7 +235,7 @@ export const nuevoPython = () =>
 		() => new Worker(new URL('./trabajadorCuaderno.ts', import.meta.url), { type: 'module' })
 	);
 
-class Sesion {
+export class Sesion {
 	python = nuevoPython();
 	/** Lo que dio cada bloque, por su número, y cada archivo, por su nombre. */
 	resultados = $state<Record<number | string, Resultado>>({});
@@ -261,10 +267,13 @@ class Sesion {
 	}
 
 	/** Ejecuta un bloque cuando terminen los que ya esperaban. Dice si salió bien. */
-	ejecutar({ id, codigo }: Trozo) {
+	ejecutar({ id, codigo }: Trozo, leyendo = false) {
 		return this.#encolar(id, codigo, (archivos) => {
 			const numero = ++this.#ultimo;
-			return [numero, this.python.pedir('ejecutar', codigo, numero, archivos, tema.oscuro)];
+			return [
+				numero,
+				this.python.pedir('ejecutar', codigo, numero, archivos, tema.oscuro, leyendo)
+			];
 		});
 	}
 	/** Ejecuta un archivo entero, aparte del cuaderno. */
@@ -370,9 +379,9 @@ class Sesion {
 	}
 
 	/** Mientras se calcula algo no se puede preguntar nada: se contestaría tarde. */
-	async completar(escrito: string): Promise<Propuesta[]> {
+	async completar(nombre: string): Promise<Propuesta[]> {
 		if (this.ocupado || this.python.estado !== 'listo') return [];
-		return this.python.pedir('completar', escrito).catch(() => []);
+		return this.python.pedir('completar', nombre).catch(() => []);
 	}
 
 	/** Trae una librería de PyPI y la apunta. Da lo que falló, o nada. */
@@ -399,6 +408,13 @@ class Sesion {
 		return this.python.pedir('seguir', codigo, nombre, archivos, antes, archivo, vigiladas);
 	}
 
+	/** Lo que vale una expresión después de un código, sin dejar nada definido. */
+	async mirar(antes: string, expresion: string) {
+		this.#usado = true; // así se puede detener, aunque no se haya ejecutado ningún bloque
+		await this.python.pedir('preparar', antes, {}, []);
+		return (await this.python.pedir('mirar', antes, expresion)).valor;
+	}
+
 	comprobar(esperada: string) {
 		return this.python.pedir('comprobar', esperada);
 	}
@@ -408,7 +424,10 @@ class Sesion {
 const encendidos: Record<number, Sesion> = {};
 
 /** El Python del cuaderno abierto. */
-export const enCurso = () => (encendidos[almacen.cuaderno.id] ??= new Sesion());
+export const enCurso = () => sesionDe(almacen.cuaderno.id);
+export const sesionDe = (id: number) => (encendidos[id] ??= new Sesion());
+/** Da a un cuaderno recién creado un Python que ya estaba encendido. */
+export const darSesion = (id: number, sesion: Sesion) => void (encendidos[id] = sesion);
 /** Lo que dio cada bloque de un cuaderno, esté abierto o no. */
 export const resultadosDe = (id: number) => encendidos[id]?.resultados ?? {};
 

@@ -83,6 +83,10 @@ code {
 	font-family: var(--mono);
 	font-size: 0.9375em;
 }
+/* Las letras matemáticas de cada equipo, por su nombre: con otras, los corchetes no crecen. */
+math {
+	font-family: 'STIX Two Math', 'Cambria Math', 'Noto Sans Math', math;
+}
 
 /* Lo que se lee va en una columna estrecha; los dibujos y las tablas usan todo el ancho. */
 .lectura {

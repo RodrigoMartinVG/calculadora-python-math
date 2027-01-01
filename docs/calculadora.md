@@ -1,0 +1,109 @@
+# La calculadora
+
+Para tener un resultado sin pensar en el código: se escribe como en papel, se pulsa lo que se quiere y sale la respuesta con el Python que la da. Debajo trabajan el Python y los cuadernos del [laboratorio](laboratorio.md). En qué orden se hace, en [la hoja de ruta](../hoja-de-ruta-calculadora.md).
+
+## La pantalla
+
+La misma en todas las áreas, para aprenderla una vez.
+
+| Zona | Pregunta | Qué hay |
+|---|---|---|
+| **Arriba** | ¿Con qué trabajo? | Las áreas: Matrices y Fórmulas. Las demás se añaden cuando están hechas, y mientras tanto no se anuncian |
+| **Los datos** | ¿Qué tengo? | Dos, siempre a la vista: `A` y `B`, o `f` y `g`. Cada uno en su pieza, con lo que se hace con él debajo |
+| **En medio** | ¿Qué hago con los dos? | Las cuentas que usan ambos, y cambiarlos de sitio |
+| **Debajo** | ¿Cuánto da? | Los resultados, el último arriba |
+
+- **Un solo botón azul.** En Matrices es Calcular, y hace la cuenta que se escribe con las dos, como `2A + 3B`. En Fórmulas está al lado de `f`, y hace lo mismo que Intro en su casilla: Calcular si no hay letras, y Simplificar si las hay.
+- **El número que hace falta va en el propio botón:** «Potencia 2», «Integrar de 0 a 1». Así se ve qué va a pasar antes de pulsar.
+- **Lo que no se puede se ve apagado, y dice por qué:** «A × B no se puede: A tiene 3 columnas y B, 2 filas».
+- **Delante, lo de cada día.** El resto, en «Más».
+- **Empieza con un ejemplo puesto,** para que el primer botón ya dé algo. Después recuerda lo último que hubo.
+
+## Cómo se escribe
+
+Como en papel, y solo aquí: lo que queda en el cuaderno es Python. Lee el texto `src/lib/calculadora/papel.ts`, en la web y al momento, sin esperar a Python.
+
+| Se escribe | Se entiende | Queda |
+|---|---|---|
+| `2x^2 sin x`, `2x² sen x` | 2x² · sin(x) | `2*x**2*sin(x)` |
+| `1/2 x`, `1/2x` | (1/2) · x. Se lee de izquierda a derecha | `Rational(1, 2)*x` |
+| `0,1` o `0.1` | La décima justa | `Rational("0.1")` |
+| `e^-x`, `π/2`, `√2`, `∞` | El número e, π, la raíz, el infinito | `exp(-x)`, `pi/2`, `sqrt(2)`, `oo` |
+| `sen 30°` | Treinta grados, en radianes. Sin °, los ángulos son radianes | `sin(30*pi/180)` |
+| `ln x`, `log x` | El logaritmo natural, los dos. En otra base, `log_2 x` | `log(x)`, `log(x, 2)` |
+| `sin^2 x`, `sin^-1 x` | (sin x)², arcsin x | `sin(x)**2`, `asin(x)` |
+| <code>&#124;x&#124;</code>, `n!`, `x_1`, `λ` | El valor absoluto, el factorial, una letra con su número, una letra griega | `Abs(x)`, `factorial(n)`, `x_1`, `λ` |
+| `i` | La unidad imaginaria | `I` |
+| `2A + 3B`, `A^-1 B`, `A^T`, `det(A)`, `A - 2I` | En la cuenta con matrices. `I` es la identidad | `2*A + 3*B`, `A**-1*B`, `A.T`, `A.det()`, `A - 2*eye(2)` |
+
+- **Se ve qué se ha entendido** mientras se escribe: la fórmula como en un libro y, al lado, cómo queda en Python. `sympy` lee `sen x` como e·n·s·x y no avisa.
+- **Detrás de una función sin paréntesis, entra lo que va pegado:** `sin 2x` es sin(2x), y `sin x cos x`, sin(x) · cos(x).
+- **Una palabra que no se conoce no se parte en letras.** Se dice cuál es, y cómo escribirla si eran letras que se multiplican.
+- **Lo que se podría entender mal no se adivina.** `1.000.000`, `3 1/2` y `f(2)` no valen, y se dice qué escribir.
+- **También vale Python:** `x**2`, `2*x`, `sqrt(x)`.
+- **En una casilla de una matriz vale lo mismo que en una fórmula:** `1/2`, `√2`, `a + 1`. Se puede pegar una tabla de una hoja de cálculo.
+- **Las letras son números reales.** Es lo corriente, y sin decirlo √(x²) no sale |x| ni se sabe derivar |x|.
+
+## Los resultados
+
+Cada uno es una frase de matemáticas entera: lo que se pidió, con sus datos, y lo que da. Así se entiende aunque después `A` cambie.
+
+```text
+Inversa de A                                         ⧉  •••  ✕
+  ⎡2 1⎤⁻¹   ⎡ 3 −1⎤
+  ⎣5 3⎦   = ⎣−5  2⎦
+  A.inv()
+  Usar como A · Usar como B · Abrir en el cuaderno
+```
+
+1. **El exacto y su decimal van juntos.** Si el exacto no hay quien lo lea, delante va el decimal.
+2. **Lo dudoso se dice:** «hay infinitas soluciones», «por la izquierda es −∞ y por la derecha, ∞».
+3. **Lo que se pierde al simplificar se dice.** (x² − 1)/(x − 1) da x + 1, pero en x = 1 la primera no tiene valor.
+4. **Que no haya resultado también es un resultado.** «No tiene inversa: su determinante es 0». Si `sympy` no encuentra una integral, se dice que puede existir, y va su valor con decimales.
+5. **Debajo va el Python que lo calcula.** La línea que importa, a la vista. El código entero se abre.
+6. **Se puede usar como dato,** copiar en LaTeX o en Python, quitar y abrir en el laboratorio.
+7. **Mientras calcula se ve cuánto lleva,** y se puede detener.
+8. **La página no se mueve si ya se ve el resultado.** Así se pulsa otro botón sin buscarlo. Si no se ve, se lleva hasta él.
+
+### El cuaderno que queda debajo
+
+- **Cada cuenta es un bloque normal** de un cuaderno que se llama «Calculadora». Se crea con la primera cuenta, y se puede cambiar de nombre.
+- **Una cuenta que falla no deja bloque:** «Ejecutar todo» se pararía en ella. Su código se ve igual en el resultado.
+- **Cada bloque se basta solo:** lleva sus datos, y copiado en otro sitio funciona. Encima lleva un comentario que dice qué calcula.
+- **Quitar una cuenta quita su bloque,** si no lo has cambiado. Si lo has cambiado, ya es tuyo.
+- **Se guardan las últimas 50.** Un cuaderno que crece solo acaba por no poder abrirse. Lo que quieras conservar se cambia o se copia a otro.
+- **Lo que dio cada una se guarda,** menos las gráficas. Al volver otro día está ahí, sin esperar a Python.
+
+## Las operaciones
+
+Cada una está en `src/lib/calculadora/`, y la comprueba `npm run calculadora` con el Python de la web: un caso corriente, uno sin solución, uno con decimales y uno grande.
+
+### Matrices
+
+Con `sympy`, que da la cuenta exacta.
+
+| | A la vista | En «Más» |
+|---|---|---|
+| **Con una** | Inversa, determinante, rango, autovalores, núcleo, trasponer, potencia | Forma escalonada, polinomio característico, diagonalizar, traza, imagen, LU, QR, Jordan |
+| **Con las dos** | A × B, B × A, A + B, A − B, resolver A x = B | |
+
+- **Los autovalores van con sus vectores.** Antes de calcularlos se mira si se pueden escribir con raíces cuadradas. Si no, se calculan con `numpy` y se dice de qué polinomio son raíces: la forma exacta ocupa varias líneas que nadie lee, y a veces `sympy` no acaba nunca. Diagonalizar hace lo mismo.
+- **A x = B vale con cualquier forma,** también con varias columnas en `B`. Dice si hay una solución, infinitas o ninguna. Las infinitas se escriben con letras, y se dice cuáles son libres.
+
+### Fórmulas
+
+| | A la vista | En «Más» |
+|---|---|---|
+| **Con una** | Calcular o simplificar, desarrollar, factorizar, derivar, integrar, integrar entre dos números, límite, Taylor, sumar, su valor en un punto, dónde vale cero, dibujar | Derivar varias veces, fracciones simples, gradiente y hessiana, resolver y′ = f |
+| **Con las dos** | f + g, f − g, f · g, f / g, f(g(x)), ¿son iguales?, dibujarlas juntas | |
+
+- **Una cuenta sin letras también es una fórmula:** `3/4 + 1/6` e Intro.
+- **El límite se hace por los dos lados,** y solo hay uno si coinciden.
+- **Con varias letras se elige respecto de cuál.** De entrada, la `x`.
+- **Dónde vale cero un polinomio** se busca con `real_roots`, que da todas las reales y cuántas veces. Lo demás, con `solveset`.
+
+## Lo que se deja fuera
+
+- **Una notación propia que se guarde.** Solo vale en estas casillas, y lo que se guarda es Python.
+- **Recalcular solo.** Un resultado es de los datos que tenía al pulsar. Para otros, se pulsa otra vez.
+- **Explicar el método paso a paso.** Es cosa de Aprender, y habrá un enlace a la ficha en la entrega C6.

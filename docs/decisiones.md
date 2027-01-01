@@ -20,7 +20,9 @@
 | **Si Python se rompe, se enciende otro y se dice** | Antes había que recargar la página. El del laboratorio vuelve vacío, igual que al detenerlo a mano. |
 | **`@cache`, con la versión escrita en Python** | Python trae dos, una en C y otra en Python, y usa la primera porque es más rápida. En el navegador, una función con esa que se llama a sí misma rompe Python con 400 llamadas seguidas, y en Safari, con menos de 100. Con la otra sale un `RecursionError`, como siempre, hacia las 490. SymPy, que recuerda mucho, va entre un 10 y un 30 % más despacio. |
 | **Los archivos propios son archivos de verdad** | Están en una carpeta de Pyodide donde Python busca al hacer `import`. Así `import`, `open` y `runpy` funcionan como en cualquier equipo, sin órdenes inventadas. Lo único que se añade: cuando un archivo cambia, el próximo `import` lo lee otra vez, sin tener que reiniciar. |
-| **Autocompletado con `@codemirror/autocomplete`** | Ya venía dentro del modo de Python de CodeMirror, así que no pesa más. Los nombres salen de lo que hay definido, no de una lista aparte. Se acepta con Tab y nunca con Intro, para que no escriba lo que no querías. |
+| **Autocompletado con `@codemirror/autocomplete`** | Ya venía dentro del modo de Python de CodeMirror, así que no pesa más. También cierra los paréntesis. |
+| **Los nombres de las librerías, en una lista hecha con el Python de la web** | Antes solo se proponía lo ya ejecutado: de 19 cosas corrientes salían bien 5, y nada mientras Python arrancaba. La lista la escribe `npm run nombres`, pesa 80 kB comprimida, se descarga aparte del editor, y una comprobación avisa si deja de ser verdad. Qué es cada cosa se lee en el código con `@lezer/python`, que ya estaba. |
+| **Intro también acepta lo que se propone** | Antes, solo Tab, para que Intro no escribiera lo que no querías. Pero en los demás editores acepta, y aquí dejaba el nombre a medias. Con el nombre ya entero, sigue siendo una línea nueva. |
 | **`micropip` para traer librerías de PyPI** | Es la herramienta de Pyodide para eso. Se usa con un botón y no con una orden dentro del código, para que lo escrito siga siendo Python. |
 | **La ayuda se escribe aparte del código** | En `algoritmos/ayuda.py`: así `help()` contesta en español, y la ficha enseña el algoritmo limpio. Los temas y las librerías son Markdown, como las fichas. |
 | **Las variantes, en su módulo y con su nombre** | `mcd` es siempre el algoritmo de la ficha. Las demás versiones están en `algoritmos/variantes.py` y se importan aparte: así `from algoritmos import *` no trae tres funciones que hacen lo mismo. |
@@ -30,6 +32,13 @@
 | **Letra Geist, servida por la propia web** | Distingue bien `0` de `O` y `1` de `l`, y tiene la misma versión para texto y para código. Es libre y así no se pide nada a Google. |
 | **Iconos de Lucide, con `@lucide/svelte`** | Son libres, de línea fina y hay uno para cada cosa. Solo se descargan los que se usan. La versión está fija en la 1.96.0 porque la 1.97.0 se publicó sin los archivos que dice traer. |
 | **`matplotlib` con los colores de la pantalla** | Se cambian con `rcParams`, que es lo que trae matplotlib para eso. El código no cambia, y al ejecutarlo en otro sitio sale la misma gráfica con los colores de allí. |
+| **En el tour se corrige lo que sale en la pantalla** | Hay muchas formas de escribir lo mismo, y todas las que dan el resultado valen. Mirar el código obligaría a adivinar qué quiso decir cada uno. Solo se mira si falta la palabra que enseña la página, como `elif`, o si la respuesta está escrita a mano. |
+| **En el tour, cada vez se empieza de cero** | Se ejecuta como un archivo, y no como un bloque de cuaderno. Así lo que se ve es todo lo que hay, y no cuenta lo que quedó de antes. También enseña que sin `print` no sale nada. |
+| **Como en papel, solo en las casillas de la Calculadora** | `2x^2 sin x` no es Python, y lo que se guarda y se enseña debajo sí lo es. `sympy` trae un lector parecido, pero lee `sen x` como e·n·s·x sin avisar, y obliga a esperar a Python. El nuestro es un archivo de TypeScript que contesta al escribir, y unas 65 formas de escribir se comprueban con `npm run calculadora`. |
+| **Lo que dio cada cuenta se guarda** | En el laboratorio no: allí importa el código, y se vuelve a ejecutar. Aquí se viene a mirar un resultado, y otro día tiene que estar sin esperar. Las gráficas no se guardan, porque pesan demasiado. |
+| **Los autovalores que no se pueden escribir, con `numpy`** | La forma exacta de una matriz de 3 × 3 cualquiera ocupa varias líneas que nadie lee, y a veces `sympy` no acaba. Se mira antes, con el polinomio característico, y se dice en el resultado. |
+| **`plot` de `sympy` trae `matplotlib`** | `sympy` dibuja con él si está, y si no, con letras. Como no lo importa, en la web no se descargaba. |
+| **Las letras matemáticas de cada equipo** | Se piden por su nombre: la de un Mac, la de Windows o la de Linux. Con la que elige Chrome por su cuenta, los corchetes de una matriz no crecen. Traer una propia serían varios cientos de kB. |
 | **Las fórmulas, con el LaTeX de `sympy` y Temml** | `sympy` también escribe MathML, que el navegador dibuja sin ayuda. Se probó con 40 expresiones: siete no salían, entre ellas las listas que da `solve`, y dos salían mal. Su LaTeX acierta en las 40. Temml lo pasa a MathML, pesa 50 kB comprimido y solo se descarga si hay una fórmula. KaTeX hace lo mismo y pesa la mitad más. |
 | **El SVG de una gráfica, al pedirlo** | Hacerlo siempre alargaría cada bloque que dibuja. Se guarda la figura de matplotlib, y se escribe solo cuando se baja. |
 | **El `.csv` se lee en la web, sin Python** | Se ve al momento, aunque Python no haya terminado de cargar. Son pocas líneas, y una prueba compara lo que leen con el módulo `csv`. |
@@ -43,7 +52,7 @@
 
 - **JupyterLite:** un cuaderno ya hecho, pero sería otra aplicación dentro de esta, con su propia interfaz y almacenamiento.
 - **Decirle a Python cuánto sitio hay de verdad** (`PyUnstable_ThreadState_SetStackProtection`): evita que se rompa con una cadena de objetos, pero con ese límite deja de funcionar lo corriente. Una suma escrita de cien números ya da error.
-- **jedi para autocompletar:** acierta más, pero pesa 1,3 MB y tarda en cargar. Para lo que se escribe aquí basta con mirar lo definido.
+- **jedi para autocompletar:** pesa 1,3 MB, tarda en cargar y necesita a Python libre. Tampoco ve una librería que todavía no se ha descargado, que es justo cuando más falta hace.
 - **`%run` y `!pip`:** son de Jupyter, no de Python, y fuera de ahí no funcionan.
 - **Astro:** excelente para contenido; el laboratorio será más aplicación que contenido.
 - **React:** sirve, pero pide más código para lo mismo.

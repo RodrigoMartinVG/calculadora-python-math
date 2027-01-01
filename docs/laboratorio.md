@@ -52,7 +52,7 @@ Hay tres niveles, y ninguna acción está fuera del suyo. Así se sabe a qué af
 
 **Buscar**, con Ctrl + K o ⌘ + K, funciona en toda la web. Encuentra cuadernos, archivos, fichas y todo lo que hay en Consulta. Desde el laboratorio, una página de Consulta se abre a la derecha, sin dejar el cuaderno.
 
-**En un teléfono se ve una zona cada vez**, y se cambia con los botones de abajo. Al escribir código aparece encima del teclado una fila con lo que más cuesta encontrar: paréntesis, corchetes, dos puntos, igual y sangría.
+**En un teléfono se ve una zona cada vez**, y se cambia con los botones de abajo. La cabecera de la web ocupa ahí una sola línea, porque no se va al bajar. Al escribir código aparece encima del teclado una fila con lo que más cuesta encontrar: paréntesis, corchetes, dos puntos, igual y sangría.
 
 ## Qué pasa en cada caso
 
@@ -127,7 +127,8 @@ En la fórmula de una función:
 
 Al elegir un nombre en la memoria salen sus operaciones, y cada una añade un bloque con el código a la vista.
 
-- **Un botón nuevo escribe Python y sus librerías, directamente:** `sorted(v)`, y no `insercion(v)`. Así lo que se ve sirve en cualquier Python. La librería `algoritmos` es para Aprender, y para usarla cuando se quiera. Los botones que ya la usan, como trasponer, que escribe `transpuesta(A)`, se cambian en la entrega C3 de [la calculadora](../hoja-de-ruta-calculadora.md).
+- **Los botones escriben Python y sus librerías:** `sorted(v)`, y no `insercion(v)`. Así lo que se ve sirve en cualquier Python. Trasponer una matriz de listas es `[list(columna) for columna in zip(*A)]`, aunque aquí ya esté cargada `transpuesta(A)`. La librería `algoritmos` es para Aprender, y para usarla cuando se quiera. En un formulario se puede poner en una fórmula, como hace «Solo los primos», que pide `es_primo(n)`.
+- **No hay un botón para el mejor tramo de una lista.** Python no trae nada que lo haga: está en su ficha, y es `mejor_tramo(v)`.
 - **Con decimales, las matrices se pasan antes a fracciones.** Un 0.1 no es una décima justa. Con él, `sympy` da por buena la inversa de una matriz que no tiene, y una sola solución donde hay infinitas.
 - **El resultado lleva nombre,** y así se sigue con él: la inversa de `A` es `A_inversa`, y al elegirla salen sus propias operaciones. El nombre está en el código y se cambia ahí. Debajo del botón sale «Seguir con A_inversa», que la abre. No lo llevan las respuestas que no son una cosa con la que seguir, como «es primo» o un resumen.
 - **Para combinar dos cosas, primero lo que escribiste tú.** Con `A` y `B` se ofrece multiplicar por `B`, aunque después haya salido `A_traspuesta`. Lo que salió de un botón va detrás.
@@ -139,7 +140,7 @@ Al elegir un nombre en la memoria salen sus operaciones, y cada una añade un bl
 | Una función de una variable | Su valor en un punto, tabla de valores, dibujarla, dónde vale cero, pendiente y área |
 | Una fórmula de `sympy` | Derivarla, integrarla, dónde vale cero, su valor en un punto, dibujarla, a qué se acerca, simplificarla, quitar los paréntesis, ponerla como un producto y convertirla en función |
 | Una ecuación de `sympy` | Despejar y pasarlo todo a un lado |
-| Una lista de números, también de `numpy` o exactos | Ordenar, dónde está el mayor, sumas acumuladas, mejor tramo, resumen, cuántas veces sale cada uno, dibujarla y usarla como polinomio |
+| Una lista de números, también de `numpy` o exactos | Ordenar, dónde está el mayor, sumas acumuladas, resumen, cuántas veces sale cada uno, dibujarla y usarla como polinomio |
 | Un polinomio | Su valor en un punto, convertirlo en función, derivarlo y sus raíces |
 | Un número entero | Factores, divisores, si es primo y cómo se escribe en base 2 |
 | Un decimal | Redondearlo y la fracción que más se le parece |
@@ -247,8 +248,22 @@ Si el bloque o el archivo define funciones, arriba se elige entre verlo entero o
 Están en [Consulta](consulta.md), una sección de la web que también se abre a la derecha del laboratorio.
 
 - **Las que vienen con Python** no se descargan. Las grandes, solo la primera vez que se importan, y se avisa: `numpy`, 3 MB; `sympy`, 5 MB; `matplotlib`, 13 MB; `scipy`, 17 MB.
-- **Mientras se escribe,** salen los nombres que existen y lo que hay después de un punto. Se acepta con Tab. Intro siempre es una línea nueva.
+- **Mientras se escribe,** sale cómo puede seguir. En [«Lo que se propone al escribir»](#lo-que-se-propone-al-escribir) está con detalle.
 - **`help(mcd)`** dice en español qué hace, con un ejemplo y de qué no fiarse. Es la ayuda normal de Python.
+
+## Lo que se propone al escribir
+
+El código no cambia: es una ayuda del editor, como en cualquier otro.
+
+- **Funciona antes de ejecutar.** Conoce las librerías, lo que definen los demás bloques y lo que es cada cosa: si más arriba pone `M = Matrix(…)`, detrás de `M.` salen la inversa y el determinante. Con lo ya ejecutado se pregunta además a Python, que sabe las columnas de una tabla.
+- **Lo que no se puede saber, no se inventa.** Detrás del punto de algo desconocido no sale nada.
+- **Delante, lo más útil:** lo tuyo, después lo corriente, de más a menos usado, y al final el resto. Da igual la mayúscula: con `mat` sale `Matrix`.
+- **Lo corriente lleva su explicación,** en una línea y en español. Se escribe en `ayuda/nombres.md`.
+- **Lo que falta por importar también sale,** detrás de lo demás y con el nombre de su librería. Al elegirlo se añade su `import` arriba.
+- **Al llamar a una función, salen sus datos con nombre:** en `np.linspace(0, 1, nu`, `num=`.
+- **Tab acepta. Intro también,** salvo si lo escrito ya es un nombre entero: entonces es una línea nueva.
+- **Al abrir un paréntesis o unas comillas se cierran solos,** y al escribir el cierre se pasa por encima.
+- **No sale nada** en un texto, en un comentario ni al poner un nombre nuevo.
 
 ## Entre las fichas y el laboratorio
 

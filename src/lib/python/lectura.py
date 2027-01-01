@@ -1,0 +1,90 @@
+"""Cómo se lee un resultado en la calculadora: su fórmula y, si no es un entero, su decimal.
+
+En el laboratorio se ve lo que escribe Python, y `vistas.py` añade su fórmula. Aquí la fórmula es lo
+principal, y cada parte va por su lado: unos autovalores son una lista de grupos.
+"""
+
+import re
+
+from vistas import en_latex, libreria
+
+CIFRAS = 10
+CIFRAS_CASILLA = 6  # en una matriz caben menos
+LARGO = 60  # caracteres: un número exacto más largo no hay quien lo lea
+LARGO_ENTERO = 40  # 2¹⁰⁰ y 30! se leen enteros
+LARGO_CASILLA = 30
+
+
+def leer(valor):
+    """Un resultado o, si son varios, `{"varios": […]}`."""
+    sympy, numpy = libreria("sympy"), libreria("numpy")
+    if numpy and isinstance(valor, numpy.ndarray):
+        valor = sympy.Matrix(valor.tolist()) if valor.ndim == 2 else valor.tolist()
+    elif numpy and isinstance(valor, numpy.generic):
+        valor = valor.item()
+    if sympy and isinstance(valor, sympy.FiniteSet):
+        valor = ordenados(valor)
+    if isinstance(valor, (list, tuple)):
+        return {"varios": [leer(uno) for uno in valor]}
+    if valor is None or isinstance(valor, (bool, str)):
+        return {"texto": str(valor)}
+    if not isinstance(valor, (int, float, complex, sympy.Basic, sympy.MatrixBase)):
+        return {"texto": str(valor)}  # una gráfica
+    valor = sympy.sympify(valor)
+    es_matriz = isinstance(valor, sympy.MatrixBase)
+    partes = list(valor) if es_matriz else [valor]
+    if any(uno.has(sympy.Float) for uno in partes):
+        # Ya viene con decimales, de numpy: los justos para leerlos.
+        valor = decimal(valor, es_matriz)
+        return escrito(valor, es_matriz)
+    leido = escrito(valor, es_matriz)
+    if all(tiene_decimal(uno, sympy) for uno in partes):
+        cerca = decimal(valor, es_matriz)
+        suyos = list(cerca) if es_matriz else [cerca]
+        largo = LARGO_CASILLA if es_matriz else LARGO_ENTERO if valor.is_Integer else LARGO
+        leido["largo"] = any(uno.has(sympy.CRootOf) or len(str(uno)) > largo for uno in partes)
+        # `justo`: el decimal es ese número, y no uno que se le acerca. 3/4 es 0.75.
+        if leido["largo"] or not all(map(es_entero, partes)):
+            leido["decimal"] = formula(cerca)
+            leido["justo"] = all(
+                uno.is_Rational and uno == sympy.Rational(str(otro))
+                for uno, otro in zip(partes, suyos, strict=True)
+            )
+    return leido
+
+
+def escrito(valor, es_matriz):
+    leido = {"texto": str(valor), "formula": formula(valor)}
+    if es_matriz:
+        leido["casillas"] = [[str(uno) for uno in fila] for fila in valor.tolist()]
+    return leido
+
+
+def formula(valor):
+    """Con ln, que es como se escribe, y sin el `.0` de los decimales redondos."""
+    return re.sub(r"(?<=\d)\.0(?!\d)", "", en_latex(valor, ln_notation=True))
+
+
+def es_entero(uno):
+    """También 2 + 3i: su decimal no diría nada nuevo."""
+    return all(parte.is_Integer for parte in uno.as_real_imag())
+
+
+def ordenados(conjunto):
+    """De menor a mayor, si son números reales."""
+    if all(uno.is_number and uno.is_real for uno in conjunto):
+        return sorted(conjunto, key=lambda uno: uno.evalf())
+    return list(conjunto)
+
+
+def tiene_decimal(uno, sympy):
+    """Si es un número del que se puede saber el decimal, aunque no se sepa el exacto."""
+    if not isinstance(uno, sympy.Expr) or uno.free_symbols:
+        return False
+    # De una suma sin resolver no se sabe si da algo, y buscarlo puede no acabar.
+    sin_numero = (sympy.Sum, sympy.AccumBounds, sympy.nan, sympy.zoo)
+    return not uno.has(*sin_numero) and uno not in (sympy.oo, -sympy.oo)
+
+
+def decimal(valor, es_matriz):
+    return valor.evalf(CIFRAS_CASILLA if es_matriz else CIFRAS, chop=True)

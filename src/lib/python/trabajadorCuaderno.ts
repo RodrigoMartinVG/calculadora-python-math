@@ -6,6 +6,10 @@ import { atender } from './cargar.ts';
 const avisar = (nombre: string) =>
 	self.postMessage({ tipo: 'aviso', mensaje: `Descargando ${nombre}…` });
 
+/** `plot` de sympy dibuja con matplotlib, que no se importa. Sin él dibuja con letras. */
+const conDibujo = (codigo: string) =>
+	menciona(codigo, 'sympy') && /\bplot/.test(codigo) ? `${codigo}\nimport matplotlib` : codigo;
+
 /** Las de PyPI que ya están en este Python. */
 const puestas = new Set<string>();
 
@@ -22,7 +26,7 @@ atender('cuaderno', {
 		const suyos = Object.entries(losQueUsa(codigo, archivos));
 		const textos = [codigo, ...suyos.flatMap(([n, contenido]) => (esCodigo(n) ? [contenido] : []))];
 		for (const texto of textos)
-			await python.loadPackagesFromImports(texto, {
+			await python.loadPackagesFromImports(conDibujo(texto), {
 				messageCallback: (mensaje) => {
 					const libreria = /^Loading (.+)/.exec(mensaje)?.[1];
 					if (libreria) avisar(libreria);

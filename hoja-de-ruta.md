@@ -11,10 +11,10 @@ El recorrido de Aprender está escrito entero. Lo que sigue son otras dos cosas,
 | Hoja | Para qué | Avance |
 |---|---|---|
 | **Aprender**, en esta misma | Aprender a programar con 91 algoritmos | 91 de 91 fichas, por revisar |
-| [**La calculadora**](hoja-de-ruta-calculadora.md) | Tener un resultado sin buscar cómo se escribe | 2 de 7 |
-| [**El tour de Python**](hoja-de-ruta-tour.md) | Un paseo corto por el lenguaje | 0 de 6 |
+| [**La calculadora**](hoja-de-ruta-calculadora.md) | Tener un resultado sin buscar cómo se escribe | 4 de 7 |
+| [**El tour de Python**](hoja-de-ruta-tour.md) | Un paseo corto por el lenguaje | 2 de 6 |
 
-**En qué orden:** de lo que más se nota a lo más fino. Primero la portada, luego la calculadora hasta la fórmula, después tu prueba y, con lo que diga, lo demás. El tour empieza mientras tú haces esa prueba.
+**En qué orden:** primero la calculadora, que ya tiene su pantalla, con Matrices y Fórmulas. El tour avanza mientras la pruebas, y lo que apuntes decide cómo son las demás áreas. Con su primer bloque hecho, se para a ver si ayuda.
 
 - [x] [Entrega 39](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/52). **La portada y las hojas de ruta**
   - [x] Una hoja para la calculadora y otra para el tour, con su avance y cómo se usará cada pantalla
@@ -22,6 +22,10 @@ El recorrido de Aprender está escrito entero. Lo que sigue son otras dos cosas,
   - [x] Una portada que dice qué es este sitio, para qué sirve y por dónde entrar según lo que quieras hacer
 - [x] [Entrega 40](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/53). **Un buscador que encuentra lo corriente.** Es la C1 de [la calculadora](hoja-de-ruta-calculadora.md)
 - [x] [Entrega 41](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/54). **Una memoria que deja seguir.** Es la C2
+- [x] [Entrega 42](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/55). **Un autocompletar que ayude.** Es la C3
+- [x] [Entrega 43](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/56). **La Calculadora, con Matrices y Fórmulas.** Es la C4. Queda que la pruebes con cuentas de las tuyas
+- [x] [Entrega 44](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/57). **Lo que no se explicaba de Python.** Es la T1 de [el tour](hoja-de-ruta-tour.md)
+- [x] [Entrega 45](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/58). **El tour de Python, con su primer bloque.** Es la T2. Queda que lo recorras y digas si ayuda a entrar en la primera ficha
 
 ## Bloque 4. Simular y analizar
 
@@ -373,9 +377,9 @@ Cada una va en su pull request, encima de la anterior.
 
 ## Te toca a ti
 
-- **Más adelante, una prueba de veinte minutos** con diez cuentas de las que haces de verdad. Va después de los arreglos de [la calculadora](hoja-de-ruta-calculadora.md), y ahí se avisa.
-- **Usar la web con la estética nueva**, y decir qué cambiarías.
-- **Decidir cuándo se publica.** Las entregas van una encima de otra y se unen en orden.
+- **Apuntar cinco o diez cuentas de las que haces de verdad.** Con ellas pruebas [la calculadora](hoja-de-ruta-calculadora.md) en cuanto tenga matrices y fórmulas, y deciden qué va delante.
+- **Recorrer [el tour](hoja-de-ruta-tour.md)** y, si puede ser, pasárselo a alguien que no programe. Después, abrir la primera ficha: si no se entra mejor, no se sigue con él.
+- **Usar la web con la estética nueva**, y decir qué cambiarías. Ya está publicada entera.
 
 ## Entregas del primer bloque
 
@@ -547,6 +551,7 @@ Lo que se decidió distinto de lo previsto, y por qué.
 
 | Fecha | Qué | Dónde |
 |---|---|---|
+| 1 ene 2027 | Publicado todo lo pendiente, las entregas 2 a 41: las 91 fichas, el laboratorio, Consulta, la portada, el buscador y la memoria | [Pull request 54](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/54) |
 | 29 dic 2026 | Web publicada, con las cinco primeras fichas | [Pull request 5](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/5) |
 | 29 dic 2026 | Estética del producto y dibujos paso a paso | [Pull request 6](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/6) |
 | 29 dic 2026 | Plan detallado, recorrido de las 91 fichas y esta hoja de ruta | [Pull request 7](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/7) |

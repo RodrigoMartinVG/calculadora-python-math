@@ -481,7 +481,7 @@ Un grupo ha estudiado con música y otro en silencio, y las medias no son iguale
 
 ```problema
 clase: Combinarlo
-casos: por_casualidad([5, 6, 7], [5, 6, 7], 200, 1) = 1.0; por_casualidad([9], [2], 100, 1) = 1.0; abs(por_casualidad([8, 9, 10], [1, 2, 3], 5000, 2) - 0.1) < 0.025 = True; por_casualidad([10, 11, 12, 13, 14, 15], [1, 2, 3, 4, 5, 6], 3000, 3) < 0.02 = True; por_casualidad([4, 8], [5, 6, 7, 9], 300, 6) == por_casualidad([4, 8], [5, 6, 7, 9], 300, 6) = True; abs(por_casualidad([1, 2, 3], [8, 9, 10], 5000, 4) - 0.1) < 0.025 = True; abs(por_casualidad([4, 8], [5, 6, 7, 9], 5000, 5) - 0.8) < 0.04 = True
+casos: por_casualidad([5, 6, 7], [5, 6, 7], 200, 1) = 1.0; por_casualidad([9], [2], 100, 1) = 1.0; abs(por_casualidad([8, 9, 10], [1, 2, 3], 5000, 2) - 0.1) < 0.025 = True; por_casualidad([10, 11, 12, 13, 14, 15], [1, 2, 3, 4, 5, 6], 3000, 3) < 0.02 = True; por_casualidad([4, 8], [5, 6, 7, 9], 300, 6) == por_casualidad([4, 8], [5, 6, 7, 9], 300, 6) = True; abs(por_casualidad([1, 2, 3], [8, 9, 10], 5000, 4) - 0.1) < 0.025 = True; abs(por_casualidad([7, 4, 8], [2, 3, 9], 5000, 5) - 0.7) < 0.04 = True
 pista: Este código solo cuenta cuando gana el primer grupo. Si la diferencia al revés es igual de grande, también es casualidad.
 pista: Las diferencias se comparan sin signo, con `abs`. Y `>=`, porque cuenta también la que es igual de grande.
 ```

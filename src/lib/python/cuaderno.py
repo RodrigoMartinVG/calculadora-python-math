@@ -6,11 +6,9 @@ línea, los nombres que quedan definidos y los archivos que cambian.
 
 import ast
 import base64
-import builtins
 import inspect
 import io
 import json
-import keyword
 import math
 import os
 import random
@@ -31,6 +29,7 @@ import pasar
 import pasos
 from carpeta import atributos
 from copias import aparte, funcion_de, nombres_de
+from lectura import leer
 from motor import forma, soltar, texto
 from pasos import breve
 from que_es import que_es
@@ -66,12 +65,15 @@ class Salida(io.StringIO):
         return len(escrito)
 
 
-def ejecutar(codigo, numero, archivos, oscuro=False):
-    """Ejecuta un bloque. Si su última línea es una expresión, también da su valor."""
+def ejecutar(codigo, numero, archivos, oscuro=False, leyendo=False):
+    """
+    Ejecuta un bloque. Si su última línea es una expresión, también da su valor y, para la
+    calculadora, cómo se lee.
+    """
     carpeta.poner(archivos)
     colores.vestir(oscuro)
     escritos[f"<bloque {numero}>"] = codigo
-    return correr(codigo, f"<bloque {numero}>", ambiente, numero)
+    return correr(codigo, f"<bloque {numero}>", ambiente, numero, leyendo)
 
 
 def ejecutar_archivo(nombre, archivos, oscuro=False):
@@ -82,8 +84,8 @@ def ejecutar_archivo(nombre, archivos, oscuro=False):
     return correr(archivos[nombre], ruta, {"__name__": "__main__", "__file__": ruta}, None)
 
 
-def correr(codigo, origen, nombres, numero):
-    salida, valor, error, visto = Salida(), None, None, None
+def correr(codigo, origen, nombres, numero, leyendo=False):
+    salida, valor, error, visto, leido = Salida(), None, None, None, None
     antes = time.perf_counter()
     with redirect_stdout(salida), redirect_stderr(salida):
         try:
@@ -96,6 +98,7 @@ def correr(codigo, origen, nombres, numero):
                 valor = eval(parte, nombres)
             escrito = None if valor is None else escribir(valor)
             visto = escrito and vista(valor, escrito)
+            leido = leer(valor) if leyendo else None
         except BaseException as fallo:  # también exit(), que apagaría Python
             escrito, error = None, explicar(fallo, numero)
         dibujos = graficas()
@@ -106,6 +109,7 @@ def correr(codigo, origen, nombres, numero):
         "tipo": type(valor).__name__,
         "forma": forma(valor),
         "vista": visto,
+        "lectura": leido,
         "graficas": dibujos,
         "error": error,
         "segundos": segundos,
@@ -177,12 +181,20 @@ def definido():
     intactos = [n for n in algoritmos.__all__ if ambiente.get(n) is getattr(algoritmos, n)]
     return {
         "nombres": [
-            describir(n, ambiente[n]) | {"traido": traido(n), "importado": importado(n)}
+            describir(n, ambiente[n])
+            | {"traido": traido(n), "importado": importado(n), "clases": linaje(ambiente[n])}
             for n in nombres
             if n not in intactos
         ],
         "algoritmos": intactos,
     }
+
+
+def linaje(valor):
+    """Su clase y las de las que viene, con su librería: `["sympy.Symbol", "sympy.Expr"…]`."""
+    # Una función desconocida de sympy, `Function("y")`, es una clase sin módulo.
+    clases = type(valor).__mro__[:-1]
+    return [f"{(c.__module__ or '').split('.')[0]}.{c.__name__}" for c in clases]
 
 
 def enteras(arbol):
@@ -542,33 +554,13 @@ def ayuda():
     return {n: inspect.getdoc(getattr(algoritmos, n)) for n in algoritmos.__all__}
 
 
-def completar(escrito):
-    """Los nombres que empiezan así o, si hay un punto, lo que tiene ese dato."""
-    antes, punto, principio = escrito.rpartition(".")
-    if punto:
-        try:
-            dato = eval(antes, ambiente)  # solo nombres con puntos: lo comprueba el editor
-        except Exception:
-            return []
-        valores = {n: inspect.getattr_static(dato, n, None) for n in dir(dato)}
-    else:
-        valores = vars(builtins) | ambiente
-        valores = dict.fromkeys(keyword.kwlist, keyword) | valores
-    return [
-        {"nombre": nombre, "clase": clase(valor), "datos": datos(valor)}
-        for nombre, valor in sorted(valores.items())
-        if nombre.startswith(principio) and (principio.startswith("_") or nombre[0] != "_")
-    ][:80]
-
-
-def clase(valor):
-    if valor is keyword:
-        return "keyword"
-    if inspect.isclass(valor):
-        return "class"
-    if inspect.ismodule(valor):
-        return "namespace"
-    return "function" if callable(valor) or inspect.isroutine(valor) else "variable"
+def completar(nombre):
+    """Lo que tiene algo que ya existe, como `tabla` o `tabla.columns`."""
+    try:
+        dato = eval(nombre, ambiente)  # solo nombres con puntos: lo comprueba el editor
+    except Exception:
+        return []
+    return [{"nombre": n, "datos": datos(inspect.getattr_static(dato, n, None))} for n in dir(dato)]
 
 
 def datos(valor):

@@ -14,14 +14,16 @@ export function conLista({ nombre: v, texto, es }: Nombre): Accion[] {
 	if (primero === undefined) return [];
 	const exacta = es?.de === 'exacta';
 	return [
-		hacer('Ordenar', `insercion(${v})`, { da: `${v}_en_orden` }),
-		hacer('Dónde está el mayor', `buscar_maximo(${v})`),
+		hacer('Ordenar', `sorted(${v})`, { da: `${v}_en_orden` }),
+		hacer('Dónde está el mayor', `${v}.index(max(${v}))`),
 		...si(
 			!exacta,
 			hacer(`Dónde aparece ${primero}`, `[i for i, x in enumerate(${v}) if x == ${primero}]`)
 		),
-		hacer('Sumas acumuladas', `acumular(${v})`, { da: `${v}_acumulada` }),
-		hacer('El mejor tramo', `mejor_tramo(${v})`),
+		hacer('Sumas acumuladas', `list(accumulate(${v}))`, {
+			trae: 'from itertools import accumulate',
+			da: `${v}_acumulada`
+		}),
 		hacer(
 			'Cuántos, mínimo, máximo y media',
 			`len(${v}), min(${v}), max(${v}), sum(${v}) / len(${v})`
@@ -57,11 +59,13 @@ export function conPolinomio({ nombre: p }: Nombre, { memoria }: Contexto): Acci
 		[...'fgh'],
 		memoria.map(({ nombre }) => nombre)
 	);
+	// Del revés, el lugar de cada número es su potencia.
+	const en = (x: string) => `sum(c * ${x}**i for i, c in enumerate(reversed(${p})))`;
 	return [
-		hacer('Su valor en un punto', `evaluar(${p}, 2)`),
+		hacer('Su valor en un punto', en('2')),
 		{
 			texto: `Convertirlo en la función ${f}`,
-			codigo: `def ${f}(x):\n    return evaluar(${p}, x)`,
+			codigo: `def ${f}(x):\n    return ${en('x')}`,
 			da: f
 		},
 		hacer('Derivarlo', `[c * (len(${p}) - 1 - i) for i, c in enumerate(${p}[:-1])]`, {

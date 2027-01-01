@@ -54,6 +54,22 @@ const CASOS = [
 			'Resolver el sistema con b': '{(0, 1)}'
 		}
 	],
+	// Los nombres que usa el propio código no se pisan con los de uno.
+	[
+		'matriz',
+		'columna',
+		'columna = [[2, 1], [5, 3]]\nfila = [[1, 2], [3, 4]]\na = [5, 13]',
+		{
+			Trasponer: '[[2, 5], [1, 3]]',
+			'Multiplicar por sí misma': '[[9, 5], [25, 14]]',
+			'Multiplicar por fila': '[[5, 8], [14, 22]]',
+			'Sumar con fila': '[[3, 3], [8, 7]]',
+			'Aplicarla a a': '[23, 64]',
+			Determinante: '1',
+			Inversa: 'Matrix([[3, -1], [-5, 2]])',
+			'Resolver el sistema con a': '{(2, 1)}'
+		}
+	],
 	[
 		'matriz',
 		'M',
@@ -106,8 +122,7 @@ const CASOS = [
 			Ordenar: '[1, 4, 4, 8]',
 			'Dónde está el mayor': '1',
 			'Dónde aparece 4': '[0, 3]',
-			'Sumas acumuladas': '[0, 4, 12, 13, 17]',
-			'El mejor tramo': '17',
+			'Sumas acumuladas': '[4, 12, 13, 17]',
 			'Cuántos, mínimo, máximo y media': '(4, 1, 8, 4.25)',
 			'Cuántas veces sale cada uno': 'Counter({4: 2, 8: 1, 1: 1})',
 			'Usarla como polinomio': '[4, 8, 1, 4]'
@@ -120,8 +135,7 @@ const CASOS = [
 		{
 			Ordenar: '[Fraction(1, 4), Fraction(1, 2)]',
 			'Dónde está el mayor': '0',
-			'Sumas acumuladas': '[0, Fraction(1, 2), Fraction(3, 4)]',
-			'El mejor tramo': 'Fraction(3, 4)',
+			'Sumas acumuladas': '[Fraction(1, 2), Fraction(3, 4)]',
 			'Cuántos, mínimo, máximo y media': '(2, Fraction(1, 4), Fraction(1, 2), Fraction(3, 8))',
 			'Cuántas veces sale cada uno': 'Fraction(1, 2): 1',
 			'Con decimales': '[0.5, 0.25]'
@@ -249,6 +263,18 @@ const CASOS = [
 			'Si es primo': 'False',
 			Divisores: '[1, 2, 3, 4, 6, 12]',
 			'En base 2': "'1100'"
+		}
+	],
+	// Primo por primo, de los que más cuestan.
+	[
+		'entero',
+		'n',
+		'n = 999999937 * 999999929',
+		{
+			'Factores primos': '[999999929, 999999937]',
+			'Si es primo': 'False',
+			Divisores: '[1, 999999929, 999999937, 999999866000004473]',
+			'En base 2': "'110111100000101101101001010001110100010111100101010101111001'"
 		}
 	],
 	[

@@ -56,6 +56,48 @@ test('se busca en todo, y se abre lo que se elige', async ({ page }) => {
 	await expect(page.getByText('Es un «si no» con otra condición')).toBeVisible();
 });
 
+test('quien ya programa tiene su tabla, y cada error, su explicación @telefono', async ({
+	page
+}) => {
+	await page.goto('consulta/python');
+	const abierto = page.locator('details[open]');
+	await page.getByRole('link', { name: 'lo que ya sabes, escrito en Python' }).click();
+	await expect(abierto.locator('summary')).toBeInViewport();
+	await expect(abierto.getByRole('row').nth(1)).toContainText('let x = 1; o int x = 1;');
+	const caben = () =>
+		page.evaluate(() =>
+			[...document.querySelectorAll('details[open] table')].every(
+				(tabla) => tabla.getBoundingClientRect().right <= innerWidth && tabla.clientWidth > 200
+			)
+		);
+	expect(await caben()).toBe(true);
+
+	// De la lista de errores se llega a la explicación de cada uno.
+	await page.goto('consulta/python#leer-un-mensaje-de-error');
+	expect(await caben()).toBe(true);
+	await page.getByRole('link', { name: 'dentro de una función' }).click();
+	await expect(page.locator('#que-se-ve-dentro-y-fuera-de-una-funcion')).toHaveAttribute('open');
+	await expect(page.getByText('60.5')).toBeInViewport();
+});
+
+test('en el laboratorio, todo error lleva a una explicación', async ({ page }) => {
+	await abrir(page, ['"3" + 4', 'n = 0\n\n\ndef f():\n    n = n + 1\n\n\nf()']);
+	const receta = (id: string) => consulta(page).locator(`details[open]#${id} summary`);
+	for (const [numero, lleva] of [
+		[1, 'leer-un-mensaje-de-error'],
+		[2, 'cambiar-una-variable-de-fuera-desde-una-funcion']
+	] as const) {
+		await ejecutar(page, numero);
+		await bloque(page, numero).getByRole('button', { name: 'Ver la ayuda' }).click();
+		await expect(receta(lleva)).toBeInViewport();
+	}
+	// Y de una se pasa a otra sin salir del panel.
+	await bloque(page, 1).getByRole('button', { name: 'Ver la ayuda' }).click();
+	await consulta(page).getByRole('link', { name: 'distinto tipo' }).click();
+	await expect(receta('saber-de-que-tipo-es-algo')).toBeInViewport();
+	await expect(page).toHaveURL(/\/laboratorio$/);
+});
+
 test('un ejemplo se prueba en su página, o se lleva al laboratorio', async ({ page }) => {
 	await page.goto('consulta/datos#leer-un-archivo-de-texto');
 	const receta = page.locator('details[open]');
@@ -82,17 +124,18 @@ test('un ejemplo se prueba en su página, o se lleva al laboratorio', async ({ p
 	await expect(bloque(page, 1).locator('.salida')).toContainText('[12, 7, 30] 49');
 });
 
+// No con `producto`: en un Mac su página y la de `Producto` son el mismo archivo.
 test('en el laboratorio sigue al cursor, y se puede fijar', async ({ page }) => {
 	await abrir(page, [
 		'import math as m\nfrom itertools import (\n    pairwise,\n)\nm.gcd(12, 18)',
-		'producto(1, 2)',
+		'identidad(2)',
 		'"mcd"  # mcd\npairwise'
 	]);
 	await panel(page, 'Consulta').click();
 	const titulo = consulta(page).locator('.titulo');
 	const abierto = consulta(page).locator('details[open] summary');
-	await codigo(page, 2).getByText('producto').click();
-	await expect(titulo).toHaveText('producto(a, b)');
+	await codigo(page, 2).getByText('identidad').click();
+	await expect(titulo).toHaveText('identidad(n)');
 
 	// Con su nombre corto, y una función que se trajo por el suyo.
 	await codigo(page, 1).click();
@@ -111,11 +154,11 @@ test('en el laboratorio sigue al cursor, y se puede fijar', async ({ page }) => 
 	await consulta(page).getByRole('link', { name: 'math', exact: true }).click();
 	await expect(titulo).toHaveText('math');
 	await expect(consulta(page).getByRole('button', { name: 'Fijada' })).toBeVisible();
-	await codigo(page, 2).getByText('producto').click();
-	await expect(consulta(page).getByText('En el cursor: producto')).toBeVisible();
+	await codigo(page, 2).getByText('identidad').click();
+	await expect(consulta(page).getByText('En el cursor: identidad')).toBeVisible();
 	await expect(titulo).toHaveText('math');
-	await consulta(page).getByRole('link', { name: 'producto' }).click();
-	await expect(titulo).toHaveText('producto(a, b)');
+	await consulta(page).getByRole('link', { name: 'identidad' }).click();
+	await expect(titulo).toHaveText('identidad(n)');
 	await consulta(page).getByRole('button', { name: 'Atrás' }).click();
 	await expect(titulo).toHaveText('math');
 

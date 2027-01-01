@@ -32,12 +32,17 @@ def formula(valor, escrito):
     sympy = libreria("sympy")
     if not sympy or len(escrito) > MAX_FORMULA or not lleva_formula(valor, sympy):
         return None
-    latex = sympy.latex(valor)
+    latex = en_latex(valor)
     if len(latex) > MAX_FORMULA or sin_adornos(latex) == sin_adornos(escrito):
         return None  # `x`, `120` o `[-2, 2]` no ganan nada
+    return {"formula": latex}
+
+
+def en_latex(valor, **opciones):
+    latex = libreria("sympy").latex(valor, **opciones)
     # Lo único que sympy pone con palabras, en una función a trozos.
     latex = latex.replace(r"\text{for}", r"\text{si}")
-    return {"formula": latex.replace(r"\text{otherwise}", r"\text{si no}")}
+    return latex.replace(r"\text{otherwise}", r"\text{si no}")
 
 
 def sin_adornos(texto):

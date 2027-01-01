@@ -28,6 +28,8 @@ Quince temas. Cada uno junta sus recetas, sus algoritmos y sus librerías, y cab
 
 **Python básico va aparte.** Son las piezas del lenguaje, por grupos y en el orden en que se aprenden, y cada palabra que explican las fichas, con el sitio donde sale.
 
+Lo leen dos públicos. Quien empieza lo recorre de arriba abajo. Quien ya programa en JavaScript o Java tiene al final dos tablas, y un enlace a ellas arriba del todo: cómo se escribe aquí lo que ya sabe, y lo que parece igual y hace otra cosa.
+
 Cada algoritmo está en un solo tema. Una librería puede estar en varios.
 
 ## Qué hay en cada página
@@ -60,7 +62,7 @@ Las mismas páginas se abren a la derecha, sin dejar el cuaderno.
 
 - **Sigue al cursor.** Con él en `producto` o en `math.gcd` sale su página, abierta en esa función. Entiende los nombres cortos, como `np`, y lo que se trajo con `from`.
 - **Lo que se elige se queda fijado**, y lo que hay en el cursor se ofrece en una línea. El botón «Fijada» lo suelta.
-- **Un error lleva a la página que lo explica**, y cada formulario de Crear, a la que dice cómo se escribe a mano.
+- **Un error lleva a la página que lo explica.** Si no tiene una suya, a cómo se lee un mensaje de error. Y cada formulario de Crear, a la que dice cómo se escribe a mano.
 - **Se puede traer otra librería por su nombre**, de PyPI. Funcionan las que están escritas solo en Python. Hay que pulsar un botón, porque es código de otra gente. Las que se trajeron quedan apuntadas con su versión, y vuelven a descargarse cuando un bloque las importa.
 
 ## Buscar
@@ -95,7 +97,7 @@ Las búsquedas corrientes, con lo que tiene que salir delante, están en `e2e/bu
 | `ayuda/algoritmos.md` | Qué recibe y qué da cada algoritmo, y lo que trae Python |
 | `algoritmos/ayuda.py` | Lo que dice `help()`: qué hace, un ejemplo y de qué no fiarse. También sale en su página |
 
-Un enlace a otra página se escribe `[numpy](libreria/numpy)`, `[mcd](algoritmo/mcd)` o `[Matrices](matrices)`. Si la página no existe, la web no se construye.
+Un enlace a otra página se escribe `[numpy](libreria/numpy)`, `[mcd](algoritmo/mcd)` o `[Matrices](matrices)`. Con una barra delante, `[el tour](/tour)`, sale de Consulta. Si la página no existe, la web no se construye.
 
 ## Por partes
 
@@ -105,3 +107,4 @@ Un enlace a otra página se escribe `[numpy](libreria/numpy)`, `[mcd](algoritmo/
 | 15 | Las variantes, en la página de cada algoritmo, y cuatro algoritmos más: `es_perfecto`, `sumar`, `traza` y `buscar` |
 | 19 | Enteras también `decimal`, `statistics`, `collections`, `bisect`, `networkx`, `scipy`, `pandas` y `gmpy2`. Hasta entonces decían qué son y traían un ejemplo |
 | 29 | El tema «Textos y palabras» y la librería `difflib`: hasta la etapa 7 no había ningún algoritmo de textos |
+| 44 | En «Python básico», lo que no se explicaba en ningún sitio: dentro y fuera de una función, `@dataclass` y dos tablas para quien ya programa |

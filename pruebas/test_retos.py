@@ -7,6 +7,7 @@ una comparación por otra parecida, una condición que falta. Los casos del reto
 import ast
 import re
 import signal
+import time
 from copy import deepcopy
 
 import motor
@@ -431,6 +432,11 @@ IGUALES_PROBLEMAS = {
     "gana_el_juego": {
         "ventaja == 2 → ventaja >= 2",
         "suerte.random() < acierta → suerte.random() <= acierta",
+    },
+    # Ya se le quita un margen: que la diferencia sea justo esa no pasa.
+    "por_casualidad": {
+        "abs(resumir(nuevos)[0] - resumir(resto)[0]) >= de_verdad - 1e-09 → "
+        "abs(resumir(nuevos)[0] - resumir(resto)[0]) > de_verdad - 1e-09"
     },
     # Con un día más o menos al año, la diferencia es menor que lo que varía una simulación.
     "dos_el_mismo_dia": {
@@ -1033,11 +1039,11 @@ def nombrar(antes, despues, k):
     return f"{ast.unparse(viejos[cual])} → {ast.unparse(nuevos[cual])}"
 
 
-def se_acepta(codigo, casos):
+def se_acepta(codigo, casos, tope=0.3):
     ambiente = dict(vars(algoritmos))
     # Cuenta lo que trabaja este programa, y no el reloj: con el ordenador ocupado da lo mismo.
     signal.signal(signal.SIGVTALRM, demasiado)
-    signal.setitimer(signal.ITIMER_VIRTUAL, 0.3)
+    signal.setitimer(signal.ITIMER_VIRTUAL, tope)
     try:
         exec(codigo, ambiente)
         return all(motor.coincide(eval(caso, ambiente), esperado) for caso, esperado in casos)
@@ -1076,10 +1082,14 @@ def compara_un_resto(que):
 
 def a_medias(solucion, escritos):
     casos = separar(escritos)
+    # Hay soluciones que tardan casi el tope, y un procesador lento no llegaba.
+    antes = time.process_time()
+    assert se_acepta(solucion, casos, 10)
+    tope = max(0.3, 5 * (time.process_time() - antes))
     return {
         que
         for que, codigo in variantes(solucion)
-        if not compara_un_resto(que) and se_acepta(codigo, casos)
+        if not compara_un_resto(que) and se_acepta(codigo, casos, tope)
     }
 
 

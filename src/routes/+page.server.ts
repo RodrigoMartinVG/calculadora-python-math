@@ -1,5 +1,6 @@
 import { indice } from '#lib/server/consulta.ts';
 import { bloques, breves, cierresBreves } from '#lib/server/fichas.ts';
+import { bloques as delTour } from '#lib/server/tour.ts';
 
 /** Tres preguntas de Consulta, para que se vea cómo se entra. Tienen que existir. */
 const PREGUNTAS = [
@@ -15,6 +16,7 @@ export const load = () => ({
 	fichas: breves,
 	cierres: cierresBreves,
 	preguntas: PREGUNTAS,
+	paginasDelTour: delTour.flatMap(({ paginas }) => paginas).length,
 	bloques: bloques.map(({ titulo, podras, etapas }) => ({
 		titulo,
 		podras,

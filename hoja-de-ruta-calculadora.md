@@ -1,35 +1,41 @@
 # Hoja de ruta: la calculadora
 
-Qué falta para usar el laboratorio cada día, y por dónde va. Las demás hojas están en la [general](hoja-de-ruta.md).
+Qué falta para hacer cuentas cada día sin pensar en el código, y por dónde va. Las demás hojas están en la [general](hoja-de-ruta.md).
 
 **Última actualización:** 1 de enero de 2027
 
-**Avance: 2 de 7** · Ahora, la C3
+**Avance: 4 de 7** · La C4 está hecha y espera tu prueba. Cómo es cada cosa está en [docs/calculadora.md](docs/calculadora.md)
 
 ## Para qué
 
-Para cuando necesitas un resultado ya: invertir una matriz, sacar unas raíces, saber si un sistema tiene solución. No es para aprender el método, que es cosa de Aprender. Es para **tener el resultado, fiarte de él y ver qué código lo da**.
+Para cuando necesitas un resultado ya: invertir una matriz, derivar, saber si un sistema tiene solución. No es para aprender el método, que es cosa de Aprender. Es para **tener el resultado, fiarte de él y ver qué código lo da**.
 
-La regla es la de siempre: nada por encima de Python. Cada botón escribe un código que funciona en cualquier otro sitio.
+La regla es la de siempre: nada por encima de Python. Cada cuenta escribe un código que funciona en cualquier otro sitio.
 
-## Cómo se usa
+## Cómo será
 
-Todo sigue el mismo camino, se entre por donde se entre:
+Una puerta nueva, **Calculadora**, al lado de Aprender, Laboratorio y Consulta. Se piensa en matemáticas, y Python trabaja debajo. La idea viene de [matrixcalc](https://matrixcalc.org/es/), que solo hace álgebra lineal y no enseña el código.
 
 ```text
-  Qué tengo     →   Qué quiero saber   →   Un resultado con nombre
-  una matriz        su inversa             A_inversa
-       ↑                                        │
-       └──────────── y con él se sigue ─────────┘
+  Fórmulas     ┌─ A ──────┐   Con los dos   ┌─ B ──────┐
+  Ecuaciones   │  2   1   │     A × B       │  1   2   │
+  Matrices ◀   │  5   3   │     A + B       │  0   1   │
+  Números      └──────────┘     A x = B     └──────────┘
+  Datos         Inversa                      Inversa
+  Conjuntos     Determinante                 Determinante
+  Redes         Rango …                      Rango …
+               ─────────────────────────────────────────
+                A⁻¹ =  3  −1     A_inversa = Matrix(A).inv()
+                      −5   2     Usar como A · Cómo se hace · Comprobar
 ```
 
-- **Se entra por tres puertas:** el buscador, si sabes cómo se llama; la memoria, si ya tienes el dato, y «+ Crear», si empiezas de cero.
-- **Nunca se acaba en un callejón.** Todo lo que sale de un botón tiene sus propios botones.
-- **Se ve el código antes de añadirlo,** y lo que puede engañar se dice en un comentario, encima de la cuenta.
+- **Todas las áreas tienen la misma pantalla:** dos datos siempre a la vista, lo que se hace con cada uno y lo que se hace con los dos. Vale para dos matrices, dos funciones, dos números o dos conjuntos.
+- **Se escribe como en papel,** `2x^2 sin x`. Al lado se ve qué ha entendido y cómo queda en Python. Solo vale en esas casillas: lo que se guarda es Python.
+- **Cada resultado lleva su código debajo** y se puede volver a usar como dato.
+- **Cada cuenta es un bloque normal** de un cuaderno que se llama «Calculadora» y se abre en el laboratorio.
+- **Dentro de cada área, delante va lo de cada día.** Lo demás, en «Más».
 
 ## Entregas
-
-De lo que más se nota a lo más fino.
 
 - [x] **C1. Que todo se encuentre.** «Invertir una matriz», «raíces de un polinomio», «tabla de verdad» o «binomial» no daban nada. Por revisar
   - [x] El buscador entiende las palabras de la calle, los plurales y las formas del verbo
@@ -46,34 +52,48 @@ De lo que más se nota a lo más fino.
   - [x] Un bloque nuevo cae debajo de aquel del que depende
   - [x] Lo que se trae con `import` va aparte, y no se mezcla con lo tuyo
   - [x] Una prueba pulsa todos los botones, y también los que salen con cada resultado
-- [ ] **C3. Que los botones escriban Python corriente.** `sorted(v)`, y no `insercion(v)`. Si ese algoritmo lo construiste en Aprender, un enlace lleva a su ficha
-- [ ] **C4. La fórmula.** Una cosa más que se crea, al lado de la matriz: x²·sen x, escrita en Python y vista como en un libro. De ella salen derivar, integrar, simplificar, los límites y las ecuaciones
-- [ ] **C5. Una prueba tuya de veinte minutos,** con diez cuentas de verdad. Dice si hace falta lo que sigue, y en qué orden
-- [ ] **C6. Catorce operaciones,** dos de cada rama. Primero eliges qué tienes y después qué quieres saber, en un solo formulario para todas
-- [ ] **C7. Las catorce siguientes,** si usas las primeras
-
-Los arreglos van antes que la prueba porque lo que falla ya se sabe. Así la prueba contesta a lo que no se sabe: si hace falta el formulario.
+- [x] **C3. Un autocompletar que ayude.** De 19 cosas corrientes que se escriben en el laboratorio salían bien 5. Ahora, 18: la otra es una letra suelta, donde es mejor callar. Por revisar
+  - [x] Conoce las librerías aunque no se hayan ejecutado ni descargado: `from sympy import sol…`, `np.lin…`
+  - [x] Sabe qué hay detrás de un punto, también en una cuenta: `(x**2).di…`, `M.inv().de…`
+  - [x] Conoce lo que has escrito en otros bloques, y lo que tienen los objetos de tus clases
+  - [x] Delante va lo tuyo y lo más corriente, y no lo primero del abecedario. Da igual la mayúscula
+  - [x] Dice en español, en una línea, qué hacen 441 nombres corrientes, y qué piden
+  - [x] Ofrece también lo que falta por importar, y al elegirlo añade su `import`
+  - [x] Los datos de una función por su nombre: `np.linspace(0, 1, nu…` da `num=`
+  - [x] Se acepta también con Intro, y los paréntesis se cierran solos
+  - [x] Casi cien casos que se comprueban solos, y una lista de nombres que avisa si deja de ser verdad
+- [x] **C4. La Calculadora, con Matrices y Fórmulas.** Es la [entrega 43](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/56). Son las dos áreas más distintas: si la pantalla sirve para las dos, sirve para las demás. **Aquí la pruebas tú,** con cuentas de las que haces de verdad
+  - [x] Cómo es la pantalla y qué hace cada cosa, en [docs/calculadora.md](docs/calculadora.md)
+  - [x] Escribir como en papel, viendo qué se ha entendido
+  - [x] Las operaciones con matrices y con fórmulas, cada una con sus cuatro pruebas
+  - [x] La pantalla, los resultados y el cuaderno que queda debajo
+  - [x] Una puerta en la barra y en la portada, y que el buscador lleve a ella
+  - [x] Los botones escriben Python corriente, `sorted(v)` y no `insercion(v)`, también los de la memoria
+  - [x] Comprobarla con cuentas corrientes en Chrome, en Safari y en un teléfono simulado
+- [ ] **C5. Números y Ecuaciones**
+- [ ] **C6. «Comprobar» y «Cómo se hace».** Multiplicar por la inversa o derivar la integral. Y el enlace a la ficha donde se construye ese algoritmo
+- [ ] **C7. Datos, Conjuntos y Redes**
 
 ## Las operaciones
 
-Todas las ramas por igual. Dentro de cada una, primero lo más corriente que todavía no está.
+Por lo a menudo que se usan, y no por igual en todas las ramas. Es un reparto a ojo: si tu prueba dice otra cosa, manda tu prueba.
 
-| Rama | C6 | C7 |
-|---|---|---|
-| **Números** | Inverso en el reloj · módulo y argumento de un complejo | Teorema chino del resto · raíces de un complejo |
-| **Álgebra** | Simplificar · resolver una ecuación | Factorizar · inecuaciones |
-| **Análisis** | Derivada · integral | Límite · suma de una serie |
-| **Matrices y geometría** | Polinomio característico · autovalores | Rango · longitud y ángulo de dos vectores |
-| **Conjuntos y recuentos** | Tabla de verdad · combinaciones y variaciones | Todos los subconjuntos · ciclos de una permutación |
-| **Probabilidad y datos** | Binomial · recta de regresión | Normal · media, mediana y desviación |
-| **Redes** | Trozos sin unir · unirlo todo con lo mínimo | Colorear · recorrerla sin repetir línea |
+| Área | Cada día | Cada semana | De vez en cuando |
+|---|---|---|---|
+| **Fórmulas** | Simplificar, sustituir, derivar, integrar, límites, Taylor, sumas, ¿son iguales? | Varias variables, ecuaciones diferenciales | Fracciones simples |
+| **Ecuaciones** | Resolver una, resolver varias juntas | Inecuaciones | Despejar una letra |
+| **Matrices** | Producto, inversa, determinante, rango, autovalores, núcleo | Polinomio característico, forma escalonada | LU, QR, Jordan |
+| **Números** | Factorizar, mcd, restos, inverso modular | Complejos, combinatoria | Teorema chino del resto |
+| **Datos** | Media y desviación | Probabilidad, recta de regresión | Tablas, azar |
+| **Conjuntos** | | Unión, intersección, subconjuntos | Tablas de verdad, permutaciones |
+| **Redes** | | | Camino más corto, trozos sueltos, colorear |
 
 Cuatro reglas para fiarse de ellas:
 
 1. **Los decimales pasan a fracciones** antes de una cuenta exacta, y se ve.
-2. **Si el resultado exacto no hay quien lo lea, delante va el número.** El exacto queda a un clic.
+2. **El resultado exacto y su decimal van juntos.** Si el exacto no hay quien lo lea, delante va el decimal.
 3. **Lo dudoso se dice en la pantalla:** «hay infinitas soluciones», «por la izquierda es −∞».
-4. **Una línea para comprobarlo,** si se quiere: derivar la integral, multiplicar por la inversa.
+4. **Se ve qué se ha entendido** antes de calcular. `sympy` lee `sen x` como e·n·s·x, y no avisa.
 
 Cada operación trae cuatro pruebas: un caso corriente, uno sin solución, uno con decimales y uno grande.
 
@@ -86,6 +106,10 @@ Cada operación trae cuatro pruebas: un caso corriente, uno sin solución, uno c
 
 | Fecha | Cambio | Motivo |
 |---|---|---|
+| 1 ene 2027 | La calculadora pasa a ser una pantalla propia, con dos datos a la vista y sus operaciones al lado | Lo pediste. Mejorar el cuaderno seguía obligando a pensar en código |
+| 1 ene 2027 | Las operaciones van por lo a menudo que se usan, y no dos de cada rama | Lo pediste. Con el reparto por igual, colorear una red pesaba lo mismo que un límite, y faltaban Taylor y el núcleo |
+| 1 ene 2027 | El autocompletar va primero | Falla en lo corriente, y el laboratorio lo sigue necesitando |
+| 1 ene 2027 | Tu prueba se hace con la C4, y no aparte | Así pruebas lo que vas a usar, y a tiempo de cambiarlo |
 | 1 ene 2027 | Lo que puede engañar va en un comentario del código, y no aparte | El comentario va con el código a donde se lleve, y la web no tiene que explicar nada por su cuenta |
 | 1 ene 2027 | La calculadora tiene su propia hoja | Para ver su avance sin buscarlo entre las fichas |
 | 1 ene 2027 | Tu prueba de veinte minutos pasa de la primera a la quinta | Al probar 23 búsquedas y 11 clases de objeto ya se ha visto qué falla. No hace falta que lo encuentres tú |

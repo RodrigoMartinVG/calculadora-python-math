@@ -2,8 +2,11 @@
 	import {
 		acceptCompletion,
 		autocompletion,
+		closeBrackets,
+		closeBracketsKeymap,
 		closeCompletion,
 		moveCompletionSelection,
+		selectedCompletion,
 		startCompletion,
 		type CompletionSource
 	} from '@codemirror/autocomplete';
@@ -60,9 +63,16 @@
 		return !!alEjecutar;
 	};
 
-	// Intro no acepta nada: siempre es una línea nueva.
+	/** Intro acepta lo propuesto. Si no cambiaría nada, porque ya está entero, es una línea nueva. */
+	function aceptar(vista: EditorView) {
+		const { label = '', apply } = selectedCompletion(vista.state) ?? {};
+		const { head } = vista.state.selection.main;
+		const escrito = vista.state.sliceDoc(Math.max(0, head - label.length), head);
+		return (escrito !== label || !!apply) && acceptCompletion(vista);
+	}
 	const teclas = keymap.of([
 		{ key: 'Tab', run: acceptCompletion },
+		{ key: 'Enter', run: aceptar },
 		{ key: 'ArrowDown', run: moveCompletionSelection(true) },
 		{ key: 'ArrowUp', run: moveCompletionSelection(false) },
 		{ key: 'Escape', run: closeCompletion },
@@ -100,11 +110,13 @@
 					lineNumbers(),
 					history(),
 					bracketMatching(),
+					plano ? [] : closeBrackets(),
 					indentUnit.of('    '),
 					plano ? [] : python(),
 					completar
 						? [
 								Prec.highest(teclas),
+								EditorState.phrases.of({ Completions: 'Cómo puede seguir' }),
 								autocompletion({
 									override: [completar],
 									defaultKeymap: false,
@@ -118,6 +130,7 @@
 						{ key: 'Shift-Enter', run: ejecutar(true) },
 						{ key: 'Mod-Enter', run: ejecutar(false) },
 						{ key: 'Ctrl-Enter', run: ejecutar(false) }, // en un Mac, Mod es solo Cmd
+						...closeBracketsKeymap,
 						...defaultKeymap,
 						...historyKeymap,
 						indentWithTab
@@ -188,15 +201,18 @@
 		caret-color: var(--texto);
 	}
 	div :global(.cm-tooltip.cm-tooltip-autocomplete) {
-		overflow: hidden;
 		background: var(--pieza);
 		border: 1px solid var(--tenue);
 		border-radius: 6px;
 	}
 	div :global(.cm-tooltip.cm-tooltip-autocomplete > ul) {
 		font: 0.875rem/1.6 var(--mono);
+		max-width: min(36rem, calc(100vw - 2rem));
+		border-radius: 5px;
 	}
 	div :global(.cm-tooltip.cm-tooltip-autocomplete > ul > li) {
+		display: flex;
+		gap: 0.75rem;
 		padding: 0.15rem 0.75rem;
 	}
 	div :global(.cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected]) {
@@ -207,9 +223,30 @@
 		font-weight: 600;
 		text-decoration: none;
 	}
+	/* Lo que no cabe se corta. El nombre se ve siempre entero. */
 	div :global(.cm-completionDetail) {
-		font-style: normal;
+		overflow: hidden;
+		margin: 0;
+		font: 0.8125rem/1.72 var(--letra);
+		text-overflow: ellipsis;
 		color: var(--gris);
+	}
+	/* Lo que pide una función, al elegirla. */
+	div :global(.cm-tooltip.cm-completionInfo) {
+		width: max-content;
+		max-width: min(24rem, calc(100vw - 2rem));
+		margin: 0;
+		padding: 0.3rem 0.75rem;
+		font: 0.8125rem/1.6 var(--mono);
+		color: var(--gris);
+		background: var(--pieza);
+		border: 1px solid var(--tenue);
+		border-radius: 6px;
+	}
+	/* Si no cabe al lado, taparía la lista. */
+	div :global(.cm-completionInfo-left-narrow),
+	div :global(.cm-completionInfo-right-narrow) {
+		display: none;
 	}
 	div :global(.cm-matchingBracket) {
 		background: var(--tinte);

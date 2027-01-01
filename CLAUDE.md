@@ -10,7 +10,7 @@ App personal para aprender programación con algoritmos matemáticos y usarlos c
 - Las pantallas y los dibujos siguen `docs/estetica.md`. Los dibujos existen para aprender, no para adornar.
 - Se trabaja en la versión real, sin demos ni maquetas. Cuándo algo está terminado, en `docs/plan.md`.
 - `hoja-de-ruta.md`, `hoja-de-ruta-calculadora.md` y `hoja-de-ruta-tour.md` están siempre al día: se actualizan al empezar una entrega, con cada parte terminada y cuando cambia el plan, con el motivo.
-- Cada ficha sale de `docs/recorrido.md`; el laboratorio, de `docs/laboratorio.md`, y Consulta, de `docs/consulta.md`. Si algo cambia, cambia ahí primero.
+- Cada ficha sale de `docs/recorrido.md`; el laboratorio, de `docs/laboratorio.md`; Consulta, de `docs/consulta.md`, y el tour, de `docs/tour.md`. Si algo cambia, cambia ahí primero.
 - Las fichas siguen `fichas/README.md`, y el orden de los temas, `temario.md`. Los comentarios se recogen al terminar cada bloque de cuatro etapas.
 
 ## Flujo
@@ -26,6 +26,9 @@ App personal para aprender programación con algoritmos matemáticos y usarlos c
 - `uv run pytest` comprueba algoritmos, fichas y motor; `uv run ruff format .` y `uv run ruff check .`, el estilo.
 - `npm run ejemplos` ejecuta los ejemplos de Consulta con el Python de la web. Con `-- --escribir` pone en cada uno lo que da.
 - `npm run operaciones` pulsa todos los botones de la memoria con el Python de la web.
+- `npm run calculadora` hace cuentas con cada operación de la Calculadora y el Python de la web. Con `-- inversa`, solo esa; con `VER=2` delante, también enseña lo que responde y su código.
+- `npm run nombres` mira si lo que propone el editor sigue siendo verdad. Con `-- --escribir` lo pone al día, también tras cambiar `ayuda/nombres.md` o un algoritmo.
+- `npm run completar` comprueba qué se propone al escribir lo de cada día.
 - `npm run e2e` construye la web y la usa en Chrome.
 
 ## Detalles que no se ven a simple vista

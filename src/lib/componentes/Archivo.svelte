@@ -99,7 +99,7 @@
 			hidden={grabado && mesa.siguiendo?.que === 'archivo'}
 			style:min-height="{Math.max(8, contenido.split('\n').length) * 1.6 + 1.1}rem"
 		>
-			{#await Promise.all( [import('./Editor.svelte'), import('#lib/completar.ts')] ) then [{ default: Editor }, { completar }]}
+			{#await Promise.all( [import('./Editor.svelte'), import('#lib/completar/completar.ts')] ) then [{ default: Editor }, { enArchivo }]}
 				<Editor
 					codigo={contenido}
 					etiqueta="Contenido de {nombre}"
@@ -108,7 +108,7 @@
 					alEjecutar={codigo ? () => cuaderno.ejecutarArchivo(nombre) : undefined}
 					alEntrar={(escribir) => (mesa.escribir = escribir)}
 					alMover={(palabra) => (mesa.palabra = codigo ? palabra : '')}
-					completar={codigo ? completar : undefined}
+					completar={codigo ? enArchivo : undefined}
 				/>
 			{/await}
 		</div>

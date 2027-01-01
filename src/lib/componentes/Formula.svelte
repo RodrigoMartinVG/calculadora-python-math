@@ -12,11 +12,11 @@
 
 <style>
 	.formula {
-		overflow: auto;
+		overflow: auto hidden;
 		font-size: 1.1875rem;
 	}
 	.formula :global(math) {
 		width: max-content;
-		padding: 0.15rem 0;
+		padding: 0.2rem 0;
 	}
 </style>

@@ -78,17 +78,83 @@ def test_los_nombres_que_un_archivo_no_puede_tener():
 
 
 def test_completar(ejecutar, pedir):
-    def nombres(escrito):
-        return [propuesta["nombre"] for propuesta in pedir("completar", escrito)]
+    """Lo que tiene algo que ya existe. Lo demás lo sabe el editor: `npm run completar`."""
 
-    ejecutar("mi_lista = [1]\ndef mi_suma(a, b=2):\n    return a + b\n_oculto = 1")
-    assert nombres("mi_") == ["mi_lista", "mi_suma"]
-    assert pedir("completar", "mi_suma") == [
-        {"nombre": "mi_suma", "clase": "function", "datos": "(a, b=2)"}
-    ]
-    assert pedir("completar", "mc")[0]["datos"] == "(a, b)"
-    assert "append" in nombres("mi_lista.a")
-    assert nombres("mi_lista.ap") == ["append"]
-    assert "sorted" in nombres("sor") and "while" in nombres("wh")
-    assert "_oculto" not in nombres("")
-    assert nombres("no_existe.a") == []
+    def tiene(nombre):
+        return {uno["nombre"]: uno["datos"] for uno in pedir("completar", nombre)}
+
+    ejecutar(
+        "class Punto:\n    def mover(self, dx, dy=0):\n        self.x = dx\np = Punto()\np.mover(3)"
+    )
+    assert {"mover", "x"} <= tiene("p").keys()
+    assert tiene("Punto")["mover"] == "(self, dx, dy=0)"
+    assert "real" in tiene("p.x")
+    assert tiene("no_existe") == {}
+
+
+def test_linaje(ejecutar):
+    """Las clases de cada nombre, para saber qué es aunque no se vea en el código."""
+    salida = ejecutar("from fractions import Fraction\nq = Fraction(1, 2)\nv = [1]\nsi = True")
+    clases = {uno["nombre"]: uno["clases"] for uno in salida["nombres"]}
+    assert clases["q"][0] == "fractions.Fraction"
+    assert clases["v"] == ["builtins.list"]
+    assert clases["si"] == ["builtins.bool", "builtins.int"]
+
+
+def test_lo_que_dicen_las_tablas_de_python_basico():
+    """Lo que no sale en los ejemplos: los ejecuta `ejemplos.mjs`, pero las tablas no."""
+    texto = (RAIZ / "ayuda" / "temas" / "python.md").read_text()
+
+    def dice(*trozos):
+        for trozo in trozos:
+            assert f"`{trozo}`" in texto, trozo
+        return trozos[0]
+
+    # Una clase que solo guarda datos.
+    def clase(encima, dato="titulo: str"):
+        mundo = {}
+        codigo = f"from dataclasses import dataclass, field\n{encima}\nclass A:\n    {dato}"
+        exec(codigo, mundo)
+        return mundo["A"]
+
+    ordenable = clase(dice("@dataclass(order=True)"), "paginas: int\n    titulo: str")
+    assert ordenable(2, "b") < ordenable(3, "a")
+    fija = clase(dice("@dataclass(frozen=True)"))
+    assert {fija("Momo"): 1}[fija("Momo")] == 1
+    with pytest.raises(AttributeError):
+        fija("Momo").titulo = "otro"
+    suelta = clase("@dataclass", dice("notas: list = field(default_factory=list)"))
+    assert suelta().notas == [] and suelta().notas is not suelta().notas
+    assert suelta(3).notas == 3  # el tipo no se comprueba
+    with pytest.raises(ValueError, match="default_factory"):
+        clase("@dataclass", "notas: list = []")
+
+    # Lo que ya sabes, escrito en Python.
+    mundo = {"v": [1, 2, 3], "nombre": "Ana", "x": None, "a": 1, "b": 2, "c": False, "i": 0}
+    cuentas = {
+        "x is None": True,
+        "a if c else b": 2,
+        "len(v)": 3,
+        "[x for x in v if x > 2]": [3],
+        'f"Hola, {nombre}"': "Hola, Ana",
+    }
+    assert {codigo: eval(dice(codigo), mundo) for codigo in cuentas} == cuentas
+    assert eval(dice("lambda x: x + 1"))(1) == 2
+    assert type(eval(dice("{}"))) is dict
+    exec(dice("i += 1"), mundo)
+    exec(dice("v.append(4)"), mundo)
+    assert (mundo["i"], mundo["v"]) == (1, [1, 2, 3, 4])
+    for bucle in ("for i in range(3):", "for x in v:", "if x > 0:"):
+        ast.parse(f"{dice(bucle)} pass")
+
+    # Lo que parece igual y no lo es.
+    with pytest.raises(TypeError):
+        eval(dice('"3" + 4'))
+    assert eval(dice('"3" + str(4)')) == "34"
+    assert eval(dice("7 // 2")) == 3
+    assert all(0 <= n % d < d for n in range(-20, 20) for d in range(1, 9))
+
+    # Cambiar una variable de fuera desde una función.
+    mundo = {"vueltas": 0}
+    exec(f"def f():\n    {dice('global vueltas')}\n    vueltas += 1\n\nf()", mundo)
+    assert mundo["vueltas"] == 1

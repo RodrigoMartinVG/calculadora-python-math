@@ -185,7 +185,7 @@
 			</button>
 		{/each}
 	</nav>
-	{#if mesa.escribir}<Teclas />{/if}
+	{#if mesa.escribir}<Teclas suelo="3.6rem" />{/if}
 </div>
 
 <style>

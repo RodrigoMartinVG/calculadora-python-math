@@ -3,6 +3,8 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { almacen } from '#lib/almacen.svelte.ts';
+	import { AREAS, deArea, type Area } from '#lib/calculadora/calcular.ts';
+	import { calculadora } from '#lib/calculadora/calculadora.svelte.ts';
 	import { OPERACIONES } from '#lib/crear/operaciones.ts';
 	import { llevarA, mesa } from '#lib/laboratorio.svelte.ts';
 	import { buscarEn } from '#lib/consulta/buscar.ts';
@@ -17,8 +19,9 @@
 	interface Contenido {
 		indice: Entrada[];
 		fichas: { id: string; titulo: string; de: string }[];
+		tour: { id: string; titulo: string; idea: string }[];
 	}
-	let contenido = $state.raw<Contenido>({ indice: [], fichas: [] });
+	let contenido = $state.raw<Contenido>({ indice: [], fichas: [], tour: [] });
 	/** Mientras llega se busca en lo tuyo, que ya está aquí. */
 	let estado = $state<'espera' | 'listo' | 'fallo'>('espera');
 	fetch(resolve('/buscar.json'))
@@ -61,19 +64,48 @@
 			ir: () => enLaMesa(() => mesa.abrirArchivo(nombre))
 		}))
 	]);
+	const deLaboratorio = OPERACIONES.map((una) => ({
+		id: `hacer/${una.texto}`,
+		texto: una.texto,
+		que: 'Laboratorio',
+		de: una.accion
+			? 'Con lo que tengas en la memoria, o con algo nuevo'
+			: 'Se rellena un formulario y sale el código',
+		claves: una.claves ?? '',
+		nombres: [] as string[],
+		ir: () => enLaMesa(() => llevarA(una))
+	}));
+	const deCalculadora = (Object.keys(AREAS) as Area[]).flatMap((area) =>
+		deArea(area).flatMap(({ id, busca }) =>
+			busca
+				? [
+						{
+							id: `calcular/${area}/${id}`,
+							texto: busca[0],
+							que: 'Calculadora',
+							de: 'Se escribe como en papel y sale el resultado',
+							claves: busca[1] ?? '',
+							nombres: [] as string[],
+							ir() {
+								calculadora.señalar(area, id);
+								// La página se coloca donde está el botón, y no arriba.
+								goto(resolve('/calculadora'), { reset: false });
+							}
+						}
+					]
+				: []
+		)
+	);
+	/** Lo que se hace en los dos sitios sale una vez: en el laboratorio, con lo que ya hay en él. */
+	const cuentas = $derived(
+		(enLaboratorio
+			? [...deLaboratorio, ...deCalculadora]
+			: [...deCalculadora, ...deLaboratorio]
+		).filter((una, i, todas) => todas.findIndex(({ texto }) => texto === una.texto) === i)
+	);
 	/** Todo lo que se puede encontrar, y a dónde lleva. */
 	const todo = $derived([
-		...OPERACIONES.map((una) => ({
-			id: `hacer/${una.texto}`,
-			texto: una.texto,
-			que: 'Laboratorio',
-			de: una.accion
-				? 'Con lo que tengas en la memoria, o con algo nuevo'
-				: 'Se rellena un formulario y sale el código',
-			claves: una.claves ?? '',
-			nombres: [] as string[],
-			ir: () => enLaMesa(() => llevarA(una))
-		})),
+		...cuentas,
 		...contenido.fichas.map(({ id, titulo, de }) => ({
 			id: `ficha/${id}`,
 			texto: titulo,
@@ -92,6 +124,24 @@
 			nombres,
 			// En el laboratorio se abre al lado, sin dejar el cuaderno.
 			ir: () => (enLaboratorio ? mesa.consultar(ruta) : goto(direccion(ruta)))
+		})),
+		{
+			id: 'tour',
+			texto: 'El tour de Python',
+			que: 'Tour',
+			de: 'Lo mínimo para empezar, en páginas cortas',
+			claves: 'aprender python desde cero, curso, tutorial, introducción, principiante, empezar',
+			nombres: [] as string[],
+			ir: () => goto(resolve('/tour'))
+		},
+		...contenido.tour.map(({ id, titulo, idea }) => ({
+			id: `tour/${id}`,
+			texto: titulo,
+			que: 'Tour',
+			de: idea,
+			claves: 'tour de python',
+			nombres: [] as string[],
+			ir: () => goto(resolve('/tour/[pagina]', { pagina: id }))
 		}))
 	]);
 	const TOPE = 12;

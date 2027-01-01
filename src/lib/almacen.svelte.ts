@@ -2,6 +2,7 @@
  * Lo que se guarda en este navegador: tu código y tu avance.
  * Si no hay permiso para guardar, la web funciona igual hasta que se cierra.
  */
+import { alEmpezar, sonCalculos, type Calculos } from './calculadora/guardado.ts';
 import { DE_LEER, PASOS, type CierreBreve, type FichaBreve, type Paso } from './fichas.ts';
 
 /** Cuándo vuelve la pregunta de una ficha. */
@@ -64,6 +65,10 @@ export interface Guardado {
 	librerias: Libreria[];
 	/** La etapa cuyo problema de cierre está a la vista en el laboratorio. */
 	problema: number | null;
+	/** Lo de la Calculadora. */
+	calculos: Calculos;
+	/** Del tour de Python, la última página que se abrió y las que se han hecho. */
+	tour: { ultima: string | null; hechas: string[] };
 }
 
 const CLAVE = 'algoritmos';
@@ -81,7 +86,9 @@ const vacio = (): Guardado => ({
 	abierto: 1,
 	archivos: {},
 	librerias: [],
-	problema: null
+	problema: null,
+	calculos: alEmpezar(),
+	tour: { ultima: null, hechas: [] }
 });
 /** Una fecha como `2026-12-30`. Escritas así, se comparan como textos. */
 const hoy = () => new Date().toLocaleDateString('sv');
@@ -166,7 +173,10 @@ export function leerCopia(texto: string): Guardado | null {
 			datos.cuadernos.every(esCuaderno) &&
 			datos.cuadernos.some(({ id }) => id === datos.abierto) &&
 			Object.values(datos.archivos).every((contenido) => typeof contenido === 'string') &&
-			datos.librerias.every((l) => typeof l?.nombre === 'string' && Array.isArray(l.modulos));
+			datos.librerias.every((l) => typeof l?.nombre === 'string' && Array.isArray(l.modulos)) &&
+			sonCalculos(datos.calculos) &&
+			Array.isArray(datos.tour.hechas) &&
+			datos.tour.hechas.every((pagina) => typeof pagina === 'string');
 		return bien ? datos : null;
 	} catch {
 		return null;
@@ -346,6 +356,20 @@ class Almacen {
 		});
 	}
 
+	get tour() {
+		return this.#datos.tour;
+	}
+	visitarTour(pagina: string) {
+		this.abrir();
+		this.#datos.tour.ultima = pagina;
+		this.#guardar();
+	}
+	hacerTour(pagina: string) {
+		const { hechas } = this.#datos.tour;
+		if (!hechas.includes(pagina)) hechas.push(pagina);
+		this.#guardar();
+	}
+
 	get problema() {
 		return this.#datos.problema;
 	}
@@ -407,6 +431,9 @@ class Almacen {
 		const quitado = this.#cual(id);
 		const estabaAbierto = quitado === this.cuaderno;
 		const lugar = cuadernos.indexOf(quitado);
+		const { calculos } = this.#datos;
+		const esDeCuentas = calculos.cuaderno === quitado.id;
+		if (esDeCuentas) calculos.cuaderno = null;
 		cuadernos.splice(lugar, 1);
 		if (!cuadernos.length) this.crearCuaderno();
 		else if (estabaAbierto) this.abrirCuaderno(cuadernos[Math.max(0, lugar - 1)]!.id);
@@ -415,6 +442,7 @@ class Almacen {
 			// Mientras tanto otro cuaderno pudo coger su número.
 			const id = cuadernos.some((c) => c.id === quitado.id) ? siguiente(cuadernos) : quitado.id;
 			cuadernos.splice(lugar, 0, { ...quitado, id });
+			if (esDeCuentas && calculos.cuaderno === null) calculos.cuaderno = id;
 			if (estabaAbierto) this.abrirCuaderno(id);
 			else this.#guardar();
 		};
@@ -452,6 +480,43 @@ class Almacen {
 	}
 	quitar(id: number) {
 		this.cuaderno.bloques = this.bloques.filter((bloque) => bloque.id !== id);
+		this.#guardar();
+	}
+
+	get calculos(): Calculos {
+		return this.#datos.calculos;
+	}
+	cambiarCalculos(cambio: (calculos: Calculos) => void) {
+		this.abrir();
+		cambio(this.#datos.calculos);
+		this.#guardar();
+	}
+	/** Crea un cuaderno sin abrirlo: el que está abierto en el laboratorio se queda como está. */
+	crearAparte(nombre: string) {
+		this.abrir();
+		const id = siguiente(this.cuadernos);
+		this.#datos.cuadernos.push({ id, nombre: this.nombreLibre(nombre), bloques: [] });
+		this.#guardar();
+		return id;
+	}
+	/** El código de un bloque de un cuaderno, esté abierto o no. */
+	leerBloque(cuaderno: number | null, bloque: number | null) {
+		const suyo = this.cuadernos.find(({ id }) => id === cuaderno);
+		return suyo?.bloques.find(({ id }) => id === bloque)?.codigo ?? null;
+	}
+	/** Escribe un bloque de un cuaderno que puede no estar abierto. Si no existe, lo pone al final. */
+	escribirBloque(cuaderno: number, bloque: number | null, codigo: string) {
+		const { bloques } = this.#cual(cuaderno);
+		const suyo = bloques.find(({ id }) => id === bloque);
+		const id = suyo?.id ?? siguiente(bloques);
+		if (suyo) suyo.codigo = codigo;
+		else bloques.push({ id, codigo });
+		this.#guardar();
+		return id;
+	}
+	quitarBloque(cuaderno: number, bloque: number) {
+		const suyo = this.#cual(cuaderno);
+		suyo.bloques = suyo.bloques.filter(({ id }) => id !== bloque);
 		this.#guardar();
 	}
 

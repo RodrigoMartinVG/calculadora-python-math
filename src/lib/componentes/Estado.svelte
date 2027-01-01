@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { almacen } from '#lib/almacen.svelte.ts';
+	import { calculadora } from '#lib/calculadora/calculadora.svelte.ts';
 	import { aparte } from '#lib/python/aparte.svelte.ts';
 	import { enCurso } from '#lib/python/cuaderno.svelte.ts';
 	import { python as deFichas } from '#lib/python/python.svelte.ts';
@@ -8,9 +9,17 @@
 
 	/** Cómo está el Python de la página en la que se está, y qué hace. */
 	const enLaboratorio = $derived(page.route.id === '/laboratorio');
-	const enConsulta = $derived(page.route.id?.startsWith('/consulta') ?? false);
-	const python = $derived(enLaboratorio ? enCurso().python : enConsulta ? aparte : deFichas);
-	const enMarcha = $derived(enLaboratorio && python.estado === 'listo' ? enCurso().ahora : null);
+	const conEjemplos = $derived(/^\/(consulta|tour)/.test(page.route.id ?? ''));
+	/** El de un cuaderno, que dice además qué está haciendo. */
+	const sesion = $derived(
+		enLaboratorio
+			? enCurso()
+			: page.route.id === '/calculadora' && almacen.abierto
+				? calculadora.sesion
+				: null
+	);
+	const python = $derived(sesion?.python ?? (conEjemplos ? aparte : deFichas));
+	const enMarcha = $derived(python.estado === 'listo' ? (sesion?.ahora ?? null) : null);
 	/** Lo que termina en un instante no se dice: sería un parpadeo. */
 	let ahora = $state.raw<typeof enMarcha>(null);
 	$effect(() => {
@@ -21,6 +30,7 @@
 	const que = $derived.by(() => {
 		if (!ahora) return '';
 		const { clave } = ahora;
+		if (!enLaboratorio) return '';
 		if (typeof clave === 'string') return clave;
 		const lugar = almacen.bloques.findIndex(({ id }) => id === clave) + 1;
 		return lugar ? `el bloque ${lugar}` : '';
@@ -35,7 +45,7 @@
 	{#if python.estado === 'cargando'}
 		Preparando Python…
 	{:else if ahora}
-		{python.aviso || `Ejecutando ${que}`}
+		{python.aviso || (enLaboratorio ? `Ejecutando ${que}` : 'Calculando')}
 		<Segundos desde={ahora.desde} />
 	{:else if python.estado === 'listo'}
 		Python listo

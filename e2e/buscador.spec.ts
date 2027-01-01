@@ -16,6 +16,11 @@ const CORRIENTES: [busca: string, sale: string][] = [
 	['tipos', 'Saber de qué tipo es algo'],
 	['límite', 'Calcular un límite'],
 	['leer un error', 'Leer un mensaje de error'],
+	['variable global', 'Qué se ve dentro y fuera de una función'],
+	['variables locales', 'Qué se ve dentro y fuera de una función'],
+	['dataclass', 'Crear una clase que solo guarda datos'],
+	['javascript', 'Lo que ya sabes, escrito en Python'],
+	['vengo de java', 'Lo que ya sabes, escrito en Python'],
 	['inverso módulo', 'Inverso modular'],
 	['derivadas', 'Derivar una fórmula'],
 	['integral', 'Integrar una fórmula'],
@@ -41,7 +46,7 @@ const CORRIENTES: [busca: string, sale: string][] = [
 ];
 
 test('las búsquedas corrientes encuentran lo suyo', async ({ request }) => {
-	const { indice, fichas } = await (await request.get('buscar.json')).json();
+	const { indice, fichas, tour } = await (await request.get('buscar.json')).json();
 	const todo: Buscable[] = [
 		...fichas.map(({ titulo, de }: Record<string, string>) => ({
 			texto: titulo!,
@@ -49,7 +54,13 @@ test('las búsquedas corrientes encuentran lo suyo', async ({ request }) => {
 			de: de!,
 			claves: ''
 		})),
-		...indice
+		...indice,
+		...tour.map(({ titulo, idea }: Record<string, string>) => ({
+			texto: titulo!,
+			que: 'Tour',
+			de: idea!,
+			claves: 'tour de python'
+		}))
 	];
 	for (const [busca, sale] of CORRIENTES) {
 		const { hallado, justo } = buscarEn(todo, busca);
@@ -92,6 +103,23 @@ const buscar = async (page: Page, texto: string) => {
 
 test('lo que se busca para hacerlo lleva a hacerlo @telefono', async ({ page }) => {
 	await page.goto('');
+	await buscar(page, 'forma de jordan');
+	await page.getByRole('option').first().click();
+	// Estaba en «Más»: se abre, y se ve señalado.
+	const jordan = page
+		.getByRole('region', { name: 'A', exact: true })
+		.getByRole('button', { name: 'Forma de Jordan' });
+	await expect(jordan).toBeInViewport();
+	await expect(jordan).toBeFocused();
+	// Y otra vez, después de irse a otro sitio de la página.
+	await page.evaluate(() => scrollTo(0, 0));
+	await buscar(page, 'forma de jordan');
+	await page.getByRole('option').filter({ hasText: 'Calculadora' }).first().click();
+	await expect(jordan).toBeInViewport();
+	await expect(jordan).toBeFocused();
+
+	// En el laboratorio, lo mismo se hace con lo que hay en él.
+	await page.goto('laboratorio');
 	await buscar(page, 'invertir una matriz');
 	const primera = page.getByRole('option').first();
 	await expect(primera).toContainText('Invertir una matriz');
