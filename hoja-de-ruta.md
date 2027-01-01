@@ -2,11 +2,11 @@
 
 Qué está hecho, qué se está haciendo y qué viene. Cambia a medida que se avanza.
 
-**Última actualización:** 31 de diciembre de 2026
+**Última actualización:** 1 de enero de 2027
 
 ## Ahora
 
-**Bloque 3. Herramientas** · En marcha
+**Bloque 3. Herramientas** · Por revisar
 
 Las etapas 9 a 12, con 25 fichas. Al terminarlo podrás resolver sistemas de ecuaciones, cifrar un mensaje, guardar datos para encontrarlos al momento y buscar el camino más corto. Qué lleva cada ficha está en [docs/recorrido.md](docs/recorrido.md#bloque-3-herramientas).
 
@@ -53,7 +53,7 @@ Va una entrega por etapa y en orden. Las fichas nacen completas, como en el segu
   - [x] Una lectura de principio a fin. Encontró 34 cosas, y están corregidas casi todas. La más seria: una variante se recomendaba para árboles de miles de pisos, y con mil fallaba
   - [x] Que una cadena de miles de nodos no rompa Python. En el navegador se quedaba sin sitio al soltarla, y había que recargar la página
   - [x] Comprobar lo suyo en Chrome, en Safari y en un teléfono simulado, y las apuestas de las 62 fichas que hay, una por una. Lo demás lo comprueba GitHub
-- [ ] Entrega 34. **La etapa 12, Explorar**: seis fichas, los mezclados y el cierre. En marcha
+- [x] [Entrega 34](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/47). **La etapa 12, Explorar**: seis fichas, los mezclados y el cierre. Por revisar
   - [x] Qué lleva cada una, en [docs/recorrido.md](docs/recorrido.md#etapa-12-explorar)
   - [x] Lo que la web tiene que aprender: una lista de parejas como dato, una función que entrega de uno en uno, y una red que se dibuja sola y se cambia tocándola
   - [x] Ocho reinas, con un tablero que dice quién ataca a quién, y las reinas que se quitan al volver atrás
@@ -65,7 +65,7 @@ Va una entrega por etapa y en orden. Las fichas nacen completas, como en el segu
   - [x] Seis problemas mezclados, y el cierre: salir de un laberinto dibujado con letras
   - [x] En Consulta, los algoritmos de redes
   - [x] Una lectura de principio a fin. Encontró 29 cosas, y están corregidas. La más seria: la ficha decía que con montículo se va siempre mucho más deprisa, y en un mapa de calles es al revés
-  - [ ] Comprobar lo suyo en Chrome, en Safari y en un teléfono simulado. Lo demás lo comprueba GitHub
+  - [x] Comprobar lo suyo en Chrome, en Safari y en un teléfono simulado. Lo demás lo comprueba GitHub
 - [ ] Recoger lo que digas del bloque
 
 **Bloque 2. Técnicas** · Por revisar
@@ -346,7 +346,7 @@ Cada una es un pull request que se publica terminado.
 | 31 | **Etapa 9 completa** | Determinante por eliminación, forma escalonada, sistemas, inversa y potencia de matrices, los mezclados y el cierre | Por revisar |
 | 32 | **Etapa 10 completa** | Restos, congruencias, primos grandes y cifrado, los mezclados y el cierre | Por revisar |
 | 33 | **Etapa 11 completa** | Pilas, colas, árboles y tablas por dentro, los mezclados y el cierre | Por revisar |
-| 34 | **Etapa 12 completa** | Redes y caminos, los mezclados y el cierre | En marcha |
+| 34 | **Etapa 12 completa** | Redes y caminos, los mezclados y el cierre | Por revisar |
 
 ## Los cuatro bloques
 
