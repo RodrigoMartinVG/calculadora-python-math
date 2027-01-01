@@ -76,7 +76,9 @@ export function colocar(
 	const poner = (parte: Parte, piso: number): Nudo => {
 		const suyos = parte.lados.map((lado) => poner(lado, piso + 1));
 		const x = suyos.length ? (suyos[0]!.x + suyos[1]!.x) / 2 : (van++ + 0.5) / columnas;
-		const nudo = { id: parte.id, texto: parte.texto, x, piso, estado: estado(parte) };
+		// Solo se cambian los signos: un número o una letra no se tocan.
+		const fijo = !suyos.length;
+		const nudo = { id: parte.id, texto: parte.texto, x, piso, fijo, estado: estado(parte) };
 		nudos.push(nudo);
 		for (const a of suyos)
 			uniones.push({ de: nudo, a, estado: a.estado === 'fuera' ? 'fuera' : undefined });

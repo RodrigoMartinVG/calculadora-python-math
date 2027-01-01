@@ -5,7 +5,6 @@
 		cambiarSigno,
 		colocar,
 		escribirFormula,
-		esSigno,
 		hojas,
 		leerFormula,
 		type Parte,
@@ -70,10 +69,7 @@
 	sitios={hojas(entera) * 1.3}
 	dice="Queda {escribirFormula(queda)}"
 	alTocar={alCambiar && !alElegir && despues === antes
-		? (texto, id) => {
-				if (esSigno(texto))
-					alCambiar([JSON.stringify(escribirFormula(cambiarSigno(entera, id)))], fin);
-			}
+		? (_, id) => alCambiar([JSON.stringify(escribirFormula(cambiarSigno(entera, id)))], fin)
 		: undefined}
 />
 <p class="formula">{escribirFormula(queda)}</p>

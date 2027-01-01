@@ -1099,6 +1099,68 @@ const rodeo: Trazo[] = (() => {
 	];
 })();
 
+/** calcular("2 + 3 * 4"): el producto va antes, y la suma espera. */
+const cuenta: Trazo[] = [
+	...[...'2+3*4'].map((texto, i): Trazo => ({ texto, x: 30 + i * 25, y: 8, desde: 0 })),
+	{ d: 'M80 16v5h50v-5M105 21v6', desde: 1 },
+	{ texto: '12', x: 105, y: 33, desde: 1 },
+	{ d: 'M30 16v25h75v-2M67.5 41v4', desde: 2 },
+	{ texto: '14', x: 67.5, y: 52, desde: 2 }
+];
+
+/** Un árbol pequeño: cada parte con su texto, y la línea que la une con la de arriba. */
+interface Rama {
+	texto: string;
+	en: readonly [number, number];
+	de?: readonly [number, number];
+	desde: number;
+	hasta?: number;
+	clase?: Trazo['clase'];
+}
+const ramas = (partes: Rama[]): Trazo[] =>
+	partes.flatMap(({ texto, en, de, desde, hasta, clase = 'tenue' }): Trazo[] => {
+		const cuando = { desde, ...(hasta !== undefined && { hasta }) };
+		return [
+			...(de ? [{ d: union(de, en, 8), ...cuando }] : []),
+			{ d: punto(...en, 8), ...cuando, clase },
+			{ texto, x: en[0], y: en[1], ...cuando }
+		];
+	});
+
+/** leer_formula("2 * ( x + 3 )"): se junta primero lo de dentro, y arriba queda lo último. */
+const arbolDeFormula: Trazo[] = [
+	...ramas([
+		{ texto: '2', en: [44, 50], desde: 0 },
+		{ texto: 'x', en: [86, 50], desde: 0 },
+		{ texto: '3', en: [122, 50], desde: 0 },
+		{ texto: '+', en: [104, 30], desde: 1, clase: 'tinte' },
+		{ texto: '*', en: [74, 10], desde: 2, clase: 'tinte' }
+	]),
+	{ d: union([104, 30], [86, 50]), desde: 1 },
+	{ d: union([104, 30], [122, 50]), desde: 1 },
+	{ d: union([74, 10], [44, 50]), desde: 2 },
+	{ d: union([74, 10], [104, 30]), desde: 2 }
+];
+
+/** derivar un producto: el huerto crece por dos lados, y lo que gana son dos tiras. */
+const tiras: Trazo[] = [
+	{ d: caja(40, 4, 68, 38), desde: 0, clase: 'tinte' },
+	{ d: caja(111, 4, 10, 38), desde: 1, clase: 'pleno' },
+	{ d: caja(40, 45, 68, 10), desde: 2, clase: 'pleno' },
+	{ d: caja(111, 45, 10, 10), desde: 2, clase: 'tenue' }
+];
+
+/** simplificar("1 * x + 0"): de cada signo queda la x, que sube hasta arriba. */
+const encoge: Trazo[] = ramas([
+	{ texto: '+', en: [80, 10], desde: 0, hasta: 2 },
+	{ texto: '*', en: [56, 30], de: [80, 10], desde: 0, hasta: 1 },
+	{ texto: '0', en: [104, 30], de: [80, 10], desde: 0 },
+	{ texto: '1', en: [38, 50], de: [56, 30], desde: 0 },
+	{ texto: 'x', en: [74, 50], de: [56, 30], desde: 0, clase: 'tinte' },
+	{ texto: 'x', en: [56, 30], de: [80, 10], desde: 1, clase: 'tinte' },
+	{ texto: 'x', en: [80, 10], desde: 2, clase: 'tinte' }
+]);
+
 export const esquemas: Record<string, EsquemaDatos> = {
 	reinas: { fases: 7, trazos: reinas },
 	grafo: { fases: 4, trazos: red },
@@ -1106,6 +1168,10 @@ export const esquemas: Record<string, EsquemaDatos> = {
 	recorrer: { fases: 6, trazos: recorrida([1, 6, 2, 5, 3, 4], [1, 6, 2, 5, 3, 4]) },
 	componentes: { fases: 3, trazos: sueltos },
 	dijkstra: { fases: 2, trazos: rodeo },
+	calcular: { fases: 2, trazos: cuenta },
+	leer_formula: { fases: 2, trazos: arbolDeFormula },
+	derivar: { fases: 2, trazos: tiras },
+	simplificar: { fases: 2, trazos: encoge },
 	equilibrados: { fases: 2, trazos: signos },
 	quien_queda: { fases: 4, trazos: corro },
 	ordenar_enlazando: { fases: 4, trazos: cadena },

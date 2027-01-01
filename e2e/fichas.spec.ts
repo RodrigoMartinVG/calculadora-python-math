@@ -153,6 +153,22 @@ const FICHAS = {
 		"dijkstra(mapa(carreteras), inicio) = {'Alba': 0, 'Cima': 3, 'Brea': 5, 'Duna': 9, 'Eras': 10, 'Faro': 15}",
 		'en 15 vueltas, más 14 del bucle de dentro'
 	],
+	'evaluar-expresiones': [
+		"calcular('2 + 3 * ( 7 - 4 )') = 11.0",
+		'en 11 vueltas, más 3 del bucle de dentro'
+	],
+	'arboles-de-expresiones': [
+		"leer_formula('2 * ( x + 3 ) + 1') = ( ( 2 * ( x + 3 ) ) + 1 )",
+		'en 11 vueltas, más 3 del bucle de dentro'
+	],
+	'derivacion-simbolica': [
+		`derivar(leer_formula('x * x + 3 * x'), "x") = ( ( ( 1 * x ) + ( x * 1 ) ) + ( ( 0 * x ) + ( 3 * 1 ) ) )`,
+		'en 7 llamadas'
+	],
+	'simplificacion-de-expresiones': [
+		"simplificar(leer_formula('1 * x + x * 1 + 0 * x + 3 * 1')) = ( ( x + x ) + 3 )",
+		'en 15 llamadas'
+	],
 	'subarreglo-maximo': ['mejor_tramo([2, -5, 4, -1, 3, -6, 5, -2]) = 6', 'en 8 vueltas'],
 	'juego-de-la-vida': ['vida(tablero) = 5 filas de 5', 'en 5 vueltas, más 25 del bucle de dentro']
 };
@@ -1275,6 +1291,65 @@ test('una red se cambia tocándola, y el programa vuelve a pasar @telefono', asy
 	await revisar(page);
 	await punto('Faro').click();
 	await expect(resultado).toContainText("{'Faro': 0");
+});
+
+test('una fórmula es un árbol: se monta a mano y se cambia tocando sus signos @telefono', async ({
+	page
+}) => {
+	const mesa = page.getByRole('main');
+	await page.goto('fichas/arboles-de-expresiones/a-mano');
+	await expect(async () => {
+		await mesa.getByRole('button', { name: '*, el 2.º' }).click();
+		await expect(mesa).toContainText('Todavía no. Antes hay que tener x + 3.', { timeout: 500 });
+	}).toPass();
+	for (const signo of ['+, el 5.º', '*, el 2.º', '+, el 8.º'])
+		await mesa.getByRole('button', { name: signo }).click();
+	await expect(mesa).toContainText('La final es la suma de fuera.');
+	expect(await fuera(page)).toEqual([]);
+	await revisar(page);
+
+	// Cuanto menos se corren las vallas, menos cuenta la esquina.
+	await page.goto('fichas/derivacion-simbolica/a-mano');
+	await expect(mesa).toContainText('Cada valla se corre 2 m');
+	await expect(async () => {
+		await mesa.getByRole('slider').press('End');
+		await expect(mesa).toContainText('Cada valla se corre 1 cm', { timeout: 500 });
+	}).toPass();
+	await expect(mesa).toContainText('16,01');
+	await revisar(page);
+
+	const escena = page.locator('.escena');
+	const resultado = page.locator('.resultado');
+	const paso = page.getByRole('slider', { name: 'Paso' });
+	const signo = (nombre: string) => escena.getByRole('button', { name: nombre, exact: true });
+	await page.goto('fichas/evaluar-expresiones/ejecutar');
+	await expect(resultado).toContainText('= 11.0');
+	await signo('+: cambiarlo por -').click();
+	await expect(resultado).toContainText('= -7.0');
+
+	await page.goto('fichas/arboles-de-expresiones/ejecutar');
+	await expect(resultado).toContainText('( ( 2 * ( x + 3 ) ) + 1 )');
+	await signo('*: cambiarlo por +').click();
+	await expect(resultado).toContainText('( ( 2 + ( x + 3 ) ) + 1 )');
+
+	// En el árbol solo se tocan los signos.
+	await page.goto('fichas/derivacion-simbolica/ejecutar');
+	await expect(resultado).toContainText('en 7 llamadas');
+	await expect(signo('x')).toHaveCount(0);
+	await signo('+').click();
+	await expect(resultado).toContainText("derivar(leer_formula('x * x * ( 3 * x )')");
+	await paso.press('End');
+	expect(await fuera(page)).toEqual([]);
+	await revisar(page);
+
+	await page.goto('fichas/simplificacion-de-expresiones/ejecutar');
+	await expect(resultado).toContainText('= ( ( x + x ) + 3 )');
+	await signo('*').nth(2).click();
+	await expect(resultado).toContainText('= ( ( ( x + x ) + x ) + 3 )');
+	await paso.press('End');
+	await expect(escena).toContainText('quedan 7.');
+	expect(await fuera(page)).toEqual([]);
+	await revisar(page);
 });
 
 test('un texto se escribe entre comillas, y si no, se dice', async ({ page }) => {
