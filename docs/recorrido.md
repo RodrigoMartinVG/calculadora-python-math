@@ -1738,7 +1738,7 @@ Los números de una fórmula son números, y las letras, textos. Solo las cuenta
 
 - **Sabrás explicar por qué** la misma función sirve para una cosa que cambia o para muchas.
 - **Se empieza por** la foto de un columpio. ¿Va o viene? Con la foto no se sabe: hace falta otro número, la velocidad. El estado son los dos juntos.
-- **Python nuevo:** nada, solo lo ya visto. En la práctica, arreglos de NumPy que se operan enteros.
+- **Python nuevo:** `math.sin()` y `math.pi`. En la práctica, arreglos de NumPy que se operan enteros.
 - **Dibujo:** el péndulo, y al lado su ángulo y su velocidad en un plano. *Pregunta:* ¿Va a ir más deprisa o se va a frenar? *Deja tocar:* desde dónde se suelta.
 - **Cambiar:** añadir rozamiento (`pendulo_que_para`).
 - **Al límite:** Con un solo número es Euler. El péndulo gana energía de la nada, y acaba dando vueltas. Y un planeta se aleja de su estrella.

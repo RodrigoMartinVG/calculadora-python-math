@@ -52,7 +52,9 @@ const fuenteVariantes = Object.values(
 		eager: true
 	})
 ).join();
-/** Los arreglos y las variantes, que en la librería están aparte. */
+/** Si está entre los arreglos y las variantes, que en la librería van aparte. */
+const esVariante = (nombre: string) =>
+	new RegExp(`^(def|class) ${nombre}\\b`, 'm').test(fuenteVariantes);
 /** Una función de las variantes, o varias que van juntas, separadas por comas. */
 export const deVariantes = (funciones: string, donde: string) =>
 	extraerFunciones(fuenteVariantes, funciones.split(', '), donde);
@@ -257,8 +259,11 @@ function leerVariante(contenido: string, algoritmo: Algoritmo, donde: string): V
 	const funcion = c.pedir('funcion');
 	const nombres = algoritmo.entradas.map(({ nombre }) => nombre);
 	/** Las funciones que usa y cuyo trabajo también se cuenta. No se repiten en la pantalla. */
-	const con = c.opcional('con')?.split(', ') ?? [];
-	const suya = deVariantes(funcion, donde);
+	const usadas = c.opcional('con')?.split(', ') ?? [];
+	/** Las que tampoco son de una ficha, como una clase suya, sí: se enseñan con ella. */
+	const propias = usadas.filter((nombre) => esVariante(nombre));
+	const con = usadas.filter((nombre) => !esVariante(nombre));
+	const suya = deVariantes([...propias, funcion].join(', '), donde);
 	const deLaFicha = algoritmo.fuente
 		.split('\n\n')
 		.filter((codigo) => !con.some((nombre) => codigo.startsWith(`def ${nombre}(`)))

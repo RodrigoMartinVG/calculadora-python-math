@@ -158,6 +158,12 @@ IGUALES = {
 
 # Lo mismo para los problemas, por el nombre de su función.
 IGUALES_PROBLEMAS = {
+    # Con un paso más o menos de quinientos, el largo cambia en la sexta cifra.
+    "largo_del_pendulo": {
+        "simular(pendulo, [0.1, 0], 0, segundos / 4, 500) → "
+        f"simular(pendulo, [0.1, 0], 0, segundos / 4, {pasos})"
+        for pasos in (499, 501)
+    },
     # La ventaja cambia de uno en uno. Y que salga justo la probabilidad no pasa nunca.
     "gana_el_juego": {
         "ventaja == 2 → ventaja >= 2",

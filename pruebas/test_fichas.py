@@ -106,8 +106,11 @@ class Variante:
         self.funcion = self.datos["funcion"]
         # Con las que usa y cuyo trabajo también se cuenta, encima.
         con = self.datos["con"].split(", ") if "con" in self.datos else []
-        codigos = [motor.extraer(TODOS, *con)] if con else []
-        self.fuente = "\n\n".join([*codigos, motor.extraer(VARIANTES, self.funcion)])
+        # Las que no son de ninguna ficha, como una clase suya, se enseñan con ella.
+        propias = [x for x in con if re.search(rf"^(def|class) {x}\b", VARIANTES, re.M)]
+        oficiales = [x for x in con if x not in propias]
+        codigos = [motor.extraer(TODOS, *oficiales)] if oficiales else []
+        self.fuente = "\n\n".join([*codigos, motor.extraer(VARIANTES, *propias, self.funcion)])
         usa = self.datos.get("la-oficial-usa")
         self.usa_la_oficial = [motor.extraer(TODOS, *usa.split(", "))] if usa else []
 
@@ -446,11 +449,12 @@ def de_ejemplo(ejemplo, azar, todos=()):
         # A qué ritmo cambia algo: según cuánto hay, según la hora y según las dos cosas.
         return [lambda t, y: -0.1 * (y - 20), lambda t, y: 2 * t - 3, lambda t, y: t - 0.05 * y]
     if ejemplo.startswith("lambda t, estado"):
-        # Lo mismo con dos cosas: una que cae, un muelle y una que pasa a la otra.
+        # Lo mismo con dos cosas: una que cae, un muelle, una que pasa a la otra y un columpio.
         return [
             lambda t, estado: [estado[1], -10],
             lambda t, estado: [estado[1], -2 * estado[0]],
             lambda t, estado: [-0.1 * estado[0], 0.1 * estado[0] + t],
+            lambda t, estado: [estado[1], -9.8 * math.sin(estado[0])],
         ]
     if ejemplo.startswith("lambda"):
         # Cruzan el 0 una sola vez, en un número que no es entero.
@@ -650,7 +654,7 @@ def test_se_dice_que_pasa_con_cada_limite(ficha):
                 )
                 and nombre not in ficha.suyas
             ):  # una cuenta de Python, como `0.1 + 0.2 == 0.3`
-                assert repr(eval(expresion, vars(algoritmos))) == daba, expresion
+                assert repr(eval(expresion, vars(algoritmos) | {"math": math})) == daba, expresion
                 continue
             es_la_oficial = nombre == ficha.datos["funcion"]  # con las que se enseñan encima
             suya = ficha.suyas.get(nombre) or motor.extraer(fuentes, nombre)

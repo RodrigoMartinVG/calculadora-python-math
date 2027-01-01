@@ -430,7 +430,7 @@ Al caer, la velocidad sube 9,8 metros por segundo cada segundo. Pero el aire fre
 
 ```problema
 clase: Usarlo
-casos: round(velocidad_cayendo(0, 3), 1) = 29.4; round(velocidad_cayendo(0.0033, 1), 1) = 9.7; round(velocidad_cayendo(0.0033, 5), 1) = 39.0; round(velocidad_cayendo(0.0033, 12), 1) = 53.1; round(velocidad_cayendo(0.0033, 60), 1) = 54.5; round(velocidad_cayendo(0.3, 10), 1) = 5.7
+casos: round(velocidad_cayendo(0, 3), 1) = 29.4; round(velocidad_cayendo(0.0033, 1), 1) = 9.7; round(velocidad_cayendo(0.0033, 5), 1) = 39.0; round(velocidad_cayendo(0.0033, 12), 1) = 53.1; round(velocidad_cayendo(0.0033, 60), 1) = 54.5; round(velocidad_cayendo(0.3, 10), 1) = 5.7; round(velocidad_cayendo(0.3, 1), 5) = 5.35655
 pista: Este código vale para la Luna, donde no hay aire. ¿De qué depende el ritmo, de la hora o de la velocidad?
 pista: La velocidad cambia a ritmo `9.8 - aire * v * v`. Empieza en 0, va de 0 a `segundos`, y se dan `10 * segundos` pasos.
 ```
@@ -480,7 +480,7 @@ Nadie sabe de antemano cuántos pasos hacen falta. Lo que se hace es doblar: 1, 
 
 ```problema
 clase: Darle la vuelta
-casos: pasos_que_hacen_falta(lambda t, y: -0.1 * (y - 20), 90, 0, 20, 1) = 4; pasos_que_hacen_falta(lambda t, y: -0.1 * (y - 20), 90, 0, 20, 0.1) = 8; pasos_que_hacen_falta(lambda t, y: -0.1 * (y - 20), 90, 0, 20, 0.0001) = 32; pasos_que_hacen_falta(lambda t, y: 3, 0, 0, 10, 0.1) = 2; pasos_que_hacen_falta(lambda t, y: y, 1, 0, 5, 0.01) = 64
+casos: pasos_que_hacen_falta(lambda t, y: -0.1 * (y - 20), 90, 0, 20, 1) = 4; pasos_que_hacen_falta(lambda t, y: -0.1 * (y - 20), 90, 0, 20, 0.1) = 8; pasos_que_hacen_falta(lambda t, y: -0.1 * (y - 20), 90, 0, 20, 0.0001) = 32; pasos_que_hacen_falta(lambda t, y: 3, 0, 0, 10, 0) = 2; pasos_que_hacen_falta(lambda t, y: y, 1, 0, 5, 0.01) = 64
 pista: Este código compara una respuesta consigo misma. Siempre se parecen mucho. ¿Con cuál habría que compararla?
 pista: Guarda la respuesta con `pasos`. Calcula la del doble. Mientras se separen más que el margen, la del doble pasa a ser la de antes y se vuelve a doblar.
 ```
