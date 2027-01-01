@@ -1,5 +1,5 @@
 import type { Nombre } from '#lib/python/cuaderno.svelte.ts';
-import { hacer, si, type Accion, type Contexto } from './escribir.ts';
+import { hacer, losOtros, si, type Accion, type Contexto } from './escribir.ts';
 
 export function conEntero({ nombre: n, texto }: Nombre): Accion[] {
 	const valor = Number(texto);
@@ -76,8 +76,9 @@ export const conComplejos = ({ nombre: v }: Nombre): Accion[] => [
 	})
 ];
 
-export function conConjunto({ nombre: s, es }: Nombre, { memoria }: Contexto): Accion[] {
-	const t = memoria.findLast(({ nombre, es }) => nombre !== s && es?.clase === 'conjunto')?.nombre;
+export function conConjunto(uno: Nombre, { memoria }: Contexto): Accion[] {
+	const { nombre: s, es } = uno;
+	const t = losOtros(uno, memoria).find(({ es }) => es?.clase === 'conjunto')?.nombre;
 	const pocos = (es?.cuantos ?? 0) <= 12;
 	return [
 		...(t

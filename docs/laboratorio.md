@@ -130,6 +130,7 @@ Al elegir un nombre en la memoria salen sus operaciones, y cada una añade un bl
 - **Un botón nuevo escribe Python y sus librerías, directamente:** `sorted(v)`, y no `insercion(v)`. Así lo que se ve sirve en cualquier Python. La librería `algoritmos` es para Aprender, y para usarla cuando se quiera. Los botones que ya la usan, como trasponer, que escribe `transpuesta(A)`, se cambian en la entrega C3 de [la calculadora](../hoja-de-ruta-calculadora.md).
 - **Con decimales, las matrices se pasan antes a fracciones.** Un 0.1 no es una décima justa. Con él, `sympy` da por buena la inversa de una matriz que no tiene, y una sola solución donde hay infinitas.
 - **El resultado lleva nombre,** y así se sigue con él: la inversa de `A` es `A_inversa`, y al elegirla salen sus propias operaciones. El nombre está en el código y se cambia ahí. Debajo del botón sale «Seguir con A_inversa», que la abre. No lo llevan las respuestas que no son una cosa con la que seguir, como «es primo» o un resumen.
+- **Para combinar dos cosas, primero lo que escribiste tú.** Con `A` y `B` se ofrece multiplicar por `B`, aunque después haya salido `A_traspuesta`. Lo que salió de un botón va detrás.
 - **El bloque nuevo cae debajo de lo que usa.** Si el cursor está más arriba que el bloque en el que se definió `A`, va detrás de ese, y el cuaderno se puede ejecutar entero de arriba abajo.
 
 | Si es… | Ofrece |

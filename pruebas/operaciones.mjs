@@ -24,6 +24,23 @@ const CASOS = [
 			'Resolver el sistema con b': '{(2, 1)}'
 		}
 	],
+	// Lo que salió de un botón no quita el sitio a lo que escribió uno.
+	[
+		'matriz',
+		'A',
+		'B = [[1, 2], [3, 4]]\nb = [5, 13]\nA = [[2, 1], [5, 3]]\nA_traspuesta = [[2, 5], [1, 3]]\nA_por_b = [23, 64]',
+		{
+			Trasponer: '[[2, 5], [1, 3]]',
+			'Multiplicar por sí misma': '[[9, 5], [25, 14]]',
+			'Multiplicar por B': '[[5, 8], [14, 22]]',
+			'Multiplicar por A_traspuesta': '[[5, 13], [13, 34]]',
+			'Sumar con B': '[[3, 3], [8, 7]]',
+			'Aplicarla a b': '[23, 64]',
+			Determinante: '1',
+			Inversa: 'Matrix([[3, -1], [-5, 2]])',
+			'Resolver el sistema con b': '{(2, 1)}'
+		}
+	],
 	[
 		'matriz',
 		'A',
@@ -212,7 +229,7 @@ const CASOS = [
 	[
 		'conjunto',
 		's',
-		't = {3, 4}\ns = {3, 1, 2}',
+		't = {3, 4}\ns = {3, 1, 2}\ns_y_t = {3}',
 		{
 			'Lo que comparte con t': '{3}',
 			'Juntarlo con t': '{1, 2, 3, 4}',

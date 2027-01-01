@@ -40,3 +40,15 @@ export const si = <T>(vale: unknown, ...acciones: T[]): T[] => (vale ? acciones 
 
 /** Un texto cualquiera, como el nombre de una columna, dentro de un nombre de Python. */
 export const enNombre = (texto: string) => texto.replace(/[^\p{L}\d_]+/gu, '_');
+
+/**
+ * Con qué más se puede hacer una cuenta: antes lo que escribió uno, y después lo que salió de un
+ * botón, que se llama como lo suyo y algo más. De cada clase, lo último primero.
+ */
+export function losOtros({ nombre }: Nombre, memoria: Nombre[]) {
+	const deBoton = (otro: Nombre) => memoria.some((uno) => otro.nombre.startsWith(`${uno.nombre}_`));
+	return memoria
+		.filter((otro) => otro.nombre !== nombre)
+		.toReversed()
+		.toSorted((a, b) => Number(deBoton(a)) - Number(deBoton(b)));
+}

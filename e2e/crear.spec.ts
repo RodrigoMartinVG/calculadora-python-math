@@ -217,7 +217,8 @@ test('una lista: a mano, pegada y por fórmula', async ({ page }) => {
 	await expect(formulario(page)).toHaveCount(0);
 });
 
-test('todo lo que se ofrece hacer con la memoria funciona', async ({ page }) => {
+// Aquí, unos cuantos de cada clase. Todos, y con lo que da cada uno, en `pruebas/operaciones.mjs`.
+test('lo que se ofrece hacer con la memoria funciona', async ({ page }) => {
 	test.slow(); // el determinante y la inversa descargan sympy
 	const DATOS = 'A = [[2, 1], [1, 1]]\nB = [[0, 1], [1, 0]]\nv = [4, 8, 1]\nn = 12';
 	await abrir(page, [`${DATOS}\ndef f(x):\n    return x**2 - 3`]);
@@ -228,33 +229,16 @@ test('todo lo que se ofrece hacer con la memoria funciona', async ({ page }) => 
 		A: {
 			Trasponer: '[[2, 1], [1, 1]]',
 			'Multiplicar por B': '[[1, 2], [1, 1]]',
-			'Sumar con B': '[[2, 2], [2, 1]]',
-			'Aplicarla a un vector': '[3, 2]',
 			Determinante: '1',
-			Inversa: '[[1, -1], [-1, 2]]'
+			Inversa: '[-1, 2]]'
 		},
 		v: {
 			Ordenar: '[1, 4, 8]',
 			'Dónde está el mayor': '1',
-			'Dónde aparece 4': '[0]',
-			'Sumas acumuladas': '[0, 4, 12, 13]',
-			'El mejor tramo': '13',
-			'Cuántos, mínimo': '(3, 1, 8, 4.333333333333333)',
 			'Cuántas veces': 'Counter({4: 1, 8: 1, 1: 1})'
 		},
-		n: {
-			'Factores primos': '[2, 2, 3]',
-			'Si es primo': 'False',
-			Divisores: '[1, 2, 3, 4, 6, 12]',
-			'En base 2': "'1100'"
-		},
-		f: {
-			'Su valor': '1',
-			'Tabla de valores': '(10, 97)]',
-			'Dónde vale cero': '[(-1.8, -1.7), (1.7, 1.8)]',
-			Pendiente: '3.99999',
-			Área: '-3.3'
-		}
+		n: { 'Factores primos': '[2, 2, 3]', 'En base 2': "'1100'" },
+		f: { 'Tabla de valores': '(10, 97)]', Área: '-3.3' }
 	};
 	let lugar = 1;
 	for (const [nombre, acciones] of Object.entries(esperado)) {

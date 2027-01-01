@@ -1,5 +1,5 @@
 import type { Nombre } from '#lib/python/cuaderno.svelte.ts';
-import { hacer, si, type Accion, type Contexto } from './escribir.ts';
+import { hacer, losOtros, si, type Accion, type Contexto } from './escribir.ts';
 
 const medidas = ({ es }: Nombre) => (es?.clase === 'matriz' && es.medidas) || [0, 0];
 const conDecimales = ({ texto }: Nombre) => /\d(\.|e[+-])/.test(texto);
@@ -103,8 +103,8 @@ export function conMatriz(una: Nombre, { memoria, escrito }: Contexto): Accion[]
 		da: string
 	) => hacer(texto, cuenta, { ...resto, da });
 
-	const otras = memoria.filter((otra) => otra.nombre !== A).toReversed();
-	const deAlto = otras.find((otra) => medidas(otra)[0] === ancho);
+	const otras = losOtros(una, memoria);
+	const deAlto = otras.filter((otra) => medidas(otra)[0] === ancho).slice(0, 2);
 	const iguales = otras.find((otra) => medidas(otra).join() === [alto, ancho].join());
 	const listas = otras.filter(({ es }) => es?.clase === 'lista' && !es.compleja);
 	const vector = listas.find(({ es }) => es?.cuantos === ancho)?.nombre;
@@ -126,9 +126,7 @@ export function conMatriz(una: Nombre, { memoria, escrito }: Contexto): Accion[]
 		...si(suyos, ...resolver),
 		poner('Trasponer', con.trasponer, `${A}_traspuesta`),
 		...si(cuadrada, poner('Multiplicar por sí misma', con.por(una), `${A}_al_cuadrado`)),
-		...(deAlto
-			? [poner(`Multiplicar por ${deAlto.nombre}`, con.por(deAlto), `${A}_por_${deAlto.nombre}`)]
-			: []),
+		...deAlto.map((B) => poner(`Multiplicar por ${B.nombre}`, con.por(B), `${A}_por_${B.nombre}`)),
 		...(iguales
 			? [poner(`Sumar con ${iguales.nombre}`, con.mas(iguales), `${A}_mas_${iguales.nombre}`)]
 			: []),
