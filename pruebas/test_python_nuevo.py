@@ -173,6 +173,8 @@ def usa(codigo):
                 cosas.add('b""')
             case ast.Call(func=ast.Name(id="range"), args=[_, _, _]):
                 cosas |= {"range", "`range` con salto"}
+            case ast.Call(func=ast.Call(func=ast.Name(id="type"))):
+                cosas.add("type(e)(a, b)")
             case ast.Call(func=ast.Name(id=nombre)):
                 cosas |= {nombre} - guardados
             case ast.keyword():

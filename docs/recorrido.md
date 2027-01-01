@@ -1520,8 +1520,8 @@ Los números de una fórmula son números, y las letras, textos. Solo las cuenta
 
 - **Sabrás explicar por qué** cada regla de derivar es una línea de código.
 - **Se empieza por** un huerto que crece por dos lados a la vez. Lo que gana son dos tiras: es la regla del producto.
-- **Python nuevo:** nada. Vuelve `isinstance`.
-- **Dibujo:** el árbol, con el camino hasta donde está, y debajo lo que sale de cada parte. *Pregunta:* ¿Qué regla toca aquí? *Deja tocar:* los signos.
+- **Python nuevo:** nada. Vuelve `isinstance`. En las variantes, `match`.
+- **Dibujo:** el árbol, con el camino hasta donde está, y debajo lo que sale de cada parte. *Pregunta:* ¿Qué sale de derivar este producto? *Deja tocar:* los signos.
 - **Cambiar:** añadir la regla de la potencia (`derivar_con_potencias`).
 - **Al límite:** El resultado es correcto, pero larguísimo. Y si se le da el texto en lugar del árbol, dice 0 tan tranquila.
 - **Se resuelve:** llevar a la vez lo que vale y lo que cambia, sin escribir la fórmula (`valor_y_cambio`), y avisar si llega algo que no es una letra (`derivar_con_aviso`).
@@ -1539,14 +1539,14 @@ Los números de una fórmula son números, y las letras, textos. Solo las cuenta
 - **Sabrás explicar por qué** no hay una única forma «más simple».
 - **Se empieza por** una receta que alguien ha copiado de un programa: 0 huevos, 1 vez la harina, y 2 por 3 cucharadas.
 - **Python nuevo:** `type(e)`, que es la clase de un objeto.
-- **Dibujo:** el árbol, que se encoge desde abajo. *Pregunta:* ¿En qué se queda esto? *Deja tocar:* la fórmula de la que sale.
+- **Dibujo:** el árbol, que se encoge desde abajo. *Pregunta:* ¿En qué se queda esto? *Deja tocar:* los signos.
 - **Cambiar:** que dos iguales que se suman sean el doble (`simplificar_dobles`).
 - **Al límite:** Los números separados por una letra no se juntan. Y no sabe que (x + 1)·(x + 1) es lo mismo que x·x + 2·x + 1.
 - **Se resuelve:** llevar los números delante (`simplificar_numeros_delante`), y pasar a una forma en la que dos iguales se escriben igual (`en_potencias`).
 - **Variantes:** una regla cada vez, hasta que no cambie nada (`simplificar_por_vueltas`), y las reglas en una tabla, en lugar de en el código (`simplificar_con_reglas`).
 - **En la práctica:** `simplify`, `expand` y `factor`, de `sympy`. Cada una tiene su idea de lo que es más simple.
-- **Se mide:** lo que tarda la tuya y lo que tarda `expand`, y lo que deja cada una.
-- **Una costumbre:** simplificar también el código que ya funciona.
+- **Se mide:** lo que se tarda en calcular la misma fórmula, desarrollada y con paréntesis.
+- **Una costumbre:** pasar a limpio el código que ya funciona.
 - **Resolver:** cuánto se ahorra (`lo_que_sobra`), una fórmula a la que se le dan solo algunos datos (`con_lo_que_se_sabe`), complicarla sin que cambie (`disfrazar`) y escribirla como en un libro (`como_en_un_libro`).
 - **Rómpelo:** mira si sobra algo antes de simplificar lo de dentro.
 

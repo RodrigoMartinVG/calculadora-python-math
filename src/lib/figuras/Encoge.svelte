@@ -81,7 +81,8 @@
 	{#if despues < antes}
 		Tenía {antes} piezas, y {despues === 1 ? 'queda una' : `quedan ${despues}`}.
 	{:else}
-		Tiene {antes} {antes === 1 ? 'pieza' : 'piezas'}.
+		Tiene {antes}
+		{antes === 1 ? 'pieza' : 'piezas'}.{alCambiar ? ' Toca un signo para cambiarlo.' : ''}
 	{/if}
 </p>
 
