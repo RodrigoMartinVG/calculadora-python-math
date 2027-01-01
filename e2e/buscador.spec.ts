@@ -100,6 +100,12 @@ test('lo que se busca para hacerlo lleva a hacerlo @telefono', async ({ page }) 
 		.getByRole('button', { name: 'Forma de Jordan' });
 	await expect(jordan).toBeInViewport();
 	await expect(jordan).toBeFocused();
+	// Y otra vez, después de irse a otro sitio de la página.
+	await page.evaluate(() => scrollTo(0, 0));
+	await buscar(page, 'forma de jordan');
+	await page.getByRole('option').filter({ hasText: 'Calculadora' }).first().click();
+	await expect(jordan).toBeInViewport();
+	await expect(jordan).toBeFocused();
 
 	// En el laboratorio, lo mismo se hace con lo que hay en él.
 	await page.goto('laboratorio');

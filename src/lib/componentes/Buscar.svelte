@@ -87,7 +87,8 @@
 							nombres: [] as string[],
 							ir() {
 								calculadora.señalar(area, id);
-								goto(resolve('/calculadora'));
+								// La página se coloca donde está el botón, y no arriba.
+								goto(resolve('/calculadora'), { reset: false });
 							}
 						}
 					]

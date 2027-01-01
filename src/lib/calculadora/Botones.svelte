@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tick } from 'svelte';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import { calculadora } from './calculadora.svelte.ts';
 	import type { Operacion } from './operacion.ts';
@@ -38,7 +39,8 @@
 			.filter(Boolean)
 			.join(' ');
 	/** Lleva la vista al botón que se buscó. */
-	function enseñar(boton: HTMLElement) {
+	async function enseñar(boton: HTMLElement) {
+		await tick(); // la ventana de buscar, al cerrarse, devuelve el cursor a donde estaba
 		boton.scrollIntoView({ block: 'center' });
 		boton.focus({ preventScroll: true });
 	}
@@ -54,7 +56,7 @@
 			aria-label={entero(operacion)}
 			title={no || undefined}
 			onclick={() => pulsar(operacion)}
-			{@attach (elemento) => void (pedida && enseñar(elemento))}
+			{@attach (elemento) => void (esPedida(operacion) && enseñar(elemento))}
 		>
 			{operacion.texto}
 		</button>
