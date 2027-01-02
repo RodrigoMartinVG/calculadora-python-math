@@ -37,7 +37,8 @@ Un bloque no es una lista de piezas del lenguaje. Eso es un índice, y hasta la 
 | | Encontrar y contar | ¿Cómo encuentras algo sin mirarlo todo? | Cuenta las palabras de un texto |
 | | Diccionarios que guardan más | ¿Y si cada palabra lleva a muchas cosas? | Hace el índice de un libro |
 | | Datos de verdad | ¿Qué pasa cuando los datos vienen mal? | Saca la media de unas notas, aunque haya una mal |
-| **Programas que crecen** | Funciones que usan funciones | ¿Y si lo que cambia no es el número, sino la cuenta? | Hace la tabla de cualquier función, y la de su derivada |
+| **Programas que crecen** | Funciones que se llaman a sí mismas | ¿Y si dentro de una caja hay más cajas? | Cuenta lo que hay en cajas dentro de cajas |
+| | Funciones que usan funciones | ¿Y si lo que cambia no es el número, sino la cuenta? | Hace la tabla de cualquier función, y la de su derivada |
 | | Tus propios objetos | ¿Cómo van juntos los datos y lo que se hace con ellos? | Suma duraciones como «8 min y 20 s» |
 | | Que te puedas fiar | ¿Cómo sabes que está bien, y que lo entenderá otro? | Se comprueba solo, y que otra persona puede leer |
 | **Sueltas** | Cosas que verás por ahí | ¿Qué es eso que he visto en el código de otra persona? | Ninguno: cada página va por su cuenta |

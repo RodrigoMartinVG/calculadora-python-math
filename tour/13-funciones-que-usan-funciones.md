@@ -84,6 +84,69 @@ def cubo(x):
 tabla(cubo)
 ```
 
+### 2
+
+```ordena
+pide: `dos_veces` le da a una función lo que ella misma ha devuelto. Ordena las líneas para que salga 16. Una sobra.
+da: 16
+pista: Son dos funciones y una llamada. `mas_tres` se pasa sin paréntesis.
+bien: Con los paréntesis, `mas_tres(10)` ya es un 13. A `dos_veces` le llegaría un número, y no una función.
+```
+
+```lineas
+    return f(f(x))
+print(dos_veces(mas_tres, 10))
+def mas_tres(n):
+print(dos_veces(mas_tres(10), 10))
+    return n + 3
+def dos_veces(f, x):
+```
+
+```solucion
+def dos_veces(f, x):
+    return f(f(x))
+
+
+def mas_tres(n):
+    return n + 3
+
+
+print(dos_veces(mas_tres, 10))
+```
+
+### 3
+
+```python
+# Escribe aquí tu función
+
+
+print(aplicar(abs, [3, -4]))
+```
+
+```salida
+NameError: name 'aplicar' is not defined
+```
+
+```escribe
+pide: Escribe `aplicar(f, v)`, que devuelva una lista con lo que da `f` para cada valor de `v`.
+pista: En una línea: `[f(x) for x in v]`. O con una lista que empieza vacía y un `append`.
+bien: Sirve con cualquier función, también con las que escribas mañana. Python trae una parecida, que se llama `map`.
+```
+
+```casos
+aplicar(abs, [3, -4]) => [3, 4]
+aplicar(len, ["sol", "luna"]) => [3, 4]
+aplicar(str, []) => []
+```
+
+```solucion
+def aplicar(f, v):
+    return [f(x) for x in v]
+
+
+print(aplicar(abs, [3, -4]))
+```
+
 ## Sin ponerle nombre
 
 id: lambda
@@ -151,6 +214,101 @@ tres
 pide: ¿Qué enseña la última línea?
 opciones: uno | tres | 4
 bien: Compara por las letras, pero da la palabra, y no el 4. Sin `key` ganaría `uno`, la última por orden alfabético.
+```
+
+### 2
+
+```python
+notas = {"ana": 9, "ivo": 7, "eva": 8}
+print(max(notas))
+```
+
+```salida
+ivo
+```
+
+```cambia
+pide: Tenía que salir quien tiene la mejor nota, y sale el último nombre por orden alfabético. Arréglalo.
+da: ana
+con: key
+pista: Para cada nombre hay que fijarse en su nota: `key=notas.get`.
+bien: `notas.get` va sin paréntesis: se le pasa a `max` para que la llame con cada nombre.
+```
+
+```solucion
+notas = {"ana": 9, "ivo": 7, "eva": 8}
+print(max(notas, key=notas.get))
+```
+
+### 3
+
+```python
+# Escribe aquí tu función
+
+
+print(mas_cerca([1, 5, 9], 6))
+```
+
+```salida
+NameError: name 'mas_cerca' is not defined
+```
+
+```escribe
+pide: Escribe `mas_cerca(v, x)`, que devuelva el número de la lista que está más cerca de `x`.
+pista: Es un `min`. Lo que se compara es la distancia: `abs(n - x)`.
+bien: La `lambda` usa la `x` que recibió la función. Por eso no se puede escribir fuera de ella.
+```
+
+```casos
+mas_cerca([1, 5, 9], 6) => 5
+mas_cerca([10], 3) => 10
+mas_cerca([2, 8], 7) => 8
+```
+
+```solucion
+def mas_cerca(v, x):
+    return min(v, key=lambda n: abs(n - x))
+
+
+print(mas_cerca([1, 5, 9], 6))
+```
+
+## Ordenar por dos cosas
+
+id: dos-criterios
+idea: Si `key` da una tupla, se compara lo primero y, cuando hay empate, lo segundo.
+mas: listas#ordenar-por-un-criterio
+
+Aquí cada nota va con su nombre, y se ordenan de menor a mayor. `eva` y `ana` empatan, y se quedan en el orden en que estaban.
+
+Para que los números vayan de mayor a menor, se les pone un menos delante. `reverse=True` también le da la vuelta al orden, pero entero, y el desempate saldría al revés.
+
+```python
+notas = [("eva", 7), ("ivo", 9), ("ana", 7)]
+orden = sorted(notas, key=lambda x: x[1])
+for nombre, n in orden:
+    print(n, nombre)
+```
+
+```salida
+7 eva
+7 ana
+9 ivo
+```
+
+```cambia
+pide: Haz que salga primero la nota más alta y, si hay empate, por orden alfabético.
+da: 9 ivo | 7 ana | 7 eva
+con: key
+pista: Lo que va detrás de los dos puntos es una tupla: `(-x[1], x[0])`.
+bien: Así se ordena una clasificación: por puntos, y después por lo que digan las reglas. Caben tres cosas, o las que hagan falta.
+```
+
+```solucion
+notas = [("eva", 7), ("ivo", 9), ("ana", 7)]
+orden = sorted(notas, key=lambda x: (-x[1], x[0]))
+for nombre, n in orden:
+    print(n, nombre)
 ```
 
 ## Una función que hace otra

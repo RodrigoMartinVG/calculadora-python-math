@@ -184,6 +184,102 @@ for nombre, f in list(globals().items()):
         print("bien:", nombre)
 ```
 
+## Un error que viene de lejos
+
+id: viene-de-lejos
+idea: El error sale en una línea, pero la culpa puede ser de quien la llamó.
+mas: python#leer-un-mensaje-de-error
+
+Aquí falla `media`, al dividir entre 0. Pero `media` está bien: una lista vacía no tiene media. Lo que está mal es darle una.
+
+Se busca hacia atrás. ¿Quién la llamó? `nota_final`. ¿Con qué? Con `aprobadas`. ¿Y por qué está vacía? Porque ninguna nota llega a 5. Por eso un error largo se lee de abajo arriba: abajo está dónde ha fallado, y encima, quién la llamó.
+
+```python
+def media(v):
+    return sum(v) / len(v)
+
+
+def nota_final(notas):
+    aprobadas = [n for n in notas if n >= 5]
+    return media(aprobadas)
+
+
+print(nota_final([3, 4]))
+```
+
+```salida
+ZeroDivisionError: division by zero
+```
+
+```cambia
+pide: Si no hay ninguna aprobada, la nota final es 0. Arréglalo sin tocar `media`.
+da: 0
+con: def nota_final
+pista: En `nota_final`, antes de llamar a `media`: `if not aprobadas:` y `return 0`.
+bien: Si `media` devolviera 0, escondería el mismo fallo en todos los demás sitios donde se usa.
+```
+
+```solucion
+def media(v):
+    return sum(v) / len(v)
+
+
+def nota_final(notas):
+    aprobadas = [n for n in notas if n >= 5]
+    if not aprobadas:
+        return 0
+    return media(aprobadas)
+
+
+print(nota_final([3, 4]))
+```
+
+## Mirar por dentro
+
+id: mirar-por-dentro
+idea: Si no falla pero sale mal, mira cuánto vale cada cosa mientras funciona.
+mas: python#comprobar-que-una-funcion-va-bien
+
+Esta función tenía que dar el mayor, que es 9. Python no puede avisar, porque no sabe qué querías.
+
+Hay dos maneras de mirar: un `print` dentro del bucle, que después se quita, o «Ver paso a paso». No hace falta verlo todo. Busca la primera vuelta en que algo no valga lo que esperabas: ahí está el fallo, o justo antes.
+
+```python
+def mayor(v):
+    for x in v:
+        m = v[0]
+        if x > m:
+            m = x
+    return m
+
+
+print(mayor([3, 9, 5]))
+```
+
+```salida
+5
+```
+
+```cambia
+pide: Mira cuánto vale `m` en cada vuelta, encuentra el fallo y arréglalo.
+da: 9
+con: def mayor
+pista: En la vuelta del 5, `m` vuelve a valer 3 y pierde el 9. Hay una línea que tendría que hacerse una sola vez.
+bien: Leyendo el código parecía bueno. Mirando los valores, se ve en la tercera vuelta.
+```
+
+```solucion
+def mayor(v):
+    m = v[0]
+    for x in v:
+        if x > m:
+            m = x
+    return m
+
+
+print(mayor([3, 9, 5]))
+```
+
 ## Decir qué hace
 
 id: decir-que-hace

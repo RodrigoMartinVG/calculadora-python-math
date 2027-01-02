@@ -83,6 +83,7 @@ for (const numero of bloques.keys().map((i) => i + 1))
 		const bloque = page.locator('main details').nth(numero - 1);
 		if (numero > 1) await bloque.locator('summary').click();
 		await bloque.getByRole('link').first().click();
+		await expect(titulo(page)).not.toHaveText('El tour de Python');
 		let hechas = 0;
 		do {
 			const nombre = await titulo(page).innerText();
