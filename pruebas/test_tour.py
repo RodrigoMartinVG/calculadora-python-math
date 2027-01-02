@@ -17,6 +17,7 @@ ARCHIVOS = sorted((RAIZ / "tour").glob("*.md"), key=lambda ruta: int(ruta.name.s
 
 
 BUCLES = (ast.For, ast.While)
+D6 = range(1, 7)  # un dado
 CLASES = ("adivina", "cambia", "ordena", "sigue", "escribe")
 
 
@@ -213,7 +214,7 @@ def test_el_programa_del_bloque_da_lo_que_dice(bloque):
 
 @por_bloque
 def test_un_bloque_es_corto_y_acaba_en_la_pagina_en_blanco(bloque):
-    assert 6 <= len(bloque["paginas"]) <= 9
+    assert 6 <= len(bloque["paginas"]) <= 10
     *antes, ultima = bloque["paginas"]
     assert ultima["escribe"] and ultima["titulo"].startswith("Desde cero: ")
     assert not any(pagina["escribe"] for pagina in antes)
@@ -361,21 +362,16 @@ def test_las_direcciones_no_se_repiten():
 
 
 def test_los_documentos_dicen_lo_mismo():
-    """La hoja de ruta cuenta las páginas de cada parte, y docs/tour.md, qué es cada bloque."""
+    """La hoja de ruta cuenta las páginas, y docs/tour.md, qué es cada bloque."""
     hoja = (RAIZ / "hoja-de-ruta-tour.md").read_text()
     diseño = (RAIZ / "docs" / "tour.md").read_text()
-    partes = {}
     for bloque in BLOQUES:
-        partes.setdefault(bloque["parte"], []).append(bloque)
         programa = bloque.get("programa", "Ninguno: cada página va por su cuenta")
         fila = f"{bloque['titulo']} | {bloque['pregunta']} | {programa} |"
         assert fila.lower() in diseño.lower()
         suyas = re.search(rf"^\| \*\*\d+\. {bloque['titulo']}\*\* \| (.+) \|$", hoja, re.M)[1]
         assert len(suyas.split(" · ")) == len(bloque["paginas"]), bloque["titulo"]
-    for parte, suyos in partes.items():
-        paginas = sum(len(bloque["paginas"]) for bloque in suyos)
-        bloques = "tres bloques" if len(suyos) == 3 else "un bloque"
-        assert f"«{parte}»:** {bloques}, {paginas} páginas" in hoja
+    assert f"Son {len(PAGINAS)} páginas en {len(BLOQUES)} bloques" in hoja
 
 
 def test_la_primera_ficha_se_lee_con_lo_de_la_primera_parte():
@@ -383,7 +379,8 @@ def test_la_primera_ficha_se_lee_con_lo_de_la_primera_parte():
     fuente = Path(etapa_1.__file__).read_text()
     codigo = re.search(r"^def mcd.*?(?=\n\n\n)", fuente, re.M | re.S)[0]
     assert len(codigo.splitlines()) == 6
-    visto = "".join(archivo.read_text() for archivo in ARCHIVOS[:3])
+    primera = [archivo for archivo in ARCHIVOS if "\nparte: Empezar\n" in archivo.read_text()]
+    visto = "".join(archivo.read_text() for archivo in primera)
     signos = re.findall(r"!=|[%=+*<>/-]+|\b(?:def|while|return|for|if|import|in)\b", codigo)
     assert {"while", "!=", "%"} <= {*signos}
     for signo in signos:
@@ -419,6 +416,10 @@ def test_la_primera_ficha_se_lee_con_lo_de_la_primera_parte():
             "v = range(3)\nprint(sum(v), sum(v))\nv = (n for n in v)\nprint(sum(v), sum(v))",
             "3 3\n3 0",
         ),
+        ("print(list(range(0, 20, 5)), round(8.333, 1), 2 + 2**3 * 2)", "[0, 5, 10, 15] 8.3 18"),
+        ("linea = '1 2'\nlinea += ' 3'\nprint(linea)", "1 2 3"),
+        ("hora = 9\nprint(hora == 9 or 21, 9 <= hora < 21, not True)", "True True False"),
+        ("for n in range(1, 10, -1):\n    print(n)", ""),
         ("print({1, 2} & {2, 3}, {1, 2} | {2, 3}, {1, 2} - {2, 3})", "{2} {1, 2, 3} {1}"),
         ("veces = {'a': 1, 'b': 2}\nprint(max(veces, key=veces.get))", "b"),
         ("total = 0\nfor n in range(3, 100, 3):\n    total = total + n\nprint(total)", "1683"),
@@ -489,6 +490,41 @@ def test_los_casos_que_se_invita_a_probar_de_las_sueltas():
     assert {len(emoji.encode()) for emoji in "✅🙂"} == {3, 4}
     # Con textos, la errata no se nota.
     assert ("pendiente" == "pendinte") is False
+
+
+def test_los_casos_que_se_invita_a_probar_con_bucles():
+    def enseña(nombre, viejo, nuevo):
+        solucion = de(nombre, "solucion")
+        assert viejo in solucion
+        return ejecutar(solucion.replace(viejo, nuevo)).splitlines()
+
+    assert enseña("mas-igual", "total = 1", "total = 0")[-1] == "4 0"
+    assert sum(range(1, 11)) == 55 and sum(range(1, 101)) == 5050
+    # Sin el `break` salen todos, y a la altura del `if` se acaba el primer día.
+    assert enseña("salir", "        break", "") == ["13", "7"]
+    assert enseña("salir/2", "        break", "    break") == [""][1:]
+    # Todos contra todos, cada pareja dos veces y cada uno contra sí mismo.
+    assert enseña("depende/2", "a + 1, 5", "1, 5")[-1] == "16"
+    assert enseña("depende/3", "range(a, n + 1)", "range(1, n + 1)") == ["6"]
+    assert enseña("dentro-de-otro/3", "meta = 7", "meta = 12") == ["1"]
+    assert max(range(2, 13), key=lambda n: sum(a + b == n for a in D6 for b in D6)) == 7
+    # El `total = 0` de dentro del todo no suma nada.
+    dentro = de("no-vuelve-a-cero", "solucion").replace(
+        "    total = 0\n    for columna in range(1, 4):\n",
+        "    for columna in range(1, 4):\n        total = 0\n",
+    )
+    assert ejecutar(dentro).splitlines() == ["1 3", "2 6", "3 9"]
+    # Fuera de los dos bucles solo se enseña el último renglón.
+    assert enseña("primero-una", "    print(linea)", "print(linea)") == ["6: 1 2 3 6"]
+    assert len(enseña("tabla-multiplicar", "n = 3", "n = 100")) == 100
+
+
+def test_los_casos_que_se_invita_a_probar_con_preguntas():
+    # Ninguna hora llega a 21 y a la vez no pasa de 9.
+    assert not any(hora >= 21 and hora < 9 for hora in range(24))
+    assert all(bool(n) for n in range(-5, 6) if n != 0) and not bool(0)
+    bisiestos = [n for n in range(2000, 2400) if (n % 4 == 0 and n % 100) or n % 400 == 0]
+    assert len(bisiestos) == 97  # tres menos que uno de cada cuatro
 
 
 def test_el_numero_que_sube_y_baja():

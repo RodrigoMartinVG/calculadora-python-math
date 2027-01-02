@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 
 const ahora = (page: Page) => page.getByRole('region', { name: 'Ahora tú' });
 const codigo = (page: Page) => page.getByRole('textbox', { name: 'Tu código' });
@@ -64,8 +64,16 @@ async function hacer(page: Page) {
 	await ejecutar(page);
 }
 
-const bloques = readdirSync('tour').filter((archivo) => archivo.endsWith('.md'));
-for (const numero of bloques.map((archivo) => parseInt(archivo)).sort((a, b) => a - b))
+const bloques = readdirSync('tour')
+	.filter((archivo) => archivo.endsWith('.md'))
+	.sort((a, b) => parseInt(a) - parseInt(b));
+/** Los bloques que acaban una parte: llevan a Aprender, al laboratorio o a las etapas. */
+const puertas = bloques
+	.filter((archivo) => readFileSync(`tour/${archivo}`, 'utf8').includes('\npuerta: '))
+	.map((archivo) => parseInt(archivo));
+/** Cuántas páginas tiene el primero. */
+const primeras = readFileSync(`tour/${bloques[0]}`, 'utf8').match(/^## /gm)!.length;
+for (const numero of bloques.keys().map((i) => i + 1))
 	test(`las páginas del bloque ${numero} se pueden hacer, y caben en la pantalla`, async ({
 		page
 	}) => {
@@ -399,7 +407,7 @@ test('se recorre con el teclado, y nada obliga a hacerlo', async ({ page }) => {
 	await expect(codigo(page)).toBeVisible();
 	await page.keyboard.press('ArrowRight');
 	await expect(titulo(page)).toHaveText('Números y cuentas');
-	await expect(page.getByText('2 de 6, 0 hechas')).toBeVisible();
+	await expect(page.getByText(`2 de ${primeras}, 0 hechas`)).toBeVisible();
 
 	// Dentro del código, las flechas mueven el cursor. Escape sale de él.
 	await codigo(page).click();
@@ -414,7 +422,7 @@ test('se recorre con el teclado, y nada obliga a hacerlo', async ({ page }) => {
 	await page.goto('tour/horas');
 	await expect(codigo(page)).toBeVisible();
 	await pasar(page, 'Terminar').click();
-	await expect(page.getByText('Te quedan 6 páginas sin hacer')).toBeVisible();
+	await expect(page.getByText(`Te quedan ${primeras} páginas sin hacer`)).toBeVisible();
 	await page.goto('tour');
 	await expect(
 		page.getByRole('link', { name: /^Seguir con Desde cero: también las horas/ })
@@ -446,7 +454,7 @@ test('una página trae su archivo, y el programa de una parte se lleva al labora
 	await ejecutar(page);
 	await expect(page.locator('.codigo li').last()).toContainText('10.0, pero da mar 10');
 
-	await page.goto('tour/hasta-aqui/6');
+	await page.goto(`tour/hasta-aqui/${puertas[1]}`);
 	await page.getByRole('button', { name: 'Llevar al laboratorio' }).click();
 	await expect(page).toHaveURL(/laboratorio/);
 	await page.getByRole('button', { name: 'Ejecutar todo' }).click();
@@ -465,14 +473,14 @@ test('lo hecho va en la copia de seguridad', async ({ page }) => {
 
 	await page.evaluate(() => localStorage.clear());
 	await page.goto('tour/ejecutar');
-	await expect(page.getByText('1 de 6, 0 hechas')).toBeVisible();
+	await expect(page.getByText(`1 de ${primeras}, 0 hechas`)).toBeVisible();
 	await expect(codigo(page)).toBeVisible();
 	await aprender.click();
 	await page.getByLabel('Abrir una copia').setInputFiles(copia);
 	await page.getByRole('button', { name: 'Reemplazar' }).click();
 	await page.goto('tour');
 	await expect(page.getByLabel('hecha')).toHaveCount(1);
-	await expect(page.getByRole('link', { name: /^Seguir con Textos/ })).toBeVisible();
+	await expect(page.getByRole('link', { name: /^Seguir con El orden/ })).toBeVisible();
 });
 
 test('se llega desde todas partes @telefono', async ({ page }) => {
@@ -515,7 +523,7 @@ test('la puerta del tour dice por dónde vas', async ({ page }) => {
 	for (const donde of ['Algoritmos', 'Aprender']) {
 		await ir(donde);
 		await expect(puerta).toContainText('1 de ');
-		await expect(puerta.getByRole('link', { name: /^Seguir con Textos/ })).toBeVisible();
+		await expect(puerta.getByRole('link', { name: /^Seguir con El orden/ })).toBeVisible();
 	}
 	// Con todo hecho, no estorba.
 	await ir('Tour');
@@ -545,11 +553,8 @@ test('se puede usar con un lector de pantalla y en los dos temas', async ({ page
 			'tour/mientras#2',
 			'tour/horas',
 			'tour/hasta-aqui/1',
-			'tour/hasta-aqui/3',
 			'tour/notas',
-			'tour/hasta-aqui/6',
-			'tour/hasta-aqui/9',
-			'tour/hasta-aqui/10'
+			...[...puertas, bloques.length].map((numero) => `tour/hasta-aqui/${numero}`)
 		]) {
 			await page.goto(ruta);
 			if (ruta === 'tour/nombres') {

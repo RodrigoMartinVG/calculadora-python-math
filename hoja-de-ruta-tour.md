@@ -4,7 +4,7 @@ Python desde cero, en bloques cortos, y por dónde va. Las demás hojas están e
 
 **Última actualización:** 2 de enero de 2027
 
-**Avance: 9 de 16**
+**Avance: 10 de 16**
 
 ## Para qué
 
@@ -101,7 +101,11 @@ Hasta aquí el tour enseña cada idea y pide una cosa. Falta practicarla, y falt
   - [x] Dos clases nuevas: ordenar las líneas de un programa y seguir cuánto vale cada cosa. Con ratón, dedo o teclado
   - [x] «Ver paso a paso» en cualquier código del tour
   - [x] Once páginas de los tres primeros bloques, con sus dos tareas más
-- [ ] **T10. «Bucles dentro de bucles»,** nueve páginas, y cuatro más en los dos primeros bloques: el orden de las cuentas, los decimales que no son exactos y las preguntas dobles
+- [x] **T10. «Bucles dentro de bucles»,** nueve páginas, y cuatro más en los dos primeros bloques: el orden de las cuentas, los decimales que no son exactos y las preguntas dobles. Es la [entrega 59](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/72)
+  - [x] Sumar sobre lo que hay, contar hacia atrás, salir antes de tiempo y seguir un bucle en una tabla
+  - [x] Un bucle dentro de otro, hasta la tabla de multiplicar
+  - [x] «Preguntar» se aligera: lo de dos preguntas a la vez tiene su página
+  - [x] Siete páginas con tres tareas
 - [ ] **T11. «Cambiar una lista» y «Tablas»,** nueve páginas cada uno. Es lo que más usan las fichas
 - [ ] **T12. «Letra a letra» y «Diccionarios que guardan más»,** ocho páginas cada uno, y cruzar dos conjuntos
 - [ ] **T13. «Funciones que se llaman a sí mismas»,** siete páginas, ordenar por dos cosas y qué hacer cuando algo no sale. Con ella está ya todo lo que usan las fichas
@@ -111,18 +115,21 @@ Hasta aquí el tour enseña cada idea y pide una cosa. Falta practicarla, y falt
 
 ## Las páginas
 
+Son 91 páginas en 11 bloques.
+
 | Bloque | Páginas |
 |---|---|
-| **1. Las primeras órdenes** | Ejecutar · números y cuentas · nombres · textos con valores dentro · cuando algo falla · desde cero: también las horas |
-| **2. Decidir y repetir** | Preguntar · `if` · más de dos casos · `while` · la vuelta que no acaba · `for` · llevar la cuenta · desde cero: el número que sube y baja |
-| **3. Tus propias funciones** | Funciones que ya hay · escribir una · devolver no es enseñar · una función con un bucle · comprobarla · dentro y fuera · datos que se pueden callar · desde cero: cuántos divisores tiene |
-| **4. Muchos datos a la vez** | Una lista · recorrerla · cuentas que ya están hechas · hacer una lista nueva · lo mismo, en una línea · un trozo · dos nombres, una lista · desde cero: cuántos días subió |
-| **5. Encontrar y contar** | Partir un texto · un diccionario · lo que no está · contar · parejas · con su número, o dos a la vez · conjuntos · desde cero: la que más se repite |
-| **6. Datos de verdad** | Un archivo · línea a línea · intentarlo · el que se lo traga todo · avisar tú · tu propio archivo de funciones · desde cero: las notas de la clase |
-| **7. Funciones que usan funciones** | Una función también es un dato · sin ponerle nombre · ordenar por lo que quieras · una función que hace otra · recordar lo ya calculado · de uno en uno · lo que se gasta al usarlo · desde cero: el signo Σ |
-| **8. Tus propios objetos** | Ya usabas objetos · tu propia clase · que sepa enseñarse · que se pueda sumar · iguales, pero no para Python · lo mismo, con menos · una cuenta que parece un dato · un objeto hecho de otros · desde cero: un vector |
-| **9. Que te puedas fiar** | Qué casos probar · la prueba que no prueba nada · pruebas con nombre · decir qué hace · que se lea de un vistazo · desde cero: que pasen estas pruebas |
-| **10. Cosas que verás por ahí** | Números bien colocados · el `if` del final · preguntas en una línea · todos los datos que quieras · lo de la arroba · tu propio `with` · buscar por la forma · según la forma del dato · una lista cerrada de opciones · letras y bytes |
+| **1. Las primeras órdenes** | Ejecutar · números y cuentas · nombres · el orden de una cuenta · decimales que no son exactos · textos con valores dentro · cuando algo falla · desde cero: también las horas |
+| **2. Decidir y repetir** | Preguntar · `if` · más de dos casos · dos preguntas a la vez · la segunda no siempre se hace · `while` · la vuelta que no acaba · `for` · llevar la cuenta · desde cero: el número que sube y baja |
+| **3. Bucles dentro de bucles** | Sumar sobre lo que hay · hacia atrás o de tres en tres · salir antes de tiempo · seguirlo vuelta a vuelta · uno dentro de otro · que el de dentro dependa del de fuera · la cuenta que no vuelve a cero · primero una línea · desde cero: la tabla de multiplicar |
+| **4. Tus propias funciones** | Funciones que ya hay · escribir una · devolver no es enseñar · una función con un bucle · comprobarla · dentro y fuera · datos que se pueden callar · desde cero: cuántos divisores tiene |
+| **5. Muchos datos a la vez** | Una lista · recorrerla · cuentas que ya están hechas · hacer una lista nueva · lo mismo, en una línea · un trozo · dos nombres, una lista · desde cero: cuántos días subió |
+| **6. Encontrar y contar** | Partir un texto · un diccionario · lo que no está · contar · parejas · con su número, o dos a la vez · conjuntos · desde cero: la que más se repite |
+| **7. Datos de verdad** | Un archivo · línea a línea · intentarlo · el que se lo traga todo · avisar tú · tu propio archivo de funciones · desde cero: las notas de la clase |
+| **8. Funciones que usan funciones** | Una función también es un dato · sin ponerle nombre · ordenar por lo que quieras · una función que hace otra · recordar lo ya calculado · de uno en uno · lo que se gasta al usarlo · desde cero: el signo Σ |
+| **9. Tus propios objetos** | Ya usabas objetos · tu propia clase · que sepa enseñarse · que se pueda sumar · iguales, pero no para Python · lo mismo, con menos · una cuenta que parece un dato · un objeto hecho de otros · desde cero: un vector |
+| **10. Que te puedas fiar** | Qué casos probar · la prueba que no prueba nada · pruebas con nombre · decir qué hace · que se lea de un vistazo · desde cero: que pasen estas pruebas |
+| **11. Cosas que verás por ahí** | Números bien colocados · el `if` del final · preguntas en una línea · todos los datos que quieras · lo de la arroba · tu propio `with` · buscar por la forma · según la forma del dato · una lista cerrada de opciones · letras y bytes |
 
 Lo que queda fuera: las librerías, que ya están en Consulta, y los hilos, los entornos y los paquetes, que no se pueden probar en la web.
 

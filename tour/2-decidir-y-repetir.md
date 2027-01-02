@@ -22,16 +22,15 @@ Tardas 7 meses
 
 id: verdadero
 idea: Una pregunta da un valor: `True` si es verdad y `False` si no.
-mas: python#pedir-dos-condiciones-a-la-vez
 
 Se compara con `<`, `>`, `<=` (menor o igual), `>=` y `!=` (distinto). Para saber si son iguales, `==`, con dos signos: uno solo guarda un valor.
 
-Con `and` tienen que cumplirse las dos preguntas, y con `or` basta una. `not` le da la vuelta a la respuesta.
+La respuesta es un valor como otro cualquiera: se puede enseñar, y también guardar con un nombre. `True` y `False` van con mayúscula y sin comillas.
 
 ```python
 ahorro = 170
 print(ahorro >= 200)
-print(ahorro + 30 >= 200 and ahorro != 200)
+print(ahorro + 30 >= 200)
 ```
 
 ```salida
@@ -42,7 +41,7 @@ True
 ```adivina
 pide: La primera pregunta da `False`. ¿Y la segunda?
 opciones: True | False | 200
-bien: 170 + 30 son 200 justos, y a `>=` le vale. Y 170 no es 200: se cumplen las dos.
+bien: 170 + 30 son 200 justos, y a `>=` le vale. Con `>` habría salido `False`.
 ```
 
 ## Decidir con if
@@ -246,6 +245,137 @@ elif n < 0:
     print("negativo")
 else:
     print("cero")
+```
+
+## Dos preguntas a la vez
+
+id: dos-preguntas
+idea: Con `and` tienen que cumplirse las dos preguntas. Con `or` basta con una.
+mas: python#pedir-dos-condiciones-a-la-vez
+
+`not` le da la vuelta a la respuesta: `not True` es `False`.
+
+A cada lado va una pregunta entera. `hora == 9 or hora == 21` repite el nombre, y no se puede ahorrar. Para saber si algo está entre dos números sí hay un atajo, como en matemáticas: `9 <= hora < 21`.
+
+```python
+hora = 23
+abierto = hora >= 9 and hora < 21
+print(abierto, not abierto)
+```
+
+```salida
+False True
+```
+
+```cambia
+pide: Ahora es una tienda que abre de noche, de las 21 a las 9. A las 23 tiene que salir `True False`.
+da: True False
+con: 23
+pista: De noche son las 21 o más, o menos de las 9. Con una de las dos basta.
+bien: Con `and` estaría siempre cerrada: ninguna hora llega a 21 y a la vez no pasa de 9.
+```
+
+```solucion
+hora = 23
+abierto = hora >= 21 or hora < 9
+print(abierto, not abierto)
+```
+
+### 2
+
+```python
+mes = 5
+if mes == 7 or 8:
+    print("Vacaciones")
+else:
+    print("Clase")
+```
+
+```salida
+Vacaciones
+```
+
+```cambia
+pide: En el mes 5 hay clase, y sale `Vacaciones`. Arréglalo sin cambiar el mes: las vacaciones son el 7 y el 8.
+da: Clase
+con: 8
+pista: Mira lo que hay a la derecha del `or`: un 8 solo no es una pregunta.
+bien: Un número suelto cuenta como `True`, menos el 0. Así que entraba siempre, y Python no avisaba.
+```
+
+```solucion
+mes = 5
+if mes == 7 or mes == 8:
+    print("Vacaciones")
+else:
+    print("Clase")
+```
+
+### 3
+
+```python
+n = 2028
+```
+
+```escribe
+pide: El año `n` tiene 366 días si se puede repartir entre 4 y no entre 100, o si se puede entre 400. Si no, 365. Escribe cuántos tiene.
+pista: Repartir sin que sobre es `n % 4 == 0`. Son tres preguntas: las dos primeras con `and`, entre paréntesis, y la otra con `or`.
+bien: 1900 tuvo 365 días, y 2000, 366. Sin esa regla, el calendario se iría separando del sol tres días cada 400 años.
+```
+
+```casos
+n = 2028 => 366
+n = 1900 => 365
+n = 2000 => 366
+n = 2027 => 365
+```
+
+```solucion
+n = 2028
+if (n % 4 == 0 and n % 100 != 0) or n % 400 == 0:
+    print(366)
+else:
+    print(365)
+```
+
+## La segunda pregunta no siempre se hace
+
+id: segunda-pregunta
+idea: Python deja de preguntar en cuanto ya sabe la respuesta.
+mas: python#pedir-dos-condiciones-a-la-vez
+
+Con `and`, si la primera no se cumple, la segunda da igual y ni se mira. Con `or` pasa lo mismo al revés: si la primera se cumple, ya basta.
+
+Sirve para protegerse. Dividir entre cero falla, así que antes se pregunta si se puede. El orden importa: aquí la división se hace primero, y el programa se para sin llegar a la otra pregunta.
+
+```python
+total = 0
+notas = 0
+if total / notas >= 5 and notas != 0:
+    print("Aprobado")
+else:
+    print("Sin aprobar")
+```
+
+```salida
+ZeroDivisionError: division by zero
+```
+
+```cambia
+pide: Arréglalo sin cambiar los números ni quitar ninguna pregunta. Tiene que salir `Sin aprobar`.
+da: Sin aprobar
+con: and
+pista: Primero se pregunta si `notas` no es 0, y detrás del `and`, la división.
+bien: Verás muchas veces una pregunta que parece de sobra delante de otra. Está ahí para que la otra no falle.
+```
+
+```solucion
+total = 0
+notas = 0
+if notas != 0 and total / notas >= 5:
+    print("Aprobado")
+else:
+    print("Sin aprobar")
 ```
 
 ## Repetir con while
@@ -483,7 +613,7 @@ pide: Haz que sume solo los que se pueden dividir entre 3.
 da: 1683
 sin: 1683
 pista: Dentro del `for`, un `if n % 3 == 0:`. La suma va dentro del `if`, con ocho espacios delante.
-bien: Son 3, 6, 9… hasta 99. Verás mucho `total += n`, que es lo mismo que `total = total + n`, más corto.
+bien: Son 3, 6, 9… hasta 99. La suma solo se hace cuando se entra en el `if`, pero el bucle da sus cien vueltas.
 ```
 
 ```solucion
