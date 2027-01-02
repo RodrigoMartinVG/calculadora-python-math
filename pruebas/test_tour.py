@@ -543,3 +543,50 @@ def test_el_numero_que_sube_y_baja():
 def test_los_que_tienen_dos_divisores_son_los_primos():
     codigo = de("divisores", "solucion") + "\nprint([n for n in range(20) if divisores(n) == 2])"
     assert ejecutar(codigo).endswith("[2, 3, 5, 7, 11, 13, 17, 19]")
+
+
+def cambiando(nombre, viejo, nuevo, archivos=()):
+    """Lo que da la solución de una tarea con un trozo cambiado."""
+    solucion = de(nombre, "solucion")
+    assert viejo in solucion, nombre
+    return ejecutar(solucion.replace(viejo, nuevo), archivos).splitlines()
+
+
+def test_lo_que_se_dice_al_cambiar_una_lista():
+    # Sin el `break`, con el mayor delante cae también el siguiente.
+    sin_parar = de("cambiar-uno/3", "solucion").replace("        break\n", "")
+    assert ejecutar(sin_parar.replace("[3, 8, 2, 9]", "[9, 3, 8]")) == "[0, 3, 0]"
+    assert cambiando("meter-y-quitar/3", "veces = 2", "veces = 7") == ["[3, 4, 5, 1, 2]"]
+    assert cambiando("meter-y-quitar/3", "veces = 2", "veces = 5") == ["[1, 2, 3, 4, 5]"]
+    assert ejecutar('print(["ana"].index("ivo"))').startswith("ValueError")
+    # Con otra lista, sin dos pares seguidos, habría salido bien.
+    assert ejecutar(de("quitar-y-recorrer", "python")).splitlines()[-1] != "[5]"
+    aparte = de("quitar-y-recorrer", "python").replace("[4, 4, 5, 6]", "[4, 5, 6, 7]")
+    assert ejecutar(aparte).splitlines()[-1] == "[5, 7]"
+    fuera = cambiando("funcion-cambia/3", "otra = v.copy()", "otra = v")
+    assert fuera == ["[3, 2] [3, 2]"]
+    assert ejecutar("a, b = (1, 2, 3)").startswith("ValueError: too many values to unpack")
+    buscado = de("sin-respuesta", "solucion").replace("9], 8)", "9], 4)")
+    assert "No está" not in ejecutar(buscado)
+    assert "No está" in ejecutar(buscado.replace("if sitio is None", "if not sitio"))
+    lleno = de("asiento", "solucion") + '\nprint(sentar(["ana"], "eva"))'
+    assert ejecutar(lleno).splitlines()[-1] == "None"
+
+
+def test_lo_que_se_dice_de_las_tablas():
+    assert all(divmod(n, 3) == (n // 3, n % 3) and n // 3 * 3 + n % 3 == n for n in range(9))
+    assert ejecutar(de("recorrer-tabla", "solucion")) == "5 4"
+    traspuesta = (
+        de("columna/3", "solucion")
+        + "\nt = [[1, 2, 3], [4, 5, 6]]\nprint(columnas(columnas(t)) == t)"
+    )
+    assert ejecutar(traspuesta).splitlines()[-1] == "True"
+    assert {f + c for f in range(8) for c in range(8) if f == 7 - c} == {7}
+    # Una copia comparte las filas, y `deepcopy` no.
+    copia = "from copy import deepcopy\nt = [[1]]\na, b = t.copy(), deepcopy(t)\nt[0][0] = 9\n"
+    assert ejecutar(copia + "print(a, b)") == "[[9]] [[1]]"
+    # Con `t.copy()`, preguntar no cambia el tablero. Sin ella, crece.
+    veces = "\nprint(len(t))"
+    assert ejecutar(de("quien-gana", "solucion") + veces).splitlines()[-1] == "3"
+    sin_copia = de("quien-gana", "solucion").replace("t.copy()", "t") + veces
+    assert ejecutar(sin_copia).splitlines()[-1] != "3"
