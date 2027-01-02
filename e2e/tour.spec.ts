@@ -9,6 +9,8 @@ const ejecutar = (page: Page) =>
 const salida = (page: Page) => page.locator('.codigo .salida');
 const pasar = (page: Page, nombre: string | RegExp) =>
 	page.getByRole('navigation', { name: 'Páginas del tour' }).getByRole('link', { name: nombre });
+/** Las letras no miden igual en todos los ordenadores, y una palabra puede saltar de línea. */
+const UNA_LINEA = 26;
 const titulo = (page: Page) => page.getByRole('heading', { level: 1 });
 /** Cuánto hay que bajar, y cuánto se sale por un lado. */
 const sobra = (page: Page) =>
@@ -32,7 +34,7 @@ for (const numero of bloques.map((archivo) => parseInt(archivo)).sort((a, b) => 
 			await expect(codigo(page)).toBeVisible();
 			const alto = (await sobra(page)).bajar;
 			const nombre = await titulo(page).innerText();
-			expect(alto, nombre).toBeLessThanOrEqual(0);
+			expect(alto, nombre).toBeLessThan(UNA_LINEA);
 			const opciones = ahora(page).locator('.opciones button');
 			if (await opciones.count()) await opciones.first().click();
 			else {
@@ -46,7 +48,7 @@ for (const numero of bloques.map((archivo) => parseInt(archivo)).sort((a, b) => 
 			await expect(ahora(page).getByText('Hecho', { exact: true }), nombre).toBeVisible();
 			// Lo que se escribe desde cero ocupa lo que ocupe.
 			if (!nombre.startsWith('Desde cero'))
-				expect((await sobra(page)).bajar, nombre).toBeLessThanOrEqual(0);
+				expect((await sobra(page)).bajar, nombre).toBeLessThan(UNA_LINEA);
 			hechas++;
 			await pasar(page, /→$/).click();
 			await expect(titulo(page)).not.toHaveText(nombre);
