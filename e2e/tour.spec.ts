@@ -292,7 +292,8 @@ test('se puede usar con un lector de pantalla y en los dos temas', async ({ page
 			'tour/hasta-aqui/3',
 			'tour/notas',
 			'tour/hasta-aqui/6',
-			'tour/hasta-aqui/9'
+			'tour/hasta-aqui/9',
+			'tour/hasta-aqui/10'
 		]) {
 			await page.goto(ruta);
 			if (ruta === 'tour/nombres') {

@@ -128,17 +128,19 @@ export const bloques = Object.keys(archivos)
 		const [[, suyo], ...paginas] = trozos as [(typeof trozos)[0], ...typeof trozos];
 		const programa = trozo(suyo, 'python');
 		const salida = trozo(suyo, 'salida');
-		if (!programa || !salida) throw new Error(`${ruta}: falta su programa y lo que da`);
 		const { pedir, opcional } = leer(datos.text as string, ruta);
 		return {
 			titulo: titulo.text as string,
 			parte: pedir('parte'),
 			pregunta: pedir('pregunta'),
-			programa: pedir('programa'),
+			/** En las páginas sueltas no hay ninguno. */
+			programa: programa && pedir('programa'),
 			podras: enLinea(pedir('podras')),
 			/** A dónde se sale al acabar una parte. */
 			puerta: opcional('puerta'),
-			acabado: { codigo: programa, lineas: resaltar(programa), salida, archivos: archivosDe(suyo) },
+			acabado: programa
+				? { codigo: programa, lineas: resaltar(programa), salida, archivos: archivosDe(suyo) }
+				: null,
 			paginas: paginas.map(([titulo, partes]) => pagina(titulo, partes, ruta))
 		};
 	});

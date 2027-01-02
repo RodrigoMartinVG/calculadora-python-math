@@ -12,7 +12,7 @@ El recorrido de Aprender está escrito entero. Lo que sigue son otras dos cosas,
 |---|---|---|
 | **Aprender**, en esta misma | Aprender a programar con 91 algoritmos | 91 de 91 fichas, por revisar |
 | [**La calculadora**](hoja-de-ruta-calculadora.md) | Tener un resultado sin buscar cómo se escribe | 4 de 7 |
-| [**El tour de Python**](hoja-de-ruta-tour.md) | Python desde cero, en bloques cortos | 7 de 8 |
+| [**El tour de Python**](hoja-de-ruta-tour.md) | Python desde cero, en bloques cortos | 8 de 8 |
 
 **En qué orden:** primero el tour, con sus nueve bloques. Después la calculadora: lo que apuntes al probarla decide cómo son las demás áreas.
 
@@ -30,6 +30,7 @@ El recorrido de Aprender está escrito entero. Lo que sigue son otras dos cosas,
 - [x] [Entrega 47](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/60). **El tour, desde el principio: sus tres primeros bloques.** Son la T4 y la T5. Cada bloque construye un programa y acaba con uno que escribes tú
 - [x] [Entrega 48](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/61). **El tour: trabajar con datos.** Es la T6. Listas, diccionarios y archivos, hasta un programa que se lleva al laboratorio
 - [x] [Entrega 49](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/62). **El tour: programas que crecen.** Es la T7. Funciones que reciben funciones, objetos propios y pruebas
+- [x] [Entrega 50](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/63). **El tour: diez páginas sueltas.** Es la T8, y con ella se acaba el tour: 78 páginas
 
 ## Bloque 4. Simular y analizar
 

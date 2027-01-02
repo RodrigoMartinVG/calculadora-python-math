@@ -47,8 +47,12 @@
 
 {#if data.numero === 0}
 	<p class="abre">
-		<strong>{data.bloque.pregunta}</strong> En este bloque vas a hacer un programa que
-		{data.bloque.programa}.
+		<strong>{data.bloque.pregunta}</strong>
+		{#if data.bloque.programa}
+			En este bloque vas a hacer un programa que {data.bloque.programa}.
+		{:else}
+			Estas páginas van cada una por su cuenta: mira la que te haga falta.
+		{/if}
 	</p>
 {/if}
 {#key data.pagina.id}<Pagina pagina={data.pagina} />{/key}

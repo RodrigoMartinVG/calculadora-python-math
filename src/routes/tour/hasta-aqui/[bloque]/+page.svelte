@@ -54,7 +54,7 @@
 	<Seguir fichas={data.fichas} cierres={data.cierres} />
 {/if}
 
-{#if data.puerta === 'laboratorio'}
+{#if data.suyo && data.puerta === 'laboratorio'}
 	<h2>Ahora, con un archivo tuyo</h2>
 	<p class="lectura">
 		Este es el programa del bloque. Llévalo al laboratorio, que es donde se trabaja con lo tuyo: se
@@ -70,7 +70,7 @@
 		type="button"
 		class="principal"
 		disabled={!almacen.abierto}
-		onclick={() => llevarAlLaboratorio(data.suyo.codigo, data.suyo.archivos)}
+		onclick={() => data.suyo && llevarAlLaboratorio(data.suyo.codigo, data.suyo.archivos)}
 	>
 		<FlaskConical />Llevar al laboratorio
 	</button>
@@ -97,11 +97,14 @@
 {#if data.siguiente}
 	{const { titulo, pregunta, programa, acabado, pagina } = $derived(data.siguiente)}
 	<h2>{data.puerta ? 'O sigue con el tour' : 'Lo siguiente'}</h2>
-	<section class="pieza" aria-label={titulo}>
+	<section class={['pieza', { entera: !acabado }]} aria-label={titulo}>
 		<div class="cuenta">
 			<h3>{titulo}</h3>
 			<p>{pregunta}</p>
-			<p>Vas a hacer un programa que {programa}.</p>
+			<p>
+				{#if programa}Vas a hacer un programa que {programa}.
+				{:else}Son páginas que van cada una por su cuenta, para cuando te hagan falta.{/if}
+			</p>
 			<a
 				class={['boton', { principal: !data.puerta }]}
 				href={resolve('/tour/[pagina]', { pagina })}
@@ -109,13 +112,22 @@
 				<span>Seguir con <b>{titulo}</b></span><ArrowRight />
 			</a>
 		</div>
-		<div class="acabado">
-			<Codigo lineas={acabado.lineas} suelto />
-			<pre class="responde">{acabado.salida}</pre>
-		</div>
+		{#if acabado}
+			<div class="acabado">
+				<Codigo lineas={acabado.lineas} suelto />
+				<pre class="responde">{acabado.salida}</pre>
+			</div>
+		{/if}
 	</section>
 {/if}
-{#if !data.puerta}
+{#if !data.siguiente}
+	<h2>Y ahora</h2>
+	<p class="lectura">
+		El tour acaba aquí. Lo demás se aprende usándolo: en Aprender, con los algoritmos, o en
+		<a href={resolve('/laboratorio')}>el laboratorio</a>, con programas tuyos.
+	</p>
+	<div class="euclides"><Seguir fichas={data.fichas} cierres={data.cierres} /></div>
+{:else if !data.puerta}
 	<p class="nota lectura">
 		¿Prefieres parar aquí? Lo que ya sabes lo puedes usar en
 		<a href={resolve('/laboratorio')}>el laboratorio</a>, con programas tuyos.
@@ -155,6 +167,9 @@
 		grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
 		margin-top: 1rem;
 		overflow: clip;
+	}
+	.entera {
+		grid-template-columns: minmax(0, 1fr);
 	}
 	.cuenta {
 		padding: 1.25rem 1.5rem 1.5rem;

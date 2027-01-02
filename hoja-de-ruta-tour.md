@@ -4,7 +4,7 @@ Python desde cero, en bloques cortos, y por dónde va. Las demás hojas están e
 
 **Última actualización:** 1 de enero de 2027
 
-**Avance: 7 de 8**
+**Avance: 8 de 8**
 
 ## Para qué
 
@@ -26,15 +26,15 @@ Está explicada en [docs/tour.md](docs/tour.md).
 ┌──────────────────────────────────────────────────────────────┐
 │ El tour de Python · Las primeras órdenes      3 de 6 ▓▓▓░░░░ │   dónde estás
 ├──────────────────────────────┬───────────────────────────────┤
-│ Nombres                      │ n = 5                         │
-│ Un valor se guarda con un    │ n = n + 1                     │   a la izquierda, una idea;
-│ nombre, y después se usa     │ n = n * 2                     │   a la derecha, un código
-│ por su nombre.               │ print(n)                      │   corto que se cambia
+│ Nombres                      │ segundos = 500                │
+│ Un valor se guarda con un    │ minutos = segundos // 60      │   a la izquierda, una idea;
+│ nombre, y después se usa     │ segundos = segundos % 60      │   a la derecha, un código
+│ por su nombre.               │ print(minutos, segundos)      │   corto que se cambia
 │ …                            ├───────────────────────────────┤
 │                              │ ▶ Ejecutar                    │
 │ ┌ Ahora tú ────────────────┐ ├───────────────────────────────┤
-│ │ ¿Qué va a salir?         │ │ 12                            │   una sola cosa que hacer,
-│ │ [5] [11] [12]            │ │                               │   y lo que da
+│ │ ¿Qué va a salir?         │ │ 8 20                          │   una sola cosa que hacer,
+│ │ [8 500] [8 20] [0 20]    │ │                               │   y lo que da
 │ └──────────────────────────┘ │                               │
 ├──────────────────────────────┴───────────────────────────────┤
 │ ← Números y cuentas                                 Textos → │
@@ -86,7 +86,9 @@ De lo que más se nota a lo más fino.
   - [x] Una trampa en cada bloque: la cuenta que se repite sin fin, dos objetos iguales que no lo son y la prueba a la que nadie llama
   - [x] En la última página en blanco, las pruebas están antes que la función
   - [x] Al final, las fichas de Aprender donde eso se usa de verdad
-- [ ] **T8. Las páginas sueltas,** en cualquier orden. Diez como mucho: si entra una, sale otra
+- [x] **T8. «Sueltas»:** un bloque, 10 páginas. Es la [entrega 50](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/63)
+  - [x] Lo que más se ve en el código de otras personas, de lo más corriente a lo menos. Se miran en cualquier orden
+  - [x] Diez como mucho: si entra una, sale otra
 
 ## Las páginas
 
@@ -101,7 +103,7 @@ De lo que más se nota a lo más fino.
 | **7. Funciones que usan funciones** | Una función también es un dato · sin ponerle nombre · ordenar por lo que quieras · una función que hace otra · recordar lo ya calculado · de uno en uno · lo que se gasta al usarlo · desde cero: el signo Σ |
 | **8. Tus propios objetos** | Ya usabas objetos · tu propia clase · que sepa enseñarse · que se pueda sumar · iguales, pero no para Python · lo mismo, con menos · una cuenta que parece un dato · un objeto hecho de otros · desde cero: un vector |
 | **9. Que te puedas fiar** | Qué casos probar · la prueba que no prueba nada · pruebas con nombre · decir qué hace · que se lea de un vistazo · desde cero: que pasen estas pruebas |
-| **Sueltas** | `*args` · decoradores · `match` · `Enum` · `itertools` · tu propio `with` · buscar por la forma del texto · letras y bytes · `doctest` · `asyncio` |
+| **10. Cosas que verás por ahí** | Números bien colocados · el `if` del final · preguntas en una línea · todos los datos que quieras · lo de la arroba · tu propio `with` · buscar por la forma · según la forma del dato · una lista cerrada de opciones · letras y bytes |
 
 Lo que queda fuera: las librerías, que ya están en Consulta, y los hilos, los entornos y los paquetes, que no se pueden probar en la web.
 
@@ -109,6 +111,7 @@ Lo que queda fuera: las librerías, que ya están en Consulta, y los hilos, los 
 
 | Fecha | Cambio | Motivo |
 |---|---|---|
+| 1 ene 2027 | De las sueltas salen `asyncio`, `doctest` e `itertools`. Entran el `if` del final, los formatos y las preguntas en una línea | Lo que entra se ve todos los días. `asyncio` no se puede probar en la web tal como se usa, `doctest` tampoco, e `itertools` ya está en Consulta |
 | 1 ene 2027 | «Pruebas con nombre» hace su propio buscador, en lugar de usar `unittest` | Son cuatro líneas que ya se saben leer, y enseñan qué hace pytest por dentro. `unittest` obligaba a una clase y a una llamada que no se entiende |
 | 1 ene 2027 | Los archivos vienen con la página, en lugar de crearse en el código | Crear un archivo para leerlo dos líneas después es un rodeo, y ocupaba la mitad del programa |
 | 1 ene 2027 | Los bloques pasan de cuatro a nueve, más cortos, y el primero se rehace | El primero era un índice del lenguaje con ejemplos sueltos, y hasta la última página no se conseguía nada |

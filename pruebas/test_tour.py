@@ -48,7 +48,9 @@ def leer(archivo):
 
 BLOQUES = [leer(archivo) for archivo in ARCHIVOS]
 PAGINAS = [pagina for bloque in BLOQUES for pagina in bloque["paginas"]]
-por_bloque = pytest.mark.parametrize("bloque", BLOQUES, ids=lambda bloque: bloque["titulo"])
+# Las páginas sueltas no construyen ningún programa.
+CON_PROGRAMA = [bloque for bloque in BLOQUES if "programa" in bloque]
+por_bloque = pytest.mark.parametrize("bloque", CON_PROGRAMA, ids=lambda bloque: bloque["titulo"])
 por_pagina = pytest.mark.parametrize("pagina", PAGINAS, ids=lambda pagina: pagina["id"])
 
 
@@ -173,6 +175,13 @@ def test_cada_pagina_es_corta(pagina):
     assert max(map(len, (pagina["solucion"] or "").splitlines()), default=0) <= 56
 
 
+def test_las_sueltas_son_diez_como_mucho():
+    sueltas = [bloque for bloque in BLOQUES if bloque not in CON_PROGRAMA]
+    assert [bloque["titulo"] for bloque in sueltas] == [BLOQUES[-1]["titulo"]]
+    assert len(sueltas[0]["paginas"]) <= 10
+    assert not any(pagina["escribe"] for pagina in sueltas[0]["paginas"])
+
+
 def test_las_direcciones_no_se_repiten():
     ids = [pagina["id"] for pagina in PAGINAS]
     assert len({*ids}) == len(ids)
@@ -186,13 +195,15 @@ def test_los_documentos_dicen_lo_mismo():
     partes = {}
     for bloque in BLOQUES:
         partes.setdefault(bloque["parte"], []).append(bloque)
-        fila = f"{bloque['titulo']} | {bloque['pregunta']} | {bloque['programa']} |"
+        programa = bloque.get("programa", "Ninguno: cada página va por su cuenta")
+        fila = f"{bloque['titulo']} | {bloque['pregunta']} | {programa} |"
         assert fila.lower() in diseño.lower()
-        suyas = re.search(rf"^\| \*\*\d\. {bloque['titulo']}\*\* \| (.+) \|$", hoja, re.M)[1]
+        suyas = re.search(rf"^\| \*\*\d+\. {bloque['titulo']}\*\* \| (.+) \|$", hoja, re.M)[1]
         assert len(suyas.split(" · ")) == len(bloque["paginas"]), bloque["titulo"]
     for parte, suyos in partes.items():
         paginas = sum(len(bloque["paginas"]) for bloque in suyos)
-        assert f"«{parte}»:** tres bloques, {paginas} páginas" in hoja
+        bloques = "tres bloques" if len(suyos) == 3 else "un bloque"
+        assert f"«{parte}»:** {bloques}, {paginas} páginas" in hoja
 
 
 def test_la_primera_ficha_se_lee_con_lo_de_la_primera_parte():
@@ -285,6 +296,19 @@ def test_los_casos_que_se_invita_a_probar_con_funciones():
     # La prueba que nadie llamaba sí encuentra el fallo.
     llamada = de("no-prueba-nada", "python").replace("\nprint(", "\ntest_media()\nprint(")
     assert ejecutar(llamada).startswith("AssertionError")
+
+
+def test_los_casos_que_se_invita_a_probar_de_las_sueltas():
+    assert f"{1234567:,}" == "1,234,567"
+    assert (
+        ejecutar(de("asterisco", "python").replace("*v, 1", "v, 1"))
+        .split("\n")[-1]
+        .startswith("TypeError")
+    )
+    assert "año".encode().decode("latin-1") == "aÃ±o"
+    assert len("🙂".encode()) == 4
+    # Con textos, la errata no se nota.
+    assert ("pendiente" == "pendinte") is False
 
 
 def test_el_numero_que_sube_y_baja():

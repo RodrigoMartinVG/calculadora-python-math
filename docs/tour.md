@@ -35,12 +35,14 @@ Un bloque no es una lista de piezas del lenguaje. Eso es un índice, y hasta la 
 | **Programas que crecen** | Funciones que usan funciones | ¿Y si lo que cambia no es el número, sino la cuenta? | Hace la tabla de cualquier función, y la de su derivada |
 | | Tus propios objetos | ¿Cómo van juntos los datos y lo que se hace con ellos? | Suma duraciones como «8 min y 20 s» |
 | | Que te puedas fiar | ¿Cómo sabes que está bien, y que lo entenderá otro? | Se comprueba solo, y que otra persona puede leer |
+| **Sueltas** | Cosas que verás por ahí | ¿Qué es eso que he visto en el código de otra persona? | Ninguno: cada página va por su cuenta |
 
 - **Las páginas comparten el programa siempre que se puede.** Así no hay que entender un ejemplo nuevo cada vez. Cuando una idea necesita el suyo, es más corto.
 - **Una página es la trampa:** un código que parece bien y falla.
 - **Lo que se pide sube poco a poco:** adivinar, cambiar, arreglar y, en la última, escribir desde cero.
 - **Cada bloque vale aunque no se siga.** Tiene entre seis y nueve páginas.
 - **Nunca van juntas una sintaxis difícil y una matemática difícil.**
+- **Las sueltas son diez como mucho.** Son las que más se ven en código ajeno, de la más corriente a la menos. Si entra una, sale otra.
 
 ## La pantalla de entrada
 
