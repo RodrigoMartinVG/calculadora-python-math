@@ -590,3 +590,46 @@ def test_lo_que_se_dice_de_las_tablas():
     assert ejecutar(de("quien-gana", "solucion") + veces).splitlines()[-1] == "3"
     sin_copia = de("quien-gana", "solucion").replace("t.copy()", "t") + veces
     assert ejecutar(sin_copia).splitlines()[-1] != "3"
+
+
+def test_lo_que_se_dice_letra_a_letra():
+    assert "cia" in "murcia" and "á" != "a"
+    assert cambiando("recorrer-texto", "murcia", "murciá")[-1] == "á"
+    assert ejecutar('print("ananas".count("a"), "python"[::2])') == "3 pto"
+    assert ejecutar('print(int("021"), "hola".find("z"))') == "21 -1"
+    assert ejecutar('hora = "9:45"\nprint(hora[-2:])') == "45"
+    # Pegando detrás sale la palabra tal como era.
+    assert cambiando("construir-texto/2", "letra + reves", "reves + letra") == ["roma"]
+    assert sorted(["sol", "casa", "Zoe", "ana"]) == ["Zoe", "ana", "casa", "sol"]
+    assert ord("a") == 97 and ord("z") - ord("a") + 1 == 26 and min(map(ord, "ñáéíóú")) > ord("z")
+    assert ejecutar('print("" + ord("a"))').startswith("TypeError")
+    abad = '\nprint(igual_al_reves("Dábale arroz a la zorra el abad"))'
+    assert ejecutar(de("igual-al-reves", "solucion") + abad).splitlines()[-1] == "False"
+    assert ejecutar(de("igual-al-reves", "solucion") + abad.replace("á", "a")).endswith("True")
+
+
+def test_lo_que_se_dice_de_los_diccionarios_que_guardan_mas():
+    larga = (
+        'grupos = {}\nfor nombre in ["ana", "ivo", "alba"]:\n    if nombre[0] not in grupos:\n'
+        "        grupos[nombre[0]] = []\n    grupos[nombre[0]].append(nombre)\nprint(grupos)"
+    )
+    assert se_acepta("lista-en-cada-clave", larga)
+    assert cambiando(
+        "lista-en-cada-clave/2", ".setdefault(len(p), []).append(p)", "[len(p)] = p"
+    ) == ["{3: 'mar', 4: 'luna'}"]
+    assert (
+        ejecutar(de("se-crea-sola", "python").replace('grupos["z"]', 'grupos.get("z")'))
+        == "None\n1"
+    )
+    assert type({p for p in "ab"}) is set and {p: 1 for p in "ab"} == {"a": 1, "b": 1}
+    assert ejecutar(de("uno-dentro-de-otro", "python") + '\nminutos["mercado"]').endswith(
+        "KeyError: 'mercado'"
+    )
+    # Cambiar el valor de una clave mientras se recorre sí se puede.
+    assert ejecutar('d = {"a": 1}\nfor c in d:\n    d[c] = 2\nprint(d)') == "{'a': 2}"
+
+
+def test_lo_que_se_dice_al_encontrar_y_contar():
+    assert cambiando("cruzar", "ana - eva", "eva - ana")[-1] == "['viernes']"
+    assert ejecutar("print({1, 2} & {2} == {2} & {1, 2}, {1} | {2} == {2} | {1})") == "True True"
+    assert ejecutar('print({"pan": 2}[0])') == "KeyError: 0"

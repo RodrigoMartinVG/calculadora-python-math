@@ -4,7 +4,7 @@ Python desde cero, en bloques cortos, y por dónde va. Las demás hojas están e
 
 **Última actualización:** 2 de enero de 2027
 
-**Avance: 11 de 16**
+**Avance: 12 de 16**
 
 ## Para qué
 
@@ -111,7 +111,11 @@ Hasta aquí el tour enseña cada idea y pide una cosa. Falta practicarla, y falt
   - [x] Las tablas, hasta saber quién ha ganado al tres en raya
   - [x] Las trampas de siempre: quitar mientras se recorre, la tabla con la misma fila y copiar solo por fuera
   - [x] Quince páginas con tres tareas: diez nuevas y cinco de «Muchos datos a la vez»
-- [ ] **T12. «Letra a letra» y «Diccionarios que guardan más»,** ocho páginas cada uno, y cruzar dos conjuntos
+- [x] **T12. «Letra a letra» y «Diccionarios que guardan más»,** ocho páginas cada uno, y cruzar dos conjuntos. Es la [entrega 61](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/74)
+  - [x] Recorrer, limpiar y construir un texto, hasta saber si se lee igual al revés
+  - [x] Agrupar, dar la vuelta y meter un diccionario en otro, hasta el índice de un libro
+  - [x] Cruzar dos conjuntos sale de «Conjuntos» y tiene su página
+  - [x] Diez páginas con tres tareas: siete nuevas y tres de «Encontrar y contar»
 - [ ] **T13. «Funciones que se llaman a sí mismas»,** siete páginas, ordenar por dos cosas y qué hacer cuando algo no sale. Con ella está ya todo lo que usan las fichas
 - [ ] **T14. «Familias de objetos»,** nueve páginas
 - [ ] **T15. «Lo que ya viene hecho»,** siete páginas, tres de archivos y tres sueltas
@@ -119,7 +123,7 @@ Hasta aquí el tour enseña cada idea y pide una cosa. Falta practicarla, y falt
 
 ## Las páginas
 
-Son 109 páginas en 13 bloques.
+Son 126 páginas en 15 bloques.
 
 | Bloque | Páginas |
 |---|---|
@@ -130,12 +134,14 @@ Son 109 páginas en 13 bloques.
 | **5. Muchos datos a la vez** | Una lista · recorrerla · cuentas que ya están hechas · hacer una lista nueva · lo mismo, en una línea · un trozo · dos nombres, una lista · desde cero: cuántos días subió |
 | **6. Cambiar una lista** | Cambiar uno · meter y quitar · si está, y dónde · cambiarlos todos · quitar mientras recorres · una función puede cambiar tu lista · una tupla: devolver dos cosas · cuando no hay respuesta · desde cero: el primer asiento libre |
 | **7. Tablas** | Una lista de listas · recorrerla entera · que se vea bien · sacar una columna · las diagonales · la tabla que se cambia sola · copiar una tabla · una tabla en una línea · desde cero: quién gana |
-| **8. Encontrar y contar** | Partir un texto · un diccionario · lo que no está · contar · parejas · con su número, o dos a la vez · conjuntos · desde cero: la que más se repite |
-| **9. Datos de verdad** | Un archivo · línea a línea · intentarlo · el que se lo traga todo · avisar tú · tu propio archivo de funciones · desde cero: las notas de la clase |
-| **10. Funciones que usan funciones** | Una función también es un dato · sin ponerle nombre · ordenar por lo que quieras · una función que hace otra · recordar lo ya calculado · de uno en uno · lo que se gasta al usarlo · desde cero: el signo Σ |
-| **11. Tus propios objetos** | Ya usabas objetos · tu propia clase · que sepa enseñarse · que se pueda sumar · iguales, pero no para Python · lo mismo, con menos · una cuenta que parece un dato · un objeto hecho de otros · desde cero: un vector |
-| **12. Que te puedas fiar** | Qué casos probar · la prueba que no prueba nada · pruebas con nombre · decir qué hace · que se lea de un vistazo · desde cero: que pasen estas pruebas |
-| **13. Cosas que verás por ahí** | Números bien colocados · el `if` del final · preguntas en una línea · todos los datos que quieras · lo de la arroba · tu propio `with` · buscar por la forma · según la forma del dato · una lista cerrada de opciones · letras y bytes |
+| **8. Letra a letra** | Un texto también se recorre · una letra, un trozo o todo al revés · un texto no se cambia · lo que sabe hacer un texto · construir un texto · el 10 va antes que el 9 · cada letra tiene un número · desde cero: igual al revés |
+| **9. Encontrar y contar** | Partir un texto · un diccionario · lo que no está · contar · parejas · con su número, o dos a la vez · conjuntos · cruzar dos conjuntos · desde cero: la que más se repite |
+| **10. Diccionarios que guardan más** | Una lista en cada clave · la que se crea sola · un diccionario en una línea · darle la vuelta · uno dentro de otro · qué puede ser una clave · cambiarlo mientras lo recorres · desde cero: el índice de un libro |
+| **11. Datos de verdad** | Un archivo · línea a línea · intentarlo · el que se lo traga todo · avisar tú · tu propio archivo de funciones · desde cero: las notas de la clase |
+| **12. Funciones que usan funciones** | Una función también es un dato · sin ponerle nombre · ordenar por lo que quieras · una función que hace otra · recordar lo ya calculado · de uno en uno · lo que se gasta al usarlo · desde cero: el signo Σ |
+| **13. Tus propios objetos** | Ya usabas objetos · tu propia clase · que sepa enseñarse · que se pueda sumar · iguales, pero no para Python · lo mismo, con menos · una cuenta que parece un dato · un objeto hecho de otros · desde cero: un vector |
+| **14. Que te puedas fiar** | Qué casos probar · la prueba que no prueba nada · pruebas con nombre · decir qué hace · que se lea de un vistazo · desde cero: que pasen estas pruebas |
+| **15. Cosas que verás por ahí** | Números bien colocados · el `if` del final · preguntas en una línea · todos los datos que quieras · lo de la arroba · tu propio `with` · buscar por la forma · según la forma del dato · una lista cerrada de opciones · letras y bytes |
 
 Lo que queda fuera: las librerías, que ya están en Consulta, y los hilos, los entornos y los paquetes, que no se pueden probar en la web.
 

@@ -420,7 +420,7 @@ mas: ficha/triangulo-de-pascal
 
 Basta con usar el nombre del de fuera en el `range` del de dentro. Con `range(i)` da una vuelta la primera vez, dos la segunda, y así.
 
-Mira dónde está cada línea. `linea = ""` va dentro del primer bucle, para que cada fila empiece vacía. El `print` va detrás del segundo, cuando la fila ya está entera.
+Mira dónde está cada línea. `linea = ""` va dentro del primer bucle, y así cada fila empieza vacía. El `print`, detrás del segundo, con la fila ya entera.
 
 ```python
 for i in range(1, 5):
@@ -442,7 +442,7 @@ pide: Pon números en lugar de asteriscos: que salga `1`, después `12`, `123` y
 da: 1 | 12 | 123 | 1234
 con: for
 pista: Dentro, `linea += f"{j}"`. Y como `range(i)` empieza en el 0, para ir del 1 al `i` hace falta `range(1, i + 1)`.
-bien: Cada fila vuelve a empezar por el 1: el bucle de dentro no se acuerda de la fila de antes.
+bien: El de dentro vuelve a empezar por el 1 en cada fila.
 ```
 
 ```solucion
