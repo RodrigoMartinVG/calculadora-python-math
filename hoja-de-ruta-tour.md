@@ -89,7 +89,7 @@ De lo que más se nota a lo más fino.
 - [x] **T8. «Sueltas»:** un bloque, 10 páginas. Es la [entrega 50](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/63)
   - [x] Lo que más se ve en el código de otras personas, de lo más corriente a lo menos. Se miran en cualquier orden
   - [x] Diez como mucho: si entra una, sale otra
-- [x] **Un repaso de la primera página a la última,** dentro de la [entrega 57](hoja-de-ruta.md). Cada página acepta más maneras de resolverla, y un bucle sin fin se para solo
+- [x] **Un repaso de la primera página a la última,** dentro de la [entrega 57](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/70). Cada página acepta más maneras de resolverla, y un bucle sin fin se para solo
 
 ## Las páginas
 

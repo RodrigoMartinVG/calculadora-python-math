@@ -104,7 +104,7 @@ Una puerta nueva, **Calculadora**, al lado de Aprender, Laboratorio y Consulta. 
   - [x] Redes: caminos, trozos sueltos, colores y árboles, pintados en su dibujo
   - [x] La línea los entiende, y cada resultado se comprueba y lleva a su ficha
   - [x] Un conjunto de parejas se mira como relación: si es un orden o junta cosas iguales
-- [x] **Un repaso con más de mil cuentas,** dentro de la [entrega 57](hoja-de-ruta.md). 36 cosas corregidas: sobre todo, respuestas que afirmaban más de lo que se había comprobado
+- [x] **Un repaso con más de mil cuentas,** dentro de la [entrega 57](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/70). 36 cosas corregidas: sobre todo, respuestas que afirmaban más de lo que se había comprobado
 
 ## Las operaciones
 

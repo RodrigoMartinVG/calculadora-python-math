@@ -6,7 +6,7 @@ Qué está hecho, qué se está haciendo y qué viene. Cambia a medida que se av
 
 ## Ahora
 
-El recorrido de Aprender está escrito entero. Lo que sigue son otras dos cosas, y cada una tiene su hoja:
+Las tres partes están enteras, y cada una tiene su hoja:
 
 | Hoja | Para qué | Avance |
 |---|---|---|
@@ -14,7 +14,7 @@ El recorrido de Aprender está escrito entero. Lo que sigue son otras dos cosas,
 | [**La calculadora**](hoja-de-ruta-calculadora.md) | Tener un resultado sin buscar cómo se escribe | 10 de 10 |
 | [**El tour de Python**](hoja-de-ruta-tour.md) | Python desde cero, en bloques cortos | 8 de 8 |
 
-**En qué orden:** el tour y la calculadora ya están enteros. Sigue un repaso a fondo de toda la web, como lo pediste: usarla entera, y corregir lo que falle o no se entienda.
+**Lo que sigue:** usarlas de verdad. Las últimas doce entregas, de la 46 a la 57, están propuestas y sin publicar. Lo que encuentres al probarlas decide qué va después.
 
 - [x] [Entrega 39](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/52). **La portada y las hojas de ruta**
   - [x] Una hoja para la calculadora y otra para el tour, con su avance y cómo se usará cada pantalla
@@ -37,11 +37,11 @@ El recorrido de Aprender está escrito entero. Lo que sigue son otras dos cosas,
 - [x] [Entrega 54](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/67). **La calculadora: vectores, trozos y ecuaciones con derivadas.** Es la C8: un vector trae sus botones, una función se escribe a trozos y `y'' + y = 0` se resuelve con sus condiciones
 - [x] [Entrega 55](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/68). **La calculadora: Datos y Probabilidad.** Es la C9: una lista de datos se mira entera, dos dan su recta, y `P(X <= 3)` se pregunta como en clase
 - [x] [Entrega 56](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/69). **La calculadora: Conjuntos y Redes.** Es la C10, y con ella se acaba: conjuntos, permutaciones, frases lógicas y redes, con sus dibujos
-- [ ] Entrega 57. **Un repaso a fondo de toda la web.** Usarla entera como quien llega nuevo, apuntar lo que falla, lo que no cuadra y lo que no se entiende, y corregirlo
+- [x] [Entrega 57](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/70). **Un repaso a fondo de toda la web.** Usarla entera como quien llega nuevo, apuntar lo que falla, lo que no cuadra y lo que no se entiende, y corregirlo
   - [x] El conjunto: enlaces, páginas que no existen, teléfono estrecho, sin conexión y el paso de una parte a otra
   - [x] El tour, de la primera página a la última: acepta más maneras de resolver cada página, y un bucle sin fin ya no se queda colgado
   - [x] Las 91 fichas, leídas en orden. Cada «Ahora tú» lleva su respuesta, plegada; las tablas de vueltas enseñan lo que cambia y no lo que se queda quieto; cada ejemplo se basta solo; «Cuánto se gana» ya no se corta, y al acabar la ruta se dice qué hacer después
-  - [ ] Comprobarlo todo otra vez y proponerlo
+  - [x] Comprobarlo todo otra vez: las pruebas de Python, los ejemplos, los botones, los problemas, Chrome entero y el teléfono. Por revisar
   - [x] La calculadora, con más de mil cuentas de todas las áreas: 36 cosas corregidas, y cada una con su prueba
   - [x] El laboratorio, Consulta y el buscador: nada se pierde al borrar, lo que imprime sale al momento, los errores de cada día se explican y las búsquedas corrientes encuentran lo suyo
 
