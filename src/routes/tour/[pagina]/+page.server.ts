@@ -17,7 +17,7 @@ export const load: PageServerLoad = ({ params }) => {
 		return {
 			bloque: { titulo, pregunta, programa, numero: `${i + 1}` },
 			numero,
-			paginas: paginas.map(({ id }) => id),
+			paginas: paginas.map(({ id, cuantas }) => ({ id, cuantas })),
 			pagina,
 			anterior: breve(numero - 1),
 			siguiente: breve(numero + 1)

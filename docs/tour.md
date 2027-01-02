@@ -57,22 +57,41 @@ En un ordenador cabe entera, sin bajar, salvo lo que crezca con lo que escribas:
 | **Dónde estás** | El bloque, «3 de 8» y una marca por página. En la primera, también la pregunta y qué se va a construir |
 | **La idea** | Una frase, y debajo su explicación. Unas 90 palabras entre las dos |
 | **El código** | Como mucho 12 líneas, en un editor. Debajo, lo que da. En la última página, casi nada: lo escribe quien lee |
-| **Ahora tú** | Una sola cosa que hacer |
+| **Ahora tú** | Lo que hay que hacer: una tarea o, en lo que más se usa, tres |
 | **Más a fondo** | Un enlace a la ficha o a la receta donde se trabaja |
 | **Abajo** | La página de antes y la de después |
 
 - **Nada se ejecuta solo.** El primer gesto es pulsar Ejecutar, y si se pregunta qué va a dar, la respuesta no está a la vista.
 - **Cada vez se empieza de cero,** como al ejecutar un archivo. Lo de una página no lo ve otra, y solo se enseña lo que pide `print`.
 - **El botón azul es Ejecutar. Cuando ya está hecho, pasa a ser la página siguiente.**
+- **Cualquier código se puede ver paso a paso,** con el mismo visor que en el [laboratorio](laboratorio.md). Ocupa el sitio del código y se cierra para seguir escribiendo.
 - **Lo que se escribe se guarda,** y se puede volver al código del principio.
 - **Si hace falta un archivo, viene con la página,** y se ve encima del código. Lo que el programa escriba en él dura hasta la próxima vez.
 
-### Lo que hay que hacer
+### Una tarea, o tres
+
+Ver una idea una vez no basta para saber usarla. En las páginas de lo que más se usa, «Ahora tú» lleva tres tareas. Se ve una cada vez, con su código en el editor.
+
+| | Qué se pide | Qué se aprende |
+|---|---|---|
+| **1** | Adivinar o cambiar | A reconocerlo |
+| **2** | Ordenar, seguir o arreglar | Cómo encajan las piezas |
+| **3** | Escribirlo entero | A usarlo sin mirar |
+
+- **Con la primera, la página ya está hecha.** El botón azul pasa a ser la página siguiente, y debajo de lo conseguido se ofrece otra, un poco más difícil.
+- **Se va a cualquiera por su número.** Hacer una da por hechas las de antes: quien puede con la tercera no tiene que volver atrás.
+- **La marca de la página se llena poco a poco,** y del todo con las tres.
+- **Las otras dos no explican nada nuevo.** Si hace falta una explicación, es otra página. En ellas la de la página queda plegada, porque habla del código de la primera.
+- **No todas las páginas las llevan.** Lo que se usa de vez en cuando, con una basta.
+
+### Las clases de tarea
 
 | Clase | Qué se pide | Cómo se sabe |
 |---|---|---|
 | **Adivinar** | Elegir qué va a dar, antes de ejecutarlo | Al contestar se ejecuta el código del principio, sin tocar lo que haya escrito. Acertar o no da igual: las dos veces se explica |
 | **Cambiar o arreglar** | Que el programa dé otra cosa | Se mira lo que sale en la pantalla, y no cómo está escrito. Si la página enseña una palabra, como `elif`, se pide además que esté. Y si se trata de que lo calcule el programa, que la respuesta no esté escrita |
+| **Ordenar** | Poner en su sitio las líneas de un programa, y dejar fuera la que sobra | Se ejecuta tal como ha quedado. Si da lo que tiene que dar y solo sobra una, vale en cualquier orden |
+| **Seguir** | Escribir cuánto vale cada cosa en cada vuelta, sin ejecutarlo | Casilla por casilla. «Ver paso a paso» enseña el porqué |
 | **Escribir** | Un programa o una función desde cero | Se prueba con varios datos, y se enseña qué da con cada uno. Con uno solo bastaría con escribir la respuesta |
 
 - **Nada bloquea.** Se pasa de página sin hacerlo, y queda sin marca.
@@ -80,6 +99,7 @@ En un ordenador cabe entera, sin bajar, salvo lo que crezca con lo que escribas:
 - **Se acepta otra manera de escribirlo:** sin espacios alrededor del `=`, o con un `2.0` donde sale un `2`.
 - **Se contesta a lo último que se ejecutó,** también en una página hecha. La marca no se pierde.
 - **Solo se corrige lo que se ha cambiado.** Ejecutar el código tal como venía no es un fallo.
+- **Las líneas se ordenan con el ratón, con el dedo o con el teclado.** Se arrastran o, con una elegida, se suben y se bajan con las flechas o con dos botones. Los espacios de delante ya van puestos.
 - **Lo que hay que escribir no lleva tildes** donde se pueda evitar. Fallar por una tilde no enseña Python.
 
 ### Con el teclado
@@ -88,7 +108,7 @@ Mayúsculas + Intro ejecuta. Fuera del código, las flechas ← y → pasan de p
 
 ## El final de un bloque
 
-La última página es la página en blanco. La explicación dice los pasos con palabras, y el programa lo escribe quien lee.
+La última página es la página en blanco, y tiene una sola tarea. La explicación dice los pasos con palabras, y el programa lo escribe quien lee.
 
 Detrás hay una pantalla que dice qué puedes hacer ya y enseña entero el programa que se prometió al empezar, para llevárselo al laboratorio. Después presenta el bloque siguiente: su pregunta y su programa acabado, con lo que da. Ese es el botón azul.
 
@@ -115,6 +135,9 @@ Cada página es un título de segundo nivel:
 | `cambia` | `pide`, lo que tiene que dar (`da`, con ` \| ` entre líneas), lo que tiene que llevar el código (`con`) o no llevar (`sin`), la `pista` y lo que se dice al conseguirlo (`bien`) |
 | `adivina` | `pide`, las `opciones` y por qué es la buena (`bien`). La buena es la última línea que sale |
 | `escribe` y `casos` | `pide`, `pista` y `bien`, y con qué se prueba. `n = 6 => 8` cambia esa línea del programa, y todo lo que sale tiene que ser 8. `divisores(12) => 6` llama a la función, y mira lo último que sale |
+| `ordena` y `lineas` | `pide`, `pista` y `bien`, lo que tiene que dar (`da`) o con qué se prueba (`casos`), y las líneas tal como salen al principio, con la que sobra |
+| `sigue` y `tabla` | `pide`, `pista` y `bien`, y lo que vale cada cosa al acabar cada vuelta. Entre `¿` y `?`, lo que hay que escribir: `3 \| ¿90?`. Si no es al acabar la vuelta, `mira` dice detrás de qué línea |
 | `solucion` | Un código que lo consigue |
+| `### 2` y `### 3` | Las otras dos tareas, con los mismos trozos. Sin `python`, parten del código de la página |
 
 `pruebas/test_tour.py` ejecuta cada código y cada solución, y mira que el de partida no valga ya como respuesta, que solo una opción sea buena y que la página no se alargue.

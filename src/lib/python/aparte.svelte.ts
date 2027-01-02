@@ -6,6 +6,8 @@ import { tema } from '#lib/tema.svelte.ts';
 
 export const aparte = nuevoPython();
 let ultimo = 0;
+/** Cómo se llama el archivo de un programa suelto. */
+export const PROGRAMA = 'programa.py';
 
 /** Lo que da un ejemplo. Los archivos que escriba no se guardan. */
 export async function probar(codigo: string, archivos: Archivos): Promise<Resultado> {
@@ -21,18 +23,17 @@ export async function probar(codigo: string, archivos: Archivos): Promise<Result
 
 /** Lo que da un programa que empieza de cero, como un archivo: no ve lo que se ejecutó antes. */
 export async function probarPrograma(codigo: string, archivos: Archivos = {}): Promise<Resultado> {
-	const nombre = 'programa.py';
 	try {
 		const salida = await aparte.pedir(
 			'ejecutar_archivo',
-			nombre,
-			{ ...archivos, [nombre]: codigo },
+			PROGRAMA,
+			{ ...archivos, [PROGRAMA]: codigo },
 			tema.oscuro
 		);
 		// Si falla el programa, y no un archivo suyo, no hace falta decir en cuál.
 		const error = salida.error && {
 			...salida.error,
-			archivo: salida.error.archivo === nombre ? null : salida.error.archivo
+			archivo: salida.error.archivo === PROGRAMA ? null : salida.error.archivo
 		};
 		return { ...salida, error, estado: 'hecho', codigo, archivos: {} };
 	} catch (error) {
@@ -40,11 +41,11 @@ export async function probarPrograma(codigo: string, archivos: Archivos = {}): P
 	}
 }
 
-/** Sigue paso a paso la llamada a una función. Solo ve la librería y los archivos propios. */
+/** Sigue paso a paso un programa o la llamada a una función. Solo ve la librería y los archivos. */
 export async function seguir(
-	{ codigo, nombre, antes = '', vigiladas = [] }: Pedido,
+	{ codigo, nombre, antes = '', archivo = null, vigiladas = [] }: Pedido,
 	archivos: Archivos
 ) {
 	await aparte.pedir('preparar', `${antes}\n${codigo}`, archivos, []);
-	return aparte.pedir('seguir', codigo, nombre, archivos, antes, null, vigiladas, true);
+	return aparte.pedir('seguir', codigo, nombre, archivos, antes, archivo, vigiladas, true);
 }

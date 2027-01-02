@@ -28,7 +28,7 @@
 			<h2>{empezado || almacen.ultima ? 'El tour de Python' : '¿No has programado nunca?'}</h2>
 			<p>
 				{#if empezado}
-					Una idea por página, con un código que se ejecuta ahí mismo y una sola cosa que hacer.
+					Una idea por página, con un código que se ejecuta ahí mismo y algo que hacer con él.
 				{:else}
 					El <strong>tour de Python</strong> te enseña desde cero, una idea por página. Cada una trae
 					un código que se ejecuta ahí mismo, y cada bloque acaba con un programa que escribes tú.
