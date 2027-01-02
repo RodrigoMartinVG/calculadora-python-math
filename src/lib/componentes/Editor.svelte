@@ -20,6 +20,7 @@
 	import { python } from '@codemirror/lang-python';
 	import {
 		bracketMatching,
+		indentOnInput,
 		indentUnit,
 		syntaxHighlighting,
 		syntaxTree
@@ -54,6 +55,16 @@
 		alEntrar,
 		alMover
 	}: Props = $props();
+
+	/** Sin las comillas triples: cerrarlas de golpe deja dos de más al escribir las del final. */
+	const CIERRAN = EditorState.languageData.of(() => [
+		{
+			closeBrackets: {
+				brackets: ['(', '[', '{', "'", '"'],
+				stringPrefixes: ['f', 'F', 'r', 'R', 'b', 'B']
+			}
+		}
+	]);
 
 	let caja: HTMLDivElement;
 	let vista: EditorView | undefined;
@@ -112,7 +123,8 @@
 					bracketMatching(),
 					plano ? [] : closeBrackets(),
 					indentUnit.of('    '),
-					plano ? [] : python(),
+					// «else:» vuelve solo a la altura de su «if».
+					plano ? [] : [Prec.high(CIERRAN), python(), indentOnInput()],
 					completar
 						? [
 								Prec.highest(teclas),

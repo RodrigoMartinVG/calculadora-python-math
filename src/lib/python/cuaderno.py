@@ -6,9 +6,11 @@ línea, los nombres que quedan definidos y los archivos que cambian.
 
 import ast
 import base64
+import builtins
 import inspect
 import io
 import json
+import keyword
 import math
 import os
 import random
@@ -37,11 +39,18 @@ from vistas import vista
 
 import algoritmos
 
+try:
+    from _web import decir  # enseña algo en la página antes de terminar
+except ImportError:  # fuera del navegador
+    decir = None
+
 SUELTO = "<bloque suelto>"  # el código que se sigue paso a paso: no es el de la memoria
 INICIO = "from algoritmos import *"
 MAX_VISTA = 0.5  # segundos que puede tardar un formulario en probar algo
 MEDIDA = 0.02  # segundos que hay que medir para fiarse del reloj de un navegador
 MAX_SALIDA = 100_000  # caracteres que se guardan de lo que imprime un bloque
+MAX_TEXTO = 5000  # y los que se enseñan de cada valor de la memoria
+SEGUIDOS = 200  # las veces que se enseña lo impreso al momento. Después, cada décima de segundo
 
 # matplotlib dibuja sin abrir una ventana, y cada gráfica se enseña debajo de su bloque.
 os.environ["MPLBACKEND"] = "module://_dibujar"
@@ -65,6 +74,23 @@ class Salida(io.StringIO):
         return len(escrito)
 
 
+class SalidaViva(Salida):
+    """La de un bloque: además se ve mientras se ejecuta, y queda a la vista si se detiene."""
+
+    dicho = veces = cuando = 0
+
+    def write(self, escrito):
+        largo = super().write(escrito)
+        if decir and "\n" in escrito:
+            ahora = time.monotonic()
+            if self.veces < SEGUIDOS or ahora - self.cuando > 0.1:
+                nuevo = self.getvalue()[self.dicho :] if self.tell() > self.dicho else ""
+                self.dicho, self.veces, self.cuando = self.tell(), self.veces + 1, ahora
+                if nuevo:
+                    decir(nuevo)
+        return largo
+
+
 def ejecutar(codigo, numero, archivos, oscuro=False, leyendo=False):
     """
     Ejecuta un bloque. Si su última línea es una expresión, también da su valor y, para la
@@ -85,7 +111,7 @@ def ejecutar_archivo(nombre, archivos, oscuro=False):
 
 
 def correr(codigo, origen, nombres, numero, leyendo=False):
-    salida, valor, error, visto, leido = Salida(), None, None, None, None
+    salida, valor, error, visto, leido = SalidaViva(), None, None, None, None
     antes = time.perf_counter()
     with redirect_stdout(salida), redirect_stderr(salida):
         try:
@@ -103,19 +129,44 @@ def correr(codigo, origen, nombres, numero, leyendo=False):
             escrito, error = None, explicar(fallo, numero)
         dibujos = graficas()
     segundos = time.perf_counter() - antes
+    cambios, sin_guardar = carpeta.tomar()
     return {
         "salida": salida.getvalue(),
         "valor": escrito,
         "tipo": type(valor).__name__,
-        "forma": forma(valor),
+        "forma": forma(principio(valor, MAX_SALIDA)),
         "vista": visto,
         "lectura": leido,
         "graficas": dibujos,
         "error": error,
         "segundos": segundos,
-        "archivos": carpeta.tomar(),
+        "archivos": cambios,
+        "sin_guardar": sin_guardar,
+        "atrasados": atrasados(codigo) if nombres is ambiente else [],
         **definido(),
     }
+
+
+def atrasados(codigo):
+    """Los archivos propios que usa un código y que cambiaron después de importarlos."""
+    try:
+        arbol = ast.parse(codigo)
+    except SyntaxError:
+        return []
+    usados = {nodo.id for nodo in ast.walk(arbol) if isinstance(nodo, ast.Name)}
+    viejos = set()
+    for valor in (ambiente[nombre] for nombre in usados if nombre in ambiente):
+        if inspect.ismodule(valor):
+            modulo, igual = valor.__name__, sys.modules.get(valor.__name__) is valor
+        elif isinstance(valor, type) or inspect.isfunction(valor):
+            modulo = valor.__module__
+            ahora = vars(sys.modules[modulo]) if modulo in sys.modules else {}
+            igual = ahora.get(valor.__name__) is valor
+        else:
+            continue
+        if f"{modulo}.py" in carpeta.cambiados and not igual:
+            viejos.add(f"{modulo}.py")
+    return sorted(viejos)
 
 
 def partir(arbol, origen):
@@ -144,9 +195,15 @@ def svg(clave):
     return _dibujar.svg(clave)
 
 
+def principio(valor, cuantos):
+    """De una lista o un texto enormes, lo que basta para enseñar su comienzo."""
+    largo = type(valor) in (list, tuple, str, bytes) and len(valor) > cuantos
+    return valor[:cuantos] if largo else valor
+
+
 def escribir(valor):
     try:
-        return repr(valor)[:MAX_SALIDA]
+        return repr(principio(valor, MAX_SALIDA))[:MAX_SALIDA]
     except ValueError:
         return texto(valor)  # Python no escribe números de más de 4300 cifras
 
@@ -168,11 +225,33 @@ def explicar(error, numero):
         elif "algoritmos" in ruta:
             lugar["dentro"] = nombre
     soltar(error)
+    mensaje = error.msg if isinstance(error, SyntaxError) else str(error)
     return {
         "tipo": type(error).__name__,
-        "mensaje": error.msg if isinstance(error, SyntaxError) else str(error),
+        "mensaje": mensaje,
         **lugar,
+        "tapada": tapada(**lugar) if mensaje.endswith("not callable") else None,
+        "reservada": reservada(error),
     }
+
+
+def tapada(linea, bloque, **_):
+    """La función de Python que esa línea llama, si una variable se ha quedado con su nombre."""
+    lineas = escritos.get(f"<bloque {bloque}>", "").split("\n")
+    for nombre in re.findall(r"(\w+)\s*\(", lineas[linea - 1]) if linea else ():
+        de_siempre = getattr(builtins, nombre, None) or getattr(algoritmos, nombre, None)
+        if callable(de_siempre) and not callable(ambiente.get(nombre, de_siempre)):
+            return nombre
+    return None
+
+
+def reservada(error):
+    """La palabra de Python que se ha querido usar como nombre, como en `class = 3`."""
+    escrita = getattr(error, "text", None) if isinstance(error, SyntaxError) else None
+    forma = r"\s*(?:def\s+(\w+)|for\s+(\w+)\s+in\b|(\w+)\s*=(?!=))"
+    hallada = re.match(forma, escrita or "")
+    nombre = hallada and hallada[hallada.lastindex]
+    return nombre if nombre and keyword.iskeyword(nombre) else None
 
 
 def definido():
@@ -252,7 +331,7 @@ def describir(nombre, valor):
         escrito = "una clase"
     else:
         try:
-            escrito = texto(valor)
+            escrito = texto(principio(valor, MAX_TEXTO))
         except Exception:
             escrito = "no se puede mostrar"
     guarda = {suyo: breve(x) for suyo, x in atributos(valor).items()}
@@ -261,8 +340,8 @@ def describir(nombre, valor):
     return {
         "nombre": nombre,
         "tipo": type(valor).__name__,
-        "texto": escrito[:5000],
-        "forma": forma(valor),
+        "texto": escrito[:MAX_TEXTO],
+        "forma": forma(principio(valor, MAX_TEXTO)),
         "es": None if funcion else que_es(valor, escrito, ambiente),
         "guarda": guarda or None,
         "propia": bool(funcion) and es_propio(funcion.__code__.co_filename),
@@ -424,7 +503,7 @@ def curva(codigo, nombre, desde, hasta, tramos):
         funcion = nombres[nombre]
     except Exception as fallo:
         return {"puntos": [], "error": explicar(fallo, None)}
-    puntos, error = [], None
+    puntos, error, hondas = [], None, 0
     try:
         with sin_quedarse():
             for k in range(tramos + 1):
@@ -437,6 +516,10 @@ def curva(codigo, nombre, desde, hasta, tramos):
                     puntos.append([x, None])
                     explicado = explicar(fallo, None)
                     error = error or explicado
+                    # Cada una tarda. Con decimales, un factorial que se llama a sí mismo no para.
+                    hondas += isinstance(fallo, RecursionError)
+                    if hondas > 2:
+                        break
     except pasos.Basta as fallo:
         return {"puntos": [], "error": explicar(fallo, None)}
     vale = any(y is not None for _, y in puntos)

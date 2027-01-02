@@ -84,6 +84,7 @@ export function queDefine(codigo: string) {
 export const esPolinomio = (codigo: string, nombre: string) =>
 	new RegExp(`^# Polinomio:.*\\n${nombre} =`, 'mu').test(codigo);
 
+const NOMBRE = /^[\p{L}_][\p{L}\p{Nd}_]*$/u;
 /** Los nombres que usa una expresión, o null si no está bien escrita. */
 export function nombresDe(expresion: string): string[] | null {
 	if (!expresion.trim() || expresion.includes('\n')) return null;
@@ -98,7 +99,8 @@ export function nombresDe(expresion: string): string[] | null {
 		if (type.isError) bien = false;
 		if (type.name === 'VariableName') nombres.add(texto.slice(from, to));
 	});
-	return bien ? [...nombres] : null;
+	// El editor deja pasar x² como un nombre, y Python no.
+	return bien && [...nombres].every((uno) => NOMBRE.test(uno)) ? [...nombres] : null;
 }
 
 /** Las líneas de comentario que están pegadas encima de un lugar, sin la almohadilla. */

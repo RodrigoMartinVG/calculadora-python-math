@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Play from '@lucide/svelte/icons/play';
-	import { untrack, type Snippet } from 'svelte';
+	import { onMount, untrack, type Snippet } from 'svelte';
 	import type { Archivos } from '#lib/almacen.svelte.ts';
 	import Salida from '#lib/componentes/Salida.svelte';
 	import { aparte, probar } from '#lib/python/aparte.svelte.ts';
@@ -10,10 +10,10 @@
 	interface Props {
 		codigo: string;
 		archivos: Archivos;
-		/** Lo que va detrás de «Ejecutar». */
-		children: Snippet;
+		/** Lo que va detrás de «Ejecutar», con lo que haya escrito. */
+		detras: Snippet<[codigo: string]>;
 	}
-	let { codigo, archivos, children }: Props = $props();
+	let { codigo, archivos, detras }: Props = $props();
 
 	let escrito = $state(untrack(() => codigo));
 	let resultado = $state.raw<Resultado>();
@@ -23,7 +23,13 @@
 		resultado = { estado: 'ejecutando', codigo: escrito };
 		resultado = await probar(escrito, archivos);
 	}
-	$effect(() => untrack(() => void ejecutar()));
+	onMount(() => {
+		void ejecutar();
+		// Si se queda dando vueltas, los demás ejemplos no podrían ejecutar nada.
+		return () => {
+			if (ocupado && aparte.estado === 'listo') aparte.reiniciar('Detenido.');
+		};
+	});
 </script>
 
 <div class="editor" style:min-height="{codigo.split('\n').length * 1.6 + 1.1}rem">
@@ -44,7 +50,7 @@
 			<Play class="lleno" />Ejecutar
 		</button>
 	{/if}
-	{@render children()}
+	{@render detras(escrito)}
 </div>
 <div class="responde"><Salida {resultado} python={aparte} de="del ejemplo" /></div>
 

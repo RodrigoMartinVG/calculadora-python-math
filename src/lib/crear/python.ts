@@ -38,6 +38,12 @@ export const sinVista = (tipo: string, otro: string) =>
 export const libre = (candidatos: string[], usados: string[]) =>
 	candidatos.find((nombre) => !usados.includes(nombre)) ?? `${candidatos[0]}_2`;
 
+/** `random()` a secas es la función, y `random.randint(1, 6)`, la librería. */
+const alAzar = (expresiones: string[]) =>
+	expresiones.some((e) => /(?<![.\w])random\s*\(/.test(e))
+		? 'from random import random'
+		: 'import random';
+
 /** Las líneas `import` que hacen falta para estas expresiones. */
 export function importes(expresiones: string[], memoria: Nombre[]) {
 	const usados = [...new Set(expresiones.flatMap((e) => nombresDe(e) ?? []))];
@@ -46,7 +52,7 @@ export function importes(expresiones: string[], memoria: Nombre[]) {
 		memoria.some(({ nombre, tipo }) => nombre === n && !/^(builtin_function|float)/.test(tipo));
 	const deMath = usados.filter((n) => DE_MATH.includes(n) && !suyo(n)).sort();
 	return [
-		...(usados.includes('random') ? ['import random'] : []),
+		...(usados.includes('random') ? [alAzar(expresiones)] : []),
 		...(deMath.length ? [`from math import ${deMath.join(', ')}`] : [])
 	];
 }

@@ -59,7 +59,8 @@
 		return Number(n) / Number(d);
 	};
 	const dato = $derived(resuelto.dato);
-	const juntos = (partes: string[]) => new Intl.ListFormat('es').format(partes);
+	const juntos = (partes: string[]) =>
+		new Intl.ListFormat('es').format(partes).replace(/ y (?=[yi]$)/, ' e ');
 	const dos = $derived(dato?.sistema.incognitas.length === 2 && dato.sistema.filas.length < 7);
 </script>
 
@@ -96,7 +97,7 @@
 		Como en papel: <code>3x - y/2 = 4</code>. Puede haber letras y números a los dos lados. Cada
 		fila de la matriz es una ecuación, y cada columna, una incógnita.
 	</p>
-	<div class="vista">
+	<div class={['vista', { vieja: resuelto.vieja }]}>
 		{#if dato}
 			<p class="solucion">
 				{#if dato.cuantas === 'una'}

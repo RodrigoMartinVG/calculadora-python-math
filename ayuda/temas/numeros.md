@@ -22,6 +22,37 @@ False
 True
 ```
 
+## Calcular un porcentaje
+
+El 21 % de algo es multiplicarlo por 0,21. Subirlo un 21 % es multiplicarlo por 1,21, y bajarlo, por 0,79.
+
+```python
+precio = 80
+print(f"{precio * 21 / 100:.2f}")
+print(f"{precio * 1.21:.2f}")
+print(f"{15 / 60:.0%}")
+```
+
+```salida
+16.80
+96.80
+25%
+```
+
+## Quitar el signo: el valor absoluto
+
+`abs` da lo lejos que está un número del 0. Con una resta, lo lejos que están dos números, sin mirar cuál es mayor.
+
+```python
+print(abs(-3), abs(3))
+print(abs(12 - 20))
+```
+
+```salida
+3 3
+8
+```
+
 ## Hacer cuentas exactas con fracciones
 
 ```python

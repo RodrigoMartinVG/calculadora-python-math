@@ -205,7 +205,13 @@ class Almacen {
 		this.#abierto = true;
 		this.#leer();
 		// Si hay otra pestaña abierta, lo que se guarda en ella también llega aquí.
-		window.addEventListener('storage', ({ key }) => key === CLAVE && this.#leer());
+		// El cuaderno que se está viendo no cambia: cada pestaña tiene el suyo.
+		window.addEventListener('storage', ({ key }) => {
+			if (key !== CLAVE) return;
+			const { abierto } = this.#datos;
+			this.#leer();
+			if (this.cuadernos.some(({ id }) => id === abierto)) this.#datos.abierto = abierto;
+		});
 	}
 
 	#leer() {
@@ -416,7 +422,10 @@ class Almacen {
 		const { nombre, bloques } = $state.snapshot(this.#cual(id));
 		this.crearCuaderno();
 		this.cuaderno.bloques = bloques;
-		this.renombrarCuaderno(this.nombreLibre(nombre));
+		const sinCopia = nombre.replace(/ \(copia(?: \d+)?\)$/, '');
+		let nuevo = `${sinCopia} (copia)`;
+		for (let n = 2; this.nombreLibre(nuevo) !== nuevo; n++) nuevo = `${sinCopia} (copia ${n})`;
+		this.renombrarCuaderno(nuevo);
 	}
 	renombrarCuaderno(nombre: string, id = this.cuaderno.id) {
 		this.#cual(id).nombre = nombre;
@@ -534,10 +543,13 @@ class Almacen {
 		else this.#datos.archivos[nombre] = contenido;
 		this.#guardar();
 	}
-	/** Crea los archivos que falten. Los que ya están no se tocan. */
+	/** Crea los archivos que falten. Los que ya están no se tocan: da los que son distintos. */
 	completarArchivos(archivos: Archivos) {
+		const distintos: string[] = [];
 		for (const [nombre, contenido] of Object.entries(archivos))
 			if (!(nombre in this.archivos)) this.guardarArchivo(nombre, contenido);
+			else if (this.archivos[nombre] !== contenido) distintos.push(nombre);
+		return distintos;
 	}
 	renombrarArchivo(antes: string, ahora: string) {
 		this.#datos.archivos = Object.fromEntries(

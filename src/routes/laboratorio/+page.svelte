@@ -298,6 +298,22 @@
 	h1 {
 		display: none;
 	}
+	/* En papel, el cuaderno: su nombre, los bloques y lo que dan. */
+	@media print {
+		.mesa.mesa {
+			display: block;
+			height: auto;
+		}
+		.mesa .cosas,
+		.mesa .panel,
+		.mesa .dicho {
+			display: none;
+		}
+		.centro > .corre {
+			padding: 0;
+			overflow: visible;
+		}
+	}
 	/* En el panel el código es para leer de un vistazo: sin números, y sin salirse. */
 	.panel :global(.codigo .numero) {
 		display: none;

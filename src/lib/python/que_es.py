@@ -28,6 +28,7 @@ def que_es(valor, escrito, nombres):
             de_python(valor)
             or de_sympy(valor, escrito, nombres)
             or de_numpy(valor)
+            or de_pandas(valor)
             or de_una_lista(valor)
         )
     except Exception:  # ofrecer algo es un añadido: el valor ya se ve escrito
@@ -110,6 +111,17 @@ def de_numpy(valor):
     if valor.ndim == 2 and not compleja:
         return matriz("numpy", valor[:MAX_LADO, :MAX_LADO].tolist(), valor.shape)
     return None
+
+
+def de_pandas(valor):
+    pandas = libreria("pandas")
+    if not pandas or not isinstance(valor, pandas.DataFrame):
+        return None
+    numeros = [c for c in valor.select_dtypes("number") if type(c) is str]
+    textos = [c for c in valor.select_dtypes(["object", "str"]) if type(c) is str]
+    # Mejor una columna sin huecos.
+    primera = lambda suyas: next((c for c in suyas if valor[c].notna().all()), [*suyas, None][0])  # noqa: E731
+    return {"clase": "pandas", "numero": primera(numeros), "grupo": primera(textos)}
 
 
 def de_una_lista(valor):

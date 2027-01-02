@@ -261,6 +261,23 @@ print(a)
 [99  2  3  4]
 ```
 
+### Un sistema sin solución da `nan`, y no avisa
+
+`nan` quiere decir que no es un número. Si sale al resolver un sistema o al hacer una inversa, mira el determinante: será 0. En un Python que no esté en la web, lo mismo suele dar el error `LinAlgError: Singular matrix`.
+
+```python
+import numpy as np
+
+A = np.array([[1, 2], [2, 4]])
+print(np.linalg.solve(A, [1, 2]))
+print(np.linalg.det(A))
+```
+
+```salida
+[nan nan]
+0.0
+```
+
 ### Los enteros se desbordan
 
 Cada número ocupa siempre lo mismo. Al pasar el tope vuelve a empezar por el otro lado, sin avisar.

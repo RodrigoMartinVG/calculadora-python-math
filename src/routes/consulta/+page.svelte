@@ -1,8 +1,14 @@
 <script lang="ts">
 	import Inicio from '#lib/consulta/Inicio.svelte';
+	import type { Snapshot } from './$types';
 
 	let { data } = $props();
 	let busca = $state('');
+	/** Al abrir un resultado y volver, sigue lo que se buscaba. */
+	export const snapshot: Snapshot<string> = {
+		capture: () => busca,
+		restore: (antes) => (busca = antes)
+	};
 </script>
 
 <svelte:head>

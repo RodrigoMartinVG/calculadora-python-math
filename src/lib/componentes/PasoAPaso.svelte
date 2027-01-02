@@ -258,7 +258,13 @@
 			? suyas.filter((otra) => otra !== linea)
 			: [...suyas, linea];
 	}
-	const hastaLaMarca = () => mandos?.mover(g!.hastaLaMarca(actual, mesa.marcas, conMarca));
+	/** El paso en el que se buscó la marca y ya no había más. */
+	let sinMarca = $state<number | null>(null);
+	function hastaLaMarca() {
+		const llega = g!.hastaLaMarca(actual, mesa.marcas, conMarca);
+		if (llega === null) sinMarca = actual;
+		else mandos?.mover(llega);
+	}
 
 	const TECLAS: Record<string, () => number | null> = {
 		ArrowRight: () => g!.siguiente(actual),
@@ -385,6 +391,13 @@
 					</button>
 				{/if}
 			</Mandos>
+			{#if sinMarca === actual}
+				<p class="nota" role="status">
+					{g.seguido.detenido || g.seguido.total > g.seguido.pasos.length
+						? 'No se llega a la marca en los pasos que se guardan, los primeros.'
+						: 'De aquí al final ya no se pasa por la marca.'}
+				</p>
+			{/if}
 			<dl aria-live="polite">
 				<div class="hecho">
 					<dt>Hecho</dt>

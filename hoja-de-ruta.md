@@ -39,11 +39,11 @@ El recorrido de Aprender está escrito entero. Lo que sigue son otras dos cosas,
 - [x] [Entrega 56](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/69). **La calculadora: Conjuntos y Redes.** Es la C10, y con ella se acaba: conjuntos, permutaciones, frases lógicas y redes, con sus dibujos
 - [ ] Entrega 57. **Un repaso a fondo de toda la web.** Usarla entera como quien llega nuevo, apuntar lo que falla, lo que no cuadra y lo que no se entiende, y corregirlo
   - [x] El conjunto: enlaces, páginas que no existen, teléfono estrecho, sin conexión y el paso de una parte a otra
-  - [ ] El tour, de la primera página a la última
+  - [x] El tour, de la primera página a la última: acepta más maneras de resolver cada página, y un bucle sin fin ya no se queda colgado
   - [ ] Las fichas de las etapas 1 a 8
   - [ ] Las fichas de las etapas 9 a 16
   - [ ] La calculadora, con cuentas de todas las áreas
-  - [ ] El laboratorio, Consulta y el buscador
+  - [x] El laboratorio, Consulta y el buscador: nada se pierde al borrar, lo que imprime sale al momento, los errores de cada día se explican y las búsquedas corrientes encuentran lo suyo
 
 ## Bloque 4. Simular y analizar
 

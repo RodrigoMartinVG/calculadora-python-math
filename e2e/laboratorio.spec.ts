@@ -9,6 +9,7 @@ import {
 	bloque,
 	codigo,
 	consulta,
+	cosa,
 	crear,
 	ejecutar,
 	memoria,
@@ -92,6 +93,27 @@ test('se detiene a mano y se recupera', async ({ page }) => {
 	await page.getByRole('button', { name: 'Ejecutar todo' }).click();
 	await expect(bloque(page, 3).locator('.valor')).toHaveText('6');
 	await expect(page.getByText('La memoria se vació')).toHaveCount(0);
+});
+
+test('lo que imprime se ve mientras se ejecuta, y sigue ahí al detenerlo', async ({ page }) => {
+	await abrir(page, 'n = 0\nwhile True:\n    n = n + 1\n    if n < 4:\n        print("vuelta", n)');
+	await ejecutar(page, 1);
+	await expect(bloque(page, 1).locator('.salida')).toContainText('vuelta 3');
+	await expect(bloque(page, 1)).toContainText('Ejecutando…');
+	await page.getByRole('button', { name: 'Detener' }).click();
+	await expect(bloque(page, 1)).toContainText('Detenido');
+	await expect(bloque(page, 1).locator('.salida pre')).toHaveText('vuelta 1\nvuelta 2\nvuelta 3\n');
+});
+
+test('si Python no se pudo cargar, se prueba otra vez con «Reiniciar»', async ({ page }) => {
+	await page.route(/cdn\.jsdelivr\.net/, (ruta) => ruta.abort());
+	await abrir(page, '1 + 1');
+	await expect(page.getByText('Python no se pudo cargar')).toBeVisible();
+	await page.unroute(/cdn\.jsdelivr\.net/);
+	await page.getByRole('button', { name: 'Reiniciar' }).click();
+	await expect(page.getByText('Python listo')).toBeVisible();
+	await ejecutar(page, 1);
+	await expect(bloque(page, 1).locator('.valor')).toHaveText('2');
 });
 
 test('si Python se rompe, se enciende otra vez y se dice', async ({ page }) => {
@@ -204,12 +226,52 @@ test('las fichas llevan su código al laboratorio', async ({ page }) => {
 	await expect(codigo(page, 2)).toContainText('def distancia_cuadrada(u, v):');
 });
 
+test('lo borrado vuelve a su sitio, aunque sean varios bloques o se haya cambiado de cuaderno', async ({
+	page
+}) => {
+	await abrir(page, 'a = 1', 'b = 2', 'c = 3');
+	await accion(page, 1, 'Borrar');
+	await accion(page, 1, 'Borrar');
+	await expect(page.locator('.cm-content')).toHaveText(['c = 3']);
+	await page.getByRole('button', { name: 'Cuaderno nuevo' }).click();
+	await page.getByRole('button', { name: 'Deshacer' }).click();
+	await cosa(page, 'Cuaderno 2').click();
+	await expect(page.locator('.cm-content')).toHaveCount(0);
+	await cosa(page, 'Cuaderno 1').click();
+	await expect(page.locator('.cm-content')).toHaveText(['a = 1', 'b = 2', 'c = 3']);
+});
+
+test('tres comillas se cierran con otras tres', async ({ page }) => {
+	await abrir(page, '');
+	await codigo(page, 1).click();
+	await page.keyboard.type('def f():\n"""Dice algo."""');
+	await expect(codigo(page, 1).locator('.cm-line').last()).toHaveText('    """Dice algo."""');
+	await page.keyboard.type('\nreturn "a" + f(\'b\')');
+	await expect(codigo(page, 1).locator('.cm-line').last()).toHaveText('    return "a" + f(\'b\')');
+});
+
+test('en papel sale el cuaderno entero, y nada más', async ({ page }) => {
+	await abrir(page, ...Array.from({ length: 12 }, (_, i) => `n${i} = ${i}\n\n\n\nn${i}`));
+	await page.emulateMedia({ media: 'print' });
+	await expect(page.getByRole('navigation', { name: 'Explorador' })).toBeHidden();
+	await expect(page.getByRole('button', { name: 'Ejecutar todo' })).toBeHidden();
+	await expect(page.getByRole('heading', { name: 'Cuaderno 1' })).toBeVisible();
+	const { alto, ventana } = await page.evaluate(() => ({
+		alto: document.documentElement.scrollHeight,
+		ventana: innerHeight
+	}));
+	expect(alto).toBeGreaterThan(ventana * 1.5);
+});
+
 test('el problema de una etapa se resuelve en el laboratorio', async ({ page }) => {
 	await page.goto('aprender/3');
 	await page.getByRole('button', { name: 'Resolver en el laboratorio' }).click();
 	const problema = page.getByRole('region', { name: 'Caminos en una red' });
 	await expect(problema.getByRole('img', { name: /Red de cinco puntos/ })).toBeVisible();
 	await expect(codigo(page, 1)).toContainText('red = [');
+	// Con sus tres pestañas, el panel sigue cabiendo.
+	expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+	await expect(page.getByRole('button', { name: 'Plegar el panel' })).toBeInViewport({ ratio: 1 });
 	await problema.getByRole('button', { name: 'Comprobar' }).click();
 	await expect(problema).toContainText('Todavía no hay ninguna variable que se llame respuesta');
 

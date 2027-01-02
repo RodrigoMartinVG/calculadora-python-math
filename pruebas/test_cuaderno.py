@@ -42,7 +42,46 @@ def test_un_fallo_deja_hecho_lo_anterior(ejecutar):
         "bloque": 1,
         "archivo": None,
         "dentro": None,
+        "tapada": None,
+        "reservada": None,
     }
+
+
+def test_un_nombre_que_no_se_puede_usar(ejecutar):
+    """Una variable que tapa una función, y una palabra de Python usada como nombre."""
+    ejecutar("sum = 3")
+    assert ejecutar("total = sum([1, 2])")["error"]["tapada"] == "sum"
+    ejecutar("del sum\nmcd = 5")
+    assert ejecutar("mcd(4, 6)")["error"]["tapada"] == "mcd"
+    assert ejecutar("v = [1]\nlen(v)\nv(0)")["error"]["tapada"] is None
+    assert ejecutar("class = 3")["error"]["reservada"] == "class"
+    assert ejecutar("for in in [1]:\n    pass")["error"]["reservada"] == "in"
+    assert ejecutar("def from(a):\n    pass")["error"]["reservada"] == "from"
+    assert ejecutar("a = = 3")["error"]["reservada"] is None
+
+
+def test_lo_que_se_imprime_se_ve_mientras_se_ejecuta(ejecutar, monkeypatch):
+    dicho = []
+    monkeypatch.setattr(cuaderno, "decir", dicho.append)
+    ejecutar("for n in range(3):\n    print(n, end=' ')\n    print('listo')")
+    assert dicho == ["0 listo\n", "1 listo\n", "2 listo\n"]
+    # Si imprime sin parar, no se manda cada línea.
+    dicho.clear()
+    salida = ejecutar("for n in range(5000):\n    print(n)")["salida"]
+    assert len(dicho) < 300 and salida.startswith("".join(dicho))
+
+
+def test_una_lista_enorme_no_se_describe_entera(ejecutar):
+    r = ejecutar("v = [0] * 20_000_000\nlen(v)")
+    assert r["valor"] == "20000000" and r["segundos"] < 5
+    assert ejecutar("v")["valor"].startswith("[0, 0, 0")
+
+
+def test_la_curva_de_una_funcion_que_se_llama_a_si_misma(pedir):
+    """Con decimales, `factorial` no llega nunca a su caso base: no se insiste 400 veces."""
+    codigo = "def fact(n):\n    return 1 if n == 0 else n * fact(n - 1)"
+    dada = pedir("curva", codigo, "fact", 0.5, 4.5, 400)
+    assert dada["error"]["tipo"] == "RecursionError" and len(dada["puntos"]) == 3
 
 
 def test_donde_fallo(ejecutar):

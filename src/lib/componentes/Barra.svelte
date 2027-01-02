@@ -150,6 +150,13 @@
 </div>
 
 <style>
+	@media print {
+		.barra > :not(.abierto),
+		.barra .guardado,
+		.barra .abierto :global(button) {
+			display: none;
+		}
+	}
 	.barra {
 		display: flex;
 		flex-wrap: wrap;

@@ -1,7 +1,7 @@
 import { goto } from '$app/navigation';
 import { resolve } from '$app/paths';
 import { almacen, type Archivos } from './almacen.svelte.ts';
-import { mesa } from './laboratorio.svelte.ts';
+import { mesa, traerArchivos } from './laboratorio.svelte.ts';
 
 /**
  * Abre el laboratorio con ese código en un bloque y los archivos que necesite.
@@ -10,7 +10,7 @@ import { mesa } from './laboratorio.svelte.ts';
 export function llevarAlLaboratorio(codigo: string, archivos: Archivos = {}) {
 	const trae = /^(import|from) math\b/m.test(codigo) || !/\bmath\./.test(codigo);
 	almacen.abrir();
-	almacen.completarArchivos(archivos);
+	traerArchivos(archivos);
 	mesa.archivo = null;
 	return goto(
 		`${resolve('/laboratorio')}#bloque-${almacen.llevar(trae ? codigo : `import math\n\n${codigo}`)}`

@@ -188,7 +188,7 @@
 		</div>
 	{/each}
 
-	<div class="vista">
+	<div class={['vista', { vieja: dibujo.vieja }]}>
 		{#if puntos.some(([, y]) => y !== null)}
 			<Curva curvas={[{ nombre, puntos }]} />
 		{:else if problema}

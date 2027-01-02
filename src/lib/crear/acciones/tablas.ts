@@ -67,31 +67,29 @@ ${suma}`,
 	];
 }
 
-/** Con pandas, cada cosa es un método. Los nombres de las columnas se saben si está escrita aquí. */
-export function conPandas({ nombre: t }: Nombre, tabla: Tabla | undefined): Accion[] {
-	const { numero, grupo } = tabla ? columnasDe(tabla) : {};
-	const de = (columna: { nombre: string }) => `[${entreComillas(columna.nombre)}]`;
+/** Con pandas, cada cosa es un método. */
+export function conPandas({ nombre: t, es }: Nombre): Accion[] {
+	const { numero, grupo } = es ?? {};
+	const de = (columna: string) => `[${entreComillas(columna)}]`;
 	return [
 		hacer('Resumen de los números', `${t}.describe()`),
 		...(numero
 			? [
-					hacer(`Sumar ${numero.nombre}`, `${t}${de(numero)}.sum()`),
-					hacer(
-						`Ordenar por ${numero.nombre}`,
-						`${t}.sort_values(${entreComillas(numero.nombre)})`,
-						{ da: `${t}_en_orden` }
-					)
+					hacer(`Sumar ${numero}`, `${t}${de(numero)}.sum()`),
+					hacer(`Ordenar por ${numero}`, `${t}.sort_values(${entreComillas(numero)})`, {
+						da: `${t}_en_orden`
+					})
 				]
 			: []),
 		...(numero && grupo
 			? [
 					hacer(
-						`Sumar ${numero.nombre} por ${grupo.nombre}`,
-						`${t}.groupby(${entreComillas(grupo.nombre)})${de(numero)}.sum()`,
-						{ da: `${t}_${enNombre(numero.nombre)}_por_${enNombre(grupo.nombre)}` }
+						`Sumar ${numero} por ${grupo}`,
+						`${t}.groupby(${entreComillas(grupo)})${de(numero)}.sum()`,
+						{ da: `${t}_${enNombre(numero)}_por_${enNombre(grupo)}` }
 					)
 				]
 			: []),
-		...(grupo ? [contarFilas(t, grupo.nombre, `${t}${de(grupo)}.value_counts()`)] : [])
+		...(grupo ? [contarFilas(t, grupo, `${t}${de(grupo)}.value_counts()`)] : [])
 	];
 }

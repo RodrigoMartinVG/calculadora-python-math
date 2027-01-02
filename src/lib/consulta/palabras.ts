@@ -16,10 +16,13 @@ const FINALES = `amientos imientos amiento imiento aciones iciones uciones idade
 	/\s+/
 );
 
+/** Las que no van de lo que parece por su raíz: la complejidad no es de los números complejos. */
+const SIN_RAIZ = new Set(['complejidad']);
+
 /** Lo que comparten «derivar», «derivada» y «derivadas». */
 export function raiz(palabra: string) {
 	let suya = palabra;
-	if (/\d/.test(suya)) return suya;
+	if (/\d/.test(suya) || SIN_RAIZ.has(suya)) return suya;
 	if (/.{3}ces$/.test(suya)) suya = `${suya.slice(0, -3)}z`;
 	else if (/.{2}[^aeiou]es$/.test(suya)) suya = suya.slice(0, -2);
 	else if (/.{2}[aeiou]s$/.test(suya)) suya = suya.slice(0, -1);
@@ -41,11 +44,11 @@ export function importantes(texto: string) {
 
 /** Cada línea, palabras con las que se pide lo mismo. */
 const IGUALES = `
-	invertir inversa inverso
+	invertir inversa inverso vuelta reves
 	raiz cero solucion
 	resolver solucion despejar
 	camino ruta
-	media promedio mean
+	media promedio mean average
 	mediana median
 	moda mode
 	desviacion varianza variar stdev
@@ -56,7 +59,7 @@ const IGUALES = `
 	minimo menor pequeño min
 	regresion ajustar recta
 	integral area primitiva
-	derivada pendiente
+	derivada pendiente derivative
 	grafica dibujar plot curva representar
 	trasponer traspuesta transpuesta
 	red grafo
@@ -71,10 +74,10 @@ const IGUALES = `
 	texto cadena string
 	letra caracter
 	lista arreglo array vector
-	diccionario dict
+	diccionario dict dictionary
 	conjunto set
 	clase objeto class
-	bucle repetir for while
+	bucle repetir for while loop
 	condicion if decidir
 	error fallo excepcion
 	potencia elevar exponente
@@ -86,7 +89,8 @@ const IGUALES = `
 	resto modulo
 	producto multiplicar
 	suma sumar total
-	binario base
+	binario base binary
+	buscar search
 	cifrar secreto clave
 	complejo imaginario
 	simplificar reducir
@@ -96,8 +100,22 @@ const IGUALES = `
 	redondear decimal
 	combinacion combinar
 	permutacion orden
-	autovalor eigenvalor propio eig
+	autovalor eigenvalor eigenvalue propio eig
 	autovector eigenvector
+	recursion recursivo recursividad
+	complejidad crecer crecen
+	histograma histogram hist
+	percentil cuartil percentile quantile
+	juntar unir pegar concatenar join
+	convertir pasar cambiar
+	porcentaje porciento percent
+	instalar install pip traer paquete
+	input pedir preguntar
+	sangria indentacion
+	primo prime
+	matriz matrix
+	funcion function def
+	ecuacion equation
 	variable nombre
 `
 	.trim()

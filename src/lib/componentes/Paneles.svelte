@@ -27,7 +27,8 @@
 			title={plegado ? texto : undefined}
 			onclick={() => mesa.ver(id)}
 		>
-			<Icono />
+			<!-- Con tres no cabe todo, y mandan los nombres. -->
+			{#if plegado || paneles.length < 3}<Icono />{/if}
 			{#if !plegado}{texto}{/if}
 		</button>
 	{/each}

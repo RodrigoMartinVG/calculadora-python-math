@@ -37,13 +37,36 @@ const CORRIENTES: [busca: string, sale: string][] = [
 	['contar palabras', 'Contar las palabras de un texto'],
 	['for', 'for y range'],
 	['raíz', 'raiz'],
+	// Lo que se echó en falta al usar la web a fondo.
+	['histograma', 'Ver cómo se reparten los datos: un histograma'],
+	['convertir texto a número', 'Pasar un texto a número'],
+	['invertir un texto', 'Dar la vuelta a un texto o a una lista'],
+	['quitar espacios', 'Quitar los espacios de los lados de un texto'],
+	['valor absoluto', 'Quitar el signo: el valor absoluto'],
+	['recursividad', 'Escribir una función recursiva'],
+	['complejidad', 'Comparar dos métodos cuando los datos crecen'],
+	['ordenar de mayor a menor', 'Ordenar de menor a mayor, o de mayor a menor'],
+	['porcentaje', 'Calcular un porcentaje'],
+	['pip install', 'Instalar o traer una librería: pip'],
+	['input', 'Pedir un dato a quien usa el programa: input'],
+	['pedir datos al usuario', 'Pedir un dato a quien usa el programa: input'],
+	['sangría', 'Leer un mensaje de error'],
+	['average', 'mean(datos)'],
+	['dictionary', 'Apuntar cosas por su nombre: un diccionario'],
+	['binary search', 'Búsqueda binaria'],
+	['derivative', 'Derivada numérica'],
+	['eigenvalues', 'Calcular los autovalores y los autovectores'],
+	['concatenar', 'Juntar texto y números'],
+	['[::-1]', 'Dar la vuelta a un texto o a una lista'],
+	['->', 'Explicar qué hace una función'],
 	// Con una letra de menos, o dos cambiadas.
 	['derivda', 'Derivar una fórmula'],
 	['matrzi inversa', 'Calcular el determinante y la inversa'],
 	// Por su nombre, lo primero.
 	['mcd', 'mcd'],
 	['numpy', 'numpy'],
-	['%', '%']
+	['%', '%'],
+	['[::-1]', 'lista[::-1]']
 ];
 
 test('las búsquedas corrientes encuentran lo suyo', async ({ request }) => {

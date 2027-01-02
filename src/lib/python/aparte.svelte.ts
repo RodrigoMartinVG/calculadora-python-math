@@ -15,7 +15,7 @@ export async function probar(codigo: string, archivos: Archivos): Promise<Result
 		const salida = await aparte.pedir('ejecutar', codigo, numero, archivos, tema.oscuro);
 		return { ...salida, estado: 'hecho', codigo, numero, archivos: {} };
 	} catch (error) {
-		return { estado: 'hecho', codigo, fallo: mensajeDe(error) };
+		return { estado: 'hecho', codigo, salida: aparte.impreso, fallo: mensajeDe(error) };
 	}
 }
 
@@ -36,7 +36,7 @@ export async function probarPrograma(codigo: string, archivos: Archivos = {}): P
 		};
 		return { ...salida, error, estado: 'hecho', codigo, archivos: {} };
 	} catch (error) {
-		return { estado: 'hecho', codigo, fallo: mensajeDe(error) };
+		return { estado: 'hecho', codigo, salida: aparte.impreso, fallo: mensajeDe(error) };
 	}
 }
 

@@ -231,4 +231,18 @@
 		max-width: none;
 		padding: 0;
 	}
+	/* En papel, lo que hay en la página y entero. */
+	@media print {
+		header {
+			display: none;
+		}
+		main {
+			max-width: none;
+			padding: 0;
+		}
+		.ventana {
+			display: block;
+			height: auto;
+		}
+	}
 </style>

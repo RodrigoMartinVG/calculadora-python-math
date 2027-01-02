@@ -77,22 +77,78 @@ dict {'a': 3}
 6 33 6
 ```
 
+## Pasar un texto a número
+
+Lo que llega de un archivo o se corta de una frase es texto, aunque se vean cifras. `int` lo convierte en un número entero y `float`, en uno con decimales. Una coma decimal hay que cambiarla antes por un punto.
+
+```python
+print(int("42") + 1)
+print(float("3.5") * 2)
+print(float("3,5".replace(",", ".")))
+print(str(42) + " kilos")
+```
+
+```salida
+43
+7.0
+3.5
+42 kilos
+```
+
+## Pedir un dato a quien usa el programa: input
+
+Aquí `input` no funciona: la web no puede parar Python a esperar lo que escriba el usuario. Pon el valor arriba, cámbialo y ejecuta otra vez.
+
+En tu ordenador, `input` hace la pregunta y espera. Siempre da un texto: para hacer cuentas, pásalo por `int` o `float`.
+
+```python
+# En tu ordenador: edad = int(input("¿Cuántos años tienes? "))
+edad = 34
+print("El año que viene,", edad + 1)
+```
+
+```salida
+El año que viene, 35
+```
+
+## Instalar o traer una librería: pip
+
+Aquí no hay que instalar nada. Las corrientes, como `numpy` o `pandas`, se descargan solas al ejecutar su `import`. Para otra, en Consulta está «Traer otra librería».
+
+En tu ordenador se instalan una vez, en la terminal: `pip install numpy`.
+
+```python
+import numpy as np
+
+print(np.sqrt(16))
+```
+
+```salida
+4.0
+```
+
 # Cuando algo falla
 
 ## Leer un mensaje de error
 
-Se empieza por la última línea: primero, la clase de error, y detrás, qué pasó. Las de arriba dicen dónde. La de más abajo es la línea que falló, y la de encima, quien la llamó.
+Dice primero la clase de error, y detrás, qué pasó. El laboratorio añade en qué línea y lo que suele ser.
+
+Fuera de aquí, Python escribe varias líneas, y se empieza por la última, que es esa. Las de arriba dicen dónde: la de más abajo es la línea que falló, y la de encima, quien la llamó.
 
 | Dice | Suele ser |
 |---|---|
 | `NameError` | Un nombre mal escrito, un bloque que falta por ejecutar, o algo que solo existe [dentro de una función](python#que-se-ve-dentro-y-fuera-de-una-funcion) |
 | `UnboundLocalError` | Dentro de una función se usa una variable [que aún no tiene valor ahí](python#cambiar-una-variable-de-fuera-desde-una-funcion) |
 | `SyntaxError` | Falta un paréntesis, unas comillas o los dos puntos |
-| `IndentationError` | Espacios de más o de menos al comienzo de una línea |
+| `IndentationError` | La sangría: hay espacios de más o de menos al comienzo de una línea |
 | `TypeError` | Dos cosas que no casan, porque son de [distinto tipo](python#saber-de-que-tipo-es-algo), o un dato de menos |
+| `AttributeError` | Detrás de un punto se pide algo que ese dato no tiene. Si habla de `NoneType`, una función no devolvió nada |
 | `ValueError` | El tipo está bien y el valor no: `int("hola")` |
 | `IndexError` y `KeyError` | Se pide una casilla o un nombre que no está |
 | `ZeroDivisionError` | Se divide entre 0 |
+| `RecursionError` | Una función se llama a sí misma y nunca llega al [caso que para](python#escribir-una-funcion-recursiva) |
+| `ModuleNotFoundError` | El nombre de la librería está mal, o hay que [traerla](python#instalar-o-traer-una-libreria-pip) |
+| `FileNotFoundError` | No hay un archivo que se llame así |
 
 ```python
 notas = [7, 9]
@@ -141,6 +197,47 @@ print(10 < n < 20)
 True
 False
 True
+```
+
+## Elegir o preguntar en una sola línea
+
+`A if pregunta else B` da una cosa o la otra, y cabe dentro de una cuenta. `all` dice si se cumplen todas, y `any`, si se cumple alguna. Las dos se paran en cuanto saben la respuesta.
+
+```python
+nota = 7
+print("aprobado" if nota >= 5 else "suspenso")
+
+notas = [7, 4, 9]
+print(all(n >= 5 for n in notas), any(n >= 9 for n in notas))
+print(0 <= nota <= 10)
+```
+
+```salida
+aprobado
+False True
+True
+```
+
+## Elegir según la forma de un dato: match
+
+Cada `case` describe una forma, y de paso le saca las piezas. `_` es cualquier otra cosa. Para comparar un valor con otro basta con `if`.
+
+```python
+def area(figura):
+    match figura:
+        case ["círculo", radio]:
+            return 3.14 * radio**2
+        case ["rectángulo", ancho, alto] if ancho > 0 and alto > 0:
+            return ancho * alto
+        case _:
+            return None
+
+
+print(area(["círculo", 2]), area(["rectángulo", 3, 4]), area(["punto"]))
+```
+
+```salida
+12.56 12 None
 ```
 
 ## Repetir algo un número de veces
@@ -289,7 +386,7 @@ print(lista[-1])
 
 ## Copiar una lista de verdad
 
-Con `=` no se copia: son dos nombres para la misma lista. Para una lista de listas hace falta `deepcopy`.
+Con `=` no se copia: son dos nombres para la misma lista. Se copia con `list(a)` o con `a[:]`. Para una lista de listas hace falta `deepcopy`.
 
 ```python
 from copy import deepcopy
@@ -404,6 +501,63 @@ print(parte, sobra)
 3 2
 ```
 
+## Escribir una función en una línea: lambda
+
+Sirve para una cuenta corta que se usa una sola vez, casi siempre para dársela a otra función. Antes de los dos puntos va lo que recibe, y después, lo que devuelve. Si se va a usar más veces, mejor `def`.
+
+```python
+notas = {"Ana": 7, "Leo": 9, "Eva": 4}
+print(sorted(notas, key=lambda nombre: notas[nombre]))
+print(max([3, -8, 5], key=lambda n: n * n))
+```
+
+```salida
+['Eva', 'Ana', 'Leo']
+-8
+```
+
+## Recibir cuantos datos quieran darle: el asterisco
+
+En la línea del `def`, `*numeros` los recoge todos juntos, y `**datos`, los que se dan con su nombre. Al llamar hacen lo contrario: reparten una lista o un diccionario.
+
+```python
+def suma(*numeros):
+    return sum(numeros)
+
+
+def ficha(**datos):
+    return datos
+
+
+v = [4, 5]
+print(suma(1, 2, 3), suma(*v), ficha(nombre="Ana", nota=7))
+print(*v, sep=" y ")
+```
+
+```salida
+6 9 {'nombre': 'Ana', 'nota': 7}
+4 y 5
+```
+
+## Explicar qué hace una función
+
+La primera línea, entre tres comillas, sale al pedir ayuda con `help`. Detrás de cada dato puede ir su tipo, y detrás de `->`, el de lo que devuelve. Son notas: Python no las comprueba.
+
+```python
+def media(notas: list[float]) -> float:
+    """La media de una lista que no esté vacía."""
+    return sum(notas) / len(notas)
+
+
+print(media([7, 8]))
+print(media.__doc__)
+```
+
+```salida
+7.5
+La media de una lista que no esté vacía.
+```
+
 ## Qué se ve dentro y fuera de una función
 
 Lo que se crea dentro de una función solo existe ahí, y desaparece cuando termina. De dentro sale lo que devuelve `return`. Desde dentro sí se puede leer lo de fuera.
@@ -463,9 +617,9 @@ No se pudo: cannot access local variable 'vueltas' where it is not associated wi
 1 ['una vuelta']
 ```
 
-## Una función que se llama a sí misma
+## Escribir una función recursiva
 
-Resuelve un caso más pequeño, y hay uno que ya no se llama. Sin ese caso no terminaría.
+Es una función que se llama a sí misma. Resuelve un caso más pequeño, y hay uno que ya no se llama. Sin ese caso no terminaría.
 
 ```python
 def factorial(n):
@@ -479,6 +633,65 @@ print(factorial(5))
 
 ```salida
 120
+```
+
+## Dar valores de uno en uno: yield
+
+Con `return` una función acaba. Con `yield` da un valor y se queda en pausa hasta que le piden otro. Así puede no tener final, y no hace falta guardar nada.
+
+Se recorre una sola vez: después está vacía. Lo mismo pasa con una lista escrita entre paréntesis, `(n * n for n in range(5))`.
+
+```python
+from itertools import islice
+
+
+def multiplos(n):
+    actual = n
+    while True:
+        yield actual
+        actual = actual + n
+
+
+print(list(islice(multiplos(7), 4)))
+for m in multiplos(30):
+    if m > 100:
+        print("El primero que pasa de 100:", m)
+        break
+```
+
+```salida
+[7, 14, 21, 28]
+El primero que pasa de 100: 120
+```
+
+## Añadirle algo a una función: la arroba
+
+Un decorador recibe una función y da otra, que hace lo mismo y algo más. Con `@contada` encima del `def`, el nombre pasa a ser la nueva. Python trae algunos: `@cache`, de `functools`, recuerda lo que ya se calculó.
+
+```python
+from functools import wraps
+
+
+def contada(f):
+    @wraps(f)  # conserva su nombre y su explicación
+    def nueva(*datos):
+        nueva.veces += 1
+        return f(*datos)
+
+    nueva.veces = 0
+    return nueva
+
+
+@contada
+def fib(n):
+    return n if n < 2 else fib(n - 1) + fib(n - 2)
+
+
+print(fib(10), "en", fib.veces, "llamadas")
+```
+
+```salida
+55 en 177 llamadas
 ```
 
 ## Avisar de un dato que no sirve
@@ -521,6 +734,36 @@ print([en_numero(x) for x in ["3.5", "siete", "12"]])
 
 ```salida
 [3.5, None, 12.0]
+```
+
+## Hacer algo siempre, falle o no: finally y with
+
+Lo de `finally` se ejecuta al salir, vaya bien o mal. `with` es la forma corta: lo que hay que cerrar se cierra solo, como un archivo. Para escribir un `with` propio, lo que va antes de `yield` se hace al entrar, y lo de `finally`, al salir.
+
+```python
+from contextlib import contextmanager
+
+
+@contextmanager
+def tarea(nombre):
+    print("Empieza", nombre)
+    try:
+        yield
+    finally:
+        print("Acaba", nombre)
+
+
+try:
+    with tarea("la cuenta"):
+        print(1 / 0)
+except ZeroDivisionError:
+    print("No se pudo")
+```
+
+```salida
+Empieza la cuenta
+Acaba la cuenta
+No se pudo
 ```
 
 # Objetos
@@ -583,6 +826,55 @@ print(uno)
 ```salida
 True
 Libro(titulo='Momo', paginas=304, notas=['releer'])
+```
+
+## Pedir una cuenta como si fuera un dato
+
+Con `@property` encima, una función de la clase se pide sin paréntesis. Se calcula cada vez, así que no se queda atrás cuando cambia lo demás.
+
+```python
+class Rectangulo:
+    def __init__(self, ancho, alto):
+        self.ancho = ancho
+        self.alto = alto
+
+    @property
+    def area(self):
+        return self.ancho * self.alto
+
+
+r = Rectangulo(3, 4)
+r.ancho = 10
+print(r.area)
+```
+
+```salida
+40
+```
+
+## Cerrar la lista de opciones: Enum
+
+Dice qué valores puede tener algo, y ninguno más. Con un texto, una errata no da ningún error. Con `Enum`, Python avisa de que ese nombre no existe.
+
+```python
+from enum import Enum
+
+
+class Palo(Enum):
+    OROS = 1
+    COPAS = 2
+    ESPADAS = 3
+    BASTOS = 4
+
+
+carta = Palo.COPAS
+print(carta == Palo.COPAS, carta.name, carta.value)
+print([palo.name for palo in Palo])
+```
+
+```salida
+True COPAS 2
+['OROS', 'COPAS', 'ESPADAS', 'BASTOS']
 ```
 
 ## Que entienda +, == y los demás signos
@@ -657,7 +949,7 @@ en menos de 10 segundos: True
 
 ## Comparar dos métodos cuando los datos crecen
 
-Si al doblar los datos el tiempo se dobla, crece igual que ellos. Si se multiplica por cuatro, mucho más.
+Si al doblar los datos el tiempo se dobla, crece igual que ellos. Si se multiplica por cuatro, mucho más. A eso se le llama la complejidad de un algoritmo.
 
 ```python
 import time

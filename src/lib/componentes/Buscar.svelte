@@ -96,6 +96,61 @@
 				: []
 		)
 	);
+	/** Las pantallas, y lo que se hace en ellas y nadie busca por su nombre. */
+	const PANTALLAS = (
+		[
+			[
+				'Aprender',
+				'Las fichas, en orden',
+				'temario, recorrido, etapas, fichas, estudiar',
+				'/aprender'
+			],
+			[
+				'Calculadora',
+				'Cuentas escritas como en papel, con sus pasos',
+				'calcular, cuentas, operaciones',
+				'/calculadora'
+			],
+			[
+				'Laboratorio',
+				'Python, en cuadernos',
+				'cuadernos, bloques, programar, ejecutar código, editor',
+				'/laboratorio'
+			],
+			[
+				'Consulta',
+				'Cómo se hace cada cosa, y qué hace cada librería',
+				'ayuda, documentación, recetas, librerías',
+				'/consulta'
+			],
+			[
+				'Copia de seguridad',
+				'Bajar todo lo tuyo, o recuperarlo. En el laboratorio, debajo de tus archivos',
+				'exportar, importar, guardar mis cuadernos, respaldo, backup, avance',
+				'/laboratorio'
+			],
+			[
+				'Bajar un cuaderno',
+				'En el laboratorio, en el «•••» que hay junto a su nombre',
+				'exportar, descargar, guardar el cuaderno, jupyter, ipynb, colab',
+				'/laboratorio'
+			],
+			[
+				'Ver un código paso a paso',
+				'En el laboratorio, con el botón de los pies que tiene cada bloque',
+				'depurar, depurador, debug, debugger, línea a línea',
+				'/laboratorio'
+			]
+		] as const
+	).map(([texto, de, claves, ruta]) => ({
+		id: `pantalla/${texto}`,
+		texto,
+		que: 'Pantalla',
+		de,
+		claves,
+		nombres: [] as string[],
+		ir: () => goto(resolve(ruta))
+	}));
 	/** Lo que se hace en los dos sitios sale una vez: en el laboratorio, con lo que ya hay en él. */
 	const cuentas = $derived(
 		(enLaboratorio
@@ -134,6 +189,7 @@
 			nombres: [] as string[],
 			ir: () => goto(resolve('/tour'))
 		},
+		...PANTALLAS,
 		...contenido.tour.map(({ id, titulo, idea }) => ({
 			id: `tour/${id}`,
 			texto: titulo,

@@ -200,14 +200,14 @@ export class Grabacion {
 		if (paso.linea !== linea || paso.vuelve !== undefined || acaba(paso)) return false;
 		return this.lugarDe(k).codigo === codigo;
 	}
-	/** Donde se para la próxima vez: en una línea marcada o en una expresión con marca. Si no, al final. */
+	/** Donde se para la próxima vez: en una línea marcada o en una expresión con marca. */
 	hastaLaMarca(i: number, lineas: Record<string, number[]>, vigiladas: number[]) {
 		for (let k = i + 1; k < this.pasos.length; k++) {
 			const { codigo } = this.lugarDe(k);
 			if (lineas[codigo]?.some((linea) => this.#llega(k, codigo, linea))) return k;
 			if (vigiladas.some((cual) => this.#salta(k, cual))) return k;
 		}
-		return this.pasos.length - 1;
+		return null;
 	}
 	/** Una condición salta cuando pasa a cumplirse. Lo demás, cuando cambia. */
 	#salta(k: number, cual: number) {

@@ -25,7 +25,15 @@
 	let escrito = $state(MIS_FUNCIONES in almacen.archivos ? '' : MIS_FUNCIONES);
 	let nombres = $state<string[]>([]);
 	let fallo = $state('');
-	let hecho = $state<{ archivo: string; texto: string; antes: string | null; codigo: string }>();
+	let hecho = $state<{
+		archivo: string;
+		texto: string;
+		antes: string | null;
+		despues: string;
+		codigo: string;
+	}>();
+	/** Si después se ha escrito algo en el archivo, deshacerlo lo borraría. */
+	const sigueIgual = $derived(!!hecho && almacen.archivos[hecho.archivo] === hecho.despues);
 
 	onMount(async () => {
 		try {
@@ -59,7 +67,7 @@
 				partes.push(
 					`Usa ${r.faltan.join(', ')}, que solo existe en el cuaderno. En el archivo también hay que definirlo.`
 				);
-			hecho = { archivo, texto: partes.join(' '), antes, codigo };
+			hecho = { archivo, texto: partes.join(' '), antes, despues: r.contenido, codigo };
 		} catch (error) {
 			fallo = mensajeDe(error);
 		}
@@ -79,7 +87,9 @@
 			<button type="button" onclick={() => hecho && mesa.abrirArchivo(hecho.archivo)}>
 				Ver el archivo
 			</button>
-			<button type="button" class="discreto" onclick={deshacer}>Deshacer</button>
+			{#if sigueIgual}
+				<button type="button" class="discreto" onclick={deshacer}>Deshacer</button>
+			{/if}
 			<button type="button" class="discreto" onclick={alCerrar}>Cerrar</button>
 		</div>
 	{:else}
