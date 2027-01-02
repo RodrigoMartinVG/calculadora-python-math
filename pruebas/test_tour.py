@@ -633,3 +633,34 @@ def test_lo_que_se_dice_al_encontrar_y_contar():
     assert cambiando("cruzar", "ana - eva", "eva - ana")[-1] == "['viernes']"
     assert ejecutar("print({1, 2} & {2} == {2} & {1, 2}, {1} | {2} == {2} | {1})") == "True True"
     assert ejecutar('print({"pan": 2}[0])') == "KeyError: 0"
+
+
+def test_lo_que_se_dice_de_las_que_se_llaman_a_si_mismas():
+    # Del 1 pasa al -1 y se salta el 0.
+    impar = de("llamarse", "solucion").replace("cuenta_atras(6)", "cuenta_atras(5)")
+    assert "RecursionError" in ejecutar(impar)
+    assert ejecutar(impar.replace("n == 0", "n <= 0")).splitlines() == ["5", "3", "1", "ya"]
+    assert "RecursionError" in ejecutar(de("no-para", "solucion").replace("suma(4)", "suma(5000)"))
+    assert sys.getrecursionlimit() >= 1000
+    assert cambiando("usar-lo-que-devuelve", "return 1", "return 0") == ["0"]
+    # La que sobra se olvida del primero, y da el último.
+    assert cambiando("usar-lo-que-devuelve/2", "max(v[0], resto)", "resto") == ["2"]
+    assert cambiando("cajas", "[40, [50]]", "[[40], [[50]]]") == ["150"]
+
+
+def test_lo_que_se_dice_cuando_algo_no_sale():
+    assert ejecutar(de("dos-criterios", "python")).splitlines() == ["7 eva", "7 ana", "9 ivo"]
+    al_reves = cambiando(
+        "dos-criterios", "key=lambda x: (-x[1], x[0])", "key=lambda x: (x[1], x[0]), reverse=True"
+    )
+    assert al_reves == ["9 ivo", "7 eva", "7 ana"]
+    # El mayor, mirado vuelta a vuelta: en la última pierde el 9.
+    assert por_vueltas(de("mirar-por-dentro", "python"), ["x", "m"], {}) == [
+        ["3", "3"],
+        ["9", "9"],
+        ["5", "5"],
+    ]
+    assert ejecutar(
+        de("funcion-dato/2", "solucion").replace("mas_tres, 10", "mas_tres(10), 10")
+    ).startswith("TypeError: 'int' object is not callable")
+    assert list(map(abs, [3, -4])) == [3, 4]

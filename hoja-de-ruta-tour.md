@@ -4,7 +4,7 @@ Python desde cero, en bloques cortos, y por dónde va. Las demás hojas están e
 
 **Última actualización:** 2 de enero de 2027
 
-**Avance: 12 de 16**
+**Avance: 13 de 16**
 
 ## Para qué
 
@@ -116,14 +116,18 @@ Hasta aquí el tour enseña cada idea y pide una cosa. Falta practicarla, y falt
   - [x] Agrupar, dar la vuelta y meter un diccionario en otro, hasta el índice de un libro
   - [x] Cruzar dos conjuntos sale de «Conjuntos» y tiene su página
   - [x] Diez páginas con tres tareas: siete nuevas y tres de «Encontrar y contar»
-- [ ] **T13. «Funciones que se llaman a sí mismas»,** siete páginas, ordenar por dos cosas y qué hacer cuando algo no sale. Con ella está ya todo lo que usan las fichas
+- [x] **T13. «Funciones que se llaman a sí mismas»,** siete páginas, ordenar por dos cosas y qué hacer cuando algo no sale. Con ella está ya todo lo que usan las fichas. Es la [entrega 62](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/75)
+  - [x] Ir, volver y saber parar, hasta contar lo que hay en cajas dentro de cajas
+  - [x] Ordenar por dos cosas a la vez
+  - [x] Un error que viene de lejos, y mirar por dentro lo que no falla pero sale mal
+  - [x] Cinco páginas con tres tareas: tres nuevas y dos de «Funciones que usan funciones»
 - [ ] **T14. «Familias de objetos»,** nueve páginas
 - [ ] **T15. «Lo que ya viene hecho»,** siete páginas, tres de archivos y tres sueltas
 - [ ] **T16. Volver sobre lo visto.** Un repaso mezclado al acabar cada parte, y en Aprender, qué bloques le vienen bien a cada etapa
 
 ## Las páginas
 
-Son 126 páginas en 15 bloques.
+Son 136 páginas en 16 bloques.
 
 | Bloque | Páginas |
 |---|---|
@@ -138,10 +142,11 @@ Son 126 páginas en 15 bloques.
 | **9. Encontrar y contar** | Partir un texto · un diccionario · lo que no está · contar · parejas · con su número, o dos a la vez · conjuntos · cruzar dos conjuntos · desde cero: la que más se repite |
 | **10. Diccionarios que guardan más** | Una lista en cada clave · la que se crea sola · un diccionario en una línea · darle la vuelta · uno dentro de otro · qué puede ser una clave · cambiarlo mientras lo recorres · desde cero: el índice de un libro |
 | **11. Datos de verdad** | Un archivo · línea a línea · intentarlo · el que se lo traga todo · avisar tú · tu propio archivo de funciones · desde cero: las notas de la clase |
-| **12. Funciones que usan funciones** | Una función también es un dato · sin ponerle nombre · ordenar por lo que quieras · una función que hace otra · recordar lo ya calculado · de uno en uno · lo que se gasta al usarlo · desde cero: el signo Σ |
-| **13. Tus propios objetos** | Ya usabas objetos · tu propia clase · que sepa enseñarse · que se pueda sumar · iguales, pero no para Python · lo mismo, con menos · una cuenta que parece un dato · un objeto hecho de otros · desde cero: un vector |
-| **14. Que te puedas fiar** | Qué casos probar · la prueba que no prueba nada · pruebas con nombre · decir qué hace · que se lea de un vistazo · desde cero: que pasen estas pruebas |
-| **15. Cosas que verás por ahí** | Números bien colocados · el `if` del final · preguntas en una línea · todos los datos que quieras · lo de la arroba · tu propio `with` · buscar por la forma · según la forma del dato · una lista cerrada de opciones · letras y bytes |
+| **12. Funciones que se llaman a sí mismas** | Llamarse a sí misma · ir y volver · la que no para nunca · usar lo que devuelve · dos llamadas · cajas dentro de cajas · desde cero: lo más hondo |
+| **13. Funciones que usan funciones** | Una función también es un dato · sin ponerle nombre · ordenar por lo que quieras · ordenar por dos cosas · una función que hace otra · recordar lo ya calculado · de uno en uno · lo que se gasta al usarlo · desde cero: el signo Σ |
+| **14. Tus propios objetos** | Ya usabas objetos · tu propia clase · que sepa enseñarse · que se pueda sumar · iguales, pero no para Python · lo mismo, con menos · una cuenta que parece un dato · un objeto hecho de otros · desde cero: un vector |
+| **15. Que te puedas fiar** | Qué casos probar · la prueba que no prueba nada · pruebas con nombre · un error que viene de lejos · mirar por dentro · decir qué hace · que se lea de un vistazo · desde cero: que pasen estas pruebas |
+| **16. Cosas que verás por ahí** | Números bien colocados · el `if` del final · preguntas en una línea · todos los datos que quieras · lo de la arroba · tu propio `with` · buscar por la forma · según la forma del dato · una lista cerrada de opciones · letras y bytes |
 
 Lo que queda fuera: las librerías, que ya están en Consulta, y los hilos, los entornos y los paquetes, que no se pueden probar en la web.
 
