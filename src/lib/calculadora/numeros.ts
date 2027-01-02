@@ -300,10 +300,11 @@ export const CON_UNA: Operacion[] = [
 		codigo: (d) => ({
 			trae: [
 				'from itertools import islice',
-				'from sympy.ntheory.continued_fraction import (',
-				'    continued_fraction_convergents,',
-				'    continued_fraction_iterator,',
-				')'
+				// En una sola cadena: las líneas se ordenan, y esta no se puede partir.
+				`from sympy.ntheory.continued_fraction import (
+    continued_fraction_convergents,
+    continued_fraction_iterator,
+)`
 			],
 			lineas: [
 				`cifras = list(islice(continued_fraction_iterator(${n(d)}), 10))`,
