@@ -28,6 +28,7 @@ Un bloque no es una lista de piezas del lenguaje. Eso es un índice, y hasta la 
 |---|---|---|---|
 | **Empezar** | Las primeras órdenes | ¿Qué es un programa? | Convierte segundos en minutos y segundos |
 | | Decidir y repetir | ¿Cómo hace mil cosas un programa de seis líneas? | Dice en cuántos meses ahorras 200 |
+| | Bucles dentro de bucles | ¿Y si en cada vuelta hay que dar más vueltas? | Escribe la tabla de multiplicar |
 | | Tus propias funciones | ¿Cómo se usa otra vez lo que ya has escrito? | Encuentra números primos |
 | **Trabajar con datos** | Muchos datos a la vez | ¿Y si no es un número, sino cien? | Resume las temperaturas de una semana |
 | | Encontrar y contar | ¿Cómo encuentras algo sin mirarlo todo? | Cuenta las palabras de un texto |
@@ -40,7 +41,7 @@ Un bloque no es una lista de piezas del lenguaje. Eso es un índice, y hasta la 
 - **Las páginas comparten el programa siempre que se puede.** Así no hay que entender un ejemplo nuevo cada vez. Cuando una idea necesita el suyo, es más corto.
 - **Una página es la trampa:** un código que parece bien y falla.
 - **Lo que se pide sube poco a poco:** adivinar, cambiar, arreglar y, en la última, escribir desde cero.
-- **Cada bloque vale aunque no se siga.** Tiene entre seis y nueve páginas.
+- **Cada bloque vale aunque no se siga.** Tiene entre seis y diez páginas.
 - **Nunca van juntas una sintaxis difícil y una matemática difícil.**
 - **Las sueltas son diez como mucho.** Son las que más se ven en código ajeno, de la más corriente a la menos. Si entra una, sale otra.
 

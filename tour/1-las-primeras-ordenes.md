@@ -87,7 +87,7 @@ id: nombres
 idea: Un valor se guarda con un nombre, y después se usa por su nombre.
 mas: python#cambiar-dos-variables-entre-si
 
-A ese nombre se le llama variable. El signo `=` no dice que dos cosas sean iguales. Da una orden: calcula lo de la derecha y guárdalo con este nombre.
+Se le llama variable. El signo `=` no dice que dos cosas sean iguales. Da una orden: calcula lo de la derecha y guárdalo con este nombre.
 
 Por eso la tercera línea no es un disparate: `segundos` pasa a ser lo que sobra, y el valor de antes se pierde. Con una coma, `print` enseña dos cosas seguidas.
 
@@ -155,6 +155,117 @@ monedas = 20
 monedas = monedas - 5
 monedas = monedas * 2
 print(monedas)
+```
+
+## El orden de una cuenta
+
+id: orden
+idea: Python multiplica y divide antes de sumar y restar, como en el colegio.
+
+Primero van las potencias. Después, `*`, `/`, `//` y `%`. Al final, `+` y `-`. Entre dos que van a la vez, primero la de la izquierda.
+
+Los paréntesis mandan: lo que llevan dentro se hace antes. Si dudas, ponlos. A veces sobran, pero no estorban, y quien lea el programa tampoco tendrá que dudar.
+
+```python
+precio = 10
+envio = 3
+print(precio + envio * 2)
+print((precio + envio) * 2)
+```
+
+```salida
+16
+26
+```
+
+```adivina
+pide: Sin ejecutarlo: ¿qué sale en la segunda línea?
+opciones: 16 | 23 | 26
+bien: Los paréntesis suman primero: dos veces 13. Sin ellos se multiplica antes, y solo se dobla el envío.
+```
+
+### 2
+
+```python
+ana = 7
+eva = 9
+media = ana + eva / 2
+print(media)
+```
+
+```salida
+11.5
+```
+
+```cambia
+pide: La media de 7 y 9 es 8, y salen 11.5. Arréglalo.
+da: 8
+sin: 8
+pista: Primero hay que sumar las dos notas, y después repartir la suma entre 2.
+bien: No falló: dio un número que parece bueno. Por eso conviene probar con una cuenta que sepas hacer a mano.
+```
+
+```solucion
+ana = 7
+eva = 9
+media = (ana + eva) / 2
+print(media)
+```
+
+### 3
+
+```python
+f = 212
+```
+
+```escribe
+pide: Para pasar de grados Fahrenheit a centígrados se restan 32, se multiplica por 5 y se divide entre 9. Escríbelo debajo.
+pista: En una sola línea, la resta va entre paréntesis. También puedes hacerlo en tres líneas, una por paso.
+bien: El agua hierve a 212 de los suyos, que son 100 de los nuestros. Sin los paréntesis, lo que se multiplicaría es el 32.
+```
+
+```casos
+f = 212 => 100
+f = 32 => 0
+f = 50 => 10
+```
+
+```solucion
+f = 212
+print((f - 32) * 5 / 9)
+```
+
+## Decimales que no son exactos
+
+id: decimales
+idea: Un número con decimales se guarda casi exacto, y a veces se nota.
+mas: numeros#comparar-numeros-con-decimales
+
+El ordenador escribe los números con ceros y unos. Así, 0.1 no se acaba nunca, como le pasa a un tercio en 0.3333…, y se guarda hasta donde cabe. Al sumar, el trocito que falta puede asomar.
+
+No es un fallo de Python: pasa en casi todos los lenguajes. Para enseñar un resultado basta con redondearlo. `round(8.333, 1)` lo deja en 8.3.
+
+```python
+total = 0.1 + 0.2
+print(total)
+```
+
+```salida
+0.30000000000000004
+```
+
+```cambia
+pide: Ejecútalo y mira el final del número. Después redondéalo a dos decimales, para que salga `0.3`.
+da: 0.3
+con: round
+sin: 0.3
+pista: Dentro del `print` va `round(total, 2)`: el número y cuántos decimales quieres.
+bien: Con dinero se suele contar en céntimos. Son enteros, y un entero es siempre exacto.
+```
+
+```solucion
+total = 0.1 + 0.2
+print(round(total, 2))
 ```
 
 ## Textos con valores dentro

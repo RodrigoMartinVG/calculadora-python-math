@@ -12,7 +12,7 @@ Cada parte tiene su hoja. Las dos primeras están enteras, y el tour se está ha
 |---|---|---|
 | **Aprender**, en esta misma | Aprender a programar con 91 algoritmos | 91 de 91 fichas, por revisar |
 | [**La calculadora**](hoja-de-ruta-calculadora.md) | Tener un resultado sin buscar cómo se escribe | 10 de 10 |
-| [**El tour de Python**](hoja-de-ruta-tour.md) | Python desde cero, en bloques cortos | 9 de 16 |
+| [**El tour de Python**](hoja-de-ruta-tour.md) | Python desde cero, en bloques cortos | 10 de 16 |
 
 **Lo que sigue:** el tour, de la T10 a la T16: más práctica en lo que ya está y ocho bloques con lo que faltaba. Mientras tanto, lo que encuentres al usar la Calculadora y Aprender se corrige en cuanto lo digas.
 
@@ -45,6 +45,7 @@ Cada parte tiene su hoja. Las dos primeras están enteras, y el tour se está ha
   - [x] La calculadora, con más de mil cuentas de todas las áreas: 36 cosas corregidas, y cada una con su prueba
   - [x] El laboratorio, Consulta y el buscador: nada se pierde al borrar, lo que imprime sale al momento, los errores de cada día se explican y las búsquedas corrientes encuentran lo suyo
 - [x] [Entrega 58](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/71). **El tour: tres tareas por idea.** Es la T9 de [el tour](hoja-de-ruta-tour.md#más-hondo): practicar lo que más se usa, ordenar líneas, seguir un bucle y ver cualquier código paso a paso
+- [x] [Entrega 59](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/72). **El tour: bucles dentro de bucles.** Es la T10: nueve páginas hasta la tabla de multiplicar, y cuatro más en los dos primeros bloques
 
 ## Bloque 4. Simular y analizar
 
