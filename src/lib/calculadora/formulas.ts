@@ -11,18 +11,47 @@ import {
 	type Operacion,
 	type Respuesta
 } from './operacion.ts';
-import { letras, type Nodo } from './papel.ts';
+import { valor } from './numeros.ts';
+import { letras, todos, type Nodo } from './papel.ts';
+import {
+	aTrozos,
+	ASINTOTAS,
+	dibujo,
+	dibujoMarcado,
+	EN_LA_JUNTA,
+	enPapel,
+	EXISTE,
+	EXTREMOS,
+	f,
+	LOS_TROZOS,
+	noEsDeUna,
+	sinLetras,
+	solaDeUnTrozo,
+	suyas,
+	trozoDe,
+	una
+} from './funcion.ts';
+import {
+	codigoDeCeros,
+	divisores,
+	leerSoluciones,
+	otrosCeros,
+	preguntaDominio,
+	type Busca
+} from './resolver.ts';
 
-const una = ({ formulas }: Datos) => formulas[0]!;
-const f = (d: Datos) => una(d).nombre;
-const enPapel = (d: Datos) => latex(una(d).nodo);
+/** Las que pueden tener una esquina o un salto. `sympy` las deriva igual, también ahí. */
+const CON_PICOS = /\b(Abs|sign|floor|ceiling|Max|Min)\b/;
 const entreParentesis = (d: Datos) =>
 	/^(mas|resta|menos)$/.test(una(d).nodo.que) ? `\\left(${enPapel(d)}\\right)` : enPapel(d);
-const suyas = (d: Datos) => letras(...d.formulas.map(({ nodo }) => nodo));
-const sinLetras = (d: Datos) => (suyas(d).length ? '' : `${f(d)} no tiene ninguna letra.`);
 const esInfinito = (nodo: Nodo): boolean =>
 	nodo.que === 'menos' ? esInfinito(nodo.de) : nodo.que === 'constante' && nodo.nombre === 'oo';
 
+/** Puede tener una esquina en el punto, y por cada lado salir otro desarrollo. */
+const conEsquina = (d: Datos) => {
+	const escrita = new Escritor().escribir(una(d).nodo);
+	return CON_PICOS.test(escrita) || /sqrt\([^()]*\*\*2\)/.test(escrita);
+};
 /** Una cuenta y, si cambia, la misma ya simplificada. */
 const ySimple = (cuenta: string, nombre: string) => ({
 	de: ['simplify'],
@@ -40,67 +69,34 @@ const sinResolver = (lectura: Lectura, que: string) =>
 /** Lo que no da un número: se divide entre 0, o va dando vueltas. */
 const sinNumero = (lectura: Lectura) => /\b(zoo|nan)\b/.test(textoDe(lectura));
 /** La que se escribe igual que entró. */
-const igual = (d: Datos, lectura: Lectura, dicho: string) =>
+const seQuedaIgual = (d: Datos, lectura: Lectura) =>
 	latex(una(d).nodo).replaceAll(/\s|\\left|\\right/g, '') ===
-	(parte(lectura).formula ?? '').replaceAll(/\s|\\left|\\right|\{(?=\\left)|(?<=\))\}/g, '')
-		? [dicho]
-		: [];
+	(parte(lectura).formula ?? '').replaceAll(/\s|\\left|\\right|\{(?=\\left)|(?<=\))\}/g, '');
+const igual = (d: Datos, lectura: Lectura, dicho: string) =>
+	seQuedaIgual(d, lectura) ? [dicho] : [];
+/** Con una división o una raíz, `simplify` a veces no ve que se puede quitar. */
+const SE_PUEDE_MAS = /\/|sqrt/;
 
 const LOGARITMO = 'Donde lo de dentro de un logaritmo es negativo, vale con su valor absoluto.';
 const CONSTANTE = 'Más una constante: si le sumas cualquier número, también vale.';
-const DESDE = [-10, 10] as const;
 /** La letra de lo que hay desde un punto. Casi siempre, h. */
 const pasoDe = (d: Datos) => (suyas(d).includes('h') ? 't' : 'h');
+/** Lleva un número negativo elevado a la letra: `(-1)^n`. */
+const cambiaDeSigno = (d: Datos) =>
+	[...todos(una(d).nodo)].some(
+		(nodo) =>
+			nodo.que === 'elevado' && (valor(nodo.a)?.[0] ?? 0n) < 0n && letras(nodo.b).includes(d.x)
+	);
+/** Si el primero es mayor que el último. Con letras o con ∞ no se sabe, y no se dice nada. */
+const alReves = ({ campos: { a, b } }: Datos) => {
+	const [desde, hasta] = [a && valor(a), b && valor(b)];
+	return desde && hasta && desde[0] * hasta[1] > hasta[0] * desde[1]
+		? 'Va de menor a mayor: el primer número es mayor que el segundo.'
+		: '';
+};
 /** De una gráfica no hay nada que leer. */
 const sinMas = (): Respuesta => ({ partes: [], notas: [] });
 
-/** Busca dónde cruza el cero, con decimales: para lo que no se sabe despejar. */
-const ceroACero = (d: Datos) => {
-	const x = variable(d.x);
-	const [a, b] = DESDE;
-	return {
-		de: ['lambdify', 'nsolve'],
-		trae: ['from itertools import pairwise', 'from numpy import linspace'],
-		lineas: [
-			`altura = lambdify(${x}, ${f(d)})`,
-			'# Entre dos puntos seguidos en los que cambia de signo hay un cero.',
-			`puntos = linspace(${a}, ${b}, 2000)`,
-			'cruces = [(a, b) for a, b in pairwise(puntos) if altura(a) * altura(b) < 0]',
-			`ceros = [nsolve(${f(d)}, ${x}, cruce, solver="bisect", verify=False) for cruce in cruces]`,
-			'# También cambia de signo al saltar de −∞ a ∞, y eso no es un cero.',
-			`[cero for cero in ceros if abs(${f(d)}.subs(${x}, cero)) < 1e-6]`
-		]
-	};
-};
-
-/** Por lo que se divide en un cociente de polinomios. Nada, si hay algo más que polinomios. */
-function divisores(nodo: Nodo): Nodo[] | null {
-	const de = (...suyos: Nodo[]) => {
-		const todos = suyos.map(divisores);
-		return todos.every((uno) => uno !== null) ? todos.flat() : null;
-	};
-	switch (nodo.que) {
-		case 'numero':
-		case 'letra':
-			return [];
-		case 'menos':
-			return de(nodo.de);
-		case 'mas':
-		case 'resta':
-		case 'por':
-			return de(nodo.a, nodo.b);
-		case 'entre':
-			return de(nodo.a, nodo.b)?.concat(nodo.b) ?? null;
-		case 'elevado': {
-			const suyos = divisores(nodo.a);
-			if (nodo.b.que === 'numero' && /^\d+$/.test(nodo.b.texto)) return suyos;
-			const alReves = nodo.b.que === 'menos' && nodo.b.de.que === 'numero';
-			return alReves && suyos ? [...suyos, nodo.a] : null;
-		}
-		default:
-			return null;
-	}
-}
 /** Los puntos donde se dividía entre 0 y que al simplificar ya no se ven: el 1 de (x² − 1)/(x − 1). */
 function perdidos(d: Datos) {
 	const suyos = (divisores(una(d).nodo) ?? []).filter((nodo) => letras(nodo).length);
@@ -108,13 +104,19 @@ function perdidos(d: Datos) {
 	const x = variable(suyas(d)[0]!);
 	const entre = suyos.map((nodo) => new Escritor().escribir(nodo)).join(', ');
 	const ceros = `{r for uno in [${entre}] for p in [numer(together(uno))] if p.has(${x}) for r in real_roots(p)}`;
-	const sigue = `abs(denom(together(simplify(${f(d)}))).subs(${x}, r).evalf()) > 1e-9`;
+	const sigue = `abs(denom(cancel(simplify(${f(d)}))).subs(${x}, r).evalf()) > 1e-9`;
 	const escrito = 'str(r) if r.is_rational else f"≈ {float(r):.6g}"';
 	return {
-		de: ['denom', 'numer', 'real_roots', 'simplify', 'together'],
+		de: ['cancel', 'denom', 'numer', 'real_roots', 'simplify', 'together'],
 		expresion: `" y ".join(${escrito} for r in sorted(${ceros}) if ${sigue})`
 	};
 }
+const ceroDe = (d: Datos): Busca => ({
+	nombre: f(d),
+	resta: f(d),
+	nodos: [una(d).nodo],
+	x: d.x
+});
 const sinEsos = (d: Datos, puntos: string | null) => {
 	const suyos = /^'(.+)'$/.exec(puntos ?? '')?.[1]?.replaceAll('-', '−');
 	return suyos
@@ -122,6 +124,7 @@ const sinEsos = (d: Datos, puntos: string | null) => {
 		: [];
 };
 
+const YA_ESTABA = 'sympy no la deja más corta.';
 const SIMPLIFICAR: Operacion = {
 	id: 'simplificar',
 	texto: 'Simplificar',
@@ -130,18 +133,71 @@ const SIMPLIFICAR: Operacion = {
 	codigo: (d) => ({ de: ['simplify'], lineas: [`simplify(${f(d)})`] }),
 	enunciado: enPapel,
 	pregunta: perdidos,
+	otra: ({ lectura }, d) =>
+		lectura && SE_PUEDE_MAS.test(new Escritor().escribir(una(d).nodo)) && seQuedaIgual(d, lectura)
+			? {
+					de: ['cancel', 'factor'],
+					lineas: [
+						'# simplify la deja igual. Se prueba a dividir y a sacar factores, y vale la más corta.',
+						`formas = [${f(d)}, cancel(${f(d)}), factor(${f(d)}, deep=True)]`,
+						'min(formas, key=lambda una: len(str(una)))'
+					]
+				}
+			: null,
 	leer: (lectura, d, puntos) =>
 		sinNumero(lectura)
 			? frase('No tiene valor: se divide entre 0.')
 			: sola(
 					lectura,
-					...(suyas(d).length ? igual(d, lectura, 'Ya estaba simplificada.') : []),
+					...(suyas(d).length ? igual(d, lectura, YA_ESTABA) : []),
 					...sinEsos(d, puntos)
 				)
 };
 
+const CEROS: Operacion = {
+	id: 'ceros',
+	texto: 'Dónde vale cero',
+	busca: ['Dónde vale cero una función', 'raíces de un polinomio'],
+	titulo: (d) => `Dónde vale cero ${f(d)}`,
+	no: sinLetras,
+	pregunta: (d) => preguntaDominio(ceroDe(d)),
+	codigo: (d, _, dominio) => codigoDeCeros(ceroDe(d), dominio),
+	otra: (dado, d) => otrosCeros(ceroDe(d), dado),
+	enunciado: (d) => `${enPapel(d)} = 0`,
+	leer: (lectura, d) =>
+		leerSoluciones(lectura, d.x, {
+			siempre: 'Vale cero siempre.',
+			nunca: 'Nunca vale cero, con números reales.',
+			varias: suyas(d).length > 1
+		})
+};
+
+const TODO: Operacion = {
+	id: 'todo',
+	texto: 'Ver todo',
+	busca: ['Estudiar una función', 'analizar, ver todo, dominio, ceros, asíntotas'],
+	titulo: (d) => `Todo sobre ${f(d)}`,
+	no: noEsDeUna,
+	junta: (d) => [
+		{
+			que: 'Simplificada',
+			nombre: 'simple',
+			operacion: SIMPLIFICAR,
+			sobra: ({ notas }) => notas.includes(YA_ESTABA)
+		},
+		{ nombre: 'existe', operacion: EXISTE },
+		{ nombre: 'donde_es_cero', operacion: CEROS },
+		{ que: 'Sube y baja', nombre: 'extremos', operacion: EXTREMOS },
+		...(aTrozos(d) ? [] : [{ nombre: 'verticales, rectas', operacion: ASINTOTAS }])
+	],
+	remate: (dieron, d) => dibujoMarcado(d, dieron),
+	codigo: () => ({ lineas: [] }),
+	enunciado: (d) => `${f(d)} = ${enPapel(d)}`
+};
+
 export const CON_UNA: Operacion[] = [
 	SIMPLIFICAR,
+	TODO,
 	{
 		id: 'desarrollar',
 		texto: 'Desarrollar',
@@ -174,7 +230,15 @@ export const CON_UNA: Operacion[] = [
 			lineas: ySimple(`diff(${f(d)}, ${variable(d.x)})`, 'derivada').lineas
 		}),
 		enunciado: (d) => `\\frac{d}{d${d.x}} ${entreParentesis(d)}`,
-		leer: (lectura) => conSimple(lectura)
+		leer: (lectura, d) =>
+			/\b(Derivative|Subs)\(/.test(textoDe(lectura))
+				? frase(
+						'sympy no sabe derivarla.',
+						...(/\b(floor|ceiling|sign|Mod)\b/.test(new Escritor().escribir(una(d).nodo))
+							? ['Va a saltos: en cada salto no tiene derivada.']
+							: [])
+					)
+				: conSimple(lectura, ...(aTrozos(d) ? [EN_LA_JUNTA] : []))
 	},
 	{
 		id: 'integrar',
@@ -214,7 +278,10 @@ export const CON_UNA: Operacion[] = [
 		},
 		enunciado: (d) =>
 			`\\int_{${latex(d.campos.a!)}}^{${latex(d.campos.b!)}} ${entreParentesis(d)}\\, d${d.x}`,
+		falla: () => 'sympy no sabe integrarla.',
 		leer(lectura) {
+			if (/AccumBounds/.test(textoDe(lectura)))
+				return frase('No tiene un valor: al alargarla, el área va y viene sin parar.');
 			if (sinNumero(lectura))
 				return frase(
 					'No tiene un valor.',
@@ -238,9 +305,30 @@ export const CON_UNA: Operacion[] = [
 		busca: ['Límite de una función', 'tiende a infinito'],
 		campos: [{ id: 'a', antes: 'en', de: '0' }],
 		titulo: (d) => `Límite de ${f(d)} en ${enTexto(d, 'a')}`,
-		no: sinLetras,
+		no: (d) =>
+			sinLetras(d) ||
+			(aTrozos(d) && letras(una(d).nodo, d.campos.a!).length > 1
+				? 'A trozos, solo con una letra, y hacia un número.'
+				: ''),
 		codigo(d, escritor) {
 			const [x, a] = [variable(d.x), escritor.escribir(d.campos.a!)];
+			if (aTrozos(d)) {
+				const fin = esInfinito(d.campos.a!);
+				return {
+					de: ['limit', 'nan', ...(fin ? ['oo'] : ['Interval', 'oo'])],
+					lineas: [
+						'# Cuenta el trozo que llega hasta ahí, por cada lado.',
+						LOS_TROZOS(d),
+						...(fin
+							? [`lejos = ${trozoDe(d, a, '-')}`, `limit(lejos, ${x}, ${a})`]
+							: [
+									`izquierda = ${trozoDe(d, a, '-')}`,
+									`derecha = ${trozoDe(d, a, '+')}`,
+									`limit(izquierda, ${x}, ${a}, "-"), limit(derecha, ${x}, ${a}, "+")`
+								])
+					]
+				};
+			}
 			return {
 				de: ['limit'],
 				lineas: esInfinito(d.campos.a!)
@@ -249,6 +337,32 @@ export const CON_UNA: Operacion[] = [
 			};
 		},
 		enunciado: (d) => `\\lim_{${d.x} \\to ${latex(d.campos.a!)}} ${entreParentesis(d)}`,
+		otra(dado, d) {
+			const fuera = dado.error || /\bnan\b|AccumBounds|Limit/.test(dado.texto);
+			if (!fuera || !esInfinito(d.campos.a!) || !cambiaDeSigno(d)) return null;
+			const [x, a] = [variable(d.x), latex(d.campos.a!).startsWith('-') ? '-oo' : 'oo'];
+			return {
+				de: ['limit', 'oo', 'Symbol'],
+				lineas: [
+					'# Un número negativo elevado a n: los pares y los impares van cada uno por su lado.',
+					'k = Symbol("k", integer=True)',
+					`limit(${f(d)}.subs(${x}, 2*k), k, ${a}), limit(${f(d)}.subs(${x}, 2*k + 1), k, ${a})`
+				],
+				leer(lectura) {
+					const [pares, impares] = trozos(lectura) as [Lectura, Lectura];
+					if (sinNumero(lectura)) return frase('sympy no encuentra este límite.');
+					if (textoDe(pares) === textoDe(impares))
+						return sola(pares, `Con ${d.x} natural. Los pares y los impares van al mismo sitio.`);
+					return {
+						frase: 'No tiene límite: va y viene.',
+						sin: true,
+						partes: [parte(pares, '\\text{Los pares}'), parte(impares, '\\text{Los impares}')],
+						notas: []
+					};
+				}
+			};
+		},
+		falla: () => 'sympy no encuentra este límite.',
 		leer(lectura, d) {
 			const [izquierda, derecha = izquierda] = trozos(lectura) as [Lectura, Lectura?];
 			if (/AccumBounds/.test(textoDe(lectura)))
@@ -257,6 +371,13 @@ export const CON_UNA: Operacion[] = [
 					'Nunca se queda cerca de un solo número.'
 				);
 			if (sinResolver(lectura, 'Limit')) return frase('sympy no sabe calcular este límite.');
+			if (aTrozos(d)) {
+				const hay = [izquierda, derecha!].filter((una) => textoDe(una) !== 'nan');
+				if (!hay.length) return frase(`Cerca de ahí, ${f(d)} no vale nada.`);
+				if (hay.length === 1 && !esInfinito(d.campos.a!))
+					return sola(hay[0]!, `Solo se llega por un lado: por el otro, ${f(d)} no vale nada.`);
+			}
+			if (/\bnan\b/.test(textoDe(lectura))) return frase('sympy no encuentra este límite.');
 			if (textoDe(izquierda) === textoDe(derecha!)) return sola(izquierda);
 			const a = latex(d.campos.a!);
 			return {
@@ -279,12 +400,23 @@ export const CON_UNA: Operacion[] = [
 			{ id: 'n', antes: 'grado', de: '5', entero: [0, 30] }
 		],
 		titulo: (d) => `Taylor de ${f(d)} en ${enTexto(d, 'a')}, hasta el grado ${enTexto(d, 'n')}`,
-		no: sinLetras,
+		no: (d) => sinLetras(d) || solaDeUnTrozo(d),
 		codigo(d, escritor) {
 			const [x, a] = [variable(d.x), escritor.escribir(d.campos.a!)];
 			// A sympy se le dice dónde parar, y no el último grado que se quiere.
 			const hasta = Number(latex(d.campos.n!)) + 1;
-			if (a === '0') return { de: ['series'], lineas: [`series(${f(d)}, ${x}, 0, ${hasta})`] };
+			if (a === '0')
+				return conEsquina(d)
+					? {
+							de: ['series'],
+							lineas: [
+								'# Con un valor absoluto, por cada lado puede salir uno.',
+								`izquierda = series(${f(d)}, ${x}, 0, ${hasta}, "-")`,
+								`derecha = series(${f(d)}, ${x}, 0, ${hasta}, "+")`,
+								'derecha if izquierda == derecha else (izquierda, derecha)'
+							]
+						}
+					: { de: ['series'], lineas: [`series(${f(d)}, ${x}, 0, ${hasta})`] };
 			// Con x, sympy separa el −1 de x − 1, y las potencias no se reconocen.
 			const h = pasoDe(d);
 			return {
@@ -292,20 +424,41 @@ export const CON_UNA: Operacion[] = [
 				letras: [h],
 				lineas: [
 					`# ${h} es lo que hay desde ese punto hasta ${x}.`,
-					`series(${f(d)}.subs(${x}, ${a} + ${h}), ${h}, 0, ${hasta})`
+					...(conEsquina(d)
+						? [
+								`izquierda = series(${f(d)}.subs(${x}, ${a} + ${h}), ${h}, 0, ${hasta}, "-")`,
+								`derecha = series(${f(d)}.subs(${x}, ${a} + ${h}), ${h}, 0, ${hasta}, "+")`,
+								'derecha if izquierda == derecha else (izquierda, derecha)'
+							]
+						: [`series(${f(d)}.subs(${x}, ${a} + ${h}), ${h}, 0, ${hasta})`])
 				]
 			};
 		},
 		enunciado: enPapel,
 		leer(lectura, d) {
 			const a = d.campos.a!;
-			const suya = parte(lectura);
-			if (new Escritor().escribir(a) !== '0') {
+			const leerla = (una: Lectura, nombre?: string) => {
+				const suya = parte(una, nombre);
+				if (new Escritor().escribir(a) === '0') return suya;
 				const h = new RegExp(`\\b${pasoDe(d)}\\b`, 'g');
 				const resta: Nodo = { que: 'resta', a: { que: 'letra', nombre: d.x }, b: a };
 				suya.formula = suya.formula.replace(h, () => `\\left(${latex(resta)}\\right)`);
 				suya.texto = suya.texto?.replace(h, () => `(${new Escritor().escribir(resta)})`);
+				return suya;
+			};
+			if (lectura.varios) {
+				const [izquierda, derecha] = trozos(lectura) as [Lectura, Lectura];
+				return {
+					frase: 'Por cada lado sale uno: ahí no hay un desarrollo que valga por los dos.',
+					sin: true,
+					partes: [
+						leerla(izquierda, '\\text{Por la izquierda}'),
+						leerla(derecha, '\\text{Por la derecha}')
+					],
+					notas: []
+				};
 			}
+			const suya = leerla(lectura);
 			return {
 				partes: [suya],
 				notas: /\bO\(/.test(textoDe(lectura))
@@ -324,7 +477,7 @@ export const CON_UNA: Operacion[] = [
 			{ id: 'b', antes: 'a', de: '∞' }
 		],
 		titulo: (d) => `Suma de ${f(d)}, de ${enTexto(d, 'a')} a ${enTexto(d, 'b')}`,
-		no: sinLetras,
+		no: (d) => sinLetras(d) || alReves(d),
 		codigo(d, escritor) {
 			const [a, b] = [escritor.escribir(d.campos.a!), escritor.escribir(d.campos.b!)];
 			return { de: ['summation'], lineas: [`summation(${f(d)}, (${variable(d.x)}, ${a}, ${b}))`] };
@@ -369,57 +522,8 @@ export const CON_UNA: Operacion[] = [
 						...(/\bI\b/.test(textoDe(lectura)) ? ['Ahí da un número complejo, y no uno real.'] : [])
 					)
 	},
-	{
-		id: 'ceros',
-		texto: 'Dónde vale cero',
-		busca: ['Dónde vale cero una función', 'raíces, resolver una ecuación, despejar'],
-		titulo: (d) => `Dónde vale cero ${f(d)}`,
-		no: sinLetras,
-		pregunta: (d) => ({
-			de: ['Poly'],
-			expresion: `str(Poly(${f(d)}, ${variable(d.x)}).domain) if ${f(d)}.is_polynomial(${variable(d.x)}) and ${f(d)}.has(${variable(d.x)}) else ""`
-		}),
-		codigo(d, _, dominio) {
-			const x = variable(d.x);
-			if (/^'(ZZ|QQ)'$/.test(dominio ?? ''))
-				return { de: ['real_roots'], lineas: [`real_roots(${f(d)})`] };
-			if (suyas(d).length > 1) return { de: ['solve'], lineas: [`solve(${f(d)}, ${x})`] };
-			return { de: ['S', 'solveset'], lineas: [`solveset(${f(d)}, ${x}, S.Reals)`] };
-		},
-		otra: (texto, d) =>
-			suyas(d).length === 1 && /ConditionSet|Intersection|Complement|CRootOf.*Union/.test(texto)
-				? ceroACero(d)
-				: null,
-		enunciado: (d) => `${enPapel(d)} = 0`,
-		leer(lectura, d) {
-			const texto = textoDe(lectura);
-			if (texto === 'Reals') return frase('Vale cero siempre.');
-			if (texto === 'EmptySet' || (lectura.varios && !lectura.varios.length))
-				return frase('Nunca vale cero, con números reales.');
-			if (!lectura.varios)
-				return {
-					partes: [{ ...parte(lectura, d.x), signo: '\\in' }],
-					notas: /\bn\b|_n|ImageSet/.test(texto) ? ['Hay infinitos: uno por cada entero n.'] : []
-				};
-			// Los repetidos, una vez, y se dice cuántas salen.
-			const textos = lectura.varios.map(textoDe);
-			const distintos = lectura.varios.filter((_, i) => textos.indexOf(textos[i]!) === i);
-			const veces = (uno: Lectura) => textos.filter((t) => t === textoDe(uno)).length;
-			const repetidos = distintos.filter((uno) => veces(uno) > 1);
-			return {
-				partes: distintos.map((uno, i) =>
-					parte(uno, distintos.length > 1 ? `${d.x}_{${i + 1}}` : d.x)
-				),
-				notas: [
-					...repetidos.map(
-						(uno) =>
-							`El ${textoDe(uno)} sale ${veces(uno)} veces${veces(uno) % 2 ? '' : ': ahí la curva toca el cero sin cruzarlo'}.`
-					),
-					...(suyas(d).length > 1 ? ['Con letras: vale mientras no se divida entre 0.'] : [])
-				]
-			};
-		}
-	},
+	CEROS,
+	EXTREMOS,
 	{
 		id: 'dibujar',
 		texto: 'Dibujar',
@@ -429,13 +533,57 @@ export const CON_UNA: Operacion[] = [
 			{ id: 'b', antes: 'a', de: '5' }
 		],
 		titulo: (d) => `Gráfica de ${f(d)}`,
-		no: (d) =>
-			sinLetras(d) ||
-			(suyas(d).length > 1 ? `${f(d)} tiene varias letras: solo se dibuja con una.` : ''),
+		no: noEsDeUna,
 		codigo: (d, escritor) =>
 			dibujo([f(d)], d, escritor.escribir(d.campos.a!), escritor.escribir(d.campos.b!)),
 		enunciado: enPapel,
-		leer: sinMas
+		leer: sinMas,
+		falla: (_, d) =>
+			aTrozos(d) ? 'sympy no sabe decir dónde empieza y dónde acaba cada trozo.' : ''
+	},
+	EXISTE,
+	ASINTOTAS,
+	{
+		id: 'multiplicar',
+		texto: 'Multiplicar',
+		busca: ['Multiplicar muchos términos', 'productorio, producto'],
+		mas: true,
+		campos: [
+			{ id: 'a', antes: 'de', de: '1' },
+			{ id: 'b', antes: 'a', de: '5' }
+		],
+		titulo: (d) => `Producto de ${f(d)}, de ${enTexto(d, 'a')} a ${enTexto(d, 'b')}`,
+		no: (d) => sinLetras(d) || alReves(d),
+		codigo(d, escritor) {
+			const [a, b] = [escritor.escribir(d.campos.a!), escritor.escribir(d.campos.b!)];
+			const hasta = (donde: string) => `product(${f(d)}, (${variable(d.x)}, ${a}, ${donde}))`;
+			if (esInfinito(d.campos.b!))
+				return {
+					de: ['Symbol', 'limit', 'product', 'simplify'],
+					lineas: [
+						'# Cuánto da hasta un número cualquiera, y a dónde va cuando crece.',
+						'n = Symbol("n", integer=True, positive=True)',
+						`hasta_n = simplify(${hasta('n')})`,
+						`limit(hasta_n, n, ${b})`
+					]
+				};
+			// Con un final, multiplica. Con una letra, sale con factoriales, y se pueden quitar.
+			return letras(d.campos.a!, d.campos.b!).length
+				? { de: ['product', 'simplify'], lineas: [`simplify(${hasta(b)})`] }
+				: { de: ['product'], lineas: [hasta(b)] };
+		},
+		enunciado: (d) =>
+			`\\prod_{${d.x}=${latex(d.campos.a!)}}^{${latex(d.campos.b!)}} ${entreParentesis(d)}`,
+		leer(lectura) {
+			if (sinNumero(lectura)) return frase('No tiene valor: algún factor divide entre 0.');
+			if (sinResolver(lectura, 'Product'))
+				return frase(
+					'sympy no encuentra cuánto da este producto.',
+					'Prueba con un final, como 100.'
+				);
+			return sola(lectura);
+		},
+		falla: () => 'sympy no encuentra cuánto da este producto. Prueba con un final, como 100.'
 	},
 	{
 		id: 'derivar_n',
@@ -455,6 +603,67 @@ export const CON_UNA: Operacion[] = [
 		enunciado: (d) =>
 			`\\frac{d^{${latex(d.campos.n!)}}}{d${d.x}^{${latex(d.campos.n!)}}} ${entreParentesis(d)}`,
 		leer: (lectura) => conSimple(lectura)
+	},
+	{
+		id: 'tangente',
+		texto: 'Tangente',
+		busca: ['Recta tangente a una función en un punto', 'pendiente, derivada en un punto'],
+		mas: true,
+		campos: [{ id: 'a', antes: 'en', de: '1' }],
+		titulo: (d) => `Tangente a ${f(d)} en ${d.x} = ${enTexto(d, 'a')}`,
+		no: sinLetras,
+		codigo(d, escritor) {
+			const [x, a] = [variable(d.x), escritor.escribir(d.campos.a!)];
+			/** Lo que se avanza desde el punto. */
+			const paso = `(${x} - ${/^[\w.]+$/.test(a) ? a : `(${a})`})`;
+			const aTodos = aTrozos(d);
+			if (!aTodos && !CON_PICOS.test(new Escritor().escribir(una(d).nodo)))
+				return {
+					de: ['diff', 'expand', 'simplify'],
+					lineas: [
+						`pendiente = simplify(diff(${f(d)}, ${x}).subs(${x}, ${a}))`,
+						`pendiente, expand(pendiente*${paso} + ${f(d)}.subs(${x}, ${a}))`
+					]
+				};
+			const [antes, despues] = aTodos ? [trozoDe(d, a, '-'), trozoDe(d, a, '+')] : [f(d), f(d)];
+			const lado = (suya: string, signo: string) =>
+				`limit((${suya} - alto)/${paso}, ${x}, ${a}, "${signo}")`;
+			return {
+				de: ['expand', 'limit', ...(aTodos ? ['nan', 'Interval', 'oo'] : [])],
+				lineas: [
+					'# Lo que sube entre lo que avanza, acercándose por cada lado.',
+					...(aTodos ? [LOS_TROZOS(d)] : []),
+					`alto = ${f(d)}.subs(${x}, ${a})`,
+					`izquierda = ${lado(antes, '-')}`,
+					`derecha = ${lado(despues, '+')}`,
+					`izquierda, expand(derecha*${paso} + alto), derecha`
+				]
+			};
+		},
+		enunciado: (d) => `y = ${enPapel(d)},\\quad ${d.x} = ${latex(d.campos.a!)}`,
+		leer(lectura) {
+			const [pendiente, recta, derecha = pendiente] = trozos(lectura) as [
+				Lectura,
+				Lectura,
+				Lectura?
+			];
+			if (textoDe(pendiente) !== textoDe(derecha!))
+				return {
+					frase: 'No tiene tangente: por cada lado sale una pendiente.',
+					sin: true,
+					partes: [
+						parte(pendiente, '\\text{Por la izquierda}'),
+						parte(derecha!, '\\text{Por la derecha}')
+					],
+					notas: []
+				};
+			if (sinNumero(lectura) || /\boo\b/.test(textoDe(pendiente)))
+				return frase(
+					'Ahí no hay pendiente.',
+					'O la función no tiene valor en ese punto, o la tangente es vertical.'
+				);
+			return { partes: [parte(pendiente, '\\text{Pendiente}'), parte(recta, 'y')], notas: [] };
+		}
 	},
 	{
 		id: 'fracciones',
@@ -499,49 +708,10 @@ export const CON_UNA: Operacion[] = [
 				notas: [`Las derivadas van en este orden: ${suyas(d).join(', ')}.`]
 			};
 		}
-	},
-	{
-		id: 'diferencial',
-		texto: 'Resolver y′ = f',
-		busca: ['Resolver una ecuación diferencial', 'edo'],
-		mas: true,
-		titulo: (d) => `Las funciones y(x) con y′ = ${f(d)}`,
-		no: (d) =>
-			suyas(d).every((letra) => 'xy'.includes(letra))
-				? ''
-				: `Aquí ${f(d)} solo puede llevar x, y la y que se busca.`,
-		codigo: (d) => ({
-			de: ['dsolve', 'Eq', 'Function', 'symbols'],
-			letras: ['x'],
-			lineas: [
-				'Y = Function("y")(x)  # la que se busca',
-				suyas(d).includes('y')
-					? `dsolve(Eq(Y.diff(x), ${f(d)}.subs(y, Y)), Y)`
-					: `dsolve(Eq(Y.diff(x), ${f(d)}), Y)`
-			]
-		}),
-		enunciado: (d) => `y' = ${enPapel(d)}`,
-		leer: (lectura) =>
-			lectura.varios
-				? {
-						partes: lectura.varios.map((uno) => parte(uno)),
-						notas: ['C₁ puede ser cualquier número: cada uno da una función.']
-					}
-				: sola(lectura, 'C₁ puede ser cualquier número: cada uno da una función.'),
-		falla: () => 'sympy no sabe resolverla. Con decimales se puede: mira la ficha de Runge-Kutta 4.'
 	}
 ];
 
-/** Con sus ejes, y sin que un infinito aplaste lo demás. */
-function dibujo(cuales: string[], d: Datos, a: string, b: string) {
-	return {
-		de: ['plot'],
-		lineas: [
-			`plot(${cuales.join(', ')}, (${variable(d.x)}, ${a}, ${b}), ylabel=""${cuales.length > 1 ? ', legend=True' : ''})`
-		]
-	};
-}
-function enTexto(d: Datos, campo: string) {
+export function enTexto(d: Datos, campo: string) {
 	return latex(d.campos[campo]!)
 		.replace(/\\frac\{(.+?)\}\{(.+?)\}/g, '$1/$2')
 		.replace(/\\sqrt\{(.+?)\}/g, '√$1')
@@ -556,10 +726,12 @@ const cuentaDeDos = (
 	signo: string,
 	titulo: string,
 	enunciado: (a: string, b: string) => string,
-	cuenta: string
+	cuenta: string,
+	busca: string
 ): Operacion => ({
 	id,
 	texto: signo,
+	busca: [`${busca} dos funciones`],
 	titulo: () => titulo,
 	no: (d) => (id === 'compuesta' ? sinLetras(d) : ''),
 	codigo: (d) => ySimple(cuenta.replace('x', variable(d.x)), 'h'),
@@ -570,24 +742,39 @@ const cuentaDeDos = (
 const pone = (texto: string) => `\\left(${texto}\\right)`;
 
 export const CON_DOS: Operacion[] = [
-	cuentaDeDos('suma', 'f + g', 'f más g', (a, b) => `${pone(a)} + ${pone(b)}`, 'f + g'),
-	cuentaDeDos('resta', 'f − g', 'f menos g', (a, b) => `${pone(a)} - ${pone(b)}`, 'f - g'),
-	cuentaDeDos('producto', 'f · g', 'f por g', (a, b) => `${pone(a)} \\cdot ${pone(b)}`, 'f*g'),
-	cuentaDeDos('division', 'f / g', 'f entre g', (a, b) => `\\frac{${a}}{${b}}`, 'f/g'),
+	cuentaDeDos('suma', 'f + g', 'f más g', (a, b) => `${pone(a)} + ${pone(b)}`, 'f + g', 'Sumar'),
+	cuentaDeDos(
+		'resta',
+		'f − g',
+		'f menos g',
+		(a, b) => `${pone(a)} - ${pone(b)}`,
+		'f - g',
+		'Restar'
+	),
+	cuentaDeDos(
+		'producto',
+		'f · g',
+		'f por g',
+		(a, b) => `${pone(a)} \\cdot ${pone(b)}`,
+		'f*g',
+		'Multiplicar'
+	),
+	cuentaDeDos('division', 'f / g', 'f entre g', (a, b) => `\\frac{${a}}{${b}}`, 'f/g', 'Dividir'),
 	{
 		...cuentaDeDos(
 			'compuesta',
 			'f(g(x))',
 			'f de g',
 			(a, b) => `f\\left(g\\right),\\; f = ${a},\\; g = ${b}`,
-			'f.subs(x, g)'
+			'f.subs(x, g)',
+			'Componer'
 		),
 		busca: ['Componer dos funciones', 'composición']
 	},
 	{
 		id: 'iguales',
 		texto: '¿f = g?',
-		busca: ['Saber si dos fórmulas son iguales', 'identidad'],
+		busca: ['Saber si dos fórmulas son iguales', 'identidad, comparar'],
 		titulo: () => '¿Son iguales f y g?',
 		codigo(d) {
 			const resta = 'resta = simplify(f - g)';
@@ -625,6 +812,7 @@ export const CON_DOS: Operacion[] = [
 	{
 		id: 'dibujar_las_dos',
 		texto: 'Dibujar',
+		busca: ['Dibujar dos funciones', 'gráfica, juntas'],
 		campos: [
 			{ id: 'a', antes: 'de', de: '-5' },
 			{ id: 'b', antes: 'a', de: '5' }

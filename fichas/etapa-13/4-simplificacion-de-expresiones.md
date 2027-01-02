@@ -31,8 +31,18 @@ Cada cosa que se quita deja ver otra. Por eso se empieza por dentro.
 
 **Ahora tú.** ¿Qué queda de `( x + 0 * y ) * ( 3 + -2 )`? ¿Cuántas de las cuatro reglas has usado?
 
+```respuesta
+Queda **`x`**, y se usan **las cuatro**:
+
+1. `0 * y` se queda en 0: por 0.
+2. `x + 0` se queda en `x`: más 0.
+3. `3 + -2` se queda en 1: dos números.
+4. `x * 1` se queda en `x`: por 1.
+```
+
 ```datos
 str(simplificar(leer_formula("( 0 * x + 1 ) * y"))) == "y" = True
+str(simplificar(leer_formula("( x + 0 * y ) * ( 3 + -2 )"))) == "x" = True
 ```
 
 ## Predecir

@@ -24,10 +24,15 @@ Y ahora sí, se avanza: 90 − 4 × 5,768 = **66,928**. Euler se equivocaba en c
 
 **Ahora tú.** Algo vale 0 y cambia a un ritmo que es el doble de la hora: 0 en la hora 0, 2 en la hora 1, 4 en la hora 2. ¿Qué ven las cuatro miradas en un paso de dos horas? ¿Cuánto sale?
 
+```respuesta
+Ven **0, 2, 2 y 4**: la del principio, las dos de la hora 1 y la de la hora 2. La media es (0 + 2 × 2 + 2 × 2 + 4) / 6 = 2, y en dos horas son **4**. Es justo lo que tiene que dar. Euler se habría creído el 0 del principio, y no se habría movido.
+```
+
 ```datos
 round(runge_kutta(lambda t, y: -0.1 * (y - 20), 90, 0, 4, 1)[-1], 3) = 66.928
 round(20 + 70 * math.exp(-0.4), 2) = 66.92
 runge_kutta(lambda t, y: 2 * t, 0, 0, 2, 1)[-1] == 4 = True
+euler(lambda t, y: 2 * t, 0, 0, 2, 1)[-1] == 0 = True
 ```
 
 ## Predecir

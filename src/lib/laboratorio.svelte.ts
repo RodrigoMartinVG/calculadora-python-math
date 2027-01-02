@@ -1,5 +1,5 @@
 /** Qué se está viendo en el laboratorio. Lo que se escribe está en el almacén. */
-import { almacen } from './almacen.svelte.ts';
+import { almacen, type Trozo } from './almacen.svelte.ts';
 import { acciones, claseDeNombre } from './crear/hacer.ts';
 import {
 	esPolinomio,
@@ -50,6 +50,14 @@ export interface Vigilada {
 	marca: boolean;
 }
 
+/** Lo que acaba de pasar. */
+interface Aviso {
+	texto: string;
+	devolver?: () => void;
+	/** Los bloques que se han borrado seguidos en un cuaderno: se devuelven todos juntos. */
+	borrados?: { cuaderno: number; cuantos: number };
+}
+
 const CLAVE = 'algoritmos-mesa';
 
 class Mesa {
@@ -71,7 +79,7 @@ class Mesa {
 	/** El nombre en el que está el cursor: `mcd` o `math.gcd`. */
 	palabra = $state('');
 	/** Lo que acaba de pasar: algo que se borró, y cómo devolverlo, o algo que falló. */
-	aviso = $state.raw<{ texto: string; devolver?: () => void } | null>(null);
+	aviso = $state.raw<Aviso | null>(null);
 	/** Está abierta la ventana para buscar. */
 	buscando = $state(false);
 	/** El bloque al que tiene que ir el cursor. */
@@ -181,12 +189,40 @@ export function insertar(codigo = '', lugar?: number, nota = false) {
 	mesa.aviso = null;
 	mesa.enfocar = almacen.insertar(codigo, lugar, nota);
 }
+/** Borra un bloque del cuaderno abierto. Se puede deshacer, también desde otro cuaderno. */
+export function borrarBloque({ id, codigo, nota }: Trozo) {
+	const cuaderno = almacen.cuaderno.id;
+	const lugar = almacen.bloques.findIndex((bloque) => bloque.id === id);
+	// Si el aviso de antes es de otro borrado en el mismo cuaderno, este se suma.
+	const antes = mesa.aviso?.borrados?.cuaderno === cuaderno ? mesa.aviso : null;
+	const cuantos = (antes?.borrados?.cuantos ?? 0) + 1;
+	almacen.quitar(id);
+	enCurso().olvidar(id);
+	mesa.aviso = {
+		texto:
+			cuantos > 1 ? `${cuantos} bloques borrados.` : nota ? 'Nota borrada.' : 'Bloque borrado.',
+		borrados: { cuaderno, cuantos },
+		devolver() {
+			if (almacen.cuadernos.some((uno) => uno.id === cuaderno)) mesa.abrirCuaderno(cuaderno);
+			insertar(codigo, lugar, nota);
+			antes?.devolver?.();
+		}
+	};
+}
 /** Lleva código al cuaderno y lo enseña. Los archivos que necesite se crean si no están. */
 export function usar(codigo: string, archivos: Record<string, string> = {}) {
-	almacen.completarArchivos(archivos);
 	mesa.abrirCuaderno();
-	mesa.aviso = null;
+	traerArchivos(archivos);
 	mesa.enfocar = almacen.llevar(codigo);
+}
+/** Los archivos que necesita un ejemplo. Si ya hay uno con su nombre, se usa ese, y se dice. */
+export function traerArchivos(archivos: Record<string, string>) {
+	const distintos = almacen.completarArchivos(archivos);
+	mesa.aviso = distintos.length
+		? {
+				texto: `Ya tienes ${distintos.join(' y ')}, y no es como el del ejemplo. Se usa lo tuyo: quizá haya que cambiar algo del código.`
+			}
+		: null;
 }
 export function crear(que: Que, lugar = trasElCursor(), de?: string) {
 	mesa.abrirCuaderno();

@@ -10,7 +10,7 @@ siguiente: Ya tienes todas las piezas: restos, inversos, potencias y primos enor
 
 Te dan un número de cuarenta cifras y te preguntan si es primo. Con la ficha de la etapa 1 habría que probar cien trillones de divisiones. A mil millones por segundo, son más de tres mil años. Tu navegador contesta en una milésima, y **sin haber encontrado ningún divisor**.
 
-En la 10.4 viste la mitad del truco. En un reloj con un número primo de horas, 2 elevado a una menos que las horas da siempre 1. Si no da 1, no es primo. Pero hay números que engañan. Prueba con **561**, que es 3 × 11 × 17: 2⁵⁶⁰ da 1 en su reloj, como si fuera primo.
+La mitad del truco ya salió en un problema de [Potencia modular](/fichas/potencia-modular). En un reloj con un número primo de horas, 2 elevado a una menos que las horas da siempre 1. Si no da 1, no es primo. Pero hay números que engañan. Prueba con **561**, que es 3 × 11 × 17: 2⁵⁶⁰ da 1 en su reloj, como si fuera primo.
 
 La otra mitad es **mirar el camino, y no solo el final**. 560 es 35 × 2 × 2 × 2 × 2. Así que se puede empezar por 2³⁵ e ir elevando al cuadrado:
 
@@ -25,6 +25,12 @@ La otra mitad es **mirar el camino, y no solo el final**. 560 es 35 × 2 × 2 ×
 Ha llegado al 1, pero mira **desde dónde**: 67 × 67 da 1. En un reloj con un número primo de horas eso solo lo hacen dos: el 1 y la última, que es lo mismo que −1. El 67 no es ninguna de las dos. Así que 561 no es primo. El 2 lo ha **delatado**.
 
 **Ahora tú.** Haz lo mismo con 13. 12 es 3 × 2 × 2, así que empieza por 2³ y eleva al cuadrado. ¿Pasa por el 12 antes de llegar al 1? Después, con 21: 20 es 5 × 2 × 2.
+
+```respuesta
+Con 13 salen 8, **12** y 1. Ha llegado al 1 desde el 12, que es la última hora: todo en orden, y 13 es primo.
+
+Con 21, empezando por 2⁵, salen 11, 16 y 4. Ni siquiera acaba en 1, así que **21 no es primo**. Y no ha hecho falta saber que es 3 × 7.
+```
 
 ```datos
 10**20 / 10**9 / (3600 * 24 * 365) > 3000 = True
@@ -85,7 +91,7 @@ El camino de cada testigo, cuadrado a cuadrado. Si pasa por la última hora, no 
 3: {impar} es impar. El camino empieza en ese exponente.
 4: La mitad de {impar} es {impar // 2}.
 5: Va {mitades + 1} {"vez" if mitades == 0 else "veces"}.
-6: Eleva {testigo} a {impar}, en un reloj de {n} horas. Es la cuenta de la 10.4.
+6: Eleva {testigo} a {impar}, en un reloj de {n} horas. Es la potencia modular.
 7 si y == 1: Ya da 1. Elevado al cuadrado seguirá siendo 1: con este testigo no se ve nada.
 7 si y == n - 1: Da {y}, la última hora. El siguiente sería 1, como pasa con los primos.
 7: Da {y}. No es ni el 1 ni la última hora: hay que seguir el camino.
@@ -246,7 +252,7 @@ es_primo_seguro
 
 ## Variantes
 
-La primera es la prueba de la 10.4, con más testigos. La segunda es la que no se puede engañar a propósito.
+La primera es la prueba que salió en [Potencia modular](/fichas/potencia-modular), con más testigos. La segunda es la que no se puede engañar a propósito.
 
 ### Mirar solo el final
 
@@ -298,7 +304,7 @@ pista: 97 es primo. ¿Qué testigo podría delatarlo?
 explicacion: A un primo no lo delata nadie, salga el testigo que salga. Los llama a los veinte, siempre.
 ```
 
-Al 341 550 071 728 321 lo descubre siete de cada ocho veces con el primero. Con veinte, siempre. Y nadie puede preparar un número para engañarla, porque no sabe a quién vas a preguntar. Contra alguien que hace trampas, **el azar es una defensa**.
+Al 341 550 071 728 321 lo descubre siete de cada ocho veces con el primero. Con veinte, puedes estar tranquilo: se le escapa una vez de cada trillón. Y nadie puede preparar un número para engañarla, porque no sabe a quién vas a preguntar. Contra alguien que hace trampas, **el azar es una defensa**.
 
 ### Cuál usar
 

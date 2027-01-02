@@ -68,6 +68,6 @@ for x in ordenados:
 
 Ordenar cuesta trabajo, pero se hace una vez. Después, cada búsqueda son 11 miradas como mucho, y no 2000. El `x < 500` está para apuntar la pareja una sola vez, con el menor delante. Preparar los datos antes de preguntar es lo mismo que hacían las sumas acumuladas.
 
-Todavía se puede más: con la lista ordenada, un dedo en cada punta y un poco de cuidado, basta una sola pasada. ¿Qué dedo hay que mover si la suma se queda corta?
+Todavía se puede más: con la lista ordenada, un dedo en cada punta y un poco de cuidado, basta una sola pasada. Si la suma se queda corta, se mueve el de la izquierda, hacia los mayores; si se pasa, el de la derecha. ¿Por qué no hace falta volver nunca atrás? Porque el número que dejas ya no puede sumar 1000 con ninguno de los que quedan.
 
 Fíjate en qué ha pasado en esta etapa. Empezaba preguntando cuánto cambia el tiempo cuando los datos crecen, y la respuesta depende de la idea. Si tuvieras 20 000 números en lugar de 2000, comparar todos con todos costaría cien veces más. Con las búsquedas, unas trece. Y el ordenador sería el mismo.

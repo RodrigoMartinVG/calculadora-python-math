@@ -320,7 +320,7 @@ AYUDA = {
     Recuerda lo que ya ha calculado. distancia.cache_clear() lo borra.
     Con textos largos se queda sin espacio: aquí, desde unas 500 letras entre los dos.
     Para esos, distancia_con_tabla.""",
-    "Fraccion": """Una fracción exacta, siempre simplificada: Fraccion(numerador, denominador).
+    "Fraccion": """Una fracción exacta, siempre simplificada.
 
     >>> Fraccion(1, 3) + Fraccion(1, 6)
     1/2
@@ -385,7 +385,7 @@ AYUDA = {
 
     Se recogen las dos cosas a la vez. Por dentro todo son fracciones. Con medidas, que nunca
     son exactas, usa rango_con_margen.""",
-    "resolver": """Los números que cumplen todas las filas: resolver(tabla, totales).
+    "resolver": """Los números que cumplen todas las filas.
 
     >>> resolver([[2, 1], [1, 3]], [7, 11]) == [2, 3]
     True
@@ -509,7 +509,7 @@ AYUDA = {
     False
 
     También mira los que van entre comillas. Para no contarlos, equilibrados_en_codigo.""",
-    "Cola": """Guarda cosas y devuelve siempre la primera que entró: Cola(sitios).
+    "Cola": """Guarda cosas y devuelve siempre la primera que entró.
 
     >>> cola = Cola(10)
     >>> cola.poner("Ana")
@@ -526,7 +526,7 @@ AYUDA = {
 
     Hace falta alguien en el corro. Si se cuenta hasta un número enorme, no acaba: para eso,
     quien_queda_contando_mucho.""",
-    "Nodo": """Un eslabón de una cadena: Nodo(valor, siguiente). El último lleva None.
+    "Nodo": """Un eslabón de una cadena. El último lleva None.
 
     >>> cadena = Nodo(1, Nodo(2, None))
     >>> cadena.siguiente.valor
@@ -560,7 +560,7 @@ AYUDA = {
 
     Si no está, buscar da None, o lo que se le diga: buscar("Leo", 0). Solo con textos. En Python se
     usa un diccionario, que es esto mismo.""",
-    "contar": """Cuántas veces sale cada palabra: contar(palabras, casillas).
+    "contar": """Cuántas veces sale cada palabra.
 
     >>> sorted(contar(["sol", "mar", "sol"], 10))
     [['mar', 1], ['sol', 2]]
@@ -594,14 +594,14 @@ AYUDA = {
 
     Vacío, quitar da IndexError. Con parejas compara lo primero: (urgencia, nombre). En Python,
     heapq.""",
-    "los_menores": """Los más pequeños, en orden: los_menores(numeros, cuantos).
+    "los_menores": """Los más pequeños, en orden.
 
     >>> los_menores([9, 4, 7, 1, 8], 2)
     [1, 4]
 
     Si hay menos de los que pides, da los que hay. Con muchísimos números, los_menores_de_paso ocupa
     menos.""",
-    "cabe": """Si una reina puede ir en esa columna de la fila siguiente: cabe(puestas, columna).
+    "cabe": """Si una reina puede ir en esa columna de la fila siguiente.
 
     >>> cabe([1], 3)
     True
@@ -609,58 +609,58 @@ AYUDA = {
     False
 
     puestas dice en qué columna está la reina de cada fila. Las columnas empiezan en 0.""",
-    "reinas": """Coloca n reinas sin que se ataquen: reinas(n, puestas).
+    "reinas": """Coloca n reinas sin que se ataquen.
 
     >>> reinas(4, [])
     [1, 3, 0, 2]
 
     Da la columna de cada fila. Con puestas se dice dónde van las primeras. Si no se puede, None.
     Con más de 18 tarda demasiado: reinas_arreglando.""",
-    "grafo": """Una red, a partir de quién está unido con quién: grafo(conexiones).
+    "grafo": """Una red, a partir de quién está unido con quién.
 
     >>> grafo([["Ana", "Leo"], ["Leo", "Eva"]])
     {'Ana': ['Leo'], 'Leo': ['Ana', 'Eva'], 'Eva': ['Leo']}
 
     Cada uno, con la lista de sus vecinos. Quien no está en ninguna pareja no sale.""",
-    "distancias": """A cuántos pasos está cada punto de una red: distancias(red, inicio).
+    "distancias": """A cuántos pasos está cada punto de una red.
 
     >>> distancias({"A": ["B"], "B": ["A", "C"], "C": ["B"]}, "A")
     {'A': 0, 'B': 1, 'C': 2}
 
     Los puntos a los que no se llega no salen. Si cada tramo cuesta distinto, dijkstra.""",
-    "recorrer": """Visita una red hasta el fondo antes de volver: recorrer(red, inicio).
+    "recorrer": """Visita una red hasta el fondo antes de volver.
 
     >>> list(recorrer({"A": ["B", "C"], "B": ["A"], "C": ["A"]}, "A"))
     ['A', 'C', 'B']
 
     Entrega los puntos de uno en uno: con list() se tienen todos, y con for se puede parar antes.
     No va por el camino más corto.""",
-    "componentes": """Los grupos de una red que no están unidos entre sí: componentes(red).
+    "componentes": """Los grupos de una red que no están unidos entre sí.
 
     >>> componentes({1: [2], 2: [1], 3: []})
     [{1, 2}, {3}]
 
     Las uniones tienen que ir en los dos sentidos. Si no, componentes_ida_y_vuelta.""",
-    "mapa": """Una red en la que cada tramo cuesta algo: mapa(carreteras).
+    "mapa": """Una red en la que cada tramo cuesta algo.
 
     >>> mapa([["A", "B", 5], ["B", "C", 3]])
     {'A': {'B': 5}, 'B': {'A': 5, 'C': 3}, 'C': {'B': 3}}
 
     Es lo que recibe dijkstra.""",
-    "dijkstra": """Lo que cuesta llegar a cada punto por el mejor camino: dijkstra(red, inicio).
+    "dijkstra": """Lo que cuesta llegar a cada punto por el mejor camino.
 
     >>> dijkstra({"A": {"B": 5, "C": 9}, "B": {"C": 3}, "C": {}}, "A")
     {'A': 0, 'B': 5, 'C': 8}
 
     Con tramos negativos se equivoca: dijkstra_corrigiendo. Para ir a un solo sitio en un mapa
     grande, dijkstra_hacia.""",
-    "operar": """Hace una cuenta cuando el signo es un texto: operar(a, signo, b).
+    "operar": """Hace una cuenta cuando el signo es un texto.
 
     >>> operar(7, "-", 4)
     3
 
     Conoce +, -, * y /. Cualquier otro lo toma por una división.""",
-    "calcular": """Lo que vale una cuenta escrita en un texto: calcular(texto).
+    "calcular": """Lo que vale una cuenta escrita en un texto.
 
     >>> calcular("2 + 3 * 4")
     14.0
@@ -676,7 +676,7 @@ AYUDA = {
 
     No se usa sola, porque no tiene signo. Sirve para preguntar si algo es una cuenta:
     isinstance(e, Operacion).""",
-    "Suma": """Una suma que no se calcula, solo se guarda: Suma(a, b).
+    "Suma": """Una suma que no se calcula, solo se guarda.
 
     >>> Suma("x", 3)
     ( x + 3 )
@@ -684,13 +684,13 @@ AYUDA = {
     'x'
 
     Cada lado es un número, una letra entre comillas u otra cuenta. No comprueba lo que recibe.""",
-    "Producto": """Un producto que no se calcula, solo se guarda: Producto(a, b).
+    "Producto": """Un producto que no se calcula, solo se guarda.
 
     >>> Producto(2, Suma("x", 3))
     ( 2 * ( x + 3 ) )
 
     Cada lado es un número, una letra entre comillas u otra cuenta. No comprueba lo que recibe.""",
-    "leer_formula": """Una fórmula escrita en un texto, guardada como un árbol: leer_formula(texto).
+    "leer_formula": """Una fórmula escrita en un texto, guardada como un árbol.
 
     >>> leer_formula("2 * x + 3")
     ( ( 2 * x ) + 3 )
@@ -699,28 +699,28 @@ AYUDA = {
 
     Con espacios entre cada cosa. Conoce la suma, el producto, las letras y los números enteros. Con
     restas, leer_con_restas.""",
-    "derivar": """La derivada de una fórmula, también como fórmula: derivar(e, x).
+    "derivar": """La derivada de una fórmula, también como fórmula.
 
     >>> derivar(leer_formula("x * x"), "x")
     ( ( 1 * x ) + ( x * 1 ) )
 
     Sale sin simplificar: simplificar. Recibe un árbol, y no un texto: con un texto contesta 0 sin
     avisar.""",
-    "simplificar": """La misma fórmula sin lo que sobra: simplificar(e).
+    "simplificar": """La misma fórmula sin lo que sobra.
 
     >>> simplificar(leer_formula("1 * x + 0 * 5"))
     'x'
 
     Quita los 0 y los 1, y hace las cuentas entre números. No junta x + x. Llegan más
     lejos simplificar_numeros_delante y en_potencias.""",
-    "barajar": """La lista en otro orden, con todos los órdenes igual de posibles: barajar(lista).
+    "barajar": """La lista en otro orden, con todos los órdenes igual de posibles.
 
     >>> barajar(["A", "B", "C", "D"], 7)
     ['D', 'B', 'A', 'C']
 
     La lista que le das no cambia. El último dato es la semilla: con la misma, sale siempre igual.
     Si nadie debe adivinarlo, barajar_en_secreto.""",
-    "quickselect": """El valor que ocupa un puesto, sin ordenar la lista: quickselect(lista, k).
+    "quickselect": """El valor que ocupa un puesto, sin ordenar la lista.
 
     >>> quickselect([52, 47, 61, 39, 58], 0)
     39
@@ -728,25 +728,25 @@ AYUDA = {
     52
 
     Los puestos se cuentan desde 0. En Python, sorted(lista)[k] suele tardar menos.""",
-    "quicksort": """La lista ordenada, partiéndola por un valor elegido al azar: quicksort(lista).
+    "quicksort": """La lista ordenada, partiéndola por un valor elegido al azar.
 
     >>> quicksort([5, 2, 8, 2, 9])
     [2, 2, 5, 8, 9]
 
     La lista que le das no cambia. En Python, sorted.""",
-    "estimar_pi": """Cuánto vale π, más o menos, tirando puntos al azar: estimar_pi(puntos).
+    "estimar_pi": """Cuánto vale π, más o menos, tirando puntos al azar.
 
     >>> estimar_pi(1000, 1)
     3.112
 
     Para una cifra más hacen falta cien veces más puntos. El valor bueno está en math.pi.""",
-    "resumir": """La media, la desviación y la mediana de unos datos: resumir(datos).
+    "resumir": """La media, la desviación y la mediana de unos datos.
 
     >>> resumir([12, 13, 15, 16, 19])
     (15.0, 2.449489742783178, 15)
 
     Un solo dato muy grande mueve la media y la desviación, pero no la mediana.""",
-    "paseo": """Por dónde pasa alguien que en cada paso va a un lado o al otro: paseo(pasos).
+    "paseo": """Por dónde pasa alguien que en cada paso va a un lado o al otro.
 
     >>> paseo(6, 1)
     [0, -1, -2, -1, -2, -1, 0]
@@ -772,14 +772,14 @@ AYUDA = {
     29.84375
 
     runge_kutta(f, y, t0, t1, pasos). Con el doble de pasos se equivoca dieciséis veces menos.""",
-    "simular": """Varias cosas que cambian a la vez, paso a paso: simular(f, estado, t0, t1, pasos).
+    "simular": """Varias cosas que cambian a la vez, paso a paso.
 
     >>> simular(lambda t, estado: [estado[1], -10], [20, 0], 0, 1, 2)
     [[20, 0], [20.0, -5.0], [17.5, -10.0]]
 
     El estado es una lista, y f(t, estado) da otra igual de larga, con el ritmo de cada número. Si
     se mueve mucho rato, mejor simular_fino.""",
-    "logistico": """Una población que crece y se estorba, año a año: logistico(r, x, pasos).
+    "logistico": """Una población que crece y se estorba, año a año.
 
     >>> logistico(2, 0.1, 4)
     [0.1, 0.18000000000000002, 0.2952, 0.41611392, 0.4859262511644672]
@@ -806,7 +806,7 @@ AYUDA = {
     [[1, 2, 3, 3, 2], [20, 20, 20, 20, 4], [1, 2, 3, 3, 2]]
 
     mandelbrot(ancho, alto, vueltas). Para verlo, plt.imshow.""",
-    "resolver_estable": """Resuelve un sistema de ecuaciones con decimales: resolver_estable(a, b).
+    "resolver_estable": """Resuelve un sistema de ecuaciones con decimales.
 
     >>> resolver_estable([[2, 1], [1, 3]], [7, 11])
     [2.0, 3.0]
@@ -827,7 +827,7 @@ AYUDA = {
 
     minimos_cuadrados(a, b). Cada fila de a es una medida, y b, lo que salió. Lo que hace pequeño es
     la suma de los errores al cuadrado.""",
-    "ajustar_recta": """La recta que mejor pasa entre unos puntos: ajustar_recta(x, y).
+    "ajustar_recta": """La recta que mejor pasa entre unos puntos.
 
     >>> ajustar_recta([1, 2, 3], [5, 6, 10])
     (2.0, 2.5)
@@ -841,14 +841,14 @@ AYUDA = {
 
     autovalor_dominante(a, vueltas). La dirección es una flecha de largo 1. No dice si el número es
     negativo: para eso, autovalor_con_signo.""",
-    "dft": """Cuánto hay de cada onda en una señal: dft(senal).
+    "dft": """Cuánto hay de cada onda en una señal.
 
     >>> [round(abs(x), 6) for x in dft([6, 1, 0, 1])]
     [8.0, 6.0, 4.0, 6.0]
 
     El número k es la onda que da k vueltas en toda la señal. Da números complejos: abs dice cuánto
     hay. Con más de unas cientas medidas, fft.""",
-    "fft": """Lo mismo que dft, muchísimo más deprisa: fft(senal).
+    "fft": """Lo mismo que dft, muchísimo más deprisa.
 
     >>> [round(abs(x), 6) for x in fft([6, 1, 0, 1])]
     [8.0, 6.0, 4.0, 6.0]
@@ -2621,7 +2621,7 @@ DE_VARIANTES = {
     (2.5, 1.118033988749895, 2.5)
 
     La mediana puede ser un número que no está entre los datos.""",
-    "media_recortada": """La media sin los extremos: media_recortada(datos, fuera).
+    "media_recortada": """La media sin los extremos.
 
     >>> media_recortada([170, 172, 168, 1.71], 1)
     169.0
@@ -2633,7 +2633,7 @@ DE_VARIANTES = {
     [0, -1, -2, -1, -2, -1, 0]
 
     Da lo mismo que paseo.""",
-    "donde_acaba": """De cuántas maneras se llega a cada sitio en un paseo: donde_acaba(pasos).
+    "donde_acaba": """De cuántas maneras se llega a cada sitio en un paseo.
 
     >>> donde_acaba(2)
     {-2: 1, 0: 2, 2: 1}
@@ -2645,7 +2645,7 @@ DE_VARIANTES = {
     10.259824559903546
 
     distancia_tipica(pasos, veces). Sale casi la raíz de los pasos.""",
-    "final_de_paseo": """Dónde acaba un paseo, sin guardar por dónde pasa: final_de_paseo(pasos).
+    "final_de_paseo": """Dónde acaba un paseo, sin guardar por dónde pasa.
 
     >>> final_de_paseo(10000000, 1)
     1352
@@ -2675,7 +2675,7 @@ DE_VARIANTES = {
     11
 
     Salta 15 de cada 100 veces. Así se olvida siempre por dónde se empezó.""",
-    "euler_sumando": """Como euler, diciendo cuánto mide el paso: euler_sumando(f, y, t0, t1, h).
+    "euler_sumando": """Como euler, diciendo cuánto mide el paso.
 
     >>> len(euler_sumando(lambda t, y: 1, 0, 0, 1, 0.1))
     12
@@ -2705,7 +2705,7 @@ DE_VARIANTES = {
     [0, 0.5, 2.0]
 
     Se equivoca igual de poco que la otra.""",
-    "adams": """Como euler, pero aprovecha el ritmo del paso anterior: adams(f, y, t0, t1, pasos).
+    "adams": """Como euler, pero aprovecha el ritmo del paso anterior.
 
     >>> adams(lambda t, y: -0.1 * (y - 20), 90, 0, 20, 20)[-1]
     29.504843417794323
@@ -2724,7 +2724,7 @@ DE_VARIANTES = {
     [0, 0.0, 0.0, 2.5, 5.0]
 
     Recibe parejas: cada función, y hasta cuándo vale.""",
-    "soltar_pendulo": """Un péndulo de un metro: soltar_pendulo(angulo, velocidad, segundos, pasos).
+    "soltar_pendulo": """Un péndulo de un metro.
 
     >>> [angulo for angulo, velocidad in soltar_pendulo(1, 0, 0.3, 3)]
     [1, 1.0, 0.9175358434888261, 0.7526075304664784]
@@ -2767,7 +2767,7 @@ DE_VARIANTES = {
     0.6
 
     Solo es cierto hasta r = 3. Después va y viene.""",
-    "ricker": """Una población que crece y se estorba, y nunca baja de cero: ricker(r, x, pasos).
+    "ricker": """Una población que crece y se estorba, y nunca baja de cero.
 
     >>> [round(x, 3) for x in ricker(2, 0.5, 3)]
     [0.5, 1.359, 0.663, 1.301]
@@ -2962,7 +2962,7 @@ DE_VARIANTES = {
     [8.0, 6.0, 4.0, 6.0]
 
     Cada número lleva en la parte real lo que hay de coseno, y en la otra, de seno.""",
-    "cuanto_suena": """Cuánto hay de una sola onda en una señal: cuanto_suena(senal, k).
+    "cuanto_suena": """Cuánto hay de una sola onda en una señal.
 
     >>> round(cuanto_suena([6, 1, 0, 1], 2), 6)
     4.0

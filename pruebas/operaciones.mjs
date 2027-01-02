@@ -472,6 +472,18 @@ const CASOS = [
 		}
 	],
 	[
+		'pandas',
+		't',
+		'import io\nimport pandas as pd\nt = pd.read_csv(io.StringIO("mes;total;nota\\nenero;1,5;\\nmayo;3;bien"), sep=";", decimal=",")',
+		{
+			'Resumen de los números': 'mean',
+			'Sumar total': '4.5',
+			'Ordenar por total': 'mayo',
+			'Sumar total por mes': 'enero',
+			'Cuántas filas hay de cada mes': 'mayo'
+		}
+	],
+	[
 		'red',
 		'red',
 		'red = {"A": {"B": 9, "C": 2}, "B": {"D": 1}, "C": {"B": 1}, "D": {}}',

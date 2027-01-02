@@ -25,11 +25,17 @@ El cuadrado hace eso: un fallo el triple de grande cuenta nueve veces más. Y ni
 
 **Ahora tú.** Uno da 2, el otro da 3 y los dos juntos, 8. ¿Cuánto pesa cada uno?
 
+```respuesta
+Falta 1 por cada medida: **3 y 4** kilos. Juntos tendrían que haber dado 7, así que la tercera pesó 1 de más. Los cuadrados suman 3. Creyéndose las dos primeras sumarían 9.
+```
+
 ```datos
 [round(x, 9) for x in minimos_cuadrados([[1, 0], [0, 1], [1, 1]], [2.1, 3.2, 5.0])] == [2.0, 3.1] = True
 round(0.3**2, 9) == 0.09 = True
 round(3 * 0.1**2, 9) == 0.03 = True
 [round(x, 9) for x in minimos_cuadrados([[1, 0], [0, 1], [1, 1]], [2, 3, 8])] == [3.0, 4.0] = True
+1**2 + 1**2 + 1**2 = 3
+(8 - 2 - 3) ** 2 = 9
 ```
 
 ## Predecir

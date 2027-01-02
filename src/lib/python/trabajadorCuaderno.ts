@@ -6,9 +6,15 @@ import { atender } from './cargar.ts';
 const avisar = (nombre: string) =>
 	self.postMessage({ tipo: 'aviso', mensaje: `Descargando ${nombre}…` });
 
-/** `plot` de sympy dibuja con matplotlib, que no se importa. Sin él dibuja con letras. */
+/**
+ * sympy y pandas dibujan con matplotlib, que no se importa. Sin él, uno dibuja con letras y el otro
+ * falla.
+ */
 const conDibujo = (codigo: string) =>
-	menciona(codigo, 'sympy') && /\bplot/.test(codigo) ? `${codigo}\nimport matplotlib` : codigo;
+	(menciona(codigo, 'sympy') && /\bplot/.test(codigo)) ||
+	(menciona(codigo, 'pandas') && /\.(plot|hist|boxplot)\b/.test(codigo))
+		? `${codigo}\nimport matplotlib`
+		: codigo;
 
 /** Las de PyPI que ya están en este Python. */
 const puestas = new Set<string>();
@@ -22,7 +28,7 @@ async function instalar(python: PyodideAPI, nombre: string, version = '') {
 
 atender('cuaderno', {
 	/** Descarga lo que importa un código, y también lo que importan los archivos que usa. */
-	async preparar(python, codigo: string, archivos: Archivos, librerias: Libreria[]) {
+	async preparar(python, _, codigo: string, archivos: Archivos, librerias: Libreria[]) {
 		const suyos = Object.entries(losQueUsa(codigo, archivos));
 		const textos = [codigo, ...suyos.flatMap(([n, contenido]) => (esCodigo(n) ? [contenido] : []))];
 		for (const texto of textos)
@@ -41,11 +47,10 @@ atender('cuaderno', {
 	},
 
 	/** Trae una librería de PyPI y dice cómo se importa, o por qué no se puede. */
-	async traer(python, nombre: string) {
+	async traer(python, pedir, nombre: string) {
 		try {
 			await instalar(python, nombre);
-			const traida = python.pyimport('cuaderno').atender('traida', JSON.stringify([nombre]));
-			return JSON.parse(traida);
+			return pedir('traida', nombre);
 		} catch (error) {
 			return { fallo: String(error) };
 		}

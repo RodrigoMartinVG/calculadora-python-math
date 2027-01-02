@@ -68,8 +68,7 @@ export const CLASES = {
 	funcion: conFuncion,
 	tabla: (uno: Nombre) => conTabla(uno, leerValor(uno) as Tabla),
 	red: (uno: Nombre) => conRed(uno, leerValor(uno) as Red),
-	pandas: (uno: Nombre, { escrito }: Contexto) =>
-		conPandas(uno, escrito?.que === 'tabla' ? escrito : undefined)
+	pandas: conPandas
 } satisfies Record<string, (uno: Nombre, contexto: Contexto) => Accion[]>;
 
 /** Lo que es algo de la memoria. De eso depende qué se puede hacer con ello. */

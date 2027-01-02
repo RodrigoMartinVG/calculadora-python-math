@@ -29,9 +29,22 @@ Son **4 pasos**, y 140 = 2 × 2 × 5 × 7.
 
 **Ahora tú**, en papel, con 90 personas. Te tienen que salir cuatro pasos.
 
+```respuesta
+| Quedan juntos | Se reparten en |
+|---|---|
+| 90 | 2 |
+| 45 | 3 |
+| 15 | 3 |
+| 5 | 5 |
+| 1 | |
+
+90 = **2 × 3 × 3 × 5**. El 3 sale dos veces seguidas: mientras se pueda, no se pasa al siguiente.
+```
+
 ```datos
 len(factorizar(140)) = 4
 vueltas("factorizar(1000003)") = 999
+factorizar(90) == [2, 3, 3, 5] = True
 ```
 
 ## Predecir

@@ -1,6 +1,7 @@
 # Barajar bien
 funcion: barajar
 entradas: lista = ["A", "B", "C", "D"], semilla = 7
+columnas: i, j, lista
 ademas: {"bien": repetir(lambda s: barajar(range(len(lista)), s), 6000), "mal": repetir(lambda s: variantes.barajar_a_lo_loco(range(len(lista)), s), 6000)} if 2 <= len(lista) <= 4 else None
 resumen: Pone una lista en otro orden, de manera que todos los órdenes tengan las mismas posibilidades.
 aprendes: a usar el azar sin que favorezca a nadie, y a repetirlo cuando hace falta.
@@ -10,7 +11,7 @@ siguiente: Elegir al azar también sirve para ir más deprisa. En la próxima se
 
 Tienes tres cartas en la mesa, A, B y C, y un dado. Quieres barajarlas bien: que los seis órdenes posibles tengan las mismas posibilidades. **¿Cómo lo haces?**
 
-Lo primero que se ocurre es esto: **cada carta, por turnos, se cambia con una cualquiera de las tres.** El dado dice con cuál. Parece justo. Vamos a contar:
+Lo primero que se ocurre es esto: **cada carta, por turnos, se cambia con una cualquiera de las tres.** El dado dice con cuál. Parece justo. En [el generador de azar](/fichas/generador-pseudoaleatorio) había un problema en el que esto hacía trampa. Aquí se ve por qué:
 
 - Tiras tres veces, y cada vez hay tres posibilidades: 3 × 3 × 3 = **27 caminos**, todos iguales.
 - Los órdenes posibles son **6**.
@@ -27,11 +28,17 @@ Nadie ha hecho trampa, y aun así unos órdenes salen más que otros. Ahora, de 
 
 **Ahora tú.** Haz las dos cuentas con cuatro cartas. ¿Cuántos caminos hay de cada manera? ¿Y cuántos órdenes?
 
+```respuesta
+Cambiando cada una con una cualquiera, 4 × 4 × 4 × 4 = **256** caminos. Decidiendo de atrás hacia delante, 4 × 3 × 2 = **24**. Y los órdenes son **24**. 256 entre 24 no es exacto, así que la primera manera vuelve a hacer trampa sin querer.
+```
+
 ```datos
 3**3 = 27
 len({"".join(barajar("ABC", s)) for s in range(200)}) = 6
 27 % 6 > 0 = True
 4**4 % (4 * 3 * 2) > 0 = True
+4**4 = 256
+4 * 3 * 2 = 24
 ```
 
 ## Predecir

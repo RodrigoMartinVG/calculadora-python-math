@@ -14,6 +14,10 @@ export interface ErrorBloque extends ErrorPython {
 	archivo: string | null;
 	/** El algoritmo de la librería en el que saltó, si fue en uno. */
 	dentro: string | null;
+	/** La función de Python que ya no se puede llamar, porque una variable tiene su nombre. */
+	tapada?: string | null;
+	/** La palabra de Python que se ha querido usar como nombre. */
+	reservada?: string | null;
 }
 /** Lo que dice `que_es.py` de un valor. */
 export interface Es {
@@ -25,6 +29,9 @@ export interface Es {
 	medidas?: [alto: number, ancho: number];
 	filas?: string[][] | null;
 	cuantos?: number;
+	/** De una tabla de pandas: una columna de números y otra de textos. */
+	numero?: string | null;
+	grupo?: string | null;
 	compleja?: boolean;
 	/** De una fórmula: cada letra, con el nombre que tiene en el cuaderno. */
 	letras?: Record<string, string | null>;
@@ -92,6 +99,10 @@ interface Salida extends Definido {
 	segundos: number;
 	/** Los archivos que creó o cambió el programa. Los que borró, como null. */
 	archivos: Record<string, string | null>;
+	/** Los que escribió y no se pueden guardar: pasan del tope o no son texto. */
+	sin_guardar: string[];
+	/** Los archivos tuyos que usa y que cambiaron después de importarlos. */
+	atrasados: string[];
 }
 export interface Resultado extends Partial<Omit<Salida, keyof Definido>> {
 	estado: 'espera' | 'ejecutando' | 'hecho' | 'detenido';
@@ -268,13 +279,20 @@ export class Sesion {
 
 	/** Ejecuta un bloque cuando terminen los que ya esperaban. Dice si salió bien. */
 	ejecutar({ id, codigo }: Trozo, leyendo = false) {
-		return this.#encolar(id, codigo, (archivos) => {
-			const numero = ++this.#ultimo;
-			return [
-				numero,
-				this.python.pedir('ejecutar', codigo, numero, archivos, tema.oscuro, leyendo)
-			];
-		});
+		// Lo que da se lee con sympy, aunque el código no lo use.
+		const usa = leyendo ? `import sympy\n${codigo}` : codigo;
+		return this.#encolar(
+			id,
+			codigo,
+			(archivos) => {
+				const numero = ++this.#ultimo;
+				return [
+					numero,
+					this.python.pedir('ejecutar', codigo, numero, archivos, tema.oscuro, leyendo)
+				];
+			},
+			usa
+		);
 	}
 	/** Ejecuta un archivo entero, aparte del cuaderno. */
 	ejecutarArchivo(nombre: string) {
@@ -287,7 +305,9 @@ export class Sesion {
 	#encolar(
 		clave: number | string,
 		codigo: string,
-		pedir: (archivos: Archivos) => [numero: number | undefined, salida: Promise<Salida>]
+		pedir: (archivos: Archivos) => [numero: number | undefined, salida: Promise<Salida>],
+		/** El código del que se sabe qué librerías hacen falta. */
+		usa = codigo
 	): Promise<boolean> {
 		const tanda = this.#tanda;
 		this.resultados[clave] = { estado: 'espera', codigo };
@@ -300,7 +320,7 @@ export class Sesion {
 			try {
 				const archivos = $state.snapshot(almacen.archivos);
 				const librerias = $state.snapshot(almacen.librerias);
-				await this.python.pedir('preparar', codigo, archivos, librerias);
+				await this.python.pedir('preparar', usa, archivos, librerias);
 				const [numero, salida] = pedir(archivos);
 				const { nombres, algoritmos, ...resto } = await salida;
 				this.definido = { nombres, algoritmos };
@@ -330,20 +350,27 @@ export class Sesion {
 
 	/** Vacía la memoria. Lo que ya se había calculado queda a la vista, pero sin número. */
 	reiniciar() {
-		if (!this.#usado) return; // ya está como recién encendido
+		if (this.#nuevo) return;
+		const { impreso } = this.python;
 		this.#vaciar();
 		for (const resultado of Object.values(this.resultados)) {
+			// Lo que llevaba impreso es lo que dice por dónde iba.
+			if (resultado.estado === 'ejecutando') resultado.salida = impreso;
 			if (resultado.estado !== 'hecho') resultado.estado = 'detenido';
 			resultado.viejo = true;
 		}
 		this.borrado = true;
 	}
 
+	/** Ya está como recién encendido. Si no se pudo cargar, se prueba otra vez. */
+	get #nuevo() {
+		return !this.#usado && this.python.estado !== 'fallo';
+	}
 	#vaciar() {
 		this.#tanda++;
 		this.#porHacer = 0;
 		this.ahora = null;
-		if (!this.#usado) return; // ya está como recién encendido
+		if (this.#nuevo) return;
 		this.#usado = false;
 		this.#ultimo = 0;
 		this.#cola = Promise.resolve();

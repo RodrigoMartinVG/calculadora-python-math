@@ -46,6 +46,7 @@ jobs:
       - run: npm run calculadora
       - run: npm run nombres
       - run: npm run completar
+      - run: npm run errores
 
   partes:
     name: Pruebas en ${{ matrix.navegador }}, ${{ matrix.parte }} de 6

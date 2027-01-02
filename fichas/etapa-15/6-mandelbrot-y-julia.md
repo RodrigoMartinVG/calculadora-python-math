@@ -2,6 +2,7 @@
 funcion: se_escapa
 acompañan: mandelbrot
 entradas: c = 0.4+0.4j, vueltas = 30
+columnas: vuelta, z
 resumen: Una cuenta de una línea, repetida. Se apunta qué números se escapan y cuáles se quedan, y sale un dibujo que no se acaba nunca.
 aprendes: a saber cuándo se puede dejar de esperar, y a hacer cuentas con números de dos partes.
 
@@ -21,9 +22,17 @@ Si se pinta cada punto según lo que le pasa, sale una figura que nadie había d
 
 **Ahora tú.** Con −2 sale 0, −2, 2… Sigue. ¿Se escapa o se queda? ¿Y con 0,5?
 
+```respuesta
+Con −2, 2 × 2 − 2 vuelve a ser 2, y así siempre: **se queda**. Justo en el borde.
+
+Con 0,5 sale 0; 0,5; 0,75; 1,0625; 1,6289; 3,1533… Empieza despacio, pero **se escapa**. En cuanto pasa de 2 ya no hay vuelta atrás.
+```
+
 ```datos
 [se_escapa(c, 100) for c in (1, -1, -2, 0.5)] == [3, 100, 100, 5] = True
 [se_escapa(c, 1000) == 1000 for c in (-2.001, -2, 0.25, 0.26)] == [False, True, True, False] = True
+round(((((0.5**2 + 0.5) ** 2 + 0.5) ** 2 + 0.5) ** 2 + 0.5), 4) == 3.1533 = True
+round((((0.5**2 + 0.5) ** 2 + 0.5) ** 2 + 0.5), 4) == 1.6289 = True
 ```
 
 ## Predecir

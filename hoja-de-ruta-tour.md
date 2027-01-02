@@ -1,10 +1,10 @@
 # Hoja de ruta: el tour de Python
 
-Un paseo corto por el lenguaje, y por dónde va. Las demás hojas están en la [general](hoja-de-ruta.md).
+Python desde cero, en bloques cortos, y por dónde va. Las demás hojas están en la [general](hoja-de-ruta.md).
 
-**Última actualización:** 1 de enero de 2027
+**Última actualización:** 2 de enero de 2027
 
-**Avance: 2 de 6**
+**Avance: 8 de 8**
 
 ## Para qué
 
@@ -24,17 +24,17 @@ Está explicada en [docs/tour.md](docs/tour.md).
 
 ```text
 ┌──────────────────────────────────────────────────────────────┐
-│ El tour de Python · Lo mínimo para empezar   3 de 13 ▓▓▓░░░░ │   dónde estás
+│ El tour de Python · Las primeras órdenes      3 de 6 ▓▓▓░░░░ │   dónde estás
 ├──────────────────────────────┬───────────────────────────────┤
-│ Nombres                      │ n = 5                         │
-│ Un valor se guarda con un    │ n = n + 1                     │   a la izquierda, una idea;
-│ nombre, y después se usa     │ n = n * 2                     │   a la derecha, un código
-│ por su nombre.               │ print(n)                      │   corto que se cambia
+│ Nombres                      │ segundos = 500                │
+│ Un valor se guarda con un    │ minutos = segundos // 60      │   a la izquierda, una idea;
+│ nombre, y después se usa     │ segundos = segundos % 60      │   a la derecha, un código
+│ por su nombre.               │ print(minutos, segundos)      │   corto que se cambia
 │ …                            ├───────────────────────────────┤
 │                              │ ▶ Ejecutar                    │
 │ ┌ Ahora tú ────────────────┐ ├───────────────────────────────┤
-│ │ ¿Qué va a salir?         │ │ 12                            │   una sola cosa que hacer,
-│ │ [5] [11] [12]            │ │                               │   y lo que da
+│ │ ¿Qué va a salir?         │ │ 8 20                          │   una sola cosa que hacer,
+│ │ [8 500] [8 20] [0 20]    │ │                               │   y lo que da
 │ └──────────────────────────┘ │                               │
 ├──────────────────────────────┴───────────────────────────────┤
 │ ← Números y cuentas                                 Textos → │
@@ -43,7 +43,7 @@ Está explicada en [docs/tour.md](docs/tour.md).
 
 - **Una pantalla, una idea, una cosa que hacer.** Sin bajar la página en un ordenador.
 - **Se pasa con el teclado,** y se puede saltar cualquier página.
-- **Cada bloque se cierra solo,** con un programa hecho con lo que se ha visto. Al terminarlo hay dos caminos, y ninguno es abandonar. Hoy son Aprender y el laboratorio. Cuando haya otro bloque, también él.
+- **Cada bloque se cierra solo,** con un programa que escribes tú. Al terminarlo ves qué puedes hacer ya y qué viene después.
 - **Recuerda por dónde ibas.**
 - **Enlaza, no repite.** «Más a fondo» lleva a la ficha o a la página de Consulta donde se trabaja.
 
@@ -65,19 +65,46 @@ De lo que más se nota a lo más fino.
   - [x] En un portátil caben sin bajar, y se pasan con las flechas
   - [x] Recuerda por dónde ibas y qué has hecho, también al pasar una copia a otro navegador
   - [x] Se llega desde la portada, Aprender, «Python básico» y el buscador
-- [ ] **T3. Parar y mirar.** Lo haces tú y, si puede ser, alguien que no programe. Si con él no se entra mejor en la primera ficha, no se sigue
-- [ ] **T4. El segundo bloque,** «Lo de cada día»: 16 páginas
-- [ ] **T5. El tercer bloque,** «Programas que crecen»: 11 páginas
-- [ ] **T6. Las páginas extra,** sueltas y en cualquier orden. Quince como mucho: si entra una, sale otra
+- [x] **T3. Que se vea.** Es la [entrega 46](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/59)
+  - [x] «Tour» en la barra de arriba, el primero
+  - [x] Una pieza propia en la portada y en Aprender, con cada bloque y lo que llevas hecho, y un botón que dice por dónde vas
+  - [x] Cabe en el teléfono más estrecho. Con todo hecho, se queda en una línea
+- [x] **T4. Repensar los bloques, desde el primero.** Son nueve, y cada uno es una pregunta y un programa. Están en [docs/tour.md](docs/tour.md)
+- [x] **T5. «Empezar»:** tres bloques, 22 páginas. Es la [entrega 47](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/60)
+  - [x] Rehacen las 13 de la T2. Lo que llevas hecho se conserva en las páginas que siguen
+  - [x] Una página en blanco al final de cada bloque. Se prueba con varios datos y enseña qué da con cada uno
+  - [x] Una trampa en cada bloque: el 500 que era un texto, la vuelta que no acaba y la función que enseña en lugar de devolver
+  - [x] Un final por bloque, que presenta el siguiente. El de la parte enseña el algoritmo de Euclides: ya se sabe leer
+  - [x] La lista de páginas, plegada por bloques, y la portada, por partes
+- [x] **T6. «Trabajar con datos»:** tres bloques, 23 páginas. Es la [entrega 48](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/61)
+  - [x] Las temperaturas de una semana, las palabras de una frase y un archivo de notas
+  - [x] Una trampa en cada bloque: dos nombres para la misma lista, una clave que no está y el `except` que se lo traga todo
+  - [x] Las páginas que leen un archivo lo traen, y se ve encima del código
+  - [x] Al final, el programa y su archivo pasan al laboratorio con un botón, para cambiarlo por uno tuyo
+- [x] **T7. «Programas que crecen»:** tres bloques, 23 páginas. Es la [entrega 49](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/62)
+  - [x] La tabla de cualquier función, una duración que se suma y una función con sus pruebas
+  - [x] Una trampa en cada bloque: la cuenta que se repite sin fin, dos objetos iguales que no lo son y la prueba a la que nadie llama
+  - [x] En la última página en blanco, las pruebas están antes que la función
+  - [x] Al final, las fichas de Aprender donde eso se usa de verdad
+- [x] **T8. «Sueltas»:** un bloque, 10 páginas. Es la [entrega 50](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/63)
+  - [x] Lo que más se ve en el código de otras personas, de lo más corriente a lo menos. Se miran en cualquier orden
+  - [x] Diez como mucho: si entra una, sale otra
+- [x] **Un repaso de la primera página a la última,** dentro de la [entrega 57](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/70). Cada página acepta más maneras de resolverla, y un bucle sin fin se para solo
 
 ## Las páginas
 
-| Bloque | La pregunta | Páginas | Cómo se cierra |
-|---|---|---|---|
-| **1. Lo mínimo para empezar** | ¿Puedo leer y escribir un programa pequeño? | Ejecutar · números y división · nombres · textos · tipos · leer un error · verdadero y falso · `if` · `for` · `while` · `def` y `return` · dentro y fuera | Los primos menores que 10 |
-| **2. Lo de cada día** | ¿Puedo hacer algo útil con datos? | Listas · dos nombres y una lista · tuplas · diccionarios · conjuntos · `enumerate` y `zip` · listas en una línea · separar y unir textos · valores por defecto · `assert` · `try` · `raise` · archivos · tus archivos · funciones como datos | Leer las notas de un archivo que trae un error |
-| **3. Programas que crecen** | ¿Cómo se organiza algo más grande? | Ya usabas objetos · clases · `+` y `==` · `@property` · heredar o tener · `@dataclass` · comportarse como una lista · `unittest` · qué casos probar · anotar tipos | Una cuenta que no deja sacar de más, con su prueba |
-| **Extra** | ¿Qué más sabe hacer Python? | `*args` · decoradores · `@cache` · `for` por dentro · `yield` · `itertools` · tu propio `with` · `match` · `Enum` · buscar por la forma del texto · letras y bytes · `doctest` · `timeit` · `asyncio` · una lista que no se acaba | |
+| Bloque | Páginas |
+|---|---|
+| **1. Las primeras órdenes** | Ejecutar · números y cuentas · nombres · textos con valores dentro · cuando algo falla · desde cero: también las horas |
+| **2. Decidir y repetir** | Preguntar · `if` · más de dos casos · `while` · la vuelta que no acaba · `for` · llevar la cuenta · desde cero: el número que sube y baja |
+| **3. Tus propias funciones** | Funciones que ya hay · escribir una · devolver no es enseñar · una función con un bucle · comprobarla · dentro y fuera · datos que se pueden callar · desde cero: cuántos divisores tiene |
+| **4. Muchos datos a la vez** | Una lista · recorrerla · cuentas que ya están hechas · hacer una lista nueva · lo mismo, en una línea · un trozo · dos nombres, una lista · desde cero: cuántos días subió |
+| **5. Encontrar y contar** | Partir un texto · un diccionario · lo que no está · contar · parejas · con su número, o dos a la vez · conjuntos · desde cero: la que más se repite |
+| **6. Datos de verdad** | Un archivo · línea a línea · intentarlo · el que se lo traga todo · avisar tú · tu propio archivo de funciones · desde cero: las notas de la clase |
+| **7. Funciones que usan funciones** | Una función también es un dato · sin ponerle nombre · ordenar por lo que quieras · una función que hace otra · recordar lo ya calculado · de uno en uno · lo que se gasta al usarlo · desde cero: el signo Σ |
+| **8. Tus propios objetos** | Ya usabas objetos · tu propia clase · que sepa enseñarse · que se pueda sumar · iguales, pero no para Python · lo mismo, con menos · una cuenta que parece un dato · un objeto hecho de otros · desde cero: un vector |
+| **9. Que te puedas fiar** | Qué casos probar · la prueba que no prueba nada · pruebas con nombre · decir qué hace · que se lea de un vistazo · desde cero: que pasen estas pruebas |
+| **10. Cosas que verás por ahí** | Números bien colocados · el `if` del final · preguntas en una línea · todos los datos que quieras · lo de la arroba · tu propio `with` · buscar por la forma · según la forma del dato · una lista cerrada de opciones · letras y bytes |
 
 Lo que queda fuera: las librerías, que ya están en Consulta, y los hilos, los entornos y los paquetes, que no se pueden probar en la web.
 
@@ -85,7 +112,14 @@ Lo que queda fuera: las librerías, que ya están en Consulta, y los hilos, los 
 
 | Fecha | Cambio | Motivo |
 |---|---|---|
-| 1 ene 2027 | El tour está dentro de Aprender, y no en la barra de arriba | La portada ya tiene cuatro entradas, una por cada cosa que se puede hacer. Esta es para quien quiera prepararse antes de la primera |
+| 1 ene 2027 | De las sueltas salen `asyncio`, `doctest` e `itertools`. Entran el `if` del final, los formatos y las preguntas en una línea | Lo que entra se ve todos los días. `asyncio` no se puede probar en la web tal como se usa, `doctest` tampoco, e `itertools` ya está en Consulta |
+| 1 ene 2027 | «Pruebas con nombre» hace su propio buscador, en lugar de usar `unittest` | Son cuatro líneas que ya se saben leer, y enseñan qué hace pytest por dentro. `unittest` obligaba a una clase y a una llamada que no se entiende |
+| 1 ene 2027 | Los archivos vienen con la página, en lugar de crearse en el código | Crear un archivo para leerlo dos líneas después es un rodeo, y ocupaba la mitad del programa |
+| 1 ene 2027 | Los bloques pasan de cuatro a nueve, más cortos, y el primero se rehace | El primero era un índice del lenguaje con ejemplos sueltos, y hasta la última página no se conseguía nada |
+| 1 ene 2027 | Cada bloque acaba con una página en blanco | Cambiar un código y escribirlo son cosas distintas, y de lo segundo no había nada |
+| 1 ene 2027 | Se quita la parada después del primer bloque. En su lugar, se repiensan todos, también el primero | Lo pediste. Quieres más lecciones, pero con un sentido, y no páginas añadidas detrás |
+| 1 ene 2027 | El tour pasa a la barra de arriba, y tiene su propia pieza en la portada y en Aprender | Lo pediste. Era una línea gris debajo de un botón, y no se veía |
+| 1 ene 2027 | El tour está dentro de Aprender, y no en la barra de arriba | La portada ya tenía cuatro entradas. Es lo que cambia la línea de arriba |
 | 1 ene 2027 | Lo que hay que hacer va debajo de la idea, y no debajo del código | Con el código y lo que da encima, en las páginas largas quedaba fuera de la pantalla |
 | 1 ene 2027 | La tabla para quien viene de otro lenguaje son dos | Lo que se escribe distinto se ve al momento. Lo que se escribe igual y hace otra cosa es lo que da fallos, y merece la suya |
 | 1 ene 2027 | El tour tiene su propia hoja | Para ver su avance sin buscarlo entre las fichas |

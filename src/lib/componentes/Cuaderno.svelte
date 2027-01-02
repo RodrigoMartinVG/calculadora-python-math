@@ -24,7 +24,7 @@
 	import CrearSistema from '#lib/crear/CrearSistema.svelte';
 	import CrearTabla from '#lib/crear/CrearTabla.svelte';
 	import { hallar } from '#lib/crear/leer.ts';
-	import { editar, insertar, mesa, trasElCursor } from '#lib/laboratorio.svelte.ts';
+	import { borrarBloque, editar, insertar, mesa, trasElCursor } from '#lib/laboratorio.svelte.ts';
 	import { enCurso } from '#lib/python/cuaderno.svelte.ts';
 	import { enMac } from '#lib/texto.ts';
 	import Algoritmos from './Algoritmos.svelte';
@@ -55,15 +55,6 @@
 	/** Solo hay algo que pasar a un archivo si el bloque define una función o una clase. */
 	const define = ({ codigo, nota }: Trozo) => !nota && /^(async def|def|class|@)/m.test(codigo);
 
-	function borrar(bloque: Trozo, lugar: number) {
-		const { codigo, nota } = bloque;
-		almacen.quitar(bloque.id);
-		cuaderno.olvidar(bloque.id);
-		mesa.aviso = {
-			texto: nota ? 'Nota borrada.' : 'Bloque borrado.',
-			devolver: () => insertar(codigo, lugar, nota)
-		};
-	}
 	/** Lo cambia de sitio sin moverlo de la pantalla: así se puede pulsar otra vez. */
 	async function mover(bloque: Trozo, lugar: number, pasos: number) {
 		const seccion = document.getElementById(`bloque-${bloque.id}`);
@@ -132,7 +123,7 @@
 			hacer: () => duplicar(bloque, lugar),
 			corte: bloques.length === 1
 		},
-		{ texto: 'Borrar', Icono: Trash, hacer: () => borrar(bloque, lugar), corte: true }
+		{ texto: 'Borrar', Icono: Trash, hacer: () => borrarBloque(bloque), corte: true }
 	];
 
 	/** Lo que se añade se ve, aunque quede fuera de la pantalla. */
@@ -304,7 +295,7 @@
 						class="icono"
 						tabindex="-1"
 						title="Borrar"
-						onclick={() => borrar(bloque, i)}
+						onclick={() => borrarBloque(bloque)}
 					>
 						<Trash />
 					</button>
@@ -329,6 +320,17 @@
 {/if}
 
 <style>
+	@media print {
+		.mandos,
+		.entre,
+		.teclas,
+		.borrado {
+			display: none !important;
+		}
+		section {
+			break-inside: avoid;
+		}
+	}
 	section {
 		--lado-bloque: 4.5rem;
 		position: relative;

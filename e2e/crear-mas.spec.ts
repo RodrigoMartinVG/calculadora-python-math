@@ -241,6 +241,7 @@ test('un sistema: una solución, ninguna o infinitas', async ({ page }) => {
 	await expect(formulario(page)).toContainText('Tiene infinitas soluciones');
 	await ecuaciones.fill('x² = 4');
 	await expect(boton(page, 'Añadir al cuaderno')).toBeDisabled();
+	await expect(formulario(page).getByText('Tiene infinitas soluciones')).toBeHidden();
 	await ecuaciones.fill('a + b + c = 6\na - b = 1/2\n2c = b');
 	await expect(formulario(page)).toContainText('Tiene una solución: a = 2.7, b = 2.2, c = 1.1');
 	await expect(formulario(page).getByRole('img')).toHaveCount(0);

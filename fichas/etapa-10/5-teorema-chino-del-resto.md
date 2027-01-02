@@ -1,6 +1,7 @@
 # Teorema chino del resto
 funcion: desde_restos
 entradas: restos = [2, 3, 2], modulos = [3, 5, 7]
+columnas: resto, modulo, x, salto
 resumen: Averigua un número a partir de lo que sobra al dividirlo entre varios.
 aprendes: a arreglar una condición detrás de otra sin estropear las que ya se cumplían.
 siguiente: Hasta aquí, lo que da vueltas se ha usado para saber. En la próxima se usa para lo contrario: que nadie sepa qué número viene.
@@ -21,6 +22,10 @@ Van **23**.
 Lo importante es el paso 3. Cada vez que se cumple una condición, el salto se hace más largo, y así no se vuelve a perder.
 
 **Ahora tú.** De 4 en 4 sobran 3, y de 9 en 9 sobra 1. ¿Cuál es el número más pequeño? Empieza por el que quieras de los dos, y mira con cuál das menos saltos.
+
+```respuesta
+Es el **19**. Empezando por el de 9 en 9: 1, 10, 19. Dos saltos. Empezando por el de 4 en 4: 3, 7, 11, 15, 19. Cuatro. Conviene empezar por **el salto más largo**.
+```
 
 ```datos
 desde_restos([2, 3, 2], [3, 5, 7]) = 23
@@ -172,7 +177,7 @@ desde_restos([1, 3], [4, 6]) = ValueError | Falla. El 9 cumple las dos, y no lo 
 ```arreglo
 caso: desde_restos([1, 3], [4, 6])
 pista: Con saltos de 4 en el reloj de 6 solo se pasa por tres horas. ¿Cuáles? ¿Está el 3 entre ellas, saliendo del 1?
-idea: Lo mismo que en el límite de la 10.3: si los tres números de la división comparten un divisor, dividirlos entre él, y ya hay inverso. Si lo que falta no se puede dividir, las condiciones se contradicen y no hay ningún número. Y el salto se alarga solo hasta 12, que ya es múltiplo de 4 y de 6. Con 24 se saltaría la mitad de las respuestas.
+idea: Lo mismo que en el límite de Inverso modular: si los tres números de la división comparten un divisor, dividirlos entre él, y ya hay inverso. Si lo que falta no se puede dividir, las condiciones se contradicen y no hay ningún número. Y el salto se alarga solo hasta 12, que ya es múltiplo de 4 y de 6. Con 24 se saltaría la mitad de las respuestas.
 prueba: desde_restos_cualquiera([1, 3], [4, 6]) = 9; desde_restos_cualquiera([2, 3], [4, 6]) = None; desde_restos_cualquiera([3, 5], [4, 6]) = 11; desde_restos_cualquiera([2, 3, 2], [3, 5, 7]) = 23
 cuesta: Quien la use tiene que contar con que la respuesta puede ser `None`.
 ```
@@ -395,7 +400,7 @@ def sin_guardia(cada):
     return dias
 ```
 
-2 × 4 × 6. Se multiplica porque los relojes no se estorban: cualquier hora de uno sale con cualquier hora de los otros. Es la cuenta de «¿Cuántas claves hay?», de la 10.3. Con dos primos, `(p - 1) * (q - 1)`, y con ella se fabrican las claves de la última ficha.
+2 × 4 × 6. Se multiplica porque los relojes no se estorban: cualquier hora de uno sale con cualquier hora de los otros. Es la cuenta de «¿Cuántas claves hay?», de [Inverso modular](/fichas/inverso-modular). Con dos primos, `(p - 1) * (q - 1)`, y con ella se fabrican las claves de la última ficha.
 
 ### Un hueco a medida
 

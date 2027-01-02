@@ -1,6 +1,7 @@
 # Raíz cuadrada entera
 funcion: raiz
 entradas: n = 30
+columnas: bajo, alto, medio
 invariante: bajo * bajo <= n < alto * alto
 resumen: Encuentra la raíz cuadrada de un número, sin los decimales.
 aprendes: a buscar un número descartando la mitad cada vez.
@@ -28,6 +29,18 @@ La respuesta está entre 0 y 31, seguro. El del medio se calcula sumando los dos
 Entre 5 y 6 ya no queda ningún entero: la respuesta es **5**.
 
 **Ahora tú**, en papel, con 20 baldosas, empezando en 0 y 21. Debería darte 4.
+
+```respuesta
+| Bajo | Alto | Medio | Su cuadrado |
+|---|---|---|---|
+| 0 | 21 | 10 | 100, se pasa: alto 10 |
+| 0 | 10 | 5 | 25, se pasa: alto 5 |
+| 0 | 5 | 2 | 4, cabe: bajo 2 |
+| 2 | 5 | 3 | 9, cabe: bajo 3 |
+| 3 | 5 | 4 | 16, cabe: bajo 4 |
+
+Entre 4 y 5 no queda ninguno: es **4**, y sobran 4 baldosas.
+```
 
 ```datos
 raiz(30) + 1 = 6

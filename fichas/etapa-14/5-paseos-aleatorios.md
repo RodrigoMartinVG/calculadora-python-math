@@ -1,6 +1,7 @@
 # Paseos aleatorios
 funcion: paseo
 entradas: pasos = 20, semilla = 9
+columnas: lugar, camino
 llamada: paseo(pasos, semilla)
 ademas: repetir(lambda s: paseo(pasos, s)[-1], 1000) if pasos <= 200 else None
 resumen: Una moneda decide cada paso. Averigua cuánto se aleja quien camina sin rumbo.
@@ -28,6 +29,10 @@ Para acabar lejos hay que sacar siempre lo mismo, y eso solo pasa de una manera.
 
 ```dibujo
 moneda
+```
+
+```respuesta
+Con muchos paseos se van **amontonando cerca de la puerta**, como en la tabla: de cada 16, unos seis acaban en el 0, cuatro en el 2, cuatro en el −2 y uno en cada punta. Con pocos paseos puede salir cualquier cosa.
 ```
 
 ```datos

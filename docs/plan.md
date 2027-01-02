@@ -18,7 +18,7 @@ Lo hecho hasta ahora fue una demo. A partir de aquí se trabaja en la versión r
 
 ## Qué incluye el producto
 
-**Portada.** Qué es este sitio y para qué sirve, con un problema que se puede tocar. Cuatro entradas, según lo que quieras hacer: Aprender, Calculadora, Laboratorio y Consulta. Cómo es una ficha, qué sabrás hacer al final de cada bloque y por dónde ibas.
+**Portada.** Qué es este sitio y para qué sirve, con un problema que se puede tocar. El tour, para quien no ha programado nunca, y cuatro entradas según lo que quieras hacer: Aprender, Calculadora, Laboratorio y Consulta. Cómo es una ficha, qué sabrás hacer al final de cada bloque y por dónde ibas.
 
 **Aprender.**
 
@@ -26,7 +26,7 @@ Lo hecho hasta ahora fue una demo. A partir de aquí se trabaja en la versión r
 - **Cada etapa:** una pregunta de apertura y su presentación, sus fichas, seis problemas mezclados, un problema de cierre con su escalón y la respuesta a la pregunta.
 - **El repaso:** en su propia página, tres preguntas cada vez, solo de lo que ya leíste y con otros números. Está explicado en [Usarla a solas](#usarla-a-solas).
 - **Cada ficha:** a mano, predecir, ejecutar, entender, cambiar, llevar al límite, variantes, en la práctica y resolver. El algoritmo oficial está siempre debajo del título. Los problemas del final son opcionales: no cuentan para dar la ficha por terminada, y se anotan aparte.
-- **El tour de Python:** 13 páginas cortas con lo mínimo del lenguaje, para quien quiera verlo antes de la primera ficha. Ninguna lo da por hecho. Está en [su documento](tour.md).
+- **El tour de Python:** el lenguaje desde cero, en bloques cortos que construyen cada uno un programa, para quien quiera verlo antes de la primera ficha. Ninguna lo da por hecho. Está en [su documento](tour.md).
 - **Las ramas:** los otros 189 algoritmos, con el mismo formato. Se abren al terminar un bloque, según apetezca. No tienen fecha.
 
 **Calculadora.** Un resultado sin pensar en el código, con el Python que lo da. En su propio documento.
@@ -94,6 +94,7 @@ Los números de entrega son los de la hoja de ruta.
 
 - [ ] Enseña la idea que dice el recorrido, y el dibujo ayuda a explicarla.
 - [ ] Empieza por una situación, y la última frase del dibujo la contesta. Las reglas están en [fichas/README.md](../fichas/README.md).
+- [ ] Lo que pide hacer en papel tiene su respuesta, plegada.
 - [ ] Dice qué se aprende y por qué seguir con la siguiente.
 - [ ] Todo lo que afirma se ejecuta en una prueba.
 - [ ] No usa Python que no se haya explicado antes.
@@ -119,6 +120,7 @@ Es un paso nuevo de cada ficha, entre «Variantes» y «Resolver». Contesta a u
 | **Qué límites quita** | Los de «Llevar al límite», uno por uno: cuál desaparece, cuál sigue pero ahora avisa, cuál no quita nadie y cuál aparece |
 | **Una costumbre** | Una de los programas de verdad en cada ficha: comprobar lo que entra, escribir una prueba, medir antes de cambiar nada, decir qué recibe y qué da, leer la documentación |
 | **Cuándo escribir la tuya** | Cuándo basta la de la librería y cuándo no |
+| **En la Calculadora** | Un botón por cada cuenta suya que se hace allí sin escribir código. No todas las fichas tienen |
 
 Cuatro reglas:
 

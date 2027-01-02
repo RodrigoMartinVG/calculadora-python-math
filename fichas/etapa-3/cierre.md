@@ -5,7 +5,7 @@ respuesta: 6
 
 En esta red, cada línea une dos puntos. ¿De cuántas formas se puede ir del 0 al 4 en **exactamente 4 pasos**? Se puede volver atrás y pasar varias veces por el mismo sitio.
 
-<svg class="red" viewBox="0 0 340 150" role="img" aria-label="Red de cinco puntos. El 0 está unido al 1 y al 2; el 1, al 2 y al 3; el 2, al 4; y el 3, al 4"><path d="M30 75L120 25M30 75L120 125M120 25V125M120 25H220M120 125H220M220 25L220 125"/><g><circle cx="30" cy="75" r="14"/><circle cx="120" cy="25" r="14"/><circle cx="120" cy="125" r="14"/><circle cx="220" cy="25" r="14"/><circle cx="220" cy="125" r="14"/></g><text x="30" y="75">0</text><text x="120" y="25">1</text><text x="120" y="125">2</text><text x="220" y="25">3</text><text x="220" y="125">4</text></svg>
+<svg class="red" viewBox="0 0 340 150" role="img" aria-label="Red de cinco puntos. El 0 está unido al 1 y al 2; el 1, al 2 y al 3; el 2, al 4; y el 3, al 4"><path d="M30 75L120 25M30 75L120 125M120 25V125M120 25H220M120 125H220M220 25L220 125"/><g><circle cx="30" cy="75" r="14"/><circle cx="120" cy="25" r="14"/><circle cx="120" cy="125" r="14"/><circle cx="220" cy="25" r="14"/><circle cx="220" cy="125" r="14"/></g><text x="30" y="75">0</text><text x="120" y="25">1</text><text x="120" y="125">2</text><text x="220" y="25">3</text><text x="220" y="125">4</text></svg>
 
 La matriz `red` dice lo mismo con números: la casilla (i, j) vale 1 si los puntos `i` y `j` están unidos.
 

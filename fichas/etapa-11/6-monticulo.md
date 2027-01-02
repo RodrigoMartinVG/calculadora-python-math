@@ -2,6 +2,7 @@
 con: Monticulo
 funcion: los_menores
 entradas: numeros = [7, 4, 9, 2, 6, 3], cuantos = 2
+columnas: numero, monticulo.datos
 resumen: Da los números más pequeños de una lista, sin ordenar los demás.
 aprendes: a tener siempre a mano el más urgente, sin gastar tiempo en ordenar al resto.
 
@@ -21,9 +22,14 @@ Cuando el 2 llega, sube cambiándose con quien tenga encima, mientras sea más u
 
 **Ahora tú.** Que entre el 2 a la consulta. Para no dejar un hueco arriba, sube **el último**, el 7, y desde ahí baja hasta donde le toque. Tiene debajo a dos: ¿con cuál se cambia, y por qué no vale el otro?
 
+```respuesta
+Con el **4**, el más urgente de los dos. Si subiera el 9, tendría debajo al 4, que va antes, y se rompería la regla. Queda el 4 arriba, y debajo, el 7 y el 9.
+```
+
 ```datos
 los_menores([4, 7, 9, 2], 1) == [2] = True
 los_menores([4, 7, 9, 2], 2) == [2, 4] = True
+los_menores([4, 7, 9, 2], 4) == [2, 4, 7, 9] = True
 ```
 
 ## Predecir
@@ -45,7 +51,8 @@ pregunta: ¿En qué posición de la lista está el que hay **encima** del de la 
 respuesta: 5
 comprobar: da (11 - 1) // 2
 si 6: Debajo del 6 están el 13 y el 14.
-si 10: Ese es el de al lado. Los dos tienen encima al mismo.
+si 10: El 10 está al otro lado, debajo del 4.
+si 12: Ese es el de al lado. Los dos tienen encima al mismo.
 si 23: Ese es uno de los que tiene debajo.
 si 4: Debajo del 4 están el 9 y el 10.
 pista: Haz la cuenta de la línea 9.

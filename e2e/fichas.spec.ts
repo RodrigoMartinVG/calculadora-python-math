@@ -66,7 +66,7 @@ const FICHAS = {
 		'en 4 llamadas'
 	],
 	'determinante-por-filas': [
-		'determinante([[2, 1, 3], [1, 3, 2], [2, 1, 4]]) = 5',
+		'determinante([[2, 1, 1], [1, 3, 2], [1, 0, 4]]) = 19',
 		'en 10 llamadas'
 	],
 	mergesort: ['mergesort([6, 2, 7, 9, 3, 4, 1, 5]) = [1, 2, 3, 4, 5, 6, 7, 9]', 'en 15 llamadas'],
@@ -305,7 +305,7 @@ test('desde la portada se llega a todos los pasos y Python sigue encendido @tele
 	page.on('worker', () => motores++);
 	await page.goto('./');
 	await page.getByRole('main').getByRole('link', { name: 'Aprender' }).click();
-	await expect(page.locator('main li')).toHaveCount(16);
+	await expect(page.locator('main ol > li')).toHaveCount(16);
 	await page.getByRole('link', { name: 'Repetir y decidir' }).click();
 	await expect(page.locator('main li')).toHaveCount(5);
 	await page.getByRole('link', { name: 'Algoritmo de Euclides' }).click();
@@ -371,6 +371,17 @@ test('en la portada se prueban baldosas hasta dar con la que sirve @telefono', a
 	await lado.fill('6');
 	await page.getByRole('link', { name: 'Ver el atajo' }).click();
 	await expect(page).toHaveTitle('Algoritmo de Euclides · A mano');
+});
+
+test('una dirección a medias se completa, y una que no existe dice a dónde ir', async ({
+	page
+}) => {
+	await page.goto('fichas/euclides');
+	await expect(page).toHaveTitle('Algoritmo de Euclides · A mano');
+	await page.goto('fichas/no-existe');
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Esta página no existe');
+	await page.getByRole('main').getByRole('link', { name: 'Aprender' }).click();
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Aprender');
 });
 
 test('una etapa se presenta y contesta su pregunta', async ({ page }) => {
@@ -540,7 +551,7 @@ test('explica los errores y se recupera de un bucle infinito', async ({ page }) 
 	// Falla solo cuando el bucle no da ninguna vuelta, y hay que decir en qué prueba.
 	await probar(
 		'def vueltas_mcd(a, b):\n    while b != 0:\n        v = 0\n        a, b = b, a % b\n    return v',
-		'Con vueltas_mcd(5, 0) falla. Línea 5. Se usa una variable que todavía no tiene valor'
+		'Con vueltas_mcd(5, 0) falla. Línea 5. Dentro de la función ese nombre todavía no tiene valor'
 	);
 	await probar(
 		'def vueltas_mcd(a, b):\n    while b != 0:\n        a = a',
@@ -1940,7 +1951,11 @@ test('dos puntos se acercan hasta que la curva es una escalera @telefono', async
 	await lejos.press('ArrowRight');
 	await expect(dado).toContainText('2, 0.1) = 2.402');
 	await expect(lejos).toBeFocused();
-	for (let i = 0; i < 4; i++) await lejos.press('ArrowRight');
+	// Cuatro de golpe, antes de que Python conteste: no se pierde ninguna.
+	await lejos.evaluate((barras) => {
+		for (let i = 0; i < 4; i++)
+			barras.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+	});
 	await expect(lejos).toHaveAttribute('aria-valuetext', /^h = 1e-05, 1\d cifras buenas$/);
 	await lejos.press('End');
 	await expect(dado).toContainText('2, 1e-16) = 0.0');
@@ -2044,6 +2059,24 @@ test('la portada y los demás pasos son accesibles', async ({ page }) => {
 		if (ruta.endsWith('cambiar')) await expect(editor(page)).toBeVisible();
 		await revisar(page);
 	}
+});
+
+test('ninguna página de Aprender deja un error en la consola', async ({ page, browserName }) => {
+	test.skip(browserName === 'webkit', 'Se queja de lo que corta al pasar a la página siguiente');
+	test.slow(); // son más de cien páginas
+	page.on('console', (mensaje) => {
+		if (mensaje.type() === 'error') errores.push(`${page.url()}: ${mensaje.text()}`);
+	});
+	const pasos = ['a-mano', 'predecir', 'ejecutar', 'entender', 'cambiar', 'al-limite'];
+	pasos.push('variantes', 'en-la-practica', 'resolver');
+	const etapas = Array.from({ length: 16 }, (_, i) => `aprender/${i + 1}`);
+	for (const ruta of [
+		...etapas,
+		...etapas.map((etapa) => `${etapa}/mezclados`),
+		// De cada ficha, un paso, y cada vez uno distinto.
+		...Object.keys(FICHAS).map((id, i) => `fichas/${id}/${pasos[i % pasos.length]}`)
+	])
+		await page.goto(ruta);
 });
 
 test('una dirección que no existe lo dice', async ({ page }) => {

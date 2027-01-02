@@ -2,6 +2,7 @@
 funcion: clases
 acompañan: es_equivalencia
 entradas: elementos = [23, 31, 27, 45, 38, 24], relacion = lambda x, y: x // 10 == y // 10
+columnas: x, grupo, grupos
 ademas: [[bool(relacion(x, y)) for y in elementos] for x in elementos]
 resumen: Reparte unas cosas en grupos, con la regla que tú digas para saber cuáles van juntas.
 aprendes: a darle a una función la regla con la que tiene que comparar, y a comprobar lo que esa regla tiene que cumplir.
@@ -17,6 +18,12 @@ Organizas una cena para seis personas, de 23, 31, 27, 45, 38 y 24 años. Quieres
 ¿Lo cambias de mesa? Entonces 23 y 27 estarían separados, y se llevan 4. ¿Juntas las dos mesas? Entonces estarían juntos 23 y 31, que se llevan 8. **Con esa regla no hay ningún reparto bueno.** No es cuestión de buscar más.
 
 **Ahora tú.** Prueba con estas otras dos reglas: «tienen el mismo número de hermanos» y «son amigos». ¿Cuál da mesas sin problemas?
+
+```respuesta
+**El número de hermanos.** Cada persona tiene uno solo, así que tiene una sola mesa.
+
+Con «son amigos» pasa lo de los 5 años. Ana puede ser amiga de Leo, y Leo, de Eva, sin que Ana y Eva se conozcan. ¿En qué mesa se sienta Leo?
+```
 
 ```datos
 clases([23, 31, 27, 45, 38, 24], lambda x, y: x // 10 == y // 10) == [{23, 27, 24}, {31, 38}, {45}] = True
@@ -240,7 +247,7 @@ clases_en_cadena
 
 ## Variantes
 
-Las dos hacen lo mismo que la oficial, siempre que la regla sea una equivalencia. La primera le hace menos preguntas a la regla, sobre todo si hay pocos grupos. La segunda no le hace ninguna.
+Las dos hacen lo mismo que la oficial, siempre que la regla sea una equivalencia. La primera le hace menos preguntas a la regla, sobre todo si hay muchos grupos. La segunda no le hace ninguna.
 
 ### Comparar con uno de cada grupo
 
@@ -347,6 +354,10 @@ La última línea solo dice qué columna es y de qué tipo.
 Es `clases_por_etiqueta`: calcula la etiqueta de cada fila y las junta sin compararlas. Y no se queda en los grupos. Lo normal es querer un dato de cada uno, y lo saca en la misma línea:
 
 ```python
+import pandas as pd
+
+gente = pd.DataFrame({"edad": [23, 31, 27, 45, 38, 24]})
+gente["década"] = gente["edad"] // 10 * 10
 print(gente.groupby("década")["edad"].agg(["count", "mean"]))
 ```
 

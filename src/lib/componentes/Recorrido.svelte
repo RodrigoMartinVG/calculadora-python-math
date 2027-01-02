@@ -11,6 +11,7 @@
 	import type { Recorrido } from '#lib/python/python.svelte.ts';
 	import Codigo from './Codigo.svelte';
 	import Comparador from './Comparador.svelte';
+	import ConCodigo from './ConCodigo.svelte';
 	import Mandos from './Mandos.svelte';
 	import Variables from './Variables.svelte';
 
@@ -29,9 +30,16 @@
 	let rueda = $state<HTMLDivElement>();
 
 	const extra = $derived(algoritmo.guion.invariante ?? algoritmo.guion.observar);
-	const enTabla = (nombre: string) => algoritmo.columnas?.includes(nombre) ?? true;
-	const columnas = $derived(recorrido.columnas.filter(enTabla));
-	const nuevas = $derived(recorrido.nuevas.filter(enTabla));
+	/** Las columnas de la tabla, en el orden que dice la ficha. Las nuevas nacen dentro de la vuelta. */
+	const columnas = $derived.by(() => {
+		const todas = [
+			...recorrido.columnas.map((nombre) => ({ nombre, nueva: false })),
+			...recorrido.nuevas.map((nombre) => ({ nombre, nueva: true }))
+		];
+		return (
+			algoritmo.columnas?.flatMap((suya) => todas.filter(({ nombre }) => nombre === suya)) ?? todas
+		);
+	});
 	const paso = $derived(recorrido.pasos[actual]);
 	const llamadas = $derived(recorrido.llamadas);
 	/** Cada llamada tiene sus variables: se comparan con las del último paso de la misma. */
@@ -62,7 +70,7 @@
 	const visibles = $derived(
 		recorrido.vueltas.filter(
 			({ paso, numero, valores }) =>
-				paso <= actual && (numero !== null || columnas.some((columna) => columna in valores))
+				paso <= actual && (numero !== null || columnas.some(({ nombre }) => nombre in valores))
 		)
 	);
 	const figura = $derived(figuras[algoritmo.funcion]);
@@ -88,6 +96,17 @@
 		Object.keys(pregunta?.contesta ?? {}).filter((valor) => !figura?.senala || valor === 'None')
 	);
 	let mandos = $state<ReturnType<typeof Mandos>>();
+	const frase = $derived.by(() => {
+		if (!paso) return '';
+		if (pregunta && abierta) return pregunta.frase;
+		if (pregunta && dicha)
+			return `${dicha.vista ? '' : 'Eso es. '}${pregunta.contesta[dicha.valor]}`;
+		if (paso.devuelve === undefined)
+			return paso.frase ?? `Está por ejecutar la línea ${paso.linea}.`;
+		return paso.frase
+			? abreviar(paso.frase, paso.devuelve)
+			: `Devuelve ${resumir(paso.devuelve, 60)}.`;
+	});
 
 	function contestar(valor: string, vista = false) {
 		dichas[actual] = { valor, vista };
@@ -109,7 +128,9 @@
 	const conDentro = $derived(recorrido.total_dentro !== null);
 	const medidas = $derived(
 		recorrido.vueltas.flatMap(({ valores, nuevas, dentro }) =>
-			conDentro ? Number(dentro) : [...Object.values(valores), ...Object.values(nuevas)].map(Number)
+			conDentro
+				? Number(dentro)
+				: columnas.map(({ nombre, nueva }) => Number((nueva ? nuevas : valores)[nombre]))
 		)
 	);
 	const maximo = $derived(Math.max(1, ...medidas.filter(Number.isFinite)));
@@ -128,7 +149,7 @@
 
 {#snippet celda(valor: string | undefined, conBarra = !conDentro)}
 	<td>
-		{resumir(valor ?? '')}
+		{resumir(valor ?? '', 90)}
 		{#if conBarra && valor !== undefined}<i style:--parte={parte(valor)}></i>{/if}
 	</td>
 {/snippet}
@@ -161,17 +182,7 @@
 			<div class="responde">
 				<div class={{ conversa: cabe && algoritmo.guion.pregunta }}>
 					<p class="frase" aria-live="polite">
-						{#if pregunta && abierta}
-							{pregunta.frase}
-						{:else if pregunta && dicha}
-							{dicha.vista ? '' : 'Eso es. '}{pregunta.contesta[dicha.valor]}
-						{:else if paso.devuelve !== undefined}
-							{paso.frase
-								? abreviar(paso.frase, paso.devuelve)
-								: `Devuelve ${resumir(paso.devuelve, 60)}.`}
-						{:else}
-							{paso.frase ?? `Está por ejecutar la línea ${paso.linea}.`}
-						{/if}
+						<ConCodigo texto={frase} />
 					</p>
 					{#if pregunta && abierta}
 						<div class="fila">
@@ -192,7 +203,7 @@
 								No lo sé
 							</button>
 							<p class="replica" aria-live="polite">
-								{dicha ? pregunta.contesta[dicha.valor] : ''}
+								<ConCodigo texto={(dicha && pregunta.contesta[dicha.valor]) ?? ''} />
 							</p>
 						</div>
 					{/if}
@@ -259,8 +270,8 @@
 						<thead>
 							<tr>
 								<th>Vuelta</th>
-								{#each [...columnas, ...nuevas] as columna (columna)}
-									<th><code>{columna}</code></th>
+								{#each columnas as { nombre } (nombre)}
+									<th><code>{nombre}</code></th>
 								{/each}
 								{#if extra}<th><code>{extra}</code></th>{/if}
 								{#if conDentro}<th>Vueltas de dentro</th>{/if}
@@ -270,14 +281,10 @@
 							{#each visibles as vuelta, i (vuelta.paso)}
 								<tr class={{ activa: i === visibles.length - 1 }}>
 									<td>{vuelta.numero ?? 'fin'}</td>
-									{#each columnas as columna (columna)}
-										{@render celda(vuelta.valores[columna])}
-									{/each}
-									{#each nuevas as columna (columna)}
+									{#each columnas as { nombre, nueva } (nombre)}
+										{const cerrada = $derived(vuelta.cierre !== null && vuelta.cierre <= actual)}
 										{@render celda(
-											vuelta.cierre !== null && vuelta.cierre <= actual
-												? vuelta.nuevas[columna]
-												: undefined
+											nueva ? (cerrada ? vuelta.nuevas[nombre] : undefined) : vuelta.valores[nombre]
 										)}
 									{/each}
 									{#if extra}<td>{vuelta.extra ?? ''}</td>{/if}

@@ -13,7 +13,9 @@
 	const enlace = (pagina: string) => resolve('/tour/[pagina]', { pagina });
 	const atras = $derived(data.anterior ? enlace(data.anterior.id) : resolve('/tour'));
 	const adelante = $derived(
-		data.siguiente ? enlace(data.siguiente.id) : resolve('/tour/hasta-aqui')
+		data.siguiente
+			? enlace(data.siguiente.id)
+			: resolve('/tour/hasta-aqui/[bloque]', { bloque: data.bloque.numero })
 	);
 	const hecha = $derived(almacen.tour.hechas.includes(data.pagina.id));
 
@@ -38,11 +40,21 @@
 
 <div class="arriba">
 	<p class="etapa">
-		<a href={resolve('/tour')}>El tour de Python</a> · {data.bloque}
+		<a href={resolve('/tour')}>El tour de Python</a> · {data.bloque.titulo}
 	</p>
 	<Marcas paginas={data.paginas} ahora={data.numero} />
 </div>
 
+{#if data.numero === 0}
+	<p class="abre">
+		<strong>{data.bloque.pregunta}</strong>
+		{#if data.bloque.programa}
+			En este bloque vas a hacer un programa que {data.bloque.programa}.
+		{:else}
+			Estas páginas van cada una por su cuenta: mira la que te haga falta.
+		{/if}
+	</p>
+{/if}
 {#key data.pagina.id}<Pagina pagina={data.pagina} />{/key}
 
 <nav aria-label="Páginas del tour">
@@ -75,6 +87,9 @@
 	}
 	.etapa {
 		margin: 0;
+	}
+	.abre {
+		margin: 0 0 1rem;
 	}
 	nav {
 		display: flex;

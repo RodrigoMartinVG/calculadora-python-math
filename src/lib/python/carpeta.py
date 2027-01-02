@@ -12,6 +12,8 @@ CARPETA = os.path.realpath(tempfile.mkdtemp())
 LIBRERIA = os.path.dirname(os.path.abspath(algoritmos.__file__))
 MAX_ATRIBUTOS = 40
 puestos = {}  # lo que la web sabe que hay en la carpeta
+cambiados = set()  # los `.py` que se han cambiado alguna vez desde que se encendió Python
+grandes = {}  # lo que la web no puede guardar, y cuándo se escribió
 
 
 def abrir():
@@ -34,7 +36,9 @@ def poner(archivos):
             os.remove(ruta)
     puestos.clear()
     puestos.update(archivos)
-    if any(nombre.endswith(".py") for nombre in cambian):
+    codigo = {nombre for nombre in cambian if nombre.endswith(".py")}
+    if codigo:
+        cambiados.update(codigo)
         olvidar_importados()
 
 
@@ -56,23 +60,37 @@ def olvidar_importados():
 
 
 def tomar():
-    """Los archivos de texto que un programa creó, cambió o borró. Los borrados, como None."""
+    """Los archivos de texto que un programa creó, cambió o borró. Los borrados, como None.
+
+    Aparte van los nombres de los que acaba de escribir y la web no puede guardar: los que pasan
+    del tope y los que no son texto.
+    """
     cambios = {nombre: None for nombre in puestos}
+    fuera = {}
     for entrada in os.scandir(CARPETA):
-        if not entrada.is_file() or entrada.stat().st_size > MAX_ARCHIVO:
+        if not entrada.is_file():
             cambios.pop(entrada.name, None)
+            continue
+        datos = entrada.stat()
+        if datos.st_size > MAX_ARCHIVO:
+            cambios.pop(entrada.name, None)
+            fuera[entrada.name] = datos.st_mtime_ns
             continue
         try:
             with open(entrada.path, encoding="utf-8", newline="") as archivo:
                 contenido = archivo.read()
         except UnicodeDecodeError:  # una imagen, por ejemplo
             contenido = puestos.get(entrada.name)
+            fuera[entrada.name] = datos.st_mtime_ns
         cambios[entrada.name] = contenido
+    sin_guardar = sorted(nombre for nombre in fuera if grandes.get(nombre) != fuera[nombre])
+    grandes.clear()
+    grandes.update(fuera)
     cambios = {n: c for n, c in cambios.items() if c != puestos.get(n)}
     puestos.update(cambios)
     for nombre in [n for n, contenido in cambios.items() if contenido is None]:
         del puestos[nombre]
-    return cambios
+    return cambios, sin_guardar
 
 
 def atributos(valor):

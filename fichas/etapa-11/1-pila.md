@@ -2,6 +2,7 @@
 con: Pila
 funcion: equilibrados
 entradas: texto = "[(2+3)*4]"
+columnas: letra, abiertos.datos
 resumen: Dice si cada paréntesis, corchete o llave se cierra con su pareja y en el orden que toca.
 aprendes: a guardar cosas de manera que la última que entra sea la primera que sale.
 siguiente: En una pila, quien llegó antes espera hasta el final. Para una pila de platos está bien. Para gente que hace cola, no. En la próxima sale quien lleva más tiempo esperando.
@@ -22,6 +23,10 @@ Con los paréntesis pasa igual. En `[(2+3)*4]` se abre un corchete, y dentro, un
 Nunca has buscado en el montón. Solo has mirado el papel de arriba.
 
 **Ahora tú.** En `{[(a]})` se abren tres y se cierran tres. ¿Está bien?
+
+```respuesta
+**No.** Cuando llega `]`, arriba está `(`, que no es su pareja. Contar cuántas se abren y cuántas se cierran no basta: importa también el orden.
+```
 
 ```datos
 equilibrados("[(2+3)*4]") = True
@@ -139,7 +144,7 @@ Escribe un texto en el que se abran tres seguidos. Después cambia de sitio dos 
 ```
 
 ```python-nuevo
-`.pop()`: Quita el último elemento de una lista y lo devuelve. Con `[3, 5, 8]`, devuelve `8` y la lista se queda en `[3, 5]`.
+`.pop()`: Quita el último elemento de una lista y lo devuelve. Ya ha salido con los palos de Hanói. Con `[3, 5, 8]`, devuelve `8` y la lista se queda en `[3, 5]`.
 `__len__`: Si una clase lo tiene, se le puede preguntar `len(…)`, como a una lista.
 ```
 

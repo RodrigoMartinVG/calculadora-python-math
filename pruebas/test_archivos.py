@@ -84,9 +84,23 @@ def test_lo_que_escribe_un_programa_es_un_archivo_mas(ejecutar):
     assert r["archivos"] == {"nuevo.txt": "hola!", "datos.txt": None}
     # Ni lo que no es texto ni lo enorme se guardan.
     datos = {"nuevo.txt": "hola!"}
-    assert ejecutar("n = open('foto', 'wb').write(bytes([255, 254]))", datos)["archivos"] == {}
-    assert ejecutar("n = open('foto.txt', 'w').write('a' * 2_000_000)", datos)["archivos"] == {}
-    assert ejecutar("open('foto', 'rb').read()", datos)["valor"] == "b'\\xff\\xfe'"
+    for nombre, escribe in (("foto", "bytes([255, 254])"), ("foto.txt", "b'a' * 2_000_000")):
+        r = ejecutar(f"n = open('{nombre}', 'wb').write({escribe})", datos)
+        # Se dice una vez, y no en cada bloque que venga detrás.
+        assert (r["archivos"], r["sin_guardar"]) == ({}, [nombre])
+    r = ejecutar("open('foto', 'rb').read()", datos)
+    assert (r["valor"], r["sin_guardar"]) == ("b'\\xff\\xfe'", [])
+
+
+def test_avisa_de_un_archivo_que_cambio_despues_de_importarlo(ejecutar):
+    antes, ahora = {"areas.py": "def f():\n    return 2"}, {"areas.py": "def f():\n    return 9"}
+    assert ejecutar("import areas\nfrom areas import f\nf()", antes)["atrasados"] == []
+    for usa in ("areas.f()", "f()"):
+        r = ejecutar(usa, ahora)
+        assert (r["valor"], r["atrasados"]) == ("2", ["areas.py"]), usa
+    assert ejecutar("1 + 1", ahora)["atrasados"] == []
+    r = ejecutar("from areas import f\nf()", ahora)
+    assert (r["valor"], r["atrasados"]) == ("9", [])
 
 
 def guardar(contenido, codigo):

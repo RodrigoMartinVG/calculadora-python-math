@@ -29,9 +29,14 @@ Con 97 sillas no hay suerte: ni 2 filas, ni 3, ni 4… Para estar seguro, parece
 
 **Ahora tú**, en papel, con 53 sillas. ¿Hasta cuántas filas tienes que probar?
 
+```respuesta
+Hasta **7**, porque 8 filas de 8 ya son 64. Con 2, 3, 4, 5, 6 y 7 filas siempre sobra alguna silla, así que no se puede: 53 es primo.
+```
+
 ```datos
 len(range(2, 97)) = 95
 vueltas("es_primo(97)") = 8
+all(53 % filas for filas in range(2, 8)) = True
 ```
 
 ## Predecir

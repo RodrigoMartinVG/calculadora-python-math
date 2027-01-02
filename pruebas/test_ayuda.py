@@ -69,6 +69,11 @@ def test_los_enlaces_a_consulta_llevan_a_algun_sitio():
         for archivo in (RAIZ / carpeta).rglob("*.md"):
             enlaces = re.findall(r"\]\(([a-z_]+(?:/\w+)?)(?:#[\w-]+)?\)", archivo.read_text())
             assert {*enlaces} <= paginas, archivo.name
+    # Y los que van de una ficha a otra.
+    fichas = {re.sub(r"^\d+-", "", x.stem) for x in (RAIZ / "fichas").glob("etapa-*/[0-9]*.md")}
+    for archivo in (RAIZ / "fichas").glob("etapa-*/*.md"):
+        enlaces = re.findall(r"\]\(/([^)]*)\)", archivo.read_text())
+        assert {*enlaces} <= {f"fichas/{x}" for x in fichas}, archivo.name
 
 
 def test_los_nombres_que_un_archivo_no_puede_tener():

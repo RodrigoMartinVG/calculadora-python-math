@@ -17,13 +17,26 @@
 			eager: true
 		})
 	).flatMap((codigo) => Array.from(codigo.matchAll(/^def (\w+)/gm), ([, nombre]) => nombre!));
+	/** Los que son funciones. Entre los algoritmos también hay clases, como Cola. */
+	const ALGORITMOS = new Set(
+		Object.values(
+			import.meta.glob<string>('/algoritmos/*.py', {
+				query: '?raw',
+				import: 'default',
+				eager: true
+			})
+		).flatMap((codigo) => Array.from(codigo.matchAll(/^def (\w+)/gm), ([, nombre]) => nombre!))
+	);
 	const suyas = $derived(
 		cuaderno.definido.nombres.filter(({ tipo, traido }) => tipo === 'function' && !traido)
 	);
 	const grupos = $derived(
 		[
 			{ titulo: 'Tuyas', nombres: suyas.map(({ nombre }) => nombre) },
-			{ titulo: 'Algoritmos', nombres: cuaderno.definido.algoritmos },
+			{
+				titulo: 'Algoritmos',
+				nombres: cuaderno.definido.algoritmos.filter((uno) => ALGORITMOS.has(uno))
+			},
 			{ titulo: 'Variantes', nombres: VARIANTES },
 			{ titulo: 'De Python', nombres: ['sorted', 'sum', 'max', 'min', 'pow'] }
 		].filter(({ nombres }) => nombres.length)
@@ -161,7 +174,7 @@
 		]}
 		valor={grafica ? 'grafica' : 'texto'}
 	/>
-	<div class="vista" aria-live="polite">
+	<div class={['vista', { vieja: probado.vieja }]} aria-live="polite">
 		{#if dato?.error}
 			<p class="nota">
 				{#if dato.error.tipo === 'Basta'}

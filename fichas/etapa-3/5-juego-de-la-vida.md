@@ -39,8 +39,13 @@ Mueren las dos puntas, nacen una arriba y otra abajo, y la fila se pone de pie.
 
 **Ahora tú**: haz el paso siguiente, en otra hoja. ¿Te suena lo que sale?
 
+```respuesta
+Vuelve a salir **la primera**: las tres en fila, tumbadas. Cada dos pasos se repite, y así para siempre.
+```
+
 ```datos
 vida([[0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 1, 1, 1, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0]])[1][2] = 1
+vida(vida([[0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 1, 1, 1, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0]])) == [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 1, 1, 1, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0]] = True
 ```
 
 ## Predecir

@@ -25,11 +25,11 @@
 	const imagen = (archivo: string) => asset(`graficas/${archivo}` as Parameters<typeof asset>[0]);
 </script>
 
-{#snippet llevar()}
+{#snippet llevar(codigo: string)}
 	<button
 		type="button"
 		class="discreto"
-		onclick={() => llevarAlLaboratorio(ejemplo.codigo, ejemplo.archivos)}
+		onclick={() => llevarAlLaboratorio(codigo, ejemplo.archivos)}
 	>
 		<FlaskConical />Llevar al laboratorio
 	</button>
@@ -41,7 +41,7 @@
 		<pre class="archivo">{contenido}</pre>
 	{/each}
 	{#if probando}
-		<Probar codigo={ejemplo.codigo} archivos={ejemplo.archivos}>{@render llevar()}</Probar>
+		<Probar codigo={ejemplo.codigo} archivos={ejemplo.archivos} detras={llevar} />
 	{:else}
 		<!-- prettier-ignore -->
 		<pre>{#each ejemplo.lineas as linea, i (i)}{@html linea + '\n'}{/each}</pre>
@@ -69,7 +69,7 @@
 				</button>
 			{:else}
 				<button type="button" onclick={() => (probando = true)}><Play />Probarlo aquí</button>
-				{@render llevar()}
+				{@render llevar(ejemplo.codigo)}
 			{/if}
 		</div>
 	{/if}

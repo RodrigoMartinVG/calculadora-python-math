@@ -7,15 +7,22 @@
 	/** En un teléfono, encima del teclado: lo que más cuesta encontrar al escribir código. */
 	const TECLAS = [
 		['\t', 'Sangría'],
+		['=', '='],
 		['(', '('],
 		[')', ')'],
+		['"', '"'],
+		[':', ':'],
 		['[', '['],
 		[']', ']'],
-		[':', ':'],
-		['=', '='],
+		['{', '{'],
+		['}', '}'],
+		['%', '%'],
 		['*', '*'],
-		['"', '"'],
-		['_', '_']
+		['/', '/'],
+		['_', '_'],
+		['<', '<'],
+		['>', '>'],
+		['#', '#']
 	] as const;
 
 	/** Lo que tapa el teclado: al salir, la página no cambia de tamaño. Sin él, van sobre el suelo. */

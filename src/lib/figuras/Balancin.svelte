@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import type { PropsFigura } from './figuras.ts';
 	import { corto, leer } from './numeros.ts';
 
@@ -50,10 +51,13 @@
 	const altura = $derived(Math.min(26, 92 / (Math.max(...pisos) + 1)));
 	const SUELO = 106;
 
+	/** Lo último que se pidió. Python contesta después, y otra tecla ya cuenta desde aquí. */
+	let pedidos = untrack(() => datos);
 	function poner(cual: number, valor: number) {
 		const nuevo = Number((Math.round(valor / salto) * salto).toFixed(1));
-		if (nuevo === datos[cual] || `${nuevo}`.length > 5) return;
-		alCambiar?.([`[${datos.map((dato, i) => (i === cual ? nuevo : dato)).join(', ')}]`], fin);
+		if (nuevo === pedidos[cual] || `${nuevo}`.length > 5) return;
+		pedidos = pedidos.with(cual, nuevo);
+		alCambiar?.([`[${pedidos.join(', ')}]`], fin);
 	}
 	function arrastrar(evento: PointerEvent & { currentTarget: HTMLElement }) {
 		if (!agarrado || !evento.buttons) return;
@@ -73,7 +77,7 @@
 		}[evento.key];
 		if (!cuanto) return;
 		evento.preventDefault();
-		poner(cual, datos[cual]! + cuanto * salto);
+		poner(cual, pedidos[cual]! + cuanto * salto);
 	}
 </script>
 

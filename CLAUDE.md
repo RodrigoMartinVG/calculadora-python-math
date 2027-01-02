@@ -29,6 +29,7 @@ App personal para aprender programación con algoritmos matemáticos y usarlos c
 - `npm run calculadora` hace cuentas con cada operación de la Calculadora y el Python de la web. Con `-- inversa`, solo esa; con `VER=2` delante, también enseña lo que responde y su código.
 - `npm run nombres` mira si lo que propone el editor sigue siendo verdad. Con `-- --escribir` lo pone al día, también tras cambiar `ayuda/nombres.md` o un algoritmo.
 - `npm run completar` comprueba qué se propone al escribir lo de cada día.
+- `npm run errores` hace los errores de cada día con el Python de la web y mira cómo se explican. Con `VER=1` delante, los enseña.
 - `npm run e2e` construye la web y la usa en Chrome.
 
 ## Detalles que no se ven a simple vista

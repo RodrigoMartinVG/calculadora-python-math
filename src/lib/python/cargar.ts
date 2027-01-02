@@ -26,12 +26,17 @@ del _functools._lru_cache_wrapper
 importlib.reload(functools)`;
 
 type Atender = (orden: string, argumentos: string) => string;
+/** Pide algo a Python, como desde la página. */
+type Pedir = (orden: string, ...argumentos: unknown[]) => unknown;
 
 async function encender(modulo: string) {
 	const python = await loadPyodide({
 		indexURL: `https://cdn.jsdelivr.net/pyodide/v${version}/full/`
 	});
 	python.runPython(SIN_ROMPERSE);
+	python.registerJsModule('_web', {
+		decir: (texto: string) => self.postMessage({ tipo: 'impreso', texto })
+	});
 	python.FS.mkdir('algoritmos');
 	for (const [ruta, codigo] of Object.entries(algoritmos))
 		python.FS.writeFile(ruta.slice(1), codigo);
@@ -48,7 +53,10 @@ const caido = (error: unknown) =>
 /** `propias` son los pedidos que atiende el navegador y no Python, como descargar librerías. */
 export function atender(
 	modulo: 'motor' | 'cuaderno',
-	propias: Record<string, (python: PyodideAPI, ...argumentos: never[]) => Promise<unknown>> = {}
+	propias: Record<
+		string,
+		(python: PyodideAPI, pedir: Pedir, ...argumentos: never[]) => Promise<unknown>
+	> = {}
 ) {
 	const listo = encender(modulo);
 	listo.then(
@@ -62,10 +70,11 @@ export function atender(
 	const contestar = async ({ data }: MessageEvent) => {
 		try {
 			const { python, atender } = await listo;
+			const pedir: Pedir = (orden, ...datos) => JSON.parse(atender(orden, JSON.stringify(datos)));
 			const propia = propias[data.orden];
 			const salida = propia
-				? await propia(python, ...(data.argumentos as never[]))
-				: JSON.parse(atender(data.orden, JSON.stringify(data.argumentos)));
+				? await propia(python, pedir, ...(data.argumentos as never[]))
+				: pedir(data.orden, ...data.argumentos);
 			self.postMessage({ tipo: 'respuesta', id: data.id, salida });
 		} catch (error) {
 			self.postMessage({ tipo: caido(error) ? 'caida' : 'error', id: data.id });

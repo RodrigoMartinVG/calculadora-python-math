@@ -15,6 +15,8 @@ De cada ficha se dice:
 - **Se mide.** Qué dos cosas se comparan, y qué se descubre.
 - **Una costumbre.** Lo que hace fiable un programa, además de su algoritmo.
 
+Cada «A mano» acaba con algo que hacer en papel, **Ahora tú**, y con su respuesta plegada debajo: sin ella no hay manera de saber si se ha hecho bien.
+
 Las cinco últimas están escritas en el bloque 1, en Mergesort, que abre el 2, y en las fichas de la etapa 5 que ya están hechas. En los demás se deciden al llegar a cada etapa.
 
 De cada etapa se dice qué pregunta la abre, cómo se presenta y qué se contesta al terminarla. De cada bloque, qué se sabrá hacer. Esos párrafos salen en la web tal como están aquí.

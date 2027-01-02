@@ -30,6 +30,15 @@ En total, 13,2 metros. ¿Cuánto se equivoca? Este tren ya lo conoces: a los `t`
 
 **Ahora tú**, en papel: hazlo con solo dos trozos, de 0 a 2 y de 2 a 4. Cada uno mide 2 segundos de ancho. Te tiene que salir 14,4.
 
+```respuesta
+| Segundos | Empieza a | Acaba a | De media | Recorre |
+|---|---|---|---|---|
+| de 0 a 2 | 0 | 2,4 | 1,2 | 2,4 |
+| de 2 a 4 | 2,4 | 9,6 | 6 | 12 |
+
+En total, **14,4**. Ahora sobran 1,6 metros, y con cuatro trozos sobraban 0,4: con trozos el doble de anchos, el error es cuatro veces mayor.
+```
+
 ```datos
 6 * 4 = 24
 round(0.6 * 1**2, 9) = 0.6
@@ -40,6 +49,7 @@ round((2.4 + 5.4) / 2, 9) = 3.9
 round(trapecio(lambda t: 0.6 * t**2, 0, 4, 4), 9) = 13.2
 round(0.2 * 4**3, 9) = 12.8
 round(trapecio(lambda t: 0.6 * t**2, 0, 4, 2), 9) = 14.4
+round(14.4 - 12.8, 9) == 1.6 == round(4 * (13.2 - 12.8), 9) = True
 ```
 
 ## Predecir

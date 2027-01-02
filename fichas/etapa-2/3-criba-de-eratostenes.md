@@ -21,10 +21,17 @@ Hazlo al revés. En lugar de buscar los primos, **tacha los que no lo son**. Esc
 
 **Ahora tú**: sigue con el 5 y el 7, y fíjate en qué números nuevos tacha cada uno. Uno de los dos no tacha ninguno. ¿Cuál, y por qué? Al terminar tienen que quedarte 10 sin tachar.
 
+```respuesta
+El 5 solo tacha uno nuevo, el **25**: el 10, el 15, el 20 y el 30 ya lo estaban. El **7** no tacha ninguno. El 14, el 21 y el 28 ya los tacharon el 2 y el 3, y el primero que sería suyo es 7 × 7, que son 49 y se pasa de 30.
+
+Quedan 2, 3, 5, 7, 11, 13, 17, 19, 23 y 29.
+```
+
 Una **criba** es un colador: lo que no quieres cae, y lo que queda es lo que buscabas. Esta la inventó Eratóstenes hace más de 2200 años.
 
 ```datos
 sum(vueltas(f"es_primo({k})") for k in range(2, 31)) = 45
+criba(30) == [2, 3, 5, 7, 11, 13, 17, 19, 23, 29] = True
 ```
 
 ## Predecir

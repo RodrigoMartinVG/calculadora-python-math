@@ -1,6 +1,7 @@
 # Generador pseudoaleatorio
 funcion: azar
 entradas: semilla = 7, cuantos = 6, por = 5, mas = 3, horas = 16
+columnas: vez, semilla, salida
 resumen: Hace una lista de números que parecen salidos al azar, con una cuenta que da siempre lo mismo.
 aprendes: a repetir el azar cuando conviene, y a no confiarle nunca un secreto.
 siguiente: Para cifrar hacen falta primos de cientos de cifras. En la próxima se sabe si un número es primo sin dividirlo entre nadie.
@@ -24,11 +25,18 @@ Porque no es azar. Es una cuenta que se le parece. En un reloj de 16 horas, elig
 
 **Ahora tú.** Sigue desde el 5 hasta que vuelva a salir el 7. ¿Cuántos números distintos han salido? Después empieza otra vez en el 7, pero multiplicando por **6**. ¿Qué pasa?
 
+```respuesta
+Salen 12, 15, 14, 9, 0, 3, 2, 13, 4 y 7. Con los seis de antes son **16**: todas las horas del reloj, una vez cada una, y vuelta a empezar.
+
+Multiplicando por 6 salen 13, 1, 9, 9, 9… Cae en el 9 y **no sale de ahí**. No vale cualquier pareja de números.
+```
+
 ```datos
 azar(7, 6, 5, 3, 16) == [6, 1, 8, 11, 10, 5] = True
 len({*azar(7, 16, 5, 3, 16)}) == 16 = True
 azar(7, 16, 5, 3, 16)[-1] == 7 = True
 azar(7, 5, 6, 3, 16) == [13, 1, 9, 9, 9] = True
+azar(7, 16, 5, 3, 16)[6:] == [12, 15, 14, 9, 0, 3, 2, 13, 4, 7] = True
 ```
 
 ## Predecir
@@ -368,7 +376,7 @@ Para que la palabra sea una semilla, conviértela en un número: por cada letra,
 clase: Usarlo
 casos: mundo("HOLA", 12) = "~~~^.~~.^.^~"; mundo("CASA", 12) = "~~^~~^.^~~^~"; mundo("SOL", 12) = "^^~~^~^....~"; mundo("LOS", 12) = "^^~.~~.^~~~~"; mundo("TOMATE", 12) = ".^~~.^~^~.~."; mundo("MAR", 0) = ""
 pista: Este código usa como semilla lo larga que es la palabra. ¿Qué les pasa a SOL y a MAR?
-pista: Es la misma conversión que en «La huella de una contraseña», de la 10.4, con 257 en lugar de 256: `semilla = semilla * 257 + ord(letra)`.
+pista: Es la misma conversión que en «La huella de una contraseña», de Potencia modular, con 257 en lugar de 256: `semilla = semilla * 257 + ord(letra)`.
 ```
 
 ```empieza

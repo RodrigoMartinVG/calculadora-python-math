@@ -4,6 +4,7 @@ type Mensaje =
 	| { tipo: 'listo'; version: string }
 	| { tipo: 'fallo'; mensaje: string }
 	| { tipo: 'aviso'; mensaje: string }
+	| { tipo: 'impreso'; texto: string }
 	| { tipo: 'respuesta'; id: number; salida: unknown }
 	| { tipo: 'error' | 'caida'; id: number };
 
@@ -25,6 +26,8 @@ export class Conexion<Ordenes extends Pedidos> {
 	version = $state('');
 	/** Lo que está haciendo antes de contestar, como descargar una librería. */
 	aviso = $state('');
+	/** Lo que lleva impreso lo que se está ejecutando, o lo último que se detuvo. */
+	impreso = $state('');
 
 	#trabajador: Worker | null = null;
 	#preparado: Promise<void> = Promise.resolve();
@@ -60,6 +63,10 @@ export class Conexion<Ordenes extends Pedidos> {
 				}
 				if (data.tipo === 'aviso') {
 					this.aviso = data.mensaje;
+					return;
+				}
+				if (data.tipo === 'impreso') {
+					this.impreso += data.texto;
 					return;
 				}
 				this.aviso = '';
@@ -106,6 +113,7 @@ export class Conexion<Ordenes extends Pedidos> {
 						'Tardaba demasiado y lo detuve. Puede ser un cálculo enorme o un bucle que nunca termina.';
 					reloj = setTimeout(() => this.reiniciar(motivo), this.#espera);
 				}
+				if (String(orden).startsWith('ejecutar')) this.impreso = '';
 				this.#trabajador?.postMessage({ id, orden, argumentos });
 			});
 		} finally {

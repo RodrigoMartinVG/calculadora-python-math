@@ -25,10 +25,19 @@ Lo importante es el paso 3. Todavía no hay cuatro reinas, pero **ya se sabe que
 
 **Ahora tú.** Sigue desde ahí: fila 0, columna 0, y fila 1, columna 3. ¿Cuántas más puedes poner? ¿Y qué reina hay que mover entonces?
 
+```respuesta
+Solo **una más**: en la fila 2, la columna 1. En la fila 3 no cabe ninguna.
+
+En la fila 1 ya se han probado todas, así que hay que volver hasta **la de la fila 0** y pasarla a la columna 1. Desde ahí sale: columnas 1, 3, 0 y 2.
+```
+
 ```datos
 [c for c in range(4) if cabe([0], c)] == [2, 3] = True
 [c for c in range(4) if cabe([0, 2], c)] == [] = True
 reinas(4, [0]) is None = True
+[c for c in range(4) if cabe([0, 3], c)] == [1] = True
+[c for c in range(4) if cabe([0, 3, 1], c)] == [] = True
+reinas(4, []) == [1, 3, 0, 2] = True
 ```
 
 ## Predecir

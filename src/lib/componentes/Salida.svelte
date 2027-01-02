@@ -36,6 +36,8 @@
 	const larga = $derived((resultado?.salida?.length ?? 0) > 1500 || valor.length > tope);
 	const cortar = (texto: string, hasta = 1500) =>
 		entera || texto.length <= hasta ? texto : `${texto.slice(0, hasta)}…`;
+	/** De lo que no ha terminado interesa lo último. */
+	const acabar = (texto: string) => (texto.length > 1500 ? `…${texto.slice(-1500)}` : texto);
 	const escritos = $derived(
 		Object.entries(resultado?.archivos ?? {}).flatMap(([n, contenido]) =>
 			contenido === null ? [] : [n]
@@ -49,11 +51,15 @@
 			{suyo.estado === 'cargando' ? 'Preparando Python…' : suyo.aviso || 'Ejecutando…'}
 			{#if !python && enCurso().ahora}<Segundos desde={enCurso().ahora!.desde} />{/if}
 		</p>
+		<!-- Cambia sin parar: no se lee en voz alta. -->
+		{#if suyo.impreso}<pre aria-hidden="true">{acabar(suyo.impreso)}</pre>{/if}
 	{:else if resultado?.estado === 'espera'}
 		<p class="nota">En espera</p>
 	{:else if resultado?.estado === 'detenido'}
+		{#if resultado.salida}<pre>{acabar(resultado.salida)}</pre>{/if}
 		<p class="nota">Detenido</p>
 	{:else if resultado?.fallo}
+		{#if resultado.salida}<pre>{acabar(resultado.salida)}</pre>{/if}
 		<p class="aviso">{resultado.fallo}</p>
 	{:else if resultado}
 		{#if resultado.salida}<pre>{cortar(resultado.salida)}</pre>{/if}
@@ -98,6 +104,19 @@
 		{#if escritos.length}
 			<p class="nota">
 				Guardado: {#each escritos as nombre, i (nombre)}{i ? ', ' : ''}<code>{nombre}</code>{/each}
+			</p>
+		{/if}
+		{#if resultado.sin_guardar?.length}
+			<p class="aviso">
+				Sin guardar: {resultado.sin_guardar.join(', ')}. Pasa de 1 MB o no es texto. Puedes usarlo
+				hasta que se reinicie Python.
+			</p>
+		{/if}
+		{#if resultado.atrasados?.length}
+			<p class="aviso">
+				{resultado.atrasados.join(' y ')}
+				{resultado.atrasados.length > 1 ? 'han' : 'ha'} cambiado. Para usar lo nuevo, ejecuta otra vez
+				su <code>import</code>.
 			</p>
 		{/if}
 	{/if}

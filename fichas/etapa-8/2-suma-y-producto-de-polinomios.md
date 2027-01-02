@@ -2,6 +2,7 @@
 funcion: Polinomio
 llamada: Polinomio(p) * Polinomio(q)
 entradas: p = [1, 2], q = [1, 3]
+columnas: i, a, total
 resumen: Guarda un polinomio, lo multiplica por otro y lo usa como si fuera una función.
 aprendes: a que un objeto se use como una función, y a recorrer una lista sabiendo la posición.
 siguiente: Ya sabes multiplicar dos polinomios. En la próxima se hace al revés: te dan el resultado y uno de los dos, y hay que encontrar el otro.
@@ -23,10 +24,20 @@ Mira ahora esta multiplicación: 12 × 13 = 156. Si el lado mide 10, el huerto n
 
 **Ahora tú.** Multiplica (x + 4) por (x + 1), con su tabla de cuatro trozos. ¿Qué lista queda? Compruébalo con 14 × 11.
 
+```respuesta
+| | x | 1 |
+|---|---|---|
+| **x** | x² | x |
+| **4** | 4x | 4 |
+
+Queda x² + 5x + 4, o sea, `[1, 5, 4]`. Y 14 × 11 = **154**.
+```
+
 ```datos
 12 * 13 = 156
 (Polinomio([1, 4]) * Polinomio([1, 1])).coeficientes == [1, 5, 4] = True
 14 * 11 == 154 = True
+14 * 11 = 154
 ```
 
 ## Predecir

@@ -60,6 +60,18 @@ function parecido(buscada: string, suya: string, iguales: Set<string>) {
 	};
 }
 
+/** Lo que lleva tal cual algo escrito con signos, como `x**2`. Primero, si es su nombre. */
+function conSignos<T extends Buscable>(indice: T[], escrito: string) {
+	if (!/[^\p{L}\p{N}\s.,:;¿?¡!()'"-]|[:-]{2}|\[|->/u.test(escrito)) return [];
+	const esSuNombre = ({ texto, nombres = [] }: T) =>
+		[texto, ...nombres].some((uno) => uno.includes(escrito));
+	const loDice = ({ de, claves }: T) => `${de}\n${claves}`.includes(escrito);
+	return [
+		...indice.filter(esSuNombre),
+		...indice.filter((cosa) => !esSuNombre(cosa) && loDice(cosa))
+	];
+}
+
 /**
  * Lo que se busca, con lo que más se parece delante. Si nada lleva todas las palabras, `justo` es
  * falso y va lo que más se acerca.
@@ -68,9 +80,10 @@ export function buscarEn<T extends Buscable>(indice: T[], busca: string) {
 	const entero = plano(busca.trim());
 	if (!entero) return { hallado: [] as T[], justo: true };
 	const palabras = importantes(busca);
-	// Un signo, como % o **, no tiene palabras: se busca tal cual.
-	if (!palabras.length)
-		return { hallado: indice.filter(({ texto }) => texto.includes(busca.trim())), justo: true };
+	const tal = conSignos(indice, busca.trim());
+	// Un signo, como % o [::-1], no tiene palabras: se busca tal cual.
+	if (!palabras.some((palabra) => /\p{L}/u.test(palabra)) && (tal.length || !palabras.length))
+		return { hallado: tal, justo: true };
 
 	const notas = (comparar: (una: [palabra: string, raiz: string]) => number) =>
 		indice.map((cosa) =>
@@ -122,10 +135,12 @@ export function buscarEn<T extends Buscable>(indice: T[], busca: string) {
 
 	const lugares = indice.map((_, i) => i);
 	const todas = lugares.filter((i) => cuantasLleva(i) === palabras.length);
-	if (!todas.length) return { hallado: ordenar(lugares.filter(cuantasLleva)), justo: false };
+	if (!todas.length && !tal.length)
+		return { hallado: ordenar(lugares.filter(cuantasLleva)), justo: false };
 	// Detrás, lo que lleva en el nombre la palabra que más dice: `inversa`, sin decir «matriz».
 	const cerca = lugares.filter((i) => !todas.includes(i) && rara.halladas[i]! >= PESOS[0]! * 0.6);
-	return { hallado: [...ordenar(todas), ...ordenar(cerca)], justo: true };
+	const suyas = [...ordenar(todas), ...ordenar(cerca)].filter((cosa) => !tal.includes(cosa));
+	return { hallado: [...tal, ...suyas], justo: true };
 }
 
 const escapar = (texto: string) => texto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

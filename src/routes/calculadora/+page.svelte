@@ -6,19 +6,23 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { almacen } from '#lib/almacen.svelte.ts';
+	import { CLASES, TABLA } from '#lib/calculadora/azar.ts';
 	import Botones from '#lib/calculadora/Botones.svelte';
-	import { AREAS, leerMatriz, type Area } from '#lib/calculadora/calcular.ts';
+	import { AREAS, leerDatos, leerMatriz, rotulo, type Area } from '#lib/calculadora/calcular.ts';
 	import { calculadora, intentar } from '#lib/calculadora/calculadora.svelte.ts';
+	import { COSAS } from '#lib/calculadora/conjuntos.ts';
 	import Casillas from '#lib/calculadora/Casillas.svelte';
 	import ComoSeEscribe from '#lib/calculadora/ComoSeEscribe.svelte';
 	import Escrita from '#lib/calculadora/Escrita.svelte';
-	import { Escritor, latex } from '#lib/calculadora/escribir.ts';
-	import type { Operacion } from '#lib/calculadora/operacion.ts';
-	import { leer } from '#lib/calculadora/papel.ts';
+	import Buscadas from '#lib/calculadora/Buscadas.svelte';
+	import { Escritor, latex, latexDe } from '#lib/calculadora/escribir.ts';
+	import { enumerar, type Clase, type Operacion } from '#lib/calculadora/operacion.ts';
+	import Linea from '#lib/calculadora/Linea.svelte';
 	import Resultado from '#lib/calculadora/Resultado.svelte';
 	import Menu from '#lib/componentes/Menu.svelte';
 	import { mesa } from '#lib/laboratorio.svelte.ts';
 
+	let { data } = $props();
 	onMount(() => almacen.abrir());
 	// Python se enciende mientras se escribe: así la primera cuenta no lo espera.
 	$effect(() => {
@@ -28,20 +32,37 @@
 	const area = $derived(calculadora.area);
 	const NOMBRES = $derived<readonly string[]>(AREAS[area].nombres);
 	const uno = $derived(NOMBRES[0]!);
-	const CALCULAR = AREAS.formulas.CON_UNA.find(({ id }) => id === 'simplificar')!;
-	/** Simplificar ya lo hace el botón que está al lado de la fórmula. */
-	const conUna = $derived<Operacion[]>(AREAS[area].CON_UNA.filter((una) => una !== CALCULAR));
-	const conDos = $derived<Operacion[]>(AREAS[area].CON_DOS);
+	/** Las que tienen sentido con lo que hay: con un vector, las suyas. */
+	const sirven = (operaciones: Operacion[], nombres: readonly string[]) =>
+		operaciones.filter((una) => calculadora.seEnseña(una, nombres));
+	/** Con un dato. La primera la hace el botón que está al lado de lo que se escribe. */
+	const conUna = (nombre: string) => {
+		const [primera, ...demas] = sirven(AREAS[area].CON_UNA, [nombre]);
+		return { primera: primera!, demas: area === 'matrices' ? [primera!, ...demas] : demas };
+	};
 
 	/** Cómo se ve y cómo queda en Python lo que se ha escrito. */
-	const entender = (texto: string, matrices: string[] = []) =>
-		intentar(() => {
-			if (!texto.trim()) return { latex: '', python: '' };
-			const nodo = leer(texto, { matrices });
-			return { latex: latex(nodo), python: new Escritor().escribir(nodo) };
+	const entenderDato = (nombre: string) =>
+		intentar((): { latex: string; python?: string; dice?: string; clase?: string } => {
+			const texto = calculadora.formula(nombre);
+			if (!texto.trim()) return { latex: '' };
+			const { formulas, ecuaciones, listas, azares, conjuntos, redes } = leerDatos(
+				area,
+				{ [nombre]: texto },
+				''
+			);
+			const [propio] = [...listas, ...azares, ...conjuntos, ...redes];
+			if (propio) return { latex: propio.latex, dice: propio.dice, clase: azares[0]?.clase };
+			const [suya] = ecuaciones;
+			if (!suya) {
+				const { nodo } = formulas[0]!;
+				return { latex: latex(nodo), python: new Escritor().escribir(nodo) };
+			}
+			return {
+				latex: latexDe(suya.relaciones),
+				python: suya.relaciones.map((una) => new Escritor().relacion(una)).join(', ')
+			};
 		});
-	const libre = $derived(entender(calculadora.libre, [...AREAS.matrices.nombres]));
-	const noLibre = $derived(libre.fallo ?? calculadora.porQueNo(null, [...AREAS.matrices.nombres]));
 
 	const ultima = $derived(calculadora.cuentas[0]);
 	/** Lo que oye quien no ve la pantalla. */
@@ -59,50 +80,76 @@
 	<title>Calculadora</title>
 	<meta
 		name="description"
-		content="Calcula con matrices y fórmulas como en papel: el resultado exacto, su decimal y el código de Python que lo da."
+		content="Calcula como en papel con fórmulas, ecuaciones, matrices, números, datos, probabilidad, conjuntos y redes: el resultado exacto, su decimal y el código de Python que lo da."
 	/>
 </svelte:head>
 
 <div class="arriba">
 	<h1>Calculadora</h1>
-	<!-- Antes de abrir no se sabe en cuál se estaba, y pulsar no haría nada. -->
-	{#if almacen.abierto}
-		<div class="areas" role="group" aria-label="Área">
-			{#each Object.entries(AREAS) as [id, { texto }] (id)}
-				<button
-					type="button"
-					aria-pressed={area === id}
-					onclick={() => calculadora.verArea(id as Area)}
-				>
-					{texto}
-				</button>
-			{/each}
-		</div>
-	{/if}
-	<p class="nota">Escribe como en papel. Cada resultado trae el Python que lo calcula.</p>
+	<p class="nota">Escribe como en papel. Cada resultado trae su Python.</p>
 </div>
 
+<!-- Antes de abrir no se sabe en qué área se estaba, y pulsar no haría nada. -->
 {#if almacen.abierto}
+	<Linea />
+	<div class="areas" role="group" aria-label="Área">
+		{#each Object.entries(AREAS) as [id, { texto }] (id)}
+			<button
+				type="button"
+				aria-pressed={area === id}
+				onclick={() => calculadora.verArea(id as Area)}
+			>
+				{texto}
+			</button>
+		{/each}
+	</div>
 	{#if almacen.lleno}
 		<p class="aviso" role="alert">
 			No queda sitio en el navegador, y lo último que hiciste no está guardado. Quita resultados o
 			borra algún archivo grande del laboratorio.
 		</p>
 	{/if}
-	<div class="datos">
+	<div class="escritos">
 		{#each NOMBRES as nombre (nombre)}
-			<section class="pieza dato" aria-label={nombre}>
+			{const { primera, demas } = $derived(conUna(nombre))}
+			<section class="pieza dato" aria-label={rotulo(nombre)}>
 				{#if area === 'matrices'}
 					<Casillas
 						{nombre}
 						leida={intentar(() => leerMatriz(nombre, calculadora.matriz(nombre)))}
 					/>
 				{:else}
-					{const suya = $derived(entender(calculadora.formula(nombre)))}
+					{const suya = $derived(entenderDato(nombre))}
 					{const letras = $derived(calculadora.letras(nombre))}
 					<div class="cabecera">
-						<h2>{nombre}{letras.length ? `(${letras.join(', ')})` : ''}</h2>
-						{#if letras.length > 1}
+						<h2 class={{ palabra: area === 'ecuaciones' }}>
+							{rotulo(nombre)}{area === 'formulas' && letras.length ? `(${letras.join(', ')})` : ''}
+						</h2>
+						{#if area === 'ecuaciones'}
+							<Buscadas {nombre} {letras} />
+						{:else if area === 'probabilidad'}
+							<select
+								value={suya.bien?.clase ?? ''}
+								aria-label="Cómo sale {nombre}"
+								onchange={({ currentTarget }) => calculadora.ponerOtra(nombre, currentTarget.value)}
+							>
+								{#if !suya.bien?.clase}<option value="" disabled>Elige cómo sale</option>{/if}
+								{#each [...CLASES, TABLA] as { nombre: clase, elegir, ejemplo } (clase)}
+									<option value={clase === suya.bien?.clase ? clase : ejemplo}>{elegir}</option>
+								{/each}
+							</select>
+						{:else if area === 'conjuntos'}
+							<select
+								value={calculadora.clase(nombre)}
+								aria-label="Qué es {rotulo(nombre)}"
+								onchange={({ currentTarget }) =>
+									calculadora.elegirClase(nombre, currentTarget.value as Clase)}
+							>
+								{#each COSAS as { clase, elegir } (clase)}
+									<option value={clase}>{elegir}</option>
+								{/each}
+							</select>
+						{:else if letras.length > 1}
 							<label>
 								respecto de
 								<select
@@ -117,62 +164,47 @@
 					</div>
 					<div class="contenido">
 						<Escrita
-							etiqueta="{nombre}, como en papel"
+							etiqueta="{rotulo(nombre)}, como en papel"
 							texto={calculadora.formula(nombre)}
 							alEscribir={(texto) => calculadora.ponerFormula(nombre, texto)}
-							alAceptar={() => calculadora.hacer(CALCULAR, [nombre])}
-							ejemplo="Por ejemplo, 3/4 + 1/6"
-							{...suya.bien}
+							alAceptar={() => calculadora.hacer(primera, [nombre])}
+							alPegar={(texto) => calculadora.pegarEnLinea(texto)}
+							ejemplo={AREAS[area].ejemplo}
+							latex={suya.bien?.latex}
+							python={suya.bien?.python}
+							dice={suya.bien?.dice}
 							fallo={suya.fallo}
 						>
 							<button
 								type="button"
-								class={{ principal: nombre === uno }}
-								disabled={!!calculadora.porQueNo(CALCULAR, [nombre])}
-								onclick={() => calculadora.hacer(CALCULAR, [nombre])}
+								class={{ principal: nombre === uno && !calculadora.idea }}
+								disabled={!!calculadora.porQueNo(primera, [nombre])}
+								onclick={() => calculadora.hacer(primera, [nombre])}
 							>
-								{letras.length ? 'Simplificar' : 'Calcular'}
+								{area === 'formulas' && !letras.length ? 'Calcular' : primera.texto}
 							</button>
 						</Escrita>
 					</div>
 				{/if}
 				<div class="responde">
-					{#key area}<Botones operaciones={conUna} nombres={[nombre]} />{/key}
+					{#key area}<Botones operaciones={demas} nombres={[nombre]} />{/key}
 				</div>
 			</section>
 		{/each}
 		<section class="dos" aria-labelledby="con-los-dos">
-			<h2 id="con-los-dos">Con {area === 'matrices' ? 'las' : 'los'} dos</h2>
-			{#key area}<Botones operaciones={conDos} nombres={[...NOMBRES]} />{/key}
+			<h2 id="con-los-dos">{AREAS[area].con}</h2>
+			{#key area}<Botones
+					operaciones={sirven(AREAS[area].CON_DOS, NOMBRES)}
+					nombres={[...NOMBRES]}
+				/>{/key}
 			<button type="button" class="discreto cambiar" onclick={() => calculadora.intercambiar()}>
-				<ArrowLeftRight />Cambiar {NOMBRES.join(' y ')} de sitio
+				<ArrowLeftRight />Cambiar {area === 'ecuaciones'
+					? 'las dos'
+					: enumerar(NOMBRES.map(rotulo))} de sitio
 			</button>
 		</section>
 	</div>
-	{#if area === 'matrices'}
-		<section class="libre" aria-labelledby="cuenta-libre">
-			<h2 id="cuenta-libre">O escribe la cuenta entera</h2>
-			<Escrita
-				etiqueta="Una cuenta con A y B"
-				texto={calculadora.libre}
-				alEscribir={(texto) => (calculadora.libre = texto)}
-				alAceptar={() => calculadora.hacer(null, [...NOMBRES])}
-				ejemplo="Por ejemplo, 2A + 3B"
-				{...libre.bien}
-				fallo={calculadora.libre.trim() ? noLibre : ''}
-			>
-				<button
-					type="button"
-					class="principal"
-					disabled={!!noLibre}
-					onclick={() => calculadora.hacer(null, [...NOMBRES])}
-				>
-					Calcular
-				</button>
-			</Escrita>
-		</section>
-	{/if}
-	<ComoSeEscribe conMatrices={area === 'matrices'} />
+	<ComoSeEscribe {area} />
 
 	<section class="resultados" aria-labelledby="resultados">
 		<div class="titulo">
@@ -197,7 +229,7 @@
 		</div>
 		<p class="oculto" role="status">{dicho}</p>
 		{#each calculadora.cuentas as cuenta (cuenta.id)}
-			<Resultado {cuenta} />
+			<Resultado {cuenta} titulos={data.titulos} />
 		{:else}
 			<p class="nota">
 				Aquí sale lo que calcules, lo último arriba. Cada cuenta queda también en un cuaderno del
@@ -245,6 +277,9 @@
 	}
 	.areas {
 		display: flex;
+		width: max-content;
+		max-width: 100%;
+		margin-bottom: 1rem;
 		padding: 3px;
 		background: var(--lado);
 		border: 1px solid var(--linea);
@@ -262,7 +297,7 @@
 		border-color: var(--linea);
 	}
 	/* Lo que se hace con los dos va entre ellos. */
-	.datos {
+	.escritos {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) 11.5rem minmax(0, 1fr);
 		gap: 1rem;
@@ -286,6 +321,9 @@
 		letter-spacing: 0;
 		color: var(--texto);
 	}
+	.dato h2.palabra {
+		font-family: var(--letra);
+	}
 	.contenido {
 		padding: 1rem 1rem 0.75rem;
 	}
@@ -294,13 +332,17 @@
 		gap: 0.5rem;
 		align-items: center;
 	}
-	label select {
+	.cabecera > select {
+		font-family: var(--letra);
+		min-width: 0;
+		max-width: 17rem;
+	}
+	.cabecera select {
 		min-height: 1.75rem;
 		padding: 0 0.35rem;
 		font-size: 0.875rem;
 	}
-	.dos h2,
-	.libre h2 {
+	.dos h2 {
 		margin-bottom: 0.6rem;
 		font: 500 0.8125rem/1.3 var(--letra);
 		letter-spacing: 0;
@@ -316,9 +358,6 @@
 		padding: 0;
 		font-size: 0.875rem;
 		text-align: left;
-	}
-	.libre {
-		margin-top: 1.25rem;
 	}
 	.resultados {
 		margin-top: 2rem;
@@ -361,7 +400,7 @@
 			flex-basis: 100%;
 			margin-left: 0;
 		}
-		.datos {
+		.escritos {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
 		}
 		.dato:nth-child(2) {
@@ -373,7 +412,17 @@
 		}
 	}
 	@media (width < 44rem) {
-		.datos {
+		/* Que quepan todas: si no, unas debajo de otras. */
+		.areas {
+			flex-wrap: wrap;
+			width: auto;
+		}
+		.areas button {
+			flex: 1;
+			padding: 0 0.5rem;
+			font-size: 0.9375rem;
+		}
+		.escritos {
 			grid-template-columns: minmax(0, 1fr);
 		}
 		.dato:nth-child(2) {

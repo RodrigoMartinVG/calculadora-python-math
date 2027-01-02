@@ -26,10 +26,15 @@ Una lista que dice cuánto se avanza en cada dirección, como `[4, 2]`, se llama
 
 **Ahora tú**, con un viento de 2 hacia el este y −4 hacia el norte. Después dibuja las dos flechas en papel cuadriculado, y mira el ángulo.
 
+```respuesta
+4 × 2 + 2 × −4 = **0**. Viene justo de lado, y las dos flechas forman un ángulo recto.
+```
+
 ```datos
 producto_escalar([4, 2], [1, 3]) = 10
 producto_escalar([4, 2], [-3, 1]) = -10
 producto_escalar([4, 2], [-1, 2]) = 0
+producto_escalar([4, 2], [2, -4]) = 0
 ```
 
 ## Predecir

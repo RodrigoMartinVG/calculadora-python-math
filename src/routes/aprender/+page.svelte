@@ -3,11 +3,18 @@
 	import Avance from '#lib/componentes/Avance.svelte';
 	import Copia from '#lib/componentes/Copia.svelte';
 	import Seguir from '#lib/componentes/Seguir.svelte';
+	import Entrada from '#lib/tour/Entrada.svelte';
 
 	let { data } = $props();
 </script>
 
-<svelte:head><title>Aprender · Algoritmos</title></svelte:head>
+<svelte:head>
+	<title>Aprender · Algoritmos</title>
+	<meta
+		name="description"
+		content="Los algoritmos de las matemáticas, uno por ficha y en orden: se hacen a mano, se ven funcionar paso a paso, se programan en Python y se llevan al límite."
+	/>
+</svelte:head>
 
 <h1>Aprender</h1>
 <p class="lectura">
@@ -15,11 +22,7 @@
 	porque cada etapa usa lo de las anteriores, pero nada está bloqueado.
 </p>
 <Seguir fichas={data.fichas} cierres={data.cierres} entero />
-<p class="nota lectura">
-	¿No has programado nunca, o quieres ver Python deprisa antes de empezar? Tienes
-	<a href={resolve('/tour')}>el tour de Python</a>. No hace falta para las fichas: cada una explica
-	lo que usa.
-</p>
+<Entrada bloques={data.tour} />
 
 {#each data.bloques as { titulo, podras, etapas } (titulo)}
 	<h2>{titulo}</h2>

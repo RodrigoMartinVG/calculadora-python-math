@@ -1,6 +1,7 @@
 # Mapa logístico
 funcion: logistico
 entradas: r = 2.8, x = 0.2, pasos = 20
+columnas: x
 ademas: logistico(r, x + 0.001, pasos)
 resumen: Una cuenta de una línea, repetida año tras año. No hay azar, y aun así puede no haber quien la prediga.
 aprendes: a distinguir lo que no se puede saber de lo que es al azar.
@@ -30,6 +31,10 @@ peces
 Con 3,2 no se queda en un número, sino en dos: un año bueno, uno malo. Y con 3,9, en ninguno.
 
 **Ahora tú.** Con `r` en 3 y el estanque medio lleno, ¿cuánto habrá dentro de dos años?
+
+```respuesta
+El primer año, 3 × 0,5 × 0,5 = 0,75. El segundo, 3 × 0,75 × 0,25 = **0,5625**. Ha subido y después ha bajado.
+```
 
 ```datos
 [round(x, 3) for x in logistico(2.5, 0.2, 3)] == [0.2, 0.4, 0.6, 0.6] = True

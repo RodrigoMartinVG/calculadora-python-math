@@ -218,7 +218,7 @@
 			Cada vez que ejecutes el bloque saldrán otros. Estos son un ejemplo.
 		{/if}
 	</p>
-	<div class="vista">
+	<div class={['vista', { vieja: calculada.vieja }]}>
 		{#if cuantos > MUCHOS}
 			<p class="nota">Son {conEspacios(cuantos)}: demasiados para dibujarlos aquí.</p>
 		{:else if numeros.length}

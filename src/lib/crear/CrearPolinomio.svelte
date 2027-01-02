@@ -150,13 +150,13 @@
 			vuelta.
 		</p>
 	{/if}
-	<div class="vista">
+	<div class={['vista', { vieja: dibujo.vieja }]}>
 		{#if puntos.some(([, y]) => y !== null)}
 			<Curva curvas={[{ nombre, puntos }]} />
 			<p class="nota">
 				{#if pasa.length && pasa.length < 9}
 					Vale cero en
-					{#each juntos.formatToParts(pasa.map(String)) as { type, value }, i (i)}
+					{#each juntos.formatToParts(pasa.map( (x) => x.toLocaleString('es') )) as { type, value }, i (i)}
 						{#if type === 'element'}<code>{value}</code>{:else}{value}{/if}
 					{/each}{modo === 'ceros' || pasa.every(Number.isInteger) ? '.' : ', más o menos.'}
 				{:else}

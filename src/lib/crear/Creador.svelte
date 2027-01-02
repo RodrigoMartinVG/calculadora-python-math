@@ -181,6 +181,13 @@
 	form :global(.vista) {
 		margin: 1rem 0;
 	}
+	/* Con algo mal escrito, lo de antes no puede pasar por la respuesta. */
+	form :global(.vista.vieja > :not(.fila)) {
+		opacity: 0.3;
+	}
+	form :global(.vista.vieja > p) {
+		visibility: hidden;
+	}
 	.codigo {
 		margin: 0 0 0.75rem;
 	}

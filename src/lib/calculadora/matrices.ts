@@ -1,8 +1,10 @@
 /** Lo que se hace con una matriz o con dos. Con `sympy`, que da la cuenta exacta. */
-import { esMatriz, ladoDe, latex, medir, type Escritor } from './escribir.ts';
+import { esMatriz, ladoDe, latex, medir, type Escritor, type Medidas } from './escribir.ts';
 import {
 	enLatex,
 	enumerar,
+	conSusNombres,
+	esCuadrada,
 	frase,
 	hundido,
 	medidas,
@@ -18,6 +20,7 @@ import {
 	type Respuesta
 } from './operacion.ts';
 import { letras, todos, type Nodo } from './papel.ts';
+import { DE_DOS_VECTORES, DE_UN_VECTOR, esVector } from './vectores.ts';
 
 const una = ({ matrices }: Datos) => matrices[0]!;
 const dos = ({ matrices }: Datos) => [matrices[0]!, matrices[1]!] as const;
@@ -35,6 +38,8 @@ const porQueNo = (datos: Datos) => {
 		? ''
 		: `Hace falta una matriz cuadrada, y ${una(datos).nombre} es de ${filas} × ${columnas}.`;
 };
+/** Con un vector, lo que pide una cuadrada no dice nada. */
+const SIN_VECTOR = { cuando: ([a]: Medidas[]) => !esVector(a!) };
 const SINGULAR = 'No tiene inversa: su determinante es 0.';
 const CON_LETRAS = 'Con letras: vale mientras no se divida entre 0.';
 
@@ -87,6 +92,7 @@ const AUTOVALORES: Operacion = {
 		'autovectores, valores propios, vectores propios, eigenvalores'
 	],
 	titulo: (d) => `Autovalores y autovectores de ${una(d).nombre}`,
+	...SIN_VECTOR,
 	no: porQueNo,
 	pregunta: seEscriben,
 	codigo(datos, _, respuesta) {
@@ -143,71 +149,183 @@ const AUTOVALORES: Operacion = {
 	}
 };
 
+const INVERSA: Operacion = {
+	id: 'inversa',
+	texto: 'Inversa',
+	busca: ['Invertir una matriz', 'inversa'],
+	titulo: (d) => `Inversa de ${una(d).nombre}`,
+	...SIN_VECTOR,
+	no: porQueNo,
+	codigo: (d) =>
+		conMas(d)
+			? { de: ['simplify'], lineas: [`simplify(${una(d).nombre}.inv())`] }
+			: { lineas: [`${una(d).nombre}.inv()`] },
+	enunciado: (d) => `${enLatex(una(d))}^{-1}`,
+	leer: (lectura, d) => sola(lectura, ...(conLetras(d) ? [CON_LETRAS] : [])),
+	falla: ({ tipo }) => (tipo === 'NonInvertibleMatrixError' ? SINGULAR : '')
+};
+const DETERMINANTE: Operacion = {
+	id: 'determinante',
+	texto: 'Determinante',
+	busca: ['Determinante de una matriz'],
+	titulo: (d) => `Determinante de ${una(d).nombre}`,
+	...SIN_VECTOR,
+	no: porQueNo,
+	codigo: (d) =>
+		conMas(d)
+			? { de: ['simplify'], lineas: [`simplify(${una(d).nombre}.det())`] }
+			: { lineas: [`${una(d).nombre}.det()`] },
+	enunciado: (d) => `\\det ${enLatex(una(d))}`,
+	leer: (lectura) =>
+		sola(lectura, ...(textoDe(lectura) === '0' ? ['Es 0: la matriz no tiene inversa.'] : []))
+};
+const RANGO: Operacion = {
+	id: 'rango',
+	texto: 'Rango',
+	busca: ['Rango de una matriz'],
+	titulo: (d) => `Rango de ${una(d).nombre}`,
+	codigo: (d) => ({ lineas: [`${una(d).nombre}.rank()`] }),
+	enunciado: (d) => `\\operatorname{rango} ${enLatex(una(d))}`,
+	leer(lectura, d) {
+		const lleno = numero(textoDe(lectura)) === Math.min(...medidas(una(d)));
+		return sola(
+			lectura,
+			lleno ? 'Es el mayor que puede tener.' : 'Alguna fila sale de sumar y multiplicar las otras.',
+			...(conLetras(d) ? ['Con letras: para algunos valores puede ser menor.'] : [])
+		);
+	}
+};
+const NUCLEO: Operacion = {
+	id: 'nucleo',
+	texto: 'Núcleo',
+	busca: ['Núcleo de una matriz', 'kernel, espacio nulo, sistema homogéneo'],
+	titulo: (d) => `Núcleo de ${una(d).nombre}`,
+	codigo: (d) => ({ lineas: [`${una(d).nombre}.nullspace()`] }),
+	enunciado: (d) => `\\ker ${enLatex(una(d))}`,
+	leer: (lectura, d) => {
+		const suyos = trozos(lectura);
+		if (!suyos.length)
+			return {
+				partes: [{ formula: '\\left\\{0\\right\\}' }],
+				notas: [`Solo el vector de ceros cumple ${una(d).nombre} x = 0.`]
+			};
+		return base(suyos, `Todas las x con ${una(d).nombre} x = 0`);
+	}
+};
+
+/** Cómo puede ser una matriz, y qué quiere decir. */
+const CLASES: [nombre: string, pregunta: (a: string) => string, quiere: string][] = [
+	['diagonal', (a) => `${a}.is_diagonal()`, 'fuera de la diagonal, todo es 0'],
+	['triangular superior', (a) => `${a}.is_upper`, 'debajo de la diagonal, todo es 0'],
+	['triangular inferior', (a) => `${a}.is_lower`, 'encima de la diagonal, todo es 0'],
+	['simétrica', (a) => `${a}.is_symmetric()`, 'es igual a su traspuesta'],
+	[
+		'antisimétrica',
+		(a) => `${a}.is_anti_symmetric()`,
+		'su traspuesta es ella con el signo cambiado'
+	],
+	[
+		'ortogonal',
+		(a) => `simplify(${a}*${a}.T) == eye(${a}.rows)`,
+		'su inversa es su traspuesta: gira o refleja, sin deformar'
+	],
+	[
+		'definida positiva',
+		// sympy la daría por buena sin ser simétrica.
+		(a) => `${a}.is_symmetric() and ${a}.is_positive_definite`,
+		'es simétrica y sus autovalores son positivos'
+	],
+	[
+		'una proyección',
+		(a) => `simplify(${a}**2 - ${a}).is_zero_matrix`,
+		'aplicarla dos veces es como aplicarla una'
+	]
+];
+const CLASE: Operacion = {
+	id: 'clase',
+	texto: 'Cómo es',
+	busca: [
+		'Saber cómo es una matriz',
+		'simétrica, ortogonal, diagonal, triangular, definida positiva, antisimétrica'
+	],
+	mas: true,
+	titulo: (d) => `Cómo es ${una(d).nombre}`,
+	codigo(d) {
+		const { nombre } = una(d);
+		if (!esCuadrada(una(d))) return { lineas: [`${nombre}.shape`] };
+		return {
+			de: ['eye', 'simplify'],
+			lineas: [
+				'preguntas = {',
+				...CLASES.map(([clase, pregunta]) => `    "${clase}": ${pregunta(nombre)},`),
+				'}',
+				'[clase for clase, respuesta in preguntas.items() if respuesta]'
+			]
+		};
+	},
+	enunciado: (d) => enLatex(una(d)),
+	leer(lectura, d) {
+		const medida = `De ${medidas(una(d)).join(' × ')}`;
+		if (!esCuadrada(una(d))) return frase(`${medida}: no es cuadrada.`);
+		const suyas = trozos(lectura).map(textoDe);
+		if (
+			suyas.includes('diagonal') &&
+			suyas.includes('una proyección') &&
+			suyas.includes('ortogonal')
+		)
+			return {
+				frase: `${medida}. Es la identidad.`,
+				partes: [],
+				notas: ['Multiplicar por ella no cambia nada.']
+			};
+		// Una diagonal es las tres cosas: basta con decir la primera.
+		const sobran = suyas.includes('diagonal')
+			? ['triangular superior', 'triangular inferior', 'simétrica']
+			: [];
+		const dichas = CLASES.filter(([clase]) => suyas.includes(clase) && !sobran.includes(clase));
+		return {
+			frase:
+				[`${medida}, cuadrada`, ...dichas.map(([clase]) => clase)]
+					.join(', ')
+					.replace(/, ([^,]+)$/, ' y $1') + '.',
+			partes: [],
+			notas: dichas.map(
+				([clase, , quiere]) => `${clase[0]!.toUpperCase()}${clase.slice(1)}: ${quiere}.`
+			)
+		};
+	}
+};
+
+const TODO: Operacion = {
+	...SIN_VECTOR,
+	id: 'todo',
+	texto: 'Ver todo',
+	busca: ['Analizar una matriz', 'estudiar, ver todo'],
+	titulo: (d) => `Todo sobre ${una(d).nombre}`,
+	junta: (d) => [
+		{ nombre: 'clases', operacion: CLASE },
+		{ nombre: 'rango', operacion: RANGO },
+		...(esCuadrada(una(d))
+			? [
+					{ nombre: 'determinante', operacion: DETERMINANTE },
+					{ nombre: 'inversa', operacion: INVERSA },
+					{ nombre: 'autovalores', operacion: AUTOVALORES }
+				]
+			: [{ nombre: 'nucleo', operacion: NUCLEO }])
+	],
+	remate: (dieron) => ({ lineas: [conSusNombres(dieron)] }),
+	codigo: () => ({ lineas: [] }),
+	enunciado: (d) => enLatex(una(d))
+};
+
 export const CON_UNA: Operacion[] = [
-	{
-		id: 'inversa',
-		texto: 'Inversa',
-		busca: ['Invertir una matriz', 'inversa'],
-		titulo: (d) => `Inversa de ${una(d).nombre}`,
-		no: porQueNo,
-		codigo: (d) =>
-			conMas(d)
-				? { de: ['simplify'], lineas: [`simplify(${una(d).nombre}.inv())`] }
-				: { lineas: [`${una(d).nombre}.inv()`] },
-		enunciado: (d) => `${enLatex(una(d))}^{-1}`,
-		leer: (lectura, d) => sola(lectura, ...(conLetras(d) ? [CON_LETRAS] : [])),
-		falla: ({ tipo }) => (tipo === 'NonInvertibleMatrixError' ? SINGULAR : '')
-	},
-	{
-		id: 'determinante',
-		texto: 'Determinante',
-		busca: ['Determinante de una matriz'],
-		titulo: (d) => `Determinante de ${una(d).nombre}`,
-		no: porQueNo,
-		codigo: (d) =>
-			conMas(d)
-				? { de: ['simplify'], lineas: [`simplify(${una(d).nombre}.det())`] }
-				: { lineas: [`${una(d).nombre}.det()`] },
-		enunciado: (d) => `\\det ${enLatex(una(d))}`,
-		leer: (lectura) =>
-			sola(lectura, ...(textoDe(lectura) === '0' ? ['Es 0: la matriz no tiene inversa.'] : []))
-	},
-	{
-		id: 'rango',
-		texto: 'Rango',
-		busca: ['Rango de una matriz'],
-		titulo: (d) => `Rango de ${una(d).nombre}`,
-		codigo: (d) => ({ lineas: [`${una(d).nombre}.rank()`] }),
-		enunciado: (d) => `\\operatorname{rango} ${enLatex(una(d))}`,
-		leer(lectura, d) {
-			const lleno = numero(textoDe(lectura)) === Math.min(...medidas(una(d)));
-			return sola(
-				lectura,
-				lleno
-					? 'Es el mayor que puede tener.'
-					: 'Alguna fila sale de sumar y multiplicar las otras.',
-				...(conLetras(d) ? ['Con letras: para algunos valores puede ser menor.'] : [])
-			);
-		}
-	},
+	...DE_UN_VECTOR,
+	TODO,
+	INVERSA,
+	DETERMINANTE,
+	RANGO,
 	AUTOVALORES,
-	{
-		id: 'nucleo',
-		texto: 'Núcleo',
-		busca: ['Núcleo de una matriz', 'kernel, espacio nulo, sistema homogéneo'],
-		titulo: (d) => `Núcleo de ${una(d).nombre}`,
-		codigo: (d) => ({ lineas: [`${una(d).nombre}.nullspace()`] }),
-		enunciado: (d) => `\\ker ${enLatex(una(d))}`,
-		leer: (lectura, d) => {
-			const suyos = trozos(lectura);
-			if (!suyos.length)
-				return {
-					partes: [{ formula: '\\left\\{0\\right\\}' }],
-					notas: [`Solo el vector de ceros cumple ${una(d).nombre} x = 0.`]
-				};
-			return base(suyos, `Todas las x con ${una(d).nombre} x = 0`);
-		}
-	},
+	NUCLEO,
 	{
 		id: 'traspuesta',
 		texto: 'Trasponer',
@@ -222,6 +340,7 @@ export const CON_UNA: Operacion[] = [
 		busca: ['Elevar una matriz a un número', 'potencia'],
 		campos: [{ id: 'n', antes: '', de: '2', entero: [-999, 999] }],
 		titulo: (d) => `${una(d).nombre} elevada a ${latex(d.campos.n!)}`,
+		...SIN_VECTOR,
 		no: porQueNo,
 		codigo: (d, escritor) => {
 			const cuenta = `${una(d).nombre}**${escritor.escribir(d.campos.n!)}`;
@@ -235,6 +354,7 @@ export const CON_UNA: Operacion[] = [
 				? 'No se puede: elevar a un número negativo usa la inversa, y su determinante es 0.'
 				: ''
 	},
+	CLASE,
 	{
 		id: 'escalonada',
 		texto: 'Forma escalonada',
@@ -262,6 +382,7 @@ export const CON_UNA: Operacion[] = [
 		busca: ['Polinomio característico de una matriz'],
 		mas: true,
 		titulo: (d) => `Polinomio característico de ${una(d).nombre}`,
+		...SIN_VECTOR,
 		no: porQueNo,
 		codigo: (d) => ({
 			de: ['factor'],
@@ -277,6 +398,7 @@ export const CON_UNA: Operacion[] = [
 		busca: ['Diagonalizar una matriz'],
 		mas: true,
 		titulo: (d) => `Diagonalizar ${una(d).nombre}`,
+		...SIN_VECTOR,
 		no: porQueNo,
 		pregunta: seEscriben,
 		codigo(d, _, respuesta) {
@@ -310,6 +432,7 @@ export const CON_UNA: Operacion[] = [
 		busca: ['Traza de una matriz'],
 		mas: true,
 		titulo: (d) => `Traza de ${una(d).nombre}`,
+		...SIN_VECTOR,
 		no: porQueNo,
 		codigo: (d) => ({ lineas: [`${una(d).nombre}.trace()`] }),
 		enunciado: (d) => `\\operatorname{tr} ${enLatex(una(d))}`
@@ -384,6 +507,7 @@ export const CON_UNA: Operacion[] = [
 		busca: ['Forma de Jordan de una matriz'],
 		mas: true,
 		titulo: (d) => `Forma de Jordan de ${una(d).nombre}`,
+		...SIN_VECTOR,
 		no: porQueNo,
 		pregunta: seEscriben,
 		codigo: (d, _, respuesta) =>
@@ -439,6 +563,8 @@ const producto = (id: string, primero: 0 | 1): Operacion => {
 	return {
 		id,
 		texto: primero === 0 ? 'A × B' : 'B × A',
+		// Con dos columnas sería el producto vectorial, que tiene su botón.
+		cuando: ([a, b]) => !(esVector(a!) && a!.join() === b!.join()),
 		titulo: (d) =>
 			orden(d)
 				.map(({ nombre }) => nombre)
@@ -474,14 +600,15 @@ const suma = (id: string, signo: '+' | '-', titulo: string): Operacion => ({
 });
 
 export const CON_DOS: Operacion[] = [
+	...DE_DOS_VECTORES,
 	{ ...producto('a_por_b', 0), busca: ['Multiplicar matrices', 'producto'] },
 	producto('b_por_a', 1),
-	suma('suma', '+', 'A más B'),
-	suma('resta', '-', 'A menos B'),
+	{ ...suma('suma', '+', 'A más B'), busca: ['Sumar matrices', 'suma'] },
+	{ ...suma('resta', '-', 'A menos B'), busca: ['Restar matrices', 'resta, diferencia'] },
 	{
 		id: 'sistema',
 		texto: 'A x = B',
-		busca: ['Resolver un sistema de ecuaciones', 'Ax = b, ecuaciones lineales'],
+		busca: ['Resolver un sistema con matrices', 'Ax = b, ecuaciones lineales'],
 		titulo: () => 'La x de A x = B',
 		no(d) {
 			const [a, b] = dos(d).map((m) => medidas(m)[0]);

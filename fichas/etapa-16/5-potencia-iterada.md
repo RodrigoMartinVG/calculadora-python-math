@@ -32,10 +32,15 @@ Da igual cómo empieces. Al cabo de unos años, dos pollos por gallina, y todo s
 
 **Ahora tú.** Empieza con 20 pollos y 10 gallinas. ¿Cuántos hay al año siguiente? ¿Y al otro? ¿Qué tienen de especial esos números?
 
+```respuesta
+Al año siguiente, **40 y 20**. Al otro, **80 y 40**. Empieza ya con dos pollos por gallina, así que no hay que esperar: **la tabla solo los dobla**, sin cambiar el reparto. Son los números hacia los que iban todos los demás.
+```
+
 ```datos
 4 * 430 == 2 * 860 = True
 [producto_escalar(f, [840, 430]) for f in [[0, 4], [0.5, 1]]] == [1720, 850] = True
 [producto_escalar(f, [20, 10]) for f in [[0, 4], [0.5, 1]]] == [40, 20] = True
+[producto_escalar(f, [40, 20]) for f in [[0, 4], [0.5, 1]]] == [80, 40] = True
 ```
 
 ## Predecir

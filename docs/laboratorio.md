@@ -42,6 +42,7 @@ Hay tres niveles, y ninguna acción está fuera del suyo. Así se sabe a qué af
 **Un cuaderno** son bloques, uno debajo de otro, de dos clases: código y notas. Se puede tener varios, y **cada uno tiene su propia memoria**: una `x` de uno no existe en otro.
 
 - **Un bloque de código** muestra debajo, pegado a él, lo que imprime y el valor de su última línea. A la izquierda lleva el botón de ejecutar, el orden en que se ejecutó y lo que tardó. El orden es la forma de saber de dónde sale un valor cuando se ejecutan salteados.
+- **Lo que imprime sale según lo imprime**, sin esperar al final. Si se detiene, se queda a la vista: es lo que dice hasta dónde llegó.
 - **Si se cambia después de ejecutarlo**, dice «Sin ejecutar», en ámbar: lo de debajo es del código anterior.
 - **Una nota** es texto, con el formato de las fichas: `**negrita**`, listas y enlaces.
 - **El código y lo que da son una sola pieza.** Junto al valor, una etiqueta dice de qué tipo es: `float`, `list 2 × 2`.
@@ -61,15 +62,17 @@ Es lo que hace cualquier cuaderno de Python. No se añade ninguna regla propia.
 | Si… | Entonces… |
 |---|---|
 | Se cambia `a` y `b` se calculó con ella | `b` conserva su valor. Para actualizarlo se vuelve a ejecutar su bloque |
-| Se cambia un archivo que ya se importó | El cuaderno sigue con la versión de antes. Para actualizarla se vuelve a ejecutar su `import` |
+| Se cambia un archivo que ya se importó | El cuaderno sigue con la versión de antes, y el bloque que lo usa lo dice. Para actualizarla se vuelve a ejecutar su `import` |
 | Un bloque falla a la mitad | Queda hecho lo anterior al fallo |
 | Se borra un bloque o un archivo | Lo que definió sigue existiendo hasta reiniciar |
 | Se abre otro cuaderno | Tiene su propia memoria. La del anterior sigue ahí al volver, hasta que se cierra la página |
 | Se define una función llamada `mcd` | A partir de ahí `mcd` es la tuya. Los algoritmos que la usan por dentro siguen con la original |
 | Se tapa algo de Python, como `sum = 3` | Deja de funcionar `sum(…)`. Se recupera con `del sum` o reiniciando |
 | Dos nombres apuntan a la misma lista | Al cambiar una, cambia la otra |
+| Se borra un bloque, un archivo o un cuaderno | «Deshacer» lo devuelve a su sitio, aunque se hayan borrado varios o se esté en otro cuaderno |
+| La web está abierta en dos pestañas | Cada una sigue en su cuaderno |
 
-Los errores se explican con las mismas palabras que en las fichas, dicen en qué bloque o en qué archivo están, y debajo va el mensaje original de Python. Cuando hay algo que leer sobre ese error, un botón abre Consulta en ese punto.
+Los errores se explican con las mismas palabras que en las fichas, dicen en qué bloque o en qué archivo están, y debajo va el mensaje original de Python. Si falla por un nombre tapado, como `sum`, o por usar una palabra reservada, también lo dicen. `npm run errores` comprueba los de cada día. Cuando hay algo que leer sobre ese error, un botón abre Consulta en ese punto.
 
 ## Crear
 
@@ -210,7 +213,7 @@ Si el bloque o el archivo define funciones, arriba se elige entre verlo entero o
 
 ### Parar donde interesa
 
-- **Tocar el número de una línea** pone una marca. «Hasta la marca» se para cada vez que se va a ejecutar.
+- **Tocar el número de una línea** pone una marca. «Hasta la marca» se para cada vez que se va a ejecutar. Si de ahí al final ya no se pasa, lo dice y no se mueve.
 - **Una expresión vigilada también puede llevar marca.** Si es una condición, se para cuando pasa a cumplirse. Si no, cuando cambia.
 - **Tocar el código de una línea** lleva a la próxima vez que pasa por ella, sin dejar marca.
 - **Lo vigilado sigue ahí** si cierras, corriges el código y lo vuelves a abrir. Las marcas, mientras el código no cambie. Todo se pierde al cerrar la página.
@@ -234,12 +237,13 @@ Si el bloque o el archivo define funciones, arriba se elige entre verlo entero o
 
 ## Tus archivos
 
-- **Se crean, se cambian de nombre, se editan y se borran.** También se abren desde tu equipo y se bajan.
+- **Se crean, se cambian de nombre, se editan y se borran.** También se abren desde tu equipo y se bajan. Si ya había uno con ese nombre, se cambia por el nuevo y se puede deshacer.
 - **Pueden ser código, `.py`, o datos:** `.txt`, `.csv` y `.json`. Un archivo de datos se lee con `open("ventas.csv")`, como siempre.
 - **Un `.csv` se ve como tabla**, con cuántas filas y columnas tiene, y como texto para cambiarlo. El separador se reconoce solo: Excel en español usa punto y coma. Debajo están las líneas para leerlo desde el cuaderno, ya con ese separador.
 - **Se usan de dos maneras.** Para coger lo que define, `from mis_funciones import mcm`. Para ejecutarlo entero, su botón «Ejecutar»; desde un bloque, `runpy.run_path("dados.py")`.
 - **Al ejecutarlo entero no ve lo que hay en el cuaderno**, y para enseñar algo tiene que usar `print`. Es lo que pasa en cualquier Python.
-- **Lo que un programa escribe con `open(…, "w")` aparece como un archivo más.**
+- **Lo que un programa escribe con `open(…, "w")` aparece como un archivo más.** Si no se puede guardar, porque pasa de 1 MB o no es texto, se avisa debajo del bloque.
+- **Un ejemplo no pisa lo tuyo.** Si trae un archivo que se llama como uno tuyo y es distinto, se queda el tuyo y se avisa.
 - **«Pasar a un archivo»**, en el «•••» de un bloque, mueve las funciones de un bloque y deja en su lugar el `import`. Añade también los `import` que esas funciones necesiten, y avisa si usan algo que solo existe en el cuaderno.
 - **No pueden llamarse como una librería.** `random.py` taparía la de verdad, y el error que sale después no hay quien lo entienda.
 
@@ -262,7 +266,7 @@ El código no cambia: es una ayuda del editor, como en cualquier otro.
 - **Lo que falta por importar también sale,** detrás de lo demás y con el nombre de su librería. Al elegirlo se añade su `import` arriba.
 - **Al llamar a una función, salen sus datos con nombre:** en `np.linspace(0, 1, nu`, `num=`.
 - **Tab acepta. Intro también,** salvo si lo escrito ya es un nombre entero: entonces es una línea nueva.
-- **Al abrir un paréntesis o unas comillas se cierran solos,** y al escribir el cierre se pasa por encima.
+- **Al abrir un paréntesis o unas comillas se cierran solos,** y al escribir el cierre se pasa por encima. Con tres comillas seguidas, las de un texto de varias líneas, no.
 - **No sale nada** en un texto, en un comentario ni al poner un nombre nuevo.
 
 ## Entre las fichas y el laboratorio
@@ -317,13 +321,16 @@ Para gráficas propias se usa `matplotlib`, que se enseña en la etapa 5. Salen 
 - **No hay límite de tiempo**, a diferencia de las fichas. Se detiene a mano.
 - **Las salidas muy largas se cortan**, con un botón para verlas enteras.
 - **El navegador guarda unos 5 MB en total.** Un archivo no puede pasar de 1 MB, y si se acaba el sitio se dice.
+- **Si Python no se pudo descargar,** por un corte de la conexión, «Reiniciar» lo intenta otra vez.
 - **Solo se guardan archivos de texto.** Una imagen o un libro de Excel que escriba un programa existe hasta que se reinicia Python.
 
 ## Qué se guarda
 
 Los cuadernos, los archivos, las librerías que se trajeron, el código de los retos y el avance, en el navegador. Los valores no: se recalculan. Lo guardado lleva un número de formato, para que un cambio en la web no lo estropee.
 
-Se puede bajar un archivo con todo para tener una copia o pasarlo a otro dispositivo. Cada cuaderno también se baja aparte, y funciona en cualquier Python: como un solo `.py` con los algoritmos que usa o, si usa archivos tuyos, como un `.zip` con todo. Las notas van como comentarios. Al abrir un archivo no se ejecuta nada hasta pulsar el botón.
+Se puede bajar un archivo con todo para tener una copia o pasarlo a otro dispositivo. Cada cuaderno también se baja aparte, y funciona en cualquier Python: como un solo `.py` con los algoritmos que usa o, si usa archivos tuyos, como un `.zip` con todo. Las notas van como comentarios, y al abrir aquí ese `.py` vuelve a ser un cuaderno con sus bloques. Al abrir un archivo no se ejecuta nada hasta pulsar el botón.
+
+**En papel sale el cuaderno entero:** su nombre, las notas, el código y lo que da. Ni los lados ni los botones.
 
 **También va y viene de Jupyter**, como `.ipynb`:
 

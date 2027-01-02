@@ -1,16 +1,18 @@
 <script lang="ts">
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
 	import Check from '@lucide/svelte/icons/check';
+	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { almacen } from '#lib/almacen.svelte.ts';
 	import { direccion } from '#lib/consulta/enlaces.ts';
-	import { porDonde } from '#lib/tour/tour.ts';
+	import { porDonde, porPartes } from '#lib/tour/tour.ts';
 
 	let { data } = $props();
 
 	const todas = $derived(data.bloques.flatMap(({ paginas }) => paginas));
 	const sigue = $derived(porDonde(todas, almacen.tour));
+	const partes = $derived(porPartes(data.bloques));
 
 	onMount(() => almacen.abrir());
 </script>
@@ -19,15 +21,15 @@
 	<title>El tour de Python · Algoritmos</title>
 	<meta
 		name="description"
-		content="Lo mínimo de Python para leer y escribir un programa pequeño, en páginas cortas que se ejecutan en el navegador."
+		content="Python desde cero, en páginas cortas que se ejecutan en el navegador. Cada bloque acaba con un programa que escribes tú."
 	/>
 </svelte:head>
 
-<p class="etapa"><a href={resolve('/aprender')}>Aprender</a></p>
 <h1>El tour de Python</h1>
 <p class="lectura">
-	{todas.length} páginas cortas para saber leer y escribir un programa pequeño, aunque no hayas programado
-	nunca. Cada una cuenta una idea, trae un código que se ejecuta ahí mismo y te pide una sola cosa.
+	Python desde cero, en páginas cortas. Cada una cuenta una idea, trae un código que se ejecuta ahí
+	mismo y te pide una sola cosa. Cada bloque responde a una pregunta y acaba con un programa que
+	escribes tú.
 </p>
 <div class="fila">
 	{#if sigue}
@@ -38,7 +40,10 @@
 			<ArrowRight />
 		</a>
 	{:else}
-		<a class="boton principal" href={resolve('/tour/hasta-aqui')}>
+		<a
+			class="boton principal"
+			href={resolve('/tour/hasta-aqui/[bloque]', { bloque: `${data.bloques.length}` })}
+		>
 			<span>Ver qué puedes hacer ya</span><ArrowRight />
 		</a>
 	{/if}
@@ -51,19 +56,34 @@
 	<a href={resolve('/aprender')}>Aprender</a>: allí se explica cada pieza cuando hace falta.
 </p>
 
-{#each data.bloques as { titulo, paginas } (titulo)}
-	<h2>{titulo}</h2>
-	<ol class="pieza filas">
-		{#each paginas as { id, titulo, idea }, i (id)}
-			<li>
-				<a href={resolve('/tour/[pagina]', { pagina: id })}>
-					<span class="lugar">{i + 1}</span>
-					<span class="que"><strong>{titulo}</strong> <span>{@html idea}</span></span>
-					{#if almacen.tour.hechas.includes(id)}<Check aria-label="hecha" />{/if}
-				</a>
-			</li>
+{#each partes as { parte, bloques } (parte)}
+	<h2>{parte}</h2>
+	<div class="pieza filas">
+		{#each bloques as { titulo, pregunta, paginas } (titulo)}
+			{const van = $derived(paginas.filter(({ id }) => almacen.tour.hechas.includes(id)).length)}
+			<details open={!!sigue && paginas.includes(sigue)}>
+				<summary>
+					<ChevronRight />
+					<span class="bloque"><strong>{titulo}</strong> <span>{pregunta}</span></span>
+					<span class="van">
+						{#if van === paginas.length}<Check />Hecho
+						{:else}{van ? `${van} de ` : ''}{paginas.length} páginas{/if}
+					</span>
+				</summary>
+				<ol>
+					{#each paginas as { id, titulo, idea }, i (id)}
+						<li>
+							<a href={resolve('/tour/[pagina]', { pagina: id })}>
+								<span class="lugar">{i + 1}</span>
+								<span class="que"><strong>{titulo}</strong> <span>{@html idea}</span></span>
+								{#if almacen.tour.hechas.includes(id)}<Check aria-label="hecha" />{/if}
+							</a>
+						</li>
+					{/each}
+				</ol>
+			</details>
 		{/each}
-	</ol>
+	</div>
 {/each}
 
 <style>
@@ -79,12 +99,43 @@
 	.nota {
 		margin-top: 1.25rem;
 	}
+	h2 {
+		margin: 2.5rem 0 1rem;
+		font-size: 1.25rem;
+	}
+	.bloque,
+	.van {
+		color: var(--gris);
+	}
+	.bloque {
+		flex: 1;
+	}
+	.bloque strong {
+		margin-right: 0.5rem;
+		color: var(--texto);
+	}
+	.van {
+		display: flex;
+		gap: 0.3rem;
+		align-items: center;
+		font-size: 0.9375rem;
+		white-space: nowrap;
+	}
+	ol {
+		margin: 0;
+		padding: 0 0 0.5rem;
+		list-style: none;
+	}
 	li a {
+		text-decoration: none;
 		display: grid;
 		grid-template-columns: 1.5rem minmax(0, 1fr) auto;
 		gap: 0 1rem;
 		align-items: baseline;
-		padding: 0.7rem 1.25rem;
+		padding: 0.5rem 1rem 0.5rem 1.5rem;
+	}
+	li a:hover {
+		background: var(--sutil);
 	}
 	.lugar {
 		font: 500 0.9375rem var(--mono);
@@ -99,6 +150,7 @@
 	.que > span {
 		color: var(--gris);
 	}
+	.van > :global(.lucide-icon),
 	li :global(.lucide-icon) {
 		align-self: center;
 		color: var(--bien);

@@ -103,6 +103,65 @@ test('abre un archivo del equipo, y lo que escribe un programa aparece', async (
 	await expect(contenido(page, 'total.txt')).toContainText('Son 30');
 });
 
+test('un archivo que ya estaba se cambia por el nuevo, y se puede deshacer', async ({ page }) => {
+	await abrir(page, ['x = 1'], { 'ventas (1).csv': 'a,b\n1,2\n' });
+	const elegir = page.getByLabel('Abrir un archivo…');
+	// Windows pone a veces la extensión en mayúsculas, y el navegador, un número entre paréntesis.
+	const buffer = Buffer.from('a,b\n7,8\n');
+	await elegir.setInputFiles({ name: 'ventas (1).CSV', mimeType: 'text/csv', buffer });
+	await expect(page.getByText('ya estaba, y se ha cambiado')).toBeVisible();
+	await expect(archivo(page, 'ventas (1).csv')).toContainText('8');
+	await page.getByRole('button', { name: 'Deshacer' }).click();
+	await expect(archivo(page, 'ventas (1).csv')).toContainText('2');
+	await expect(archivo(page, 'ventas (1).csv')).not.toContainText('8');
+});
+
+test('un cuaderno bajado como .py vuelve a ser un cuaderno', async ({ page }) => {
+	await abrir(page, ['a = 1\n\nmcd(a, 6)']);
+	await page.getByRole('button', { name: 'Añadir una nota al final' }).click();
+	await page.keyboard.type('Una nota\n\n- con su lista');
+	const bajada = page.waitForEvent('download');
+	await opcion(page, 'Bajar');
+	const buffer = await readFile(await (await bajada).path());
+	await page
+		.getByLabel('Abrir un archivo…')
+		.setInputFiles({ name: 'cuaderno_1.py', mimeType: 'text/x-python', buffer });
+	await expect(page.getByRole('heading', { name: 'Cuaderno 1 2' })).toBeVisible();
+	await expect(codigo(page, 1).locator('.cm-line')).toHaveText(['a = 1', '', 'mcd(a, 6)']);
+	await expect(page.getByRole('region', { name: 'Nota 2' }).getByRole('listitem')).toHaveText(
+		'con su lista'
+	);
+});
+
+test('dice qué no se puede guardar, y qué archivo cambió después de importarlo', async ({
+	page
+}) => {
+	await abrir(
+		page,
+		[
+			'with open("grande.txt", "w") as f:\n    f.write("a" * 2_000_000)',
+			'import areas\nareas.area(3)',
+			'areas.area(3)'
+		],
+		{
+			'areas.py': AREAS
+		}
+	);
+	await ejecutar(page, 1);
+	await expect(bloque(page, 1)).toContainText('Sin guardar: grande.txt.');
+	await ejecutar(page, 2);
+	await expect(bloque(page, 2).locator('.valor')).toHaveText('9');
+	await expect(bloque(page, 2)).not.toContainText('Sin guardar');
+	await abrirCosa(page, 'areas.py');
+	await contenido(page, 'areas.py').fill('def area(lado):\n    return 1000');
+	await abrirCosa(page, 'Cuaderno 1');
+	await ejecutar(page, 3);
+	await expect(bloque(page, 3)).toContainText('areas.py ha cambiado. Para usar lo nuevo');
+	await ejecutar(page, 2);
+	await expect(bloque(page, 2).locator('.valor')).toHaveText('1000');
+	await expect(bloque(page, 2)).not.toContainText('ha cambiado');
+});
+
 test('las funciones de un bloque pasan a un archivo', async ({ page }) => {
 	const mcm = 'def mcm(a, b):\n    return a // mcd(a, b) * b * factor\n\nmcm(4, 6)';
 	await abrir(page, ['factor = 1', mcm]);
@@ -249,7 +308,7 @@ test('los archivos y Consulta son accesibles', async ({ page }) => {
 	await consulta(page)
 		.getByRole('link', { name: /^Python básico/ })
 		.click();
-	await page.getByText('Escribir una función').click();
+	await page.getByText('Escribir una función', { exact: true }).click();
 	await accion(page, 1, 'Pasar a un archivo');
 	await revisar();
 	await consulta(page).getByRole('button', { name: 'Inicio' }).click();

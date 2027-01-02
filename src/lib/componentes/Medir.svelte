@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { esClase, llenar, type Predecir, type Variante } from '#lib/fichas.ts';
-	import { cifras, resumir } from '#lib/figuras/numeros.ts';
+	import { cifras, diferencia, resumir } from '#lib/figuras/numeros.ts';
 	import { llevarAlLaboratorio } from '#lib/llevar.ts';
 	import { avisarDeMiles, explicarEntrada, mensajeDe } from '#lib/python/errores.ts';
 	import { python, type Comparacion } from '#lib/python/python.svelte.ts';
@@ -112,6 +112,9 @@
 							<td>
 								{#if una && otra && una.resultado !== null && una.resultado === otra.resultado}
 									<code>{dice(una)}</code>
+								{:else if una?.resultado && otra?.resultado && dice(una) === dice(otra)}
+									<code>{dice(una)}</code>
+									<div>{diferencia(una.resultado, otra.resultado)}</div>
 								{:else}
 									{#each medidas as medida, i (i)}
 										<div>{NOMBRES[i]}: {dice(medida)}</div>

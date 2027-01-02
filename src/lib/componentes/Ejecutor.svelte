@@ -38,9 +38,12 @@
 		return `${llenar(algoritmo.llamada, nombres)} = ${resumir(resultado ?? '')}`;
 	});
 
+	/** Con una tecla mantenida, o al arrastrar, solo hace falta lo último: lo de en medio se salta. */
+	let espera: boolean | null = null;
 	function cambiar(entradas: string[], final = false) {
 		valores = entradas;
-		correr(false, final);
+		if (ocupado) espera = final;
+		else correr(false, final);
 	}
 
 	async function correr(otraTanda = true, final = false) {
@@ -71,6 +74,10 @@
 			fallo = mensajeDe(error);
 		}
 		ocupado = false;
+		if (espera === null) return;
+		const ultimo = espera;
+		espera = null;
+		correr(false, ultimo);
 	}
 
 	onMount(() => void correr());

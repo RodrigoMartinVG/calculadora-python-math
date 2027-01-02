@@ -2,6 +2,7 @@
 con: Tabla
 funcion: contar
 entradas: palabras = ["sol", "mar", "pan", "sol", "luz", "mar"], cuantas = 5
+columnas: palabra, tabla.casillas, lleva
 resumen: Cuenta cuántas veces sale cada palabra, guardándolas en casillas para encontrarlas a la primera.
 aprendes: a encontrar un dato entre un millón calculando dónde está, en lugar de buscarlo.
 siguiente: Una tabla encuentra lo que le pides, pero no sabe decirte cuál va justo después, ni cuáles hay entre dos. Para eso hace falta guardar los datos en orden. Es lo de la próxima.
@@ -27,9 +28,21 @@ Va muy bien hasta que llegan veinte García. Todos caen en la G, y en la G hay q
 
 **Ahora tú.** Van llegando sol, mar, pan, sol, luz y mar. Haz cinco casillas en un papel y ve contando. ¿Qué queda en cada una?
 
+```respuesta
+| Casilla | Dentro |
+|---|---|
+| 0 | mar, 2 |
+| 1 | |
+| 2 | luz, 1 |
+| 3 | |
+| 4 | sol, 2; pan, 1 |
+```
+
 ```datos
 contar(["sol", "mar", "pan", "sol", "luz", "mar"], 5) == [["mar", 2], ["luz", 1], ["sol", 2], ["pan", 1]] = True
 Tabla(5).casilla("sol") == [] = True
+[[suya is tabla.casilla(palabra) for suya in tabla.casillas].index(True) for tabla in [Tabla(7)] for palabra in ("roma", "amor", "mora")] == [0, 1, 6] = True
+[[suya is tabla.casilla(palabra) for suya in tabla.casillas].index(True) for tabla in [Tabla(5)] for palabra in ("roma", "amor", "mora")] == [1, 1, 1] = True
 ```
 
 ## Predecir
@@ -48,14 +61,14 @@ Tabla(5).casilla("sol") == [] = True
 ```
 
 ```predecir
-pregunta: Hay 10 casillas. ¿En cuál cae la palabra `"aa"`? El número de la `a` es 97.
-respuesta: 4
-comprobar: da ((0 * 31 + 97) % 10 * 31 + 97) % 10
-si 7: Esa es la cuenta con la primera letra. Falta la segunda.
-si 1: Por ahí se va multiplicando. ¿Has sumado el 97 de la segunda?
-si 9: Has sumado 97 y 97, y con eso `"ab"` y `"ba"` caerían siempre juntas. Antes de sumar, se multiplica por 31.
-pista: Con la primera, `(0 * 31 + 97) % 10` es 7. Repite la línea 8 con ese 7.
-explicacion: 7 · 31 + 97 son 314, y el resto de dividir entre 10 es 4.
+pregunta: Hay 7 casillas. ¿En cuál cae la palabra `"aa"`? El número de la `a` es 97.
+respuesta: 3
+comprobar: da ((0 * 31 + 97) % 7 * 31 + 97) % 7
+si 6: Esa es la cuenta con la primera letra. Falta la segunda.
+si 4: Por ahí se va multiplicando. ¿Has sumado el 97 de la segunda?
+si 5: Has sumado 97 y 97, y con eso `"ab"` y `"ba"` caerían siempre juntas. Antes de sumar, se multiplica por 31.
+pista: Con la primera, `(0 * 31 + 97) % 7` es 6. Repite la línea 8 con ese 6.
+explicacion: 6 · 31 + 97 son 283, y el resto de dividir entre 7 es 3.
 ```
 
 ```predecir
@@ -123,7 +136,7 @@ Pon una sola casilla y vuelve a ejecutarlo. ¿En qué se ha convertido la tabla?
 
 **Por qué se guarda la palabra, y no solo el número.** Porque dos distintas pueden caer juntas. A eso se le llama **colisión**, y no es un fallo: hay infinitas palabras y pocas casillas. Dentro de la casilla se compara de verdad, letra a letra.
 
-**Por qué se multiplica por 31.** Si solo se sumara, «roma», «amor» y «mora» caerían siempre juntas. Al multiplicar, importa también el orden. Y no vale cualquier número: con 10 casillas y multiplicando por 10, solo contaría la última letra.
+**Por qué se multiplica por 31.** Si solo se sumara, «roma», «amor» y «mora» caerían siempre juntas. Al multiplicar, importa también el orden: con 7 casillas caen en la 0, la 1 y la 6. Pero no vale cualquier pareja de números. 31 entre 5 deja resto 1, y multiplicar por 1 no cambia nada: con las 5 casillas del ejemplo, las tres vuelven a caer juntas. Por eso también se elige cuántas casillas poner.
 
 **De dónde viene.** La idea es de Hans Peter Luhn, ingeniero de IBM, que la escribió en una nota en 1953. De él es también la cuenta que comprueba si has escrito mal el número de una tarjeta.
 
@@ -332,7 +345,7 @@ Todo está seguido en la memoria, y eso es muy rápido. A cambio, si está llena
 
 ## En la práctica
 
-Llevas usando tablas hash desde la etapa 5: son los diccionarios y los conjuntos.
+Llevas usando tablas hash desde la etapa 7: son los diccionarios y, desde la 8, los conjuntos.
 
 ### Lo que se usa
 

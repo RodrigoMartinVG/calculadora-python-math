@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { AREAS, deArea, type Area } from '../src/lib/calculadora/calcular.ts';
 import { buscarEn, type Buscable } from '../src/lib/consulta/buscar.ts';
 import { casi, raiz } from '../src/lib/consulta/palabras.ts';
 import { OPERACIONES } from '../src/lib/crear/operaciones.ts';
@@ -36,13 +37,36 @@ const CORRIENTES: [busca: string, sale: string][] = [
 	['contar palabras', 'Contar las palabras de un texto'],
 	['for', 'for y range'],
 	['raíz', 'raiz'],
+	// Lo que se echó en falta al usar la web a fondo.
+	['histograma', 'Ver cómo se reparten los datos: un histograma'],
+	['convertir texto a número', 'Pasar un texto a número'],
+	['invertir un texto', 'Dar la vuelta a un texto o a una lista'],
+	['quitar espacios', 'Quitar los espacios de los lados de un texto'],
+	['valor absoluto', 'Quitar el signo: el valor absoluto'],
+	['recursividad', 'Escribir una función recursiva'],
+	['complejidad', 'Comparar dos métodos cuando los datos crecen'],
+	['ordenar de mayor a menor', 'Ordenar de menor a mayor, o de mayor a menor'],
+	['porcentaje', 'Calcular un porcentaje'],
+	['pip install', 'Instalar o traer una librería: pip'],
+	['input', 'Pedir un dato a quien usa el programa: input'],
+	['pedir datos al usuario', 'Pedir un dato a quien usa el programa: input'],
+	['sangría', 'Leer un mensaje de error'],
+	['average', 'mean(datos)'],
+	['dictionary', 'Apuntar cosas por su nombre: un diccionario'],
+	['binary search', 'Búsqueda binaria'],
+	['derivative', 'Derivada numérica'],
+	['eigenvalues', 'Calcular los autovalores y los autovectores'],
+	['concatenar', 'Juntar texto y números'],
+	['[::-1]', 'Dar la vuelta a un texto o a una lista'],
+	['->', 'Explicar qué hace una función'],
 	// Con una letra de menos, o dos cambiadas.
 	['derivda', 'Derivar una fórmula'],
 	['matrzi inversa', 'Calcular el determinante y la inversa'],
 	// Por su nombre, lo primero.
 	['mcd', 'mcd'],
 	['numpy', 'numpy'],
-	['%', '%']
+	['%', '%'],
+	['[::-1]', 'lista[::-1]']
 ];
 
 test('las búsquedas corrientes encuentran lo suyo', async ({ request }) => {
@@ -75,6 +99,57 @@ test('las búsquedas corrientes encuentran lo suyo', async ({ request }) => {
 	expect([parte.justo, parte.hallado.length > 5]).toEqual([false, true]);
 	expect(buscarEn(todo, 'ornitorrinco').hallado).toEqual([]);
 	expect(buscarEn(todo, '  ').hallado).toEqual([]);
+});
+
+/** Lo que alguien querría calcular, y la operación de la Calculadora a la que tiene que llevar. */
+const PARA_CALCULAR: [busca: string, lleva: string][] = [
+	['resolver una ecuación', 'ecuaciones/resolver'],
+	['ecuación de segundo grado', 'ecuaciones/resolver'],
+	['despejar', 'ecuaciones/resolver'],
+	['inecuación', 'ecuaciones/resolver'],
+	['sistema de ecuaciones', 'ecuaciones/juntas'],
+	['sistema con matrices', 'matrices/sistema'],
+	['raíces de un polinomio', 'formulas/ceros'],
+	['factorizar un polinomio', 'formulas/factorizar'],
+	['factorizar un número', 'numeros/factores'],
+	['factores primos', 'numeros/factores'],
+	['divisores', 'numeros/divisores'],
+	['es primo', 'numeros/primo'],
+	['binario', 'numeros/base'],
+	['máximo común divisor', 'numeros/mcd'],
+	['mcm', 'numeros/mcd'],
+	['combinaciones', 'numeros/elegir'],
+	['número complejo', 'numeros/complejo'],
+	['inverso modular', 'numeros/inverso'],
+	['producto vectorial', 'matrices/vectorial'],
+	['ángulo entre vectores', 'matrices/angulo'],
+	['norma de un vector', 'matrices/norma'],
+	['ecuación diferencial', 'ecuaciones/resolver'],
+	['derivada implícita', 'ecuaciones/implicita'],
+	['productorio', 'formulas/multiplicar'],
+	['teorema chino', 'numeros/chino']
+];
+
+test('lo que se quiere calcular lleva a su operación', () => {
+	const todas: (Buscable & { id: string })[] = (Object.keys(AREAS) as Area[]).flatMap((area) =>
+		deArea(area).flatMap(({ id, busca }) =>
+			busca
+				? [
+						{
+							id: `${area}/${id}`,
+							texto: busca[0],
+							que: 'Calculadora',
+							de: '',
+							claves: busca[1] ?? ''
+						}
+					]
+				: []
+		)
+	);
+	const textos = todas.map(({ texto }) => texto);
+	expect(textos, 'con el mismo nombre solo saldría una').toEqual([...new Set(textos)]);
+	for (const [busca, lleva] of PARA_CALCULAR)
+		expect(buscarEn(todas, busca).hallado[0]?.id, busca).toBe(lleva);
 });
 
 test('las formas de una palabra son la misma', () => {

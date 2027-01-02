@@ -19,6 +19,10 @@
 	const sigue = $derived(almacen.siguiente(fichas, cierres));
 	const falta = $derived(entero ? almacen.falta(fichas) : undefined);
 	const { orden, tocan } = $derived(almacen.porRepasar(fichas));
+	/** Al final de la ruta, la primera ficha a la que le quedan problemas. */
+	const conProblemas = $derived(
+		fichas.find(({ id, problemas }) => (almacen.avance(id).problemas?.length ?? 0) < problemas)
+	);
 	const nombreDe = (paso: string) => PASOS.find(({ id }) => id === paso)?.titulo;
 </script>
 
@@ -44,6 +48,23 @@
 			<span>Cerrar la etapa {sigue.etapa}: <b>{sigue.titulo}</b></span>
 			<ArrowRight />
 		</a>
+	{:else}
+		<p>
+			Has llegado al final: {fichas.length} fichas leídas y {cierres.length} etapas cerradas. Ahora te
+			toca a ti.
+		</p>
+		<a class="boton principal" href={resolve('/laboratorio')}>
+			<span>Escribir un programa tuyo</span>
+			<ArrowRight />
+		</a>
+		{#if conProblemas}
+			<a
+				class="boton"
+				href={resolve('/fichas/[ficha]/[paso]', { ficha: conProblemas.id, paso: 'resolver' })}
+			>
+				Problemas sin resolver: {conProblemas.titulo}
+			</a>
+		{/if}
 	{/if}
 	{#if tocan || (entero && orden.length)}
 		<a class="boton" href={resolve('/aprender/repaso')}>
@@ -74,6 +95,10 @@
 	}
 	.boton {
 		padding-block: 0.5rem;
+	}
+	p {
+		flex: 1 0 100%;
+		margin: 0;
 	}
 	b {
 		font-weight: 600;

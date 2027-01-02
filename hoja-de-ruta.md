@@ -2,19 +2,19 @@
 
 Qué está hecho, qué se está haciendo y qué viene. Cambia a medida que se avanza.
 
-**Última actualización:** 1 de enero de 2027
+**Última actualización:** 2 de enero de 2027
 
 ## Ahora
 
-El recorrido de Aprender está escrito entero. Lo que sigue son otras dos cosas, y cada una tiene su hoja:
+Las tres partes están enteras, y cada una tiene su hoja:
 
 | Hoja | Para qué | Avance |
 |---|---|---|
 | **Aprender**, en esta misma | Aprender a programar con 91 algoritmos | 91 de 91 fichas, por revisar |
-| [**La calculadora**](hoja-de-ruta-calculadora.md) | Tener un resultado sin buscar cómo se escribe | 4 de 7 |
-| [**El tour de Python**](hoja-de-ruta-tour.md) | Un paseo corto por el lenguaje | 2 de 6 |
+| [**La calculadora**](hoja-de-ruta-calculadora.md) | Tener un resultado sin buscar cómo se escribe | 10 de 10 |
+| [**El tour de Python**](hoja-de-ruta-tour.md) | Python desde cero, en bloques cortos | 8 de 8 |
 
-**En qué orden:** primero la calculadora, que ya tiene su pantalla, con Matrices y Fórmulas. El tour avanza mientras la pruebas, y lo que apuntes decide cómo son las demás áreas. Con su primer bloque hecho, se para a ver si ayuda.
+**Lo que sigue:** usarlas de verdad. Las últimas doce entregas, de la 46 a la 57, se publicaron juntas el 2 de enero. Lo que encuentres al probarlas decide qué va después.
 
 - [x] [Entrega 39](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/52). **La portada y las hojas de ruta**
   - [x] Una hoja para la calculadora y otra para el tour, con su avance y cómo se usará cada pantalla
@@ -26,6 +26,24 @@ El recorrido de Aprender está escrito entero. Lo que sigue son otras dos cosas,
 - [x] [Entrega 43](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/56). **La Calculadora, con Matrices y Fórmulas.** Es la C4. Queda que la pruebes con cuentas de las tuyas
 - [x] [Entrega 44](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/57). **Lo que no se explicaba de Python.** Es la T1 de [el tour](hoja-de-ruta-tour.md)
 - [x] [Entrega 45](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/58). **El tour de Python, con su primer bloque.** Es la T2. Queda que lo recorras y digas si ayuda a entrar en la primera ficha
+- [x] [Entrega 46](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/59). **Una entrada propia para el tour.** Es la T3. En la barra de arriba, en la portada y en Aprender
+- [x] [Entrega 47](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/60). **El tour, desde el principio: sus tres primeros bloques.** Son la T4 y la T5. Cada bloque construye un programa y acaba con uno que escribes tú
+- [x] [Entrega 48](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/61). **El tour: trabajar con datos.** Es la T6. Listas, diccionarios y archivos, hasta un programa que se lleva al laboratorio
+- [x] [Entrega 49](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/62). **El tour: programas que crecen.** Es la T7. Funciones que reciben funciones, objetos propios y pruebas
+- [x] [Entrega 50](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/63). **El tour: diez páginas sueltas.** Es la T8, y con ella se acaba el tour: 78 páginas
+- [x] [Entrega 51](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/64). **La calculadora: Ecuaciones y Números.** Es la C5: resolver, dibujar y probar ecuaciones, y las cuentas de siempre con enteros, fracciones y complejos
+- [x] [Entrega 52](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/65). **La calculadora: una línea para todo.** Es la C6: se escribe lo que sea, dice qué es y ofrece qué hacer
+- [x] [Entrega 53](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/66). **La calculadora: «Ver todo», «Comprobar» y «Cómo se hace».** Es la C7: lo que siempre se mira junto sale de una vez, cada resultado se rehace por otro camino y lleva a su ficha
+- [x] [Entrega 54](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/67). **La calculadora: vectores, trozos y ecuaciones con derivadas.** Es la C8: un vector trae sus botones, una función se escribe a trozos y `y'' + y = 0` se resuelve con sus condiciones
+- [x] [Entrega 55](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/68). **La calculadora: Datos y Probabilidad.** Es la C9: una lista de datos se mira entera, dos dan su recta, y `P(X <= 3)` se pregunta como en clase
+- [x] [Entrega 56](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/69). **La calculadora: Conjuntos y Redes.** Es la C10, y con ella se acaba: conjuntos, permutaciones, frases lógicas y redes, con sus dibujos
+- [x] [Entrega 57](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/70). **Un repaso a fondo de toda la web.** Usarla entera como quien llega nuevo, apuntar lo que falla, lo que no cuadra y lo que no se entiende, y corregirlo
+  - [x] El conjunto: enlaces, páginas que no existen, teléfono estrecho, sin conexión y el paso de una parte a otra
+  - [x] El tour, de la primera página a la última: acepta más maneras de resolver cada página, y un bucle sin fin ya no se queda colgado
+  - [x] Las 91 fichas, leídas en orden. Cada «Ahora tú» lleva su respuesta, plegada; las tablas de vueltas enseñan lo que cambia y no lo que se queda quieto; cada ejemplo se basta solo; «Cuánto se gana» ya no se corta, y al acabar la ruta se dice qué hacer después
+  - [x] Comprobarlo todo otra vez: las pruebas de Python, los ejemplos, los botones, los problemas, Chrome entero y el teléfono. Por revisar
+  - [x] La calculadora, con más de mil cuentas de todas las áreas: 36 cosas corregidas, y cada una con su prueba
+  - [x] El laboratorio, Consulta y el buscador: nada se pierde al borrar, lo que imprime sale al momento, los errores de cada día se explican y las búsquedas corrientes encuentran lo suyo
 
 ## Bloque 4. Simular y analizar
 
@@ -378,7 +396,7 @@ Cada una va en su pull request, encima de la anterior.
 ## Te toca a ti
 
 - **Apuntar cinco o diez cuentas de las que haces de verdad.** Con ellas pruebas [la calculadora](hoja-de-ruta-calculadora.md) en cuanto tenga matrices y fórmulas, y deciden qué va delante.
-- **Recorrer [el tour](hoja-de-ruta-tour.md)** y, si puede ser, pasárselo a alguien que no programe. Después, abrir la primera ficha: si no se entra mejor, no se sigue con él.
+- **Recorrer [el tour](hoja-de-ruta-tour.md)** y, si puede ser, pasárselo a alguien que no programe. Después, abrir la primera ficha, y decir si se entra mejor.
 - **Usar la web con la estética nueva**, y decir qué cambiarías. Ya está publicada entera.
 
 ## Entregas del primer bloque

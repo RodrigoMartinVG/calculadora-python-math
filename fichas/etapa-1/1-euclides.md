@@ -29,10 +29,20 @@ Cuando no sobra nada, el último cuadrado es la respuesta: **6**. Es el número 
 
 **Ahora tú**, en papel, con un suelo de 20 por 8. Si tu tabla tiene dos filas, vas bien. En «Ejecutar» puedes comprobar la baldosa.
 
+```respuesta
+La baldosa mide **4**:
+
+| Lo que queda | Caben | Sobra |
+|---|---|---|
+| 20 por 8 | 2 de 8 | 4 |
+| 8 por 4 | 2 de 4 | nada |
+```
+
 ```datos
 min(48, 18) - mcd(48, 18) + 1 = 13
 vueltas("mcd(20, 8)") = 2
 mcd(48, 18) = 6
+mcd(20, 8) = 4
 ```
 
 ## Predecir

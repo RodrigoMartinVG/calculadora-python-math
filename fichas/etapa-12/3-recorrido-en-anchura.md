@@ -1,6 +1,7 @@
 # Recorrido en anchura
 funcion: distancias
 entradas: conexiones = [["Ana", "Leo"], ["Ana", "Eva"], ["Leo", "Luz"], ["Eva", "Hugo"], ["Luz", "Hugo"], ["Hugo", "Nico"]], inicio = "Ana"
+columnas: actual, lejos
 llamada: distancias(grafo(conexiones), inicio)
 resumen: Dice a cuántos pasos está cada punto de una red, contando desde uno.
 aprendes: a recorrer una red entera mirando a cada uno una sola vez, y llegar siempre por el camino más corto.
@@ -17,6 +18,10 @@ rumor
 Se llega hasta él por dos lados. Por Eva y Hugo son tres días. Por Leo, Luz y Hugo, cuatro. Pero nadie ha tenido que comparar los dos caminos: Hugo se enteró **por el primero que llegó**, y lo que vino después ya no era noticia.
 
 **Ahora tú.** Empieza de nuevo, pero imagina que lo sabe primero Luz. ¿Qué día se entera Eva?
+
+```respuesta
+**El segundo día.** Luz se lo cuenta a Leo y a Hugo. Al día siguiente, Hugo se lo dice a Eva y a Nico, y Leo, a Ana.
+```
 
 ```datos
 distancias(grafo([["Ana", "Leo"], ["Ana", "Eva"], ["Leo", "Luz"], ["Eva", "Hugo"], ["Luz", "Hugo"], ["Hugo", "Nico"]]), "Ana")["Nico"] == 3 = True
@@ -334,7 +339,7 @@ Casi nada. Por dentro va por días, como la segunda variante. Cuando se le pide 
 pregunta: Con 20 000 personas, ¿cuánto más rápida será la de `networkx`?
 una: distancias(red, 0)
 otra: dict(nx.single_source_shortest_path_length(otra_red, 0))
-crece: red
+crece: personas
 con: 2000, 6000, 20000
 hasta: 40000
 importa: import random

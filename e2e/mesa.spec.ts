@@ -42,15 +42,15 @@ test('cada cuaderno tiene sus bloques y su memoria', async ({ page }) => {
 	await page.keyboard.press('Enter');
 	await expect(cosa(page, 'Áreas')).toHaveAttribute('aria-current', 'page');
 	await opcion(page, 'Duplicar');
-	await expect(page.getByRole('heading', { name: 'Áreas 2' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Áreas (copia)' })).toBeVisible();
 	await expect(codigo(page, 1)).toHaveText('x = 5');
 	await opcion(page, 'Borrar');
-	await expect(cosa(page, 'Áreas 2')).toHaveCount(0);
+	await expect(cosa(page, 'Áreas (copia)')).toHaveCount(0);
 	await page.getByRole('button', { name: 'Deshacer' }).click();
-	await expect(page.getByRole('heading', { name: 'Áreas 2' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Áreas (copia)' })).toBeVisible();
 
 	await page.reload();
-	await expect(page.getByRole('heading', { name: 'Áreas 2' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Áreas (copia)' })).toBeVisible();
 	await expect(codigo(page, 1)).toHaveText('x = 5');
 });
 
@@ -167,6 +167,26 @@ test('se busca cualquier cosa por su nombre', async ({ page }) => {
 	await expect(page.getByRole('dialog')).toContainText('No hay nada con «xyzxyz»');
 	await page.keyboard.press('Escape');
 	await expect(busca).toHaveCount(0);
+});
+
+test('también se encuentran las pantallas y lo que hay en ellas', async ({ page }) => {
+	const cuadro = page.getByRole('combobox', { name: 'Buscar' });
+	await page.goto('.');
+	for (const [busca, sale] of [
+		['laboratorio', 'Laboratorio'],
+		['copia de seguridad', 'Copia de seguridad'],
+		['depurar', 'Ver un código paso a paso'],
+		['exportar cuaderno', 'Bajar un cuaderno']
+	]) {
+		// Recién cargada, la página tarda un momento en atender al teclado.
+		await expect(async () => {
+			await page.keyboard.press('ControlOrMeta+k');
+			await expect(cuadro).toBeVisible({ timeout: 500 });
+		}).toPass();
+		await cuadro.fill(busca!);
+		await expect(page.getByRole('option').first(), busca).toContainText(sale!);
+		await page.keyboard.press('Escape');
+	}
 });
 
 test('los lados se pliegan, y al volver siguen igual', async ({ page }) => {

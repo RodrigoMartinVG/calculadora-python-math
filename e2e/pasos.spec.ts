@@ -263,6 +263,9 @@ test('se para donde se marca: en una línea o cuando se cumple algo', async ({ p
 	await expect(variable(page, 'n')).toContainText('10');
 	await boton(page, 'Hasta la marca').click();
 	await expect(variable(page, 'n')).toContainText('5');
+	await paso(page).press('End');
+	await boton(page, 'Hasta la marca').click();
+	await expect(pieza(page)).toContainText('De aquí al final ya no se pasa por la marca.');
 	await boton(page, 'Pararse en la línea 8').click();
 	await expect(boton(page, 'Hasta la marca')).toHaveCount(0);
 

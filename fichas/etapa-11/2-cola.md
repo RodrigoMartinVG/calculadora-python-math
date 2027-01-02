@@ -2,6 +2,7 @@
 con: Cola
 funcion: quien_queda
 entradas: personas = ["Ana", "Leo", "Eva", "Hugo", "Iris"], cada = 3
+columnas: persona, corro.datos, corro.cuantos
 resumen: Dice quién queda al final en un corro en el que se cuenta, se va una persona, y se sigue contando.
 aprendes: a guardar cosas de manera que la primera que entra sea la primera que sale, sin mover a las demás.
 siguiente: Aquí, quien llega se pone al final. ¿Y si hay que colar a alguien en medio? En una lista normal se mueven todos los de detrás. En la próxima, nadie.
@@ -26,9 +27,14 @@ El papel tiene un problema: cada vez que alguien se va de delante, hay que escri
 
 **Ahora tú.** Con las mismas cinco personas, cuenta solo hasta dos. ¿Quién queda?
 
+```respuesta
+**Eva.** Se van, en este orden, Leo, Hugo, Ana e Iris.
+```
+
 ```datos
 quien_queda(["Ana", "Leo", "Eva", "Hugo", "Iris"], 3) == "Hugo" = True
 quien_queda(["Ana", "Leo", "Eva", "Hugo", "Iris"], 2) == "Eva" = True
+(lambda cola: [(cola.append(cola.pop(0)), cola.pop(0))[1] for _ in range(4)])(["Ana", "Leo", "Eva", "Hugo", "Iris"]) == ["Leo", "Hugo", "Ana", "Iris"] = True
 ```
 
 ## Predecir

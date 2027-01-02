@@ -205,7 +205,13 @@ class Almacen {
 		this.#abierto = true;
 		this.#leer();
 		// Si hay otra pestaña abierta, lo que se guarda en ella también llega aquí.
-		window.addEventListener('storage', ({ key }) => key === CLAVE && this.#leer());
+		// El cuaderno que se está viendo no cambia: cada pestaña tiene el suyo.
+		window.addEventListener('storage', ({ key }) => {
+			if (key !== CLAVE) return;
+			const { abierto } = this.#datos;
+			this.#leer();
+			if (this.cuadernos.some(({ id }) => id === abierto)) this.#datos.abierto = abierto;
+		});
 	}
 
 	#leer() {
@@ -277,7 +283,8 @@ class Almacen {
 
 	/**
 	 * Por dónde seguir: la última ficha o, si ya está leída, la siguiente que falta. Al acabar una
-	 * etapa, su problema de cierre. Una ficha que solo se abrió para mirarla no cuenta.
+	 * etapa, su problema de cierre. Una ficha que solo se abrió para mirarla no cuenta. Con todo
+	 * leído, los cierres que se dejaron.
 	 */
 	siguiente(fichas: FichaBreve[], cierres: CierreBreve[]): FichaBreve | CierreBreve | undefined {
 		const lugar = fichas.findIndex(({ id }) => id === this.ultima);
@@ -288,8 +295,9 @@ class Almacen {
 			return ultima === falta || (this.avance(ultima.id).vistos?.length ?? 0) > 1 ? ultima : falta;
 		const cierre = cierres.find(({ etapa }) => etapa === ultima.etapa);
 		const acabada = fichas.every((ficha) => ficha.etapa !== ultima.etapa || this.#leida(ficha));
-		if (cierre && acabada && !this.avance(`cierre-${cierre.etapa}`).resuelta) return cierre;
-		return this.falta(fichas.slice(lugar)) ?? falta;
+		const pendiente = ({ etapa }: CierreBreve) => !this.avance(`cierre-${etapa}`).resuelta;
+		if (cierre && acabada && pendiente(cierre)) return cierre;
+		return this.falta(fichas.slice(lugar)) ?? falta ?? cierres.find(pendiente);
 	}
 
 	/** El paso en el que se dejó una ficha o, si era el último, el primero que falta por leer. */
@@ -416,7 +424,10 @@ class Almacen {
 		const { nombre, bloques } = $state.snapshot(this.#cual(id));
 		this.crearCuaderno();
 		this.cuaderno.bloques = bloques;
-		this.renombrarCuaderno(this.nombreLibre(nombre));
+		const sinCopia = nombre.replace(/ \(copia(?: \d+)?\)$/, '');
+		let nuevo = `${sinCopia} (copia)`;
+		for (let n = 2; this.nombreLibre(nuevo) !== nuevo; n++) nuevo = `${sinCopia} (copia ${n})`;
+		this.renombrarCuaderno(nuevo);
 	}
 	renombrarCuaderno(nombre: string, id = this.cuaderno.id) {
 		this.#cual(id).nombre = nombre;
@@ -534,10 +545,13 @@ class Almacen {
 		else this.#datos.archivos[nombre] = contenido;
 		this.#guardar();
 	}
-	/** Crea los archivos que falten. Los que ya están no se tocan. */
+	/** Crea los archivos que falten. Los que ya están no se tocan: da los que son distintos. */
 	completarArchivos(archivos: Archivos) {
+		const distintos: string[] = [];
 		for (const [nombre, contenido] of Object.entries(archivos))
 			if (!(nombre in this.archivos)) this.guardarArchivo(nombre, contenido);
+			else if (this.archivos[nombre] !== contenido) distintos.push(nombre);
+		return distintos;
 	}
 	renombrarArchivo(antes: string, ahora: string) {
 		this.#datos.archivos = Object.fromEntries(

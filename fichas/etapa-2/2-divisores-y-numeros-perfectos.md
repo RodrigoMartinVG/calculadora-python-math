@@ -28,8 +28,13 @@ Son seis: 1, 2, 4, 7, 14 y 28. Se llaman **divisores** de 28.
 
 **Ahora tú**, en papel, con 36 plantas. Salen nueve, un número impar. ¿Cómo puede ser, si van de a pares?
 
+```respuesta
+Son 1, 2, 3, 4, 6, 9, 12, 18 y 36. El **6** se queda solo: 6 filas de 6, giradas, vuelven a ser 6 filas de 6. Les pasa a todos los números que son el cuadrado de otro.
+```
+
 ```datos
 raiz(28) = 5
+divisores(36) == [1, 2, 3, 4, 6, 9, 12, 18, 36] = True
 ```
 
 ## Predecir

@@ -20,6 +20,10 @@ El viento de 5 son dos vientos a la vez: uno de 3 que te empuja y uno de 4 que t
 
 **Ahora tú.** La carretera va 3 hacia el este y 4 hacia el norte. El viento, 10 hacia el este. ¿Cuánto empuja, y cuánto tira de lado?
 
+```respuesta
+La flecha (3, 4) mide 5: su dirección es (0,6, 0,8). Empuja 10 × 0,6 = **6**. Queda (10, 0) − 6 × (0,6, 0,8) = (6,4, −4,8), que mide **8**. Tira de lado más de lo que ayuda.
+```
+
 ```datos
 producto_escalar([0, 5], [0.8, 0.6]) == 3 = True
 [round(x, 9) for x in ortogonalizar([[8, 6], [0, 5]])[1]] == [-0.6, 0.8] = True
@@ -235,6 +239,17 @@ explicacion: Las mismas cuentas, en otro orden. Como en la ficha anterior, el or
 ```
 
 Prueba con estas tres, que son casi la misma: `[1, 1e-8, 0, 0]`, `[1, 0, 1e-8, 0]` y `[1, 0, 0, 1e-8]`. Con la oficial, la segunda y la tercera salen a 90 grados. Con esta, a **60**. La oficial mide cada sombra en lo que queda, y así corrige el error de la anterior. Esta se cree las medidas del principio.
+
+```laboratorio
+import math
+
+from algoritmos.variantes import ortogonalizar_de_golpe
+
+casi_iguales = [[1, 1e-8, 0, 0], [1, 0, 1e-8, 0], [1, 0, 0, 1e-8]]
+for metodo in (ortogonalizar, ortogonalizar_de_golpe):
+    primera, segunda, tercera = metodo(casi_iguales)
+    print(round(math.degrees(math.acos(producto_escalar(segunda, tercera)))))
+```
 
 ```datos
 round(producto_escalar(*ortogonalizar([[1, 1e-8, 0, 0], [1, 0, 1e-8, 0], [1, 0, 0, 1e-8]])[1:]), 6) == 0 = True

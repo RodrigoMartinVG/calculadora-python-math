@@ -187,7 +187,9 @@ def preparar(expresion, fuente):
     nombres = [uno.id for uno in llamadas if isinstance(uno, ast.Name)]
     escritas = re.findall(r"^(?:def|class) (\w+)", fuente, re.M)
     ajenas = (uno for uno in nombres if not hasattr(builtins, uno))
-    nombre = next((uno for uno in nombres if uno in escritas), next(ajenas, nombres[0]))
+    # Una cuenta suelta, como `(11 - 1) // 2`, no llama a nadie.
+    alguna = next(ajenas, nombres[0] if nombres else "")
+    nombre = next((uno for uno in nombres if uno in escritas), alguna)
     metodo = metodo_de(arbol.body)
     arbol = ast.fix_missing_locations(NombrarFunciones(expresion).visit(arbol))
     return compile(arbol, "<llamada>", "eval"), nombre, metodo
@@ -811,8 +813,9 @@ class Ejecucion:
 
     @staticmethod
     def calcular(expresion, variables):
+        """Como en las frases, también valen los demás algoritmos: `desenlazar(primero)`."""
         try:
-            return en_corto(eval(expresion, dict(variables)))
+            return en_corto(eval(expresion, {**CONOCIDAS, **variables}))
         except Exception:
             return "—"
 
@@ -849,8 +852,10 @@ def medir(fuente, orden):
         return max(llamada["nivel"] for llamada in Ejecucion(fuente, resto).llamadas) + 1
     if que == "tras":  # lo que vale una variable después de esas vueltas
         cuantas, nombre, expresion = resto.split(" ", 2)
-        escrito = Ejecucion(fuente, expresion).vueltas[int(cuantas)]["valores"][nombre]
-        return entero_si_puede(ast.literal_eval(escrito))
+        vueltas, cual = Ejecucion(fuente, expresion).vueltas, int(cuantas)
+        # Lo que se calcula dentro del bucle está apuntado en la vuelta en la que se calculó.
+        valores = vueltas[cual]["valores"] | (vueltas[cual - 1]["nuevas"] if cual else {})
+        return entero_si_puede(ast.literal_eval(valores[nombre]))
     dato, expresion = resto.split(" ", 1)
     ejecucion = Ejecucion(fuente, expresion)
     if que == "veces":

@@ -2,9 +2,9 @@
 
 Qué falta para hacer cuentas cada día sin pensar en el código, y por dónde va. Las demás hojas están en la [general](hoja-de-ruta.md).
 
-**Última actualización:** 1 de enero de 2027
+**Última actualización:** 2 de enero de 2027
 
-**Avance: 4 de 7** · La C4 está hecha y espera tu prueba. Cómo es cada cosa está en [docs/calculadora.md](docs/calculadora.md)
+**Avance: 10 de 10** · Entera. Queda que la uses con cuentas tuyas. Cómo es cada cosa está en [docs/calculadora.md](docs/calculadora.md)
 
 ## Para qué
 
@@ -22,8 +22,9 @@ Una puerta nueva, **Calculadora**, al lado de Aprender, Laboratorio y Consulta. 
   Matrices ◀   │  5   3   │     A + B       │  0   1   │
   Números      └──────────┘     A x = B     └──────────┘
   Datos         Inversa                      Inversa
-  Conjuntos     Determinante                 Determinante
-  Redes         Rango …                      Rango …
+  Probabilidad  Determinante                 Determinante
+  Conjuntos     Rango …                      Rango …
+  Redes
                ─────────────────────────────────────────
                 A⁻¹ =  3  −1     A_inversa = Matrix(A).inv()
                       −5   2     Usar como A · Cómo se hace · Comprobar
@@ -70,9 +71,40 @@ Una puerta nueva, **Calculadora**, al lado de Aprender, Laboratorio y Consulta. 
   - [x] Una puerta en la barra y en la portada, y que el buscador lleve a ella
   - [x] Los botones escriben Python corriente, `sorted(v)` y no `insercion(v)`, también los de la memoria
   - [x] Comprobarla con cuentas corrientes en Chrome, en Safari y en un teléfono simulado
-- [ ] **C5. Números y Ecuaciones**
-- [ ] **C6. «Comprobar» y «Cómo se hace».** Multiplicar por la inversa o derivar la integral. Y el enlace a la ficha donde se construye ese algoritmo
-- [ ] **C7. Datos, Conjuntos y Redes**
+- [x] **C5. Ecuaciones y Números.** De 39 cuentas corrientes salían 25, y la mitad de las que faltaban son de aquí
+  - [x] Las palabras cortas: `17 mod 5` y `mcm(4,6)` se leían como letras que se multiplican, sin avisar
+  - [x] Ecuaciones: `x^2 - 5x = -6`, desigualdades y varias juntas, con las letras que elijas
+  - [x] Números: factores, divisores, primos, otra base, restos, inversos, combinaciones y complejos
+  - [x] Lo que `sympy` daba a medias o de más se corrige, y se dice
+- [x] **C6. Una línea para todo.** Reconoce si es un número, una ecuación, una tabla… y ofrece lo que se puede hacer. Si hay dudas, pregunta
+  - [x] Va arriba, y lo escrito queda en su área para seguir con ello
+  - [x] También se puede pedir con palabras: `derivar x^2`, `mcd de 48 y 18`
+  - [x] Con `4, 8` o `150 + 20%` pregunta, y no calcula hasta que eliges
+  - [x] Sustituye a la casilla de Matrices para escribir `2A + 3B`
+- [x] **C7. «Ver todo», «Comprobar» y «Cómo se hace».** Lo que siempre se mira junto, de una vez. La misma cuenta por otro camino. Y el enlace a la ficha donde se construye ese algoritmo
+  - [x] Ver todo de una función, de una matriz y de un entero, con una fila por cuenta
+  - [x] Comprobar, donde el otro camino diga algo nuevo, con su código a la vista
+  - [x] Cómo se hace, en cada resultado que tenga su ficha
+  - [x] Cuentas nuevas: dónde existe una función, máximos y mínimos, asíntotas, y cómo es una matriz
+  - [x] Los dibujos que se van a infinito dejan de salir aplastados
+- [x] **C8. Vectores, dentro de Matrices, y lo que falta en Fórmulas:** funciones a trozos, derivada implícita, productos y ecuaciones diferenciales
+  - [x] Vectores: longitud, ángulo, productos escalar y vectorial, proyección y distancia
+  - [x] Funciones a trozos, escritas como se dicen: `x^2 si x < 0; x + 1 si no`
+  - [x] Ecuaciones diferenciales con sus condiciones, también de segundo orden. Pasan de Fórmulas a Ecuaciones, que es donde se buscan
+  - [x] Derivada implícita, y multiplicar muchos términos
+- [x] **C9. Datos y probabilidad**
+  - [x] Datos: una lista o dos, con lo que siempre se mira de ellas, su recta y sus dibujos
+  - [x] Probabilidad: nueve formas de salir al azar, cuánto de probable es cada cosa, y simular
+  - [x] La línea entiende listas y preguntas como `P(X <= 3)`
+  - [x] Dos columnas de una hoja de cálculo se pegan de una vez, cada una en su sitio
+  - [x] Los botones proponen números que digan algo con los datos que hay
+- [x] **C10. Conjuntos y Redes**
+  - [x] Conjuntos: lo que se hace con uno y con dos, y su dibujo
+  - [x] En la misma área, permutaciones y frases lógicas, con su tabla de verdad
+  - [x] Redes: caminos, trozos sueltos, colores y árboles, pintados en su dibujo
+  - [x] La línea los entiende, y cada resultado se comprueba y lleva a su ficha
+  - [x] Un conjunto de parejas se mira como relación: si es un orden o junta cosas iguales
+- [x] **Un repaso con más de mil cuentas,** dentro de la [entrega 57](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/70). 36 cosas corregidas: sobre todo, respuestas que afirmaban más de lo que se había comprobado
 
 ## Las operaciones
 
@@ -106,6 +138,12 @@ Cada operación trae cuatro pruebas: un caso corriente, uno sin solución, uno c
 
 | Fecha | Cambio | Motivo |
 |---|---|---|
+| 2 ene 2027 | Las permutaciones y la lógica van en Conjuntos, eligiendo qué es cada dato | Son pocas cuentas cada una. Dos áreas más harían diez, y costaría saber a cuál ir |
+| 1 ene 2027 | Las ecuaciones diferenciales van en Ecuaciones, con sus condiciones, y no con un botón en Fórmulas | Se buscan escribiendo `y'' + y = 0`. Y sin decir de dónde sale no se pueden dibujar |
+| 1 ene 2027 | Lo que quedaba pasa de tres entregas a seis, de la C5 a la C10 | Lo pediste. Al hacerle 39 cuentas corrientes, 14 no salían, y casi siempre porque no eran ni una matriz ni una fórmula |
+| 1 ene 2027 | La línea también entiende el nombre de la operación, y Matrices pierde su casilla | Al escribir «lo que quieras calcular», lo natural es poner «derivar». Y dos casillas para `2A + 3B` eran una de más |
+| 1 ene 2027 | Una línea para todo va antes que las demás áreas | Con cuatro ya cuesta saber a cuál ir |
+| 1 ene 2027 | «Ver todo», «Comprobar» y «Cómo se hace» van en la C7, antes de Datos, Conjuntos y Redes | Sirven en todas las áreas. Es mejor hacerlas antes de tener siete |
 | 1 ene 2027 | La calculadora pasa a ser una pantalla propia, con dos datos a la vista y sus operaciones al lado | Lo pediste. Mejorar el cuaderno seguía obligando a pensar en código |
 | 1 ene 2027 | Las operaciones van por lo a menudo que se usan, y no dos de cada rama | Lo pediste. Con el reparto por igual, colorear una red pesaba lo mismo que un límite, y faltaban Taylor y el núcleo |
 | 1 ene 2027 | El autocompletar va primero | Falla en lo corriente, y el laboratorio lo sigue necesitando |

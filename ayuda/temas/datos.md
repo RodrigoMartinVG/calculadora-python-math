@@ -69,6 +69,29 @@ print(filas[0]["mes"], sum(int(fila["total"]) for fila in filas))
 enero 355
 ```
 
+## Leer un CSV de Excel, con punto y coma
+
+En español, Excel separa las columnas con `;` y los decimales con una coma. Lo primero se dice con `delimiter`. Lo segundo se cambia al convertir cada número.
+
+```archivo gastos.csv
+mes;total
+enero;120,50
+febrero;95,25
+```
+
+```python
+import csv
+
+with open("gastos.csv") as archivo:
+    filas = list(csv.DictReader(archivo, delimiter=";"))
+totales = [float(fila["total"].replace(",", ".")) for fila in filas]
+print(totales, sum(totales))
+```
+
+```salida
+[120.5, 95.25] 215.75
+```
+
 ## Calcular la media, la mediana y cuánto varían
 
 La mediana es la del medio: un dato muy raro no la mueve, y a la media sí.
@@ -87,6 +110,21 @@ print(round(statistics.pstdev(sueldos)))
 1300
 3086
 ```
+
+## Ver cómo se reparten los datos: un histograma
+
+Junta los datos en tramos del mismo ancho y cuenta cuántos caen en cada uno. `bins` dice cuántos tramos.
+
+```python
+import matplotlib.pyplot as plt
+
+alturas = [158, 161, 163, 165, 166, 168, 169, 170, 171, 172, 174, 178, 185]
+plt.hist(alturas, bins=6, edgecolor="white")
+plt.xlabel("altura en centímetros")
+plt.show()
+```
+
+![Seis barras, una por tramo de altura: las de en medio son las más altas](histograma-alturas.png)
 
 ## Agrupar por categoría y sumar
 
@@ -204,6 +242,29 @@ print(cuadrado(5) + rectangulo(3, 4))
 
 ```salida
 37
+```
+
+## Que un archivo no haga cosas al importarlo
+
+Al importar un archivo se ejecuta entero. Lo que va dentro de `if __name__ == "__main__":` solo se hace al ejecutarlo a él, con su botón. Ahí se ponen las pruebas: en este ejemplo no salen.
+
+```archivo saludos.py
+def saludo(nombre):
+    return f"Hola, {nombre}"
+
+
+if __name__ == "__main__":
+    print("Probando:", saludo("nadie"))
+```
+
+```python
+from saludos import saludo
+
+print(saludo("Ana"))
+```
+
+```salida
+Hola, Ana
 ```
 
 ## Ejecutar un archivo entero desde un bloque

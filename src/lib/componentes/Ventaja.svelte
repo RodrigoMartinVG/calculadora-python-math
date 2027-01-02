@@ -97,14 +97,24 @@
 		{/if}
 	</div>
 	{#if filas.length}
+		<dl>
+			<div>
+				<dt>La primera</dt>
+				<dd><code>{ventaja.una}</code></dd>
+			</div>
+			<div>
+				<dt>La segunda</dt>
+				<dd><code>{ventaja.otra}</code></dd>
+			</div>
+		</dl>
 		<div class="rueda">
 			<table>
 				<caption class="oculto">Lo que tarda cada una con datos cada vez más grandes</caption>
 				<thead>
 					<tr>
 						<th scope="col">{Crece}</th>
-						<th scope="col"><code>{ventaja.una}</code>, en ms</th>
-						<th scope="col"><code>{ventaja.otra}</code>, en ms</th>
+						<th scope="col">La primera, en ms</th>
+						<th scope="col">La segunda, en ms</th>
 						<th scope="col">La segunda es</th>
 					</tr>
 				</thead>
@@ -166,10 +176,33 @@
 	}
 	.rueda {
 		margin: 0;
+	}
+	dl {
+		display: grid;
+		gap: 0.25rem;
+		margin: 0;
+		padding: 1rem 1rem 0.5rem;
 		border-top: 1px solid var(--linea);
 	}
+	dl div {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 0.75rem;
+	}
+	dt {
+		min-width: 5.5rem;
+		color: var(--gris);
+	}
+	dd {
+		margin: 0;
+		overflow-wrap: anywhere;
+	}
 	thead th {
-		white-space: nowrap;
+		min-width: 7.5rem;
+		white-space: normal;
+	}
+	thead th:first-child {
+		min-width: 0;
 	}
 	tbody th {
 		font-weight: 400;
@@ -197,12 +230,12 @@
 		min-width: 11rem;
 	}
 	@media (max-width: 34rem) {
-		thead th,
 		.veces {
 			white-space: normal;
-		}
-		.veces {
 			min-width: 6.5rem;
+		}
+		thead th {
+			min-width: 0;
 		}
 		:is(th, td) {
 			padding-right: 0.5rem;

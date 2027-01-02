@@ -26,6 +26,10 @@ El (7, 4) es siete veces el primero y cuatro veces el segundo. Entonces venía d
 
 **Ahora tú.** ¿De dónde venía el punto (5, 3)? Compruébalo hacia delante, con la regla de la foto.
 
+```respuesta
+Cinco veces (1, −1) y tres veces (−1, 2): (5 − 3, −5 + 6), que es **(2, 1)**. Hacia delante, 2 × 2 + 1 = 5 y 2 + 1 = 3.
+```
+
 ```datos
 [2 * 3 + 1, 3 + 1] == [7, 4] = True
 [2 * 1 - 1, 1 - 1] == [1, 0] = True

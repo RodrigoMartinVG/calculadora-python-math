@@ -2,6 +2,7 @@
 funcion: calcular
 con: operar
 entradas: texto = "2 + 3 * ( 7 - 4 )"
+columnas: trozo, numeros, signos
 resumen: Calcula lo que vale una cuenta escrita en un texto, con sus paréntesis y en el orden correcto.
 aprendes: a dejar una cosa a medias hasta que lo siguiente diga si se puede hacer.
 siguiente: Al terminar, queda un número, y de la cuenta no queda nada. Con una letra dentro no se podría terminar. En la próxima, en lugar de calcularla, se guarda entera.
@@ -22,6 +23,10 @@ Hazlo tú con `2 + 3 * ( 7 - 4 )`. Tapa la cuenta con una hoja y ve descubriénd
 Nunca has vuelto atrás ni has mirado más allá del trozo que acababa de salir.
 
 **Ahora tú.** Haz lo mismo con `20 - 6 * 2 - 1`. Cuando sale el segundo `-`, ¿qué se puede hacer ya?
+
+```respuesta
+Cuando sale el segundo `-` se puede hacer **todo lo que esperaba**: 6 * 2 son 12, y 20 - 12 son 8. El primer `-` no es más débil que el segundo, así que tampoco tiene que esperar: va antes el de la izquierda. Después sale el 1, y 8 - 1 son **7**.
+```
 
 ```datos
 calcular("2 + 3 * ( 7 - 4 )") = 11

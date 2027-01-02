@@ -1,5 +1,5 @@
 /** Escribe una cuenta ya leída: su fórmula, como en un libro, y su Python, con `sympy`. */
-import { Ilegible, letras, todos, type Nodo } from './papel.ts';
+import { Ilegible, letras, todos, type Nodo, type Relacion } from './papel.ts';
 
 /* ---------- La fórmula, en LaTeX ---------- */
 
@@ -18,7 +18,13 @@ const EN_LATEX: Record<string, string> = {
 	Max: '\\max',
 	Min: '\\min',
 	sign: '\\operatorname{sgn}',
-	tr: '\\operatorname{tr}'
+	tr: '\\operatorname{tr}',
+	rango: '\\operatorname{rango}',
+	gcd: '\\operatorname{mcd}',
+	lcm: '\\operatorname{mcm}',
+	arg: '\\arg',
+	re: '\\operatorname{Re}',
+	im: '\\operatorname{Im}'
 };
 /** Las demás que LaTeX conoce por su nombre. */
 const CONOCIDAS = /^(sin|cos|tan|cot|sec|csc|sinh|cosh|tanh)$/;
@@ -72,16 +78,55 @@ export function latex(nodo: Nodo): string {
 			if (nodo.nombre === 'floor') return entre(x!, '\\lfloor ', '\\rfloor ');
 			if (nodo.nombre === 'ceiling') return entre(x!, '\\lceil ', '\\rceil ');
 			if (nodo.nombre === 'binomial') return `\\binom{${x}}{${y}}`;
+			if (nodo.nombre === 'ff') return `V_{${x},\\,${y}}`;
+			if (nodo.nombre === 'Mod') {
+				const [a, b] = nodo.datos.map((dato) => conParentesis(dato, /^(mas|resta|menos)$/));
+				return `${a} \\bmod ${b}`;
+			}
+			if (nodo.nombre === 'conjugate') return `\\overline{${x}}`;
 			if (nodo.nombre === 'factorial') return `${suelto(nodo.datos[0]!) ? x : entre(x!)}!`;
 			if (nodo.nombre === 'log' && y) return `\\log_{${y}}${entre(x!)}`;
 			return `${nombreDe(nodo.nombre)}${entre(nodo.datos.map(latex).join(', '))}`;
 		}
+		case 'trozos': {
+			const casos = nodo.casos.map(
+				({ vale, si }) =>
+					`${latex(vale)} & ${si.length ? `\\text{si }\\: ${lineasDe(si).join('\\text{ y }')}` : '\\text{si no}'}`
+			);
+			return `\\begin{cases} ${casos.join(' \\\\ ')} \\end{cases}`;
+		}
+		case 'derivada': {
+			const { nombre, veces, en } = nodo;
+			const primas = veces > 3 ? `^{(${veces})}` : "'".repeat(veces);
+			return `${latex({ que: 'letra', nombre })}${primas}${en ? entre(latex(en)) : ''}`;
+		}
+		case 'valor':
+			return `${latex({ que: 'letra', nombre: nodo.nombre })}${entre(latex(nodo.en))}`;
 	}
 }
 const nombreDe = (nombre: string) =>
 	EN_LATEX[nombre] ?? (CONOCIDAS.test(nombre) ? `\\${nombre}` : `\\operatorname{${nombre}}`);
 const conParentesis = (nodo: Nodo, cuales: RegExp) =>
 	cuales.test(nodo.que) ? entre(latex(nodo)) : latex(nodo);
+
+const SIGNOS = { '=': '=', '<': '<', '>': '>', '<=': '\\le', '>=': '\\ge', '!=': '\\ne' };
+function lineasDe(relaciones: Relacion[]) {
+	const lineas: string[] = [];
+	relaciones.forEach(({ signo, a, b }, i) => {
+		// 1 < x < 3 son dos, y se escriben juntas.
+		const sigue = i > 0 && relaciones[i - 1]!.b === a;
+		if (sigue) lineas[lineas.length - 1] += ` ${SIGNOS[signo]} ${latex(b)}`;
+		else lineas.push(`${latex(a)} ${SIGNOS[signo]} ${latex(b)}`);
+	});
+	return lineas;
+}
+/** Lo que se tiene que cumplir. Si son varias cosas, una debajo de otra y con su llave. */
+export function latexDe(relaciones: Relacion[]) {
+	const lineas = lineasDe(relaciones);
+	return lineas.length > 1
+		? `\\left\\{\\begin{array}{l}${lineas.join(' \\\\ ')}\\end{array}\\right.`
+		: lineas[0]!;
+}
 
 /* ---------- El código, en Python ---------- */
 
@@ -181,19 +226,66 @@ export class Escritor {
 				return `${this.#dentro(nodo.de, 9)}.T`;
 			case 'funcion': {
 				const [dato] = nodo.datos;
-				const suya = { det: 'det', tr: 'trace', exp: 'exp' }[nodo.nombre];
+				const suya = { det: 'det', tr: 'trace', rango: 'rank', exp: 'exp' }[nodo.nombre];
 				if (suya && esMatriz(dato!)) return `${this.#dentro(dato!, 9)}.${suya}()`;
+				// Con más de dos, piden una lista.
+				if (/^(gcd|lcm)$/.test(nodo.nombre) && nodo.datos.length > 2) {
+					this.usa.add(nodo.nombre);
+					return `${nodo.nombre}([${nodo.datos.map((uno) => this.escribir(uno)).join(', ')}])`;
+				}
+				if (nodo.nombre === 'Mod' && deEnteros(nodo.datos[1]!)) {
+					const modulo = this.escribir(nodo.datos[1]!);
+					// Así no se calcula la potencia entera, que puede ser enorme. Con −1, es el inverso.
+					if (dato!.que === 'elevado' && deEnteros(dato!.a) && entero(dato!.b))
+						return `pow(${this.escribir(dato!.a)}, ${this.escribir(dato!.b)}, ${modulo})`;
+					// Con restos, 1/3 es el número que multiplicado por 3 da 1.
+					if (dato!.que === 'entre' && deEnteros(dato!.a) && deEnteros(dato!.b))
+						return `${this.#dentro(dato!.a, 2)}*pow(${this.escribir(dato!.b)}, -1, ${modulo}) % ${this.#dentro(nodo.datos[1]!, 3)}`;
+				}
 				return this.#llamar(nodo.nombre, nodo.datos);
 			}
+			case 'trozos': {
+				this.usa.add('Piecewise');
+				const casos = nodo.casos.map(({ vale, si }) => {
+					const suyas = si.map((una) => this.relacion(una));
+					if (suyas.length > 1) this.usa.add('And');
+					const cuando = suyas.length > 1 ? `And(${suyas.join(', ')})` : (suyas[0] ?? 'True');
+					return `(${this.escribir(vale)}, ${cuando})`;
+				});
+				return `Piecewise(${casos.join(', ')})`;
+			}
+			case 'derivada': {
+				const [y, x] = [variable(nodo.nombre), variable(nodo.respecto)];
+				const suya = `${y}.diff(${x}${nodo.veces > 1 ? `, ${nodo.veces}` : ''})`;
+				return nodo.en ? `${suya}.subs(${x}, ${this.escribir(nodo.en)})` : suya;
+			}
+			case 'valor':
+				return `${variable(nodo.nombre)}.subs(${variable(nodo.respecto)}, ${this.escribir(nodo.en)})`;
 		}
 	}
 
+	/** `Eq(x**2, 4)` o `x < 3`. */
+	relacion({ signo, a, b }: Relacion) {
+		if (signo === '=') {
+			this.usa.add('Eq');
+			return `Eq(${this.escribir(a)}, ${this.escribir(b)})`;
+		}
+		if (signo === '!=') {
+			this.usa.add('Ne');
+			return `Ne(${this.escribir(a)}, ${this.escribir(b)})`;
+		}
+		// Con un número delante, sympy le daría la vuelta.
+		return `${this.formula(a)} ${signo} ${this.escribir(b)}`;
+	}
+
 	/** `x, y = symbols("x y", real=True)`, con las letras de unas cuentas y alguna más. */
-	deLetras(nodos: Nodo[], otras: string[] = []) {
-		const suyas = [...new Set([...letras(...nodos), ...otras])].sort();
+	deLetras(nodos: Nodo[], otras: string[] = [], complejas = false, menos = '') {
+		const suyas = [...new Set([...letras(...nodos), ...otras])]
+			.filter((letra) => letra !== menos)
+			.sort();
 		if (!suyas.length) return '';
 		this.usa.add('symbols');
-		return `${suyas.map(variable).join(', ')} = symbols("${suyas.join(' ')}", real=True)`;
+		return `${suyas.map(variable).join(', ')} = symbols("${suyas.join(' ')}"${complejas ? '' : ', real=True'})`;
 	}
 }
 
@@ -268,8 +360,9 @@ export function medir(nodo: Nodo, suyas: Record<string, Medidas>): Medidas | nul
 			return cuadrada(de(nodo.a), 'Elevar') ?? cuadrada(de(nodo.b), 'Elevar');
 		case 'funcion': {
 			const [dato] = nodo.datos.map(de);
-			if (nodo.nombre === 'det' || nodo.nombre === 'tr') {
+			if (/^(det|tr|rango)$/.test(nodo.nombre)) {
 				if (!dato) throw new Ilegible(`${nodo.nombre} es de una matriz.`);
+				if (nodo.nombre === 'rango') return null;
 				cuadrada(dato, nodo.nombre === 'det' ? 'El determinante' : 'La traza');
 				return null;
 			}

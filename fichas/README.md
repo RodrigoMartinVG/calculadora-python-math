@@ -2,6 +2,8 @@
 
 Cada ficha es un archivo `etapa-N/M-nombre.md`. El algoritmo está en `algoritmos/etapa_N.py`, en una función sin líneas en blanco y separada de las demás por dos. Puede usar los de fichas anteriores.
 
+Una ficha se cita por su nombre y con un enlace, `[Euclides extendido](/fichas/euclides-extendido)`, y no por su número, que no se ve en ningún sitio de la web. En los bloques especiales, solo por su nombre.
+
 ## Cabecera
 
 ```
@@ -12,7 +14,7 @@ acompañan: otras de la librería que promete el título, como `traza`. Un caso 
 entradas: a = 48, b = 18. También listas, [3, 1, 2], matrices, [[1, 2], [3, 4]], y funciones, lambda x: x - 3
 invariante: expresión que no cambia de una vuelta a otra (opcional)
 observar: expresión que interesa ver en cada vuelta (opcional)
-columnas: variables que salen en la tabla de vueltas; sin esto, todas (opcional)
+columnas: variables que salen en la tabla de vueltas; sin esto, todas. Salen en el orden en el que se escriben: las que cambian, y no los datos del comienzo, con las más anchas al final (opcional)
 curva: f, a, b, la función que se dibuja y entre qué dos puntos, con las variables de cada paso (opcional)
 entera: otra curva, que no cambia: f, min(visto["x"]), max(visto["x"]). `visto` son todos los números por los que pasó cada variable, y `ventana(f, visto["x"], x)`, un tramo redondo donde caben (opcional)
 ademas: lo que el dibujo necesita y el programa no calcula, como lo que saldría con otros datos (opcional)
@@ -33,7 +35,7 @@ Siempre estos títulos y en este orden. Lo que no es un bloque especial es texto
 
 | Paso | Bloques especiales |
 |---|---|
-| `## A mano` | `dibujo` |
+| `## A mano` | `dibujo`, `respuesta` |
 | `## Predecir` | `partes`, `predecir`, `repaso` |
 | `## Ejecutar` | `frases`, y si hacen falta `pregunta` y `comparar`. El ejecutor se añade solo |
 | `## Entender` | `lineas`, `python-nuevo` |
@@ -44,8 +46,9 @@ Siempre estos títulos y en este orden. Lo que no es un bloque especial es texto
 | `## Resolver` | Cuatro problemas y una función para romper. Se explican abajo |
 
 - **`dibujo`**: el nombre de un dibujo de `src/lib/figuras/` que acompaña lo que se hace en papel, como `suelo` o `arbol`. La lista está en `Bloques.svelte`.
+- **`respuesta`**: lo que sale en «Ahora tú», plegado como «Ver la respuesta». La llevan todas. Dice el resultado y, si no salta a la vista, cómo se llega a él. Va detrás de la pregunta o, si hay un dibujo, detrás del dibujo. Lo que afirma se comprueba en `datos`, como lo demás.
 - **`partes`**: el nombre de cada trozo del código, con sus líneas: `4-5: Seguir con la tira`. Dice para qué sirve, con las palabras de «A mano», y no qué hace cada línea.
-- **`predecir`**: `pregunta`, `respuesta`, `comprobar` y `explicacion`. `comprobar` puede ser `vueltas f(1)`, `veces 5 f(1)` (cuántas veces se ejecuta la línea 5; con `veces 5+7`, las dos sumadas), `ultimo d f(1)` (último valor de `d`), `abiertas f(1)` (cuántas llamadas llegan a estar abiertas a la vez) o `tras 3 d f(1)` (lo que vale `d` después de tres vueltas). Los decimales se redondean a la millonésima, como quien contesta a mano. Con `pista`, la primera vez que se falla no se da la respuesta: se puede volver a intentar. `si 3: …` es la pista para quien contesta 3, y contesta a ese error concreto.
+- **`predecir`**: `pregunta`, `respuesta`, `comprobar` y `explicacion`. `comprobar` puede ser `vueltas f(1)`, `veces 5 f(1)` (cuántas veces se ejecuta la línea 5; con `veces 5+7`, las dos sumadas), `ultimo d f(1)` (último valor de `d`), `abiertas f(1)` (cuántas llamadas llegan a estar abiertas a la vez) `tras 3 d f(1)` (lo que vale `d` después de tres vueltas) o `da f(1)` (lo que devuelve, o el resultado de cualquier cuenta). Los decimales se redondean a la millonésima, como quien contesta a mano. Con `pista`, la primera vez que se falla no se da la respuesta: se puede volver a intentar. `si 3: …` es la pista para quien contesta 3, y contesta a ese error concreto.
 - **`repaso`**: la pregunta que vuelve a los días, en la página de repaso. Lleva `pregunta`, `comprobar`, `con`, `pista` y `explicacion`. Donde van los datos se escribe el nombre de la entrada entre llaves: `mcd({a}, {b})`. `con` son los juegos de datos, separados por punto y coma: al menos seis, ninguno de los que ya salen en «Predecir», y con cuatro respuestas distintas o más. La explicación tiene que valer para todos. La respuesta no se escribe: la calcula Python.
 - **`tuyo`**: solo en la etapa 1, en cada reto y en cada problema. Son los datos que salen ya puestos al añadir el primer caso propio, para que solo haya que pensar qué debería salir. No pueden ser los de otro caso, y la respuesta tiene que poder calcularse a mano.
 - **`frases`**: qué está por hacer cada línea, con los valores del momento. Se explica abajo.
@@ -165,7 +168,7 @@ Cómo lo resuelve quien programa a diario. Va después de «Variantes»: solo se
 | `### Una costumbre: …` | Algo que se hace en los programas de verdad, distinto en cada ficha, y hecho aquí |
 | `### Cuándo escribir la tuya` | Sin exagerar: muchas veces, nunca. Y para qué sirve entonces haberla entendido |
 
-- **`python`**: un ejemplo que se puede cambiar y ejecutar en la página. Detrás va `salida`, con lo que da. Si falla a propósito, la salida acaba con el error: `ValueError: 7.0 is not an integer`. La salida la escribe `npm run ejemplos -- --escribir fichas/etapa-1`.
+- **`python`**: un ejemplo que se puede cambiar y ejecutar en la página. Cada uno se basta: trae lo que importa y los datos que usa, porque se puede ejecutar solo o llevar al laboratorio. Detrás va `salida`, con lo que da. Si falla a propósito, la salida acaba con el error: `ValueError: 7.0 is not an integer`. La salida la escribe `npm run ejemplos -- --escribir fichas/etapa-1`.
 - «Cambia `esto` por `esto otro`», en el texto, se refiere al ejemplo de encima. Se comprueba: si en ese párrafo se nombra un error, tiene que dar ese error, y si no, ninguno.
 - **`destinos`**: un caso por línea, `lo que daba → lo que da | tipo | comentario`:
 

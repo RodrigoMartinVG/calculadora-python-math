@@ -134,7 +134,7 @@
 			</p>
 		{/if}
 	{/if}
-	<div class="vista">
+	<div class={['vista', { vieja: calculada.vieja }]}>
 		{#if modo === 'formula' && cuantos > MUCHOS}
 			<p class="nota">Son {cifras(cuantos)} números: demasiados para dibujarlos aquí.</p>
 		{:else if calculada.dato?.error}

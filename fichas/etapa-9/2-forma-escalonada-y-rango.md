@@ -1,6 +1,7 @@
 # Forma escalonada y rango
 funcion: escalonar
 entradas: a = [[1, 1, 2], [2, 2, 4], [1, 2, 1], [2, 3, 3]]
+columnas: j, a, rango
 resumen: Limpia una tabla hasta que se ve cuántas filas dicen algo nuevo.
 aprendes: a hacer ceros también cuando la tabla no es cuadrada, y a separar lo que se sabe de lo que se repite.
 siguiente: Ya sabes cuántas filas dicen algo. En la próxima llevan un resultado al lado, y al limpiar la tabla sale la solución de un sistema de ecuaciones.
@@ -23,6 +24,10 @@ El ticket 1 es el doble del 0. Si sabes lo que costó el 0, ya sabes lo que cost
 Con cuatro filas se ve mirando. Con cuarenta, no. Lo que se hace es quitar a cada fila lo que ya decían las otras. Quítale al ticket 2 el 0: queda 0, 1, −1. Quítale al 3 dos veces el 0: 0, 1, −1. Son iguales, así que el 3 se queda en ceros. **Una fila que se queda en ceros es una fila que no decía nada.**
 
 **Ahora tú.** Un ticket es de 2 cafés y 1 tostada. Otro, de 4 cafés y 2 tostadas, y otro, de 1 café y 3 tostadas. ¿Cuántos dicen algo nuevo? ¿Se pueden saber los dos precios?
+
+```respuesta
+**Dos**. El segundo es el doble del primero, así que no cuenta. Y sí, se pueden saber: son dos precios, y quedan dos tickets que dicen cosas distintas.
+```
 
 ```datos
 escalonar([[1, 1, 2], [2, 2, 4], [1, 2, 1], [2, 3, 3]])[1] = 2
@@ -125,7 +130,7 @@ Cambia ahora los tickets. ¿Puedes hacer que los tres precios se sepan cambiando
 
 ## Entender
 
-**Por qué no se pierde nada.** Hay tres cosas que se hacen con las filas: cambiarlas de sitio, multiplicar una por un número que no sea 0 y quitarle a una las veces que sea de otra. Las tres se pueden deshacer. Si se puede volver atrás, no se ha perdido ni inventado nada. La tabla limpia dice lo mismo que los tickets, dicho de otra manera.
+**Por qué no se pierde nada.** Hay tres cosas que se hacen con las filas: cambiarlas de sitio, multiplicar una por un número que no sea 0 y quitarle a una otra, las veces que haga falta. Las tres se pueden deshacer. Si se puede volver atrás, no se ha perdido ni inventado nada. La tabla limpia dice lo mismo que los tickets, dicho de otra manera.
 
 **Qué dice la tabla limpia.** Quedan dos filas: 1, 0, 3 y 0, 1, −1. La primera es un café y tres zumos, y su precio se puede saber. El del café solo, no. Si alguien te dijera lo que vale el zumo, con eso saldrían los otros dos.
 
@@ -340,7 +345,7 @@ con_fila
 
 ```python-nuevo
 `np.linalg.matrix_rank()`: Cuántas filas dicen algo nuevo.
-`.rref()`: La forma escalonada reducida de una matriz de SymPy: la primera `r` es de «reducida», y las columnas que tienen fila.
+`.rref()`: Da dos cosas de una matriz de SymPy: su forma escalonada reducida, que es la primera `r`, y qué columnas tienen fila.
 `.tolist()`: Pasa una matriz a una lista de listas.
 ```
 

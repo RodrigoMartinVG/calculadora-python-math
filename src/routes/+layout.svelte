@@ -17,7 +17,8 @@
 
 	let { children } = $props();
 
-	const enAprender = $derived(/^\/(aprender|fichas|tour)/.test(page.route.id ?? ''));
+	const enTour = $derived(page.route.id?.startsWith('/tour') ?? false);
+	const enAprender = $derived(/^\/(aprender|fichas)/.test(page.route.id ?? ''));
 	const enCalculadora = $derived(page.route.id === '/calculadora');
 	const enLaboratorio = $derived(page.route.id === '/laboratorio');
 	/** Una página del tour cabe en la pantalla sin bajar: no se le quita sitio con márgenes. */
@@ -46,6 +47,7 @@
 	<header>
 		<nav aria-label="Principal">
 			<a class="inicio" href={resolve('/')}>Algoritmos</a>
+			<a href={resolve('/tour')} class={['tour', { aqui: enTour }]}>Tour</a>
 			<a href={resolve('/aprender')} class={{ aqui: enAprender }}>Aprender</a>
 			<a href={resolve('/calculadora')} class={{ aqui: enCalculadora }}>Calculadora</a>
 			<a href={resolve('/laboratorio')} class={{ aqui: enLaboratorio }}>Laboratorio</a>
@@ -133,7 +135,7 @@
 		color: var(--gris);
 		background: var(--pieza);
 	}
-	/* Donde no cabe todo en una línea, los cuatro enlaces van en la suya. */
+	/* Donde no cabe todo en una línea, los enlaces van en la suya. */
 	@media (max-width: 52rem) {
 		header {
 			flex-wrap: wrap;
@@ -164,8 +166,8 @@
 			place-items: center;
 			min-height: 2.5rem;
 			padding: 0 0.25rem;
-			/* La mayor con la que caben los cuatro, desde 320 píxeles. */
-			font-size: min((100vw - 3.6rem) / 19, 1rem);
+			/* La mayor con la que caben los cinco. */
+			font-size: min((100vw - 4rem) / 21.2, 1rem);
 		}
 	}
 	/* En el laboratorio la cabecera no se va al bajar, y cada línea es una menos de código. */
@@ -175,6 +177,7 @@
 			padding: 0.25rem 0.35rem;
 		}
 		.ventana > header::before,
+		.ventana .tour,
 		.ventana .inicio {
 			display: none;
 		}
@@ -227,5 +230,19 @@
 		width: 100%;
 		max-width: none;
 		padding: 0;
+	}
+	/* En papel, lo que hay en la página y entero. */
+	@media print {
+		header {
+			display: none;
+		}
+		main {
+			max-width: none;
+			padding: 0;
+		}
+		.ventana {
+			display: block;
+			height: auto;
+		}
 	}
 </style>

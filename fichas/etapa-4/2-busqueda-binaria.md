@@ -27,9 +27,15 @@ Es lo mismo que hacías en la raíz cuadrada entera: partir el hueco por la mita
 
 **Ahora tú.** Pide a alguien que piense un número del 1 al 100, y que a cada intento te diga «es ese», «es mayor» o «es menor». Propón siempre el del medio y cuenta los intentos. ¿Cuántos necesitas como mucho?
 
+```respuesta
+Como mucho, **7**. Con cada intento queda menos de la mitad: de 100 pasan a quedar 50, 25, 12, 6, 3 y 1. Con 7 preguntas se podría llegar hasta 127 números.
+```
+
 ```datos
 vueltas("buscar_ordenada([2, 5, 8, 12, 16, 23, 38, 41, 47, 56, 60, 72, 81, 90, 95], 60)") = 4
 buscar([2, 5, 8, 12, 16, 23, 38, 41, 47, 56, 60, 72, 81, 90, 95], 60) + 1 = 11
+2**7 - 1 = 127
+max(vueltas(f"buscar_ordenada({list(range(1, 101))}, {x})") for x in range(1, 101)) = 7
 ```
 
 ## Predecir
@@ -338,9 +344,9 @@ Parece un algoritmo fácil, y es de los que peor se escriben. El que traía Java
 
 ```python
 def buscar_mal(lista, x):
-    desde = 0
+    desde = 1
     hasta = len(lista) - 1
-    while desde < hasta:
+    while desde <= hasta:
         medio = (desde + hasta) // 2
         if lista[medio] == x:
             return medio
@@ -356,10 +362,10 @@ buscar_mal(lista, 30), buscar_mal(lista, 10), buscar_mal(lista, 50)
 ```
 
 ```salida
-(2, 0, None)
+(2, None, 4)
 ```
 
-Encuentra el del medio y el primero. El 50 está, y dice que no. Falta un solo signo: cambia `while desde < hasta:` por `while desde <= hasta:` y vuelve a ejecutarlo.
+Encuentra el del medio y el último. El 10 está, y dice que no. Falla un solo número: quien la escribió empezó a contar en 1. Cambia `desde = 1` por `desde = 0` y vuelve a ejecutarlo.
 
 Con probar el 30 no te habrías enterado. Por eso se prueban siempre los mismos sitios: la lista vacía, la que tiene uno solo, el primero, el último, uno que debería ir antes de todos, uno después de todos y uno entre dos.
 

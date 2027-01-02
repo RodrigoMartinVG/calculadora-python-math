@@ -29,6 +29,17 @@ Ya van 93,75 gramos. La siguiente también se pasa, y la otra deja la balanza en
 
 **Ahora tú**, en papel: un tercio de kilo. Son 3 trozos, queda 1 y hay que llegar a 3. Dobla, mira si llega y, si llega, réstale 3. Te tiene que salir 0101, y verás que podrías seguir así toda la tarde.
 
+```respuesta
+| Queda | El doble | ¿Llega a 3? | Cifra |
+|---|---|---|---|
+| 1 | 2 | no | 0 |
+| 2 | 4 | sí, y queda 1 | 1 |
+| 1 | 2 | no | 0 |
+| 2 | 4 | sí, y queda 1 | 1 |
+
+Ha vuelto a quedar 1, como al principio. Así que **01** se repite para siempre.
+```
+
 ```datos
 1000 / 16 + 1000 / 32 = 93.75
 1000 / 16 + 1000 / 32 + 1000 / 256 = 97.65625

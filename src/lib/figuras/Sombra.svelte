@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import type { PropsFigura } from './figuras.ts';
 	import { decir, lista, matriz } from './numeros.ts';
 
@@ -80,12 +81,17 @@
 
 	const ultima = $derived(flechas.at(-1)!);
 	const escribir = (todas: Punto[]) => [`[${todas.map((f) => `[${f.join(', ')}]`).join(', ')}]`];
+	/** Lo último que se pidió. Python contesta después, y otra tecla ya cuenta desde aquí. */
+	let pedidas = untrack(() => flechas);
+	function pedir(todas: Punto[], final: boolean) {
+		pedidas = todas;
+		alCambiar?.(escribir(todas), final);
+	}
 	function llevar(a: number, b: number) {
 		const dentro = (valor: number, desde: number) =>
 			Math.max(desde + 1, Math.min(R - 1, Math.round(valor)));
 		const nueva: Punto = [dentro(a, izquierda), dentro(b, bajo)];
-		if (nueva.join() !== ultima.join())
-			alCambiar?.(escribir([...flechas.slice(0, -1), nueva]), true);
+		if (nueva.join() !== pedidas.at(-1)!.join()) pedir([...pedidas.slice(0, -1), nueva], true);
 	}
 	let plano: SVGSVGElement;
 	function llevarA({ clientX, clientY }: MouseEvent) {
@@ -102,7 +108,8 @@
 		const salto = TECLAS[evento.key];
 		if (!salto) return;
 		evento.preventDefault();
-		llevar(ultima[0] + salto[0], ultima[1] + salto[1]);
+		const [a, b] = pedidas.at(-1)!;
+		llevar(a + salto[0], b + salto[1]);
 	}
 	const sobran = $derived(flechas.length - hechas.length);
 	const id = $props.id();
@@ -191,11 +198,11 @@
 {#if alCambiar && fin}
 	<div class="mandos">
 		{#if flechas.length < 3}
-			<button type="button" onclick={() => alCambiar(escribir([...flechas, [4, -2]]), false)}>
+			<button type="button" onclick={() => pedir([...flechas, [4, -2]], false)}>
 				Añadir otra flecha
 			</button>
 		{:else}
-			<button type="button" onclick={() => alCambiar(escribir(flechas.slice(0, 2)), true)}>
+			<button type="button" onclick={() => pedir(flechas.slice(0, 2), true)}>
 				Quitar la última
 			</button>
 		{/if}

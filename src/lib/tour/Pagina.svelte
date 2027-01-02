@@ -11,19 +11,26 @@
 	import { aparte, probarPrograma } from '#lib/python/aparte.svelte.ts';
 	import type { Resultado } from '#lib/python/cuaderno.svelte.ts';
 	import Ahora from './Ahora.svelte';
-	import type { Pagina } from './tour.ts';
+	import Archivos from './Archivos.svelte';
+	import Casos from './Casos.svelte';
+	import { conCaso, mirarCaso, type Caso, type Pagina, type Probado } from './tour.ts';
 
 	/** Una página del tour: la idea, su código y lo que hay que hacer. */
 	let { pagina }: { pagina: Pagina } = $props();
 
 	// Al pasar de página se crea otra: esto no cambia.
 	// svelte-ignore state_referenced_locally
-	const clave = `tour-${pagina.id}`;
+	const clave = `tour/${pagina.id}`;
 	// svelte-ignore state_referenced_locally
 	let escrito = $state(pagina.codigo);
 	let resultado = $state.raw<Resultado>();
+	/** Cómo le ha ido al programa con cada dato, en las páginas en blanco. */
+	let probados = $state<Probado[]>([]);
+	let ocupado = $state(false);
 	/** Lleva un rato: puede que no termine nunca. */
 	let lento = $state(false);
+	/** Lo que sale es del código del principio, y no de lo que hay escrito. */
+	let delPrincipio = $state(false);
 
 	const hecha = $derived(almacen.tour.hechas.includes(pagina.id));
 	const alto = $derived(Math.max(...[escrito, pagina.codigo].map((c) => c.split('\n').length)));
@@ -32,23 +39,49 @@
 		almacen.abrir();
 		escrito = almacen.codigo(clave) ?? escrito;
 		aparte.encender();
+		// Si se queda dando vueltas, la página siguiente no podría ejecutar nada.
+		return () => {
+			if (ocupado && aparte.estado === 'listo') aparte.reiniciar('Detenido.');
+		};
 	});
 
 	function cambiar(nuevo: string) {
 		escrito = nuevo;
 		almacen.guardarCodigo(clave, nuevo === pagina.codigo ? null : nuevo);
 	}
-	async function ejecutar() {
-		if (resultado?.estado === 'ejecutando') return;
-		resultado = { estado: 'ejecutando', codigo: escrito };
+	async function ejecutar(codigo = escrito) {
+		if (ocupado) return;
+		ocupado = true;
+		delPrincipio = codigo !== escrito;
+		probados = [];
+		resultado = { estado: 'ejecutando', codigo };
 		const reloj = setTimeout(() => (lento = true), 600);
-		resultado = await probarPrograma(escrito);
+		resultado = await probarPrograma(codigo, pagina.archivos);
+		if (pagina.tarea.tipo === 'escribe' && !resultado.error && !resultado.fallo)
+			await probarCasos(resultado.codigo, pagina.tarea.casos);
 		clearTimeout(reloj);
-		lento = false;
+		lento = ocupado = false;
+	}
+	/** Uno detrás de otro, hasta que alguno no acabe. */
+	async function probarCasos(codigo: string, casos: Caso[]) {
+		if (codigo === pagina.codigo) return;
+		for (const caso of casos) {
+			const suyo = conCaso(codigo, caso);
+			if (!suyo) {
+				probados.push({ bien: false, dio: '', falta: caso.con.replace(/=.*/, '= …') });
+				continue;
+			}
+			const { error, fallo, salida } = await probarPrograma(suyo, pagina.archivos);
+			if (fallo || error)
+				probados.push({ bien: false, dio: fallo ?? `${error!.tipo}: ${error!.mensaje}` });
+			else probados.push(mirarCaso(caso, salida ?? ''));
+			if (fallo) return;
+		}
 	}
 	function volver() {
 		cambiar(pagina.codigo);
 		resultado = undefined;
+		probados = [];
 	}
 	/** Escape sale del código, y con el cursor fuera las flechas pasan de página. */
 	function salir(evento: KeyboardEvent) {
@@ -76,6 +109,7 @@
 	</div>
 
 	<div class="codigo pieza">
+		{#if Object.keys(pagina.archivos).length}<Archivos archivos={pagina.archivos} />{/if}
 		<!-- El editor pesa bastante: se descarga solo aquí. -->
 		<!-- svelte-ignore a11y_no_static_element_interactions -->
 		<div class="editor" style:min-height="{alto * 1.6 + 1}rem" onkeydown={salir}>
@@ -84,7 +118,7 @@
 					codigo={escrito}
 					etiqueta="Tu código"
 					alCambiar={cambiar}
-					alEjecutar={ejecutar}
+					alEjecutar={() => ejecutar()}
 					alEntrar={(escribir) => (mesa.escribir = escribir)}
 				/>
 			{/await}
@@ -92,14 +126,14 @@
 		<div class="fila mandos">
 			<button
 				type="button"
-				class={{ principal: pagina.tarea.tipo === 'cambia' && !hecha }}
+				class={{ principal: pagina.tarea.tipo !== 'adivina' && !hecha }}
 				title="Ejecutar. También con Mayúsculas + Intro"
 				disabled={!almacen.abierto}
-				onclick={ejecutar}
+				onclick={() => ejecutar()}
 			>
 				<Play class="lleno" />Ejecutar
 			</button>
-			{#if lento && aparte.estado === 'listo'}
+			{#if lento && ocupado && aparte.estado === 'listo'}
 				<button type="button" onclick={() => aparte.reiniciar('Detenido.')}>Detener</button>
 			{/if}
 			{#if escrito !== pagina.codigo}
@@ -116,20 +150,21 @@
 					de="de tu código"
 					nada="Ha terminado sin enseñar nada."
 				/>
+				{#if delPrincipio}<p class="nota">Es lo que da el código del principio.</p>{/if}
 			{:else}
 				<p class="nota">Aquí sale lo que enseñe el programa.</p>
 			{/if}
 		</div>
+		{#if pagina.tarea.tipo === 'escribe'}<Casos casos={pagina.tarea.casos} {probados} />{/if}
 	</div>
 
 	<div class="ahora">
 		<Ahora
 			{pagina}
 			{resultado}
-			ejecutarInicio={() => {
-				if (escrito !== pagina.codigo) cambiar(pagina.codigo);
-				return ejecutar();
-			}}
+			{probados}
+			{ocupado}
+			ejecutarInicio={() => ejecutar(pagina.codigo)}
 		/>
 	</div>
 </div>

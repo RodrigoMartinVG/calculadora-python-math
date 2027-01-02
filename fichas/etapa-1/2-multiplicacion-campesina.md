@@ -27,6 +27,17 @@ Al final solo queda sumar lo guardado: 24 + 96 + 192 = **312**. Es exactamente 1
 
 **Ahora tú**, en papel, con 10 × 7. Tiene que darte 70, y solo se guardan 2 filas.
 
+```respuesta
+| Mitades | Dobles | ¿Queda uno suelto? |
+|---|---|---|
+| 10 | 7 | no |
+| 5 | 14 | sí, se guarda 14 |
+| 2 | 28 | no |
+| 1 | 56 | sí, se guarda 56 |
+
+14 + 56 = **70**.
+```
+
 ```datos
 multiplicar(13, 24) = 312
 multiplicar(10, 7) = 70

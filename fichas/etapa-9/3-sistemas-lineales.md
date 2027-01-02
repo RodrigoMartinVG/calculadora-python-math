@@ -1,6 +1,7 @@
 # Sistemas lineales
 funcion: resolver
 entradas: a = [[2, 1], [1, 3]], b = [7, 11]
+columnas: fila
 resumen: Encuentra los números que cumplen varias condiciones a la vez, o dice que no los hay.
 aprendes: a resolver un problema nuevo con una función que ya tienes, y a decir con claridad por qué no se puede.
 siguiente: Aquí se da un resultado y se busca de dónde sale. Si hay que hacerlo muchas veces con la misma tabla, sale a cuenta preparar otra que lo deshaga. Es la próxima.
@@ -29,6 +30,15 @@ Pon el total como una columna más, y limpia la tabla como en la ficha anterior:
 Lee lo que ha quedado. La primera fila dice: un café y ninguna tostada, 2 €. La segunda: una tostada, 3 €. **La respuesta estaba esperando en la última columna.**
 
 **Ahora tú.** Un café y una tostada son 10 €. Un café cuesta 4 € más que una tostada. Escribe las dos filas. ¿Cómo pones «más que» en una tabla?
+
+```respuesta
+| Cafés | Tostadas | Total |
+|---|---|---|
+| 1 | 1 | 10 |
+| 1 | −1 | 4 |
+
+«Más que» se pone con un **−1**: un café menos una tostada son 4. Al quitar la primera a la segunda queda 0, −2, −6, y de ahí sale la tostada, **3 €**. El café, **7 €**.
+```
 
 ```datos
 2 * 2 + 1 * 3 = 7

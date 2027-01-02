@@ -169,6 +169,13 @@
 </div>
 
 <style>
+	@media print {
+		.lado button,
+		.tiempo,
+		.datos {
+			display: none;
+		}
+	}
 	.lado {
 		padding-top: 0.35rem;
 	}

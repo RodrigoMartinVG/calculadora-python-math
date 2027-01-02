@@ -1,6 +1,6 @@
 # Determinante por filas
 funcion: determinante
-entradas: a = [[2, 1, 3], [1, 3, 2], [2, 1, 4]]
+entradas: a = [[2, 1, 1], [1, 3, 2], [1, 0, 4]]
 resumen: Calcula un número que dice si con unos datos se puede saber lo que falta. Tapa una fila y una columna, y repite con lo que queda.
 aprendes: a calcular cuánto va a tardar un programa antes de lanzarlo.
 siguiente: Esta parte la tabla en trozos y pregunta muchas veces lo mismo. La siguiente también parte, pero por la mitad, y ahí está la diferencia entre no acabar nunca y acabar enseguida.
@@ -18,7 +18,15 @@ Con estos dos, sí. Pero si el martes hubieses pedido 4 cafés y 2 tostadas, no:
 
 Hay un número que lo distingue. Se multiplica en cruz y se resta: 2 × 3 − 1 × 1 = 5. Con el otro martes, 2 × 2 − 1 × 4 = 0. **Si da 0, los tickets no bastan. Si da cualquier otra cosa, bastan.** Ese número se llama **determinante**.
 
-Ahora añade el zumo, y un ticket más. Con tres cosas ya no hay una cruz. Pero se puede ir quitando:
+Ahora añade el zumo, y un ticket más:
+
+| Ticket | Cafés | Tostadas | Zumos |
+|---|---|---|---|
+| lunes | 2 | 1 | 1 |
+| martes | 1 | 3 | 2 |
+| miércoles | 1 | 0 | 4 |
+
+Con tres cosas ya no hay una cruz. Pero se puede ir quitando:
 
 1. Coge el primer número de la primera fila, el 2. **Tapa su fila y su columna.** Queda una tabla de dos por dos, y de esa ya sabes sacar el número.
 2. Multiplícalos.
@@ -35,11 +43,22 @@ Sale 24 − 2 − 3 = 19. No es 0: con esos tres tickets se pueden saber los tre
 
 **Ahora tú**, con estos: 1 2 1, 2 1 3 y 3 3 4. ¿Bastan? Si sale que no, mira los tres tickets otra vez y busca por qué.
 
+```respuesta
+| Se tapa con el… | Su número | Va a la cuenta |
+|---|---|---|
+| 1 | 1 × 4 − 3 × 3 = −5 | + 1 × −5 |
+| 2 | 2 × 4 − 3 × 3 = −1 | − 2 × −1 |
+| 1 | 2 × 3 − 1 × 3 = 3 | + 1 × 3 |
+
+−5 + 2 + 3 = **0**: no bastan. El tercer ticket son los otros dos juntos, así que no dice nada nuevo.
+```
+
 ```datos
 determinante([[2, 1], [1, 3]]) = 5
 determinante([[2, 1], [4, 2]]) = 0
 determinante([[2, 1, 1], [1, 3, 2], [1, 0, 4]]) = 19
 determinante([[1, 2, 1], [2, 1, 3], [3, 3, 4]]) = 0
+[1 + 2, 2 + 1, 1 + 3] == [3, 3, 4] = True
 ```
 
 ## Predecir

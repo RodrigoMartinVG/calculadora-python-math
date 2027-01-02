@@ -51,6 +51,7 @@ test('se busca en todo, y se abre lo que se elige', async ({ page }) => {
 	await expect(page).toHaveURL(/\/consulta\/listas#ordenar-por-un-criterio$/);
 	await expect(page.locator('details[open] summary')).toHaveText('Ordenar por un criterio');
 	await page.goBack();
+	await expect(busca).toHaveValue('orden criterio');
 	await busca.fill('elif');
 	await resultados(page).first().getByRole('link').click();
 	await expect(page.getByText('Es un «si no» con otra condición')).toBeVisible();
@@ -116,12 +117,16 @@ test('un ejemplo se prueba en su página, o se lleva al laboratorio', async ({ p
 	await receta.getByRole('button', { name: 'Detener' }).click();
 	await expect(receta.locator('.aviso')).toContainText('Detenido');
 
+	// Se lleva lo que hay escrito, y no lo del principio.
+	await receta
+		.getByLabel('Código del ejemplo')
+		.fill('with open("medidas.txt") as a:\n    print(len(a.read()))');
 	await receta.getByRole('button', { name: 'Llevar al laboratorio' }).click();
-	await expect(codigo(page, 1)).toContainText('open("medidas.txt")');
+	await expect(codigo(page, 1)).toContainText('print(len(a.read()))');
 	await irACosas(page);
 	await expect(page.getByRole('button', { name: 'medidas.txt', exact: true })).toBeVisible();
 	await ejecutar(page, 1);
-	await expect(bloque(page, 1).locator('.salida')).toContainText('[12, 7, 30] 49');
+	await expect(bloque(page, 1).locator('.salida')).toContainText('8');
 });
 
 // No con `producto`: en un Mac su página y la de `Producto` son el mismo archivo.

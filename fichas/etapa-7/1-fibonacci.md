@@ -26,6 +26,15 @@ Al 2 solo se llega desde el 1, porque el peldaño 0 queda por debajo de donde es
 
 **Ahora tú.** Rellena la tabla. Cada casilla sale de las dos de encima. ¿Cuántas sumas te hacen falta? ¿Y si la escalera tuviese 30 peldaños?
 
+```respuesta
+En el 3 son 2; en el 4, 3; en el 5, 5, y en el 6, **8**. Han sido **4** sumas, una por casilla vacía. Con 30 peldaños serían 28, y saldrían 832 040 maneras.
+```
+
+```datos
+fibonacci(6, {}) = 8
+fibonacci(30, {}) = 832040
+```
+
 ## Predecir
 
 La función hace la pregunta como la has hecho tú, desde el último peldaño hacia abajo. `vistos` es el papel donde apunta. Se llama **diccionario**: guarda respuestas, y cada una se busca por su pregunta. `vistos[4]` es lo que se apuntó para el peldaño 4.
@@ -386,7 +395,7 @@ prepara:     maneras = cache(lambda n: n if n < 2 else maneras(n - 1) + maneras(
 prepara:     return maneras(n)
 da: 30 a 1000
 al crecer: se dispara
-explicacion: Unas cien veces, y con cinco peldaños más serían mil. Con 5 pierde, porque preparar el cuaderno también cuesta. Aquí cada medida lo empieza vacío. Si lo guardase de una vez para otra, desde la segunda solo tendría que leer.
+explicacion: Decenas de veces, y con cinco peldaños más serían cientos. Con 5 pierde, porque preparar el cuaderno también cuesta. Aquí cada medida lo empieza vacío. Si lo guardase de una vez para otra, desde la segunda solo tendría que leer.
 ```
 
 ### Qué límites quita
@@ -434,7 +443,7 @@ segundo
 {'pan': True, 'leche': True}
 ```
 
-En el segundo tenía que estar solo la leche. Pero ese `{}` se crea **una sola vez**, al definir la función, y se usa en todas las llamadas. Es de los errores más conocidos de Python, y cuesta encontrarlo, porque la primera vez va bien.
+En el segundo tenía que estar solo la leche. Es lo que ya viste con una lista, en la ficha de la derivada: ese `{}` se crea **una sola vez**, al definir la función, y se usa en todas las llamadas. Aquí cuesta todavía más encontrarlo, porque lo apuntado de más no da un error: da respuestas de otra pregunta.
 
 La costumbre es no poner nunca una lista ni un diccionario como valor por defecto. Se crean dentro, o se piden.
 
@@ -506,7 +515,7 @@ fibonacci(31, {}) > 1e6 = True
 
 ### Gastar justo el vale
 
-Tienes un vale y quieres gastarlo entero en dos cosas. Escribe `dos_que_suman`, que recibe los precios y lo que vale, y devuelve los dos precios que suman justo eso, en el orden en el que están en la lista. Si no hay, `None`. Como mucho hay una pareja.
+Tienes un vale y quieres gastarlo entero en dos cosas. Escribe `dos_que_suman`, que recibe los precios y lo que vale, y devuelve, en una lista, los dos que suman justo eso, en el orden en el que estaban. Si no hay, `None`. Como mucho hay una pareja.
 
 ```problema
 clase: Darle la vuelta

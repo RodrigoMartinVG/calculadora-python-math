@@ -20,7 +20,8 @@
 		"calculadora": "node pruebas/calculadora.mjs",
 		"operaciones": "node pruebas/operaciones.mjs",
 		"nombres": "node pruebas/nombres.mjs",
-		"completar": "node pruebas/completar.mjs"
+		"completar": "node pruebas/completar.mjs",
+		"errores": "node pruebas/errores.mjs"
 	},
 	"devDependencies": {
 		"@axe-core/playwright": "^4.14.1",

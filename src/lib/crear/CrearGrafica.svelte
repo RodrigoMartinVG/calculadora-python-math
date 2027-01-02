@@ -205,7 +205,7 @@
 			Título
 			<input bind:value={titulo} placeholder="Sin título" autocomplete="off" />
 		</label>
-		<div class="vista">
+		<div class={['vista', { vieja: curvas.vieja }]}>
 			{#if deFunciones && curvas.dato?.some(({ puntos }) => puntos.some(([, y]) => y !== null))}
 				<Curva curvas={curvas.dato} sueltos={enteros} />
 			{:else if !deFunciones && como === 'barras' && deListas[0]}

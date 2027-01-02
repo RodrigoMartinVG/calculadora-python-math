@@ -58,6 +58,24 @@ print(lista)
 [10, 20, 30, 35, 40]
 ```
 
+## Ordenar de menor a mayor, o de mayor a menor
+
+`sorted` da una lista nueva. `sort` ordena la que hay, y no da nada.
+
+```python
+notas = [7, 9, 4]
+print(sorted(notas))
+print(sorted(notas, reverse=True))
+notas.sort()
+print(notas)
+```
+
+```salida
+[4, 7, 9]
+[9, 7, 4]
+[4, 7, 9]
+```
+
 ## Ordenar por un criterio
 
 `key` es la función que dice por qué se ordena. `sorted` da una lista nueva y no toca la de antes.

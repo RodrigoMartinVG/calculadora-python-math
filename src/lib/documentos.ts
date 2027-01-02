@@ -6,12 +6,15 @@ import {
 	completarNombre,
 	comoPython,
 	conArchivos,
+	dePython,
+	esCodigo,
 	leer,
 	losAlgoritmosQueUsa,
 	losQueUsa,
 	malNombre,
 	MAX_ARCHIVO,
 	menciona,
+	nombreLibre,
 	type Algoritmo
 } from './archivos.ts';
 import { mesa } from './laboratorio.svelte.ts';
@@ -33,7 +36,7 @@ export function renombrar(documento: Documento, escrito: string) {
 		almacen.renombrarCuaderno(nuevo, documento);
 		return '';
 	}
-	const nuevo = completarNombre(escrito);
+	const nuevo = completarNombre(escrito, documento);
 	if (nuevo === documento) return '';
 	const fallo = malNombre(nuevo, almacen.archivos);
 	if (fallo) return fallo;
@@ -108,8 +111,10 @@ export function borrar(documento: Documento) {
 	mesa.aviso = {
 		texto: `Se borró ${documento}.`,
 		devolver() {
-			almacen.guardarArchivo(documento, contenido);
-			if (estabaAbierto) mesa.abrirArchivo(documento);
+			// Mientras tanto se pudo crear otro con su nombre: ese se queda como está.
+			const nombre = nombreLibre(documento, almacen.archivos);
+			almacen.guardarArchivo(nombre, contenido);
+			if (estabaAbierto || nombre !== documento) mesa.abrirArchivo(nombre);
 		}
 	};
 }
@@ -121,7 +126,8 @@ const MAX_JUPYTER = 50_000_000;
 
 /** Guarda en el laboratorio un archivo del equipo, y lo abre. */
 export async function traerDelEquipo(archivo: File) {
-	const nombre = archivo.name.normalize();
+	// En Windows hay quien las pone en mayúsculas: VENTAS.CSV.
+	const nombre = archivo.name.normalize().replace(/\.[^.]+$/, (final) => final.toLowerCase());
 	const deJupyter = nombre.endsWith('.ipynb');
 	const [tope, cuanto] = deJupyter ? [MAX_JUPYTER, '50 MB'] : [MAX_ARCHIVO, '1 MB'];
 	const fallo = !ABRE.some((clase) => nombre.endsWith(clase))
@@ -130,12 +136,29 @@ export async function traerDelEquipo(archivo: File) {
 			? `${nombre} pasa de ${cuanto}, y aquí no cabe.`
 			: deJupyter
 				? ''
-				: malNombre(nombre, almacen.archivos);
+				: malNombre(nombre, {});
 	if (fallo) return void (mesa.aviso = { texto: fallo });
-	if (deJupyter) return abrirDeJupyter(nombre, await leer(archivo));
-	almacen.guardarArchivo(nombre, await leer(archivo));
-	mesa.aviso = null;
+	const contenido = await leer(archivo);
+	if (deJupyter) return abrirDeJupyter(nombre, contenido);
+	const cuaderno = esCodigo(nombre) && dePython(contenido);
+	if (cuaderno) {
+		almacen.crearCuaderno();
+		almacen.llenarCuaderno(cuaderno.nombre, cuaderno.bloques);
+		mesa.abrirCuaderno();
+		mesa.aviso = null;
+		return;
+	}
+	const antes = almacen.archivos[nombre];
+	almacen.guardarArchivo(nombre, contenido);
+	enCurso().olvidar(nombre);
 	mesa.abrirArchivo(nombre);
+	mesa.aviso =
+		antes === undefined || antes === contenido
+			? null
+			: {
+					texto: `${nombre} ya estaba, y se ha cambiado por el que has abierto.`,
+					devolver: () => almacen.guardarArchivo(nombre, antes)
+				};
 }
 
 /** Lo convierte en un cuaderno nuevo. No se ejecuta nada. */

@@ -14,10 +14,12 @@ export const modulo = (nombre: string) => nombre.replace(/\.py$/, '');
 /** Lo que tiene de malo un nombre de archivo, o nada si sirve. */
 export function malNombre(nombre: string, archivos: Archivos): string {
 	if (nombre in archivos) return `Ya hay un archivo que se llama ${nombre}.`;
+	if (!/\.(py|txt|csv|json)$/.test(nombre))
+		return 'El nombre tiene que acabar en .py, .txt, .csv o .json.';
 	if (!esCodigo(nombre))
-		return /^[\p{L}\p{N}_][\p{L}\p{N}_ .-]*\.(txt|csv|json)$/u.test(nombre)
+		return /^[\p{L}\p{N}_][\p{L}\p{N}_ .,()-]*$/u.test(nombre)
 			? ''
-			: 'El nombre tiene que acabar en .py, .txt, .csv o .json.';
+			: 'El nombre solo puede llevar letras, números, espacios, puntos, comas, guiones y paréntesis.';
 	if (!/^[\p{L}_][\p{L}\p{N}_]*$/u.test(modulo(nombre)))
 		return 'Para poder importarlo, el nombre solo puede llevar letras, números y guiones bajos, y no empezar por un número.';
 	if (NOMBRES.includes(modulo(nombre)))
@@ -25,11 +27,20 @@ export function malNombre(nombre: string, archivos: Archivos): string {
 	return '';
 }
 
-/** Sin extensión, un nombre es de código: `areas` pasa a ser `areas.py`. */
-export const completarNombre = (escrito: string) => {
+/** Sin extensión se le pone la que tenía, o la del código: `areas` pasa a ser `areas.py`. */
+export const completarNombre = (escrito: string, antes = '.py') => {
 	const nombre = escrito.trim();
-	return !nombre || nombre.includes('.') ? nombre : `${nombre}.py`;
+	return !nombre || nombre.includes('.') ? nombre : nombre + antes.slice(antes.lastIndexOf('.'));
 };
+
+/** Un nombre que no tenga otro archivo: `areas.py`, `areas_2.py`… */
+export function nombreLibre(nombre: string, archivos: Archivos) {
+	const punto = nombre.lastIndexOf('.');
+	let libre = nombre;
+	for (let n = 2; libre in archivos; n++)
+		libre = `${nombre.slice(0, punto)}_${n}${nombre.slice(punto)}`;
+	return libre;
+}
 
 /** Lee un archivo del equipo. Excel en español no siempre guarda en UTF-8. */
 export async function leer(archivo: File) {
@@ -106,6 +117,21 @@ function unir(nombre: string, antes: string[], bloques: Trozo[]) {
 		)
 	];
 	return `# ${nombre}\n\n\n${partes.join('\n\n\n')}\n`;
+}
+
+/** El camino de vuelta: los bloques de un cuaderno que se bajó como `.py`, o nada si es otra cosa. */
+export function dePython(texto: string): { nombre: string; bloques: Omit<Trozo, 'id'>[] } | null {
+	const [delante = '', ...partes] = texto
+		.replaceAll('\r\n', '\n')
+		.split(/^(?=# %% (?:\[markdown\]|Bloque \d+)$)/m);
+	const nombre = /^# (.+)\n\n\n/.exec(delante)?.[1];
+	if (!nombre || !partes.length) return null;
+	const bloques = partes.map((parte) => {
+		const [cabeza = '', ...lineas] = parte.trimEnd().split('\n');
+		if (!cabeza.endsWith('[markdown]')) return { codigo: lineas.join('\n') };
+		return { codigo: lineas.map((linea) => linea.replace(/^# ?/, '')).join('\n'), nota: true };
+	});
+	return { nombre, bloques };
 }
 
 /** El nombre de un cuaderno como nombre de archivo: «Más primos» pasa a ser `mas_primos`. */

@@ -20,12 +20,17 @@ Sigue por la tercera. La e es la misma en las dos: no cuesta nada, y quedan «ro
 
 **Ahora tú.** Termina ese camino. ¿Cuántos toques llevas? Los otros dos no salen mejor, aunque para estar seguro habría que mirarlos. Después mide de «cero» a «pero», y de «cero» a «cerro». ¿Cuál propondrías?
 
+```respuesta
+Falta poner una r, así que ese camino cuesta **2** toques. De «cero» a «pero» hay 1, y de «cero» a «cerro», también 1: **empatan**. La distancia dice cuáles están cerca, y no cuál querías. Para decidir, un corrector mira además qué palabra se usa más y cuál pega en la frase.
+```
+
 ```datos
 distancia("ero", "erro") = 1
 distancia("cero", "pero") = 1
 distancia("cero", "cerro") = 1
 distancia("ero", "perro") = 2
 distancia("cero", "erro") = 2
+distancia("cero", "perro") = 2
 ```
 
 ## Predecir

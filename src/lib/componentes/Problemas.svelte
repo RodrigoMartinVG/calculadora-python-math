@@ -2,6 +2,7 @@
 	import Check from '@lucide/svelte/icons/check';
 	import { onMount } from 'svelte';
 	import { almacen } from '#lib/almacen.svelte.ts';
+	import { enlazar } from '#lib/consulta/enlaces.ts';
 	import type { Problema, Rompible } from '#lib/fichas.ts';
 	import Reto from './Reto.svelte';
 	import Romper from './Romper.svelte';
@@ -45,7 +46,7 @@
 	{const resuelto = $derived(resueltos.includes(problema.funcion))}
 	<details class="problema" bind:open={abiertos[problema.funcion]}>
 		{@render cabecera(problema.titulo, problema.clase ?? '', resuelto)}
-		{@html problema.enunciado}
+		{@html enlazar(problema.enunciado)}
 		{#if abiertos[problema.funcion]}
 			<Reto
 				clave="{id}:{problema.funcion}"
@@ -61,7 +62,7 @@
 				alResolver={() => almacen.resolverProblema(id, problema.funcion)}
 				conSolucion
 			>
-				{@html problema.despues}
+				{@html enlazar(problema.despues)}
 			</Reto>
 		{/if}
 	</details>
@@ -70,7 +71,7 @@
 	{const resuelto = $derived(resueltos.includes(ROMPER))}
 	<details class="problema" bind:open={abiertos[ROMPER]}>
 		{@render cabecera(romper.titulo, 'Rómpelo', resuelto)}
-		{@html romper.enunciado}
+		{@html enlazar(romper.enunciado)}
 		{#if abiertos[ROMPER]}
 			<Romper {romper} {resuelto} alRomper={() => almacen.resolverProblema(id, ROMPER)} />
 		{/if}

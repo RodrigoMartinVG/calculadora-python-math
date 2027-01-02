@@ -1,6 +1,7 @@
 # Cifrado César y Vigenère
 funcion: cesar
 entradas: texto = "VOY YA", clave = 3
+columnas: letra, lugar, cifrado
 resumen: Cambia cada letra de un mensaje por la que va unos lugares más allá, y al llegar a la Z vuelve a la A.
 aprendes: a tratar las letras como números, y a dar la vuelta con un resto cuando se acaban.
 siguiente: Para volver de una suma se resta. Si se multiplica, la vuelta es más difícil de encontrar. En la próxima se mide un litro con dos jarras, y de ahí sale cómo hacerlo.
@@ -26,6 +27,10 @@ Tu mensaje es «VOY YA». Con el alfabeto delante, sin la Ñ:
 ¿Qué se hace con el 27? Lo mismo que con las horas: tres horas después de las 11 no son las 14 en un reloj de agujas, son las 2. El alfabeto se cierra en una rueda, y después de la Z viene la A. El 27 se queda en 1, que es la **B**. Se calcula con un resto: lo que sobra al dividir 27 entre 26.
 
 **Ahora tú.** Te contestan «GDOH». ¿Qué dice?
+
+```respuesta
+**DALE.** Para leerlo se hace al revés, tres letras más atrás: de la G a la D, de la D a la A, de la O a la L y de la H a la E.
+```
 
 ```datos
 (24 + 3) % 26 = 1

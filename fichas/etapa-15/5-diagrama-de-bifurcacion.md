@@ -1,6 +1,7 @@
 # Diagrama de bifurcación
 funcion: bifurcacion
 entradas: desde = 2.8, hasta = 3.92, columnas = 15
+columnas: r, ultimos
 ademas: bifurcacion(desde, hasta, 160)
 resumen: Todos los estanques posibles, uno al lado de otro. En cada columna, los valores en los que acaba.
 aprendes: a estudiar un programa entero, y no un resultado suyo, cambiando un solo número.
@@ -29,10 +30,15 @@ Ahora cada fila se pone de pie: una columna con un punto en cada valor. Una al l
 
 **Ahora tú.** Con 3,84, los últimos años son 0,149; 0,488; 0,959; 0,149; 0,488; 0,959… ¿Cuántos puntos tiene su columna? ¿Te lo esperabas ahí, tan cerca de 3,9, que no acaba?
 
+```respuesta
+**Tres**: 0,149; 0,488 y 0,959. Y no, nadie se lo espera. En medio de la parte desordenada hay huecos donde vuelve el orden, y en el dibujo se ven como franjas casi vacías.
+```
+
 ```datos
 [[round(x, 3) for x in valores] for r, valores in bifurcacion(2.8, 3.2, 2)] == [[0.643], [0.513, 0.799]] = True
 [round(x, 3) for x in sorted({round(x, 6) for x in logistico(3.5, 0.5, 600)[-64:]})] == [0.383, 0.501, 0.827, 0.875] = True
 [round(x, 3) for x in sorted({round(x, 6) for x in logistico(3.84, 0.5, 600)[-64:]})] == [0.149, 0.488, 0.959] = True
+[round(x, 3) for x in sorted({round(x, 6) for x in logistico(3.84, 0.5, 900)[-60:]})] == [0.149, 0.488, 0.959] = True
 ```
 
 ## Predecir

@@ -4,22 +4,26 @@
 	import { almacen } from '#lib/almacen.svelte.ts';
 	import Codigo from '#lib/componentes/Codigo.svelte';
 	import type { Resultado } from '#lib/python/cuaderno.svelte.ts';
-	import { mirar, type Pagina } from './tour.ts';
+	import { mirar, type Pagina, type Probado } from './tour.ts';
 
 	/** Lo que hay que hacer en una página, y cómo va. */
 	interface Props {
 		pagina: Pagina;
 		/** Lo último que se ejecutó. */
 		resultado: Resultado | undefined;
-		/** Pone el código del principio y lo ejecuta. */
+		/** Cómo le ha ido con cada dato, si hay que escribirlo desde cero. */
+		probados: Probado[];
+		ocupado: boolean;
+		/** Ejecuta el código del principio, sin tocar lo que haya escrito. */
 		ejecutarInicio: () => Promise<void>;
 	}
-	let { pagina, resultado, ejecutarInicio }: Props = $props();
+	let { pagina, resultado, probados, ocupado, ejecutarInicio }: Props = $props();
 
 	// Cada página crea la suya: la tarea no cambia.
 	// svelte-ignore state_referenced_locally
 	const { id, tarea } = pagina;
 	const hecha = $derived(almacen.tour.hechas.includes(id));
+	let viendo = $state(false);
 
 	/** La opción elegida, y si ya se ha visto lo que da. */
 	let elegida = $state('');
@@ -42,22 +46,38 @@
 			? mirar(tarea, resultado.codigo, resultado.salida ?? '')
 			: null
 	);
+	const fallan = $derived(probados.filter(({ bien }) => !bien).length);
+	const pasan = $derived(
+		tarea.tipo === 'escribe' && probados.length === tarea.casos.length && !fallan
+	);
 	$effect(() => {
-		if (va === 'hecho') almacen.hacerTour(id);
+		if (va === 'hecho' || pasan) almacen.hacerTour(id);
 	});
+	/** Se contesta a lo último que se ejecutó. Al volver a una página hecha, a lo que ya se hizo. */
+	const conseguido = $derived(va === 'hecho' || pasan || (hecha && (!resultado || ocupado)));
+	/** Hay respuestas que no tienen que estar escritas, y maneras que no son la de la página. */
+	const esRespuesta = tarea.tipo === 'cambia' && /^(-?[\d.]+|True)$/.test(tarea.sin);
 	const lineas = tarea.tipo === 'cambia' ? tarea.da.split('\n') : [];
 
 	/** En un teléfono lo que se contesta queda debajo de lo que da el código. */
 	let dicho: HTMLDivElement;
 	$effect(() => {
-		if (va || visto) dicho.scrollIntoView({ block: 'nearest' });
+		if (va || visto || probados.length) dicho.scrollIntoView({ block: 'nearest' });
 	});
 </script>
 
 <section class="pieza" aria-label="Ahora tú">
 	<p class="cabecera">
 		<SquarePen />Ahora tú
-		{#if hecha}<span class="hecha"><Check />Hecho</span>{/if}
+		{#if hecha}
+			<!-- Aquí arriba, para que una página hecha siga cabiendo en la pantalla. -->
+			{#if tarea.tipo !== 'adivina'}
+				<button type="button" aria-expanded={viendo} onclick={() => (viendo = !viendo)}>
+					Ver una solución
+				</button>
+			{/if}
+			<span class="hecha"><Check />Hecho</span>
+		{/if}
 	</p>
 	<div class="pide">
 		<p>{@html tarea.pide}</p>
@@ -90,17 +110,30 @@
 					</p>
 				</div>
 			{/if}
-		{:else if hecha}
+		{:else if conseguido}
 			<div class="responde"><p><strong>Eso es.</strong> {@html tarea.bien}</p></div>
-		{:else if va === 'falta'}
+		{:else if fallan}
+			<div class="responde">
+				<p>
+					<strong>Todavía no.</strong>
+					{fallan === probados.length
+						? 'No da lo que tiene que dar con ningún dato.'
+						: `Con ${probados.length - fallan} va bien, y con ${fallan} no.`}
+				</p>
+			</div>
+		{:else if tarea.tipo === 'cambia' && va === 'falta'}
 			<div class="responde">
 				<p><strong>Sale bien.</strong> Falta usar <code>{tarea.con}</code>.</p>
 			</div>
-		{:else if va === 'sobra'}
+		{:else if tarea.tipo === 'cambia' && va === 'sobra'}
 			<div class="responde">
 				<p>
-					<strong>Sale bien,</strong> pero has escrito <code>{tarea.sin}</code>. Haz que lo calcule
-					el programa.
+					{#if esRespuesta}
+						<strong>Sale bien,</strong> pero has escrito <code>{tarea.sin}</code>. Haz que lo
+						calcule el programa.
+					{:else}
+						<strong>Sale bien.</strong> Ahora hazlo sin <code>{tarea.sin}</code>.
+					{/if}
 				</p>
 			</div>
 		{:else if va === 'otra'}
@@ -118,13 +151,15 @@
 			</div>
 		{/if}
 	</div>
-	{#if tarea.tipo === 'cambia' && !hecha}
+	{#if tarea.tipo !== 'adivina' && hecha}
+		{#if viendo}<div class="ayudas"><Codigo lineas={tarea.solucion} /></div>{/if}
+	{:else if tarea.tipo !== 'adivina'}
 		<div class="ayudas">
 			<details>
 				<summary>Una pista</summary>
 				<p>{@html tarea.pista}</p>
 			</details>
-			<details>
+			<details bind:open={viendo}>
 				<summary>Ver una solución</summary>
 				<Codigo lineas={tarea.solucion} />
 			</details>
@@ -143,11 +178,30 @@
 		margin-left: auto;
 		color: var(--bien);
 	}
+	.cabecera button {
+		min-height: 0;
+		padding: 0;
+		margin-left: auto;
+		font-size: inherit;
+		color: var(--gris);
+		background: none;
+		border: 0;
+	}
+	.cabecera button:hover {
+		color: var(--texto);
+	}
+	.cabecera button + .hecha {
+		margin-left: 0.75rem;
+	}
 	.pide {
 		padding: 0.85rem 1rem;
 	}
 	p {
 		margin: 0;
+	}
+	/* Cuando solo cambian los espacios, que se vea. */
+	.responde code {
+		white-space: pre-wrap;
 	}
 	.opciones {
 		display: flex;

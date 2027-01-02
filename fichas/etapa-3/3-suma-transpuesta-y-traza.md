@@ -34,6 +34,22 @@ Una tabla de números se llama **matriz**. Esta tiene 2 filas y 3 columnas, y se
 
 **Ahora tú**, en papel, con una tabla de 3 por 3. Dale la vuelta. ¿Qué números se han quedado en su sitio?
 
+```respuesta
+Los de la **diagonal**: el primero de la primera fila, el segundo de la segunda y el tercero de la tercera. Su fila y su columna son la misma. Los demás se cambian por parejas, como en un espejo:
+
+| | | |
+|---|---|---|
+| **1** | 2 | 3 |
+| 4 | **5** | 6 |
+| 7 | 8 | **9** |
+
+Al darle la vuelta, las filas son 1 4 7, 2 5 8 y 3 6 9.
+```
+
+```datos
+transpuesta([[1, 2, 3], [4, 5, 6], [7, 8, 9]]) == [[1, 4, 7], [2, 5, 8], [3, 6, 9]] = True
+```
+
 ## Predecir
 
 El bucle de fuera recorre las columnas, y el de dentro, las filas. Es al revés de como se lee.

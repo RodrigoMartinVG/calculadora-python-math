@@ -26,11 +26,16 @@ Lo que acabas de calcular se escribe 2x³ − 5x² + 4x − 1, con x = 3. Es un 
 
 **Ahora tú**, en papel, con 3, 2 y 1, multiplicando por 10 en lugar de por 3. Cuando te salga, mira los números del comienzo.
 
+```respuesta
+Van quedando 3, 32 y **321**: los mismos números, uno al lado del otro. Eso es lo que significa escribir 321: 3 de cien, 2 de diez y 1. Un número escrito es un polinomio con x = 10.
+```
+
 ```datos
 2 * 27 = 54
 5 * 9 = 45
 sum(range(4)) = 6
 evaluar([2, -5, 4, -1], 3) = 20
+evaluar([3, 2, 1], 10) = 321
 ```
 
 ## Predecir
@@ -405,7 +410,7 @@ def huella(codigos, casillas):
     return total
 ```
 
-Quedándose solo con lo que sobra en cada vuelta, el número nunca llega a ser grande. Es el truco de las últimas cifras de una potencia. Java usa justo este 31 con todos sus textos, y así funcionan por dentro los diccionarios de Python, que construirás en la etapa 7.
+Quedándose solo con lo que sobra en cada vuelta, el número nunca llega a ser grande. Es el truco de las últimas cifras de una potencia. Java usa justo este 31 con todos sus textos, y así funcionan por dentro los diccionarios de Python, que usarás en la etapa 7 y construirás en la 11.
 
 ### El mes con más plantas
 

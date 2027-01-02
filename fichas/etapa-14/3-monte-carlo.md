@@ -1,6 +1,7 @@
 # Monte Carlo
 funcion: estimar_pi
 entradas: puntos = 40, semilla = 1
+columnas: x, y, dentro
 resumen: Averigua cuánto vale π viendo caer gotas de lluvia, sin medir ningún círculo.
 aprendes: a contestar con dados lo que no sabes calcular, y a decir cuánto te puedes equivocar.
 siguiente: Simular da muchos números, y muchos números no dicen nada hasta que se resumen. En la próxima entra una estrella de fútbol en un bar, y todo el mundo pasa a ser rico.
@@ -20,9 +21,15 @@ No es 3,14. Pero con 40 gotas no está mal.
 
 **Ahora tú.** En otra lluvia cayeron 100 gotas, y 80 dieron en la fuente. ¿Cuánto sale π? ¿Te fías más de esta que de la otra?
 
+```respuesta
+4 × 80 / 100 = **3,2**. De esta te puedes fiar algo más: cuantas más gotas, menos pesa la casualidad. Pero con cien todavía baila mucho, y las dos se equivocan ya en la segunda cifra.
+```
+
 ```datos
 4 * 30 / 40 = 3
 estimar_pi(40, 1) = 3
+round(4 * 80 / 100, 9) == 3.2 = True
+abs(3.2 - math.pi) < abs(3 - math.pi) = True
 ```
 
 ## Predecir

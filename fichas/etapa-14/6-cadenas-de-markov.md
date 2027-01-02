@@ -1,6 +1,7 @@
 # Cadenas de Markov
 funcion: encadenar
 entradas: sigue = {"el": ["gato", "ratón", "gato"], "gato": ["ve", ".", "duerme"], "ve": ["al", "al"], "al": ["ratón", "gato"], "ratón": [".", "ve"], ".": ["el", "el"], "duerme": ["."]}, estado = "el", pasos = 12, semilla = 1
+columnas: estado, camino
 llamada: encadenar(sigue, estado, pasos, semilla)
 ademas: variantes.repartir_gente(sigue, estado, 60)
 resumen: Inventa frases como el teclado del móvil: mira la última palabra y elige una de las que le han seguido.
@@ -30,8 +31,13 @@ Con esas cajas sale, por ejemplo: *el gato duerme . el ratón ve al ratón .* Es
 
 **Ahora tú.** Saca cinco papeles más, a ojo. Después piensa: estando en «el», ¿qué es más fácil que salga, «gato» o «ratón»? ¿Cuánto más?
 
+```respuesta
+**«Gato»**, y es **el doble** de fácil: en la caja de «el» hay dos papeles de gato y uno de ratón. Por eso se guardan los repetidos: llevan la cuenta ellos solos.
+```
+
 ```datos
 sorted(set("el gato ve al ratón . el ratón ve al gato . el gato duerme .".split())) == sorted(["el", "gato", "ve", "al", "ratón", ".", "duerme"]) = True
+"el gato ve al ratón . el ratón ve al gato . el gato duerme .".count("el gato") == 2 = True
 ```
 
 ## Predecir
@@ -135,7 +141,7 @@ Las cajas del ejemplo estaban hechas. **Ahora las hace el programa.** Escribe `a
 
 ```cambiar
 funcion: aprender
-pista: Este código se queda solo con la última que vino detrás. ¿Cómo se hacía en la 12.2 para que cada clave guarde una lista que va creciendo?
+pista: Este código se queda solo con la última que vino detrás. ¿Cómo se hacía en Representar un grafo para que cada clave guarde una lista que va creciendo?
 casos: aprender("a b a c a b") = {"a": ["b", "c", "b"], "b": ["a"], "c": ["a"]}; aprender("el gato ve al ratón . el ratón duerme") = {"el": ["gato", "ratón"], "gato": ["ve"], "ve": ["al"], "al": ["ratón"], "ratón": [".", "duerme"], ".": ["el"]}; aprender("hola") = {}; aprender("sí sí sí") = {"sí": ["sí", "sí"]}
 ```
 
@@ -253,7 +259,7 @@ pista: Después del primer paso hay 500 en cada sitio. ¿A dónde va cada grupo?
 explicacion: De las 500 de «a» se quedan 250. Y vuelven las 500 de «b».
 ```
 
-Es lo mismo que hacía la potencia de matrices con las bicis, en la 9.5. La tabla son las mismas flechas, escritas de otra forma. Sale el reparto exacto, sin azar. La cadena sirve para inventar **un** caso. Esta, para saber **cuántos** habrá de cada.
+Es lo mismo que hacía la potencia de matrices con las bicis, en [Potencia de matrices](/fichas/potencia-de-matrices). La tabla son las mismas flechas, escritas de otra forma. Sale el reparto exacto, sin azar. La cadena sirve para inventar **un** caso. Esta, para saber **cuántos** habrá de cada.
 
 ### Cuál usar
 

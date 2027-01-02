@@ -27,11 +27,16 @@ Con esa cuenta se llega a la noche que quieras, de una en una. Pero también se 
 
 **Ahora tú.** Tienes la tabla de una noche, la de dos y la de cuatro. ¿Cuáles usas para saber qué pasa en seis noches?
 
+```respuesta
+**La de dos y la de cuatro**, multiplicadas, porque 2 + 4 son 6. Es el atajo de la potencia rápida, con tablas en lugar de números. De las 100 bicis quedan unas 61 en el centro.
+```
+
 ```datos
 100 * 8 // 10 = 80
 80 * 8 // 10 = 64
 20 * 3 // 10 = 6
 potencia_matriz([[8, 3], [2, 7]], 2) == [[70, 45], [30, 55]] = True
+round(100 * potencia_matriz([[0.8, 0.3], [0.2, 0.7]], 6)[0][0]) = 61
 ```
 
 ## Predecir

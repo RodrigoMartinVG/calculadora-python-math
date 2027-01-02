@@ -53,7 +53,7 @@ Cada algoritmo está en un solo tema. Una librería puede estar en varios.
 
 - **Cada uno enseña lo que da.** Los resultados no se escriben a mano: los calcula el Python de la web con `npm run ejemplos -- --escribir`, y `npm run ejemplos` comprueba que siguen siendo esos.
 - **Las gráficas se guardan como imagen** en `static/graficas`, para verlas sin descargar nada. Hay dos de cada una, con los colores del tema claro y con los del oscuro, y se ve la del tema puesto. Su descripción se escribe a mano.
-- **En su página se prueban ahí mismo**, en un editor y con un Python aparte. Lo que se cambie no toca ningún cuaderno.
+- **En su página se prueban ahí mismo**, en un editor y con un Python aparte. Lo que se cambie no toca ningún cuaderno, y «Llevar al laboratorio» lleva lo que haya escrito en ese momento.
 - **En el laboratorio se añaden al cuaderno**, con los archivos que necesiten.
 
 ## En el laboratorio
@@ -71,7 +71,7 @@ Se busca por lo que se quiere hacer: «invertir una matriz», «raíces de un po
 
 | Desde | Qué mira |
 |---|---|
-| **Cualquier página**, con ⌘K, Ctrl+K o la lupa de arriba | Tus cuadernos y archivos, las fichas, todo Consulta y lo que se hace en el laboratorio |
+| **Cualquier página**, con ⌘K, Ctrl+K o la lupa de arriba | Las pantallas de la web, tus cuadernos y archivos, las fichas, todo Consulta y lo que se hace en el laboratorio |
 | **Consulta** | Solo Consulta |
 
 **Cómo decide:**
@@ -79,10 +79,13 @@ Se busca por lo que se quiere hacer: «invertir una matriz», «raíces de un po
 - **Entiende la palabra, no las letras.** «Derivar», «derivada» y «derivadas» son la misma. «Invertir» encuentra «inversa», y «ruta», «camino»: las parejas están en `src/lib/consulta/palabras.ts`.
 - **Las palabras de relleno no cuentan:** «cómo hacer una tabla de verdad» busca «tabla» y «verdad».
 - **Mira el principio de las palabras,** y no el medio. «Límite» no encuentra «ilimitado».
+- **Un signo se busca tal cual:** `%`, `[::-1]` o `->`. No hace falta saber cómo se llama.
+- **El inglés también llega:** «average», «dictionary» o «binary search» dan lo mismo que en español.
 - **Delante va lo que lo lleva en el nombre.** Después, lo que lo dice al explicarse. Entre iguales, primero lo que se hace y al final las variantes y las palabras de Python.
 - **Detrás va lo que lleva en el nombre la palabra más rara,** aunque le falte otra: `inversa`, sin decir «matriz».
 - **Si nada lleva todas las palabras,** lo dice, y enseña lo que más se parece. Una letra de más o de menos no lo impide.
 - **Si no hay nada,** propone búsquedas que sí dan algo y los temas de Consulta. Nunca se queda en blanco.
+- **Al volver atrás,** lo que se buscó sigue puesto.
 
 **Lo del laboratorio lleva a hacerlo.** «Inversa de una matriz» abre la memoria en tu matriz, con «Inversa» señalada. Si no tienes ninguna, abre su formulario, y al añadirla te deja en el mismo sitio. La lista está en `src/lib/crear/operaciones.ts`.
 

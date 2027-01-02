@@ -30,9 +30,14 @@ process.on('uncaughtException', (error) => {
 	process.exit(1);
 });
 
+// Si una ficha trae gmpy2, sympy lo usa después en todas, y sus números se escriben de otra forma.
+python.runPython('import os; os.environ["SYMPY_GROUND_TYPES"] = "python"');
 const { atender } = python.pyimport('cuaderno');
 
-/** Cada página de la web tiene su propio Python: lo que define una no lo ve la siguiente. */
+/**
+ * Cada página de la web tiene su propio Python: lo que define una no lo ve la siguiente.
+ * Y de una ficha se puede ejecutar solo un ejemplo, o llevarlo al laboratorio: cada uno se basta.
+ */
 const deCero = () =>
 	python.runPython(`import cuaderno
 cuaderno.ambiente.clear()
@@ -160,6 +165,7 @@ for (const ruta of RUTAS) {
 		const fallar = (que) => fallos.push(`${ruta}, «${titulo}»: ${que}`);
 
 		ejemplos++;
+		if (ruta.startsWith('fichas')) deCero();
 		const r = await ejecutar(codigo, archivos);
 		const error = r.error && `${r.error.tipo}: ${r.error.mensaje}\n`;
 		// Si un ejemplo falla a propósito, su salida acaba con el error.
