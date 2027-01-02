@@ -8,16 +8,40 @@ La misma en todas las áreas, para aprenderla una vez.
 
 | Zona | Pregunta | Qué hay |
 |---|---|---|
-| **Arriba** | ¿Con qué trabajo? | Las áreas: Fórmulas, Ecuaciones, Matrices y Números. Las demás se añaden cuando están hechas, y mientras tanto no se anuncian |
+| **La línea** | ¿Qué quiero calcular? | Una casilla para todo. Dice qué ha entendido y ofrece lo que se puede hacer |
+| **Las áreas** | ¿Con qué trabajo? | Las áreas: Fórmulas, Ecuaciones, Matrices y Números. Las demás se añaden cuando están hechas, y mientras tanto no se anuncian |
 | **Los datos** | ¿Qué tengo? | Dos, siempre a la vista: `f` y `g`, dos ecuaciones, `A` y `B`, o dos números. Cada uno en su pieza, con lo que se hace con él debajo |
 | **En medio** | ¿Qué hago con los dos? | Las cuentas que usan ambos, y cambiarlos de sitio |
 | **Debajo** | ¿Cuánto da? | Los resultados, el último arriba |
 
-- **Un solo botón azul.** En Matrices es Calcular, y hace la cuenta que se escribe con las dos, como `2A + 3B`. En las demás está al lado del primer dato, y hace lo mismo que Intro en su casilla: Resolver una ecuación, Calcular un número, y Simplificar una fórmula o calcularla si no tiene letras.
+- **Un solo botón azul.** Con algo escrito en la línea, es lo primero que ella ofrece. Con la línea vacía está al lado del primer dato, y hace lo mismo que Intro en su casilla: Resolver una ecuación, Calcular un número, y Simplificar una fórmula o calcularla si no tiene letras.
 - **El número que hace falta va en el propio botón:** «Potencia 2», «Integrar de 0 a 1». Así se ve qué va a pasar antes de pulsar.
 - **Lo que no se puede se ve apagado, y dice por qué:** «A × B no se puede: A tiene 3 columnas y B, 2 filas».
 - **Delante, lo de cada día.** El resto, en «Más».
 - **Empieza con un ejemplo puesto,** para que el primer botón ya dé algo. Después recuerda lo último que hubo.
+
+## Una línea para todo
+
+Es el camino corto: se escribe, se ve qué se ha entendido y se pulsa. Lo escrito queda en su área, para seguir con ello. La lee `src/lib/calculadora/linea.ts`, al momento y sin Python.
+
+| Se escribe | Se entiende | Se ofrece |
+|---|---|---|
+| `360` | Un número entero | Factores, divisores, ¿es primo?, en base 2 |
+| `3/4 + 1/6`, `2^100 =` | Un número | Calcular, decimales |
+| `x^2 sin x`, `f(x) = x^2` | Una función | Simplificar, derivar, integrar, dónde vale cero, dibujar |
+| `x^2 - 5x = -6`, `x^2 < 4` | Una ecuación o una desigualdad | Resolver, dibujar, probar |
+| `2x + y = 3; x - y = 1` | Dos ecuaciones a la vez | Resolver, dibujar |
+| `2 1; 5 3`, o una tabla pegada | Una matriz. Las filas van con `;` | Inversa, determinante, autovalores… |
+| `48; 18`, `x^2; 2x` | Dos números, o dos funciones | Lo que se hace con los dos |
+| `2A + 3B` | Una cuenta con las matrices que hay en la pantalla | Calcular |
+| `derivar x^2`, `mcd de 48 y 18`, `integral de x^2 de 0 a 1` | Lo que se quiere y con qué | Eso, lo primero |
+
+- **Intro hace lo primero que se ofrece,** que va en azul.
+- **Si puede ser dos cosas, se ve.** `y = x^2` es una función, y también una ecuación. Sale la más corriente elegida, y la otra al lado.
+- **Si hay dudas de verdad, pregunta.** `4, 8` son dos números o un 4,8 con un espacio de más, `1,2; 3,4` son decimales o una matriz, y `150 + 20%` no dice de qué es el 20 %. Hasta que se elige no se calcula nada.
+- **Lo que había en el área se puede recuperar.** Si lo escribiste tú, sale un aviso con «Deshacer».
+- **Vacía, enseña cuatro ejemplos** que se pueden pulsar.
+- **No entiende frases.** Entiende el nombre de una operación, delante o detrás de lo que se calcula. Para buscar cómo se hace algo está el buscador.
 
 ## Cómo se escribe
 
@@ -34,7 +58,7 @@ Como en papel, y solo aquí: lo que queda en el cuaderno es Python. Lee el texto
 | `sin^2 x`, `sin^-1 x` | (sin x)², arcsin x | `sin(x)**2`, `asin(x)` |
 | <code>&#124;x&#124;</code>, `n!`, `x_1`, `λ` | El valor absoluto, el factorial, una letra con su número, una letra griega | `Abs(x)`, `factorial(n)`, `x_1`, `λ` |
 | `i` | La unidad imaginaria | `I` |
-| `2A + 3B`, `A^-1 B`, `A^T`, `det(A)`, `A - 2I` | En la cuenta con matrices. `I` es la identidad | `2*A + 3*B`, `A**-1*B`, `A.T`, `A.det()`, `A - 2*eye(2)` |
+| `2A + 3B`, `A^-1 B`, `A^T`, `det(A)`, `A - 2I` | En la línea para todo, con las matrices que hay en la pantalla. `I` es la identidad | `2*A + 3*B`, `A**-1*B`, `A.T`, `A.det()`, `A - 2*eye(2)` |
 
 | `17 mod 5`, `mcd(48, 18)`, `mcm(4, 6)` | El resto, el máximo común divisor, el mínimo común múltiplo | `Mod(17, 5)`, `gcd(48, 18)`, `lcm(4, 6)` |
 | `20% de 150`, `0b1011`, `0xff` | El tanto por ciento. Un número escrito en base 2 o en base 16 | `Rational(20, 100)*150`, `11`, `255` |

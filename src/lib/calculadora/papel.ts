@@ -154,6 +154,10 @@ function trocear(texto: string, conocidas: Set<string>): Pieza[] {
 			const antes = piezas.at(-1);
 			const detrasDe = texto.slice(i + letras.length);
 			if (letras === 'de' && antes?.texto === '%') poner('signo', '*');
+			else if (letras === 'de' && !pegada && /^\s/.test(detrasDe))
+				throw new Ilegible(
+					'No sé qué hacer con ese «de». Con un tanto por ciento, sí: 20% de 150.'
+				);
 			// C(5,2), las combinaciones. C(x + 1) sigue siendo C por x + 1.
 			else if (letras === 'C' && /^\([^()]*,[^()]*\)/.test(detrasDe)) poner('nombre', 'binomial');
 			else
@@ -466,7 +470,7 @@ const COMO: Record<string, Comparacion> = {
 	'≥': '>='
 };
 /** Lo que va entre unos separadores, si no están dentro de un paréntesis. */
-function partir(texto: string, separa: RegExp) {
+export function partir(texto: string, separa: RegExp) {
 	const trozos = [''];
 	const signos: string[] = [];
 	let abiertos = 0;
@@ -492,6 +496,8 @@ export function leerRelaciones(texto: string): Relacion[] {
 	if (!texto.trim()) throw new Ilegible('Falta escribir la ecuación.');
 	if (/\p{L}\s*['’′]/u.test(texto))
 		throw new Ilegible('Una ecuación con derivadas se pide en Fórmulas: «Resolver y′ = f».');
+	if (/=[^=;,\n]*[\p{L}\d)]\s+\p{L}\s*=/u.test(texto))
+		throw new Ilegible('Entre dos ecuaciones va un punto y coma: x = 1; y = 2.');
 	// Una coma pegada entre dos cifras es de un decimal: x = 1,5.
 	const { trozos } = partir(texto, /;|\n|,(?!\d)|(?<!\d),/);
 	return trozos

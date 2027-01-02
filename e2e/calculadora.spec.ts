@@ -7,6 +7,7 @@ const zona = (page: Page, nombre: string) =>
 const casilla = (page: Page, nombre: string, fila: number, columna: number) =>
 	page.getByLabel(`${nombre}, fila ${fila}, columna ${columna}`, { exact: true });
 const formula = (page: Page, nombre: string) => page.getByLabel(`${nombre}, como en papel`);
+const linea = (page: Page) => page.getByLabel('Lo que quieres calcular');
 const boton = (donde: ReturnType<typeof zona>, nombre: string) =>
 	donde.getByRole('button', { name: nombre, exact: true });
 /** Cada resultado, el último primero. */
@@ -42,13 +43,84 @@ test('una matriz se invierte, y el resultado se vuelve a usar @telefono', async 
 	await cabe(page);
 
 	// Lo mismo otra vez no se repite, y con otros datos sí.
-	await page.getByRole('button', { name: 'Calcular', exact: true }).click();
+	await linea(page).fill('2A + 3B');
+	await linea(page).press('Enter');
 	await expect(resultado(page)).toContainText('2*A + 3*B');
-	await page.getByRole('button', { name: 'Calcular', exact: true }).click();
+	await linea(page).press('Enter');
 	await expect(page.getByRole('article')).toHaveCount(3);
 	await casilla(page, 'A', 1, 1).fill('1/2');
-	await page.getByRole('button', { name: 'Calcular', exact: true }).click();
+	await linea(page).press('Enter');
 	await expect(page.getByRole('article')).toHaveCount(4);
+});
+
+test('una línea para todo: dice qué es, y ofrece qué hacer @telefono', async ({ page }) => {
+	await abrir(page);
+	const ofertas = page.getByRole('group', { name: 'Qué se puede hacer' });
+	await page.getByRole('button', { name: 'x^2 - 5x = -6' }).click();
+	await expect(linea(page)).toBeFocused();
+	await expect(page.getByText('Una ecuación', { exact: true })).toBeVisible();
+	await expect(ofertas.getByRole('button')).toHaveText([
+		'Resolver',
+		'Dibujar de -5 a 5',
+		'Probar con 2'
+	]);
+	// Intro hace lo primero, en su área.
+	await linea(page).press('Enter');
+	await expect(resultado(page).getByRole('heading')).toHaveText('Solución de la ecuación 1');
+	await expect(page.getByRole('button', { name: 'Ecuaciones', exact: true })).toHaveAttribute(
+		'aria-pressed',
+		'true'
+	);
+	await cabe(page);
+
+	// Lo que se dice de las casillas de un botón queda en ellas.
+	await linea(page).fill('integral de x^2 de 0 a 3');
+	await ofertas.getByRole('button', { name: 'Integrar de 0 a 3' }).click();
+	await expect(resultado(page)).toContainText('integrate(f, (x, 0, 3))');
+	await expect(formula(page, 'f')).toHaveValue('x^2');
+
+	// Lo que se había escrito en el área se puede recuperar.
+	await formula(page, 'f').fill('x + 7');
+	await linea(page).fill('derivar cos x');
+	await linea(page).press('Enter');
+	await expect(formula(page, 'f')).toHaveValue('cos x');
+	await page.getByRole('button', { name: 'Deshacer' }).click();
+	await expect(formula(page, 'f')).toHaveValue('x + 7');
+
+	// Con dudas pregunta, y mientras tanto no calcula nada.
+	const cuantas = await page.getByRole('article').count();
+	await linea(page).fill('4, 8');
+	await expect(page.getByText('¿Qué es?')).toBeVisible();
+	await expect(ofertas).toHaveCount(0);
+	await linea(page).press('Enter');
+	await expect(page.getByRole('article')).toHaveCount(cuantas);
+	await page.getByRole('button', { name: 'Dos números: 4 y 8' }).click();
+	await ofertas.getByRole('button', { name: 'mcd y mcm' }).click();
+	await expect(resultado(page).getByRole('heading')).toHaveText('mcd y mcm de a y b');
+	await expect(formula(page, 'b')).toHaveValue('8');
+
+	// Lo que se pide y no se puede dice por qué, e Intro no hace otra cosa.
+	await linea(page).fill('inversa de 1 2 3; 4 5 6');
+	await expect(page.getByText('Hace falta una matriz cuadrada, y A es de 2 × 3.')).toBeVisible();
+	await linea(page).press('Enter');
+	await expect(page.getByRole('article')).toHaveCount(cuantas + 1);
+	await cabe(page);
+});
+
+test('en la línea se pega una tabla, y es una matriz', async ({ page }) => {
+	await abrir(page, 'Números');
+	await linea(page).evaluate((caja) => {
+		const portapapeles = new DataTransfer();
+		portapapeles.setData('text', '1\t0,5\n4\t5\n');
+		caja.dispatchEvent(
+			new ClipboardEvent('paste', { clipboardData: portapapeles, bubbles: true, cancelable: true })
+		);
+	});
+	await expect(linea(page)).toHaveValue('1 0,5; 4 5');
+	await expect(page.getByText('Una matriz de 2 × 2')).toBeVisible();
+	await linea(page).press('Enter');
+	await expect(resultado(page).getByRole('heading')).toHaveText('Inversa de A');
+	expect(await casillas(page, 'A')).toEqual(['1', '0,5', '4', '5']);
 });
 
 test('lo que no se puede se ve apagado, y dice por qué', async ({ page }) => {
@@ -62,7 +134,10 @@ test('lo que no se puede se ve apagado, y dice por qué', async ({ page }) => {
 		'Hace falta una matriz cuadrada, y A es de 2 × 3.'
 	);
 	await expect(page.getByRole('article')).toHaveCount(0);
+	await linea(page).fill('2A + 3B');
 	await expect(page.getByText('Para sumar o restar tienen que medir lo mismo')).toBeVisible();
+	await linea(page).press('Enter');
+	await expect(page.getByRole('article')).toHaveCount(0);
 	// Lo que se quita vuelve al agrandar, y el motivo desaparece.
 	await casilla(page, 'A', 1, 3).fill('9');
 	const quitar = A.getByRole('button', { name: 'Quitar una columna a A' });
@@ -263,6 +338,9 @@ test('la calculadora es accesible @telefono', async ({ page }) => {
 			expect(violations.map(({ id, nodes }) => [colorScheme, id, nodes[0]?.html])).toEqual([]);
 		}
 	};
+	await linea(page).fill('y = x^2');
+	await revisar();
+	await linea(page).fill('');
 	await page.getByText('Cómo se escribe').click();
 	await zona(page, 'A').getByRole('button', { name: 'Más', exact: true }).click();
 	await zona(page, 'A').getByRole('button', { name: 'Añadir una fila a A' }).click();

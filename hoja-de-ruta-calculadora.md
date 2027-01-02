@@ -4,7 +4,7 @@ Qué falta para hacer cuentas cada día sin pensar en el código, y por dónde v
 
 **Última actualización:** 1 de enero de 2027
 
-**Avance: 5 de 10** · Sigue la C6. Cómo es cada cosa está en [docs/calculadora.md](docs/calculadora.md)
+**Avance: 6 de 10** · Sigue la C7. Cómo es cada cosa está en [docs/calculadora.md](docs/calculadora.md)
 
 ## Para qué
 
@@ -75,7 +75,11 @@ Una puerta nueva, **Calculadora**, al lado de Aprender, Laboratorio y Consulta. 
   - [x] Ecuaciones: `x^2 - 5x = -6`, desigualdades y varias juntas, con las letras que elijas
   - [x] Números: factores, divisores, primos, otra base, restos, inversos, combinaciones y complejos
   - [x] Lo que `sympy` daba a medias o de más se corrige, y se dice
-- [ ] **C6. Una línea para todo.** Reconoce si es un número, una ecuación, una tabla… y ofrece lo que se puede hacer. Si hay dudas, pregunta
+- [x] **C6. Una línea para todo.** Reconoce si es un número, una ecuación, una tabla… y ofrece lo que se puede hacer. Si hay dudas, pregunta
+  - [x] Va arriba, y lo escrito queda en su área para seguir con ello
+  - [x] También se puede pedir con palabras: `derivar x^2`, `mcd de 48 y 18`
+  - [x] Con `4, 8` o `150 + 20%` pregunta, y no calcula hasta que eliges
+  - [x] Sustituye a la casilla de Matrices para escribir `2A + 3B`
 - [ ] **C7. «Ver todo», «Comprobar» y «Cómo se hace».** Lo que siempre se mira junto, de una vez. La misma cuenta por otro camino. Y el enlace a la ficha donde se construye ese algoritmo
 - [ ] **C8. Vectores, dentro de Matrices, y lo que falta en Fórmulas:** funciones a trozos, derivada implícita, productos y ecuaciones diferenciales
 - [ ] **C9. Datos y probabilidad**
@@ -114,6 +118,7 @@ Cada operación trae cuatro pruebas: un caso corriente, uno sin solución, uno c
 | Fecha | Cambio | Motivo |
 |---|---|---|
 | 1 ene 2027 | Lo que quedaba pasa de tres entregas a seis, de la C5 a la C10 | Lo pediste. Al hacerle 39 cuentas corrientes, 14 no salían, y casi siempre porque no eran ni una matriz ni una fórmula |
+| 1 ene 2027 | La línea también entiende el nombre de la operación, y Matrices pierde su casilla | Al escribir «lo que quieras calcular», lo natural es poner «derivar». Y dos casillas para `2A + 3B` eran una de más |
 | 1 ene 2027 | Una línea para todo va antes que las demás áreas | Con cuatro ya cuesta saber a cuál ir |
 | 1 ene 2027 | «Ver todo», «Comprobar» y «Cómo se hace» van en la C7, antes de Datos, Conjuntos y Redes | Sirven en todas las áreas. Es mejor hacerlas antes de tener siete |
 | 1 ene 2027 | La calculadora pasa a ser una pantalla propia, con dos datos a la vista y sus operaciones al lado | Lo pediste. Mejorar el cuaderno seguía obligando a pensar en código |

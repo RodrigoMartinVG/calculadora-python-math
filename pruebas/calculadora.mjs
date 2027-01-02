@@ -12,11 +12,12 @@ import {
 	letraPara
 } from '../src/lib/calculadora/calcular.ts';
 import { cuentaLibre } from '../src/lib/calculadora/matrices.ts';
+import { entender } from '../src/lib/calculadora/linea.ts';
 import { leer, leerRelaciones } from '../src/lib/calculadora/papel.ts';
 import { python } from './encender.mjs';
 import { Escritor } from '../src/lib/calculadora/escribir.ts';
 import { comoDato } from '../src/lib/calculadora/usar.ts';
-import { CASOS, PAPEL, RELACIONES } from './calculadora.casos.mjs';
+import { CASOS, LINEAS, PAPEL, RELACIONES } from './calculadora.casos.mjs';
 
 let fallos = 0;
 
@@ -25,9 +26,26 @@ const enVarias = (escrito) =>
 	leerRelaciones(escrito)
 		.map((una) => new Escritor().relacion(una))
 		.join(' | ');
+/** Lo que entiende la línea para todo: a qué área va cada cosa que puede ser, y qué se hace. */
+const enLinea = (escrito) => {
+	const { ideas, duda } = entender(escrito);
+	for (const { area, ofrece, campos = {} } of ideas)
+		for (const id of [...ofrece, ...Object.keys(campos)])
+			if (id !== 'libre' && !deArea(area).some((una) => una.id === id))
+				throw new Error(`no existe ${area}.${id}`);
+	const todas = ideas.map(({ area, escrito, libre, ofrece, campos }) => {
+		const datos = Object.values(escrito).map((d) =>
+			typeof d === 'string' ? d : d.map((fila) => fila.join(' ')).join('; ')
+		);
+		const dichos = Object.values(campos ?? {}).flatMap((suyos) => Object.values(suyos));
+		return [`${area}.${ofrece[0]}(${libre ?? datos.join(' | ')})`, ...dichos].join(' ');
+	});
+	return (duda ? '¿? ' : '') + todas.join(' o ');
+};
 const ESCRITAS = [
 	...Object.entries(PAPEL).map((una) => [...una, enUna]),
-	...Object.entries(RELACIONES).map((una) => [...una, enVarias])
+	...Object.entries(RELACIONES).map((una) => [...una, enVarias]),
+	...Object.entries(LINEAS).map((una) => [...una, enLinea])
 ];
 for (const [escrito, esperado, escribir] of ESCRITAS) {
 	let suyo;

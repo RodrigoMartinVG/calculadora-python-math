@@ -338,7 +338,7 @@ export const CON_UNA: Operacion[] = [
 	{
 		id: 'phi',
 		texto: 'φ de Euler',
-		busca: ['Función φ de Euler', 'totiente, primos con él'],
+		busca: ['Función φ de Euler', 'phi, totiente, primos con él'],
 		mas: true,
 		titulo: (d) => `φ de ${n(d)}`,
 		no: (d) => noEntero(d, 1n),

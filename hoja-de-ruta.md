@@ -11,10 +11,10 @@ El recorrido de Aprender está escrito entero. Lo que sigue son otras dos cosas,
 | Hoja | Para qué | Avance |
 |---|---|---|
 | **Aprender**, en esta misma | Aprender a programar con 91 algoritmos | 91 de 91 fichas, por revisar |
-| [**La calculadora**](hoja-de-ruta-calculadora.md) | Tener un resultado sin buscar cómo se escribe | 5 de 10 |
+| [**La calculadora**](hoja-de-ruta-calculadora.md) | Tener un resultado sin buscar cómo se escribe | 6 de 10 |
 | [**El tour de Python**](hoja-de-ruta-tour.md) | Python desde cero, en bloques cortos | 8 de 8 |
 
-**En qué orden:** el tour ya está entero. Ahora crece la calculadora: ya tiene Ecuaciones y Números, y sigue una línea para todo.
+**En qué orden:** el tour ya está entero. Ahora crece la calculadora: ya tiene Ecuaciones, Números y una línea para todo, y sigue «Ver todo». Al terminar, un repaso a fondo de toda la web, como lo pediste: usarla entera, y corregir lo que falle o no se entienda.
 
 - [x] [Entrega 39](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/52). **La portada y las hojas de ruta**
   - [x] Una hoja para la calculadora y otra para el tour, con su avance y cómo se usará cada pantalla
@@ -32,6 +32,7 @@ El recorrido de Aprender está escrito entero. Lo que sigue son otras dos cosas,
 - [x] [Entrega 49](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/62). **El tour: programas que crecen.** Es la T7. Funciones que reciben funciones, objetos propios y pruebas
 - [x] [Entrega 50](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/63). **El tour: diez páginas sueltas.** Es la T8, y con ella se acaba el tour: 78 páginas
 - [x] [Entrega 51](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/64). **La calculadora: Ecuaciones y Números.** Es la C5: resolver, dibujar y probar ecuaciones, y las cuentas de siempre con enteros, fracciones y complejos
+- [x] [Entrega 52](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/65). **La calculadora: una línea para todo.** Es la C6: se escribe lo que sea, dice qué es y ofrece qué hacer
 
 ## Bloque 4. Simular y analizar
 

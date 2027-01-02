@@ -126,6 +126,7 @@ export const PALABRAS: Record<string, string> = {
 	senh: 'sinh',
 	tgh: 'tanh',
 	ln: 'log',
+	logaritmo: 'log',
 	raiz: 'sqrt',
 	raíz: 'sqrt',
 	abs: 'Abs',

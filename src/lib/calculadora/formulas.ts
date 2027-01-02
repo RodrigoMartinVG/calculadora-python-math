@@ -488,10 +488,12 @@ const cuentaDeDos = (
 	signo: string,
 	titulo: string,
 	enunciado: (a: string, b: string) => string,
-	cuenta: string
+	cuenta: string,
+	busca: string
 ): Operacion => ({
 	id,
 	texto: signo,
+	busca: [`${busca} dos funciones`],
 	titulo: () => titulo,
 	no: (d) => (id === 'compuesta' ? sinLetras(d) : ''),
 	codigo: (d) => ySimple(cuenta.replace('x', variable(d.x)), 'h'),
@@ -502,24 +504,39 @@ const cuentaDeDos = (
 const pone = (texto: string) => `\\left(${texto}\\right)`;
 
 export const CON_DOS: Operacion[] = [
-	cuentaDeDos('suma', 'f + g', 'f más g', (a, b) => `${pone(a)} + ${pone(b)}`, 'f + g'),
-	cuentaDeDos('resta', 'f − g', 'f menos g', (a, b) => `${pone(a)} - ${pone(b)}`, 'f - g'),
-	cuentaDeDos('producto', 'f · g', 'f por g', (a, b) => `${pone(a)} \\cdot ${pone(b)}`, 'f*g'),
-	cuentaDeDos('division', 'f / g', 'f entre g', (a, b) => `\\frac{${a}}{${b}}`, 'f/g'),
+	cuentaDeDos('suma', 'f + g', 'f más g', (a, b) => `${pone(a)} + ${pone(b)}`, 'f + g', 'Sumar'),
+	cuentaDeDos(
+		'resta',
+		'f − g',
+		'f menos g',
+		(a, b) => `${pone(a)} - ${pone(b)}`,
+		'f - g',
+		'Restar'
+	),
+	cuentaDeDos(
+		'producto',
+		'f · g',
+		'f por g',
+		(a, b) => `${pone(a)} \\cdot ${pone(b)}`,
+		'f*g',
+		'Multiplicar'
+	),
+	cuentaDeDos('division', 'f / g', 'f entre g', (a, b) => `\\frac{${a}}{${b}}`, 'f/g', 'Dividir'),
 	{
 		...cuentaDeDos(
 			'compuesta',
 			'f(g(x))',
 			'f de g',
 			(a, b) => `f\\left(g\\right),\\; f = ${a},\\; g = ${b}`,
-			'f.subs(x, g)'
+			'f.subs(x, g)',
+			'Componer'
 		),
 		busca: ['Componer dos funciones', 'composición']
 	},
 	{
 		id: 'iguales',
 		texto: '¿f = g?',
-		busca: ['Saber si dos fórmulas son iguales', 'identidad'],
+		busca: ['Saber si dos fórmulas son iguales', 'identidad, comparar'],
 		titulo: () => '¿Son iguales f y g?',
 		codigo(d) {
 			const resta = 'resta = simplify(f - g)';
@@ -557,6 +574,7 @@ export const CON_DOS: Operacion[] = [
 	{
 		id: 'dibujar_las_dos',
 		texto: 'Dibujar',
+		busca: ['Dibujar dos funciones', 'gráfica, juntas'],
 		campos: [
 			{ id: 'a', antes: 'de', de: '-5' },
 			{ id: 'b', antes: 'a', de: '5' }

@@ -8,17 +8,26 @@ import {
 	leerCampos,
 	leerDatos,
 	letraPara,
+	rotulo,
 	type Area
 } from './calcular.ts';
-import { EJEMPLOS, type Calculos, type Cuenta, type Entrada } from './guardado.ts';
+import { latex, latexDe } from './escribir.ts';
+import {
+	alEmpezar,
+	EJEMPLOS,
+	MAX_LADO,
+	type Calculos,
+	type Cuenta,
+	type Entrada
+} from './guardado.ts';
+import { entender, type Entendida, type Idea } from './linea.ts';
 import { cuentaLibre } from './matrices.ts';
-import { frase, type Datos, type Operacion } from './operacion.ts';
+import { enLatex, enumerar, frase, type Campo, type Datos, type Operacion } from './operacion.ts';
 import { Ilegible, ladosDe, leer, letras } from './papel.ts';
 import type { Dato } from './usar.ts';
 
 /** Un cuaderno que crece solo acaba por no poder abrirse. */
 export const TOPE = 50;
-export const MAX_LADO = 12;
 const DETENIDA = 'La detuviste antes de que terminara.';
 
 /** Lo que se entendió de lo escrito, o por qué no se entiende. */
@@ -31,6 +40,19 @@ export function intentar<T>(hacer: () => T): Leido<T> {
 		throw error;
 	}
 }
+
+/** Un botón de la línea para todo. Sin operación, es la cuenta con las dos matrices. */
+export interface Oferta {
+	texto: string;
+	operacion: Operacion | null;
+	idea: Idea;
+}
+/** Cuántas se ofrecen. Las demás están en su área. */
+const OFERTAS = 5;
+
+/** «Integrar de 0 a 1»: así no suena igual que «Integrar». */
+export const conCampos = ({ texto, campos = [] }: Operacion, suyo: (campo: Campo) => string) =>
+	[texto, ...campos.flatMap((campo) => [campo.antes, suyo(campo)])].filter(Boolean).join(' ');
 
 /** La operación y sus datos, a partir de lo que se escribió. Lanza `Ilegible` si no se entiende. */
 function leerEntrada(
@@ -58,6 +80,8 @@ class Calculadora {
 
 	/** El Python de antes de la primera cuenta, cuando aún no hay cuaderno. */
 	#suelta: Sesion | null = null;
+	/** Lo que puso la línea en cada dato. Lo demás lo escribió quien la usa. */
+	#deLinea: Record<string, string> = {};
 	/** Cambia al detener: lo que estaba a medias ya no se anota. */
 	#tanda = 0;
 	/** Las filas y columnas que se quitaron, por si se vuelven a poner. */
@@ -93,6 +117,123 @@ class Calculadora {
 	señalar(area: Area, operacion: string) {
 		this.verArea(area);
 		this.pedida = { operacion, nombre: AREAS[area].nombres[0] };
+	}
+
+	/* ---------- La línea para todo ---------- */
+
+	#linea = $state('');
+	/** Cuál de las cosas que puede ser, si se ha elegido. */
+	elegida = $state<number | null>(null);
+	get linea() {
+		return this.#linea;
+	}
+	set linea(texto: string) {
+		this.#linea = texto;
+		this.elegida = null;
+	}
+	/** Lo que se ha entendido, o por qué no. Nada, si está vacía. */
+	leida: Leido<Entendida> | null = $derived(
+		this.#linea.trim() ? intentar(() => entender(this.#linea)) : null
+	);
+	/** La que vale: la que se eligió, o la primera si no hay dudas. */
+	idea: Idea | null = $derived.by(() => {
+		const { ideas = [], duda } = this.leida?.bien ?? {};
+		return ideas[this.elegida ?? (duda ? -1 : 0)] ?? null;
+	});
+	#datosDe({ area, escrito, libre }: Idea) {
+		if (libre === undefined) return escrito;
+		return Object.fromEntries(AREAS[area].nombres.map((nombre) => [nombre, this.matriz(nombre)]));
+	}
+	/** Cada operación que se le ofrece, con lo que lleva su botón y por qué no se puede, si no se puede. */
+	#posibles = $derived.by(() => {
+		const { idea } = this;
+		if (!idea) return [];
+		const { area, libre, campos: dichos = {} } = idea;
+		const datos = this.#datosDe(idea);
+		const nombres = Object.keys(datos);
+		const lado = nombres.length > 1 ? 'dos' : nombres[0]!;
+		const suyas: Operacion[] = nombres.length > 1 ? AREAS[area].CON_DOS : AREAS[area].CON_UNA;
+		const mirar = (operacion: Operacion | null) => {
+			const campos = Object.fromEntries(
+				(operacion?.campos ?? []).map(({ id, de }) => [
+					id,
+					dichos[operacion!.id]?.[id] ?? this.campo(lado, operacion!.id, id, de)
+				])
+			);
+			const leida = intentar(() =>
+				leerEntrada(area, {
+					operacion: operacion?.id ?? 'libre',
+					datos,
+					campos,
+					x: letraPara(area, datos),
+					...(operacion ? {} : { libre })
+				})
+			);
+			return {
+				texto: operacion ? conCampos(operacion, ({ id }) => campos[id]!) : 'Calcular',
+				operacion,
+				idea,
+				no: leida.bien ? (leida.bien.operacion.no?.(leida.bien.datos) ?? '') : leida.fallo
+			};
+		};
+		if (libre !== undefined) return [mirar(null)];
+		return idea.ofrece.flatMap((id) => suyas.filter((una) => una.id === id)).map(mirar);
+	});
+	/** Lo que se puede hacer con ella. */
+	ofertas: Oferta[] = $derived(this.#posibles.filter(({ no }) => !no).slice(0, OFERTAS));
+	/** Por qué no se puede lo que se ha pedido, o la cuenta con las matrices. */
+	noSePuede = $derived(
+		this.#posibles.find(({ operacion }) => !operacion || operacion.id === this.idea?.pedida)?.no ??
+			''
+	);
+	/** Lo entendido, como en un libro. */
+	formulaDe(idea: Idea) {
+		if (idea.libre !== undefined) return latex(leer(idea.libre, { matrices: ['A', 'B'] }));
+		const { matrices, formulas, ecuaciones } = leerDatos(idea.area, idea.escrito, '');
+		return [
+			...matrices.map(enLatex),
+			...formulas.map(({ nodo }) => latex(nodo)),
+			...ecuaciones.map(({ relaciones }) => latexDe(relaciones))
+		].join(',\\quad ');
+	}
+	/** Pone lo escrito en su área y hace la cuenta. Lo que había se puede recuperar. */
+	hacerOferta({ operacion, idea }: Oferta) {
+		const { area, escrito, libre, campos = {} } = idea;
+		const nombres = Object.keys(this.#datosDe(idea));
+		const quitados = Object.keys(escrito).filter((nombre) => this.#esPropio(nombre, escrito));
+		const antes = $state.snapshot(this.#calculos);
+		for (const [nombre, dato] of Object.entries(escrito)) {
+			if (typeof dato === 'string') this.ponerFormula(nombre, dato);
+			else this.ponerMatriz(nombre, dato);
+			this.#deLinea[nombre] = JSON.stringify(dato);
+		}
+		if (libre !== undefined) this.libre = libre;
+		const lado = nombres.length > 1 ? 'dos' : nombres[0]!;
+		for (const [id, suyos] of Object.entries(campos))
+			for (const [campo, valor] of Object.entries(suyos)) this.ponerCampo(lado, id, campo, valor);
+		this.verArea(area);
+		this.hacer(operacion, nombres);
+		if (quitados.length)
+			this.aviso = {
+				texto: `En ${AREAS[area].texto} había otra cosa en ${enumerar(quitados.map(rotulo))}.`,
+				devolver: () =>
+					almacen.cambiarCalculos((c) => {
+						for (const nombre of quitados)
+							if (area === 'matrices') c.matrices[nombre] = antes.matrices[nombre]!;
+							else c.formulas[nombre] = antes.formulas[nombre]!;
+					})
+			};
+	}
+	/** Si lo que hay en un dato lo escribió quien lo usa, y no es lo que se va a poner. */
+	#esPropio(nombre: string, escrito: Idea['escrito']) {
+		const suyo = JSON.stringify(
+			typeof escrito[nombre] === 'string' ? this.#calculos.formulas[nombre] : this.matriz(nombre)
+		);
+		const ejemplo = JSON.stringify(EJEMPLOS[nombre] ?? alEmpezar().matrices[nombre]);
+		return (
+			suyo !== undefined &&
+			![ejemplo, this.#deLinea[nombre], JSON.stringify(escrito[nombre])].includes(suyo)
+		);
 	}
 
 	/* ---------- Los datos ---------- */

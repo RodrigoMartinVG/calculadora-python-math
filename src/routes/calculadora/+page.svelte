@@ -15,7 +15,7 @@
 	import Buscadas from '#lib/calculadora/Buscadas.svelte';
 	import { Escritor, latex, latexDe } from '#lib/calculadora/escribir.ts';
 	import type { Operacion } from '#lib/calculadora/operacion.ts';
-	import { leer } from '#lib/calculadora/papel.ts';
+	import Linea from '#lib/calculadora/Linea.svelte';
 	import Resultado from '#lib/calculadora/Resultado.svelte';
 	import Menu from '#lib/componentes/Menu.svelte';
 	import { mesa } from '#lib/laboratorio.svelte.ts';
@@ -35,13 +35,6 @@
 	const conDos = $derived<Operacion[]>(AREAS[area].CON_DOS);
 
 	/** Cómo se ve y cómo queda en Python lo que se ha escrito. */
-	const entender = (texto: string, matrices: string[] = []) =>
-		intentar(() => {
-			if (!texto.trim()) return { latex: '', python: '' };
-			const nodo = leer(texto, { matrices });
-			return { latex: latex(nodo), python: new Escritor().escribir(nodo) };
-		});
-	/** Lo mismo, con lo que hay en una línea de esta área. */
 	const entenderDato = (nombre: string) =>
 		intentar(() => {
 			const texto = calculadora.formula(nombre);
@@ -57,8 +50,6 @@
 				python: suya.relaciones.map((una) => new Escritor().relacion(una)).join(', ')
 			};
 		});
-	const libre = $derived(entender(calculadora.libre, [...AREAS.matrices.nombres]));
-	const noLibre = $derived(libre.fallo ?? calculadora.porQueNo(null, [...AREAS.matrices.nombres]));
 
 	const ultima = $derived(calculadora.cuentas[0]);
 	/** Lo que oye quien no ve la pantalla. */
@@ -82,24 +73,23 @@
 
 <div class="arriba">
 	<h1>Calculadora</h1>
-	<!-- Antes de abrir no se sabe en cuál se estaba, y pulsar no haría nada. -->
-	{#if almacen.abierto}
-		<div class="areas" role="group" aria-label="Área">
-			{#each Object.entries(AREAS) as [id, { texto }] (id)}
-				<button
-					type="button"
-					aria-pressed={area === id}
-					onclick={() => calculadora.verArea(id as Area)}
-				>
-					{texto}
-				</button>
-			{/each}
-		</div>
-	{/if}
 	<p class="nota">Escribe como en papel. Cada resultado trae su Python.</p>
 </div>
 
+<!-- Antes de abrir no se sabe en qué área se estaba, y pulsar no haría nada. -->
 {#if almacen.abierto}
+	<Linea />
+	<div class="areas" role="group" aria-label="Área">
+		{#each Object.entries(AREAS) as [id, { texto }] (id)}
+			<button
+				type="button"
+				aria-pressed={area === id}
+				onclick={() => calculadora.verArea(id as Area)}
+			>
+				{texto}
+			</button>
+		{/each}
+	</div>
 	{#if almacen.lleno}
 		<p class="aviso" role="alert">
 			No queda sitio en el navegador, y lo último que hiciste no está guardado. Quita resultados o
@@ -148,7 +138,7 @@
 						>
 							<button
 								type="button"
-								class={{ principal: nombre === uno }}
+								class={{ principal: nombre === uno && !calculadora.idea }}
 								disabled={!!calculadora.porQueNo(primera, [nombre])}
 								onclick={() => calculadora.hacer(primera, [nombre])}
 							>
@@ -170,29 +160,6 @@
 			</button>
 		</section>
 	</div>
-	{#if area === 'matrices'}
-		<section class="libre" aria-labelledby="cuenta-libre">
-			<h2 id="cuenta-libre">O escribe la cuenta entera</h2>
-			<Escrita
-				etiqueta="Una cuenta con A y B"
-				texto={calculadora.libre}
-				alEscribir={(texto) => (calculadora.libre = texto)}
-				alAceptar={() => calculadora.hacer(null, [...NOMBRES])}
-				ejemplo="Por ejemplo, 2A + 3B"
-				{...libre.bien}
-				fallo={calculadora.libre.trim() ? noLibre : ''}
-			>
-				<button
-					type="button"
-					class="principal"
-					disabled={!!noLibre}
-					onclick={() => calculadora.hacer(null, [...NOMBRES])}
-				>
-					Calcular
-				</button>
-			</Escrita>
-		</section>
-	{/if}
 	<ComoSeEscribe {area} />
 
 	<section class="resultados" aria-labelledby="resultados">
@@ -266,6 +233,9 @@
 	}
 	.areas {
 		display: flex;
+		width: max-content;
+		max-width: 100%;
+		margin-bottom: 1rem;
 		padding: 3px;
 		background: var(--lado);
 		border: 1px solid var(--linea);
@@ -323,8 +293,7 @@
 		padding: 0 0.35rem;
 		font-size: 0.875rem;
 	}
-	.dos h2,
-	.libre h2 {
+	.dos h2 {
 		margin-bottom: 0.6rem;
 		font: 500 0.8125rem/1.3 var(--letra);
 		letter-spacing: 0;
@@ -340,9 +309,6 @@
 		padding: 0;
 		font-size: 0.875rem;
 		text-align: left;
-	}
-	.libre {
-		margin-top: 1.25rem;
 	}
 	.resultados {
 		margin-top: 2rem;
@@ -400,6 +366,7 @@
 		/* Que quepan todas: si no, unas debajo de otras. */
 		.areas {
 			flex-wrap: wrap;
+			width: auto;
 		}
 		.areas button {
 			flex: 1;

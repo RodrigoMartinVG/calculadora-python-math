@@ -1,0 +1,527 @@
+/**
+ * La línea para todo: qué es lo que se ha escrito, a qué área va y qué se puede hacer con ello. Si
+ * puede ser varias cosas, las da todas. No adivina: con dudas de verdad, lo dice.
+ */
+import { buscarEn, type Buscable } from '#lib/consulta/buscar.ts';
+import { parecidas, raiz, trocear } from '#lib/consulta/palabras.ts';
+import { AREAS, leerDatos, type Area } from './calcular.ts';
+import { MAX_LADO } from './guardado.ts';
+import { enumerar, type Operacion } from './operacion.ts';
+import { PALABRAS, FUNCIONES } from './palabras.ts';
+import { Ilegible, leer, letras, partir } from './papel.ts';
+import { valor } from './numeros.ts';
+
+/** Una de las cosas que puede ser lo escrito. */
+export interface Idea {
+	/** «Una ecuación», «Una matriz de 2 × 2». */
+	que: string;
+	area: Area;
+	/** Lo que va en cada dato de su área. */
+	escrito: Record<string, string | string[][]>;
+	/** Una cuenta con las matrices que ya hay en la pantalla. */
+	libre?: string;
+	/** Lo que se ofrece. Lo primero es lo que hace Intro. */
+	ofrece: string[];
+	/** La operación que se ha pedido con palabras. */
+	pedida?: string;
+	/** Lo que se ha dicho de las casillas de un botón: `{integral: {a: '0', b: '1'}}`. */
+	campos?: Record<string, Record<string, string>>;
+}
+export interface Entendida {
+	ideas: Idea[];
+	/** No se puede saber cuál es: hay que preguntar. */
+	duda?: boolean;
+}
+
+/* ---------- Lo que es cada cosa ---------- */
+
+const OFRECE = {
+	entero: ['factores', 'divisores', 'primo', 'base', 'decimales'],
+	numero: ['calcular', 'decimales', 'factores', 'complejo'],
+	funcion: ['simplificar', 'derivar', 'integrar', 'ceros', 'dibujar'],
+	ecuacion: ['resolver', 'dibujar', 'probar'],
+	matriz: ['inversa', 'determinante', 'autovalores', 'rango', 'escalonada', 'traspuesta'],
+	dosNumeros: ['mcd', 'resto', 'elegir', 'mayor'],
+	dosFunciones: ['iguales', 'dibujar_las_dos', 'producto', 'compuesta']
+};
+const conLetras = (suyas: string[]) => enumerar(suyas.map((letra) => letra.replace('_', '')));
+
+/** Un número o una función. Lanza `Ilegible` si no lo es. */
+function una(escrita: string): Idea {
+	const texto = escrita.trim();
+	const nodo = leer(texto);
+	const suyas = letras(nodo);
+	if (suyas.length)
+		return {
+			que: `Una función de ${conLetras(suyas)}`,
+			area: 'formulas',
+			escrito: { f: texto },
+			ofrece: OFRECE.funcion
+		};
+	const suelto = /^\s*[-−]?\d+\s*$/.test(texto);
+	const entero = valor(nodo)?.[1] === 1n;
+	return {
+		que: entero && suelto ? 'Un número entero' : 'Un número',
+		area: 'numeros',
+		escrito: { a: texto },
+		// De 360 ya se sabe cuánto da. De 2^100, no.
+		ofrece: suelto ? OFRECE.entero : OFRECE.numero
+	};
+}
+function dos(uno: string, otro: string): Idea {
+	const ideas = [una(uno), una(otro)];
+	const numeros = ideas.every(({ area }) => area === 'numeros');
+	[uno, otro] = [uno.trim(), otro.trim()];
+	return numeros
+		? {
+				que: 'Dos números',
+				area: 'numeros',
+				escrito: { a: uno, b: otro },
+				ofrece: OFRECE.dosNumeros
+			}
+		: {
+				que: 'Dos funciones',
+				area: 'formulas',
+				escrito: { f: uno, g: otro },
+				ofrece: OFRECE.dosFunciones
+			};
+}
+function matriz(filas: string[][]): Idea {
+	const ancho = filas[0]!.length;
+	const mal = filas.findIndex((fila) => fila.length !== ancho);
+	if (mal > 0)
+		throw new Ilegible(
+			`La primera fila tiene ${cuantas(ancho)}, y la ${mal + 1}, ${cuantas(filas[mal]!.length)}. ` +
+				'Dentro de una casilla no van espacios.'
+		);
+	if (Math.max(filas.length, ancho) > MAX_LADO)
+		throw new Ilegible(
+			`En una matriz caben ${MAX_LADO} filas y ${MAX_LADO} columnas, y aquí hay ${filas.length} × ${ancho}.`
+		);
+	leerDatos('matrices', { A: filas }, '');
+	return {
+		que:
+			ancho === 1 ? `Una columna de ${filas.length}` : `Una matriz de ${filas.length} × ${ancho}`,
+		area: 'matrices',
+		escrito: { A: filas },
+		ofrece: OFRECE.matriz
+	};
+}
+const cuantas = (n: number) => `${n} ${n === 1 ? 'casilla' : 'casillas'}`;
+
+function ecuacion(texto: string): Idea {
+	const { ecuaciones } = leerDatos('ecuaciones', { ecuacion_1: texto }, '');
+	const { relaciones } = ecuaciones[0]!;
+	const iguales = relaciones.every(({ signo }) => signo === '=');
+	const suyas = letras(...relaciones.flatMap(({ a, b }) => [a, b]));
+	// 1 < x < 3 son dos, pero se escribe como una.
+	const cosas = partir(texto, /[;\n]|,\s/).signos.length ? relaciones.length : 1;
+	return {
+		que: !suyas.length
+			? 'Algo que es verdad o no'
+			: cosas > 1
+				? `${CUANTAS[cosas] ?? cosas} ${iguales ? 'ecuaciones' : 'condiciones'} a la vez`
+				: iguales
+					? 'Una ecuación'
+					: 'Una desigualdad',
+		area: 'ecuaciones',
+		escrito: { ecuacion_1: texto },
+		ofrece: OFRECE.ecuacion
+	};
+}
+const CUANTAS: Record<number, string> = { 2: 'Dos', 3: 'Tres', 4: 'Cuatro' };
+
+/** Lo primero que se entienda. Si nada, lo que dijo lo último. */
+function laQueValga(...formas: (() => Idea)[]) {
+	return formas.flatMap((forma) => {
+		try {
+			return [forma()];
+		} catch (error) {
+			if (error instanceof Ilegible) return [];
+			throw error;
+		}
+	});
+}
+
+/* ---------- Lo escrito, sin palabras ---------- */
+
+const NUMERO = /^[-−+]?(?:\d+(?:[.,]\d+)?|\d+\/\d+)$/;
+const COMPARA = /[=<>≤≥≠]/;
+
+/** Las filas de una tabla: `2 1; 5 3`, `[[2, 1], [5, 3]]` o lo que se pega de una hoja de cálculo. */
+function enFilas(texto: string): string[][] {
+	const python = texto.replace(/\s+/g, '').match(/^\[(\[.*\])\]$/)?.[1];
+	if (python)
+		return python
+			.slice(1, -1)
+			.split(/\],\[/)
+			.map((fila) => fila.split(','));
+	const limpio = texto.trim().replace(/^\[([^[\]]*)\]$/, '$1');
+	if (/\t/.test(limpio))
+		return limpio
+			.split(/\r?\n|;/)
+			.filter((fila) => fila.trim())
+			.map((fila) => fila.split('\t').map((casilla) => casilla.trim()));
+	const filas = partir(limpio, /;|\r?\n/).trozos.filter((fila) => fila.trim());
+	return filas.map((fila) => {
+		const suya = fila.trim();
+		// Con comas y espacios, separan las comas. Si no, los espacios.
+		if (/,\s/.test(suya)) return partir(suya, /,\s+/).trozos;
+		if (/\s/.test(suya)) return partir(suya, /\s+/).trozos;
+		return /^[^,]+,[^,]+$/.test(suya) && NUMERO.test(suya) ? [suya] : partir(suya, /,/).trozos;
+	});
+}
+
+/** Lo que tiene varias partes: dos números, una lista o una matriz. */
+function varias(texto: string): Entendida {
+	const partes = partir(texto, /;|\r?\n/).trozos.filter((parte) => parte.trim());
+	// 1,2; 3,4: dos decimales, o una matriz con comas.
+	const pareja = /^\s*\d+,\d+\s*$/;
+	if (partes.length > 1 && !/\t/.test(texto) && partes.every((parte) => pareja.test(parte))) {
+		const conComas = matriz(partes.map((parte) => parte.trim().split(',')));
+		const conDecimales = laQueValga(() =>
+			partes.length === 2
+				? dos(partes[0]!, partes[1]!)
+				: matriz(partes.map((parte) => [parte.trim()]))
+		);
+		return {
+			ideas: [
+				{
+					...conDecimales[0]!,
+					que: `${conDecimales[0]!.que}: ${enumerar(partes.map((p) => p.trim()))}`
+				},
+				conComas
+			],
+			duda: true
+		};
+	}
+	const deTabla = /\t|^\s*\[/.test(texto);
+	const sueltas = partes.length === 1 ? enFilas(texto)[0]! : partes;
+	const filas = enFilas(texto);
+	// Una fila suelta de números es una lista, y se pone de pie.
+	const tabla = laQueValga(() =>
+		matriz(filas.length === 1 && !/\t/.test(texto) ? filas[0]!.map((uno) => [uno]) : filas)
+	);
+	const pares = laQueValga(
+		...(sueltas.length === 2 && !deTabla ? [() => dos(sueltas[0]!, sueltas[1]!)] : [])
+	);
+	// Cada parte es una sola cosa: son dos. Si no, es una tabla.
+	const ideas =
+		filas[0]!.length === 1 || filas.length === 1 ? [...pares, ...tabla] : [...tabla, ...pares];
+	// Nada: lo que dice la matriz es lo que más ayuda.
+	return { ideas: ideas.length ? ideas : [matriz(filas)] };
+}
+
+/** Lo que no se puede leer de una sola forma, y las que tiene. */
+function dudosa(texto: string): Entendida | null {
+	const elegir = (...formas: [que: string, escrito: string][]): Entendida => ({
+		ideas: formas.map(([que, escrito]) => ({ ...una(escrito), que })),
+		duda: true
+	});
+	const coma = /^\s*(\d+),\s+(\d+)\s*$/.exec(texto);
+	if (coma)
+		return {
+			ideas: [
+				{ ...una(`${coma[1]},${coma[2]}`), que: `El número ${coma[1]},${coma[2]}` },
+				{ ...dos(coma[1]!, coma[2]!), que: `Dos números: ${coma[1]} y ${coma[2]}` }
+			],
+			duda: true
+		};
+	const mixto = /^\s*(\d+)\s+(\d+)\/(\d+)\s*$/.exec(texto);
+	if (mixto) {
+		const [, entero, a, b] = mixto;
+		return {
+			ideas: [
+				...elegir([`${entero} y ${a}/${b}, sumados`, `${entero} + ${a}/${b}`]).ideas,
+				{ ...dos(entero!, `${a}/${b}`), que: `Dos números: ${entero} y ${a}/${b}` }
+			],
+			duda: true
+		};
+	}
+	const resto = /^\s*(\d+)\s*%\s*(\d+)\s*$/.exec(texto);
+	if (resto)
+		return elegir(
+			[`El resto de ${resto[1]} entre ${resto[2]}`, `${resto[1]} mod ${resto[2]}`],
+			[`El ${resto[1]} % de ${resto[2]}`, `${resto[1]}% de ${resto[2]}`]
+		);
+	const tanto = /^\s*([\d.,]+)\s*([+\-−])\s*([\d.,]+)\s*%\s*$/.exec(texto);
+	if (tanto) {
+		const [, total, signo, cuanto] = tanto;
+		return elegir(
+			[
+				`${total}, y un ${cuanto} % ${signo === '+' ? 'más' : 'menos'}`,
+				`${total} ${signo} ${cuanto}% de ${total}`
+			],
+			[`${total} ${signo} ${cuanto}/100`, `${total} ${signo} ${cuanto}/100`]
+		);
+	}
+	return null;
+}
+
+/** Lo que es un texto sin palabras de más. Lanza `Ilegible` con lo que le pasa. */
+function sinPalabras(escrito: string): Entendida {
+	// «2 + 3 =», como en una calculadora.
+	const texto = escrito.trim().replace(/^([^=<>≤≥≠]+[^=<>!≤≥≠\s])\s*=$/, '$1');
+	const deDuda = dudosa(texto);
+	if (deDuda) return deDuda;
+	// «A = 2 1; 5 3». El nombre sobra.
+	const tabla = /^\p{Lu}\s*=\s*([^=]+)$/u.exec(texto)?.[1] ?? texto;
+	if (/[\t\n]/.test(tabla.trim()) || /^\s*\[.*\]\s*$/.test(tabla)) return varias(tabla);
+	if (tabla !== texto && /;|\d\s+[-−]?\d/.test(tabla)) return varias(tabla);
+
+	if (COMPARA.test(texto)) {
+		const definida = /^\s*(?:(\p{L})\s*\(\s*\p{L}\s*\)|(y))\s*=\s*([^=<>≤≥≠;]+)$/u.exec(texto);
+		if (!definida) return { ideas: [ecuacion(texto)] };
+		const [, , y, suya] = definida;
+		// f(x) = x² solo puede ser una función. Con y = x², lo más corriente.
+		const ideas = laQueValga(() => una(suya!));
+		const funcion = ideas.filter(({ area }) => area === 'formulas');
+		const esDeY = y && letras(leer(suya!)).includes('y');
+		if (!y) return { ideas: [una(suya!)] };
+		return { ideas: [...(esDeY ? [] : funcion), ecuacion(texto)] };
+	}
+	if (partir(texto, /;/).signos.length) return varias(texto);
+	// Un punto, (1, 2).
+	const punto = /^\(([^()]*,[^()]*)\)$/.exec(texto)?.[1];
+	if (punto) return varias(`[${punto}]`);
+	const yOtro = /^(.+)\s+y\s+(.+)$/.exec(texto);
+	const losDos = laQueValga(() => {
+		if (!yOtro) throw new Ilegible();
+		const suyos = dos(yOtro[1]!, yOtro[2]!);
+		if (suyos.area !== 'numeros') throw new Ilegible();
+		return suyos;
+	});
+	// Con A y B, las matrices que hay en la pantalla.
+	const conMatrices = laQueValga(() => {
+		if (!/(?<!\p{L})[AB](?!\p{L})|(?<!\p{L})(?:det|tr)\b/u.test(texto)) throw new Ilegible();
+		const nodo = leer(texto, { matrices: ['A', 'B'] });
+		if (letras(nodo).length) throw new Ilegible();
+		return {
+			que: 'Una cuenta con las matrices A y B',
+			area: 'matrices',
+			escrito: {},
+			libre: texto.trim(),
+			ofrece: ['libre']
+		};
+	});
+	const suelta = laQueValga(() => una(texto));
+	if (conMatrices.length || suelta.length) return { ideas: [...losDos, ...conMatrices, ...suelta] };
+	// Números seguidos, con espacios o con comas.
+	const trozos = enFilas(texto)[0]!;
+	if (trozos.length > 1 && trozos.every((trozo) => NUMERO.test(trozo))) return varias(texto);
+	if (/,\s/.test(texto) && trozos.length > 1) return varias(texto);
+	return { ideas: [una(texto)] };
+}
+
+/* ---------- Con palabras: «derivar x^2» ---------- */
+
+const ENLACES = new Set(
+	`de del la las el los un una unos unas en es si que cual cuales cuanto cuantos cuantas como entre
+	con por al para son se calcular calcula calculo halla hallar dame funcion formula numero numeros
+	ecuacion ecuaciones matriz polinomio`.split(/\s+/)
+);
+const BASES: Record<string, string> = { binario: '2', octal: '8', hexadecimal: '16' };
+const sinTildes = (texto: string) =>
+	texto
+		.toLowerCase()
+		.normalize('NFD')
+		.replace(/[\u0300-\u036f]/g, '');
+
+/** Cada operación, como la entiende el buscador. */
+export const buscables = (area: Area, operaciones: readonly Operacion[]) =>
+	operaciones.flatMap(({ id, busca }) =>
+		busca ? [{ id, area, texto: busca[0], claves: busca[1] ?? '', que: 'Calculadora', de: '' }] : []
+	);
+type DeBusca = Buscable & { id: string; area: Area };
+
+/** Las palabras de los dos lados, y lo que queda en medio. */
+function separarPalabras(texto: string) {
+	const limpio = texto.trim().replace(/^¿\s*|\s*\?$/g, '');
+	const trozos = limpio.split(/\s+/);
+	const esPalabra = (trozo: string, sigue?: string) => {
+		const suyo = sinTildes(trozo);
+		if (!/^\p{L}{2,}$/u.test(trozo)) return false;
+		if (ENLACES.has(suyo)) return true;
+		// «mcd de 48 y 18» pide una operación. «sin x» es una función.
+		if (!(trozo in PALABRAS) || sigue === 'de') return true;
+		// Ni «mcm 4 6», que así no es una función.
+		const [minimo] = FUNCIONES[PALABRAS[trozo]!] ?? [1];
+		return minimo > 1 && !!sigue && !sigue.startsWith('(');
+	};
+	let desde = 0;
+	while (desde < trozos.length && esPalabra(trozos[desde]!, trozos[desde + 1])) desde++;
+	let hasta = trozos.length;
+	while (hasta > desde && esPalabra(trozos[hasta - 1]!)) hasta--;
+	return {
+		palabras: [...trozos.slice(0, desde), ...trozos.slice(hasta)],
+		medio: trozos.slice(desde, hasta).join(' ')
+	};
+}
+
+/** Lo que se dice de las casillas, al final: «de 0 a 1», «en 3», «cuando x tiende a 0». */
+const DE_A = /^(.+?)\s+(?:de|desde|entre)\s+(\S.*?)\s+(?:a|hasta|y)\s+(\S.*)$/;
+const EN =
+	/^(.+?)\s+(?:en|hasta|cerca de|cuando\s+\p{L}\s*(?:tiende\s+a|va\s+a|->|→)|para\s+\p{L}\s*=|con\s+\p{L}\s*=)\s*(\S.*)$/u;
+const ENTRE_DOS = /^(.+?)\s+(?:y|e|en|entre|con|m[oó]dulo|sobre)\s+(.+)$/;
+
+interface Forma {
+	texto: string;
+	datos: string[];
+	pareja?: boolean;
+}
+function formasDe(medio: string): Forma[] {
+	const formas: Forma[] = [];
+	const tramo = DE_A.exec(medio);
+	if (tramo) formas.push({ texto: tramo[1]!, datos: [tramo[2]!, tramo[3]!] });
+	const punto = EN.exec(medio);
+	if (punto) formas.push({ texto: punto[1]!, datos: [punto[2]!] });
+	const par = ENTRE_DOS.exec(medio);
+	// «x y z» es un producto. Solo se parte si se pide algo que se hace con dos.
+	if (par && laQueValga(() => dos(par[1]!, par[2]!)).length)
+		formas.push({ texto: `${par[1]}; ${par[2]}`, datos: [], pareja: true });
+	formas.push({ texto: medio, datos: [] });
+	return formas;
+}
+
+/** «Máximo» está en «máximo común divisor», y no es lo que se pide con él. */
+const DIRECTAS: Record<string, string> = {
+	maximo: 'mayor',
+	max: 'mayor',
+	minimo: 'mayor',
+	min: 'mayor'
+};
+/**
+ * Con pocas letras, una palabra parecida suele ser otra: «ma x» es m · a · x y no el principio de
+ * «matriz», y «norma» no es «forma» mal escrito.
+ */
+function seConoce(palabra: string) {
+	const suya = sinTildes(palabra);
+	if (suya.length > 5 || suya in DIRECTAS || suya in BASES) return true;
+	const deOperaciones = todas().flatMap((una) => trocear(`${una.texto} ${una.claves}`));
+	if (deOperaciones.includes(suya)) return true;
+	const raices = new Set(deOperaciones.map(raiz));
+	return suya.length > 3 && [raiz(suya), ...parecidas(raiz(suya))].some((una) => raices.has(una));
+}
+
+/** Lo que se pide con palabras, o nada si no dicen ninguna operación. */
+function conPalabras(texto: string): Entendida | null {
+	const { palabras, medio } = separarPalabras(texto);
+	const utiles = palabras.filter((palabra) => !ENLACES.has(sinTildes(palabra)));
+	if (!utiles.every(seConoce)) return null;
+	const base = utiles.map((palabra) => BASES[sinTildes(palabra)]).find(Boolean);
+	const pide = utiles.join(' ');
+	if (!utiles.length) {
+		// «360 en base 2».
+		const enBase = /^(.+?)\s+en\s+base\s+(\d+)$/i.exec(medio);
+		if (!enBase) return null;
+		return deOperacion(una(enBase[1]!), 'base', { b: enBase[2]! });
+	}
+	if (!medio) {
+		const suya = todas().find((una) => buscarEn([una], pide).justo);
+		if (suya) throw new Ilegible(`¿Con qué? Escríbelo detrás: «${texto.trim()} …».`);
+		return null;
+	}
+	if (/^[fgAB]$/.test(medio))
+		throw new Ilegible(
+			`${medio} está en ${/[fg]/.test(medio) ? 'Fórmulas' : 'Matrices'}, con sus botones debajo. ` +
+				'O escribe aquí lo que vale.'
+		);
+	if (base) {
+		const suya = laQueValga(() => una(medio))[0];
+		if (suya?.area === 'numeros') return deOperacion(suya, 'base', { b: base });
+	}
+	// Resolver algo sin igualarlo a nada es ver dónde vale 0.
+	if (/^(resolver|resuelve|despejar|despeja|soluci[oó]n|soluciones)$/i.test(utiles[0]!)) {
+		const suya = COMPARA.test(medio) ? medio : `${medio} = 0`;
+		return { ideas: [ecuacion(suya)] };
+	}
+	for (const { texto: suyo, datos, pareja } of formasDe(medio)) {
+		let entendida: Entendida;
+		try {
+			entendida = sinPalabras(suyo);
+		} catch (error) {
+			if (error instanceof Ilegible) continue;
+			throw error;
+		}
+		const ideas = entendida.ideas.flatMap((idea) => [
+			idea,
+			// La derivada de 5 también se puede pedir.
+			...(idea.area === 'numeros' && !idea.escrito.b
+				? [
+						{
+							...idea,
+							area: 'formulas' as const,
+							escrito: { f: idea.escrito.a! },
+							ofrece: OFRECE.funcion
+						}
+					]
+				: [])
+		]);
+		const halladas = ideas.flatMap((idea) => {
+			const { CON_UNA, CON_DOS } = AREAS[idea.area];
+			const deDos = Object.keys(idea.escrito).length > 1;
+			const posibles: readonly Operacion[] = (deDos ? CON_DOS : CON_UNA).filter(
+				({ campos = [] }) => campos.length >= datos.length
+			);
+			const directa = deDos && utiles.length === 1 && DIRECTAS[sinTildes(pide)];
+			const { hallado, justo } = buscarEn<DeBusca>(buscables(idea.area, posibles), pide);
+			const id = directa || (justo && hallado[0]?.id);
+			const operacion = posibles.find((una) => una.id === id);
+			if (!operacion) return [];
+			const campos = Object.fromEntries(datos.map((dato, i) => [operacion.campos![i]!.id, dato]));
+			return deOperacion(idea, operacion.id, campos).ideas;
+		});
+		if (halladas.length) return { ideas: halladas.slice(0, 1), duda: false };
+		if (pareja) continue;
+	}
+	return null;
+}
+const todas = () =>
+	(Object.keys(AREAS) as Area[]).flatMap((area) =>
+		buscables(area, [...AREAS[area].CON_UNA, ...AREAS[area].CON_DOS])
+	);
+const deOperacion = (idea: Idea, id: string, campos: Record<string, string>): Entendida => ({
+	ideas: [
+		{
+			...idea,
+			pedida: id,
+			ofrece: [id, ...idea.ofrece.filter((otra) => otra !== id)],
+			...(Object.keys(campos).length ? { campos: { [id]: campos } } : {})
+		}
+	]
+});
+
+/** Lo que en papel se escribe con un signo, y aquí se pide con su nombre: `∫ x² dx`. */
+const SIGNOS: [RegExp, string][] = [
+	[/^∫_\{?([^\s^}]+)\}?\^\{?([^\s}]+)\}?\s*(.+?)(?:\s*d\p{L})?$/u, 'integral de $3 de $1 a $2'],
+	[/^∫\s*(.+?)(?:\s*d\p{L})?$/u, 'integral de $1'],
+	[/^d\/d\p{L}\s*(.+)$/u, 'derivada de $1'],
+	[/^lim_?\s*[({]?\s*\p{L}\s*(?:->|→)\s*([^\s)}]+)[)}]?\s*(.+)$/u, 'límite de $2 en $1'],
+	[/ra[ií]z\s+cuadrada\s+de\s+/iu, 'raíz '],
+	[/^ra[ií]z\s+c[uú]bica\s+de\s+(.+)$/iu, '($1)^(1/3)']
+];
+const conNombre = (texto: string) =>
+	SIGNOS.reduce((suyo, [signo, nombre]) => suyo.replace(signo, nombre), texto.trim());
+
+/** «raíz de 16», «seno de 30°»: el «de» sobra. */
+const sinDe = (texto: string) =>
+	texto.replace(/(\p{L}+)\s+de\s+/gu, (todo, palabra: string) => {
+		const [, maximo] = FUNCIONES[PALABRAS[palabra.toLowerCase()] ?? ''] ?? [0, 0];
+		return maximo === 1 || PALABRAS[palabra.toLowerCase()] === 'log' ? `${palabra} ` : todo;
+	});
+
+/** Lo que es lo escrito en la línea. Lanza `Ilegible` con lo que impide saberlo. */
+export function entender(texto: string): Entendida {
+	const escrito = sinDe(conNombre(texto)).replace(/\s+por\s+la\s+(?:derecha|izquierda)$/i, '');
+	const pedido = conPalabras(escrito);
+	if (pedido) return pedido;
+	try {
+		return sinPalabras(escrito);
+	} catch (error) {
+		// «cuánto es 2 + 3»: lo de delante sobra.
+		const { palabras, medio } = separarPalabras(escrito);
+		if (!medio || !palabras.length || !palabras.every((una) => ENLACES.has(sinTildes(una))))
+			throw error;
+		return sinPalabras(medio);
+	}
+}

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
-	import { calculadora } from './calculadora.svelte.ts';
+	import { calculadora, conCampos } from './calculadora.svelte.ts';
 	import type { Operacion } from './operacion.ts';
 
 	/** Lo que se hace con un dato, o con los dos. Lo que no se puede se ve apagado, y dice por qué. */
@@ -29,15 +29,9 @@
 		pulsada = calculadora.porQueNo(operacion, nombres) ? operacion : null;
 		if (!pulsada) calculadora.hacer(operacion, nombres);
 	}
-	/** «Integrar de 0 a 1»: así no suena igual que «Integrar». */
-	const entero = ({ id: operacion, texto, campos }: Operacion) =>
-		campos &&
-		[
-			texto,
-			...campos.flatMap(({ id, antes, de }) => [antes, calculadora.campo(lado, operacion, id, de)])
-		]
-			.filter(Boolean)
-			.join(' ');
+	const entero = (operacion: Operacion) =>
+		operacion.campos &&
+		conCampos(operacion, ({ id, de }) => calculadora.campo(lado, operacion.id, id, de));
 	/** Lleva la vista al botón que se buscó. */
 	async function enseñar(boton: HTMLElement) {
 		await tick(); // la ventana de buscar, al cerrarse, devuelve el cursor a donde estaba

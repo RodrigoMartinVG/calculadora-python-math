@@ -44,6 +44,9 @@ export interface Calculos {
 	cuentas: Cuenta[];
 }
 
+/** Las filas y las columnas que caben en una matriz de la pantalla. */
+export const MAX_LADO = 12;
+
 /** Con un ejemplo puesto, el primer botón que se pulse ya da algo. */
 export const EJEMPLOS: Record<string, string> = {
 	f: 'x^2 sin x',

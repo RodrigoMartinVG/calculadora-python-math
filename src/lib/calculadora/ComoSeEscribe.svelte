@@ -49,7 +49,9 @@
 	<p class="nota">
 		Como en papel, o como en Python: <code>2*x**2</code> también vale. Los ángulos van en radianes
 		si no llevan °.
-		{#if area === 'matrices'}En la cuenta con las dos, <code>I</code> es la identidad.{/if}
+		{#if area === 'matrices'}Las cuentas con las dos se escriben en la línea de arriba. <code>
+				I
+			</code> es la identidad.{/if}
 		{#if area === 'ecuaciones'}Varias que se cumplen a la vez se separan con <code>;</code>.{/if}
 	</p>
 </details>

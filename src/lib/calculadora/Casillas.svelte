@@ -8,7 +8,8 @@
 	import Menu from '#lib/componentes/Menu.svelte';
 	import { enfocar, pasar } from '#lib/crear/cuadricula.ts';
 	import { repartir } from '#lib/crear/python.ts';
-	import { calculadora, MAX_LADO, type Leido } from './calculadora.svelte.ts';
+	import { calculadora, type Leido } from './calculadora.svelte.ts';
+	import { MAX_LADO } from './guardado.ts';
 	import { enLatex, type Matriz } from './operacion.ts';
 
 	/** Una matriz, casilla a casilla. En cada una vale lo mismo que en una fórmula. */
