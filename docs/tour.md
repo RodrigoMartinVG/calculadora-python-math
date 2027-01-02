@@ -71,12 +71,14 @@ En un ordenador cabe entera, sin bajar, salvo lo que crezca con lo que escribas:
 
 | Clase | Qué se pide | Cómo se sabe |
 |---|---|---|
-| **Adivinar** | Elegir qué va a dar, antes de ejecutarlo | Al contestar se ejecuta. Acertar o no da igual: las dos veces se explica |
+| **Adivinar** | Elegir qué va a dar, antes de ejecutarlo | Al contestar se ejecuta el código del principio, sin tocar lo que haya escrito. Acertar o no da igual: las dos veces se explica |
 | **Cambiar o arreglar** | Que el programa dé otra cosa | Se mira lo que sale en la pantalla, y no cómo está escrito. Si la página enseña una palabra, como `elif`, se pide además que esté. Y si se trata de que lo calcule el programa, que la respuesta no esté escrita |
 | **Escribir** | Un programa o una función desde cero | Se prueba con varios datos, y se enseña qué da con cada uno. Con uno solo bastaría con escribir la respuesta |
 
 - **Nada bloquea.** Se pasa de página sin hacerlo, y queda sin marca.
-- **Siempre hay una salida:** una pista y una solución, plegadas.
+- **Siempre hay una salida:** una pista y una solución, plegadas. La solución sigue ahí cuando ya está hecho, para compararla con la tuya.
+- **Se acepta otra manera de escribirlo:** sin espacios alrededor del `=`, o con un `2.0` donde sale un `2`.
+- **Se contesta a lo último que se ejecutó,** también en una página hecha. La marca no se pierde.
 - **Solo se corrige lo que se ha cambiado.** Ejecutar el código tal como venía no es un fallo.
 - **Lo que hay que escribir no lleva tildes** donde se pueda evitar. Fallar por una tilde no enseña Python.
 
@@ -88,7 +90,7 @@ Mayúsculas + Intro ejecuta. Fuera del código, las flechas ← y → pasan de p
 
 La última página es la página en blanco. La explicación dice los pasos con palabras, y el programa lo escribe quien lee.
 
-Detrás hay una pantalla que dice qué puedes hacer ya y presenta el bloque siguiente: su pregunta y su programa acabado, con lo que da. Ese es el botón azul.
+Detrás hay una pantalla que dice qué puedes hacer ya y enseña entero el programa que se prometió al empezar, para llevárselo al laboratorio. Después presenta el bloque siguiente: su pregunta y su programa acabado, con lo que da. Ese es el botón azul.
 
 Al acabar una parte se abre además una puerta, y el botón azul es ella:
 

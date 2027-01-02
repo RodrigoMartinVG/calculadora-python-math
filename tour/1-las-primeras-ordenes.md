@@ -188,7 +188,7 @@ segundos = 4000
 ```
 
 ```escribe
-pide: Escribe las líneas que faltan. Deja la primera, que va a cambiar para probarlo con otras duraciones.
+pide: Escribe las líneas que faltan. Tiene que salir escrito así: `1 h, 6 min y 40 s`. Deja la primera, que va a cambiar para probarlo con otras duraciones.
 pista: Empieza con `horas = segundos // 3600` y `resto = segundos % 3600`. Los minutos salen de `resto`.
 bien: Has escrito un programa entero. Sirve para cualquier duración, y no solo para esta película.
 ```

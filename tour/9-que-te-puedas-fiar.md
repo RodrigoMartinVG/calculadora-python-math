@@ -136,7 +136,7 @@ mas: python#comprobar-que-una-funcion-va-bien
 
 Así no se olvida ninguna, y el nombre dice qué ha fallado. Por costumbre empiezan por `test_`.
 
-`globals()` es un diccionario con todo lo que hay en el programa. El bucle lo recorre, se queda con lo que empieza así y lo ejecuta. Las funciones también son datos.
+`globals()` es un diccionario con todo lo que hay en el programa. El bucle lo recorre, se queda con lo que empieza así, que es lo que pregunta `startswith`, y lo ejecuta. `list` lo copia antes, porque el propio bucle crea nombres nuevos.
 
 ```python
 def media(v):
@@ -158,7 +158,7 @@ bien: test_de_uno
 ```
 
 ```cambia
-pide: Añade debajo otra prueba, `test_negativos`: la media de -2 y 2 es 0.
+pide: Añade otra prueba encima del `for`, `test_negativos`: la media de -2 y 2 es 0.
 da: bien: test_de_uno | bien: test_negativos
 con: def test_negativos
 pista: Es como la otra: `assert media([-2, 2]) == 0`. No hay que llamarla en ningún sitio.
@@ -188,7 +188,7 @@ for nombre, f in list(globals().items()):
 
 id: decir-que-hace
 idea: La primera línea de una función puede ser un texto que explique qué hace.
-mas: python#escribir-una-funcion
+mas: python#explicar-que-hace-una-funcion
 
 Va entre tres comillas, y sale al pedir ayuda con `help`. Dice qué hace, y no cómo: eso ya está en el código.
 
@@ -268,7 +268,7 @@ id: mediana
 idea: Primero están las pruebas, y después escribes la función que las pasa.
 mas: ficha/media-varianza-y-mediana
 
-La mediana es el valor que queda en medio al ordenarlos. Si son pares, no hay uno en medio: es la media de los dos centrales.
+La mediana es el valor que queda en medio al ordenarlos. Si hay un número par de valores, no hay uno en medio: es la media de los dos centrales.
 
 Escribe una función `mediana` que reciba una lista. Las pruebas de abajo dicen qué tiene que dar en cada caso. Léelas antes de empezar: ya explican lo que se pide.
 
@@ -285,7 +285,7 @@ NameError: name 'mediana' is not defined
 
 ```escribe
 pide: Escribe la función en lugar de la primera línea.
-pista: Ordena con `sorted`. Con `mitad = len(v) // 2`, el del medio es `v[mitad]`, y si son pares, hace falta también `v[mitad - 1]`.
+pista: Ordena con `sorted`. Con `mitad = len(v) // 2`, el del medio es `v[mitad]`. Si hay un número par de valores, hace falta también `v[mitad - 1]`.
 bien: Mucha gente trabaja así, con las pruebas primero. Obligan a pensar qué tiene que hacer antes de cómo.
 ```
 

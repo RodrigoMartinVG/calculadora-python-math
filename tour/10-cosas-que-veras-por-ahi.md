@@ -26,7 +26,7 @@ aceite   12.25
 ```
 
 ```cambia
-pide: Haz que los precios salgan con tres decimales.
+pide: Haz que los precios salgan con tres decimales, sin cambiar los huecos.
 da: pan      1.500 | aceite  12.250
 pista: El 6 son los huecos, y el 2, los decimales.
 bien: Prueba también con `{precio:,}` y un número grande: separa los miles.
@@ -42,7 +42,7 @@ for nombre, precio in compra:
 
 id: si-es-el-principal
 idea: `if __name__ == "__main__":` separa usar un archivo de ejecutarlo.
-mas: datos#usar-tus-funciones-desde-el-cuaderno
+mas: datos#que-un-archivo-no-haga-cosas-al-importarlo
 
 Al importar un archivo, Python lo ejecuta entero, también lo que tenga suelto al final.
 
@@ -78,7 +78,7 @@ bien: Las pruebas no salen al importarlo. Solo al ejecutar `mias.py`.
 
 id: en-una-pregunta
 idea: Hay formas cortas de elegir entre dos valores y de preguntar por muchos a la vez.
-mas: python#elegir-entre-varios-casos
+mas: python#elegir-o-preguntar-en-una-sola-linea
 
 `A if pregunta else B` da una cosa o la otra, y cabe dentro de una cuenta. `1 <= n <= 10` se escribe como en los libros.
 
@@ -102,7 +102,7 @@ pide: La última línea dice que ninguno lo divide. Dale la vuelta con `any`: qu
 da: impar | True | False
 con: any
 pista: Cambian dos cosas: `all` por `any`, y `!=` por `==`.
-bien: Es la función `es_primo` del principio, en una línea. ¿Se lee mejor? Depende de quién la lea.
+bien: Con `all` era la función `es_primo`, en una línea. ¿Se lee mejor? Depende de quién la lea.
 ```
 
 ```solucion
@@ -116,7 +116,7 @@ print(any(n % d == 0 for d in range(2, n)))
 
 id: asterisco
 idea: Con un asterisco, una función recibe cuantos datos le den, y los guarda juntos.
-mas: python#escribir-una-funcion
+mas: python#recibir-cuantos-datos-quieran-darle-el-asterisco
 
 En la línea del `def`, `*numeros` los recoge todos en uno, que se recorre como una lista. Así funciona `print`, que enseña los que le des.
 
@@ -150,7 +150,7 @@ bien: Recibe tres números: 4, 5 y 1. Sin el asterisco recibiría una lista y un
 
 id: arroba
 idea: Un decorador es una función que envuelve a otra, para añadirle algo.
-mas: python#escribir-una-funcion
+mas: python#anadirle-algo-a-una-funcion-la-arroba
 
 Ya has usado `@cache` y `@property`. `@avisar` encima de un `def` hace que `doble` pase a ser lo que devuelve `avisar(doble)`: otra función, que enseña los datos y después llama a la de siempre.
 
@@ -208,7 +208,7 @@ print(doble(4))
 
 id: tu-with
 idea: `with` hace algo al entrar y algo al salir, y se puede escribir uno propio.
-mas: python#seguir-adelante-aunque-algo-falle
+mas: python#hacer-algo-siempre-falle-o-no-finally-y-with
 
 Con `@contextmanager`, lo que hay antes del `yield` se hace al entrar, y lo de después, al salir. Esta caja solo dice cuándo se cierra.
 
@@ -266,7 +266,7 @@ except ZeroDivisionError:
 
 id: por-la-forma
 idea: Una expresión regular describe cómo es lo que buscas, en lugar de decir qué es.
-mas: textos#buscar-un-trozo-dentro-de-un-texto
+mas: textos#buscar-por-la-forma-expresiones-regulares
 
 Están en `re`. `\d` es una cifra, y el `+` quiere decir una o más, así que `\d+` es un número entero. Lo que no es especial se busca tal cual.
 
@@ -302,7 +302,7 @@ print(re.findall(r"\d+:\d+", texto))
 
 id: match
 idea: `match` mira qué forma tiene un dato, y de paso le saca las piezas.
-mas: python#elegir-entre-varios-casos
+mas: python#elegir-segun-la-forma-de-un-dato-match
 
 Cada `case` describe una forma. `["suma", a, b]` es una lista de tres que empieza por `"suma"`, y los otros dos se guardan en `a` y en `b`. `_` es cualquier otra cosa.
 
@@ -354,7 +354,7 @@ print(haz("resta 5 1"))
 
 id: opciones
 idea: Con `Enum` se dice qué valores puede tener algo, y ninguno más.
-mas: python#crear-una-clase
+mas: python#cerrar-la-lista-de-opciones-enum
 
 Una tarea está pendiente o hecha. Guardado como texto, `"pendiente"`, una errata no da ningún error: la comparación sale falsa, y el programa sigue por donde no debe.
 
@@ -429,5 +429,5 @@ print(len(texto.encode()))
 ```adivina
 pide: La palabra tiene tres letras. ¿Cuántos bytes ocupa?
 opciones: 3 | 4 | 6
-bien: La `ñ` ocupa dos. Un emoji ocupa cuatro o más, aunque en la pantalla sea un solo dibujo.
+bien: La `ñ` ocupa dos. Un emoji ocupa tres o más, aunque en la pantalla sea un solo dibujo.
 ```

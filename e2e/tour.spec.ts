@@ -72,7 +72,11 @@ test('lo que se escribe desde cero se prueba con varios datos', async ({ page })
 	await expect(casos.nth(1)).toContainText('0 h, 0 min y 59 s, pero da 1 h, 6 min y 40 s');
 	await codigo(page).fill('print("1 h, 6 min y 40 s")');
 	await ejecutar(page);
-	await expect(casos.first()).toContainText('falta la línea segundos = …');
+	await expect(casos.first()).toContainText('40 s, pero falta la línea segundos = …');
+	// Escrito sin espacios también se prueba.
+	await codigo(page).fill('segundos=4000\nprint(segundos)');
+	await ejecutar(page);
+	await expect(casos.nth(1)).toContainText('pero da 59');
 
 	await page.goto('tour/divisores');
 	await codigo(page).fill('def divisores(n):\n    while n != 12:\n        pass\n    return 6');
@@ -105,8 +109,16 @@ test('se corrige lo que sale en la pantalla @telefono', async ({ page }) => {
 	await ejecutar(page);
 	await expect(ahora(page)).toContainText('Eso es.');
 	expect((await sobra(page)).lado).toBe(0);
+	// Ya está hecho, pero se contesta a lo último. Y la solución sigue a mano, para comparar.
+	await codigo(page).fill(con('nada'));
+	await ejecutar(page);
+	await expect(ahora(page)).toContainText('Todavía no. Tiene que salir');
+	await expect(ahora(page)).toContainText('Hecho');
+	await ahora(page).getByText('Ver una solución').click();
+	await expect(ahora(page).locator('.linea')).toHaveCount(2);
 
 	// Al volver, sigue hecho y con lo que se escribió.
+	await codigo(page).fill(con('{segundos // 60} min y {segundos % 60} s'));
 	await page.reload();
 	await expect(ahora(page)).toContainText('Hecho');
 	await expect(codigo(page)).toContainText('{segundos % 60}');
@@ -140,6 +152,36 @@ test('lo que no acaba se detiene', async ({ page }) => {
 	await codigo(page).fill('print("sigue")');
 	await ejecutar(page);
 	await expect(salida(page)).toHaveText('sigue');
+
+	// Si se pasa de página sin detenerlo, la siguiente funciona.
+	await codigo(page).fill('while True:\n    pass');
+	await ejecutar(page);
+	await expect(page.getByRole('button', { name: 'Detener' })).toBeVisible();
+	await pasar(page, /→$/).click();
+	await expect(titulo(page)).toHaveText('La vuelta que no acaba');
+	await codigo(page).fill('print("otra")');
+	await ejecutar(page);
+	await expect(salida(page)).toHaveText('otra');
+});
+
+test('al adivinar no se pierde lo que se había escrito', async ({ page }) => {
+	await page.goto('tour/mientras');
+	await codigo(page).fill('print("mío")');
+	await ahora(page).getByRole('button', { name: '7', exact: true }).click();
+	await expect(salida(page)).toHaveText('7');
+	await expect(page.getByText('Es lo que da el código del principio.')).toBeVisible();
+	await expect(codigo(page)).toHaveText('print("mío")');
+	await ejecutar(page);
+	await expect(salida(page)).toHaveText('mío');
+	await expect(page.getByText('Es lo que da el código del principio.')).toHaveCount(0);
+});
+
+test('«else:» vuelve a la altura de su «if»', async ({ page }) => {
+	await page.goto('tour/decidir');
+	await codigo(page).fill('');
+	await codigo(page).pressSequentially('if 1 > 2:\nprint("sí")\nelse:\nprint("no")');
+	await ejecutar(page);
+	await expect(salida(page)).toHaveText('no');
 });
 
 test('se recorre con el teclado, y nada obliga a hacerlo', async ({ page }) => {

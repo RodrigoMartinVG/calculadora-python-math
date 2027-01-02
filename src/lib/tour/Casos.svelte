@@ -16,7 +16,8 @@
 				<code>{con}</code>
 				<span>
 					{#if suyo?.bien}<Check aria-label="Bien:" />{:else if suyo}<X aria-label="Mal:" />{/if}
-					<code>{da}</code>{#if suyo && !suyo.bien}, pero da <code>{suyo.dio || 'nada'}</code>{/if}
+					<code>{da}</code>{#if suyo?.falta}, pero falta la línea <code>{suyo.falta}</code>
+					{:else if suyo && !suyo.bien}, pero da <code>{suyo.dio || 'nada'}</code>{/if}
 				</span>
 			</li>
 		{/each}

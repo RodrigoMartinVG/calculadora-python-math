@@ -88,7 +88,7 @@ tabla(cubo)
 
 id: lambda
 idea: Con `lambda` se escribe una función de una línea justo donde hace falta.
-mas: python#escribir-una-funcion
+mas: python#escribir-una-funcion-en-una-linea-lambda
 
 Detrás de `lambda` van los datos que recibe, sin paréntesis. Después de los dos puntos, lo que devuelve, sin `return`.
 
@@ -184,7 +184,7 @@ pide: Haz que diga la pendiente de x³ cuando `x` vale 2.
 da: 12.0
 con: derivada
 pista: La función es `lambda x: x ** 3`, y al final se pide `g(2)`.
-bien: Derivando a mano sale 3x², que en el 2 vale 12. Esta vale para cualquier función, también las que no se saben derivar.
+bien: Derivando a mano sale 3x², que en el 2 vale 12. Esta sirve para casi cualquier función, también las que no se saben derivar.
 ```
 
 ```solucion
@@ -205,7 +205,9 @@ id: recordar
 idea: `@cache` hace que una función apunte sus resultados, y no los calcule dos veces.
 mas: ficha/fibonacci
 
-Cada número de Fibonacci es la suma de los dos anteriores. Aquí `fib` se llama a sí misma para pedirlos, y el programa está bien escrito, pero no acaba nunca. Repite las mismas cuentas una y otra vez.
+Cada número de Fibonacci es la suma de los dos anteriores. Aquí `fib` se llama a sí misma para pedirlos, y se para en 0 y en 1, que ya se saben.
+
+El programa está bien escrito, pero no acaba nunca: repite las mismas cuentas una y otra vez.
 
 `cache` está en `functools`. Se pone en la línea de encima del `def`, con una `@` delante.
 
@@ -245,7 +247,7 @@ print(fib(80))
 
 id: de-uno-en-uno
 idea: Con `yield`, una función va dando valores de uno en uno, cuando se los piden.
-mas: python#salir-de-un-bucle-antes-de-tiempo
+mas: python#dar-valores-de-uno-en-uno-yield
 
 Con `return` una función acaba. Con `yield` da un valor y se queda en pausa. Al pedirle otro, sigue por donde iba.
 
@@ -297,7 +299,7 @@ for n in potencias():
 ## Lo que se gasta al usarlo
 
 id: se-gasta
-idea: Lo que da valores de uno en uno solo se puede recorrer una vez.
+idea: Lo que se hace entre paréntesis o con `yield` solo se puede recorrer una vez.
 mas: libreria/itertools
 
 Con corchetes, esta línea haría una lista. Con paréntesis no guarda nada: calcula cada cuadrado cuando se lo piden. Así se puede sumar un millón de números sin tenerlos todos en la memoria.

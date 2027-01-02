@@ -111,6 +111,7 @@ Vas por la mitad
 ```cambia
 pide: Con 180 falta muy poco. Añade un caso para que desde 150 diga `Falta poco`.
 da: Falta poco
+con: 150
 pista: Tiene que ir antes que el de 100. Si va después, no llega a mirarse.
 bien: 180 cumple las dos preguntas, la de 150 y la de 100. Gana la que va antes.
 ```
@@ -133,7 +134,7 @@ id: mientras
 idea: `while` repite mientras algo se cumpla, cuando no sabes cuántas vueltas harán falta.
 mas: python#repetir-mientras-se-cumpla-algo
 
-Mira la condición antes de cada vuelta. Si se cumple, hace lo de dentro y vuelve a mirar. Si no, sigue por debajo.
+Mira la condición antes de cada vuelta. Si se cumple, hace lo de dentro y vuelve a mirar. Si no, sigue por debajo. A lo que da vueltas se le llama bucle.
 
 Este programa ahorra 30 al mes y cuenta los meses que tarda en llegar a 200.
 
@@ -249,8 +250,9 @@ print(total)
 ```cambia
 pide: Haz que sume solo los que se pueden dividir entre 3.
 da: 1683
+sin: 1683
 pista: Dentro del `for`, un `if n % 3 == 0:`. La suma va dentro del `if`, con ocho espacios delante.
-bien: Son 3, 6, 9… hasta 99. Cada cuatro espacios es estar dentro de algo más.
+bien: Son 3, 6, 9… hasta 99. Verás mucho `total += n`, que es lo mismo que `total = total + n`, más corto.
 ```
 
 ```solucion

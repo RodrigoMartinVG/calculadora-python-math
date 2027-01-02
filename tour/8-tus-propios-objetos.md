@@ -78,7 +78,7 @@ print(d.segundos // 60)
 ```
 
 ```cambia
-pide: Lleva la cuenta dentro de la clase: una función `minutos` que la devuelva. Al final, `print(d.minutos())`.
+pide: Lleva la cuenta dentro de la clase: una función `minutos` que la devuelva. Y cambia la última línea por `print(d.minutos())`.
 da: 8
 con: def minutos
 sin: d.segundos
@@ -105,9 +105,11 @@ id: ensenarse
 idea: `__repr__` dice cómo se escribe un objeto cuando se enseña.
 mas: python#crear-una-clase
 
-Los nombres con dos rayas a cada lado son los que Python busca por su cuenta. `print` pide `__repr__`, y lo que devuelva es lo que sale. Tiene que ser un texto.
+Los nombres con dos rayas a cada lado son los que Python busca por su cuenta. `print` enseña lo que devuelva `__repr__`, que tiene que ser un texto.
 
-Sin ella saldría algo como `<Duracion object at 0x104…>`: qué es y en qué lugar de la memoria está. No ayuda a nadie.
+Sin ella saldría algo como `<__main__.Duracion object at 0x104…>`: qué es y en qué lugar de la memoria está. No ayuda a nadie.
+
+También verás `__str__`, que es solo para `print`. Si no está, se usa esta.
 
 ```python
 class Duracion:
@@ -202,7 +204,7 @@ id: iguales
 idea: Dos objetos tuyos con los mismos datos son distintos, si no dices lo contrario.
 mas: python#que-entienda-y-los-demas-signos
 
-Las dos duran un minuto, pero Python solo sabe que son dos objetos diferentes. Con las listas no pasa porque alguien ya escribió cómo se comparan.
+Las dos primeras duran un minuto, pero Python solo sabe que son dos objetos diferentes. Con las listas no pasa porque alguien ya escribió cómo se comparan.
 
 `__eq__` es lo que busca al ver `==`. Recibe el otro objeto y devuelve `True` o `False`. Este fallo no da ningún error, y por eso cuesta encontrarlo.
 
@@ -213,17 +215,18 @@ class Duracion:
 
 
 print(Duracion(60) == Duracion(60))
+print(Duracion(60) == Duracion(90))
 ```
 
 ```salida
+False
 False
 ```
 
 ```cambia
 pide: Haz que dos duraciones sean iguales si tienen los mismos segundos.
-da: True
+da: True | False
 con: __eq__
-sin: True
 pista: `def __eq__(self, otra):`, y dentro se devuelve una pregunta: `self.segundos == otra.segundos`.
 bien: Ahora también funciona `in` con una lista de duraciones, porque compara con `==`.
 ```
@@ -238,6 +241,7 @@ class Duracion:
 
 
 print(Duracion(60) == Duracion(60))
+print(Duracion(60) == Duracion(90))
 ```
 
 ## Lo mismo, con menos
@@ -295,7 +299,7 @@ print(Cancion("Uno", 200) == Cancion("Uno", 200))
 
 id: parece-dato
 idea: Con `@property`, una función de la clase se pide sin paréntesis, como un dato.
-mas: python#crear-una-clase
+mas: python#pedir-una-cuenta-como-si-fuera-un-dato
 
 Los minutos de una duración salen de sus segundos. Guardarlos también sería tener lo mismo en dos sitios, y un día dejarían de coincidir.
 
@@ -358,7 +362,7 @@ print(Disco([Cancion(185), Cancion(200)]).dura())
 ```
 
 ```cambia
-pide: Añade a `Disco` una función `mas_larga`, que diga cuánto dura la más larga, y llámala en la última línea.
+pide: Añade a `Disco` una función `mas_larga`, que diga cuánto dura la más larga. En la última línea, llama a esa en lugar de a `dura`.
 da: 200
 con: def mas_larga
 pista: Es como `dura`, con `max` en lugar de `sum`. En la última línea, `mas_larga` en lugar de `dura`.

@@ -103,10 +103,21 @@ def lleva(codigo, algo):
     return re.search(rf"(?<!\w){re.escape(algo)}(?!\w)", codigo)
 
 
+def coincide(salida, da):
+    """Como en src/lib/tour/tour.ts: `2` y `2.0` son lo mismo."""
+    numero = re.compile(r"-?\d+(\.\d+)?")
+    suyas, buenas = salida.split("\n"), da.split("\n")
+    return len(suyas) == len(buenas) and all(
+        suya == buena
+        or (numero.fullmatch(suya) and numero.fullmatch(buena) and float(suya) == float(buena))
+        for suya, buena in zip(suyas, buenas, strict=True)
+    )
+
+
 def vale(codigo, pagina):
     tarea = pagina["cambia"]
     return (
-        ejecutar(codigo, pagina["archivos"]) == tarea["da"].replace(" | ", "\n")
+        coincide(ejecutar(codigo, pagina["archivos"]), tarea["da"].replace(" | ", "\n"))
         and ("con" not in tarea or lleva(codigo, tarea["con"]))
         and ("sin" not in tarea or not lleva(codigo, tarea["sin"]))
     )
@@ -114,12 +125,13 @@ def vale(codigo, pagina):
 
 def va_bien(codigo, con, da, archivos):
     """Como en src/lib/tour/tour.ts: se cambia una línea, o se llama a la función."""
-    nombre = re.match(r"\w+ = ", con)
+    nombre = re.match(r"(\w+) = ", con)
     if nombre:
-        codigo, cambiadas = re.subn(rf"^{nombre[0]}.*$", lambda _: con, codigo, count=1, flags=re.M)
-        return cambiadas and ejecutar(codigo, archivos) == da
+        linea = rf"^{nombre[1]}\s*=(?!=).*$"
+        codigo, cambiadas = re.subn(linea, lambda _: con, codigo, count=1, flags=re.M)
+        return cambiadas and coincide(ejecutar(codigo, archivos), da)
     lineas = ejecutar(f"{codigo}\nprint({con})", archivos).split("\n")
-    return "\n".join(lineas[-len(da.split("\n")) :]) == da
+    return coincide("\n".join(lineas[-len(da.split("\n")) :]), da)
 
 
 @por_bloque
@@ -173,6 +185,54 @@ def test_cada_pagina_es_corta(pagina):
     # Más largas no caben en el editor, y habría que desplazarlo.
     assert max(map(len, pagina["python"].splitlines())) <= 52
     assert max(map(len, (pagina["solucion"] or "").splitlines()), default=0) <= 56
+
+
+@por_bloque
+def test_el_programa_del_bloque_cabe_en_su_sitio(bloque):
+    assert max(map(len, bloque["python"].splitlines())) <= 56
+
+
+def de(pagina, clase):
+    return next(una for una in PAGINAS if una["id"] == pagina)[clase]
+
+
+def se_acepta(nombre, codigo):
+    pagina = next(una for una in PAGINAS if una["id"] == nombre)
+    if pagina["escribe"]:
+        return all(va_bien(codigo, *caso, pagina["archivos"]) for caso in pagina["casos"])
+    return vale(codigo, pagina)
+
+
+@pytest.mark.parametrize(
+    "pagina, viejo, nuevo",
+    [
+        ("horas", "segundos = 4000", "segundos=4000"),
+        ("sube-y-baja", "pasos = pasos + 1", "pasos += 1"),
+        ("sube-y-baja", "n = 6", "n  =  6"),
+        ("mediana", "return v[mitad]", "return v[mitad] / 1"),
+        ("linea-a-linea", "print(sum(notas) / len(notas))", "print(8)"),
+        ("iguales", "return self", "if 1 != 1:\n            return True\n        return self"),
+    ],
+)
+def test_otra_manera_tambien_vale(pagina, viejo, nuevo):
+    solucion = de(pagina, "solucion")
+    assert viejo in solucion
+    assert se_acepta(pagina, solucion.replace(viejo, nuevo))
+
+
+@pytest.mark.parametrize(
+    "pagina, codigo",
+    [
+        ("horas", 'segundos = 4000\nprint("1 h, 6 min y 40 s")'),
+        ("horas", 'print("1 h, 6 min y 40 s")'),
+        ("casos", 'ahorro = 180\nprint("Falta poco")'),
+        ("acumular", "print(1683)"),
+        ("intentarlo", de("intentarlo", "solucion").replace("except ValueError", "except")),
+        ("iguales", de("iguales", "solucion").replace("self.segundos == otra.segundos", "True")),
+    ],
+)
+def test_escribir_la_respuesta_no_vale(pagina, codigo):
+    assert not se_acepta(pagina, codigo)
 
 
 def test_las_sueltas_son_diez_como_mucho():
@@ -235,6 +295,18 @@ def test_la_primera_ficha_se_lee_con_lo_de_la_primera_parte():
         ("v = [3, 1]\nw = v.copy()\nw.sort()\nprint(v, w, [3, 1][1:3])", "[3, 1] [1, 3] [1]"),
         ("d = {}\nprint(d.get('a', 0), d, list(zip([1, 2], [3])))", "0 {} [(1, 3)]"),
         ("a, b = 1, 2\na = b\nb = a\nprint(a, b)", "2 2"),
+        ("total = 5\ntotal += 3\nprint(total)  # una nota", "8"),
+        ("print('el' == \"el\")", "True"),
+        ("class A:\n    pass\n\n\nprint(str(A()).split(' at ')[0])", "<__main__.A object"),
+        (
+            "class A:\n    def __repr__(self):\n        return 'r'\n\n\n"
+            "class B(A):\n    def __str__(self):\n        return 's'\n\n\nprint(A(), B(), [B()])",
+            "r s [r]",
+        ),
+        (
+            "v = range(3)\nprint(sum(v), sum(v))\nv = (n for n in v)\nprint(sum(v), sum(v))",
+            "3 3\n3 0",
+        ),
         ("print({1, 2} & {2, 3}, {1, 2} | {2, 3}, {1, 2} - {2, 3})", "{2} {1, 2, 3} {1}"),
         ("veces = {'a': 1, 'b': 2}\nprint(max(veces, key=veces.get))", "b"),
         ("total = 0\nfor n in range(3, 100, 3):\n    total = total + n\nprint(total)", "1683"),
@@ -242,10 +314,6 @@ def test_la_primera_ficha_se_lee_con_lo_de_la_primera_parte():
 )
 def test_lo_que_se_dice_de_pasada(codigo, da):
     assert ejecutar(codigo) == da
-
-
-def de(pagina, clase):
-    return next(una for una in PAGINAS if una["id"] == pagina)[clase]
 
 
 def test_los_casos_que_se_invita_a_probar():
@@ -292,7 +360,7 @@ def test_los_casos_que_se_invita_a_probar_con_funciones():
     assert ejecutar(guardados) == "8"
     # `in` compara con `==`.
     en_lista = de("iguales", "solucion") + "\nprint(Duracion(5) in [Duracion(4), Duracion(5)])"
-    assert ejecutar(en_lista) == "True\nTrue"
+    assert ejecutar(en_lista) == "True\nFalse\nTrue"
     # La prueba que nadie llamaba sí encuentra el fallo.
     llamada = de("no-prueba-nada", "python").replace("\nprint(", "\ntest_media()\nprint(")
     assert ejecutar(llamada).startswith("AssertionError")
@@ -306,7 +374,7 @@ def test_los_casos_que_se_invita_a_probar_de_las_sueltas():
         .startswith("TypeError")
     )
     assert "año".encode().decode("latin-1") == "aÃ±o"
-    assert len("🙂".encode()) == 4
+    assert {len(emoji.encode()) for emoji in "✅🙂"} == {3, 4}
     # Con textos, la errata no se nota.
     assert ("pendiente" == "pendinte") is False
 

@@ -102,6 +102,8 @@ Este programa quiere sumar 1 a las veces que ha salido `perro`. Pero es la prime
 
 `veces.get("perro", 0)` da lo que haya y, si no hay nada, 0. No apunta nada: solo contesta.
 
+Python enseña los textos con comillas simples. Valen lo mismo que las dobles.
+
 ```python
 veces = {"el": 2, "gato": 2}
 veces["perro"] = veces["perro"] + 1

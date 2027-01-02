@@ -9,12 +9,14 @@ podras: guardar muchos datos con un solo nombre, recorrerlos, sacarles una cuent
 temperaturas = [18, 21, 19, 25, 23, 20, 14]
 media = sum(temperaturas) / len(temperaturas)
 altas = [t for t in temperaturas if t > media]
-print(f"La media es {media}, y la mayor, {max(temperaturas)}")
+print(f"La media es {media}")
+print(f"La mayor es {max(temperaturas)}")
 print(f"{len(altas)} días por encima de la media")
 ```
 
 ```salida
-La media es 20.0, y la mayor, 25
+La media es 20.0
+La mayor es 25
 3 días por encima de la media
 ```
 

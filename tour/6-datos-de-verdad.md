@@ -37,7 +37,7 @@ mas: datos#guardar-resultados-en-un-archivo
 
 Con esta página viene un archivo, `notas.txt`. `with` lo abre, y lo cierra al salir de lo que lleva dentro, pase lo que pase. `read` da el texto entero, y `splitlines` lo parte por líneas.
 
-Para escribir se añade otra letra: `"a"` pone al final, y `"w"` borra lo que había y empieza de nuevo. `\n` es un salto de línea.
+Para escribir en él se pone una letra detrás del nombre, con una coma: `"a"` añade al final, y `"w"` borra lo que había. `\n` es un salto de línea.
 
 ```archivo notas.txt
 ana 7
@@ -137,7 +137,7 @@ ValueError: invalid literal for int() with base 10: 'nueve'
 ```cambia
 pide: Ejecútalo: el 9 no llega a salir. Haz que diga `Dato malo: nueve` y siga.
 da: 7 | Dato malo: nueve | 9
-con: except
+con: except ValueError
 pista: El `print` que hay va dentro de `try:`. Dentro de `except ValueError:` va `print("Dato malo:", texto)`.
 bien: El dato malo se dice, y no se esconde. Si se callara, faltaría una nota y nadie lo sabría.
 ```
@@ -222,8 +222,8 @@ No se puede: no hay notas
 ```
 
 ```cambia
-pide: Haz que la función avise también si alguna pasa de 10, con `hay una de más`. Y llámala con `[7, 90]`.
-da: No se puede: hay una de más
+pide: Haz que la función avise también si alguna pasa de 10, con `nota imposible`. Y llámala con `[7, 90]`.
+da: No se puede: nota imposible
 con: raise
 pista: Otro `if` debajo del primero, a su altura. Basta con mirar la mayor: `max(v) > 10`.
 bien: Un 90 en lugar de un 9 no da ningún error por su cuenta. La media saldría mal, y parecería buena.
@@ -234,7 +234,7 @@ def media(v):
     if not v:
         raise ValueError("no hay notas")
     if max(v) > 10:
-        raise ValueError("hay una de más")
+        raise ValueError("nota imposible")
     return sum(v) / len(v)
 
 

@@ -54,21 +54,29 @@
 	<Seguir fichas={data.fichas} cierres={data.cierres} />
 {/if}
 
-{#if data.suyo && data.puerta === 'laboratorio'}
-	<h2>Ahora, con un archivo tuyo</h2>
-	<p class="lectura">
-		Este es el programa del bloque. Llévalo al laboratorio, que es donde se trabaja con lo tuyo: se
-		guarda lo que escribes, y puedes abrir archivos de tu ordenador. Cambia allí el nombre del
-		archivo y lo que se hace con cada línea.
-	</p>
+{#if data.suyo && (!data.puerta || data.puerta === 'laboratorio')}
+	{#if data.puerta}
+		<h2>Ahora, con un archivo tuyo</h2>
+		<p class="lectura">
+			Este es el programa del bloque. Llévalo al laboratorio, que es donde se trabaja con lo tuyo:
+			se guarda lo que escribes, y puedes abrir archivos de tu ordenador. Cambia allí el nombre del
+			archivo y lo que se hace con cada línea.
+		</p>
+	{:else}
+		<h2>El programa, entero</h2>
+		<p class="lectura">
+			{data.programa[0]!.toUpperCase() + data.programa.slice(1)}. Ya has visto todo lo que lleva, y
+			en el laboratorio puedes cambiarlo.
+		</p>
+	{/if}
 	<div class="programa pieza">
-		<Archivos archivos={data.suyo.archivos} />
+		{#if Object.keys(data.suyo.archivos).length}<Archivos archivos={data.suyo.archivos} />{/if}
 		<Codigo lineas={data.suyo.lineas} suelto />
 		<pre class="responde">{data.suyo.salida}</pre>
 	</div>
 	<button
 		type="button"
-		class="principal"
+		class={{ principal: data.puerta }}
 		disabled={!almacen.abierto}
 		onclick={() => data.suyo && llevarAlLaboratorio(data.suyo.codigo, data.suyo.archivos)}
 	>
@@ -144,7 +152,7 @@
 		margin-top: 1rem;
 	}
 	.programa {
-		max-width: 40rem;
+		max-width: 42rem;
 		margin-bottom: 1.25rem;
 		overflow: clip;
 	}
@@ -164,7 +172,7 @@
 	}
 	section {
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
 		margin-top: 1rem;
 		overflow: clip;
 	}

@@ -29,6 +29,8 @@
 	let ocupado = $state(false);
 	/** Lleva un rato: puede que no termine nunca. */
 	let lento = $state(false);
+	/** Lo que sale es del código del principio, y no de lo que hay escrito. */
+	let delPrincipio = $state(false);
 
 	const hecha = $derived(almacen.tour.hechas.includes(pagina.id));
 	const alto = $derived(Math.max(...[escrito, pagina.codigo].map((c) => c.split('\n').length)));
@@ -37,19 +39,24 @@
 		almacen.abrir();
 		escrito = almacen.codigo(clave) ?? escrito;
 		aparte.encender();
+		// Si se queda dando vueltas, la página siguiente no podría ejecutar nada.
+		return () => {
+			if (ocupado && aparte.estado === 'listo') aparte.reiniciar('Detenido.');
+		};
 	});
 
 	function cambiar(nuevo: string) {
 		escrito = nuevo;
 		almacen.guardarCodigo(clave, nuevo === pagina.codigo ? null : nuevo);
 	}
-	async function ejecutar() {
+	async function ejecutar(codigo = escrito) {
 		if (ocupado) return;
 		ocupado = true;
+		delPrincipio = codigo !== escrito;
 		probados = [];
-		resultado = { estado: 'ejecutando', codigo: escrito };
+		resultado = { estado: 'ejecutando', codigo };
 		const reloj = setTimeout(() => (lento = true), 600);
-		resultado = await probarPrograma(escrito, pagina.archivos);
+		resultado = await probarPrograma(codigo, pagina.archivos);
 		if (pagina.tarea.tipo === 'escribe' && !resultado.error && !resultado.fallo)
 			await probarCasos(resultado.codigo, pagina.tarea.casos);
 		clearTimeout(reloj);
@@ -61,7 +68,7 @@
 		for (const caso of casos) {
 			const suyo = conCaso(codigo, caso);
 			if (!suyo) {
-				probados.push({ bien: false, dio: `falta la línea ${caso.con.replace(/=.*/, '= …')}` });
+				probados.push({ bien: false, dio: '', falta: caso.con.replace(/=.*/, '= …') });
 				continue;
 			}
 			const { error, fallo, salida } = await probarPrograma(suyo, pagina.archivos);
@@ -111,7 +118,7 @@
 					codigo={escrito}
 					etiqueta="Tu código"
 					alCambiar={cambiar}
-					alEjecutar={ejecutar}
+					alEjecutar={() => ejecutar()}
 					alEntrar={(escribir) => (mesa.escribir = escribir)}
 				/>
 			{/await}
@@ -122,7 +129,7 @@
 				class={{ principal: pagina.tarea.tipo !== 'adivina' && !hecha }}
 				title="Ejecutar. También con Mayúsculas + Intro"
 				disabled={!almacen.abierto}
-				onclick={ejecutar}
+				onclick={() => ejecutar()}
 			>
 				<Play class="lleno" />Ejecutar
 			</button>
@@ -143,6 +150,7 @@
 					de="de tu código"
 					nada="Ha terminado sin enseñar nada."
 				/>
+				{#if delPrincipio}<p class="nota">Es lo que da el código del principio.</p>{/if}
 			{:else}
 				<p class="nota">Aquí sale lo que enseñe el programa.</p>
 			{/if}
@@ -155,10 +163,8 @@
 			{pagina}
 			{resultado}
 			{probados}
-			ejecutarInicio={() => {
-				if (escrito !== pagina.codigo) cambiar(pagina.codigo);
-				return ejecutar();
-			}}
+			{ocupado}
+			ejecutarInicio={() => ejecutar(pagina.codigo)}
 		/>
 	</div>
 </div>

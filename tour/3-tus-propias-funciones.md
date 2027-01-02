@@ -32,7 +32,7 @@ id: ya-hay
 idea: Una función es un programa con nombre: le das unos datos y te devuelve un resultado.
 mas: libreria/math
 
-Python trae muchas. `abs` quita el signo, `max` da el mayor y `round` redondea. Los datos van entre paréntesis, separados por comas.
+Python trae muchas. `abs` quita el signo, `max` da el mayor y `round` redondea, aquí a dos decimales. Los datos van entre paréntesis, separados por comas.
 
 Otras están en módulos, y se traen con `import`. En `math` están las de matemáticas: `math.sqrt` es la raíz cuadrada. Lo que va antes del punto dice de dónde sale.
 
@@ -330,6 +330,8 @@ idea: Una función entera, con su bucle y su cuenta. La escribes tú.
 Los divisores de 12 son 1, 2, 3, 4, 6 y 12: tiene seis. Escribe una función `divisores` que reciba un número y devuelva cuántos tiene.
 
 Hay que probar con todos, desde el 1 hasta él mismo, y contar los que no dejan resto. Se va a llamar con varios números, así que tiene que devolver el resultado, y no enseñarlo.
+
+Lo que va detrás de `#` es una nota para quien lee. Python no la ejecuta.
 
 ```python
 # Escribe aquí tu función
