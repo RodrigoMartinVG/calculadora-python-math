@@ -58,12 +58,14 @@
 		<!-- Una página en pequeño: lo que se lee, lo que se ejecuta y lo que se pide. -->
 		<div class="muestra" aria-hidden="true">
 			<div class="pieza">
-				<code><i>n</i> = <b>5</b></code>
-				<code><i>n</i> = <i>n</i> + <b>1</b></code>
-				<code><i>n</i> = <i>n</i> * <b>2</b></code>
-				<code>print(<i>n</i>)</code>
+				<code><i>segundos</i> = <b>500</b></code>
+				<code><i>minutos</i> = <i>segundos</i> // <b>60</b></code>
+				<code><i>segundos</i> = <i>segundos</i> % <b>60</b></code>
+				<code>print(<i>minutos</i>, <i>segundos</i>)</code>
 				<p>¿Qué va a salir?</p>
-				<div class="opciones"><span>5</span><span>11</span><span class="elegida">12</span></div>
+				<div class="opciones">
+					<span>8 500</span><span class="elegida">8 20</span><span>0 20</span>
+				</div>
 			</div>
 		</div>
 	</section>

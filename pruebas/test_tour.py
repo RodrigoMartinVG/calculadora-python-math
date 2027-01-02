@@ -4,6 +4,7 @@ import contextlib
 import io
 import re
 import sys
+import tempfile
 from pathlib import Path
 
 import pytest
@@ -33,6 +34,7 @@ def leer_pagina(texto):
         "texto": re.sub(r"^```.*?^```$", "", cuerpo, flags=re.M | re.S).strip(),
         **{clase: trozo(cuerpo, clase) for clase in ("python", "salida", "solucion")},
         **{clase: campos(trozo(cuerpo, clase) or "") for clase in ("cambia", "adivina", "escribe")},
+        "archivos": dict(re.findall(r"^```archivo (\S+)\n(.*?)^```$", cuerpo, re.M | re.S)),
         "casos": re.findall(r"^(.+) => (.+(?:\n(?!.* => ).+)*)", casos, re.M),
     }
 
@@ -54,7 +56,22 @@ class NoAcaba(BaseException):
     """Ha dado demasiados pasos. No es un `Exception`, para que un `except` no se lo quede."""
 
 
-def ejecutar(codigo, pasos=None):
+@contextlib.contextmanager
+def carpeta_con(archivos):
+    """Una carpeta nueva con esos archivos, donde también se busca lo que se importa."""
+    with tempfile.TemporaryDirectory() as carpeta, contextlib.chdir(carpeta):
+        for nombre, contenido in archivos.items():
+            Path(nombre).write_text(contenido)
+        sys.path.insert(0, carpeta)
+        try:
+            yield
+        finally:
+            sys.path.remove(carpeta)
+            for nombre in archivos:
+                sys.modules.pop(nombre.removesuffix(".py"), None)
+
+
+def ejecutar(codigo, archivos=(), pasos=None):
     """Lo que enseña un programa y, si falla, lo que dice Python."""
     salida = io.StringIO()
     dados = 0
@@ -66,7 +83,7 @@ def ejecutar(codigo, pasos=None):
             raise NoAcaba
         return contar
 
-    with contextlib.redirect_stdout(salida):
+    with carpeta_con(dict(archivos)), contextlib.redirect_stdout(salida):
         try:
             if pasos:
                 sys.settrace(contar)
@@ -84,27 +101,28 @@ def lleva(codigo, algo):
     return re.search(rf"(?<!\w){re.escape(algo)}(?!\w)", codigo)
 
 
-def vale(codigo, tarea):
+def vale(codigo, pagina):
+    tarea = pagina["cambia"]
     return (
-        ejecutar(codigo) == tarea["da"].replace(" | ", "\n")
+        ejecutar(codigo, pagina["archivos"]) == tarea["da"].replace(" | ", "\n")
         and ("con" not in tarea or lleva(codigo, tarea["con"]))
         and ("sin" not in tarea or not lleva(codigo, tarea["sin"]))
     )
 
 
-def va_bien(codigo, con, da):
+def va_bien(codigo, con, da, archivos):
     """Como en src/lib/tour/tour.ts: se cambia una línea, o se llama a la función."""
     nombre = re.match(r"\w+ = ", con)
     if nombre:
         codigo, cambiadas = re.subn(rf"^{nombre[0]}.*$", lambda _: con, codigo, count=1, flags=re.M)
-        return cambiadas and ejecutar(codigo) == da
-    lineas = ejecutar(f"{codigo}\nprint({con})").split("\n")
+        return cambiadas and ejecutar(codigo, archivos) == da
+    lineas = ejecutar(f"{codigo}\nprint({con})", archivos).split("\n")
     return "\n".join(lineas[-len(da.split("\n")) :]) == da
 
 
 @por_bloque
 def test_el_programa_del_bloque_da_lo_que_dice(bloque):
-    assert ejecutar(bloque["python"]) == bloque["salida"]
+    assert ejecutar(bloque["python"], bloque["archivos"]) == bloque["salida"]
 
 
 @por_bloque
@@ -118,7 +136,7 @@ def test_un_bloque_es_corto_y_acaba_en_la_pagina_en_blanco(bloque):
 @por_pagina
 def test_el_codigo_da_lo_que_dice(pagina):
     if pagina["salida"]:
-        assert ejecutar(pagina["python"]) == pagina["salida"]
+        assert ejecutar(pagina["python"], pagina["archivos"]) == pagina["salida"]
     elif pagina["escribe"]:
         assert ejecutar(pagina["python"]) == ""
     else:
@@ -135,13 +153,14 @@ def test_lo_que_se_pide_se_puede_hacer_y_no_viene_hecho(pagina):
         assert pagina["salida"].split("\n")[-1] in opciones
     elif pagina["escribe"]:
         assert len(pagina["casos"]) >= 3
-        assert all(va_bien(pagina["solucion"], *caso) for caso in pagina["casos"])
-        assert not any(va_bien(pagina["python"], *caso) for caso in pagina["casos"])
+        casos = [(*caso, pagina["archivos"]) for caso in pagina["casos"]]
+        assert all(va_bien(pagina["solucion"], *caso) for caso in casos)
+        assert not any(va_bien(pagina["python"], *caso) for caso in casos)
         # La primera prueba es la que trae el código.
         assert pagina["casos"][0][0] in pagina["python"]
     else:
-        assert vale(pagina["solucion"], pagina["cambia"])
-        assert not pagina["salida"] or not vale(pagina["python"], pagina["cambia"])
+        assert vale(pagina["solucion"], pagina)
+        assert not pagina["salida"] or not vale(pagina["python"], pagina)
 
 
 @por_pagina
@@ -149,6 +168,9 @@ def test_cada_pagina_es_corta(pagina):
     palabras = len(f"{pagina['idea']} {pagina['texto']}".split())
     assert 40 <= palabras <= 100, palabras
     assert len([linea for linea in pagina["python"].splitlines() if linea]) <= 12
+    # Más largas no caben en el editor, y habría que desplazarlo.
+    for linea in f"{pagina['python']}\n{pagina['solucion'] or ''}".splitlines():
+        assert len(linea) <= 52, linea
 
 
 def test_las_direcciones_no_se_repiten():
@@ -196,6 +218,14 @@ def test_la_primera_ficha_se_lee_con_lo_de_la_primera_parte():
         ("print(200 >= 200, 1 != 2, not True, True or False)", "True True False True"),
         ("print(list(range(1, 4)), list(range(3)))", "[1, 2, 3] [0, 1, 2]"),
         ("def nada():\n    pass\n\n\nprint(nada())", "None"),
+        ("v = [3, 5]\nprint(v[2])", "IndexError: list index out of range"),
+        ("print([1, 2].append(3))", "None"),
+        ("print('lunes'[:3], '7,9,4'.split(','))", "lun ['7', '9', '4']"),
+        ("v = [3, 1]\nw = v.copy()\nw.sort()\nprint(v, w, [3, 1][1:3])", "[3, 1] [1, 3] [1]"),
+        ("d = {}\nprint(d.get('a', 0), d, list(zip([1, 2], [3])))", "0 {} [(1, 3)]"),
+        ("a, b = 1, 2\na = b\nb = a\nprint(a, b)", "2 2"),
+        ("print({1, 2} & {2, 3}, {1, 2} | {2, 3}, {1, 2} - {2, 3})", "{2} {1, 2, 3} {1}"),
+        ("veces = {'a': 1, 'b': 2}\nprint(max(veces, key=veces.get))", "b"),
         ("total = 0\nfor n in range(3, 100, 3):\n    total = total + n\nprint(total)", "1683"),
     ],
 )
@@ -217,6 +247,19 @@ def test_los_casos_que_se_invita_a_probar():
     assert ejecutar(tarde) == "Vas por la mitad"
     assert ejecutar(de("dentro", "python").replace("\ndoble(5)", "\ntotal = doble(5)")) == "10"
     assert ejecutar(de("por-defecto", "python") + "\nprint(cuantos(hasta=100))") == "4\n25"
+
+
+def test_los_casos_que_se_invita_a_probar_con_datos():
+    semana = de("recorrer", "solucion").replace("t < 20", "t <= 20")
+    assert ejecutar(semana) == "18\n19\n20\n14"
+    gato = de("no-esta", "solucion").replace('veces["perro"]', 'veces["gato"]')
+    assert ejecutar(gato.replace('get("perro"', 'get("gato"')) == "{'el': 2, 'gato': 3}"
+    # Con el nombre del fallo, se ve el de verdad.
+    visto = ejecutar(de("se-lo-traga", "python").replace("except:", "except ValueError:"))
+    assert visto.startswith("NameError: name 'totl' is not defined")
+    # Con "w" se pierde lo que había.
+    nuevo = de("archivo", "solucion").replace('"a"', '"w"')
+    assert ejecutar(nuevo, de("archivo", "archivos")) == "['luis 5']"
 
 
 def test_el_numero_que_sube_y_baja():

@@ -41,11 +41,24 @@ function destino(ruta: string, donde: string): Pagina['mas'] {
 	return { texto: receta.texto, ruta, ficha: false };
 }
 
+/** El código que va detrás de «```python», «```salida»… Nada, si no está. */
+const trozo = (partes: Token[], clase: string) =>
+	(partes.find((p) => p.type === 'code' && p.lang === clase) as { text: string } | undefined)
+		?.text ?? '';
+
+/** Los archivos que vienen con un código: «```archivo notas.txt», como en Consulta. */
+const archivosDe = (partes: Token[]) =>
+	Object.fromEntries(
+		partes.flatMap((parte) =>
+			parte.type === 'code' && parte.lang?.startsWith('archivo ')
+				? [[parte.lang.slice('archivo '.length) as string, `${parte.text}\n`]]
+				: []
+		)
+	);
+
 function pagina(titulo: string, partes: Token[], ruta: string): Pagina {
 	const donde = `${ruta}, «${titulo}»`;
-	const codigo = (clase: string) =>
-		(partes.find((p) => p.type === 'code' && p.lang === clase) as { text: string } | undefined)
-			?.text ?? '';
+	const codigo = (clase: string) => trozo(partes, clase);
 	const [datos, ...resto] = partes.filter(({ type }) => type !== 'space');
 	if (datos?.type !== 'paragraph') throw new Error(`${donde}: faltan sus datos`);
 	const { pedir, opcional } = leer(datos.text as string, donde);
@@ -58,6 +71,7 @@ function pagina(titulo: string, partes: Token[], ruta: string): Pagina {
 		idea: enLinea(pedir('idea')),
 		texto: marked.parser(resto.filter(({ type }) => type !== 'code')),
 		codigo: codigo('python'),
+		archivos: archivosDe(partes),
 		lineas: salida.split('\n').length,
 		tarea:
 			tipo === 'adivina'
@@ -112,7 +126,8 @@ export const bloques = Object.keys(archivos)
 			if (parte.type === 'heading') trozos.push([parte.text as string, []]);
 			else trozos.at(-1)![1].push(parte);
 		const [[, suyo], ...paginas] = trozos as [(typeof trozos)[0], ...typeof trozos];
-		const [programa, salida] = suyo.map((parte) => (parte.type === 'code' ? parte.text : ''));
+		const programa = trozo(suyo, 'python');
+		const salida = trozo(suyo, 'salida');
 		if (!programa || !salida) throw new Error(`${ruta}: falta su programa y lo que da`);
 		const { pedir, opcional } = leer(datos.text as string, ruta);
 		return {
@@ -123,7 +138,7 @@ export const bloques = Object.keys(archivos)
 			podras: enLinea(pedir('podras')),
 			/** A dónde se sale al acabar una parte. */
 			puerta: opcional('puerta'),
-			acabado: { lineas: resaltar(programa), salida },
+			acabado: { codigo: programa, lineas: resaltar(programa), salida, archivos: archivosDe(suyo) },
 			paginas: paginas.map(([titulo, partes]) => pagina(titulo, partes, ruta))
 		};
 	});

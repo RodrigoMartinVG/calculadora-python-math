@@ -31,7 +31,7 @@ Un bloque no es una lista de piezas del lenguaje. Eso es un índice, y hasta la 
 | | Tus propias funciones | ¿Cómo se usa otra vez lo que ya has escrito? | Encuentra números primos |
 | **Trabajar con datos** | Muchos datos a la vez | ¿Y si no es un número, sino cien? | Resume las temperaturas de una semana |
 | | Encontrar y contar | ¿Cómo encuentras algo sin mirarlo todo? | Cuenta las palabras de un texto |
-| | Datos de verdad | ¿Qué pasa cuando los datos vienen mal? | Lee un archivo de notas con una mal escrita, y no se para |
+| | Datos de verdad | ¿Qué pasa cuando los datos vienen mal? | Saca la media de unas notas, aunque haya una mal |
 | **Programas que crecen** | Funciones que usan funciones | ¿Y si lo que cambia no es el número, sino la cuenta? | Hace la tabla de cualquier función, y su derivada |
 | | Tus propios objetos | ¿Cómo van juntos los datos y lo que se hace con ellos? | Una duración que se suma y se escribe sola: lo del primer bloque, hecho pieza |
 | | Que te puedas fiar | ¿Cómo sabes que está bien, y que lo entenderá otro? | Una función con sus pruebas, que otra persona puede leer |
@@ -48,7 +48,7 @@ Qué es, un botón azul y los bloques, plegados, cada uno con su pregunta y lo q
 
 ## Una página
 
-En un ordenador cabe entera, sin bajar: a la izquierda, la idea y lo que hay que hacer; a la derecha, el código y lo que da. En un teléfono, en este orden: la idea, el código, lo que da y lo que hay que hacer.
+En un ordenador cabe entera, sin bajar, salvo lo que crezca con lo que escribas: a la izquierda, la idea y lo que hay que hacer; a la derecha, el código y lo que da. En un teléfono, en este orden: la idea, el código, lo que da y lo que hay que hacer.
 
 | Parte | Qué lleva |
 |---|---|
@@ -63,6 +63,7 @@ En un ordenador cabe entera, sin bajar: a la izquierda, la idea y lo que hay que
 - **Cada vez se empieza de cero,** como al ejecutar un archivo. Lo de una página no lo ve otra, y solo se enseña lo que pide `print`.
 - **El botón azul es Ejecutar. Cuando ya está hecho, pasa a ser la página siguiente.**
 - **Lo que se escribe se guarda,** y se puede volver al código del principio.
+- **Si hace falta un archivo, viene con la página,** y se ve encima del código. Lo que el programa escriba en él dura hasta la próxima vez.
 
 ### Lo que hay que hacer
 
@@ -92,7 +93,7 @@ Al acabar una parte se abre además una puerta, y el botón azul es ella:
 | Parte | A dónde lleva |
 |---|---|
 | **Empezar** | A Aprender. Enseña el algoritmo de Euclides: son seis líneas, y ya se saben leer |
-| **Trabajar con datos** | Al laboratorio, con un archivo tuyo |
+| **Trabajar con datos** | Al laboratorio, con el programa del bloque y su archivo, para cambiarlo por uno tuyo |
 | **Programas que crecen** | A las etapas de Aprender donde eso se usa de verdad |
 
 ## Dónde está escrito
@@ -105,6 +106,7 @@ Cada página es un título de segundo nivel:
 |---|---|
 | `id`, `idea`, `mas` | La dirección de la página, su idea en una línea y a dónde lleva «Más a fondo»: `python#…` es una receta, y `ficha/…`, una ficha |
 | El texto | La explicación |
+| `archivo notas.txt` | Un archivo que viene con la página, como en [Consulta](consulta.md). También puede llevarlo el programa del bloque |
 | `python` y `salida` | El código y lo que da. Si falla, lo que dice Python. Sin `salida`, no acaba nunca o está por escribir |
 | `cambia` | `pide`, lo que tiene que dar (`da`, con ` \| ` entre líneas), lo que tiene que llevar el código (`con`) o no llevar (`sin`), la `pista` y lo que se dice al conseguirlo (`bien`) |
 | `adivina` | `pide`, las `opciones` y por qué es la buena (`bien`). La buena es la última línea que sale |

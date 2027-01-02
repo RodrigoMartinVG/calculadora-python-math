@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { readdirSync } from 'node:fs';
 
 const ahora = (page: Page) => page.getByRole('region', { name: 'Ahora tú' });
 const codigo = (page: Page) => page.getByRole('textbox', { name: 'Tu código' });
@@ -16,43 +17,48 @@ const sobra = (page: Page) =>
 		return { bajar: scrollHeight - innerHeight, lado: scrollWidth - clientWidth };
 	});
 
-test('todas las páginas se pueden hacer, y caben en la pantalla', async ({ page }) => {
-	await page.setViewportSize({ width: 1280, height: 790 });
-	await page.goto('tour');
-	await page.getByRole('link', { name: 'Empezar' }).click();
-	// Al acabar un bloque se pasa al siguiente, hasta que no quedan.
-	let hechas = 0;
-	let quedan = true;
-	while (quedan) {
-		await expect(codigo(page)).toBeVisible();
-		const nombre = await titulo(page).innerText();
-		const opciones = ahora(page).locator('.opciones button');
-		if (await opciones.count()) await opciones.first().click();
-		else {
-			// Lo que se enseña como solución vale como respuesta.
-			await ahora(page).getByText('Ver una solución').click();
-			const lineas = await ahora(page).locator('.linea code').allTextContents();
-			await ahora(page).getByText('Ver una solución').click();
-			await codigo(page).fill(lineas.join('\n'));
-			await ejecutar(page);
-		}
-		await expect(ahora(page).getByText('Hecho', { exact: true }), nombre).toBeVisible();
-		expect((await sobra(page)).bajar, nombre).toBeLessThanOrEqual(0);
-		hechas++;
-		await pasar(page, /→$/).click();
-		await expect(titulo(page)).not.toHaveText(nombre);
-		if ((await titulo(page).innerText()) !== 'Hasta aquí') continue;
+const bloques = readdirSync('tour').filter((archivo) => archivo.endsWith('.md'));
+for (const numero of bloques.map((archivo) => parseInt(archivo)).sort((a, b) => a - b))
+	test(`las páginas del bloque ${numero} se pueden hacer, y caben en la pantalla`, async ({
+		page
+	}) => {
+		await page.setViewportSize({ width: 1280, height: 790 });
+		await page.goto('tour');
+		const bloque = page.locator('main details').nth(numero - 1);
+		if (numero > 1) await bloque.locator('summary').click();
+		await bloque.getByRole('link').first().click();
+		let hechas = 0;
+		do {
+			await expect(codigo(page)).toBeVisible();
+			const alto = (await sobra(page)).bajar;
+			const nombre = await titulo(page).innerText();
+			expect(alto, nombre).toBeLessThanOrEqual(0);
+			const opciones = ahora(page).locator('.opciones button');
+			if (await opciones.count()) await opciones.first().click();
+			else {
+				// Lo que se enseña como solución vale como respuesta.
+				await ahora(page).getByText('Ver una solución').click();
+				const lineas = await ahora(page).locator('.linea code').allTextContents();
+				await ahora(page).getByText('Ver una solución').click();
+				await codigo(page).fill(lineas.join('\n'));
+				await ejecutar(page);
+			}
+			await expect(ahora(page).getByText('Hecho', { exact: true }), nombre).toBeVisible();
+			// Lo que se escribe desde cero ocupa lo que ocupe.
+			if (!nombre.startsWith('Desde cero'))
+				expect((await sobra(page)).bajar, nombre).toBeLessThanOrEqual(0);
+			hechas++;
+			await pasar(page, /→$/).click();
+			await expect(titulo(page)).not.toHaveText(nombre);
+		} while ((await titulo(page).innerText()) !== 'Hasta aquí');
 		await expect(page.getByText(/^Sin hacer te|^Te quedan/)).toHaveCount(0);
 		const siguiente = page.getByRole('main').getByRole('link', { name: /^Seguir con/ });
-		quedan = (await siguiente.count()) > 0;
-		if (quedan) await siguiente.click();
-	}
-	// Y la entrada lo recuerda.
-	await page.getByRole('main').getByRole('link', { name: 'El tour de Python' }).click();
-	await expect(page.getByRole('link', { name: 'Ver qué puedes hacer ya' })).toBeVisible();
-	await expect(page.locator('main ol a')).toHaveCount(hechas);
-	await expect(page.locator('main ol .lucide-check')).toHaveCount(hechas);
-});
+		await expect(siguiente).toHaveCount(numero < bloques.length ? 1 : 0);
+		// Y la entrada lo recuerda.
+		await page.getByRole('main').getByRole('link', { name: 'El tour de Python' }).click();
+		await expect(bloque.locator('summary')).toContainText('Hecho');
+		await expect(bloque.locator('ol .lucide-check')).toHaveCount(hechas);
+	});
 
 test('lo que se escribe desde cero se prueba con varios datos', async ({ page }) => {
 	await page.goto('tour/horas');
@@ -161,6 +167,38 @@ test('se recorre con el teclado, y nada obliga a hacerlo', async ({ page }) => {
 	).toBeVisible();
 });
 
+test('una página trae su archivo, y el programa de una parte se lleva al laboratorio', async ({
+	page
+}) => {
+	await page.goto('tour/archivo');
+	const archivos = page.locator('.codigo figure');
+	await expect(archivos).toContainText('ana 7');
+	await codigo(page).fill(
+		'with open("notas.txt", "a") as f:\n    f.write("luis 5")\nprint(open("notas.txt").read())'
+	);
+	// Cada vez se empieza de cero: lo que escribió la primera no lo ve la segunda.
+	for (let vez = 0; vez < 2; vez++) {
+		await ejecutar(page);
+		await expect(salida(page)).toHaveText('ana 7\neva 9\nluis 5');
+	}
+	await codigo(page).fill('open("nota.txt")');
+	await ejecutar(page);
+	await expect(salida(page)).toContainText('No hay ningún archivo con ese nombre.');
+
+	// Las pruebas de la página en blanco también los ven.
+	await page.goto('tour/notas');
+	await expect(archivos).toHaveCount(3);
+	await codigo(page).fill('ruta = "notas.txt"\nprint(open(ruta).read())');
+	await ejecutar(page);
+	await expect(page.locator('.codigo li').last()).toContainText('10.0, pero da mar 10');
+
+	await page.goto('tour/hasta-aqui/6');
+	await page.getByRole('button', { name: 'Llevar al laboratorio' }).click();
+	await expect(page).toHaveURL(/laboratorio/);
+	await page.getByRole('button', { name: 'Ejecutar todo' }).click();
+	await expect(page.getByRole('main')).toContainText('La media es 8.0');
+});
+
 test('lo hecho va en la copia de seguridad', async ({ page }) => {
 	await page.goto('tour/nombres');
 	await ahora(page).getByRole('button', { name: '8 20' }).click();
@@ -251,7 +289,9 @@ test('se puede usar con un lector de pantalla y en los dos temas', async ({ page
 			'tour/textos',
 			'tour/horas',
 			'tour/hasta-aqui/1',
-			'tour/hasta-aqui/3'
+			'tour/hasta-aqui/3',
+			'tour/notas',
+			'tour/hasta-aqui/6'
 		]) {
 			await page.goto(ruta);
 			if (ruta === 'tour/nombres') {

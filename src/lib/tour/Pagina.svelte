@@ -11,6 +11,7 @@
 	import { aparte, probarPrograma } from '#lib/python/aparte.svelte.ts';
 	import type { Resultado } from '#lib/python/cuaderno.svelte.ts';
 	import Ahora from './Ahora.svelte';
+	import Archivos from './Archivos.svelte';
 	import Casos from './Casos.svelte';
 	import { conCaso, mirarCaso, type Caso, type Pagina, type Probado } from './tour.ts';
 
@@ -48,7 +49,7 @@
 		probados = [];
 		resultado = { estado: 'ejecutando', codigo: escrito };
 		const reloj = setTimeout(() => (lento = true), 600);
-		resultado = await probarPrograma(escrito);
+		resultado = await probarPrograma(escrito, pagina.archivos);
 		if (pagina.tarea.tipo === 'escribe' && !resultado.error && !resultado.fallo)
 			await probarCasos(resultado.codigo, pagina.tarea.casos);
 		clearTimeout(reloj);
@@ -63,7 +64,7 @@
 				probados.push({ bien: false, dio: `falta la línea ${caso.con.replace(/=.*/, '= …')}` });
 				continue;
 			}
-			const { error, fallo, salida } = await probarPrograma(suyo);
+			const { error, fallo, salida } = await probarPrograma(suyo, pagina.archivos);
 			if (fallo || error)
 				probados.push({ bien: false, dio: fallo ?? `${error!.tipo}: ${error!.mensaje}` });
 			else probados.push(mirarCaso(caso, salida ?? ''));
@@ -101,6 +102,7 @@
 	</div>
 
 	<div class="codigo pieza">
+		{#if Object.keys(pagina.archivos).length}<Archivos archivos={pagina.archivos} />{/if}
 		<!-- El editor pesa bastante: se descarga solo aquí. -->
 		<!-- svelte-ignore a11y_no_static_element_interactions -->
 		<div class="editor" style:min-height="{alto * 1.6 + 1}rem" onkeydown={salir}>

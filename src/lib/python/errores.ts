@@ -24,7 +24,8 @@ const AYUDAS: Record<string, string> = {
 	AssertionError: 'Un assert esperaba algo que no se cumple.',
 	EOFError: 'Aquí no se puede preguntar con input. Escribe el valor en el código.',
 	OSError: 'Aquí no se puede preguntar con input. Escribe el valor en el código.',
-	FileNotFoundError: 'No hay ningún archivo con ese nombre. Mira tus archivos, en el explorador.',
+	FileNotFoundError:
+		'No hay ningún archivo con ese nombre. Mira cómo se llama y si está bien escrito.',
 	TypeError: 'En esa línea se mezclan datos que no se pueden operar juntos, o faltan datos.'
 };
 

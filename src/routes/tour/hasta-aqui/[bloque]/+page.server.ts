@@ -18,6 +18,8 @@ export const load: PageServerLoad = ({ params }) => {
 		podras: bloque.podras,
 		puerta: bloque.puerta,
 		parte: bloque.parte,
+		/** Su programa, para llevárselo. */
+		suyo: bloque.acabado,
 		paginas: bloque.paginas.map(({ id, titulo }) => ({ id, titulo })),
 		siguiente: sigue && {
 			titulo: sigue.titulo,

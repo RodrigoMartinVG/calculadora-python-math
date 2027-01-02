@@ -1,10 +1,13 @@
 <script lang="ts">
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
+	import FlaskConical from '@lucide/svelte/icons/flask-conical';
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { almacen } from '#lib/almacen.svelte.ts';
 	import Codigo from '#lib/componentes/Codigo.svelte';
 	import Seguir from '#lib/componentes/Seguir.svelte';
+	import { llevarAlLaboratorio } from '#lib/llevar.ts';
+	import Archivos from '#lib/tour/Archivos.svelte';
 
 	let { data } = $props();
 
@@ -51,6 +54,28 @@
 	<Seguir fichas={data.fichas} cierres={data.cierres} />
 {/if}
 
+{#if data.puerta === 'laboratorio'}
+	<h2>Ahora, con un archivo tuyo</h2>
+	<p class="lectura">
+		Este es el programa del bloque. Llévalo al laboratorio, que es donde se trabaja con lo tuyo: se
+		guarda lo que escribes, y puedes abrir archivos de tu ordenador. Cambia allí el nombre del
+		archivo y lo que se hace con cada línea.
+	</p>
+	<div class="programa pieza">
+		<Archivos archivos={data.suyo.archivos} />
+		<Codigo lineas={data.suyo.lineas} suelto />
+		<pre class="responde">{data.suyo.salida}</pre>
+	</div>
+	<button
+		type="button"
+		class="principal"
+		disabled={!almacen.abierto}
+		onclick={() => llevarAlLaboratorio(data.suyo.codigo, data.suyo.archivos)}
+	>
+		<FlaskConical />Llevar al laboratorio
+	</button>
+{/if}
+
 {#if data.siguiente}
 	{const { titulo, pregunta, programa, acabado, pagina } = $derived(data.siguiente)}
 	<h2>{data.puerta ? 'O sigue con el tour' : 'Lo siguiente'}</h2>
@@ -83,9 +108,15 @@
 	.lectura {
 		margin: 1rem 0 0;
 	}
-	.euclides {
+	.euclides,
+	.programa {
 		max-width: 30rem;
 		margin-top: 1rem;
+	}
+	.programa {
+		max-width: 40rem;
+		margin-bottom: 1.25rem;
+		overflow: clip;
 	}
 	section {
 		display: grid;

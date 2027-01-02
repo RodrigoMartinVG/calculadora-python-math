@@ -20,17 +20,20 @@ export async function probar(codigo: string, archivos: Archivos): Promise<Result
 }
 
 /** Lo que da un programa que empieza de cero, como un archivo: no ve lo que se ejecutó antes. */
-export async function probarPrograma(codigo: string): Promise<Resultado> {
+export async function probarPrograma(codigo: string, archivos: Archivos = {}): Promise<Resultado> {
 	const nombre = 'programa.py';
 	try {
 		const salida = await aparte.pedir(
 			'ejecutar_archivo',
 			nombre,
-			{ [nombre]: codigo },
+			{ ...archivos, [nombre]: codigo },
 			tema.oscuro
 		);
-		// Solo hay un archivo: no hace falta decir en cuál falla.
-		const error = salida.error && { ...salida.error, archivo: null };
+		// Si falla el programa, y no un archivo suyo, no hace falta decir en cuál.
+		const error = salida.error && {
+			...salida.error,
+			archivo: salida.error.archivo === nombre ? null : salida.error.archivo
+		};
 		return { ...salida, error, estado: 'hecho', codigo, archivos: {} };
 	} catch (error) {
 		return { estado: 'hecho', codigo, fallo: mensajeDe(error) };

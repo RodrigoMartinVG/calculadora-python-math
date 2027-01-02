@@ -4,7 +4,7 @@ Python desde cero, en bloques cortos, y por dónde va. Las demás hojas están e
 
 **Última actualización:** 1 de enero de 2027
 
-**Avance: 5 de 8**
+**Avance: 6 de 8**
 
 ## Para qué
 
@@ -76,7 +76,11 @@ De lo que más se nota a lo más fino.
   - [x] Una trampa en cada bloque: el 500 que era un texto, la vuelta que no acaba y la función que enseña en lugar de devolver
   - [x] Un final por bloque, que presenta el siguiente. El de la parte enseña el algoritmo de Euclides: ya se sabe leer
   - [x] La lista de páginas, plegada por bloques, y la portada, por partes
-- [ ] **T6. «Trabajar con datos»:** tres bloques, 23 páginas
+- [x] **T6. «Trabajar con datos»:** tres bloques, 23 páginas. Es la [entrega 48](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/61)
+  - [x] Las temperaturas de una semana, las palabras de una frase y un archivo de notas
+  - [x] Una trampa en cada bloque: dos nombres para la misma lista, una clave que no está y el `except` que se lo traga todo
+  - [x] Las páginas que leen un archivo lo traen, y se ve encima del código
+  - [x] Al final, el programa y su archivo pasan al laboratorio con un botón, para cambiarlo por uno tuyo
 - [ ] **T7. «Programas que crecen»:** tres bloques, 23 páginas
 - [ ] **T8. Las páginas sueltas,** en cualquier orden. Diez como mucho: si entra una, sale otra
 
@@ -87,7 +91,7 @@ De lo que más se nota a lo más fino.
 | **1. Las primeras órdenes** | Ejecutar · números y cuentas · nombres · textos con valores dentro · cuando algo falla · desde cero: también las horas |
 | **2. Decidir y repetir** | Preguntar · `if` · más de dos casos · `while` · la vuelta que no acaba · `for` · llevar la cuenta · desde cero: el número que sube y baja |
 | **3. Tus propias funciones** | Funciones que ya hay · escribir una · devolver no es enseñar · una función con un bucle · comprobarla · dentro y fuera · datos que se pueden callar · desde cero: cuántos divisores tiene |
-| **4. Muchos datos a la vez** | Una lista · recorrerla · las cuentas que ya están hechas · hacer una lista nueva · lo mismo, en una línea · un trozo · dos nombres, una lista · desde cero: cuántos días subió |
+| **4. Muchos datos a la vez** | Una lista · recorrerla · cuentas que ya están hechas · hacer una lista nueva · lo mismo, en una línea · un trozo · dos nombres, una lista · desde cero: cuántos días subió |
 | **5. Encontrar y contar** | Partir un texto · un diccionario · lo que no está · contar · parejas · con su número, o dos a la vez · conjuntos · desde cero: la que más se repite |
 | **6. Datos de verdad** | Un archivo · línea a línea · intentarlo · el que se lo traga todo · avisar tú · tu propio archivo de funciones · desde cero: las notas de la clase |
 | **7. Funciones que usan funciones** | Una función también es un dato · sin ponerle nombre · ordenar por lo que quieras · una función que hace otra · recordar lo ya calculado · de uno en uno · lo que se gasta al usarlo · desde cero: el signo Σ |
@@ -101,6 +105,7 @@ Lo que queda fuera: las librerías, que ya están en Consulta, y los hilos, los 
 
 | Fecha | Cambio | Motivo |
 |---|---|---|
+| 1 ene 2027 | Los archivos vienen con la página, en lugar de crearse en el código | Crear un archivo para leerlo dos líneas después es un rodeo, y ocupaba la mitad del programa |
 | 1 ene 2027 | Los bloques pasan de cuatro a nueve, más cortos, y el primero se rehace | El primero era un índice del lenguaje con ejemplos sueltos, y hasta la última página no se conseguía nada |
 | 1 ene 2027 | Cada bloque acaba con una página en blanco | Cambiar un código y escribirlo son cosas distintas, y de lo segundo no había nada |
 | 1 ene 2027 | Se quita la parada después del primer bloque. En su lugar, se repiensan todos, también el primero | Lo pediste. Quieres más lecciones, pero con un sentido, y no páginas añadidas detrás |

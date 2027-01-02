@@ -203,5 +203,6 @@ segundos = 7200 => 2 h, 0 min y 0 s
 segundos = 4000
 horas = segundos // 3600
 resto = segundos % 3600
-print(f"{horas} h, {resto // 60} min y {resto % 60} s")
+minutos = resto // 60
+print(f"{horas} h, {minutos} min y {resto % 60} s")
 ```

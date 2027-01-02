@@ -1,4 +1,5 @@
 /** Lo que se enseña en el tour de Python. Se escribe en `tour/`, y cómo es está en docs/tour.md. */
+import type { Archivos } from '#lib/almacen.svelte.ts';
 
 /** Elegir qué va a dar el código, antes de ejecutarlo. */
 interface Adivina {
@@ -61,6 +62,8 @@ export interface BloqueBreve {
 export interface Pagina extends PaginaBreve {
 	texto: string;
 	codigo: string;
+	/** Los que vienen con la página. */
+	archivos: Archivos;
 	/** Cuántas líneas da, para guardarles el sitio. */
 	lineas: number;
 	tarea: Adivina | Cambia | Escribe;
