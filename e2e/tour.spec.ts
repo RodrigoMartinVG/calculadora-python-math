@@ -19,11 +19,57 @@ const sobra = (page: Page) =>
 		return { bajar: scrollHeight - innerHeight, lado: scrollWidth - clientWidth };
 	});
 
+/** Lo que se enseña como solución, línea por línea. */
+async function solucion(page: Page) {
+	const abrir = ahora(page).getByText('Ver una solución');
+	await abrir.click();
+	const lineas = await ahora(page).locator('.linea code').allTextContents();
+	const valores = await ahora(page).locator('.ayudas td').allInnerTexts();
+	await abrir.click();
+	return { lineas, valores };
+}
+const filas = (page: Page) => page.locator('.codigo ol li');
+const enOrden = (page: Page) =>
+	filas(page).evaluateAll((todas) => todas.map((f) => f.querySelector('code')?.textContent ?? '—'));
+/** Lleva una línea a su sitio con las flechas. */
+async function llevar(page: Page, de: number, a: number) {
+	await filas(page).nth(de).getByRole('button').focus();
+	for (let i = 0; i < Math.abs(a - de); i++)
+		await page.keyboard.press(a < de ? 'ArrowUp' : 'ArrowDown');
+}
+/** Lo que se enseña como solución vale como respuesta. */
+async function hacer(page: Page) {
+	const opciones = ahora(page).locator('.opciones button');
+	if (await opciones.count()) {
+		await opciones.first().click();
+		return;
+	}
+	const { lineas, valores } = await solucion(page);
+	const casillas = ahora(page).locator('.pide td');
+	if (await casillas.count()) {
+		for (const [i, valor] of valores.entries()) {
+			const casilla = casillas.nth(i).getByRole('textbox');
+			if (await casilla.count()) await casilla.fill(valor);
+		}
+		await ahora(page).getByRole('button', { name: 'Comprobar' }).click();
+		return;
+	}
+	if (await filas(page).count()) {
+		const buenas = lineas.filter((linea) => linea.trim());
+		for (const [i, buena] of buenas.entries())
+			await llevar(page, (await enOrden(page)).indexOf(buena, i), i);
+		// Lo que queda por encima del corte es la que sobra.
+		if ((await enOrden(page)).at(-1) === '—') await llevar(page, buenas.length, buenas.length + 1);
+	} else await codigo(page).fill(lineas.join('\n'));
+	await ejecutar(page);
+}
+
 const bloques = readdirSync('tour').filter((archivo) => archivo.endsWith('.md'));
 for (const numero of bloques.map((archivo) => parseInt(archivo)).sort((a, b) => a - b))
 	test(`las páginas del bloque ${numero} se pueden hacer, y caben en la pantalla`, async ({
 		page
 	}) => {
+		test.slow(); // son muchas tareas seguidas
 		await page.setViewportSize({ width: 1280, height: 790 });
 		await page.goto('tour');
 		const bloque = page.locator('main details').nth(numero - 1);
@@ -31,24 +77,21 @@ for (const numero of bloques.map((archivo) => parseInt(archivo)).sort((a, b) => 
 		await bloque.getByRole('link').first().click();
 		let hechas = 0;
 		do {
-			await expect(codigo(page)).toBeVisible();
-			const alto = (await sobra(page)).bajar;
 			const nombre = await titulo(page).innerText();
-			expect(alto, nombre).toBeLessThan(UNA_LINEA);
-			const opciones = ahora(page).locator('.opciones button');
-			if (await opciones.count()) await opciones.first().click();
-			else {
-				// Lo que se enseña como solución vale como respuesta.
-				await ahora(page).getByText('Ver una solución').click();
-				const lineas = await ahora(page).locator('.linea code').allTextContents();
-				await ahora(page).getByText('Ver una solución').click();
-				await codigo(page).fill(lineas.join('\n'));
-				await ejecutar(page);
+			const otra = ahora(page).getByRole('link', { name: 'Otra, un poco más difícil' });
+			for (let tarea = 1; ; tarea++) {
+				const cual = `${nombre}, tarea ${tarea}`;
+				await expect(codigo(page).or(filas(page).first())).toBeVisible();
+				expect((await sobra(page)).bajar, cual).toBeLessThan(UNA_LINEA);
+				await hacer(page);
+				await expect(ahora(page).getByText('Hecho', { exact: true }), cual).toBeVisible();
+				// Lo que se escribe desde cero ocupa lo que ocupe.
+				if (tarea < 3 && !nombre.startsWith('Desde cero'))
+					expect((await sobra(page)).bajar, cual).toBeLessThan(UNA_LINEA);
+				if (!(await otra.count())) break;
+				await otra.click();
+				await expect(ahora(page).locator('[aria-current]')).toHaveText(`${tarea + 1}`);
 			}
-			await expect(ahora(page).getByText('Hecho', { exact: true }), nombre).toBeVisible();
-			// Lo que se escribe desde cero ocupa lo que ocupe.
-			if (!nombre.startsWith('Desde cero'))
-				expect((await sobra(page)).bajar, nombre).toBeLessThan(UNA_LINEA);
 			hechas++;
 			await pasar(page, /→$/).click();
 			await expect(titulo(page)).not.toHaveText(nombre);
@@ -88,6 +131,173 @@ test('lo que se escribe desde cero se prueba con varios datos', async ({ page })
 	await ejecutar(page);
 	await expect(casos.first()).toContainText('6, pero da None');
 	await expect(ahora(page)).toContainText('No da lo que tiene que dar con ningún dato.');
+});
+
+test('una página se llena con sus tareas, y con la primera ya está hecha @telefono', async ({
+	page
+}) => {
+	const marca = page.locator('.marcas .ahora');
+	const tarea = (numero: number) => ahora(page).getByRole('link', { name: `Tarea ${numero}` });
+	await page.goto('tour');
+	await page.goto('tour/repetir');
+	await ahora(page).getByText('Una pista').click();
+	await codigo(page).fill(
+		'ahorro = 0\nfor mes in range(1, 6):\n    ahorro += 30\n    print(mes, ahorro)'
+	);
+	await ejecutar(page);
+	await expect(ahora(page)).toContainText('Eso es.');
+	await expect(marca).toHaveAttribute('style', /--parte: 0\.33/);
+	await expect(pasar(page, /→$/)).toHaveClass(/principal/);
+	expect((await sobra(page)).lado).toBe(0);
+
+	// La segunda tiene su código. La explicación habla del de la primera, y se pliega.
+	await ahora(page).getByRole('link', { name: 'Otra, un poco más difícil' }).click();
+	await expect(ahora(page)).toBeFocused();
+	await expect(codigo(page)).toContainText('print("fin")');
+	await expect(page.getByText('Repasar la explicación')).toBeVisible();
+	await expect(ahora(page)).not.toContainText('Hecho');
+	// Hacer la tercera da por hecha la segunda, y la dirección recuerda en cuál se estaba.
+	await tarea(3).click();
+	await codigo(page).fill('n = 3\nfor i in range(n):\n    print((i + 1) ** 2)');
+	await ejecutar(page);
+	await expect(ahora(page)).toContainText('Eso es.');
+	await expect(marca).toHaveAttribute('style', /--parte: 1/);
+	await expect(tarea(2)).toHaveAccessibleName('Tarea 2, hecha');
+	await page.reload();
+	await expect(codigo(page)).toContainText('(i + 1) ** 2');
+	// Lo de cada tarea se guarda por separado.
+	await tarea(1).click();
+	await expect(codigo(page)).toContainText('ahorro += 30');
+	// Cambiar de tarea no es pasar de página.
+	await page.goBack();
+	await expect(titulo(page)).toHaveText('El tour de Python');
+});
+
+test('las líneas se ordenan con el ratón y con el teclado', async ({ page }) => {
+	await page.goto('tour/nombres#2');
+	const linea = (texto: string) => filas(page).filter({ hasText: texto });
+	async function arrastrar(texto: string, hasta: string) {
+		const de = (await linea(texto).boundingBox())!;
+		const a = (await filas(page).filter({ hasText: hasta }).boundingBox())!;
+		await page.mouse.move(de.x + 80, de.y + de.height / 2);
+		await page.mouse.down();
+		await page.mouse.move(de.x + 80, a.y + a.height / 2 + (a.y > de.y ? 6 : -6), { steps: 5 });
+		await page.mouse.up();
+	}
+	await arrastrar('minutos = 200', 'print');
+	await arrastrar('print', 'horas = minutos // 60');
+	await expect
+		.poll(() => enOrden(page))
+		.toEqual([
+			'minutos = 200',
+			'resto = minutos % 60',
+			'minutos = minutos // 60',
+			'horas = minutos // 60',
+			'print(horas, resto)',
+			'—'
+		]);
+	await ejecutar(page);
+	await expect(ahora(page)).toContainText('Todavía no. Tiene que salir 3 20.');
+	// Al soltarla se queda elegida, y sigue con las flechas.
+	await arrastrar('minutos = minutos // 60', 'horas = minutos // 60');
+	await expect(linea('minutos = minutos // 60').getByRole('button')).toBeFocused();
+	await page.keyboard.press('Shift+Enter');
+	await expect(ahora(page)).toContainText('hay una línea que no hace falta');
+	await page.keyboard.press('ArrowDown');
+	await page.keyboard.press('ArrowDown');
+	await expect(page.getByText('Fuera del programa')).toBeAttached();
+	await ejecutar(page);
+	await expect(ahora(page)).toContainText('Eso es.');
+	await page.reload();
+	await expect.poll(async () => (await enOrden(page)).at(-1)).toBe('minutos = minutos // 60');
+	await page.getByRole('button', { name: 'Volver al código del principio' }).click();
+	await expect.poll(async () => (await enOrden(page))[0]).toBe('print(horas, resto)');
+});
+
+test('las líneas se ordenan con el dedo @telefono', async ({ page }) => {
+	await page.goto('tour/decidir#2');
+	await expect(filas(page)).toHaveCount(7);
+	// Con una elegida, dos botones.
+	await filas(page).nth(4).getByRole('button').click();
+	const subir = page.getByRole('button', { name: 'Subir la línea elegida' });
+	for (let i = 0; i < 4; i++) await subir.click();
+	await expect(subir).toBeDisabled();
+	expect((await enOrden(page))[0]).toBe('n = 7');
+	// O arrastrándola del asa.
+	await filas(page)
+		.nth(3)
+		.locator('.asa')
+		.evaluate((asa) => {
+			const caja = asa.getBoundingClientRect();
+			const tocar = (tipo: string, baja: number) =>
+				asa.dispatchEvent(
+					new PointerEvent(tipo, {
+						bubbles: true,
+						pointerType: 'touch',
+						clientX: caja.x + 10,
+						clientY: caja.y + 10 + baja
+					})
+				);
+			tocar('pointerdown', 0);
+			tocar('pointermove', 20);
+			tocar('pointermove', caja.height * 4);
+			tocar('pointerup', caja.height * 4);
+		});
+	await expect.poll(async () => (await enOrden(page)).at(-1)).toBe('if n % 2 = 0:');
+	expect((await sobra(page)).lado).toBe(0);
+});
+
+test('lo que vale cada cosa se escribe en una tabla, y se comprueba paso a paso', async ({
+	page
+}) => {
+	await page.goto('tour/mientras#2');
+	const casilla = (nombre: string) => ahora(page).getByRole('textbox', { name: nombre });
+	const comprobar = ahora(page).getByRole('button', { name: 'Comprobar' });
+	await casilla('n, con vuelta 2').fill('5');
+	await comprobar.click();
+	await expect(ahora(page)).toContainText('Va bien. Faltan 5 casillas.');
+	await casilla('n > 1, con vuelta 2').fill('True');
+	await casilla('n, con vuelta 3').fill('2.5');
+	await casilla('n, con vuelta 3').press('Enter');
+	await expect(ahora(page)).toContainText('Todavía no. Hay una casilla que no vale eso.');
+	await expect(casilla('n, con vuelta 3')).toHaveAttribute('aria-invalid', 'true');
+
+	// El paso a paso ocupa el sitio del código, y la tabla sigue a la vista.
+	await page.getByRole('button', { name: 'Ver paso a paso' }).click();
+	const pasos = page.getByRole('region', { name: 'Tu código, paso a paso' });
+	await expect(pasos).toContainText('1 de 17');
+	await expect(codigo(page)).toHaveCount(0);
+	// Las flechas son suyas: no pasan de página.
+	await pasos.getByRole('button', { name: 'Siguiente' }).focus();
+	for (let i = 0; i < 8; i++) await page.keyboard.press('ArrowRight');
+	await expect(pasos).toContainText('9 de 17');
+	await expect(titulo(page)).toHaveText('Repetir con while');
+	await pasos.getByRole('button', { name: 'Cerrar' }).click();
+	await expect(page.getByRole('button', { name: 'Ver paso a paso' })).toBeFocused();
+
+	await casilla('n, con vuelta 3').fill('2');
+	await casilla('n > 1, con vuelta 3').fill('true');
+	await casilla('n, con vuelta 4').fill('1');
+	await casilla('n > 1, con vuelta 4').fill('False');
+	await comprobar.click();
+	await expect(ahora(page)).toContainText('Eso es.');
+	await page.reload();
+	await expect(casilla('n, con vuelta 3')).toHaveValue('2');
+	await expect(ahora(page)).toContainText('Hecho');
+});
+
+test('el paso a paso ve los archivos de la página, y dice dónde falla', async ({ page }) => {
+	await page.goto('tour/archivo');
+	await page.getByRole('button', { name: 'Ver paso a paso' }).click();
+	const pasos = page.getByRole('region', { name: 'Tu código, paso a paso' });
+	await expect(pasos.getByRole('button', { name: 'Siguiente' })).toBeVisible();
+	await pasos.getByRole('slider', { name: 'Paso' }).press('End');
+	await expect(pasos.locator('.responde')).toContainText('ana 7');
+	await page.goto('tour/errores');
+	await page.getByRole('button', { name: 'Ver paso a paso' }).click();
+	await pasos.getByRole('slider', { name: 'Paso' }).press('End');
+	await expect(pasos).toContainText('línea 2');
+	await expect(pasos).not.toContainText('programa.py');
 });
 
 test('se corrige lo que sale en la pantalla @telefono', async ({ page }) => {
@@ -331,6 +541,8 @@ test('se puede usar con un lector de pantalla y en los dos temas', async ({ page
 			'tour',
 			'tour/nombres',
 			'tour/textos',
+			'tour/nombres#2',
+			'tour/mientras#2',
 			'tour/horas',
 			'tour/hasta-aqui/1',
 			'tour/hasta-aqui/3',

@@ -4,7 +4,7 @@ Python desde cero, en bloques cortos, y por dónde va. Las demás hojas están e
 
 **Última actualización:** 2 de enero de 2027
 
-**Avance: 8 de 8**
+**Avance: 9 de 16**
 
 ## Para qué
 
@@ -32,8 +32,8 @@ Está explicada en [docs/tour.md](docs/tour.md).
 │ por su nombre.               │ print(minutos, segundos)      │   corto que se cambia
 │ …                            ├───────────────────────────────┤
 │                              │ ▶ Ejecutar                    │
-│ ┌ Ahora tú ────────────────┐ ├───────────────────────────────┤
-│ │ ¿Qué va a salir?         │ │ 8 20                          │   una sola cosa que hacer,
+│ ┌ Ahora tú  1 2 3 ─────────┐ ├───────────────────────────────┤
+│ │ ¿Qué va a salir?         │ │ 8 20                          │   lo que hay que hacer,
 │ │ [8 500] [8 20] [0 20]    │ │                               │   y lo que da
 │ └──────────────────────────┘ │                               │
 ├──────────────────────────────┴───────────────────────────────┤
@@ -41,7 +41,7 @@ Está explicada en [docs/tour.md](docs/tour.md).
 └──────────────────────────────────────────────────────────────┘
 ```
 
-- **Una pantalla, una idea, una cosa que hacer.** Sin bajar la página en un ordenador.
+- **Una pantalla, una idea, una cosa que hacer cada vez.** Sin bajar la página en un ordenador. En lo que más se usa hay tres tareas, y se ven de una en una.
 - **Se pasa con el teclado,** y se puede saltar cualquier página.
 - **Cada bloque se cierra solo,** con un programa que escribes tú. Al terminarlo ves qué puedes hacer ya y qué viene después.
 - **Recuerda por dónde ibas.**
@@ -91,6 +91,24 @@ De lo que más se nota a lo más fino.
   - [x] Diez como mucho: si entra una, sale otra
 - [x] **Un repaso de la primera página a la última,** dentro de la [entrega 57](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/70). Cada página acepta más maneras de resolverla, y un bucle sin fin se para solo
 
+### Más hondo
+
+Hasta aquí el tour enseña cada idea y pide una cosa. Falta practicarla, y faltan temas que las fichas de Aprender usan sin parar. Son ocho bloques más, catorce páginas repartidas por los que ya hay, y dos tareas más en las páginas que más se usan.
+
+- [x] **T9. Tres tareas por idea.** Cambia cómo se recorre el tour entero. Es la [entrega 58](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/71)
+  - [x] Cómo es, en [docs/tour.md](docs/tour.md#una-tarea-o-tres)
+  - [x] Tres tareas en una página, de una en una. Con la primera ya está hecha
+  - [x] Dos clases nuevas: ordenar las líneas de un programa y seguir cuánto vale cada cosa. Con ratón, dedo o teclado
+  - [x] «Ver paso a paso» en cualquier código del tour
+  - [x] Once páginas de los tres primeros bloques, con sus dos tareas más
+- [ ] **T10. «Bucles dentro de bucles»,** nueve páginas, y cuatro más en los dos primeros bloques: el orden de las cuentas, los decimales que no son exactos y las preguntas dobles
+- [ ] **T11. «Cambiar una lista» y «Tablas»,** nueve páginas cada uno. Es lo que más usan las fichas
+- [ ] **T12. «Letra a letra» y «Diccionarios que guardan más»,** ocho páginas cada uno, y cruzar dos conjuntos
+- [ ] **T13. «Funciones que se llaman a sí mismas»,** siete páginas, ordenar por dos cosas y qué hacer cuando algo no sale. Con ella está ya todo lo que usan las fichas
+- [ ] **T14. «Familias de objetos»,** nueve páginas
+- [ ] **T15. «Lo que ya viene hecho»,** siete páginas, tres de archivos y tres sueltas
+- [ ] **T16. Volver sobre lo visto.** Un repaso mezclado al acabar cada parte, y en Aprender, qué bloques le vienen bien a cada etapa
+
 ## Las páginas
 
 | Bloque | Páginas |
@@ -112,6 +130,8 @@ Lo que queda fuera: las librerías, que ya están en Consulta, y los hilos, los 
 
 | Fecha | Cambio | Motivo |
 |---|---|---|
+| 2 ene 2027 | El tour crece: de la T9 a la T16. Pasa de diez bloques a dieciocho, y de 78 páginas a 158 | Lo pediste: algunos temas quedaban en la superficie. De 78 tareas, 52 eran cambiar un código y 9 escribirlo, y no estaban las tablas, las tuplas, la recursión ni la herencia, que las fichas usan |
+| 2 ene 2027 | Las páginas de lo que más se usa pasan de una tarea a tres | Ver una idea una vez no basta para saber usarla. Con la primera la página ya está hecha, así que nadie va más despacio si no quiere |
 | 1 ene 2027 | De las sueltas salen `asyncio`, `doctest` e `itertools`. Entran el `if` del final, los formatos y las preguntas en una línea | Lo que entra se ve todos los días. `asyncio` no se puede probar en la web tal como se usa, `doctest` tampoco, e `itertools` ya está en Consulta |
 | 1 ene 2027 | «Pruebas con nombre» hace su propio buscador, en lugar de usar `unittest` | Son cuatro líneas que ya se saben leer, y enseñan qué hace pytest por dentro. `unittest` obligaba a una clase y a una llamada que no se entiende |
 | 1 ene 2027 | Los archivos vienen con la página, en lugar de crearse en el código | Crear un archivo para leerlo dos líneas después es un rodeo, y ocupaba la mitad del programa |

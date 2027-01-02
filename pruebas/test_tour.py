@@ -1,5 +1,6 @@
 """Ejecuta los códigos del tour y comprueba que dan lo que dicen, y que cada página es corta."""
 
+import ast
 import contextlib
 import io
 import re
@@ -15,6 +16,10 @@ RAIZ = Path(__file__).parent.parent
 ARCHIVOS = sorted((RAIZ / "tour").glob("*.md"), key=lambda ruta: int(ruta.name.split("-")[0]))
 
 
+BUCLES = (ast.For, ast.While)
+CLASES = ("adivina", "cambia", "ordena", "sigue", "escribe")
+
+
 def trozo(texto, clase):
     hallado = re.search(rf"^```{clase}\n(.*?)\n```$", texto, re.M | re.S)
     return hallado and hallado[1]
@@ -24,19 +29,36 @@ def campos(texto):
     return dict(linea.split(": ", 1) for linea in texto.splitlines())
 
 
-def leer_pagina(texto):
-    titulo, _, resto = texto.partition("\n")
-    datos, _, cuerpo = resto.strip().partition("\n\n")
+def leer_tarea(cuerpo):
     casos = (trozo(cuerpo, "casos") or "").replace(" | ", "\n")
     return {
+        **{clase: trozo(cuerpo, clase) for clase in ("python", "salida", "solucion", "lineas")},
+        **{clase: campos(trozo(cuerpo, clase) or "") for clase in CLASES},
+        "archivos": dict(re.findall(r"^```archivo (\S+)\n(.*?)^```$", cuerpo, re.M | re.S)),
+        "casos": re.findall(r"^(.+) => (.+(?:\n(?!.* => ).+)*)", casos, re.M),
+        "tabla": [fila.split(" | ") for fila in (trozo(cuerpo, "tabla") or "").splitlines()],
+    }
+
+
+def leer_pagina(texto):
+    """Una página es también su primera tarea. Las demás van en «otras»."""
+    titulo, _, resto = texto.partition("\n")
+    datos, _, cuerpo = resto.strip().partition("\n\n")
+    cuerpo, *otras = re.split(r"^### (\d)$", cuerpo, flags=re.M)
+    pagina = {
         "titulo": titulo,
         **campos(datos),
         "texto": re.sub(r"^```.*?^```$", "", cuerpo, flags=re.M | re.S).strip(),
-        **{clase: trozo(cuerpo, clase) for clase in ("python", "salida", "solucion")},
-        **{clase: campos(trozo(cuerpo, clase) or "") for clase in ("cambia", "adivina", "escribe")},
-        "archivos": dict(re.findall(r"^```archivo (\S+)\n(.*?)^```$", cuerpo, re.M | re.S)),
-        "casos": re.findall(r"^(.+) => (.+(?:\n(?!.* => ).+)*)", casos, re.M),
+        **leer_tarea(cuerpo),
     }
+    pagina["otras"] = []
+    for numero, suyo in zip(otras[::2], otras[1::2], strict=True):
+        tarea = leer_tarea(suyo)
+        if not tarea["python"]:  # parte del código de la página
+            tarea |= {clase: pagina[clase] for clase in ("python", "salida", "archivos")}
+        sobra = re.sub(r"^```.*?^```$", "", suyo, flags=re.M | re.S).strip()
+        pagina["otras"].append({**tarea, "id": f"{pagina['id']}/{numero}", "sobra": sobra})
+    return pagina
 
 
 def leer(archivo):
@@ -48,10 +70,12 @@ def leer(archivo):
 
 BLOQUES = [leer(archivo) for archivo in ARCHIVOS]
 PAGINAS = [pagina for bloque in BLOQUES for pagina in bloque["paginas"]]
+TAREAS = [tarea for pagina in PAGINAS for tarea in (pagina, *pagina["otras"])]
 # Las páginas sueltas no construyen ningún programa.
 CON_PROGRAMA = [bloque for bloque in BLOQUES if "programa" in bloque]
 por_bloque = pytest.mark.parametrize("bloque", CON_PROGRAMA, ids=lambda bloque: bloque["titulo"])
 por_pagina = pytest.mark.parametrize("pagina", PAGINAS, ids=lambda pagina: pagina["id"])
+por_tarea = pytest.mark.parametrize("tarea", TAREAS, ids=lambda tarea: tarea["id"])
 
 
 class NoAcaba(BaseException):
@@ -114,13 +138,61 @@ def coincide(salida, da):
     )
 
 
-def vale(codigo, pagina):
-    tarea = pagina["cambia"]
+def vale(codigo, tarea):
+    if tarea["casos"]:
+        return all(va_bien(codigo, *caso, tarea["archivos"]) for caso in tarea["casos"])
+    pide = tarea["cambia"] or tarea["ordena"]
     return (
-        coincide(ejecutar(codigo, pagina["archivos"]), tarea["da"].replace(" | ", "\n"))
-        and ("con" not in tarea or lleva(codigo, tarea["con"]))
-        and ("sin" not in tarea or not lleva(codigo, tarea["sin"]))
+        coincide(ejecutar(codigo, tarea["archivos"]), pide["da"].replace(" | ", "\n"))
+        and ("con" not in pide or lleva(codigo, pide["con"]))
+        and ("sin" not in pide or not lleva(codigo, pide["sin"]))
     )
+
+
+def por_vueltas(codigo, columnas, archivos, mira=None):
+    """Lo que vale cada columna al acabar cada vuelta del primer bucle.
+
+    O, si se dice, cada vez que se ha hecho la línea `mira`.
+    """
+    suyo = next(nodo for nodo in ast.walk(ast.parse(codigo)) if isinstance(nodo, BUCLES))
+    bucle, ultima = suyo.lineno, suyo.end_lineno
+    donde = mira or bucle
+    vistas, pendientes = [], {}
+
+    def apuntar(marco):
+        fila = []
+        for columna in columnas:
+            if columna == "vuelta":
+                fila.append(str(len(vistas) + 1))
+                continue
+            try:
+                fila.append(repr(eval(columna, marco.f_globals, dict(marco.f_locals))))
+            except NameError:
+                fila.append("")
+        vistas.append(fila)
+
+    def mirar(marco, evento, _):
+        if marco.f_code.co_filename != "<tour>":
+            return None
+        # En la línea del bucle, la primera vez todavía no ha dado ninguna vuelta. Y un `return`
+        # de dentro acaba la suya.
+        if evento in ("line", "return") and pendientes.pop(marco, False):
+            dentro = evento == "return" and bucle < marco.f_lineno <= ultima
+            if mira or dentro or marco.f_lineno == bucle:
+                apuntar(marco)
+            elif evento == "line":
+                pendientes[marco] = True
+        if evento == "line" and marco.f_lineno == donde:
+            pendientes[marco] = True
+        return mirar
+
+    with carpeta_con(dict(archivos)), contextlib.redirect_stdout(io.StringIO()):
+        sys.settrace(mirar)
+        try:
+            exec(compile(codigo, "<tour>", "exec"), {"__name__": "__main__"})
+        finally:
+            sys.settrace(None)
+    return vistas
 
 
 def va_bien(codigo, con, da, archivos):
@@ -147,44 +219,86 @@ def test_un_bloque_es_corto_y_acaba_en_la_pagina_en_blanco(bloque):
     assert not any(pagina["escribe"] for pagina in antes)
 
 
-@por_pagina
-def test_el_codigo_da_lo_que_dice(pagina):
-    if pagina["salida"]:
-        assert ejecutar(pagina["python"], pagina["archivos"]) == pagina["salida"]
-    elif pagina["escribe"]:
-        assert ejecutar(pagina["python"]) == ""
-    else:
+@por_tarea
+def test_el_codigo_da_lo_que_dice(tarea):
+    if tarea["salida"]:
+        assert ejecutar(tarea["python"], tarea["archivos"]) == tarea["salida"]
+    elif tarea["escribe"]:
+        assert ejecutar(tarea["python"], tarea["archivos"]) == ""
+    elif not tarea["ordena"]:
         with pytest.raises(NoAcaba):
-            ejecutar(pagina["python"], pasos=100_000)
+            ejecutar(tarea["python"], pasos=100_000)
+
+
+@por_tarea
+def test_lo_que_se_pide_se_puede_hacer_y_no_viene_hecho(tarea):
+    assert sum(bool(tarea[clase]) for clase in CLASES) == 1
+    if tarea["adivina"]:
+        opciones = tarea["adivina"]["opciones"].split(" | ")
+        assert len(set(opciones)) == len(opciones) == 3
+        assert tarea["salida"].split("\n")[-1] in opciones
+    elif tarea["escribe"]:
+        assert len(tarea["casos"]) >= 3
+        casos = [(*caso, tarea["archivos"]) for caso in tarea["casos"]]
+        assert all(va_bien(tarea["solucion"], *caso) for caso in casos)
+        assert not any(va_bien(tarea["python"], *caso) for caso in casos)
+        # La primera prueba es la que trae el código.
+        assert tarea["casos"][0][0] in tarea["python"]
+    elif tarea["ordena"]:
+        suyas = [linea for linea in tarea["solucion"].splitlines() if linea]
+        lineas = tarea["lineas"].splitlines()
+        assert vale("\n".join(suyas), tarea)
+        assert not vale(tarea["lineas"], tarea)
+        # Están todas, y una más.
+        assert all(lineas.count(una) >= suyas.count(una) for una in suyas)
+        assert len(lineas) == len(suyas) + 1
+        assert 4 <= len(lineas) <= 9
+        # No vale con quitar una: hay que mover al menos dos.
+        assert not any(
+            vale("\n".join(lineas[:i] + lineas[i + 1 :]), tarea) for i in range(len(lineas))
+        )
+    elif tarea["sigue"]:
+        columnas, *filas = tarea["tabla"]
+        mira = tarea["sigue"].get("mira")
+        vistas = por_vueltas(tarea["python"], columnas, tarea["archivos"], mira and int(mira))
+        assert [[casilla.strip("¿?") for casilla in fila] for fila in filas] == vistas
+        faltan = [casilla for fila in filas for casilla in fila if casilla.startswith("¿")]
+        assert 2 <= len(faltan) <= 9
+        # Más filas no caben al lado del código.
+        assert 2 <= len(filas) <= 6
+        assert not any(casilla.startswith("¿") for casilla in filas[0][:1])
+    else:
+        assert vale(tarea["solucion"], tarea)
+        assert not tarea["salida"] or not vale(tarea["python"], tarea)
 
 
 @por_pagina
-def test_lo_que_se_pide_se_puede_hacer_y_no_viene_hecho(pagina):
-    assert sum(bool(pagina[clase]) for clase in ("cambia", "adivina", "escribe")) == 1
-    if pagina["adivina"]:
-        opciones = pagina["adivina"]["opciones"].split(" | ")
-        assert len(set(opciones)) == len(opciones) == 3
-        assert pagina["salida"].split("\n")[-1] in opciones
-    elif pagina["escribe"]:
-        assert len(pagina["casos"]) >= 3
-        casos = [(*caso, pagina["archivos"]) for caso in pagina["casos"]]
-        assert all(va_bien(pagina["solucion"], *caso) for caso in casos)
-        assert not any(va_bien(pagina["python"], *caso) for caso in casos)
-        # La primera prueba es la que trae el código.
-        assert pagina["casos"][0][0] in pagina["python"]
-    else:
-        assert vale(pagina["solucion"], pagina)
-        assert not pagina["salida"] or not vale(pagina["python"], pagina)
+def test_las_tareas_van_de_menos_a_mas(pagina):
+    """Una o tres: reconocerlo, ver cómo encaja y escribirlo."""
+    otras = pagina["otras"]
+    assert [tarea["id"][-2:] for tarea in otras] in ([], ["/2", "/3"])
+    assert not any(tarea["sobra"] for tarea in otras), "una tarea no explica nada nuevo"
+    if otras:
+        assert pagina["adivina"] or pagina["cambia"]
+        assert not otras[0]["adivina"] and not otras[0]["escribe"]
+        assert otras[1]["escribe"]
 
 
 @por_pagina
 def test_cada_pagina_es_corta(pagina):
     palabras = len(f"{pagina['idea']} {pagina['texto']}".split())
     assert 40 <= palabras <= 100, palabras
-    assert len([linea for linea in pagina["python"].splitlines() if linea]) <= 12
+
+
+@por_tarea
+def test_cada_codigo_cabe_en_su_sitio(tarea):
+    assert len([linea for linea in tarea["python"].splitlines() if linea]) <= 12
     # Más largas no caben en el editor, y habría que desplazarlo.
-    assert max(map(len, pagina["python"].splitlines())) <= 52
-    assert max(map(len, (pagina["solucion"] or "").splitlines()), default=0) <= 56
+    assert max(map(len, tarea["python"].splitlines())) <= 52
+    assert max(map(len, (tarea["solucion"] or "").splitlines()), default=0) <= 56
+    assert max(map(len, (tarea["lineas"] or "").splitlines()), default=0) <= 48
+    pide = next(tarea[clase]["pide"] for clase in CLASES if tarea[clase])
+    assert len(pide.split()) <= 48, "lo que se pide tiene que leerse de un vistazo"
 
 
 @por_bloque
@@ -192,15 +306,13 @@ def test_el_programa_del_bloque_cabe_en_su_sitio(bloque):
     assert max(map(len, bloque["python"].splitlines())) <= 56
 
 
-def de(pagina, clase):
-    return next(una for una in PAGINAS if una["id"] == pagina)[clase]
+def de(nombre, clase):
+    return next(una for una in TAREAS if una["id"] == nombre)[clase]
 
 
 def se_acepta(nombre, codigo):
-    pagina = next(una for una in PAGINAS if una["id"] == nombre)
-    if pagina["escribe"]:
-        return all(va_bien(codigo, *caso, pagina["archivos"]) for caso in pagina["casos"])
-    return vale(codigo, pagina)
+    tarea = next(una for una in TAREAS if una["id"] == nombre)
+    return vale(codigo, tarea)
 
 
 @pytest.mark.parametrize(

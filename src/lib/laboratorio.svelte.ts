@@ -1,5 +1,5 @@
 /** Qué se está viendo en el laboratorio. Lo que se escribe está en el almacén. */
-import { almacen, type Trozo } from './almacen.svelte.ts';
+import { almacen, type Archivos, type Trozo } from './almacen.svelte.ts';
 import { acciones, claseDeNombre } from './crear/hacer.ts';
 import {
 	esPolinomio,
@@ -34,6 +34,8 @@ export type Siguiendo =
 	| { que: 'archivo'; archivo: string }
 	/** Un caso de un reto: la función que se escribió y la llamada con sus datos. */
 	| { que: 'caso'; nombre: string; llamada: string }
+	/** Un programa suelto, con los archivos que trae. El nombre es para recordar lo que se vigila. */
+	| { que: 'programa'; nombre: string; archivos: Archivos }
 	| {
 			que: 'memoria';
 			nombre: string;

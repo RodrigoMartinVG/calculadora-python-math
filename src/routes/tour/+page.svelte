@@ -6,7 +6,7 @@
 	import { resolve } from '$app/paths';
 	import { almacen } from '#lib/almacen.svelte.ts';
 	import { direccion } from '#lib/consulta/enlaces.ts';
-	import { porDonde, porPartes } from '#lib/tour/tour.ts';
+	import { hechasDe, porDonde, porPartes } from '#lib/tour/tour.ts';
 
 	let { data } = $props();
 
@@ -28,8 +28,8 @@
 <h1>El tour de Python</h1>
 <p class="lectura">
 	Python desde cero, en páginas cortas. Cada una cuenta una idea, trae un código que se ejecuta ahí
-	mismo y te pide una sola cosa. Cada bloque responde a una pregunta y acaba con un programa que
-	escribes tú.
+	mismo y te pide algo: adivinar, ordenar, arreglar, escribir. Cada bloque responde a una pregunta y
+	acaba con un programa que escribes tú.
 </p>
 <div class="fila">
 	{#if sigue}
@@ -71,12 +71,18 @@
 					</span>
 				</summary>
 				<ol>
-					{#each paginas as { id, titulo, idea }, i (id)}
+					{#each paginas as pagina, i (pagina.id)}
+						{const { id, titulo, idea, cuantas } = $derived(pagina)}
+						{const hechas = $derived(hechasDe(pagina, almacen.tour.hechas))}
 						<li>
 							<a href={resolve('/tour/[pagina]', { pagina: id })}>
 								<span class="lugar">{i + 1}</span>
 								<span class="que"><strong>{titulo}</strong> <span>{@html idea}</span></span>
-								{#if almacen.tour.hechas.includes(id)}<Check aria-label="hecha" />{/if}
+								{#if hechas}
+									<span class="van">
+										{#if hechas < cuantas}{hechas} de {cuantas}{/if}<Check aria-label="hecha" />
+									</span>
+								{/if}
 							</a>
 						</li>
 					{/each}
@@ -150,9 +156,12 @@
 	.que > span {
 		color: var(--gris);
 	}
-	.van > :global(.lucide-icon),
-	li :global(.lucide-icon) {
-		align-self: center;
+	/* Un icono solo no sabe a qué altura va la línea. */
+	li .van::before {
+		content: '\200b';
+		margin-right: -0.3rem;
+	}
+	.van > :global(.lucide-icon) {
 		color: var(--bien);
 	}
 	@media (max-width: 48rem) {

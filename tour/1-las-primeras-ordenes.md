@@ -105,7 +105,56 @@ print(minutos, segundos)
 ```adivina
 pide: Sin ejecutarlo: ¿qué va a salir?
 opciones: 8 500 | 8 20 | 0 20
-bien: Los minutos salen de 500, y después `segundos` pasa a ser 20. En otro orden saldría `0 20`.
+bien: Los minutos salen de 500, antes de cambiar `segundos`. Al revés saldría `0 20`.
+```
+
+### 2
+
+```ordena
+pide: 200 minutos son 3 horas y 20 minutos. Ordena las líneas para que salga `3 20`. Una sobra: déjala abajo.
+da: 3 20
+pista: Un nombre no se puede usar hasta que existe. Lo primero es guardar los minutos, y lo último, enseñar el resultado.
+bien: La que sobra cambia `minutos` antes de tiempo. Detrás de ella ya no se sabría cuántos había.
+```
+
+```lineas
+print(horas, resto)
+resto = minutos % 60
+minutos = minutos // 60
+horas = minutos // 60
+minutos = 200
+```
+
+```solucion
+minutos = 200
+horas = minutos // 60
+resto = minutos % 60
+print(horas, resto)
+```
+
+### 3
+
+```python
+monedas = 20
+```
+
+```escribe
+pide: En un juego gastas 5 monedas, y después doblas las que te quedan. Escribe debajo cuántas tienes al final. Se va a probar empezando con otras cantidades.
+pista: Puedes usar el mismo nombre todo el rato: `monedas = monedas - 5`, y en la línea siguiente, el doble.
+bien: Cada línea parte de lo que dejó la anterior. Si se hicieran al revés, saldrían 35.
+```
+
+```casos
+monedas = 20 => 30
+monedas = 5 => 0
+monedas = 8 => 6
+```
+
+```solucion
+monedas = 20
+monedas = monedas - 5
+monedas = monedas * 2
+print(monedas)
 ```
 
 ## Textos con valores dentro
@@ -140,6 +189,57 @@ segundos = 500
 print(f"{segundos // 60} min y {segundos % 60} s")
 ```
 
+### 2
+
+```python
+precio = 12
+entradas = 3
+print("Son precio * entradas euros")
+```
+
+```salida
+Son precio * entradas euros
+```
+
+```cambia
+pide: Tiene que decir `Son 36 euros`, y sale la cuenta sin hacer. Arréglalo.
+da: Son 36 euros
+sin: 36
+pista: Le faltan dos cosas: la `f` de delante y las llaves alrededor de la cuenta.
+bien: Con una sola de las dos no basta. Sin la `f` salen las llaves, y sin las llaves, las palabras.
+```
+
+```solucion
+precio = 12
+entradas = 3
+print(f"Son {precio * entradas} euros")
+```
+
+### 3
+
+```python
+lado = 5
+```
+
+```escribe
+pide: Un cuadrado de lado 5 mide 20 por fuera y tiene 25 de superficie. Escribe un programa que lo diga así: `20 de borde y 25 de superficie`.
+pista: El borde es `lado * 4`, y la superficie, `lado * lado`. Van dentro del texto, cada una entre sus llaves.
+bien: El texto es siempre el mismo, y los números salen del lado que tenga.
+```
+
+```casos
+lado = 5 => 20 de borde y 25 de superficie
+lado = 1 => 4 de borde y 1 de superficie
+lado = 10 => 40 de borde y 100 de superficie
+```
+
+```solucion
+lado = 5
+borde = lado * 4
+area = lado * lado
+print(f"{borde} de borde y {area} de superficie")
+```
+
 ## Cuando algo falla
 
 id: errores
@@ -170,6 +270,57 @@ bien: Python decía eso: `//` no sirve entre un texto (`str`) y un número enter
 ```solucion
 segundos = int("500")
 print(f"{segundos // 60} min y {segundos % 60} s")
+```
+
+### 2
+
+```python
+precio = 12
+entradas = "3"
+total = preco * entradas
+print("Son", total, "euros")
+```
+
+```salida
+NameError: name 'preco' is not defined
+```
+
+```cambia
+pide: Este programa tiene dos fallos, y el segundo no se ve hasta arreglar el primero. Tiene que decir `Son 36 euros`.
+da: Son 36 euros
+sin: 36
+pista: El primero es una letra. Al arreglarlo sale un número larguísimo: mira si `entradas` es un número o un texto.
+bien: Del primero te avisó Python. Del segundo no: `12 * "3"` repite el texto doce veces, y eso no es ningún error. Hay que mirar lo que sale.
+```
+
+```solucion
+precio = 12
+entradas = 3
+total = precio * entradas
+print("Son", total, "euros")
+```
+
+### 3
+
+```python
+horas = "7"
+```
+
+```escribe
+pide: Las horas llegan como texto. Escribe debajo cuántos minutos son, así: `420 min`. No le quites las comillas: se va a probar con otros textos.
+pista: `int(horas)` es el número. La cuenta entera cabe dentro de las llaves: `{int(horas) * 60}`.
+bien: Sin el `int` no habría fallado: habría salido el 7 escrito sesenta veces.
+```
+
+```casos
+horas = "7" => 420 min
+horas = "0" => 0 min
+horas = "24" => 1440 min
+```
+
+```solucion
+horas = "7"
+print(f"{int(horas) * 60} min")
 ```
 
 ## Desde cero: también las horas

@@ -1,7 +1,7 @@
 /** Lee las páginas del tour al construir la web. Están en `tour/`, un archivo por bloque. */
 import { marked, type Token } from 'marked';
 import { resaltar } from '#lib/resaltar.ts';
-import type { BloqueBreve, Pagina } from '#lib/tour/tour.ts';
+import type { BloqueBreve, Pagina, Tarea } from '#lib/tour/tour.ts';
 import { indice } from './consulta.ts';
 import { breves as fichas } from './fichas.ts';
 
@@ -41,6 +41,16 @@ function destino(ruta: string, donde: string): Pagina['mas'] {
 	return { texto: receta.texto, ruta, ficha: false };
 }
 
+/** Lo que hay debajo de cada título de ese nivel. Lo primero, lo de antes del primero. */
+function partir(partes: Token[], nivel: number) {
+	const trozos: { titulo: string; partes: Token[] }[] = [{ titulo: '', partes: [] }];
+	for (const parte of partes)
+		if (parte.type === 'heading' && parte.depth === nivel)
+			trozos.push({ titulo: parte.text as string, partes: [] });
+		else trozos.at(-1)!.partes.push(parte);
+	return trozos;
+}
+
 /** El código que va detrás de «```python», «```salida»… Nada, si no está. */
 const trozo = (partes: Token[], clase: string) =>
 	(partes.find((p) => p.type === 'code' && p.lang === clase) as { text: string } | undefined)
@@ -56,56 +66,83 @@ const archivosDe = (partes: Token[]) =>
 		)
 	);
 
+const CLASES = ['adivina', 'cambia', 'ordena', 'sigue', 'escribe'] as const;
+
+/** Las filas de una tabla escrita con ` | `. Lo que hay que escribir va entre `¿` y `?`. */
+const filasDe = (tabla: string) =>
+	tabla.split('\n').map((fila) =>
+		fila.split(' | ').map((casilla) => {
+			const falta = casilla.startsWith('¿');
+			return { vale: falta ? casilla.slice(1, -1) : casilla, falta };
+		})
+	);
+
+/** Una tarea. Si no trae su código, parte del de la página. */
+function tarea(partes: Token[], dela: Token[], donde: string): Tarea {
+	const suyas = trozo(partes, 'python') ? partes : dela;
+	const codigo = trozo(suyas, 'python');
+	const tipo = CLASES.find((clase) => trozo(partes, clase));
+	if (!tipo) throw new Error(`${donde}: falta lo que hay que hacer`);
+	const { pedir, opcional } = leer(trozo(partes, tipo), donde);
+	const salida = trozo(suyas, 'salida');
+	const comun = {
+		pide: enLinea(pedir('pide')),
+		bien: enLinea(pedir('bien')),
+		codigo,
+		archivos: archivosDe(suyas),
+		alto: salida.split('\n').length
+	};
+	if (tipo === 'adivina')
+		return {
+			...comun,
+			tipo,
+			opciones: pedir('opciones').split(' | '),
+			es: salida.split('\n').at(-1)!
+		};
+	const pista = enLinea(pedir('pista'));
+	if (tipo === 'sigue') {
+		const [columnas = [], ...filas] = filasDe(trozo(partes, 'tabla'));
+		return { ...comun, tipo, columnas: columnas.map(({ vale }) => vale), filas, pista };
+	}
+	const conSolucion = { ...comun, pista, solucion: resaltar(trozo(partes, 'solucion')) };
+	const casos = trozo(partes, 'casos')
+		.split('\n')
+		.filter(Boolean)
+		.map((caso) => {
+			const [con = '', da = ''] = caso.split(' => ');
+			return { con, da: da.replaceAll(' | ', '\n') };
+		});
+	if (tipo === 'escribe') return { ...conSolucion, tipo, casos };
+	const da = (casos.length ? '' : pedir('da')).replaceAll(' | ', '\n');
+	if (tipo === 'cambia')
+		return { ...conSolucion, tipo, da, con: opcional('con'), sin: opcional('sin') };
+	const desordenado = trozo(partes, 'lineas');
+	const textos = desordenado.split('\n');
+	return {
+		...conSolucion,
+		tipo,
+		da,
+		casos,
+		codigo: desordenado,
+		alto: da.split('\n').length,
+		lineas: resaltar(desordenado).map((html, i) => ({ texto: textos[i]!, html }))
+	};
+}
+
 function pagina(titulo: string, partes: Token[], ruta: string): Pagina {
 	const donde = `${ruta}, «${titulo}»`;
-	const codigo = (clase: string) => trozo(partes, clase);
-	const [datos, ...resto] = partes.filter(({ type }) => type !== 'space');
+	const [primera, ...otras] = partir(partes, 3);
+	const [datos, ...resto] = primera!.partes.filter(({ type }) => type !== 'space');
 	if (datos?.type !== 'paragraph') throw new Error(`${donde}: faltan sus datos`);
 	const { pedir, opcional } = leer(datos.text as string, donde);
-	const salida = codigo('salida');
-	const tipo = codigo('adivina') ? 'adivina' : codigo('casos') ? 'escribe' : 'cambia';
-	const pide = leer(codigo(tipo), donde);
+	const tareas = [primera!, ...otras].map(({ partes }) => tarea(partes, primera!.partes, donde));
 	return {
 		id: pedir('id'),
 		titulo,
 		idea: enLinea(pedir('idea')),
 		texto: marked.parser(resto.filter(({ type }) => type !== 'code')),
-		codigo: codigo('python'),
-		archivos: archivosDe(partes),
-		lineas: salida.split('\n').length,
-		tarea:
-			tipo === 'adivina'
-				? {
-						tipo,
-						pide: enLinea(pide.pedir('pide')),
-						opciones: pide.pedir('opciones').split(' | '),
-						es: salida.split('\n').at(-1)!,
-						bien: enLinea(pide.pedir('bien'))
-					}
-				: tipo === 'escribe'
-					? {
-							tipo,
-							pide: enLinea(pide.pedir('pide')),
-							casos: codigo('casos')
-								.split('\n')
-								.map((caso) => {
-									const [con = '', da = ''] = caso.split(' => ');
-									return { con, da: da.replaceAll(' | ', '\n') };
-								}),
-							pista: enLinea(pide.pedir('pista')),
-							bien: enLinea(pide.pedir('bien')),
-							solucion: resaltar(codigo('solucion'))
-						}
-					: {
-							tipo,
-							pide: enLinea(pide.pedir('pide')),
-							da: pide.pedir('da').replaceAll(' | ', '\n'),
-							con: pide.opcional('con'),
-							sin: pide.opcional('sin'),
-							pista: enLinea(pide.pedir('pista')),
-							bien: enLinea(pide.pedir('bien')),
-							solucion: resaltar(codigo('solucion'))
-						},
+		cuantas: tareas.length,
+		tareas,
 		mas: destino(opcional('mas'), donde)
 	};
 }
@@ -121,11 +158,8 @@ export const bloques = Object.keys(archivos)
 			.filter(({ type }) => type !== 'space');
 		if (titulo?.type !== 'heading' || datos?.type !== 'paragraph')
 			throw new Error(`${ruta}: tiene que empezar con su título y sus datos`);
-		const trozos: [titulo: string, partes: Token[]][] = [['', []]];
-		for (const parte of partes)
-			if (parte.type === 'heading') trozos.push([parte.text as string, []]);
-			else trozos.at(-1)![1].push(parte);
-		const [[, suyo], ...paginas] = trozos as [(typeof trozos)[0], ...typeof trozos];
+		const [cabecera, ...paginas] = partir(partes, 2);
+		const suyo = cabecera!.partes;
 		const programa = trozo(suyo, 'python');
 		const salida = trozo(suyo, 'salida');
 		const { pedir, opcional } = leer(datos.text as string, ruta);
@@ -141,7 +175,7 @@ export const bloques = Object.keys(archivos)
 			acabado: programa
 				? { codigo: programa, lineas: resaltar(programa), salida, archivos: archivosDe(suyo) }
 				: null,
-			paginas: paginas.map(([titulo, partes]) => pagina(titulo, partes, ruta))
+			paginas: paginas.map(({ titulo, partes }) => pagina(titulo, partes, ruta))
 		};
 	});
 
@@ -152,6 +186,6 @@ export const breves: BloqueBreve[] = bloques.map(
 		parte,
 		pregunta,
 		programa,
-		paginas: paginas.map(({ id, titulo, idea }) => ({ id, titulo, idea }))
+		paginas: paginas.map(({ id, titulo, idea, cuantas }) => ({ id, titulo, idea, cuantas }))
 	})
 );

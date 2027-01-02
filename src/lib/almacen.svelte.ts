@@ -4,6 +4,7 @@
  */
 import { alEmpezar, sonCalculos, type Calculos } from './calculadora/guardado.ts';
 import { DE_LEER, PASOS, type CierreBreve, type FichaBreve, type Paso } from './fichas.ts';
+import { claveDe } from './tour/tour.ts';
 
 /** Cuándo vuelve la pregunta de una ficha. */
 interface Repaso {
@@ -67,7 +68,7 @@ export interface Guardado {
 	problema: number | null;
 	/** Lo de la Calculadora. */
 	calculos: Calculos;
-	/** Del tour de Python, la última página que se abrió y las que se han hecho. */
+	/** Del tour de Python, la última página que se abrió y las hechas. De sus otras tareas, `nombres/2`. */
 	tour: { ultima: string | null; hechas: string[] };
 }
 
@@ -372,9 +373,11 @@ class Almacen {
 		this.#datos.tour.ultima = pagina;
 		this.#guardar();
 	}
-	hacerTour(pagina: string) {
+	/** Hacer una tarea da por hechas las de antes, que son más fáciles. */
+	hacerTour(pagina: string, tarea = 1) {
 		const { hechas } = this.#datos.tour;
-		if (!hechas.includes(pagina)) hechas.push(pagina);
+		for (let n = 1; n <= tarea; n++)
+			if (!hechas.includes(claveDe(pagina, n))) hechas.push(claveDe(pagina, n));
 		this.#guardar();
 	}
 

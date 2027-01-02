@@ -28,7 +28,9 @@
 	function teclas(evento: KeyboardEvent) {
 		const { key, target, altKey, ctrlKey, metaKey, shiftKey } = evento;
 		const destino = { ArrowLeft: atras, ArrowRight: adelante }[key];
-		if (!destino || altKey || ctrlKey || metaKey || shiftKey || mesa.buscando) return;
+		// Las usa antes quien las necesite, como el paso a paso.
+		if (!destino || evento.defaultPrevented || mesa.buscando) return;
+		if (altKey || ctrlKey || metaKey || shiftKey) return;
 		if ((target as HTMLElement).closest?.('input, textarea, [contenteditable]')) return;
 		evento.preventDefault();
 		goto(destino);
@@ -97,7 +99,7 @@
 		gap: 0.5rem;
 		align-items: center;
 		justify-content: space-between;
-		margin-top: 1.5rem;
+		margin-top: 1.25rem;
 	}
 	.nota {
 		margin: 0;

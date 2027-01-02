@@ -6,15 +6,15 @@ Qué está hecho, qué se está haciendo y qué viene. Cambia a medida que se av
 
 ## Ahora
 
-Las tres partes están enteras, y cada una tiene su hoja:
+Cada parte tiene su hoja. Las dos primeras están enteras, y el tour se está haciendo más hondo:
 
 | Hoja | Para qué | Avance |
 |---|---|---|
 | **Aprender**, en esta misma | Aprender a programar con 91 algoritmos | 91 de 91 fichas, por revisar |
 | [**La calculadora**](hoja-de-ruta-calculadora.md) | Tener un resultado sin buscar cómo se escribe | 10 de 10 |
-| [**El tour de Python**](hoja-de-ruta-tour.md) | Python desde cero, en bloques cortos | 8 de 8 |
+| [**El tour de Python**](hoja-de-ruta-tour.md) | Python desde cero, en bloques cortos | 9 de 16 |
 
-**Lo que sigue:** usarlas de verdad. Las últimas doce entregas, de la 46 a la 57, se publicaron juntas el 2 de enero. Lo que encuentres al probarlas decide qué va después.
+**Lo que sigue:** el tour, de la T10 a la T16: más práctica en lo que ya está y ocho bloques con lo que faltaba. Mientras tanto, lo que encuentres al usar la Calculadora y Aprender se corrige en cuanto lo digas.
 
 - [x] [Entrega 39](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/52). **La portada y las hojas de ruta**
   - [x] Una hoja para la calculadora y otra para el tour, con su avance y cómo se usará cada pantalla
@@ -44,6 +44,7 @@ Las tres partes están enteras, y cada una tiene su hoja:
   - [x] Comprobarlo todo otra vez: las pruebas de Python, los ejemplos, los botones, los problemas, Chrome entero y el teléfono. Por revisar
   - [x] La calculadora, con más de mil cuentas de todas las áreas: 36 cosas corregidas, y cada una con su prueba
   - [x] El laboratorio, Consulta y el buscador: nada se pierde al borrar, lo que imprime sale al momento, los errores de cada día se explican y las búsquedas corrientes encuentran lo suyo
+- [x] [Entrega 58](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/71). **El tour: tres tareas por idea.** Es la T9 de [el tour](hoja-de-ruta-tour.md#más-hondo): practicar lo que más se usa, ordenar líneas, seguir un bucle y ver cualquier código paso a paso
 
 ## Bloque 4. Simular y analizar
 

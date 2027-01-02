@@ -12,7 +12,7 @@
 	import { contarJuntas, Grabacion, type Dicho, type Marcas } from '#lib/pasos.ts';
 	import { almacen } from '#lib/almacen.svelte.ts';
 	import { losQueUsa } from '#lib/archivos.ts';
-	import { seguir as seguirAparte } from '#lib/python/aparte.svelte.ts';
+	import { PROGRAMA, seguir as seguirAparte } from '#lib/python/aparte.svelte.ts';
 	import { enCurso, type Pedido } from '#lib/python/cuaderno.svelte.ts';
 	import { explicarBloque, mensajeDe } from '#lib/python/errores.ts';
 	import CodigoPasos from './CodigoPasos.svelte';
@@ -48,7 +48,10 @@
 	const cuaderno = $derived(enCurso());
 	const deMemoria = $derived(que.que === 'memoria' ? que : null);
 	const deCaso = $derived(que.que === 'caso' ? que : null);
-	const archivo = $derived(que.que === 'archivo' ? que.archivo : null);
+	const suelto = $derived(que.que === 'programa' ? que : null);
+	const archivo = $derived(que.que === 'archivo' ? que.archivo : suelto && PROGRAMA);
+	/** Cómo se llama el código entero. */
+	const todo = $derived(suelto ? 'El programa' : archivo ? 'El archivo' : 'El bloque');
 	/** Las funciones que define: se pueden ver por separado. */
 	const propias = $derived(deMemoria ? [] : definidas(codigo));
 
@@ -116,7 +119,8 @@
 	const marco = $derived(g?.pasos[visto]?.marco ?? 0);
 	const tabla = $derived(g?.vueltas(marco) ?? null);
 	let conTabla = $state(false);
-	const nombreDe = (marco: number) => g?.seguido.marcos[marco]!.llamada ?? archivo ?? 'El bloque';
+	const nombreDe = (marco: number) =>
+		g?.seguido.marcos[marco]!.llamada ?? (suelto ? todo : (archivo ?? todo));
 	const ficha = $derived(
 		funciones.find(
 			({ nombre }) => nombre === lugar?.nombre && !propias.some((s) => s.nombre === nombre)
@@ -143,9 +147,10 @@
 	}
 
 	const error = $derived(g?.seguido.error ? sinLugar(g.seguido.error) : null);
+	const enCuaderno = $derived(!deCaso && !suelto);
 	/** La línea ya está señalada en el código: del error solo hace falta el motivo. */
 	function sinLugar(fallo: NonNullable<Grabacion['seguido']['error']>) {
-		return explicarBloque({ ...fallo, linea: null, bloque: null, archivo: null }, null, !deCaso);
+		return explicarBloque({ ...fallo, linea: null, bloque: null, archivo: null }, null, enCuaderno);
 	}
 	const escrito = $derived(g?.salida.slice(0, g.estados[actual]!.escrito) ?? '');
 	const final = $derived.by(() => {
@@ -186,10 +191,12 @@
 		fallo = null;
 		falloVigilar = '';
 		try {
-			const todo = { ...pedido(), vigiladas: vigiladas.map(({ texto }) => texto) };
-			const r = deCaso
-				? await seguirAparte(todo, losQueUsa(codigo, $state.snapshot(almacen.archivos)))
-				: await cuaderno.seguir(todo);
+			const encargo = { ...pedido(), vigiladas: vigiladas.map(({ texto }) => texto) };
+			const r = suelto
+				? await seguirAparte(encargo, { ...suelto.archivos, [PROGRAMA]: codigo })
+				: deCaso
+					? await seguirAparte(encargo, losQueUsa(codigo, $state.snapshot(almacen.archivos)))
+					: await cuaderno.seguir(encargo);
 			if (este !== turno) return;
 			if ('no' in r && r.no === 'expresion') {
 				const mala = vigiladas.at(-1)!.texto;
@@ -200,8 +207,10 @@
 			}
 			grabacion = null;
 			if ('no' in r) fallo = { explicacion: NO[r.no]() };
-			else if (!('pasos' in r)) fallo = explicarBloque({ ...r.error, bloque: null }, null, !deCaso);
-			else if (r.pasos.length) {
+			else if (!('pasos' in r)) {
+				const suyo = suelto ? null : r.error.archivo;
+				fallo = explicarBloque({ ...r.error, bloque: null, archivo: suyo }, null, enCuaderno);
+			} else if (r.pasos.length) {
 				const primera = !grabado;
 				grabacion = new Grabacion(r);
 				actual = Math.min(desde, r.pasos.length - 1);
@@ -299,7 +308,7 @@
 			<label>
 				<span class="oculto">Qué seguir</span>
 				<select bind:value={elegida} onchange={empezar}>
-					<option value="">{archivo ? 'El archivo entero' : 'El bloque entero'}</option>
+					<option value="">{todo} entero</option>
 					{#each propias as { nombre } (nombre)}<option value={nombre}>Solo {nombre}</option>{/each}
 				</select>
 			</label>

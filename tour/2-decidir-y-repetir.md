@@ -84,6 +84,63 @@ else:
 print("Fin")
 ```
 
+### 2
+
+```ordena
+pide: Ordena las líneas para que diga si `n` es par o impar. Una sobra.
+pista: Un número es par si al dividirlo entre 2 no queda resto. Cada `print` va debajo de lo suyo.
+bien: La que sobra lleva un solo `=`. Eso guarda un valor, y en una pregunta Python no lo admite.
+```
+
+```lineas
+else:
+    print("impar")
+if n % 2 = 0:
+    print("par")
+n = 7
+if n % 2 == 0:
+```
+
+```casos
+n = 7 => impar
+n = 10 => par
+n = 0 => par
+```
+
+```solucion
+n = 7
+if n % 2 == 0:
+    print("par")
+else:
+    print("impar")
+```
+
+### 3
+
+```python
+edad = 15
+```
+
+```escribe
+pide: La entrada cuesta 10 euros, y 6 si tienes menos de 18 años. Escribe debajo un programa que diga cuánto pagas: solo el número.
+pista: Un `if` con `edad < 18`, su `else`, y un `print` en cada lado.
+bien: Con 18 justos se pagan 10: «menos de 18» no incluye el 18. Ese es el caso que más se falla.
+```
+
+```casos
+edad = 15 => 6
+edad = 18 => 10
+edad = 40 => 10
+```
+
+```solucion
+edad = 15
+if edad < 18:
+    print(6)
+else:
+    print(10)
+```
+
 ## Más de dos casos
 
 id: casos
@@ -128,6 +185,69 @@ else:
     print("Acabas de empezar")
 ```
 
+### 2
+
+```ordena
+pide: Ordena las líneas para que ponga la nota en palabras: desde 9, sobresaliente, y desde 5, aprobado. Una sobra.
+pista: Se empieza por la más exigente. Si va antes la de 5, un 9 se queda en aprobado.
+bien: En el `elif` no hace falta decir «y menos de 9». Si ha llegado ahí, ya se sabe.
+```
+
+```lineas
+    print("Aprobado")
+else:
+nota = 9
+if nota >= 5:
+    print("Sobresaliente")
+elif nota >= 5:
+    print("Suspenso")
+if nota >= 9:
+```
+
+```casos
+nota = 9 => Sobresaliente
+nota = 6 => Aprobado
+nota = 3 => Suspenso
+```
+
+```solucion
+nota = 9
+if nota >= 9:
+    print("Sobresaliente")
+elif nota >= 5:
+    print("Aprobado")
+else:
+    print("Suspenso")
+```
+
+### 3
+
+```python
+n = -4
+```
+
+```escribe
+pide: Escribe debajo un programa que diga si `n` es `positivo`, `negativo` o `cero`.
+pista: Son tres casos: `if`, `elif` y `else`. Dos llevan pregunta, y el que queda no la necesita.
+bien: Da igual por cuál se empiece, porque un número solo cumple una de las tres. En la nota de antes, no daba igual.
+```
+
+```casos
+n = -4 => negativo
+n = 0 => cero
+n = 7 => positivo
+```
+
+```solucion
+n = -4
+if n > 0:
+    print("positivo")
+elif n < 0:
+    print("negativo")
+else:
+    print("cero")
+```
+
 ## Repetir con while
 
 id: mientras
@@ -155,6 +275,63 @@ print(meses)
 pide: Sin ejecutarlo: ¿cuántos meses van a salir?
 opciones: 6 | 7 | 200
 bien: A los 6 meses hay 180. Todavía es menos que 200, así que da otra vuelta.
+```
+
+### 2
+
+```python
+n = 20
+vueltas = 0
+while n > 1:
+    n = n // 2
+    vueltas = vueltas + 1
+print(vueltas)
+```
+
+```salida
+4
+```
+
+```sigue
+pide: Sin ejecutarlo: ¿cuánto vale `n` al acabar cada vuelta, y se cumple todavía la condición?
+pista: `//` se queda con la parte entera: 5 // 2 es 2. Si `n > 1` da `True`, hay otra vuelta.
+bien: La última vuelta es la primera que deja la condición en `False`. Un número de mil cifras tampoco tarda mucho: cada vuelta quita la mitad.
+```
+
+```tabla
+vuelta | n | n > 1
+1 | 10 | True
+2 | ¿5? | ¿True?
+3 | ¿2? | ¿True?
+4 | ¿1? | ¿False?
+```
+
+### 3
+
+```python
+meta = 1000
+```
+
+```escribe
+pide: Un papel tiene 1 de grosor, y cada vez que lo doblas tiene el doble. Escribe cuántas veces hay que doblarlo para que pase de `meta`.
+pista: Empieza con `grosor = 1` y `veces = 0`. Se repite mientras el grosor no pase: `while grosor <= meta:`.
+bien: En diez dobleces ya pasa de 1000. En veinte pasaría de un millón.
+```
+
+```casos
+meta = 1000 => 10
+meta = 1 => 1
+meta = 64 => 7
+```
+
+```solucion
+meta = 1000
+grosor = 1
+veces = 0
+while grosor <= meta:
+    grosor = grosor * 2
+    veces = veces + 1
+print(veces)
 ```
 
 ## La vuelta que no acaba
@@ -226,6 +403,60 @@ for mes in range(1, 6):
     print(mes, ahorro)
 ```
 
+### 2
+
+```python
+for n in range(1, 4):
+    print(n)
+    print("fin")
+```
+
+```salida
+1
+fin
+2
+fin
+3
+fin
+```
+
+```cambia
+pide: `fin` tiene que salir una sola vez, cuando acabe de contar. Arréglalo.
+da: 1 | 2 | 3 | fin
+pista: No hay que borrar ni añadir ninguna línea. Mira los espacios que hay delante de la última.
+bien: Lo que está dentro se hace en cada vuelta, y lo que vuelve al borde, al acabar. Solo lo dicen los espacios.
+```
+
+```solucion
+for n in range(1, 4):
+    print(n)
+print("fin")
+```
+
+### 3
+
+```python
+n = 3
+```
+
+```escribe
+pide: Escribe debajo un programa que enseñe los cuadrados desde el 1 hasta el de `n`, uno en cada línea. Con 3 salen 1, 4 y 9.
+pista: Un `for` con otro nombre, `for i in range(1, n + 1):`, y dentro un solo `print`.
+bien: El `+ 1` hace falta porque `range` no llega al segundo número. Aquí tampoco llega si ese número es una cuenta.
+```
+
+```casos
+n = 3 => 1 | 4 | 9
+n = 1 => 1
+n = 5 => 1 | 4 | 9 | 16 | 25
+```
+
+```solucion
+n = 3
+for i in range(1, n + 1):
+    print(i * i)
+```
+
 ## Llevar la cuenta
 
 id: acumular
@@ -260,6 +491,61 @@ total = 0
 for n in range(1, 101):
     if n % 3 == 0:
         total = total + n
+print(total)
+```
+
+### 2
+
+```python
+total = 0
+for n in range(1, 6):
+    if n != 3:
+        total = total + n
+print(total)
+```
+
+```salida
+12
+```
+
+```sigue
+pide: Sin ejecutarlo: ¿cuánto vale `total` al acabar cada vuelta?
+pista: `!=` es «distinto de». En la vuelta del 3 no se entra en el `if`, y `total` se queda como estaba.
+bien: En la vuelta del 3 no pasa nada, pero la vuelta se da igual. Un `if` dentro de un bucle no lo para.
+```
+
+```tabla
+n | total
+1 | 1
+2 | ¿3?
+3 | ¿3?
+4 | ¿7?
+5 | ¿12?
+```
+
+### 3
+
+```python
+n = 5
+```
+
+```escribe
+pide: Escribe debajo un programa que multiplique todos los números del 1 al `n`. Con 5 es 1 · 2 · 3 · 4 · 5, que son 120.
+pista: Es como sumar, con `*`. Piensa en cuánto tiene que empezar valiendo el total.
+bien: El total empieza en 1. Si empezara en 0, daría 0 siempre. En matemáticas se escribe `n!`, y crece muchísimo.
+```
+
+```casos
+n = 5 => 120
+n = 1 => 1
+n = 10 => 3628800
+```
+
+```solucion
+n = 5
+total = 1
+for i in range(1, n + 1):
+    total = total * i
 print(total)
 ```
 

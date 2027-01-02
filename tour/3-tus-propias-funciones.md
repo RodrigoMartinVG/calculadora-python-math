@@ -109,6 +109,65 @@ print(divide(5, 12))
 print(es_par(7))
 ```
 
+### 2
+
+```ordena
+pide: Ordena las líneas: una función que pase horas y minutos a minutos, y su llamada con 2 horas y 15. Tiene que salir `135`. Una sobra.
+da: 135
+pista: Primero la línea del `def`. Lo que va dentro lleva cuatro espacios, y lo último de dentro es `return`.
+bien: Se le dan dos datos, así que entre los paréntesis del `def` tiene que haber dos nombres.
+```
+
+```lineas
+    return total
+def minutos(horas):
+print(minutos(2, 15))
+    total = total + sueltos
+def minutos(horas, sueltos):
+    total = horas * 60
+```
+
+```solucion
+def minutos(horas, sueltos):
+    total = horas * 60
+    total = total + sueltos
+    return total
+
+
+print(minutos(2, 15))
+```
+
+### 3
+
+```python
+print(triangulo(3, 4, 5))
+```
+
+```salida
+NameError: name 'triangulo' is not defined
+```
+
+```escribe
+pide: Con tres palos se puede hacer un triángulo si cada uno es más corto que los otros dos juntos. Escribe encima la función `triangulo`, que diga si se puede.
+pista: Recibe tres datos: `def triangulo(a, b, c):`. Son tres preguntas unidas con `and`, y la primera es `a < b + c`.
+bien: Una comparación ya da `True` o `False`, así que basta con devolverla. No hace falta ningún `if`.
+```
+
+```casos
+triangulo(3, 4, 5) => True
+triangulo(5, 1, 1) => False
+triangulo(1, 1, 5) => False
+triangulo(2, 4, 2) => False
+```
+
+```solucion
+def triangulo(a, b, c):
+    return a < b + c and b < a + c and c < a + b
+
+
+print(triangulo(3, 4, 5))
+```
+
 ## Devolver no es enseñar
 
 id: devolver
@@ -148,6 +207,69 @@ def doble(n):
 print(doble(4) + 1)
 ```
 
+### 2
+
+```python
+def rebajado(precio):
+    rebaja = precio // 10
+    precio - rebaja
+
+
+print(rebajado(50))
+```
+
+```salida
+None
+```
+
+```cambia
+pide: Sale `None` y tendría que salir `45`. Arregla la función.
+da: 45
+con: return
+sin: 45
+pista: La cuenta de la última línea está bien, pero nadie se entera de lo que da.
+bien: Python hace la cuenta y la tira, sin avisar. Si ves un `None` que no esperabas, busca un `return` que falta.
+```
+
+```solucion
+def rebajado(precio):
+    rebaja = precio // 10
+    return precio - rebaja
+
+
+print(rebajado(50))
+```
+
+### 3
+
+```python
+print(media(4, 8) + 1)
+```
+
+```salida
+NameError: name 'media' is not defined
+```
+
+```escribe
+pide: Escribe encima la función `media`, que dé la media de dos números. Se va a usar dentro de otras cuentas.
+pista: Se suman y se dividen entre 2. La suma va entre paréntesis, para que se haga antes.
+bien: Como devuelve, se puede meter una llamada dentro de otra. Con `print` habría fallado en la primera suma.
+```
+
+```casos
+media(4, 8) + 1 => 7.0
+media(1, 2) => 1.5
+media(media(4, 8), 10) => 8.0
+```
+
+```solucion
+def media(a, b):
+    return (a + b) / 2
+
+
+print(media(4, 8) + 1)
+```
+
 ## Una función con un bucle
 
 id: primos
@@ -177,6 +299,71 @@ True False
 pide: Sin ejecutarlo: ¿qué va a salir?
 opciones: True True | True False | False True
 bien: A 9 lo divide el 3, y la función acaba ahí: ni prueba el 4. A 7 no lo divide ninguno.
+```
+
+### 2
+
+```python
+def primer_divisor(n):
+    for d in range(2, n):
+        if n % d == 0:
+            return d
+    return n
+
+
+print(primer_divisor(35))
+```
+
+```salida
+5
+```
+
+```sigue
+pide: Sin ejecutarlo: ¿cuánto vale `d` en cada vuelta, y cuánto sobra al dividir 35 entre él?
+pista: `range(2, n)` empieza en el 2. El resto de 35 entre 3 es 2, porque 3 · 11 son 33.
+bien: En la cuarta vuelta no sobra nada: devuelve el 5 y ahí acaba todo. Del 6 al 34 no llega a probar.
+```
+
+```tabla
+vuelta | d | n % d
+1 | 2 | 1
+2 | ¿3? | ¿2?
+3 | ¿4? | ¿3?
+4 | ¿5? | ¿0?
+```
+
+### 3
+
+```python
+print(es_cuadrado(16))
+```
+
+```salida
+NameError: name 'es_cuadrado' is not defined
+```
+
+```escribe
+pide: 16 es un cuadrado, porque es 4 · 4. Escribe encima la función `es_cuadrado`, que pruebe números hasta encontrar uno que sirva. Si no hay ninguno, `False`.
+pista: Como la de los primos, al revés: dentro del bucle, `if r * r == n:` y `return True`. Al acabar, `return False`.
+bien: El `return False` va fuera del bucle. Dentro, contestaría que no después de probar solo el primero.
+```
+
+```casos
+es_cuadrado(16) => True
+es_cuadrado(15) => False
+es_cuadrado(0) => True
+es_cuadrado(1) => True
+```
+
+```solucion
+def es_cuadrado(n):
+    for r in range(n + 1):
+        if r * r == n:
+            return True
+    return False
+
+
+print(es_cuadrado(16))
 ```
 
 ## Comprobar una función

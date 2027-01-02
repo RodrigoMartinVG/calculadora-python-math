@@ -1,15 +1,19 @@
 <script lang="ts">
 	import { almacen } from '#lib/almacen.svelte.ts';
+	import { hechasDe } from './tour.ts';
 
-	/** Una marca por página: llena si está hecha, y con borde azul la que se está viendo. */
+	/** Una marca por página. Se llena con sus tareas, y lleva borde azul la que se está viendo. */
 	interface Props {
-		paginas: string[];
+		paginas: { id: string; cuantas: number }[];
 		/** La que se está viendo, contando desde 0. */
 		ahora: number;
 	}
 	let { paginas, ahora }: Props = $props();
 
-	const hechas = $derived(paginas.map((id) => almacen.tour.hechas.includes(id)));
+	/** Qué parte está hecha de cada una: de 0 a 1. */
+	const hechas = $derived(
+		paginas.map((pagina) => hechasDe(pagina, almacen.tour.hechas) / pagina.cuantas)
+	);
 </script>
 
 <span class="lugar">
@@ -17,7 +21,9 @@
 		, {hechas.filter(Boolean).length} hechas
 	</span>
 	<span class="marcas" aria-hidden="true">
-		{#each hechas as hecha, i (i)}<i class={{ hecha, ahora: i === ahora }}></i>{/each}
+		{#each hechas as parte, i (i)}
+			<i class={{ hecha: parte, ahora: i === ahora }} style:--parte={parte}></i>
+		{/each}
 	</span>
 </span>
 
@@ -41,7 +47,7 @@
 		border-radius: 2px;
 	}
 	.hecha {
-		background: var(--acento);
+		background: linear-gradient(var(--acento) 0 0) 0 / calc(var(--parte) * 100%) no-repeat;
 		border-color: var(--acento);
 	}
 	.ahora {
