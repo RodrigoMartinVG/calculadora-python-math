@@ -8,6 +8,8 @@ const ejecutar = (page: Page) =>
 const salida = (page: Page) => page.locator('.codigo .salida');
 const pasar = (page: Page, nombre: string | RegExp) =>
 	page.getByRole('navigation', { name: 'Páginas del tour' }).getByRole('link', { name: nombre });
+/** Las letras no miden igual en todos los ordenadores, y una palabra puede saltar de línea. */
+const UNA_LINEA = 26;
 const titulo = (page: Page) => page.getByRole('heading', { level: 1 });
 /** Cuánto hay que bajar, y cuánto se sale por un lado. */
 const sobra = (page: Page) =>
@@ -37,7 +39,7 @@ test('todas las páginas se pueden hacer, y caben en la pantalla', async ({ page
 			await ejecutar(page);
 		}
 		await expect(ahora(page).getByText('Hecho', { exact: true }), nombre).toBeVisible();
-		expect((await sobra(page)).bajar, nombre).toBeLessThanOrEqual(0);
+		expect((await sobra(page)).bajar, nombre).toBeLessThan(UNA_LINEA);
 		hechas++;
 		await pasar(page, /→$/).click();
 		await expect(titulo(page)).not.toHaveText(nombre);
