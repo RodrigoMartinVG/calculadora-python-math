@@ -43,6 +43,13 @@ test('una matriz se invierte, y el resultado se vuelve a usar @telefono', async 
 	expect(await casillas(page, 'A')).toEqual(['1', '0', '0', '1']);
 	await cabe(page);
 
+	// Si en su sitio había algo escrito a mano, se puede recuperar.
+	await casilla(page, 'B', 1, 1).fill('7');
+	await resultado(page).getByRole('button', { name: 'Usar como B' }).click();
+	expect(await casillas(page, 'B')).toEqual(['1', '0', '0', '1']);
+	await page.getByRole('button', { name: 'Deshacer' }).click();
+	expect(await casillas(page, 'B')).toEqual(['7', '-1', '-5', '2']);
+
 	// Lo mismo otra vez no se repite, y con otros datos sí.
 	await linea(page).fill('2A + 3B');
 	await linea(page).press('Enter');
@@ -87,6 +94,11 @@ test('una línea para todo: dice qué es, y ofrece qué hacer @telefono', async 
 	await expect(formula(page, 'f')).toHaveValue('cos x');
 	await page.getByRole('button', { name: 'Deshacer' }).click();
 	await expect(formula(page, 'f')).toHaveValue('x + 7');
+
+	// La letra que se busca se puede decir.
+	await linea(page).fill('despejar y en 2x + 3y = 6');
+	await linea(page).press('Enter');
+	await expect(resultado(page)).toContainText('solve(ecuacion_1, y)');
 
 	// Con dudas pregunta, y mientras tanto no calcula nada.
 	const cuantas = await page.getByRole('article').count();

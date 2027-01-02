@@ -158,7 +158,10 @@ export const CLASES: Clase[] = [
 		otros: 'po pois',
 		lleva: ['cuántas veces pasa de media'],
 		hacer([media], m, escribir) {
-			exige(media!.n > 0 && media!.n <= 200, 'La media de una Poisson va de 0 a 200.');
+			exige(
+				media!.n > 0 && media!.n <= 200,
+				'La media de una Poisson es mayor que 0, y aquí llega hasta 200.'
+			);
 			return {
 				dice: `Cuántas veces pasa algo que de media pasa ${media!.texto}`,
 				contada: true,
@@ -528,11 +531,15 @@ export function enVeces(p: number) {
 	const veces = Math.round(p * 100);
 	return `${veces === 1 ? 'Una' : `Unas ${veces}`} de cada 100 veces.`;
 }
-const probabilidad = (lectura: Lectura): Respuesta => {
+/** `seguro`: si es justo 0 o justo 1, y no un número que se les acerca y al redondear lo parece. */
+const probabilidad = (lectura: Lectura, seguro: '0' | '1' | null): Respuesta => {
+	const p = cuanto(lectura.varios ? {} : lectura);
+	const casi = (p <= 0 && seguro !== '0') || (p >= 1 && seguro !== '1');
+	if (!casi) return { partes: [parte(lectura)], frase: enVeces(p), notas: [] };
 	return {
 		partes: [parte(lectura)],
-		...(lectura.varios ? {} : { frase: enVeces(cuanto(lectura)) }),
-		notas: []
+		frase: p <= 0 ? 'Casi nunca.' : 'Casi siempre.',
+		notas: [p <= 0 ? 'Está redondeado: es un poco más que 0.' : 'Está redondeado: no llega a 1.']
 	};
 };
 
@@ -596,6 +603,8 @@ interface Pregunta {
 	suma: (suya: Azar, ...campos: number[]) => string;
 	/** Con `F`, lo que hay hasta cada número. */
 	resta: (F: string, ...campos: string[]) => string;
+	/** Entre qué números se pide. */
+	tramo: (...campos: number[]) => [desde: number, hasta: number];
 	no?: (d: Datos) => string;
 }
 const rango = ({ marca, desde }: Azar, a: number, b: number) =>
@@ -609,8 +618,21 @@ function preguntar({
 	condicion,
 	suma,
 	resta,
+	tramo,
 	no
 }: Pregunta): Operacion {
+	/** Si no cae nada en el tramo, o cae todo. */
+	const seguro = (d: Datos) => {
+		const { desde, hasta, tabla, contada } = X(d);
+		const [a, b] = tramo(...ids.map((campo) => numeroDe(d, campo)));
+		if (a <= desde && b >= hasta) return '1';
+		const dentro = tabla
+			? tabla.some((uno) => uno >= a && uno <= b)
+			: contada
+				? Math.max(Math.ceil(a), desde) <= Math.min(Math.floor(b), hasta)
+				: Math.max(a, desde) < Math.min(b, hasta);
+		return dentro ? null : '0';
+	};
 	const ids = campos.map((campo) => campo.id);
 	const enTexto = (d: Datos) => ids.map((campo) => enNumero(d.campos[campo]!));
 	return {
@@ -627,6 +649,27 @@ function preguntar({
 			const suya = X(d);
 			const escritos = ids.map((campo) => suya.numero(d.campos[campo]!));
 			const usa = escritos.some((uno) => uno.includes('Rational')) ? ['Rational'] : [];
+			const [a, b] = tramo(...ids.map((campo) => numeroDe(d, campo)));
+			// Muy a la derecha, `1 - X.cdf(…)` es 1 menos casi 1, y se pierden las cifras.
+			const lejos = suya.normal && a > suya.centro + 5 * suya.aparta;
+			if (lejos) {
+				const { nombre: x } = suya;
+				const alOtroLado = (k: string) => `${x}.cdf(2*${x}.mean - ${k})`;
+				return {
+					trae: traePintar(suya),
+					lineas: [
+						...pintar(
+							suya,
+							(letra) => condicion(letra, ...escritos),
+							ids.map((campo) => numeroDe(d, campo))
+						),
+						'# La campana es simétrica: se mira al otro lado, donde no se pierden cifras.',
+						Number.isFinite(b)
+							? `${alOtroLado(escritos[0]!)} - ${alOtroLado(escritos[1]!)}`
+							: alOtroLado(escritos[0]!)
+					]
+				};
+			}
 			const cuenta = !suya.contada
 				? resta(hasta(suya), ...escritos)
 				: seAcaba(suya)
@@ -646,7 +689,7 @@ function preguntar({
 			};
 		},
 		enunciado: (d) => `P(${signo(deX(d), ...ids.map((campo) => latex(d.campos[campo]!)))})`,
-		leer: probabilidad
+		leer: (lectura, d) => probabilidad(lectura, seguro(d))
 	};
 }
 const JUSTO = preguntar({
@@ -658,6 +701,7 @@ const JUSTO = preguntar({
 	condicion: (letra, k) => `${letra} == ${k}`,
 	suma: (suya, k) => (Number.isInteger(k) && k >= suya.desde ? `P${suya.marca}(${k})` : '0'),
 	resta: () => '0',
+	tramo: (k) => [k!, k!],
 	no: (d) =>
 		X(d).contada
 			? ''
@@ -671,7 +715,8 @@ const COMO_MUCHO = preguntar({
 	signo: (x, k) => `${x} \\le ${k}`,
 	condicion: (letra, k) => `${letra} <= ${k}`,
 	suma: (suya, k) => rango(suya, suya.desde, k),
-	resta: (F, k) => `${F}(${k})`
+	resta: (F, k) => `${F}(${k})`,
+	tramo: (k) => [-Infinity, k!]
 });
 const AL_MENOS = preguntar({
 	id: 'al_menos',
@@ -682,7 +727,8 @@ const AL_MENOS = preguntar({
 	condicion: (letra, k) => `${letra} >= ${k}`,
 	// No se acaban: se suma lo que no cuenta, y se quita de 1.
 	suma: (suya, k) => `1 - ${rango(suya, suya.desde, Math.ceil(k) - 1)}`,
-	resta: (F, k) => `1 - ${F}(${k})`
+	resta: (F, k) => `1 - ${F}(${k})`,
+	tramo: (k) => [k!, Infinity]
 });
 const ENTRE = preguntar({
 	id: 'entre',
@@ -696,6 +742,7 @@ const ENTRE = preguntar({
 	condicion: (letra, a, b) => `${a} <= ${letra} <= ${b}`,
 	suma: (suya, a, b) => rango(suya, a!, b!),
 	resta: (F, a, b) => `${F}(${b}) - ${F}(${a})`,
+	tramo: (a, b) => [a!, b!],
 	no: (d) => (numeroDe(d, 'a') > numeroDe(d, 'b') ? 'El primero tiene que ser el menor.' : '')
 });
 

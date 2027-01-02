@@ -22,16 +22,16 @@ import {
 	type Operacion,
 	type Respuesta
 } from './operacion.ts';
-import { ladosDe, laFuncion, letras, type Nodo, type Relacion } from './papel.ts';
+import { ladosDe, laFuncion, letras, todos, type Nodo, type Relacion } from './papel.ts';
 import {
 	codigoDeCeros,
 	conSenos,
-	divisores,
 	enSuelto,
 	leerJuntas,
 	leerSoluciones,
 	otrosCeros,
 	preguntaDominio,
+	puedeFaltar,
 	tramosCon,
 	type Busca
 } from './resolver.ts';
@@ -90,10 +90,13 @@ const esVerdad = (d: Datos) => !suyas(d).length;
 const esUna = (d: Datos) => todas(d).length === 1;
 
 const restaDe = ({ a, b }: Relacion): Nodo => ({ que: 'resta', a, b });
-const esPolinomio = (nodo: Nodo) => {
-	const suyos = divisores(nodo);
-	return !!suyos && suyos.every((uno) => !letras(uno).length);
-};
+const esPolinomio = (nodo: Nodo) =>
+	[...todos(nodo)].every((uno) => {
+		if (!letras(uno).length) return true;
+		if (uno.que === 'entre') return !letras(uno.b).length;
+		if (uno.que === 'elevado') return uno.b.que === 'numero' && /^\d+$/.test(uno.b.texto);
+		return /^(letra|menos|mas|resta|por)$/.test(uno.que);
+	});
 
 /** Cuánto tarda en repetirse lo que lleva senos y cosenos: de eso, `sympy` da solo una vuelta. */
 const preguntaVuelta = (d: Datos) =>
@@ -139,6 +142,34 @@ function resolver(d: Datos, respuesta: string | null): Codigo {
 	};
 }
 
+const siempre = (d: Datos) =>
+	puedeFaltar(lados(d))
+		? 'Se cumple siempre que los dos lados tengan valor.'
+		: 'Se cumple siempre, con cualquier número real.';
+/** Sin ninguna solución a la vista, puede ser que lo cumplan todos los números: `x + y = y + x`. */
+const siSonIguales = (d: Datos): Codigo => ({
+	de: ['simplify'],
+	lineas: [
+		'# No da ninguna. Si los dos lados son lo mismo, es que valen todas.',
+		`all(simplify(una) == True for una in ${enLista(d)})`
+	],
+	leer: (lectura) =>
+		frase(
+			textoDe(lectura) === 'True'
+				? siempre(d)
+				: esUna(d)
+					? 'No tiene solución con números reales.'
+					: 'No tienen ninguna solución a la vez, con números reales.'
+		)
+});
+/** Si se cumple siempre o nunca, sympy no guarda la ecuación: pone `True` o `False`. */
+const SIN_LADOS = ({ mensaje }: { mensaje: string }) =>
+	/BooleanTrue/.test(mensaje)
+		? 'Se cumple siempre, con cualquier número real.'
+		: /BooleanFalse/.test(mensaje)
+			? 'No se cumple nunca, con números reales.'
+			: '';
+
 function leerResuelto(lectura: Lectura, d: Datos, respuesta: string | null): Respuesta {
 	const texto = textoDe(lectura);
 	if (esVerdad(d)) {
@@ -148,7 +179,6 @@ function leerResuelto(lectura: Lectura, d: Datos, respuesta: string | null): Res
 	const nunca = igualdades(d)
 		? 'No tiene solución con números reales.'
 		: 'No se cumple nunca, con números reales.';
-	const siempre = 'Se cumple siempre, con cualquier número real.';
 	if (igualdades(d) && !esUna(d)) {
 		const leida = leerJuntas(lectura, buscadas(d), conOtras(d));
 		// Con ecuaciones corrientes las encuentra todas. Con senos o exponenciales, no siempre.
@@ -163,7 +193,7 @@ function leerResuelto(lectura: Lectura, d: Datos, respuesta: string | null): Res
 			'sympy no sabe resolverla.',
 			'Dibújala: se ve dónde se cumple, y de ahí sale por dónde buscar.'
 		);
-	const leida = leerSoluciones(lectura, d.x, { siempre, nunca, varias: conOtras(d) });
+	const leida = leerSoluciones(lectura, d.x, { siempre: siempre(d), nunca, varias: conOtras(d) });
 	const suya = igualdades(d) ? '' : vuelta(respuesta);
 	if (suya && leida.partes.length)
 		leida.notas.push(`Esto es una sola vuelta. Se repite cada ${enSuelto(suya)}.`);
@@ -191,6 +221,8 @@ const RESOLVER = {
 	otra(dado, d) {
 		if (esVerdad(d) || esDiferencial(d)) return null;
 		if (igualdades(d)) {
+			const ninguna = !dado.error && dado.lectura?.varios?.length === 0;
+			if (ninguna && (conOtras(d) || !esUna(d))) return siSonIguales(d);
 			if (esUna(d)) return otrosCeros(buscaDe(d), dado);
 			if (dado.error?.tipo !== 'NotImplementedError' || conOtras(d)) return null;
 			const busca = buscadas(d).map(variable);
@@ -252,17 +284,17 @@ function dibujar(d: Datos, escritor: Escritor): Codigo {
 		trae: ['import matplotlib.pyplot as plt', 'from numpy import linspace, meshgrid'],
 		lineas: [
 			`lado = linspace(float(${a}), float(${b}), 400)`,
-			'X, Y = meshgrid(lado, lado)',
+			'rejilla = meshgrid(lado, lado)',
 			`for una, color in zip(${enLista(d)}, ["C0", "C1", "C2", "C3", "C4", "C5"]):`,
 			'    # Se cumple donde lo de la izquierda menos lo de la derecha es 0.',
-			`    resta = lambdify((${x}, ${y}), una.lhs - una.rhs)(X, Y)`,
-			'    plt.contour(X, Y, resta, [0], colors=color)',
+			`    resta = lambdify((${x}, ${y}), una.lhs - una.rhs)(*rejilla)`,
+			'    plt.contour(*rejilla, resta, [0], colors=color)',
 			...(igualdades(d)
 				? []
 				: [
 						'    if una.func != Eq:',
-						`        cumple = lambdify((${x}, ${y}), una)(X, Y)`,
-						'        plt.contourf(X, Y, cumple, [0.5, 1], colors=color, alpha=0.25)'
+						`        cumple = lambdify((${x}, ${y}), una)(*rejilla)`,
+						'        plt.contourf(*rejilla, cumple, [0.5, 1], colors=color, alpha=0.25)'
 					]),
 			`plt.xlabel("${suyas(d)[0]}")`,
 			`plt.ylabel("${suyas(d)[1]}")`,
@@ -275,6 +307,7 @@ const DIBUJAR = {
 	texto: 'Dibujar',
 	campos: CAMPOS,
 	codigo: dibujar,
+	falla: SIN_LADOS,
 	enunciado: (d: Datos) => latexDe(todas(d)),
 	leer: (_: Lectura, d: Datos): Respuesta => ({
 		partes: [],
@@ -301,7 +334,7 @@ export const CON_UNA: Operacion[] = [
 		id: 'dibujar',
 		busca: ['Dibujar una ecuación', 'curva, círculo, implícita, región'],
 		titulo: (d) => `Gráfica de la ${cual(d)}`,
-		falla: (error, d) => (esDiferencial(d) ? fallaDiferencial() : ''),
+		falla: (error, d) => (esDiferencial(d) ? fallaDiferencial() : SIN_LADOS(error)),
 		no: (d) => {
 			if (esDiferencial(d)) return noSeDibuja(d);
 			const cuantas = suyas(d).length;
@@ -349,6 +382,7 @@ export const CON_UNA: Operacion[] = [
 			};
 		},
 		enunciado: (d) => `${latexDe(todas(d))},\\quad ${d.x} = ${latex(d.campos.a!)}`,
+		falla: SIN_LADOS,
 		leer(lectura) {
 			const [respuesta, izquierda, derecha] = trozos(lectura) as [Lectura, Lectura, Lectura];
 			const dicho = { True: 'Sí, se cumple.', False: 'No se cumple.' }[textoDe(respuesta)];
@@ -426,7 +460,7 @@ export const CON_UNA: Operacion[] = [
 			partes: trozos(lectura).map((una, i) => parte(una, suyas(d)[i])),
 			notas: ['Con decimales. Desde otro punto puede salir otra.']
 		}),
-		falla: () => 'Desde ahí no llega a ninguna. Prueba con otro número.'
+		falla: (error) => SIN_LADOS(error) || 'Desde ahí no llega a ninguna. Prueba con otro número.'
 	},
 	{
 		id: 'implicita',
@@ -448,6 +482,7 @@ export const CON_UNA: Operacion[] = [
 			};
 		},
 		enunciado: (d) => `${latexDe(todas(d))},\\quad \\frac{d${suyas(d)[1]}}{d${suyas(d)[0]}}`,
+		falla: SIN_LADOS,
 		leer: (lectura, d) =>
 			sola(
 				lectura,

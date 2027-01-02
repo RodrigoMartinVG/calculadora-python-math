@@ -189,7 +189,7 @@ class Calculadora {
 					operacion: operacion?.id ?? 'libre',
 					datos,
 					campos,
-					x: letraPara(area, datos),
+					x: letraPara(area, datos, idea.buscar),
 					...(operacion ? {} : { libre })
 				})
 			);
@@ -232,7 +232,7 @@ class Calculadora {
 	}
 	/** Pone lo escrito en su área y hace la cuenta. Lo que había se puede recuperar. */
 	hacerOferta({ operacion, idea }: Oferta) {
-		const { area, escrito, libre, campos = {} } = idea;
+		const { area, escrito, libre, buscar, campos = {} } = idea;
 		const nombres = Object.keys(this.#datosDe(idea));
 		const quitados = Object.keys(escrito).filter((nombre) => this.#esPropio(nombre, escrito));
 		const antes = $state.snapshot(this.#calculos);
@@ -240,6 +240,10 @@ class Calculadora {
 			if (typeof dato === 'string') this.ponerOtra(nombre, dato);
 			else this.ponerMatriz(nombre, dato);
 			this.#deLinea[nombre] = JSON.stringify(dato);
+			almacen.cambiarCalculos((c) => {
+				if (buscar) c.letras[nombre] = buscar;
+				else delete c.letras[nombre];
+			});
 		}
 		// Con una frase en A, el ejemplo de B es también una frase.
 		const clase = escrito['conjunto_A'] && this.clase('conjunto_A');
@@ -257,6 +261,7 @@ class Calculadora {
 				devolver: () =>
 					almacen.cambiarCalculos((c) => {
 						c.campos = antes.campos;
+						c.letras = antes.letras;
 						for (const nombre of quitados)
 							if (area === 'matrices') c.matrices[nombre] = antes.matrices[nombre]!;
 							else c.formulas[nombre] = antes.formulas[nombre]!;
@@ -524,9 +529,25 @@ class Calculadora {
 	}
 	/** Pone un resultado como dato, y enseña el área en la que está. */
 	usar(area: Area, nombre: string, dato: Dato) {
+		const suyo = 'matriz' in dato ? dato.matriz : dato.formula;
+		const habia = this.#esPropio(nombre, { [nombre]: suyo });
+		const antes = $state.snapshot(this.#calculos);
 		if ('matriz' in dato) this.ponerMatriz(nombre, dato.matriz);
 		else this.ponerOtra(nombre, dato.formula);
+		// Otro resultado puede ir encima sin avisar: este se puede poner otra vez.
+		this.#deLinea[nombre] = JSON.stringify(suyo);
 		this.verArea(area);
+		this.aviso = habia
+			? {
+					texto: `En ${AREAS[area].texto} había otra cosa en ${rotulo(nombre)}.`,
+					devolver: () =>
+						almacen.cambiarCalculos((c) => {
+							c.campos = antes.campos;
+							if ('matriz' in dato) c.matrices[nombre] = antes.matrices[nombre]!;
+							else c.formulas[nombre] = antes.formulas[nombre]!;
+						})
+				}
+			: null;
 	}
 
 	/* ---------- Las cuentas ---------- */

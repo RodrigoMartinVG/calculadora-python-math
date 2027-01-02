@@ -1,6 +1,7 @@
 /** Estudiar una función de una letra: dónde existe, dónde sube y baja, a qué se acerca y su dibujo. */
-import { latex, variable } from './escribir.ts';
+import { Escritor, latex, variable } from './escribir.ts';
 import {
+	enumerar,
 	frase,
 	parte,
 	textoDe,
@@ -13,7 +14,7 @@ import {
 	type Respuesta
 } from './operacion.ts';
 import { letras, todos, type Nodo } from './papel.ts';
-import { conSenos, DESDE, enSuelto, porDecimales } from './resolver.ts';
+import { conSenos, divisores, enSuelto, hastaDonde, porDecimales } from './resolver.ts';
 
 export const una = ({ formulas }: Datos) => formulas[0]!;
 /** Cómo se llama: `f`. */
@@ -42,6 +43,13 @@ export function trozoDe(d: Datos, a: string, lado: '-' | '+') {
 	return `next((vale for vale, donde in trozos if ${toca}), nan)`;
 }
 export const LOS_TROZOS = (d: Datos) => `trozos = ${f(d)}.as_expr_set_pairs()`;
+/** Un valor absoluto o un máximo también son a trozos, aunque no se escriban así. */
+const conPicos = (d: Datos) =>
+	!aTrozos(d) &&
+	!conSenos([una(d).nodo]) &&
+	[...todos(una(d).nodo)].some(
+		(n) => n.que === 'funcion' && /^(Abs|Max|Min|sign)$/.test(n.nombre) && letras(n).length > 0
+	);
 
 /* ---------- Una vuelta ---------- */
 
@@ -52,7 +60,8 @@ const preguntaVuelta = (d: Datos) =>
 		: null;
 /** `2*pi`. Vacío, si no se repite. */
 const vueltaDe = (respuesta: string | null) => /^'(.*pi.*)'$/.exec(respuesta ?? '')?.[1] ?? '';
-const SOLO_CERCA = `Solo se ha mirado entre −${DESDE[1]} y ${DESDE[1]}.`;
+const fin = (d: Datos) => hastaDonde([una(d).nodo]);
+const soloCerca = (d: Datos) => `Solo se ha mirado entre −${fin(d)} y ${fin(d)}.`;
 /** Entre qué números se busca, y la línea que lo dice. */
 function donde(d: Datos, respuesta: string | null) {
 	const vuelta = vueltaDe(respuesta);
@@ -70,7 +79,7 @@ function donde(d: Datos, respuesta: string | null) {
 		de: ['Interval'],
 		lineas: [
 			'# Con senos y cosenos hay infinitos: se mira en un trozo.',
-			`trozo = Interval(${DESDE.join(', ')})`
+			`trozo = Interval(-${fin(d)}, ${fin(d)})`
 		],
 		set: 'trozo'
 	};
@@ -89,6 +98,18 @@ const conRaizImpar = (d: Datos) =>
 			Number(n.b.b.texto) % 2 === 1
 	);
 
+/** `x³/x` se guarda ya como `x²`, y ahí el 0 ya no se ve: sale de lo que se escribió. */
+function quitados(d: Datos) {
+	const suyos = (divisores(una(d).nodo) ?? []).filter((nodo) => letras(nodo).length);
+	if (!suyos.length || aTrozos(d)) return null;
+	const x = variable(d.x);
+	const entre = suyos.map((nodo) => new Escritor().escribir(nodo)).join(', ');
+	const ceros = `{r for uno in [${entre}] for p in [numer(together(uno))] if p.has(${x}) for r in real_roots(p)}`;
+	return {
+		de: ['CRootOf', 'denom', 'numer', 'real_roots', 'together'],
+		expresion: `[r for r in sorted(${ceros}) if not r.has(CRootOf) and abs(denom(together(${f(d)})).subs(${x}, r).evalf()) > 1e-9]`
+	};
+}
 export const EXISTE: Operacion = {
 	id: 'existe',
 	texto: 'Dónde existe',
@@ -96,17 +117,29 @@ export const EXISTE: Operacion = {
 	mas: true,
 	titulo: (d) => `Dónde existe ${f(d)}`,
 	no: noEsDeUna,
-	codigo: (d) => ({
-		de: [aTrozos(d) ? 'Union' : 'S'],
-		trae: ['from sympy.calculus.util import continuous_domain'],
-		lineas: aTrozos(d)
-			? [
-					'# Dónde existe cada trozo, mirando solo donde se usa.',
-					LOS_TROZOS(d),
-					`Union(*[continuous_domain(vale, ${variable(d.x)}, donde) for vale, donde in trozos])`
-				]
-			: [`continuous_domain(${f(d)}, ${variable(d.x)}, S.Reals)`]
-	}),
+	pregunta: quitados,
+	codigo(d, _, respuesta) {
+		const faltan = /^\[(.+)\]$/.exec(respuesta ?? '')?.[1];
+		const suyo = `continuous_domain(${f(d)}, ${variable(d.x)}, S.Reals)`;
+		return {
+			de: aTrozos(d)
+				? ['Union']
+				: ['S', ...(faltan ? ['FiniteSet'] : []), ...(faltan?.includes('sqrt') ? ['sqrt'] : [])],
+			trae: ['from sympy.calculus.util import continuous_domain'],
+			lineas: aTrozos(d)
+				? [
+						'# Dónde existe cada trozo, mirando solo donde se usa.',
+						LOS_TROZOS(d),
+						`Union(*[continuous_domain(vale, ${variable(d.x)}, donde) for vale, donde in trozos])`
+					]
+				: faltan
+					? [
+							'# Ahí se divide entre 0, aunque sympy lo haya quitado al guardar la función.',
+							`${suyo} - FiniteSet(${faltan})`
+						]
+					: [suyo]
+		};
+	},
 	enunciado: (d) => `${f(d)} = ${enPapel(d)}`,
 	leer(lectura, d) {
 		const texto = textoDe(lectura);
@@ -145,27 +178,41 @@ const mirarTramos = (d: Datos, lados: string) => {
 						'lados = [-fin, *cortes, fin]'
 					]
 				: [`lados = ${lados}`]),
-			'puntos = [N(a + (b - a) * 0.4) for a, b in pairwise(lados)]',
-			`sentidos = [sign(derivada.subs(${x}, m)) if ${suya}.subs(${x}, m).is_real else None for m in puntos]`,
-			`[(corte, ${suya}.subs(${x}, corte)) for corte in cortes], sentidos${aTrozos(d) ? ', saltos, [*planos]' : ''}`
+			'puntos = [N(antes + (sigue - antes) / 2.4) for antes, sigue in pairwise(lados)]',
+			`sentidos = [sign(derivada.subs(${x}, punto)) if ${suya}.subs(${x}, punto).is_real else None for punto in puntos]`,
+			`[(corte, ${suya}.subs(${x}, corte)) for corte in cortes], sentidos${porTrozos(d) ? ', saltos, [*planos]' : ''}`
 		]
 	};
 };
+const porTrozos = (d: Datos) => aTrozos(d) || conPicos(d);
 /** Entre dos trozos también puede cambiar, aunque la derivada no valga 0. */
 const juntas = (d: Datos) =>
-	aTrozos(d)
+	porTrozos(d)
 		? {
 				de: ['limit'],
 				lineas: [
 					'# También donde se juntan dos trozos. Si cada uno va a un sitio, ahí da un salto.',
-					LOS_TROZOS(d),
-					'juntas = {p for _, donde in trozos for p in donde.boundary}',
-					`saltos = [p for p in juntas if len({limit(vale, ${variable(d.x)}, p) for vale, donde in trozos if p in donde.closure}) > 1]`
+					aTrozos(d) ? LOS_TROZOS(d) : 'trozos = por_trozos.as_expr_set_pairs()',
+					'juntas = {borde for _, donde in trozos for borde in donde.boundary}',
+					`saltos = [junta for junta in juntas if len({limit(vale, ${variable(d.x)}, junta) for vale, donde in trozos if junta in donde.closure}) > 1]`
 				],
 				suyas: ', *juntas'
 			}
 		: { de: [], lineas: [], suyas: '' };
-const DERIVADA = (d: Datos) => `derivada = simplify(diff(${f(d)}, ${variable(d.x)}))`;
+const derivada = (d: Datos) =>
+	conPicos(d)
+		? {
+				de: ['diff', 'Piecewise', 'piecewise_fold', 'simplify'],
+				lineas: [
+					'# Un valor absoluto o un máximo son una función a trozos.',
+					`por_trozos = piecewise_fold(${f(d)}.rewrite(Piecewise))`,
+					`derivada = simplify(diff(por_trozos, ${variable(d.x)}))`
+				]
+			}
+		: {
+				de: ['diff', 'simplify'],
+				lineas: [`derivada = simplify(diff(${f(d)}, ${variable(d.x)}))`]
+			};
 function extremos(d: Datos, respuesta: string | null): Codigo {
 	const x = variable(d.x);
 	const { de, lineas, set } = donde(d, respuesta);
@@ -175,20 +222,21 @@ function extremos(d: Datos, respuesta: string | null): Codigo {
 		vuelta
 			? `[*cortes, cortes[0] + ${vuelta}]`
 			: set === 'trozo'
-				? `[${DESDE[0]}, *cortes, ${DESDE[1]}]`
+				? `[-${fin(d)}, *cortes, ${fin(d)}]`
 				: 'fin'
 	);
 	const entre = juntas(d);
 	return {
-		de: [...de, ...entre.de, ...tramos.de, 'diff', 'simplify', 'solveset'],
+		de: [...de, ...entre.de, ...tramos.de, ...derivada(d).de, 'solveset'],
 		trae: [...tramos.trae, TRAE_HUECOS],
 		lineas: [
 			...lineas,
-			DERIVADA(d),
+			...derivada(d).lineas,
 			'# Solo pasa de subir a bajar donde la derivada vale 0, o donde no existe.',
 			`planos = solveset(derivada, ${x}, ${set})`,
 			...entre.lineas,
-			`cortes = sorted({*planos.args, *singularities(derivada, ${x}, ${set}).args${entre.suyas}})`,
+			...(porTrozos(d) ? ['# De un tramo llano, los bordes.', 'planos = planos.boundary'] : []),
+			`cortes = sorted({*planos${porTrozos(d) ? '' : '.args'}, *singularities(derivada, ${x}, ${set}).args${entre.suyas}})`,
 			...tramos.lineas
 		]
 	};
@@ -203,22 +251,22 @@ function extremosConDecimales(d: Datos): Codigo {
 		nodos: [una(d).nodo],
 		x: d.x
 	});
-	const tramos = mirarTramos(d, `[${DESDE[0]}, *cortes, ${DESDE[1]}]`);
+	const tramos = mirarTramos(d, `[-${fin(d)}, *cortes, ${fin(d)}]`);
 	const entre = juntas(d);
 	return {
-		de: [...(cerca.de ?? []), ...entre.de, ...tramos.de, 'diff', 'Interval', 'simplify'],
+		de: [...(cerca.de ?? []), ...entre.de, ...tramos.de, ...derivada(d).de, 'Interval'],
 		trae: ['from itertools import pairwise', TRAE_HUECOS, 'from numpy import linspace'],
 		lineas: [
-			DERIVADA(d),
+			...derivada(d).lineas,
 			...cerca.lineas.slice(0, -1),
 			`planos = ${cerca.lineas.at(-1)}`,
-			`huecos = singularities(derivada, ${x}, Interval(${DESDE.join(', ')}))`,
+			`huecos = singularities(derivada, ${x}, Interval(-${fin(d)}, ${fin(d)}))`,
 			...entre.lineas,
 			`exactos = {*huecos.args${entre.suyas}}`,
-			'cortes = sorted({*exactos, *[p for p in planos if all(abs(p - q) > 1e-6 for q in exactos)]})',
+			'cortes = sorted({*exactos, *[plano for plano in planos if all(abs(plano - exacto) > 1e-6 for exacto in exactos)]})',
 			...tramos.lineas
 		],
-		nota: `Con decimales, porque no se sabe despejar. ${SOLO_CERCA}`,
+		nota: `Con decimales, porque no se sabe despejar. ${soloCerca(d)}`,
 		leer: (lectura, suyos) => leerExtremos(lectura, suyos, 'cerca')
 	};
 }
@@ -237,17 +285,24 @@ function leerExtremos(lectura: Lectura, d: Datos, hasta: Hasta): Respuesta {
 	const [saltos, planos] = deTrozos.map((una) => trozos(una).map(textoDe));
 	const puntos = trozos(suyos).map((punto) => trozos(punto) as [Lectura, Lectura]);
 	const sentidos = trozos(mirados).map(textoDe);
-	if (sentidos.every((uno) => uno === '0')) return frase('Ni sube ni baja: siempre vale lo mismo.');
+	if (sentidos.every((uno) => uno === '0'))
+		return frase(
+			saltos?.length
+				? `Ni sube ni baja: va llana, y da un salto en ${d.x} = ${enumerar(saltos.map(enSuelto))}.`
+				: 'Ni sube ni baja: siempre vale lo mismo.'
+		);
 	// En una vuelta, antes del primer corte va el último tramo.
 	const antes = (i: number) => sentidos[hasta === 'vuelta' ? (i || sentidos.length) - 1 : i];
 	const despues = (i: number) => sentidos[hasta === 'vuelta' ? i : i + 1];
-	const fin = hasta === 'cerca' ? `${DESDE[1]}` : '\\infty';
+	const ultimo = hasta === 'cerca' ? `${fin(d)}` : '\\infty';
 	const lados = puntos.map(([x]) => enCorto(x));
 	const clase = (i: number) => {
 		const [sitio, altura] = puntos[i]!.map(textoDe) as [string, string];
 		if (saltos?.includes(sitio)) return '';
-		if (/zoo|nan|oo|AccumBounds/.test(altura) || /\bI\b/.test(altura)) return '';
+		if (/\b(zoo|nan|oo|I)\b|AccumBounds/.test(altura)) return '';
 		const [uno, otro] = [antes(i), despues(i)];
+		// En el borde de un tramo llano, lo que se cuenta es el tramo.
+		if (uno === '0' || otro === '0') return '';
 		const existe = [uno, otro].filter((lado) => lado === '1' || lado === '-1');
 		if (!existe.length) return '';
 		// En un borde, solo se mira el lado donde existe.
@@ -265,8 +320,8 @@ function leerExtremos(lectura: Lectura, d: Datos, hasta: Hasta): Respuesta {
 		for (const [i, uno] of sentidos.entries()) {
 			if (uno !== sentido) continue;
 			const vuelta = hasta === 'vuelta';
-			const a = vuelta ? lados[i]! : (lados[i - 1] ?? `-${fin}`);
-			const b = vuelta ? (lados[i + 1] ?? `${lados[0]} + ${VUELTA}`) : (lados[i] ?? fin);
+			const a = vuelta ? lados[i]! : (lados[i - 1] ?? `-${ultimo}`);
+			const b = vuelta ? (lados[i + 1] ?? `${lados[0]} + ${VUELTA}`) : (lados[i] ?? ultimo);
 			const empieza = vuelta ? i : i - 1;
 			const anterior = suyos.at(-1);
 			if (anterior?.[1] === a && /^(Plana|Sigue)$/.test(clase(empieza))) anterior[1] = b;
@@ -277,13 +332,27 @@ function leerExtremos(lectura: Lectura, d: Datos, hasta: Hasta): Respuesta {
 	const partes: Parte[] = [];
 	for (const [sentido, que] of [
 		['1', 'Sube'],
-		['-1', 'Baja']
+		['-1', 'Baja'],
+		['0', 'Llana']
 	] as const) {
 		const suyas = tramos(sentido);
 		if (suyas.length)
 			partes.push({ nombre: t(que), signo: t(' en '), formula: suyas.join(' \\cup ') });
 	}
 	let hay = false;
+	// Un tramo llano entre uno que baja y otro que sube: todo él es un mínimo.
+	const llanos = sentidos.entries().filter(([i, uno]) => uno === '0' && i > 0 && !!puntos[i]);
+	for (const [i] of hasta === 'vuelta' ? [] : llanos) {
+		const lado = `${sentidos[i - 1]} ${sentidos[i + 1]}`;
+		const que = { '1 -1': 'Máximo', '-1 1': 'Mínimo' }[lado];
+		if (!que) continue;
+		hay = true;
+		partes.push({
+			nombre: t(que),
+			signo: ':',
+			formula: `${f(d)}\\left(${d.x}\\right) = ${enCorto(puntos[i]![1])} ${t(' en todo ')} \\left[${lados[i - 1]},\\, ${lados[i]}\\right]`
+		});
+	}
 	for (const buscada of ['Máximo', 'Mínimo', 'Plana'])
 		for (const [i, [x, altura]] of puntos.entries()) {
 			if (clase(i) !== buscada) continue;
@@ -301,7 +370,9 @@ function leerExtremos(lectura: Lectura, d: Datos, hasta: Hasta): Respuesta {
 		notas: [
 			...(hay
 				? ['Un máximo está más alto que lo que tiene al lado. Más lejos puede haber otros mayores.']
-				: ['No tiene máximos ni mínimos.']),
+				: sentidos.includes('0')
+					? ['Donde va llana vale lo mismo en todos los puntos: ahí no hay uno más alto que otro.']
+					: ['No tiene máximos ni mínimos.']),
 			...(saltos?.length
 				? [
 						`En ${d.x} = ${saltos.map(enSuelto).join(' y en ')} da un salto. Si ahí hay un máximo o un mínimo, se ve en el dibujo.`
@@ -333,7 +404,7 @@ export const EXTREMOS: Operacion = {
 		const enPi = vuelta.replaceAll('*', '').replaceAll('pi', '\\pi');
 		for (const suya of leida.partes) suya.formula = suya.formula.replaceAll(VUELTA, enPi);
 		if (vuelta) leida.notas.unshift(`Esto es una sola vuelta. Se repite cada ${enSuelto(vuelta)}.`);
-		else if (hasta === 'cerca') leida.notas.unshift(SOLO_CERCA);
+		else if (hasta === 'cerca') leida.notas.unshift(soloCerca(d));
 		return leida;
 	},
 	falla: () => 'sympy no sabe encontrarlos. Dibújala: se ve por dónde están.'
@@ -355,7 +426,7 @@ export const ASINTOTAS: Operacion = {
 		const verticales = [
 			...lineas,
 			`huecos = singularities(${suya}, ${x}, ${set}).args`,
-			`verticales = [p for p in huecos if any(abs(limit(${suya}, ${x}, p, lado)) == oo for lado in "+-")]`
+			`verticales = [hueco for hueco in huecos if any(abs(limit(${suya}, ${x}, hueco, lado)) == oo for lado in "+-")]`
 		];
 		if (vueltaDe(respuesta))
 			return {
@@ -374,10 +445,12 @@ export const ASINTOTAS: Operacion = {
 				'    """La recta a la que se acerca muy lejos, hacia −∞ o hacia ∞. Si no hay, None."""',
 				`    if not ${suya}.subs(${x}, lejos*1000.5).is_real:`,
 				'        return None  # por ahí no existe',
-				`    m = limit(${suya}/${x}, ${x}, lejos*oo)`,
-				`    n = limit(${suya} - m*${x}, ${x}, lejos*oo) if m.is_number and m.is_real else m`,
-				`    if n.is_number and n.is_real and simplify(${suya} - m*${x} - n) != 0:`,
-				`        return m*${x} + n`,
+				`    pendiente = limit(${suya}/${x}, ${x}, lejos*oo)`,
+				'    if not (pendiente.is_number and pendiente.is_real):',
+				'        return None',
+				`    altura = limit(${suya} - pendiente*${x}, ${x}, lejos*oo)`,
+				`    if altura.is_number and altura.is_real and simplify(${suya} - pendiente*${x} - altura) != 0:`,
+				`        return pendiente*${x} + altura`,
 				'',
 				'',
 				'rectas = [recta(-1), recta(1)]',

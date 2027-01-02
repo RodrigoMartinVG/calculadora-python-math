@@ -51,15 +51,37 @@ export interface Busca {
 	nodos: Nodo[];
 	x: string;
 }
-/** Entre qué números se busca con decimales. */
-export const DESDE = [-10, 10] as const;
-const ENTRE = 'Con decimales, porque no se sabe despejar. Solo entre −10 y 10';
 const PERIODICAS = /^(sin|cos|tan|cot|sec|csc)$/;
 const tiene = (nodos: Nodo[], funciones: RegExp) =>
 	nodos.some((nodo) =>
 		[...todos(nodo)].some((n) => n.que === 'funcion' && funciones.test(n.nombre))
 	);
 export const conSenos = (nodos: Nodo[]) => tiene(nodos, PERIODICAS);
+/** Hasta dónde se busca con decimales, a cada lado del 0. Con senos sale una cada poco. */
+export const hastaDonde = (nodos: Nodo[]) => (conSenos(nodos) ? 10 : 100);
+const entre = (nodos: Nodo[]) => `entre −${hastaDonde(nodos)} y ${hastaDonde(nodos)}`;
+const conDecimales = (nodos: Nodo[]) =>
+	`Con decimales, porque no se sabe despejar. Solo ${entre(nodos)}`;
+/** Lo que puede no tener valor con algún número: dividir, un logaritmo, una raíz, una tangente. */
+export const puedeFaltar = (nodos: Nodo[]) =>
+	nodos.some((nodo) =>
+		[...todos(nodo)].some(
+			(n) =>
+				letras(n).length > 0 &&
+				((n.que === 'entre' && letras(n.b).length > 0) ||
+					(n.que === 'elevado' && n.b.que !== 'numero' && letras(n.a).length > 0) ||
+					(n.que === 'funcion' &&
+						/^(log|sqrt|tan|cot|sec|csc|a(sin|cos)|acosh|atanh|factorial|gamma|Mod)$/.test(
+							n.nombre
+						)))
+		)
+	);
+const conFactorial = (nodos: Nodo[]) =>
+	nodos.some((nodo) =>
+		[...todos(nodo)].some(
+			(n) => n.que === 'funcion' && n.nombre === 'factorial' && letras(n).length > 0
+		)
+	);
 /** Con estas se pueden colar soluciones que no valen: se quitan haciendo una cuenta que las añade. */
 const conTrampa = (nodos: Nodo[]) =>
 	tiene(nodos, /^(log|sqrt)$/) ||
@@ -91,7 +113,9 @@ const SIN_DESPEJAR = /ConditionSet|Intersection|Complement|CRootOf.*Union/;
 export function otrosCeros(busca: Busca, { texto, lectura, error }: Dado): Codigo | null {
 	const { nombre, nodos } = busca;
 	const x = variable(busca.x);
-	if (error || letras(...nodos).length > 1) return null;
+	if (letras(...nodos).length > 1) return sinComplejas(busca, lectura);
+	if (conFactorial(nodos)) return deUnoEnUno(busca);
+	if (error) return null;
 	if (SIN_DESPEJAR.test(texto)) return porDecimales(busca);
 	if (!lectura?.varios?.length || !conTrampa(nodos)) return null;
 	return {
@@ -103,10 +127,44 @@ export function otrosCeros(busca: Busca, { texto, lectura, error }: Dado): Codig
 		]
 	};
 }
+/** Con letras, `solve` da también las complejas: de r³ = V, una sin i y dos con ella. */
+function sinComplejas({ nombre, x }: Busca, lectura: Dado['lectura']): Codigo | null {
+	const todas = lectura?.varios?.map(textoDe) ?? [];
+	const conI = todas.filter((una) => /\bI\b/.test(una)).length;
+	if (!conI || conI === todas.length) return null;
+	return {
+		de: ['I', 'solve'],
+		lineas: [
+			'# Las que llevan i suelen ser números complejos.',
+			`[una for una in solve(${nombre}, ${variable(x)}) if not una.has(I)]`
+		],
+		nota:
+			conI > 1
+				? `Hay otras ${conI} que llevan i: suelen ser números complejos.`
+				: 'Hay otra que lleva i: suele ser un número complejo.'
+	};
+}
+const HASTA_NATURAL = 100;
+function deUnoEnUno({ resta, x }: Busca): Codigo {
+	return {
+		de: ['simplify'],
+		lineas: [
+			'# Un factorial se hace con números naturales: se prueban de uno en uno.',
+			`[cada for cada in range(${HASTA_NATURAL + 1}) if simplify((${resta}).subs(${variable(x)}, cada)) == 0]`
+		],
+		leer: (lectura) =>
+			leerSoluciones(lectura, x, {
+				siempre: '',
+				nunca: `Ningún número natural lo cumple, hasta ${HASTA_NATURAL}.`,
+				varias: false
+			}),
+		nota: `Se ha probado con los números naturales, de 0 a ${HASTA_NATURAL}.`
+	};
+}
 /** Busca los cambios de signo, con decimales: para lo que no se sabe despejar. */
-const cambios = ({ nombre, resta, x }: Busca) => {
+const cambios = ({ nombre, resta, x, nodos }: Busca) => {
 	const suya = resta === nombre ? nombre : 'resta';
-	const [a, b] = DESDE;
+	const fin = hastaDonde(nodos);
 	return {
 		suya,
 		de: ['lambdify', 'nsolve'],
@@ -115,39 +173,47 @@ const cambios = ({ nombre, resta, x }: Busca) => {
 			...(suya === nombre ? [] : [`resta = ${resta}`]),
 			`altura = lambdify(${variable(x)}, ${suya})`,
 			'# Entre dos puntos seguidos en los que cambia de signo hay un cero.',
-			`puntos = linspace(${a}, ${b}, 2000)`,
-			'cruces = [(a, b) for a, b in pairwise(puntos) if altura(a) * altura(b) < 0]',
+			// Un poco más por un lado: con dos puntos a la misma distancia de 0, al buscar en medio se dividiría entre 0.
+			`puntos = linspace(-${fin}, ${fin}.01, ${fin * 200})`,
+			'cruces = [(antes, sigue) for antes, sigue in pairwise(puntos) if altura(antes) * altura(sigue) < 0]',
 			`ceros = [nsolve(${suya}, ${variable(x)}, cruce, solver="bisect", verify=False) for cruce in cruces]`
 		]
 	};
 };
-/** Los ceros entre −10 y 10, con decimales. La última línea da la lista. */
+/** Los ceros, con decimales. La última línea da la lista. */
 export function porDecimales(busca: Busca): Codigo {
 	const { suya, lineas, ...resto } = cambios(busca);
 	return {
 		...resto,
 		lineas: [
 			...lineas,
-			'# También cambia de signo al saltar de −∞ a ∞, y eso no es un cero.',
-			`[cero for cero in ceros if abs(${suya}.subs(${variable(busca.x)}, cero)) < 1e-6]`
+			'# También cambia de signo al dar un salto. Solo es un cero si ahí está más cerca de 0 que a los lados.',
+			`[cero for cero, lados in zip(ceros, cruces) if abs(${suya}.subs(${variable(busca.x)}, cero)) < min(abs(altura(lado)) for lado in lados)]`
 		],
-		nota: `${ENTRE}, y solo donde la curva cruza el cero.`
+		leer: (lectura) =>
+			lectura.varios?.length
+				? leerSoluciones(lectura, busca.x, { siempre: '', nunca: '', varias: false })
+				: frase(
+						`No se ha encontrado ninguna ${entre(busca.nodos)}.`,
+						'Dibújala: se ve si llega a 0 más lejos, o si lo toca sin cruzarlo.'
+					),
+		nota: `${conDecimales(busca.nodos)}, y solo donde la curva cruza el cero.`
 	};
 }
 /** Los tramos en los que se cumple una desigualdad, mirando un punto de cada uno. */
 export function tramosCon(busca: Busca, cerrados: boolean): Codigo {
 	const { lineas, ...resto } = cambios(busca);
-	const [a, b] = DESDE;
+	const fin = hastaDonde(busca.nodos);
 	return {
 		...resto,
 		de: [...resto.de, 'Interval', 'Union'],
 		lineas: [
 			...lineas,
 			'# Entre dos ceros seguidos no cambia: basta con mirar en medio.',
-			`tramos = pairwise([${a}, *ceros, ${b}])`,
-			`Union(*[Interval${cerrados ? '' : '.open'}(a, b) for a, b in tramos if ${busca.nombre}.subs(${variable(busca.x)}, (a + b) / 2)])`
+			`tramos = pairwise([-${fin}, *ceros, ${fin}])`,
+			`Union(*[Interval${cerrados ? '' : '.open'}(antes, sigue) for antes, sigue in tramos if ${busca.nombre}.subs(${variable(busca.x)}, (antes + sigue) / 2)])`
 		],
-		nota: `${ENTRE}.`
+		nota: `${conDecimales(busca.nodos)}.`
 	};
 }
 
@@ -178,6 +244,9 @@ export function leerSoluciones(
 					(una) =>
 						`El ${textoDe(una).replace('-', '−')} sale ${veces(una)} veces${veces(una) % 2 ? '' : ': ahí la curva toca sin cruzar'}.`
 				),
+			...(varias && distintas.every((una) => /\bI\b/.test(textoDe(una)))
+				? ['Llevan i: no son números reales, salvo que den 0.']
+				: []),
 			...(varias ? ['Con letras: vale mientras no se divida entre 0.'] : [])
 		]
 	};

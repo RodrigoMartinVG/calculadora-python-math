@@ -35,7 +35,7 @@ const enLinea = (escrito) => {
 		for (const id of [...ofrece, ...Object.keys(campos)])
 			if (id !== 'libre' && !deArea(area).some((una) => una.id === id))
 				throw new Error(`no existe ${area}.${id}`);
-	const todas = ideas.map(({ area, escrito, libre, ofrece, pedida, campos }) => {
+	const todas = ideas.map(({ area, escrito, libre, ofrece, pedida, campos, buscar }) => {
 		const leidos = leerDatos(area, escrito, '');
 		const sePuede = (id) =>
 			!porQueNo(
@@ -47,7 +47,9 @@ const enLinea = (escrito) => {
 			typeof d === 'string' ? d : d.map((fila) => fila.join(' ')).join('; ')
 		);
 		const dichos = Object.values(campos ?? {}).flatMap((suyos) => Object.values(suyos));
-		return [`${area}.${primera}(${libre ?? datos.join(' | ')})`, ...dichos].join(' ');
+		return [`${area}.${primera}(${libre ?? datos.join(' | ')})`, ...dichos, buscar]
+			.filter(Boolean)
+			.join(' ');
 	});
 	return (duda ? '¿? ' : '') + todas.join(' o ');
 };

@@ -109,6 +109,27 @@ function factores(lectura: Lectura) {
 }
 /** Un texto que Python da entre comillas o sin ellas, como número. */
 const cifras = (lectura: Lectura) => textoDe(lectura).replace(/^'|'$/g, '');
+/** Por qué una cuenta no da ningún número. */
+function sinValor(d: Datos) {
+	const suyos = d.formulas.flatMap(({ nodo }) => [...todos(nodo)]);
+	const con = (que: (uno: Nodo) => boolean) => suyos.some(que);
+	if (con((uno) => uno.que === 'constante' && uno.nombre === 'oo'))
+		return frase(
+			'No tiene un valor: con ∞ depende de cómo se llegue.',
+			'Para eso están los límites: «límite de … en ∞».'
+		);
+	// En tan(π/2) se divide, pero no entre 0.
+	const entreCero = (uno: Nodo) =>
+		uno.que === 'entre'
+			? !valor(uno.b)?.[0]
+			: uno.que === 'elevado' && uno.b.que === 'menos' && !valor(uno.a)?.[0];
+	if (con(entreCero)) return frase('No tiene valor: se divide entre 0.');
+	if (con((uno) => uno.que === 'funcion' && uno.nombre === 'log'))
+		return frase('No tiene valor: el 0 no tiene logaritmo.');
+	return frase('No tiene valor: ahí se va al infinito.');
+}
+/** Más cifras de las que Python escribe. */
+const MUY_LARGO = /Exceeds the limit \(\d+ digits\)/;
 const conNombre = (lectura: Lectura, ...nombres: string[]): Respuesta => ({
 	partes: trozos(lectura).map((suya, i) => parte(suya, nombres[i])),
 	notas: []
@@ -215,6 +236,21 @@ const TODO: Operacion = {
 	enunciado: enPapel
 };
 
+/** `1/3 mod 7` o `3^-1 mod 7`. */
+const conInverso = (d: Datos) =>
+	d.formulas.some(({ nodo }) =>
+		[...todos(nodo)].some(
+			(uno) =>
+				uno.que === 'funcion' &&
+				uno.nombre === 'Mod' &&
+				(uno.datos[0]!.que === 'entre' ||
+					(uno.datos[0]!.que === 'elevado' && uno.datos[0]!.b.que === 'menos'))
+		)
+	);
+const INVERSO =
+	'Con restos, dividir entre un número es multiplicar por el que, con él, da resto 1.';
+const conHuecos = (numero: string) => numero.replace(/\B(?=(\d{3})+$)/g, '\u202f');
+
 export const CON_UNA: Operacion[] = [
 	{
 		id: 'calcular',
@@ -225,11 +261,36 @@ export const CON_UNA: Operacion[] = [
 			esComplejo(d)
 				? { de: ['expand_complex'], lineas: [`expand_complex(${n(d)})`] }
 				: { de: ['simplify'], lineas: [`simplify(${n(d)})`] },
+		// 3000! tiene más de 9000 cifras, y Python no las escribe.
+		otra: ({ error }, d) =>
+			MUY_LARGO.test(error?.mensaje ?? '')
+				? {
+						de: ['floor', 'log', 'N'],
+						lineas: [
+							'# Tiene demasiadas cifras para escribirlas: se cuentan.',
+							`cifras = floor(N(log(abs(${n(d)}), 10), 30)) + 1`,
+							`N(${n(d)}, 10), cifras`
+						],
+						leer: (lectura) => {
+							const [cerca, cifras] = trozos(lectura) as [Lectura, Lectura];
+							return {
+								partes: [{ ...parte(cerca), signo: '\\approx' }],
+								notas: [`Tiene ${conHuecos(textoDe(cifras))} cifras: son demasiadas para verlas.`]
+							};
+						}
+					}
+				: null,
 		enunciado: enPapel,
-		leer: (lectura) =>
+		leer: (lectura, d) =>
 			/\b(zoo|nan)\b/.test(textoDe(lectura))
-				? frase('No tiene valor: se divide entre 0.')
-				: sola(lectura)
+				? sinValor(d)
+				: sola(lectura, ...(conInverso(d) ? [INVERSO] : [])),
+		falla: ({ tipo, mensaje }) =>
+			/not invertible/.test(mensaje)
+				? 'No tiene: los dos números tienen algún divisor común, además del 1.'
+				: tipo === 'ZeroDivisionError' || /cannot be 0/.test(mensaje)
+					? 'No tiene valor: se divide entre 0.'
+					: ''
 	},
 	TODO,
 	FACTORES,
@@ -247,9 +308,9 @@ export const CON_UNA: Operacion[] = [
 			lineas: [`str(N(${n(d)}, ${escritor.escribir(d.campos.c!)}))`]
 		}),
 		enunciado: enPapel,
-		leer: (lectura) =>
+		leer: (lectura, d) =>
 			/zoo|nan/.test(cifras(lectura))
-				? frase('No tiene valor: se divide entre 0.')
+				? sinValor(d)
 				: { partes: [], lista: [cifras(lectura)], notas: ['La última está redondeada.'] }
 	},
 	{
@@ -268,13 +329,13 @@ export const CON_UNA: Operacion[] = [
 			]
 		}),
 		enunciado: enPapel,
-		leer(lectura) {
+		leer(lectura, d) {
 			const [real, imaginaria, modulo, angulo, grados, conjugado] = trozos(lectura) as Lectura[];
 			if (/\b(zoo|nan)\b/.test(textoDe(lectura)))
 				return frase(
 					/\bnan\b/.test(textoDe(angulo!)) && textoDe(modulo!) === '0'
 						? 'El 0 no tiene ángulo.'
-						: 'No tiene valor: se divide entre 0.'
+						: sinValor(d).frase!
 				);
 			return {
 				partes: [
@@ -392,7 +453,11 @@ export const CON_UNA: Operacion[] = [
 		leer(lectura) {
 			const lista = trozos(lectura).map(textoDe);
 			return lista.length
-				? { partes: [], lista, notas: [`Son ${lista.length}.`] }
+				? {
+						partes: [],
+						lista,
+						notas: lista.length > 1 ? [`Son ${lista.length}.`] : ['Solo hay uno.']
+					}
 				: frase('No hay ninguno: el primero es el 2.');
 		}
 	}
@@ -562,5 +627,5 @@ export const CON_DOS: Operacion[] = [
 /** Un número de verdad: con letras, es una fórmula. */
 export const sinLetras = (letras: string[]) =>
 	letras.length
-		? `Aquí van números, y ${enumerar(letras)} ${letras.length > 1 ? 'son letras' : 'es una letra'}. Con letras, en Fórmulas.`
+		? `Aquí van números, y ${enumerar(letras)} ${letras.length > 1 ? 'son letras' : 'es una letra'}. ${letras.includes('I') ? 'La unidad imaginaria es i, en minúscula.' : letras.includes('E') ? 'El número e va en minúscula.' : 'Con letras, en Fórmulas.'}`
 		: '';

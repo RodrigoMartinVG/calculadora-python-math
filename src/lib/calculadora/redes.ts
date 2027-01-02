@@ -43,12 +43,18 @@ const PUNTO = String.raw`[\p{L}\p{N}][\p{L}\p{N}_.']*(?: [\p{L}\p{N}_.']+)*`;
 const UNE = String.raw`\s*(?:<[-–—−]+|[-–—−=]+>|[→⟶←]|[-–—−]+)\s*`;
 const CADENA = new RegExp(`^(${PUNTO}(?:${UNE}${PUNTO})*)(?:\\s*:\\s*(.+))?$`, 'u');
 /** `a-b: 2,5` lleva un decimal, y no dos cosas. */
-const enPiezas = (texto: string) =>
-	texto
+function enPiezas(texto: string) {
+	const piezas = texto
 		.replace(/(:\s*[-−]?\d+),(\d+)(?=\s*(?:[,;\n]|$))/g, '$1.$2')
 		.split(/[,;\n]/)
 		.map((pieza) => pieza.trim())
 		.filter(Boolean);
+	// `a-b 3, b-c 2`: si todas acaban igual, es lo que mide cada línea, y no un punto «b 3».
+	const sinPuntos = new RegExp(`^(${PUNTO}${UNE}\\p{L}[\\p{L}_]*) (\\d+(?:\\.\\d+)?)$`, 'u');
+	return piezas.every((pieza) => sinPuntos.test(pieza))
+		? piezas.map((pieza) => pieza.replace(sinPuntos, '$1: $2'))
+		: piezas;
+}
 /** Si lo escrito son líneas que unen puntos. Una sola, `a-b`, también es una resta. */
 export function pareceRed(texto: string) {
 	const piezas = enPiezas(texto);
@@ -234,6 +240,21 @@ const LEJOS: Campo = {
 };
 const sinFlechas = (d: Datos) =>
 	d.redes.some(({ flechas }) => flechas) ? 'Eso se hace con líneas sin flecha: a-b.' : '';
+/** Con las mismas líneas, aún pueden cambiar sus números o los puntos sueltos. */
+function mismasLineas({ redes: [G, H] }: Datos) {
+	const clave = ({ a, b, mide }: Linea) =>
+		[...(G!.flechas ? [a, b] : [a, b].sort()), mide].join(' ');
+	const deH = new Set(H!.uniones.map(clave));
+	const numeros = G!.uniones.some((una) => !deH.has(clave(una)));
+	const sueltos = [
+		...G!.puntos.filter((uno) => !H!.puntos.includes(uno)),
+		...H!.puntos.filter((uno) => !G!.puntos.includes(uno))
+	];
+	const deSueltos = sueltos.length ? `los puntos sueltos: ${enumerar(sueltos)}` : '';
+	if (!numeros && !deSueltos) return 'En nada: tienen las mismas líneas.';
+	const cambian = [numeros ? 'lo que miden' : '', deSueltos].filter(Boolean).join(', y ');
+	return `Tienen las mismas líneas. ${deSueltos ? 'Cambian' : 'Cambia'} ${cambian}.`;
+}
 const conFlechas = (d: Datos) => (una(d).flechas ? '' : 'Eso se hace con flechas: a->b, b->c.');
 const sinLineas = (d: Datos) => (una(d).uniones.length ? '' : `${n(d)} no tiene ninguna línea.`);
 const textos = (lectura: Lectura) => trozos(lectura).map(textoDe);
@@ -588,6 +609,8 @@ const PROFUNDIDAD = recorrer(
 	(red, a) => `list(nx.dfs_preorder_nodes(${red}, ${a}, sort_neighbors=sorted))`,
 	'Sigue hasta que no puede más, y entonces vuelve atrás. Si hay varios, por orden.'
 );
+const haySueltos = ({ puntos, uniones }: Red) =>
+	puntos.some((uno) => !uniones.some(({ a, b }) => a === uno || b === uno));
 /** Los puntos que no dejan pasar una vez por cada línea. */
 function impares(red: Red) {
 	const veces = (uno: string) =>
@@ -607,7 +630,14 @@ const EULER: Operacion = {
 	no: sinLineas,
 	codigo: (d) => ({
 		lineas: [
-			`pasos = list(nx.eulerian_path(${n(d)}))`,
+			// Un punto sin líneas no estorba, pero networkx diría que la red está en dos trozos.
+			...(impares(una(d)).length < 3 && haySueltos(una(d))
+				? [
+						'# Los puntos sin ninguna línea no cuentan.',
+						`con_lineas = ${n(d)}.edge_subgraph(${n(d)}.edges)`,
+						'pasos = list(nx.eulerian_path(con_lineas))'
+					]
+				: [`pasos = list(nx.eulerian_path(${n(d)}))`]),
 			'[pasos[0][0]] + [hasta for _, hasta in pasos]'
 		]
 	}),
@@ -763,7 +793,11 @@ const MATRIZ: Operacion = {
 		sola(
 			lectura,
 			`Las filas y las columnas van por orden: ${ordenar(una(d).puntos).join(', ')}.`,
-			una(d).numeros ? 'Un 0 es que no hay línea.' : 'Un 1 es que hay línea, y un 0, que no.'
+			!una(d).numeros
+				? 'Un 1 es que hay línea, y un 0, que no.'
+				: una(d).uniones.some(({ mide }) => Number(mide) === 0)
+					? 'Un 0 es que no hay línea, o que la hay y mide 0.'
+					: 'Un 0 es que no hay línea.'
 		)
 };
 const ordenar = (puntos: string[]) =>
@@ -787,7 +821,7 @@ const contar = (
 	id,
 	texto,
 	titulo: () => texto,
-	codigo: (d) => ({ lineas: [linea(n(d))] }),
+	codigo: (d) => ({ lineas: linea(n(d)).split('\n') }),
 	enunciado: () => '',
 	leer
 });
@@ -819,10 +853,18 @@ const TODO: Operacion = {
 						operacion: contar(
 							'centro',
 							'El más unido',
-							(red) => `max(${red}.degree, key=lambda pareja: pareja[1])`,
+							(red) =>
+								`grados = dict(${red}.degree)\n[punto for punto, suyas in grados.items() if suyas == max(grados.values())], max(grados.values())`,
 							(lectura) => {
-								const [uno, veces] = textos(lectura) as [string, string];
-								return dicho(`${uno}, con ${cuantos(Number(veces), flechaOLinea(d))}.`);
+								const [suyos, veces] = trozos(lectura) as [Lectura, Lectura];
+								const cuales = textos(suyos);
+								const lineas = cuantos(Number(textoDe(veces)), flechaOLinea(d));
+								if (cuales.length === 1) return dicho(`${cuales[0]}, con ${lineas}.`);
+								return dicho(
+									cuales.length === una(d).puntos.length
+										? `Ninguno: todos tienen ${lineas}.`
+										: `${cuales.length > 6 ? `${cuales.length} puntos` : enumerar(cuales)}, con ${lineas} cada uno.`
+								);
 							}
 						)
 					}
@@ -989,7 +1031,7 @@ export const CON_DOS: Operacion[] = [
 			const [deG, deH] = trozos(lectura).map((suyas) =>
 				trozos(suyas).map((linea) => textos(linea).join(flecha(una(d))))
 			) as [string[], string[]];
-			if (!deG.length && !deH.length) return dicho('En nada: tienen las mismas líneas.');
+			if (!deG.length && !deH.length) return dicho(mismasLineas(d));
 			return {
 				partes: [],
 				tabla: {

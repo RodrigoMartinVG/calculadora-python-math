@@ -231,7 +231,8 @@ const CLASES: [nombre: string, pregunta: (a: string) => string, quiere: string][
 	],
 	[
 		'definida positiva',
-		(a) => `${a}.is_positive_definite`,
+		// sympy la daría por buena sin ser simétrica.
+		(a) => `${a}.is_symmetric() and ${a}.is_positive_definite`,
 		'es simétrica y sus autovalores son positivos'
 	],
 	[

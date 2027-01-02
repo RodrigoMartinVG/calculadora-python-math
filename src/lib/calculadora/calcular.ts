@@ -270,6 +270,14 @@ function contar(
 	if (error) {
 		const dicho = operacion.falla?.(error, datos);
 		const original = [error.tipo, error.mensaje].filter(Boolean).join(': ');
+		const cifras = /Exceeds the limit \((\d+) digits\)/.exec(error.mensaje)?.[1];
+		if (!dicho && cifras)
+			return {
+				respuesta: frase(
+					`Sale algo de más de ${cifras} cifras: Python no escribe números tan largos.`
+				),
+				fallida: true
+			};
 		return {
 			respuesta: dicho ? frase(dicho) : frase('Python no ha podido.', `Python dice: ${original}`),
 			fallida: true

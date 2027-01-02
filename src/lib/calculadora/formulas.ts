@@ -11,7 +11,8 @@ import {
 	type Operacion,
 	type Respuesta
 } from './operacion.ts';
-import { letras, type Nodo } from './papel.ts';
+import { valor } from './numeros.ts';
+import { letras, todos, type Nodo } from './papel.ts';
 import {
 	aTrozos,
 	ASINTOTAS,
@@ -46,6 +47,11 @@ const entreParentesis = (d: Datos) =>
 const esInfinito = (nodo: Nodo): boolean =>
 	nodo.que === 'menos' ? esInfinito(nodo.de) : nodo.que === 'constante' && nodo.nombre === 'oo';
 
+/** Puede tener una esquina en el punto, y por cada lado salir otro desarrollo. */
+const conEsquina = (d: Datos) => {
+	const escrita = new Escritor().escribir(una(d).nodo);
+	return CON_PICOS.test(escrita) || /sqrt\([^()]*\*\*2\)/.test(escrita);
+};
 /** Una cuenta y, si cambia, la misma ya simplificada. */
 const ySimple = (cuenta: string, nombre: string) => ({
 	de: ['simplify'],
@@ -63,16 +69,31 @@ const sinResolver = (lectura: Lectura, que: string) =>
 /** Lo que no da un número: se divide entre 0, o va dando vueltas. */
 const sinNumero = (lectura: Lectura) => /\b(zoo|nan)\b/.test(textoDe(lectura));
 /** La que se escribe igual que entró. */
-const igual = (d: Datos, lectura: Lectura, dicho: string) =>
+const seQuedaIgual = (d: Datos, lectura: Lectura) =>
 	latex(una(d).nodo).replaceAll(/\s|\\left|\\right/g, '') ===
-	(parte(lectura).formula ?? '').replaceAll(/\s|\\left|\\right|\{(?=\\left)|(?<=\))\}/g, '')
-		? [dicho]
-		: [];
+	(parte(lectura).formula ?? '').replaceAll(/\s|\\left|\\right|\{(?=\\left)|(?<=\))\}/g, '');
+const igual = (d: Datos, lectura: Lectura, dicho: string) =>
+	seQuedaIgual(d, lectura) ? [dicho] : [];
+/** Con una división o una raíz, `simplify` a veces no ve que se puede quitar. */
+const SE_PUEDE_MAS = /\/|sqrt/;
 
 const LOGARITMO = 'Donde lo de dentro de un logaritmo es negativo, vale con su valor absoluto.';
 const CONSTANTE = 'Más una constante: si le sumas cualquier número, también vale.';
 /** La letra de lo que hay desde un punto. Casi siempre, h. */
 const pasoDe = (d: Datos) => (suyas(d).includes('h') ? 't' : 'h');
+/** Lleva un número negativo elevado a la letra: `(-1)^n`. */
+const cambiaDeSigno = (d: Datos) =>
+	[...todos(una(d).nodo)].some(
+		(nodo) =>
+			nodo.que === 'elevado' && (valor(nodo.a)?.[0] ?? 0n) < 0n && letras(nodo.b).includes(d.x)
+	);
+/** Si el primero es mayor que el último. Con letras o con ∞ no se sabe, y no se dice nada. */
+const alReves = ({ campos: { a, b } }: Datos) => {
+	const [desde, hasta] = [a && valor(a), b && valor(b)];
+	return desde && hasta && desde[0] * hasta[1] > hasta[0] * desde[1]
+		? 'Va de menor a mayor: el primer número es mayor que el segundo.'
+		: '';
+};
 /** De una gráfica no hay nada que leer. */
 const sinMas = (): Respuesta => ({ partes: [], notas: [] });
 
@@ -83,10 +104,10 @@ function perdidos(d: Datos) {
 	const x = variable(suyas(d)[0]!);
 	const entre = suyos.map((nodo) => new Escritor().escribir(nodo)).join(', ');
 	const ceros = `{r for uno in [${entre}] for p in [numer(together(uno))] if p.has(${x}) for r in real_roots(p)}`;
-	const sigue = `abs(denom(together(simplify(${f(d)}))).subs(${x}, r).evalf()) > 1e-9`;
+	const sigue = `abs(denom(cancel(simplify(${f(d)}))).subs(${x}, r).evalf()) > 1e-9`;
 	const escrito = 'str(r) if r.is_rational else f"≈ {float(r):.6g}"';
 	return {
-		de: ['denom', 'numer', 'real_roots', 'simplify', 'together'],
+		de: ['cancel', 'denom', 'numer', 'real_roots', 'simplify', 'together'],
 		expresion: `" y ".join(${escrito} for r in sorted(${ceros}) if ${sigue})`
 	};
 }
@@ -103,7 +124,7 @@ const sinEsos = (d: Datos, puntos: string | null) => {
 		: [];
 };
 
-const YA_ESTABA = 'Ya estaba simplificada.';
+const YA_ESTABA = 'sympy no la deja más corta.';
 const SIMPLIFICAR: Operacion = {
 	id: 'simplificar',
 	texto: 'Simplificar',
@@ -112,6 +133,17 @@ const SIMPLIFICAR: Operacion = {
 	codigo: (d) => ({ de: ['simplify'], lineas: [`simplify(${f(d)})`] }),
 	enunciado: enPapel,
 	pregunta: perdidos,
+	otra: ({ lectura }, d) =>
+		lectura && SE_PUEDE_MAS.test(new Escritor().escribir(una(d).nodo)) && seQuedaIgual(d, lectura)
+			? {
+					de: ['cancel', 'factor'],
+					lineas: [
+						'# simplify la deja igual. Se prueba a dividir y a sacar factores, y vale la más corta.',
+						`formas = [${f(d)}, cancel(${f(d)}), factor(${f(d)}, deep=True)]`,
+						'min(formas, key=lambda una: len(str(una)))'
+					]
+				}
+			: null,
 	leer: (lectura, d, puntos) =>
 		sinNumero(lectura)
 			? frase('No tiene valor: se divide entre 0.')
@@ -198,7 +230,15 @@ export const CON_UNA: Operacion[] = [
 			lineas: ySimple(`diff(${f(d)}, ${variable(d.x)})`, 'derivada').lineas
 		}),
 		enunciado: (d) => `\\frac{d}{d${d.x}} ${entreParentesis(d)}`,
-		leer: (lectura, d) => conSimple(lectura, ...(aTrozos(d) ? [EN_LA_JUNTA] : []))
+		leer: (lectura, d) =>
+			/\b(Derivative|Subs)\(/.test(textoDe(lectura))
+				? frase(
+						'sympy no sabe derivarla.',
+						...(/\b(floor|ceiling|sign|Mod)\b/.test(new Escritor().escribir(una(d).nodo))
+							? ['Va a saltos: en cada salto no tiene derivada.']
+							: [])
+					)
+				: conSimple(lectura, ...(aTrozos(d) ? [EN_LA_JUNTA] : []))
 	},
 	{
 		id: 'integrar',
@@ -238,7 +278,10 @@ export const CON_UNA: Operacion[] = [
 		},
 		enunciado: (d) =>
 			`\\int_{${latex(d.campos.a!)}}^{${latex(d.campos.b!)}} ${entreParentesis(d)}\\, d${d.x}`,
+		falla: () => 'sympy no sabe integrarla.',
 		leer(lectura) {
+			if (/AccumBounds/.test(textoDe(lectura)))
+				return frase('No tiene un valor: al alargarla, el área va y viene sin parar.');
 			if (sinNumero(lectura))
 				return frase(
 					'No tiene un valor.',
@@ -294,6 +337,32 @@ export const CON_UNA: Operacion[] = [
 			};
 		},
 		enunciado: (d) => `\\lim_{${d.x} \\to ${latex(d.campos.a!)}} ${entreParentesis(d)}`,
+		otra(dado, d) {
+			const fuera = dado.error || /\bnan\b|AccumBounds|Limit/.test(dado.texto);
+			if (!fuera || !esInfinito(d.campos.a!) || !cambiaDeSigno(d)) return null;
+			const [x, a] = [variable(d.x), latex(d.campos.a!).startsWith('-') ? '-oo' : 'oo'];
+			return {
+				de: ['limit', 'oo', 'Symbol'],
+				lineas: [
+					'# Un número negativo elevado a n: los pares y los impares van cada uno por su lado.',
+					'k = Symbol("k", integer=True)',
+					`limit(${f(d)}.subs(${x}, 2*k), k, ${a}), limit(${f(d)}.subs(${x}, 2*k + 1), k, ${a})`
+				],
+				leer(lectura) {
+					const [pares, impares] = trozos(lectura) as [Lectura, Lectura];
+					if (sinNumero(lectura)) return frase('sympy no encuentra este límite.');
+					if (textoDe(pares) === textoDe(impares))
+						return sola(pares, `Con ${d.x} natural. Los pares y los impares van al mismo sitio.`);
+					return {
+						frase: 'No tiene límite: va y viene.',
+						sin: true,
+						partes: [parte(pares, '\\text{Los pares}'), parte(impares, '\\text{Los impares}')],
+						notas: []
+					};
+				}
+			};
+		},
+		falla: () => 'sympy no encuentra este límite.',
 		leer(lectura, d) {
 			const [izquierda, derecha = izquierda] = trozos(lectura) as [Lectura, Lectura?];
 			if (/AccumBounds/.test(textoDe(lectura)))
@@ -308,6 +377,7 @@ export const CON_UNA: Operacion[] = [
 				if (hay.length === 1 && !esInfinito(d.campos.a!))
 					return sola(hay[0]!, `Solo se llega por un lado: por el otro, ${f(d)} no vale nada.`);
 			}
+			if (/\bnan\b/.test(textoDe(lectura))) return frase('sympy no encuentra este límite.');
 			if (textoDe(izquierda) === textoDe(derecha!)) return sola(izquierda);
 			const a = latex(d.campos.a!);
 			return {
@@ -335,7 +405,18 @@ export const CON_UNA: Operacion[] = [
 			const [x, a] = [variable(d.x), escritor.escribir(d.campos.a!)];
 			// A sympy se le dice dónde parar, y no el último grado que se quiere.
 			const hasta = Number(latex(d.campos.n!)) + 1;
-			if (a === '0') return { de: ['series'], lineas: [`series(${f(d)}, ${x}, 0, ${hasta})`] };
+			if (a === '0')
+				return conEsquina(d)
+					? {
+							de: ['series'],
+							lineas: [
+								'# Con un valor absoluto, por cada lado puede salir uno.',
+								`izquierda = series(${f(d)}, ${x}, 0, ${hasta}, "-")`,
+								`derecha = series(${f(d)}, ${x}, 0, ${hasta}, "+")`,
+								'derecha if izquierda == derecha else (izquierda, derecha)'
+							]
+						}
+					: { de: ['series'], lineas: [`series(${f(d)}, ${x}, 0, ${hasta})`] };
 			// Con x, sympy separa el −1 de x − 1, y las potencias no se reconocen.
 			const h = pasoDe(d);
 			return {
@@ -343,20 +424,41 @@ export const CON_UNA: Operacion[] = [
 				letras: [h],
 				lineas: [
 					`# ${h} es lo que hay desde ese punto hasta ${x}.`,
-					`series(${f(d)}.subs(${x}, ${a} + ${h}), ${h}, 0, ${hasta})`
+					...(conEsquina(d)
+						? [
+								`izquierda = series(${f(d)}.subs(${x}, ${a} + ${h}), ${h}, 0, ${hasta}, "-")`,
+								`derecha = series(${f(d)}.subs(${x}, ${a} + ${h}), ${h}, 0, ${hasta}, "+")`,
+								'derecha if izquierda == derecha else (izquierda, derecha)'
+							]
+						: [`series(${f(d)}.subs(${x}, ${a} + ${h}), ${h}, 0, ${hasta})`])
 				]
 			};
 		},
 		enunciado: enPapel,
 		leer(lectura, d) {
 			const a = d.campos.a!;
-			const suya = parte(lectura);
-			if (new Escritor().escribir(a) !== '0') {
+			const leerla = (una: Lectura, nombre?: string) => {
+				const suya = parte(una, nombre);
+				if (new Escritor().escribir(a) === '0') return suya;
 				const h = new RegExp(`\\b${pasoDe(d)}\\b`, 'g');
 				const resta: Nodo = { que: 'resta', a: { que: 'letra', nombre: d.x }, b: a };
 				suya.formula = suya.formula.replace(h, () => `\\left(${latex(resta)}\\right)`);
 				suya.texto = suya.texto?.replace(h, () => `(${new Escritor().escribir(resta)})`);
+				return suya;
+			};
+			if (lectura.varios) {
+				const [izquierda, derecha] = trozos(lectura) as [Lectura, Lectura];
+				return {
+					frase: 'Por cada lado sale uno: ahí no hay un desarrollo que valga por los dos.',
+					sin: true,
+					partes: [
+						leerla(izquierda, '\\text{Por la izquierda}'),
+						leerla(derecha, '\\text{Por la derecha}')
+					],
+					notas: []
+				};
 			}
+			const suya = leerla(lectura);
 			return {
 				partes: [suya],
 				notas: /\bO\(/.test(textoDe(lectura))
@@ -375,7 +477,7 @@ export const CON_UNA: Operacion[] = [
 			{ id: 'b', antes: 'a', de: '∞' }
 		],
 		titulo: (d) => `Suma de ${f(d)}, de ${enTexto(d, 'a')} a ${enTexto(d, 'b')}`,
-		no: sinLetras,
+		no: (d) => sinLetras(d) || alReves(d),
 		codigo(d, escritor) {
 			const [a, b] = [escritor.escribir(d.campos.a!), escritor.escribir(d.campos.b!)];
 			return { de: ['summation'], lineas: [`summation(${f(d)}, (${variable(d.x)}, ${a}, ${b}))`] };
@@ -451,7 +553,7 @@ export const CON_UNA: Operacion[] = [
 			{ id: 'b', antes: 'a', de: '5' }
 		],
 		titulo: (d) => `Producto de ${f(d)}, de ${enTexto(d, 'a')} a ${enTexto(d, 'b')}`,
-		no: sinLetras,
+		no: (d) => sinLetras(d) || alReves(d),
 		codigo(d, escritor) {
 			const [a, b] = [escritor.escribir(d.campos.a!), escritor.escribir(d.campos.b!)];
 			const hasta = (donde: string) => `product(${f(d)}, (${variable(d.x)}, ${a}, ${donde}))`;

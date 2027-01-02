@@ -94,6 +94,12 @@ function elemento(texto: string): Elemento {
 	if (numero) return numero;
 	if (/[{}()"\\|]/.test(texto))
 		throw new Ilegible('Dentro va lo que tiene, separado por comas: {1, 2, 3}, {a, b}.');
+	if (/[:<>=≤≥≠∈]/.test(texto))
+		throw new Ilegible(
+			'Con una condición no se puede: aquí va lo que tiene, uno a uno. Por ejemplo: {1, 2, 3}.'
+		);
+	if (/^(?:[-−]?\d+|\p{L})(?:\s+(?:[-−]?\d+|\p{L}))+$/u.test(texto))
+		throw new Ilegible(`Van separados por comas: {${texto.split(/\s+/).join(', ')}}.`);
 	return palabra(texto);
 }
 /** La e y la i de {a, e, i} son letras, y no números. */

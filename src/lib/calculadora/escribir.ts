@@ -19,6 +19,7 @@ const EN_LATEX: Record<string, string> = {
 	Min: '\\min',
 	sign: '\\operatorname{sgn}',
 	tr: '\\operatorname{tr}',
+	rango: '\\operatorname{rango}',
 	gcd: '\\operatorname{mcd}',
 	lcm: '\\operatorname{mcm}',
 	arg: '\\arg',
@@ -77,6 +78,7 @@ export function latex(nodo: Nodo): string {
 			if (nodo.nombre === 'floor') return entre(x!, '\\lfloor ', '\\rfloor ');
 			if (nodo.nombre === 'ceiling') return entre(x!, '\\lceil ', '\\rceil ');
 			if (nodo.nombre === 'binomial') return `\\binom{${x}}{${y}}`;
+			if (nodo.nombre === 'ff') return `V_{${x},\\,${y}}`;
 			if (nodo.nombre === 'Mod') {
 				const [a, b] = nodo.datos.map((dato) => conParentesis(dato, /^(mas|resta|menos)$/));
 				return `${a} \\bmod ${b}`;
@@ -224,17 +226,21 @@ export class Escritor {
 				return `${this.#dentro(nodo.de, 9)}.T`;
 			case 'funcion': {
 				const [dato] = nodo.datos;
-				const suya = { det: 'det', tr: 'trace', exp: 'exp' }[nodo.nombre];
+				const suya = { det: 'det', tr: 'trace', rango: 'rank', exp: 'exp' }[nodo.nombre];
 				if (suya && esMatriz(dato!)) return `${this.#dentro(dato!, 9)}.${suya}()`;
 				// Con más de dos, piden una lista.
 				if (/^(gcd|lcm)$/.test(nodo.nombre) && nodo.datos.length > 2) {
 					this.usa.add(nodo.nombre);
 					return `${nodo.nombre}([${nodo.datos.map((uno) => this.escribir(uno)).join(', ')}])`;
 				}
-				// Así no se calcula la potencia entera, que puede ser enorme.
-				if (nodo.nombre === 'Mod' && dato!.que === 'elevado' && nodo.datos.every(deEnteros)) {
-					const [modulo, { a, b }] = [nodo.datos[1]!, dato!];
-					return `pow(${[a, b, modulo].map((uno) => this.escribir(uno)).join(', ')})`;
+				if (nodo.nombre === 'Mod' && deEnteros(nodo.datos[1]!)) {
+					const modulo = this.escribir(nodo.datos[1]!);
+					// Así no se calcula la potencia entera, que puede ser enorme. Con −1, es el inverso.
+					if (dato!.que === 'elevado' && deEnteros(dato!.a) && entero(dato!.b))
+						return `pow(${this.escribir(dato!.a)}, ${this.escribir(dato!.b)}, ${modulo})`;
+					// Con restos, 1/3 es el número que multiplicado por 3 da 1.
+					if (dato!.que === 'entre' && deEnteros(dato!.a) && deEnteros(dato!.b))
+						return `${this.#dentro(dato!.a, 2)}*pow(${this.escribir(dato!.b)}, -1, ${modulo}) % ${this.#dentro(nodo.datos[1]!, 3)}`;
 				}
 				return this.#llamar(nodo.nombre, nodo.datos);
 			}
@@ -354,8 +360,9 @@ export function medir(nodo: Nodo, suyas: Record<string, Medidas>): Medidas | nul
 			return cuadrada(de(nodo.a), 'Elevar') ?? cuadrada(de(nodo.b), 'Elevar');
 		case 'funcion': {
 			const [dato] = nodo.datos.map(de);
-			if (nodo.nombre === 'det' || nodo.nombre === 'tr') {
+			if (/^(det|tr|rango)$/.test(nodo.nombre)) {
 				if (!dato) throw new Ilegible(`${nodo.nombre} es de una matriz.`);
+				if (nodo.nombre === 'rango') return null;
 				cuadrada(dato, nodo.nombre === 'det' ? 'El determinante' : 'La traza');
 				return null;
 			}

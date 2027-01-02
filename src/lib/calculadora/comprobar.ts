@@ -10,6 +10,7 @@ import { enSympy, type FraseLogica } from './logica.ts';
 import { enumerar, esCuadrada, type Codigo, type Datos, type Respuesta } from './operacion.ts';
 import { ladosDe, laFuncion, letras, todos, type Nodo } from './papel.ts';
 import { valor } from './numeros.ts';
+import { conSenos } from './resolver.ts';
 
 export interface Prueba {
 	/** Lo que se dice si sale bien. */
@@ -69,7 +70,23 @@ const daLoMismo =
 const PUNTOS = [0.37, 1.21, 2.83];
 
 const DE_FORMULAS: Record<string, Comprobar> = {
-	simplificar: daLoMismo(),
+	simplificar(hecha) {
+		const { datos, respuesta } = hecha;
+		// De un valor absoluto, `equals` no sabe decir nada.
+		if (!conUnaLetra(datos) || !/\bAbs\(/.test(respuesta.partes[0]?.texto ?? ''))
+			return daLoMismo()(hecha);
+		const x = variable(datos.x);
+		return {
+			dice: 'En −2.83, −0.37 y 1.21, las dos dan lo mismo.',
+			codigo: {
+				de: ['N'],
+				lineas: [
+					`restas = [N((${f(datos)} - resultado).subs(${x}, a)) for a in (-2.83, -0.37, 1.21)]`,
+					'all(abs(resta) < 1e-9 for resta in restas)'
+				]
+			}
+		};
+	},
 	desarrollar: daLoMismo(),
 	factorizar: ({ datos }) => ({
 		dice: `Al multiplicar los factores vuelve a salir ${f(datos)}.`,
@@ -112,13 +129,19 @@ const DE_FORMULAS: Record<string, Comprobar> = {
 		const { datos, lineas } = hecha;
 		if (!conUnaLetra(datos) || !esFinita(hecha) || !hecha.respuesta.partes[0]!.texto) return null;
 		const limites = /, \((\S+, .+)\)\)$/.exec(lineas)?.[1];
+		const { a, b } = datos.campos;
+		// Hasta el infinito, unas ondas no se pueden medir con decimales.
+		if ([a!, b!].some(esInfinito) && conSenos([datos.formulas[0]!.nodo])) return null;
+		// Con una letra en los límites, se le pone un número.
+		const sueltas = letras(a!, b!).map((una, i) => `${variable(una)}: ${1.37 + i}`);
+		const pone = sueltas.length ? `.subs({${sueltas.join(', ')}})` : '';
 		return {
 			dice: 'Calculada con decimales, sin buscar ninguna fórmula, da lo mismo.',
 			codigo: {
 				de: ['Integral', 'N'],
 				lineas: [
-					`con_decimales = Integral(${f(datos)}, (${limites})).evalf()`,
-					'abs(con_decimales - N(resultado)) < 1e-6 * (1 + abs(con_decimales))'
+					`con_decimales = Integral(${f(datos)}, (${limites}))${pone}.evalf()`,
+					`abs(con_decimales - N(resultado${pone})) < 1e-6 * (1 + abs(con_decimales))`
 				]
 			}
 		};
@@ -130,7 +153,7 @@ const DE_FORMULAS: Record<string, Comprobar> = {
 		const lejos = esInfinito(a);
 		const signo = lejos && a.que === 'menos' ? '-' : '';
 		const puntos = lejos
-			? `(${signo}10, ${signo}1000, ${signo}100000)`
+			? `(${signo}10, ${signo}1001, ${signo}100000)`
 			: `[${escribir(a)} + h for h in (Rational(1, 10), Rational(1, 10**3), Rational(1, 10**5))]`;
 		return {
 			dice: '',
@@ -141,7 +164,7 @@ const DE_FORMULAS: Record<string, Comprobar> = {
 			},
 			leer: (texto) =>
 				lejos
-					? `En ${enumerar(['10', '1000', '100000'].map((uno) => (signo ? '−' : '') + uno))} vale ${enLista(texto)}.`
+					? `En ${enumerar(['10', '1001', '100000'].map((uno) => (signo ? '−' : '') + uno))} vale ${enLista(texto)}.`
 					: `A 0.1, 0.001 y 0.00001 de ahí vale ${enLista(texto)}.`
 		};
 	},

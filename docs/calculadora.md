@@ -45,9 +45,10 @@ Es el camino corto: se escribe, se ve qué se ha entendido y se pulsa. Lo escrit
 
 - **Intro hace lo primero que se ofrece,** que va en azul. Si no se ha dicho qué se quiere de una función, una matriz o un entero, es «Ver todo».
 - **Si puede ser dos cosas, se ve.** `y = x^2` es una función, y también una ecuación. Sale la más corriente elegida, y la otra al lado.
-- **Si hay dudas de verdad, pregunta.** `4, 8` son dos números o un 4,8 con un espacio de más, `1,2; 3,4` son decimales o una matriz, y `150 + 20%` no dice de qué es el 20 %. Hasta que se elige no se calcula nada.
+- **Si hay dudas de verdad, pregunta.** `4, 8` son dos números o un 4,8 con un espacio de más, `1,2; 3,4` son decimales o una matriz, `(1,2)` es un punto o un decimal, `12 x 5` lleva un × o la letra x, `1.500` son mil quinientos o uno y medio, y `150 + 20%` no dice de qué es el 20 %. Hasta que se elige no se calcula nada.
 - **Lo que había en el área se puede recuperar.** Si lo escribiste tú, sale un aviso con «Deshacer».
 - **Una palabra que no entiende no se convierte en letras.** `x^2 en` no es x² · e · n: lo dice. Y si sabe lo que se pide, pero no se hace con eso, también lo dice.
+- **Se puede decir qué letra se busca:** «despejar r en V = 4/3 π r^3», «resolver 2x + 3y = 6 para y».
 - **Un punto detrás de una función es un sitio.** «Derivada de x^2 en 3» es la pendiente en 3, y no derivar tres veces.
 - **Vacía, enseña varios ejemplos** que se pueden pulsar.
 - **No entiende frases.** Entiende el nombre de una operación, delante o detrás de lo que se calcula. Para buscar cómo se hace algo está el buscador.
@@ -63,13 +64,16 @@ Como en papel, y solo aquí: lo que queda en el cuaderno es Python. Lee el texto
 | `0,1` o `0.1` | La décima justa | `Rational("0.1")` |
 | `e^-x`, `π/2`, `√2`, `∞` | El número e, π, la raíz, el infinito | `exp(-x)`, `pi/2`, `sqrt(2)`, `oo` |
 | `sen 30°` | Treinta grados, en radianes. Sin °, los ángulos son radianes | `sin(30*pi/180)` |
-| `ln x`, `log x` | El logaritmo natural, los dos. En otra base, `log_2 x` | `log(x)`, `log(x, 2)` |
-| `sin^2 x`, `sin^-1 x` | (sin x)², arcsin x | `sin(x)**2`, `asin(x)` |
+| `ln x`, `log x` | El logaritmo natural, los dos. En otra base, `log_2 x`, `log3(x)` | `log(x)`, `log(x, 2)` |
+| `sin^2 x`, `sin^-1 x`, `arc sen x` | (sin x)², arcsin x. Una función vale también en mayúsculas: `Cos(0)`, `SEN 30°` | `sin(x)**2`, `asin(x)` |
 | <code>&#124;x&#124;</code>, `n!`, `x_1`, `λ` | El valor absoluto, el factorial, una letra con su número, una letra griega | `Abs(x)`, `factorial(n)`, `x_1`, `λ` |
-| `i` | La unidad imaginaria | `I` |
+| `i`, `e` | La unidad imaginaria y el número e, en minúscula. En mayúscula son letras: `E = m c^2`, `I = V/R` | `I`, `E` |
 | `2A + 3B`, `A^-1 B`, `A^T`, `det(A)`, `A - 2I` | En la línea para todo, con las matrices que hay en la pantalla. `I` es la identidad | `2*A + 3*B`, `A**-1*B`, `A.T`, `A.det()`, `A - 2*eye(2)` |
 | `x^2 si x < 0; x + 1 si no` | Una función a trozos. Vale también `si 0 < x < 1`, `si x != 0` y «en otro caso» | `Piecewise((x**2, x < 0), (x + 1, True))` |
 | `17 mod 5`, `mcd(48, 18)`, `mcm(4, 6)` | El resto, el máximo común divisor, el mínimo común múltiplo | `Mod(17, 5)`, `gcd(48, 18)`, `lcm(4, 6)` |
+| `2^-1 mod 7`, `1/3 mod 7` | El inverso, contando con restos | `pow(2, -1, 7)` |
+| `C(10, 3)`, `10C3`, `V(10, 3)` | De cuántas formas se eligen 3 de 10, sin orden y con orden | `binomial(10, 3)`, `ff(10, 3)` |
+| `½`, `⌊x⌋`, `12 : 4` | Lo que sale al copiar de un PDF | `Rational(1, 2)`, `floor(x)`, `Rational(12, 4)` |
 | `20% de 150`, `0b1011`, `0xff` | El tanto por ciento. Un número escrito en base 2 o en base 16 | `Rational(20, 100)*150`, `11`, `255` |
 | `x^2 = 4`, `x <= 3`, `1 < x < 3` | En Ecuaciones | `Eq(x**2, 4)`, `x <= 3`, `[S(1) < x, x < 3]` |
 | `2x + y = 3; x - y = 1` | Varias que se tienen que cumplir a la vez | `[Eq(2*x + y, 3), Eq(x - y, 1)]` |
@@ -105,11 +109,12 @@ Inversa de A                                         ⧉  •••  ✕
 1. **El exacto y su decimal van juntos.** Si el exacto no hay quien lo lea, delante va el decimal.
 2. **Lo dudoso se dice:** «hay infinitas soluciones», «por la izquierda es −∞ y por la derecha, ∞».
 3. **Lo que se pierde al simplificar se dice.** (x² − 1)/(x − 1) da x + 1, pero en x = 1 la primera no tiene valor.
-4. **Que no haya resultado también es un resultado.** «No tiene inversa: su determinante es 0». Si `sympy` no encuentra una integral, se dice que puede existir, y va su valor con decimales.
-5. **Debajo va el Python que lo calcula.** La línea que importa, a la vista. El código entero se abre.
-6. **Se puede usar como dato,** copiar en LaTeX o en Python, quitar y abrir en el laboratorio.
-7. **Mientras calcula se ve cuánto lleva,** y se puede detener.
-8. **La página no se mueve si ya se ve el resultado.** Así se pulsa otro botón sin buscarlo. Si no se ve, se lleva hasta él.
+4. **No se dice más de lo que se sabe.** Si solo se ha buscado entre −100 y 100, no es «no tiene solución», sino «no se ha encontrado ninguna». Una probabilidad de 10⁻²² es «casi nunca», y no «nunca».
+5. **Que no haya resultado también es un resultado.** «No tiene inversa: su determinante es 0». Si `sympy` no encuentra una integral, se dice que puede existir, y va su valor con decimales.
+6. **Debajo va el Python que lo calcula.** La línea que importa, a la vista. El código entero se abre.
+7. **Se puede usar como dato,** copiar en LaTeX o en Python, quitar y abrir en el laboratorio. Si donde va había algo tuyo, sale el mismo aviso con «Deshacer».
+8. **Mientras calcula se ve cuánto lleva,** y se puede detener.
+9. **La página no se mueve si ya se ve el resultado.** Así se pulsa otro botón sin buscarlo. Si no se ve, se lleva hasta él.
 
 ### Ver todo
 
@@ -183,7 +188,9 @@ Con `sympy`, que da la cuenta exacta.
 - **Una cuenta sin letras también es una fórmula:** `3/4 + 1/6` e Intro.
 - **El límite se hace por los dos lados,** y solo hay uno si coinciden.
 - **Con varias letras se elige respecto de cuál.** De entrada, la `x`.
-- **Los máximos y mínimos salen de dónde sube y dónde baja.** Entre dos puntos en los que la derivada vale 0, o no existe, no cambia: basta con mirar en uno de en medio. Con senos y cosenos se mira una vuelta. Si no se sabe despejar, se buscan con decimales entre −10 y 10, y se dice.
+- **Los máximos y mínimos salen de dónde sube y dónde baja.** Entre dos puntos en los que la derivada vale 0, o no existe, no cambia: basta con mirar en uno de en medio. Con senos y cosenos se mira una vuelta. Si no se sabe despejar, se buscan con decimales entre −100 y 100, y se dice. Con senos, entre −10 y 10.
+- **Donde es llana se dice,** y no se inventa un máximo: `max(x, 0)` lo es hasta el 0, y `|x − 2| + |x|` vale lo mismo en todo [0, 2].
+- **Un límite que va y viene,** como el de (−1)ⁿ, se mira en los pares y en los impares por separado.
 - **Al dibujar, lo que se va a infinito no aplasta lo demás.** Se corta por donde pasa casi siempre la curva.
 - **Dónde vale cero un polinomio** se busca con `real_roots`, que da todas las reales y cuántas veces. Lo demás, con `solveset`.
 
@@ -200,7 +207,9 @@ Cada casilla lleva una ecuación, una desigualdad o varias cosas que se tienen q
 - **Una solución que no vale no se enseña.** Al quitar un logaritmo o una raíz, `sympy` puede colar alguna. Se prueban todas.
 - **Una desigualdad da un intervalo,** con sus extremos también en decimales.
 - **Con senos y cosenos se dice si se repite.** `sympy` da solo la primera vuelta, y no avisa.
-- **Si no se sabe despejar,** se busca con decimales y se dice entre qué números.
+- **Si no se sabe despejar,** se busca con decimales y se dice entre qué números: de −100 a 100, o de −10 a 10 con senos y cosenos.
+- **Un factorial se prueba con números naturales,** de 0 a 100: `n! = 120`.
+- **Al despejar con letras, las soluciones que llevan i van aparte.** De V = 4/3 π r³ sale una sola r, y se dice que hay otras dos.
 - **Con dos letras se dibuja la curva,** o la región si es una desigualdad. Con `matplotlib`, y no con `sympy`, que las deja casi sin verse o pinta líneas que no son.
 - **Sin letras, se dice si es verdad:** `π < 22/7`.
 - **Una ecuación con derivadas se resuelve igual,** con «Resolver». Sin condiciones salen todas, con C₁ y C₂. Con ellas, una sola, que ya se puede dibujar. Si `sympy` no sabe, se dice que con decimales sí se puede, y dónde.
@@ -218,6 +227,7 @@ Enteros, fracciones, raíces y complejos. Con letras, es una fórmula.
 - **Lo que pide un entero lo dice antes de pulsar.** «Hace falta un entero, y a no lo es».
 - **Elegir `b` de `a` da las cuatro cuentas,** según importe el orden y se pueda repetir. Es donde más se duda.
 - **Una potencia con módulo nunca se calcula entera.** `3^200 mod 13` usa `pow(3, 200, 13)`.
+- **Un número larguísimo se cuenta:** `3000!` da sus primeras cifras y cuántas tiene, 9131. Python no escribe enteros de más de 4300.
 
 ### Datos
 
@@ -276,6 +286,7 @@ Dos cosas, `A` y `B`. Cada una es un conjunto, una permutación o una frase lóg
 - **Con los conjuntos de Python,** y `itertools` para contar. Solo hace falta `sympy` para simplificar una frase.
 - **Las letras sueltas son cosas, y no números:** en `{a, e, i}` la `e` no vale 2,718.
 - **Dos ciclos seguidos se aplican de derecha a izquierda,** y `A ∘ B` es primero B. Se dice en el resultado, porque hay libros que lo hacen al revés.
+- **Un conjunto se escribe cosa a cosa.** `{1 2 3}`, sin comas, y `{x : x > 2}`, con una condición, no valen, y se dice por qué.
 - **Una lista que no cabe no se hace:** se dice cuántos serían. Los subconjuntos de 20 cosas son más de un millón.
 
 ### Redes
@@ -288,6 +299,7 @@ Dos redes, `G` y `H`. Se escriben sus líneas: `a-b, b-c`. Con `networkx`.
 | **Con las dos** | ¿Son la misma?, juntarlas, en qué se diferencian, dibujarlas | |
 
 - **Se dice «puntos» y «líneas»,** como en Aprender. En la búsqueda valen también vértices, nodos y aristas.
+- **Un punto sin líneas es un punto más,** pero no impide pasar una vez por cada línea.
 - **El resultado se ve en la red:** el camino va pintado, y los colores son los que salen.
 - **El dibujo es siempre el mismo para la misma red.** `networkx` coloca los puntos al azar, y se le da una semilla.
 - **Colorear con lo mínimo puede no acabar.** Se da una buena forma, y se dice si se sabe que con menos no se puede.

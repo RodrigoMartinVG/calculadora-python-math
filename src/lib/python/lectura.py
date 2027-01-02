@@ -148,4 +148,14 @@ def tiene_decimal(uno, sympy):
 
 
 def decimal(valor, es_matriz):
-    return valor.evalf(CIFRAS_CASILLA if es_matriz else CIFRAS, chop=True)
+    if es_matriz:
+        return valor.evalf(CIFRAS_CASILLA, chop=True)
+    import sympy
+
+    # Las que sympy sabe que no tienen fórmula no se dejan medir hasta escribirlas de nuevo.
+    valor = valor.replace(
+        lambda uno: isinstance(uno, sympy.Integral), lambda uno: sympy.Integral(*uno.args)
+    )
+    cerca = valor.evalf(CIFRAS)
+    # Un número real muy pequeño es ese, y no 0. Lo que sobra al redondear, y no se sabe, se quita.
+    return cerca if cerca.is_Float and cerca._prec > 1 else valor.evalf(CIFRAS, chop=True)

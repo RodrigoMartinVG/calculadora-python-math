@@ -20,7 +20,10 @@ export function enPapel(texto: string) {
 		.replaceAll('**', '^')
 		.replace(/(?<![\w.)])(\d+)\*(?=[\p{L}(])/gu, '$1')
 		.replace(/\*(?!\d)/g, ' ')
-		.replace(/\btau(\d)/g, 'τ_$1');
+		.replace(/\btau(\d)/g, 'τ_$1')
+		// En papel, e e i van en minúscula. E_ es la letra E, que en sympy es otra cosa.
+		.replace(/(?<![\p{L}\d_])[EI](?![\p{L}\d_(])/gu, (una) => una.toLowerCase())
+		.replace(/(?<![\p{L}\d_])(\p{L})_(?![\p{L}\d])/gu, '$1');
 	try {
 		leer(escrito);
 		return escrito;

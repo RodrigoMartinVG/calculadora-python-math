@@ -42,7 +42,7 @@ El recorrido de Aprender está escrito entero. Lo que sigue son otras dos cosas,
   - [x] El tour, de la primera página a la última: acepta más maneras de resolver cada página, y un bucle sin fin ya no se queda colgado
   - [ ] Las fichas de las etapas 1 a 8
   - [ ] Las fichas de las etapas 9 a 16
-  - [ ] La calculadora, con cuentas de todas las áreas
+  - [x] La calculadora, con más de mil cuentas de todas las áreas: 36 cosas corregidas, y cada una con su prueba
   - [x] El laboratorio, Consulta y el buscador: nada se pierde al borrar, lo que imprime sale al momento, los errores de cada día se explican y las búsquedas corrientes encuentran lo suyo
 
 ## Bloque 4. Simular y analizar
