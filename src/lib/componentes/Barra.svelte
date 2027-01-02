@@ -74,7 +74,7 @@
 						? 'Se guarda solo, en este navegador'
 						: 'El navegador no deja guardar. Baja una copia antes de cerrar'}
 				>
-					{#if almacen.guardado}<Check />Guardado{:else}<X />Sin guardar{/if}
+					{#if almacen.guardado}<Check /><span>Guardado</span>{:else}<X />Sin guardar{/if}
 				</span>
 			{/if}
 		{/if}
@@ -210,7 +210,13 @@
 	.guardado.mal :global(.lucide-icon) {
 		color: var(--mal);
 	}
-	/* Sin sitio, se quedan en su icono. */
+	/* Sin sitio, se quedan en su icono. Lo primero, para que el nombre del cuaderno se lea. */
+	@container centro (max-width: 50rem) {
+		.guardado span {
+			position: absolute;
+			clip-path: inset(50%);
+		}
+	}
 	@container centro (max-width: 41rem) {
 		.barra .mandos .corto {
 			width: 2.125rem;

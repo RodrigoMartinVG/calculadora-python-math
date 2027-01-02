@@ -39,6 +39,8 @@ import {
 	type Busca
 } from './resolver.ts';
 
+/** Las que pueden tener una esquina o un salto. `sympy` las deriva igual, también ahí. */
+const CON_PICOS = /\b(Abs|sign|floor|ceiling|Max|Min)\b/;
 const entreParentesis = (d: Datos) =>
 	/^(mas|resta|menos)$/.test(una(d).nodo.que) ? `\\left(${enPapel(d)}\\right)` : enPapel(d);
 const esInfinito = (nodo: Nodo): boolean =>
@@ -499,6 +501,65 @@ export const CON_UNA: Operacion[] = [
 		enunciado: (d) =>
 			`\\frac{d^{${latex(d.campos.n!)}}}{d${d.x}^{${latex(d.campos.n!)}}} ${entreParentesis(d)}`,
 		leer: (lectura) => conSimple(lectura)
+	},
+	{
+		id: 'tangente',
+		texto: 'Tangente',
+		busca: ['Recta tangente a una función en un punto', 'pendiente, derivada en un punto'],
+		mas: true,
+		campos: [{ id: 'a', antes: 'en', de: '1' }],
+		titulo: (d) => `Tangente a ${f(d)} en ${d.x} = ${enTexto(d, 'a')}`,
+		no: sinLetras,
+		codigo(d, escritor) {
+			const [x, a] = [variable(d.x), escritor.escribir(d.campos.a!)];
+			const aTodos = aTrozos(d);
+			if (!aTodos && !CON_PICOS.test(new Escritor().escribir(una(d).nodo)))
+				return {
+					de: ['diff', 'expand', 'simplify'],
+					lineas: [
+						`pendiente = simplify(diff(${f(d)}, ${x}).subs(${x}, ${a}))`,
+						`pendiente, expand(pendiente*(${x} - (${a})) + ${f(d)}.subs(${x}, ${a}))`
+					]
+				};
+			const [antes, despues] = aTodos ? [trozoDe(d, a, '-'), trozoDe(d, a, '+')] : [f(d), f(d)];
+			const lado = (suya: string, signo: string) =>
+				`limit((${suya} - alto)/(${x} - (${a})), ${x}, ${a}, "${signo}")`;
+			return {
+				de: ['expand', 'limit', ...(aTodos ? ['nan', 'Interval', 'oo'] : [])],
+				lineas: [
+					'# Lo que sube entre lo que avanza, acercándose por cada lado.',
+					...(aTodos ? [LOS_TROZOS(d)] : []),
+					`alto = ${f(d)}.subs(${x}, ${a})`,
+					`izquierda = ${lado(antes, '-')}`,
+					`derecha = ${lado(despues, '+')}`,
+					`izquierda, expand(derecha*(${x} - (${a})) + alto), derecha`
+				]
+			};
+		},
+		enunciado: (d) => `y = ${enPapel(d)},\\quad ${d.x} = ${latex(d.campos.a!)}`,
+		leer(lectura) {
+			const [pendiente, recta, derecha = pendiente] = trozos(lectura) as [
+				Lectura,
+				Lectura,
+				Lectura?
+			];
+			if (textoDe(pendiente) !== textoDe(derecha!))
+				return {
+					frase: 'No tiene tangente: por cada lado sale una pendiente.',
+					sin: true,
+					partes: [
+						parte(pendiente, '\\text{Por la izquierda}'),
+						parte(derecha!, '\\text{Por la derecha}')
+					],
+					notas: []
+				};
+			if (sinNumero(lectura) || /\boo\b/.test(textoDe(pendiente)))
+				return frase(
+					'Ahí no hay pendiente.',
+					'O la función no tiene valor en ese punto, o la tangente es vertical.'
+				);
+			return { partes: [parte(pendiente, '\\text{Pendiente}'), parte(recta, 'y')], notas: [] };
+		}
 	},
 	{
 		id: 'fracciones',

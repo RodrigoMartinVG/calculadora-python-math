@@ -34,7 +34,7 @@
 		<Seguir fichas={data.fichas} cierres={data.cierres}>
 			<a class="boton" href={resolve('/calculadora')}>Hacer una cuenta</a>
 		</Seguir>
-		<p class="nota">Desde cero y en español. Sin instalar nada ni crear una cuenta.</p>
+		<p class="nota">Desde cero y en español. Sin instalar nada ni registrarte.</p>
 	</div>
 	<Baldosas />
 </div>
@@ -62,8 +62,8 @@
 		<span class="zona"><Calculator />Calculadora</span>
 		<h3>Hacer una cuenta</h3>
 		<p>
-			Matrices y fórmulas, escritas como en papel. Pulsas lo que quieres y sale el resultado, con el
-			código que lo calcula.
+			Ecuaciones, derivadas, matrices, datos o probabilidades, escritas como en papel. Sale el
+			resultado, con el código que lo calcula.
 		</p>
 	</a>
 	<a class="pieza puerta" href={resolve('/laboratorio')}>

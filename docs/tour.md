@@ -18,7 +18,7 @@ Tiene su sitio en la barra de arriba, el primero, porque es lo primero que le si
 
 En la portada y en Aprender tiene una pieza propia, la misma en los dos sitios: para quién es, cada parte con lo que llevas hecho, un botón que dice por dónde vas y una página de muestra. Con todo hecho se queda en una línea, para no estorbar.
 
-El botón azul de esas dos pantallas sigue siendo la primera ficha. También se llega desde «Python básico» de Consulta y buscando `tour`.
+El botón azul de esas dos pantallas sigue siendo la primera ficha. También se llega desde «Python básico» de Consulta y buscando `tour` o lo que enseña una página, como `lambda`.
 
 ## Los bloques
 

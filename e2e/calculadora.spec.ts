@@ -108,6 +108,25 @@ test('una línea para todo: dice qué es, y ofrece qué hacer @telefono', async 
 	await cabe(page);
 });
 
+test('en la línea se hace una cuenta con matrices escritas ahí mismo @telefono', async ({
+	page
+}) => {
+	await abrir(page);
+	await linea(page).fill('(1 2; 3 4) × (0 1; 1 0)');
+	await expect(page.getByText('Dos matrices', { exact: true })).toBeVisible();
+	await linea(page).press('Enter');
+	await expect(resultado(page).getByRole('heading')).toHaveText('A por B');
+	await expect(resultado(page)).toContainText('A*B');
+	expect(await casillas(page, 'B')).toEqual(['0', '1', '1', '0']);
+	// Con más cosas, se calcula entera. La que no se escribe es la que ya había.
+	await linea(page).fill('2 [1 1; 1 1] + B');
+	await linea(page).press('Enter');
+	await expect(resultado(page)).toContainText('2*A + B');
+	expect(await casillas(page, 'A')).toEqual(['1', '1', '1', '1']);
+	expect(await casillas(page, 'B')).toEqual(['0', '1', '1', '0']);
+	await cabe(page);
+});
+
 test('en la línea se pega una tabla, y es una matriz', async ({ page }) => {
 	await abrir(page, 'Números');
 	await linea(page).evaluate((caja) => {
@@ -521,6 +540,11 @@ test('un resultado se comprueba por otro camino, y lleva a su ficha @telefono', 
 		.getByRole('link', { name: 'Cómo se hace: Inversa por Gauss-Jordan' })
 		.click();
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Inversa por Gauss-Jordan');
+	// Y de la ficha se vuelve a la cuenta.
+	await page.getByRole('link', { name: 'En la práctica' }).click();
+	await page.getByRole('button', { name: 'Invertir una matriz' }).click();
+	await expect(page).toHaveURL(/\/calculadora\/?$/);
+	await expect(boton(zona(page, 'A'), 'Inversa')).toBeInViewport();
 });
 
 test('una cuenta que no acaba se detiene, y se puede seguir', async ({ page }) => {

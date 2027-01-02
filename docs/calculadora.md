@@ -38,13 +38,18 @@ Es el camino corto: se escribe, se ve qué se ha entendido y se pulsa. Lo escrit
 | `4; 8; 6`, `media de 4, 8 y 6` | Una lista de datos, y también un vector | Ver todo, media, desviación, ordenar, dibujar |
 | `Binomial(10, 1/2)`, `P(X <= 3) con Poisson(2)` | Algo que sale al azar | Ver todo, cuánto de probable es, simular |
 | `2A + 3B` | Una cuenta con las matrices que hay en la pantalla | Calcular |
+| `(1 2; 3 4) × (0 1; 1 0)`, `[[1, 2], [3, 4]]^2` | Una cuenta con matrices escritas ahí mismo. Pasan a A y a B | La cuenta |
+| `3 por 4`, `2 elevado a 10`, `5 sobre 2` | Una cuenta dicha con palabras | Calcular |
+| `x ≡ 2 mod 3; x ≡ 3 mod 5` | Dos congruencias | El resto chino |
 | `derivar x^2`, `mcd de 48 y 18`, `integral de x^2 de 0 a 1` | Lo que se quiere y con qué | Eso, lo primero |
 
 - **Intro hace lo primero que se ofrece,** que va en azul. Si no se ha dicho qué se quiere de una función, una matriz o un entero, es «Ver todo».
 - **Si puede ser dos cosas, se ve.** `y = x^2` es una función, y también una ecuación. Sale la más corriente elegida, y la otra al lado.
 - **Si hay dudas de verdad, pregunta.** `4, 8` son dos números o un 4,8 con un espacio de más, `1,2; 3,4` son decimales o una matriz, y `150 + 20%` no dice de qué es el 20 %. Hasta que se elige no se calcula nada.
 - **Lo que había en el área se puede recuperar.** Si lo escribiste tú, sale un aviso con «Deshacer».
-- **Vacía, enseña cuatro ejemplos** que se pueden pulsar.
+- **Una palabra que no entiende no se convierte en letras.** `x^2 en` no es x² · e · n: lo dice. Y si sabe lo que se pide, pero no se hace con eso, también lo dice.
+- **Un punto detrás de una función es un sitio.** «Derivada de x^2 en 3» es la pendiente en 3, y no derivar tres veces.
+- **Vacía, enseña varios ejemplos** que se pueden pulsar.
 - **No entiende frases.** Entiende el nombre de una operación, delante o detrás de lo que se calcula. Para buscar cómo se hace algo está el buscador.
 
 ## Cómo se escribe
@@ -136,6 +141,8 @@ Rehace la cuenta por otro camino y dice si coincide. Se ve con qué código: com
 
 El enlace a la ficha donde se construye ese algoritmo. Solo si la ficha trata de eso: si no hay ninguna, no hay enlace.
 
+Y al revés: el paso «En la práctica» de esa ficha acaba con sus cuentas de la Calculadora, para hacerlas sin escribir código.
+
 ### El cuaderno que queda debajo
 
 - **Cada cuenta es un bloque normal** de un cuaderno que se llama «Calculadora». Se crea con la primera cuenta, y se puede cambiar de nombre.
@@ -168,10 +175,11 @@ Con `sympy`, que da la cuenta exacta.
 
 | | A la vista | En «Más» |
 |---|---|---|
-| **Con una** | Calcular o simplificar, ver todo, desarrollar, factorizar, derivar, integrar, integrar entre dos números, límite, Taylor, sumar, su valor en un punto, dónde vale cero, máximos y mínimos, dibujar | Dónde existe, asíntotas, derivar varias veces, multiplicar muchos términos, fracciones simples, gradiente y hessiana |
+| **Con una** | Calcular o simplificar, ver todo, desarrollar, factorizar, derivar, integrar, integrar entre dos números, límite, Taylor, sumar, su valor en un punto, dónde vale cero, máximos y mínimos, dibujar | Dónde existe, asíntotas, derivar varias veces, la tangente en un punto, multiplicar muchos términos, fracciones simples, gradiente y hessiana |
 | **Con las dos** | f + g, f − g, f · g, f / g, f(g(x)), ¿son iguales?, dibujarlas juntas | |
 
 - **Una función a trozos es como otra cualquiera:** se deriva, se integra, se dibuja. Al derivarla se avisa de que justo donde cambia de trozo puede no haber derivada. El límite mira el trozo que toca por cada lado: `sympy`, con todos a la vez, se equivoca. En el dibujo, un salto se ve como un salto.
+- **La tangente da la pendiente y la recta.** Con `|x|` o una función a trozos se mira por los dos lados, y si no coinciden se dice que ahí no hay. `sympy`, derivando, contesta 0 en el pico de `|x|`.
 - **Una cuenta sin letras también es una fórmula:** `3/4 + 1/6` e Intro.
 - **El límite se hace por los dos lados,** y solo hay uno si coinciden.
 - **Con varias letras se elige respecto de cuál.** De entrada, la `x`.

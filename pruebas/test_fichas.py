@@ -760,6 +760,14 @@ def test_ningun_numero_lleva_punto_en_los_millares():
         assert not re.findall(rf"(?<![\d{MILES}])\d{MILES}\d{{3}}(?![\d{MILES}])", texto), ruta.name
 
 
+def test_los_espacios_que_no_parten_son_solo_para_leer():
+    """Separan las cifras de un número. En un dibujo o en un código lo estropean sin avisar."""
+    for carpeta in ("fichas", "tour", "ayuda"):
+        for ruta in (RAIZ / carpeta).rglob("*.md"):
+            de_maquina = re.findall(r"<[a-z][^>]*>|`[^`\n]+`", ruta.read_text())
+            assert not [uno for uno in de_maquina if MILES in uno], ruta.name
+
+
 def test_los_ejemplos_de_python_son_ciertos(ficha):
     """Lo que se escribe como «`13 // 2` es `6`» o «`range(2, 4)` da 2 y 3»."""
     for expresion, valor in re.findall(r"`([^`]+)` es `([^`]+)`", ficha.contenido):

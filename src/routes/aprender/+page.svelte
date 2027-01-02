@@ -8,7 +8,13 @@
 	let { data } = $props();
 </script>
 
-<svelte:head><title>Aprender · Algoritmos</title></svelte:head>
+<svelte:head>
+	<title>Aprender · Algoritmos</title>
+	<meta
+		name="description"
+		content="Los algoritmos de las matemáticas, uno por ficha y en orden: se hacen a mano, se ven funcionar paso a paso, se programan en Python y se llevan al límite."
+	/>
+</svelte:head>
 
 <h1>Aprender</h1>
 <p class="lectura">

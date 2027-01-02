@@ -165,7 +165,9 @@ class Calculadora {
 	});
 	#datosDe({ area, escrito, libre }: Idea) {
 		if (libre === undefined) return escrito;
-		return Object.fromEntries(AREAS[area].nombres.map((nombre) => [nombre, this.matriz(nombre)]));
+		return Object.fromEntries(
+			AREAS[area].nombres.map((nombre) => [nombre, escrito[nombre] ?? this.matriz(nombre)])
+		);
 	}
 	/** Cada operación que se le ofrece, con lo que lleva su botón y por qué no se puede, si no se puede. */
 	#posibles = $derived.by(() => {
@@ -210,8 +212,16 @@ class Calculadora {
 	);
 	/** Lo entendido, como en un libro. */
 	formulaDe(idea: Idea) {
-		if (idea.libre !== undefined) return latex(leer(idea.libre, { matrices: ['A', 'B'] }));
 		const { matrices, formulas, ecuaciones, ...propios } = leerDatos(idea.area, idea.escrito, '');
+		if (idea.libre !== undefined)
+			// Las que se han escrito ahí mismo se ven, y las demás llevan su nombre.
+			return latex(leer(idea.libre, { matrices: ['A', 'B'] })).replace(
+				/(?<![\\\p{L}])[AB](?!\p{L})/gu,
+				(nombre) => {
+					const suya = matrices.find((una) => una.nombre === nombre);
+					return suya ? enLatex(suya) : nombre;
+				}
+			);
 		const { listas, azares, conjuntos, redes } = propios;
 		return [
 			...matrices.map(enLatex),

@@ -23,7 +23,7 @@ export interface Idea {
 	area: Area;
 	/** Lo que va en cada dato de su área. */
 	escrito: Record<string, string | string[][]>;
-	/** Una cuenta con las matrices que ya hay en la pantalla. */
+	/** Una cuenta con matrices: las de `escrito`, y si no, las que ya hay en la pantalla. */
 	libre?: string;
 	/** Lo que se ofrece. Lo primero es lo que hace Intro. */
 	ofrece: string[];
@@ -48,6 +48,7 @@ const OFRECE = {
 	matriz: ['todo', 'inversa', 'determinante', 'autovalores', 'rango', 'escalonada', 'traspuesta'],
 	diferencial: ['resolver', 'dibujar'],
 	vector: ['todo_vector', 'norma', 'unitario', 'traspuesta', 'rango'],
+	dosMatrices: ['a_por_b', 'b_por_a', 'suma', 'resta', 'sistema'],
 	dosVectores: ['escalar', 'vectorial', 'angulo', 'proyeccion', 'distancia', 'dibujar'],
 	lista: ['todo', 'media', 'mediana', 'desviacion', 'ordenar', 'dibujar'],
 	dosListas: ['recta', 'correlacion', 'predecir', 'dibujar_recta', 'comparar'],
@@ -74,6 +75,17 @@ const conLetras = (suyas: string[]) => enumerar(suyas.map((letra) => letra.repla
 function una(escrita: string): Idea {
 	const texto = escrita.trim();
 	const nodo = leer(texto);
+	// «x^2 en 3» no es x² · e · n · 3.
+	const suelta = esATrozos(texto)
+		? undefined
+		: texto
+				.replace(/%\s*de\s/g, '% ')
+				.split(/\s+/)
+				.find((trozo) => trozo.length > 1 && ENLACES.has(sinTildes(trozo)));
+	if (suelta)
+		throw new Ilegible(
+			`No entiendo «${suelta}» ahí. Si son letras que se multiplican, sepáralas: ${[...suelta].join(' ')}.`
+		);
 	const suyas = letras(nodo);
 	if (suyas.length)
 		return {
@@ -141,7 +153,7 @@ const DOS_PUNTOS = new RegExp(
 );
 function dosVectores(texto: string): Idea | null {
 	const [, uno, signo, otro] = DOS_PUNTOS.exec(texto) ?? [];
-	if (!uno || !otro) return null;
+	if (!uno || !otro || [uno, otro].some(esTabla)) return null;
 	const columna = (suyo: string) => matriz(enFilas(suyo.replaceAll(';', ', '))[0]!.map((c) => [c]));
 	const pedida = { '·': 'escalar', '×': 'vectorial', x: 'vectorial' }[signo!];
 	return {
@@ -452,6 +464,93 @@ function laQueValga(...formas: (() => Idea)[]) {
 	});
 }
 
+/* ---------- Matrices dentro de una cuenta ---------- */
+
+/** Varias filas, y en cada una varias casillas. */
+function esTabla(texto: string) {
+	const filas = enFilas(texto);
+	return filas.length > 1 && filas.every((fila) => fila.length > 1);
+}
+/** `[[1, 2], [3, 4]]`, `[1 2; 3 4]` o `(1 2; 3 4)`. Un paréntesis pegado a un nombre es de una función. */
+const ESCRITA =
+	/\[\s*\[[^[\]]*\](?:\s*,\s*\[[^[\]]*\])*\s*\]|\[[^[\]]*\]|(?<!\p{L})\([^()]*;[^()]*\)/gu;
+
+/** `(1 2; 3 4)^2`, `[[1, 2], [3, 4]] * [5; 6]`: cada una va a su sitio, y la cuenta se hace con A y B. */
+function conMatricesEscritas(texto: string): Entendida | null {
+	if (/[{}]/.test(texto) || COMPARA.test(texto)) return null;
+	// El determinante, como en papel: |1 2; 3 4|.
+	const limpio = texto
+		.trim()
+		.replace(/^\|([^|]*;[^|]*)\|$/, 'det [$1]')
+		.replace(/(?<!\p{L})(det|tr)\s*(?=\()/giu, '$1 ');
+	const sueltas = limpio.match(ESCRITA) ?? [];
+	if (!sueltas.some((suelta) => esTabla(suelta.replace(/^\(|\)$/g, '')))) return null;
+	// Las que ya se nombran son las de la pantalla.
+	const resto = limpio.replace(ESCRITA, ' ');
+	const libres = ['A', 'B'].filter(
+		(nombre) => !new RegExp(`(?<!\\p{L})${nombre}(?!\\p{L})`, 'u').test(resto)
+	);
+	if (sueltas.length > libres.length)
+		throw new Ilegible('En una cuenta caben dos matrices. Haz primero una parte.');
+	const escrito: Record<string, string[][]> = {};
+	const cuenta = limpio.replace(ESCRITA, (suelta) => {
+		const filas = enFilas(suelta.replace(/^\(|\)$/g, ''));
+		const nombre = libres.shift()!;
+		// Una fila suelta es un vector, y va de pie.
+		const suya = filas.length === 1 && !/^\[\s*\[/.test(suelta) ? filas[0]!.map((c) => [c]) : filas;
+		escrito[nombre] = matriz(suya).escrito.A as string[][];
+		return ` ${nombre} `;
+	});
+	const junta = cuenta.replace(/\s+/g, '');
+	if (junta === 'A') return limpio.startsWith('(') ? { ideas: [matriz(escrito.A!)] } : null;
+	if (Object.keys(escrito).length === 2) {
+		const dosMatrices = { que: 'Dos matrices', area: 'matrices' as const, escrito };
+		const idea = { ...dosMatrices, ofrece: OFRECE.dosMatrices };
+		if (/^A[;,y]B$/.test(junta)) return { ideas: [idea] };
+		const [, signo] = /^A([-−+*·×x]?)B$/.exec(junta) ?? [];
+		if (signo !== undefined)
+			return deOperacion(idea, { '+': 'suma', '-': 'resta', '−': 'resta' }[signo] ?? 'a_por_b', {});
+	} else if (escrito.A) {
+		const [, n] = /^A\^\(?([-−]?\d+)\)?$/.exec(junta) ?? [];
+		if (n) return deOperacion(matriz(escrito.A), 'potencia', { n });
+		const de = { detA: 'determinante', trA: 'traza', 'A^T': 'traspuesta' }[junta];
+		if (de) return deOperacion(matriz(escrito.A), de, {});
+	}
+	const libre = cuenta.trim().replace(/\s+/g, ' ');
+	leer(libre, { matrices: ['A', 'B'] });
+	return {
+		ideas: [{ que: 'Una cuenta con matrices', area: 'matrices', escrito, libre, ofrece: ['libre'] }]
+	};
+}
+
+/* ---------- Congruencias ---------- */
+
+const CONGRUENCIA = /^(.+?)\s*[≡=]\s*(.+?)\s*\(?\s*(?:mod|m[oó]dulo)\s+([^\s()]+)\s*\)?$/iu;
+/** `x ≡ 2 mod 3; x ≡ 3 mod 5`, y `17 ≡ 5 mod 12`. */
+function congruencias(texto: string): Entendida | null {
+	const partes = texto.split(/\s*;\s*|,\s+|\s+y\s+/).map((parte) => CONGRUENCIA.exec(parte.trim()));
+	if (!partes.every((parte) => parte !== null)) return null;
+	const [[, x, a, m], otra] = partes as string[][] as [string[], string[]?];
+	// Con un igual, `x = 17 mod 5` es una cuenta. Dos seguidas de la misma letra, no.
+	if (!texto.includes('≡') && !otra) return null;
+	if (partes.length === 2 && /^\p{L}$/u.test(x!) && otra![1] === x)
+		return deOperacion(dos(a!, otra![2]!), 'chino', { m: m!, n: otra![3]! });
+	const [, por] = /^(\d+)\s*[*·]?\s*\p{L}$/u.exec(x!) ?? [];
+	if (!otra && por && a === '1') return deOperacion(dos(por, m!), 'inverso', {});
+	if (otra || letras(leer(x!), leer(a!)).length)
+		throw new Ilegible(
+			'De las congruencias con una letra se resuelven dos a la vez, x ≡ 2 mod 3; x ≡ 3 mod 5, o una que dé 1: 3x ≡ 1 mod 7.'
+		);
+	return {
+		ideas: [
+			{
+				...una(`(${x} - ${/^\d+$/.test(a!) ? a : `(${a})`}) mod ${m}`),
+				que: `${x} y ${a} dejan el mismo resto si esto da 0`
+			}
+		]
+	};
+}
+
 /* ---------- Lo escrito, sin palabras ---------- */
 
 const NUMERO = /^[-−+]?(?:\d+(?:[.,]\d+)?|\d+\/\d+)$/;
@@ -576,7 +675,10 @@ function sinPalabras(escrito: string): Entendida {
 	// «2 + 3 =», como en una calculadora.
 	const texto = escrito.trim().replace(/^([^=<>≤≥≠]+[^=<>!≤≥≠\s])\s*=$/, '$1');
 	if (esATrozos(texto)) return { ideas: [una(texto)] };
-	const suya = deCosas(texto) ?? deRedes(texto);
+	if (/\.\.\.|…/.test(texto))
+		throw new Ilegible('Una suma larga se pide con lo que se repite: sumar n de 1 a 100.');
+	const suya =
+		congruencias(texto) ?? conMatricesEscritas(texto) ?? deCosas(texto) ?? deRedes(texto);
 	if (suya) return suya;
 	const vectores = dosVectores(texto);
 	if (vectores) return { ideas: [vectores] };
@@ -602,6 +704,13 @@ function sinPalabras(escrito: string): Entendida {
 	if (tabla !== texto && /[\t\n;]|^\s*\[.*\]\s*$|\d\s+[-−]?\d/.test(tabla))
 		return sinDatos(varias(tabla));
 	if (/[\t\n]/.test(tabla.trim()) || /^\s*\[.*\]\s*$/.test(tabla)) return varias(tabla);
+
+	// «x + y = 3 y x - y = 1»: la «y» de en medio une dos ecuaciones.
+	const unidas = texto.split(
+		/(?<=[=<>≤≥≠][^=<>≤≥≠]*[\p{L}\d)])\s+y\s+(?=[\p{L}\d(-][^;]*[=<>≤≥≠])/u
+	);
+	if (unidas.length > 1 && unidas.every((parte) => /^[^=<>≤≥≠]+[=<>≤≥≠]+[^=<>≤≥≠]+$/.test(parte)))
+		return { ideas: [ecuacion(unidas.join('; '))] };
 
 	if (COMPARA.test(texto)) {
 		const definida = /^\s*(?:(\p{L})\s*\(\s*\p{L}\s*\)|(y))\s*=\s*([^=<>≤≥≠;]+)$/u.exec(texto);
@@ -651,7 +760,7 @@ function sinPalabras(escrito: string): Entendida {
 
 const ENLACES = new Set(
 	`de del desde la las el los un una unos unas en es si que cual cuales cuanto cuantos cuantas como entre
-	con por al para son se y sobre calcular calcula calculo halla hallar dame funcion formula numero numeros
+	con por al para son se y sobre hay bajo debajo calcular calcula calculo halla hallar dame funcion formula numero numeros
 	ecuacion ecuaciones matriz polinomio`.split(/\s+/)
 );
 const BASES: Record<string, string> = { binario: '2', octal: '8', hexadecimal: '16' };
@@ -702,7 +811,7 @@ function separarPalabras(texto: string) {
 const DE_A = /^(.+?)\s+(?:de|desde|entre)\s+(\S.*?)\s+(?:a|hasta|y)\s+(\S.*)$/;
 const EN =
 	/^(.+?)\s+(?:en|hasta|cerca de|cuando\s+\p{L}\s*(?:tiende\s+a|va\s+a|->|→)|para\s+\p{L}\s*=|con\s+\p{L}\s*=)\s*(\S.*)$/u;
-const ENTRE_DOS = /^(.+?)\s+(?:y|e|en|entre|con|m[oó]dulo|sobre)\s+(.+)$/;
+const ENTRE_DOS = /^(.+?)\s+(?:y|e|en|entre|con|mod|m[oó]dulo|sobre)\s+(.+)$/;
 
 interface Forma {
 	texto: string;
@@ -726,13 +835,18 @@ function formasDe(medio: string): Forma[] {
 	return formas;
 }
 
-/** Con dos cosas. «Máximo» está en «máximo común divisor», y no es lo que se pide con él. */
+/**
+ * Lo que pide una palabra sola, sin buscarla. «Máximo» está en «máximo común divisor», y no es lo que
+ * se pide con él. «Variaciones» se parece a «varias».
+ */
 const DIRECTAS: Record<string, string> = {
 	maximo: 'mayor',
 	max: 'mayor',
 	minimo: 'mayor',
 	min: 'mayor',
-	partes: 'subconjuntos'
+	partes: 'subconjuntos',
+	variaciones: 'elegir',
+	elegir: 'elegir'
 };
 /**
  * Con pocas letras, una palabra parecida suele ser otra: «ma x» es m · a · x y no el principio de
@@ -784,6 +898,10 @@ function conPalabras(texto: string): Entendida | null {
 		const suya = sinPalabras(tanto[2]!).ideas.find(({ area }) => /datos|prob/.test(area));
 		if (suya) return deOperacion(suya, 'percentil', { p: tanto[1]! });
 	}
+	// «elegir 2 de 5».
+	const deCuantos = /^(\d+)\s+(?:cosas\s+|elementos\s+)?(?:de|entre)\s+(\d+)$/.exec(medio);
+	if (deCuantos && /^(elegir|escoger|tomar|combinaciones|variaciones|formas)/i.test(pide))
+		return deOperacion(dos(deCuantos[2]!, deCuantos[1]!), 'elegir', {});
 	// «subconjuntos de 2 de {a, b, c}».
 	const deTantos = /^(\d+)\s+(?:cosas\s+)?(?:de|en)\s+(\{.*\})$/s.exec(medio);
 	if (deTantos && /^(subconjuntos?|combinaciones|grupos)/i.test(pide))
@@ -819,8 +937,11 @@ function conPalabras(texto: string): Entendida | null {
 			const deDos = Object.keys(idea.escrito).length > 1;
 			const leidos = leerDatos(idea.area, idea.escrito, '');
 			const caben: readonly Operacion[] = (deDos ? CON_DOS : CON_UNA).filter(
-				({ campos = [], clase }) =>
-					campos.length >= datos.length && (!clase || clase === leidos.conjuntos[0]!.clase)
+				({ id, campos = [], clase }) =>
+					campos.length >= datos.length &&
+					(!clase || clase === leidos.conjuntos[0]!.clase) &&
+					// «Derivada en 3» es en el punto 3, y no derivar tres veces.
+					!(datos.length && id === 'derivar_n')
 			);
 			// Con un vector, primero lo suyo. Lo demás también se encuentra, y dice por qué no se puede.
 			const deEllos = leidos.matrices.map(medidas);
@@ -836,7 +957,10 @@ function conPalabras(texto: string): Entendida | null {
 			const id = directa || (justo && hallado[0]?.id);
 			const operacion = posibles.find((una) => una.id === id);
 			if (!operacion) return [];
-			const campos = Object.fromEntries(datos.map((dato, i) => [operacion.campos![i]!.id, dato]));
+			const campos = Object.fromEntries(
+				// «desde n = 1»: la letra sobra.
+				datos.map((dato, i) => [operacion.campos![i]!.id, dato.replace(/^\p{L}\s*=\s*/u, '')])
+			);
 			return deOperacion(idea, operacion.id, campos).ideas;
 		});
 		if (halladas.length) return { ideas: halladas.slice(0, 1), duda: false };
@@ -861,6 +985,21 @@ const deOperacion = (idea: Idea, id: string, campos: Record<string, string>): En
 
 /** Lo que en papel se escribe con un signo, y aquí se pide con su nombre: `∫ x² dx`. */
 const SIGNOS: [RegExp, string][] = [
+	[/\s+al\s+cuadrado(?!\p{L})/giu, '^2'],
+	[/\s+al\s+cubo(?!\p{L})/giu, '^3'],
+	[/\s+elevad[oa]\s+a(?:\s+la)?\s+/giu, '^'],
+	[/(\d)\s*grados(?!\p{L})/giu, '$1°'],
+	[/log(?:aritmo)?\s+(?:en\s+)?base\s+(\S+)\s+de\s+/giu, 'log_$1 '],
+	[/(?<=^[\d\s()+*^-]*[\d)])\s+m[oó]dulo\s+(?=[\d(])/iu, ' mod '],
+	[/^(?:sum|[∑Σ])_\{?\s*([^\s^}]+)\s*\}?\^\{?([^\s}]+)\}?\s*(.+)$/u, 'sumar $3 de $1 a $2'],
+	[/^(?:sum(?!\p{L})|[∑Σ])\s*/iu, 'sumar '],
+	[/^lim\s+(?!_)/iu, 'límite de '],
+	[
+		/^(?:cu[aá]ntos\s+)?(?:los\s+)?(?:n[uú]meros\s+)?primos\s+(?:hay\s+)?(?:hasta|menores\s+(?:que|de))\s+/iu,
+		'criba de '
+	],
+	[/\s+(?:elementos\s+)?tomad[oa]s\s+de\s+(\d+)\s+en\s+\1$/iu, ' en $1'],
+	[/^(?:la\s+)?(?:recta\s+)?tangente\s+(?:de|a)\s+(.+?)\s+en\s+(\S.*)$/iu, 'pendiente de $1 en $2'],
 	[/^∫_\{?([^\s^}]+)\}?\^\{?([^\s}]+)\}?\s*(.+?)(?:\s*d\p{L})?$/u, 'integral de $3 de $1 a $2'],
 	[/^∫\s*(.+?)(?:\s*d\p{L})?$/u, 'integral de $1'],
 	[/^d\/d\p{L}\s*(.+)$/u, 'derivada de $1'],
@@ -869,7 +1008,53 @@ const SIGNOS: [RegExp, string][] = [
 	[/^ra[ií]z\s+c[uú]bica\s+de\s+(.+)$/iu, '($1)^(1/3)']
 ];
 const conNombre = (texto: string) =>
-	SIGNOS.reduce((suyo, [signo, nombre]) => suyo.replace(signo, nombre), texto.trim());
+	SIGNOS.reduce(
+		(suyo, [signo, nombre]) => suyo.replace(signo, nombre),
+		texto.trim().replace(/^¿\s*|\s*\?$/g, '')
+	);
+
+/** Las cuentas dichas con palabras: «3 por 4», «10 entre 4». */
+const HABLADAS: [RegExp, string][] = [
+	[/\s+m[aá]s\s+/giu, ' + '],
+	[/\s+menos\s+/giu, ' - '],
+	[/\s+(?:dividid[oa]\s+)?entre\s+|\s+dividid[oa]\s+por\s+/giu, ' / '],
+	[/\s+(?:multiplicad[oa]\s+)?por\s+/giu, ' * ']
+];
+const ORDENES = ['primera', 'segunda', 'tercera', 'cuarta', 'quinta', 'sexta'];
+const ORDEN = ORDENES.join('|');
+/** Las que necesitan algo más que buscar su nombre. */
+const FRASES: [RegExp, (partes: string[]) => Entendida | null][] = [
+	// «x^2 = 2 cerca de 1».
+	[
+		/^(?:(?:resolver|resuelve|soluci[oó]n|soluciones|ceros?|ra[ií]z|ra[ií]ces)\s+(?:de\s+)?)?(.+)\s+cerca\s+de\s+(\S.*)$/iu,
+		([suya, a]) =>
+			COMPARA.test(suya!) || !separarPalabras(suya!).palabras.length
+				? deOperacion(ecuacion(COMPARA.test(suya!) ? suya! : `${suya} = 0`), 'cerca', { a: a! })
+				: null
+	],
+	// «tercera derivada de x^5», «derivar 2 veces x^3».
+	[
+		new RegExp(`^(?:la\\s+)?(${ORDEN})\\s+derivada\\s+(?:de\\s+)?(.+)$`, 'iu'),
+		([orden, suya]) => derivarVeces(suya!, ORDENES.indexOf(orden!.toLowerCase()) + 1)
+	],
+	[
+		new RegExp(`^(?:la\\s+)?derivada\\s+(${ORDEN})\\s+(?:de\\s+)?(.+)$`, 'iu'),
+		([orden, suya]) => derivarVeces(suya!, ORDENES.indexOf(orden!.toLowerCase()) + 1)
+	],
+	[/^derivar\s+(\d+)\s+veces\s+(.+)$/iu, ([n, suya]) => derivarVeces(suya!, Number(n))],
+	[/^derivar\s+(.+)\s+(\d+)\s+veces$/iu, ([suya, n]) => derivarVeces(suya!, Number(n))],
+	// «permutaciones de 5»: de cuántas formas se ordenan cinco cosas.
+	[/^permutaciones\s+de\s+(\d+)$/iu, ([n]) => ({ ideas: [una(`${n}!`)] })],
+	// «5 sobre 2», como se lee un número combinatorio.
+	[/^(\d+)\s+sobre\s+(\d+)$/iu, ([n, k]) => deOperacion(dos(n!, k!), 'elegir', {})]
+];
+function derivarVeces(texto: string, n: number): Entendida | null {
+	const suya = una(texto);
+	return suya.area === 'formulas' ? deOperacion(suya, 'derivar_n', { n: `${n}` }) : null;
+}
+/** «x^2 en x = 3», «x^2 en 3». */
+const PUNTO_DICHO =
+	/^(.+?)\s+(?:(?:en|para|con|cuando|si)\s+\p{L}\s*(?:=|vale)\s*|en\s+)([^\s=]+)$/iu;
 
 /** «raíz de 16», «seno de 30°»: el «de» sobra. */
 const sinDe = (texto: string) =>
@@ -890,15 +1075,35 @@ export function entender(texto: string): Entendida {
 	)
 		return sinPalabras(texto);
 	const escrito = sinDe(conNombre(texto)).replace(/\s+por\s+la\s+(?:derecha|izquierda)$/i, '');
+	for (const [frase, hacer] of FRASES) {
+		const [, ...partes] = frase.exec(escrito) ?? [];
+		const suya = partes.length ? hacer(partes) : null;
+		if (suya) return suya;
+	}
 	const pedido = conPalabras(escrito);
 	if (pedido) return pedido;
+	const { palabras, medio } = separarPalabras(escrito);
+	const utiles = palabras.filter((una) => !ENLACES.has(sinTildes(una)));
+	if (!utiles.length && medio && !esATrozos(medio)) {
+		// «x^2 + 1 en x = 3».
+		const [, formula, a] = PUNTO_DICHO.exec(medio) ?? [];
+		const suya = formula ? laQueValga(() => una(formula))[0] : undefined;
+		if (suya?.area === 'formulas') return deOperacion(suya, 'valor', { a: a! });
+		const habladas = HABLADAS.reduce((suyo, [dicho, signo]) => suyo.replace(dicho, signo), medio);
+		if (habladas !== medio && laQueValga(() => una(habladas)).length)
+			return { ideas: [una(habladas)] };
+	}
 	try {
 		return sinPalabras(escrito);
 	} catch (error) {
 		// «cuánto es 2 + 3»: lo de delante sobra.
-		const { palabras, medio } = separarPalabras(escrito);
-		if (!medio || !palabras.length || !palabras.every((una) => ENLACES.has(sinTildes(una))))
-			throw error;
-		return sinPalabras(medio);
+		if (palabras.length && medio && !utiles.length) return sinPalabras(medio);
+		// Se sabe qué se pide: lo que falla es lo de detrás, o que eso no se hace con ello.
+		const pide = utiles.join(' ');
+		if (!pide || !medio || !todas().some((suya) => buscarEn([suya], pide).justo)) throw error;
+		sinPalabras(medio);
+		throw new Ilegible(
+			`«${pide}» no se hace con eso. Escribe solo «${medio}» y saldrá lo que se puede hacer.`
+		);
 	}
 }

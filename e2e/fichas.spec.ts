@@ -373,6 +373,17 @@ test('en la portada se prueban baldosas hasta dar con la que sirve @telefono', a
 	await expect(page).toHaveTitle('Algoritmo de Euclides · A mano');
 });
 
+test('una dirección a medias se completa, y una que no existe dice a dónde ir', async ({
+	page
+}) => {
+	await page.goto('fichas/euclides');
+	await expect(page).toHaveTitle('Algoritmo de Euclides · A mano');
+	await page.goto('fichas/no-existe');
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Esta página no existe');
+	await page.getByRole('main').getByRole('link', { name: 'Aprender' }).click();
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Aprender');
+});
+
 test('una etapa se presenta y contesta su pregunta', async ({ page }) => {
 	await page.goto('aprender/1');
 	await expect(page.getByText('hay siempre una forma torpe')).toBeVisible();

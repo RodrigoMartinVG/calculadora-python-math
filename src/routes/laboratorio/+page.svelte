@@ -74,6 +74,10 @@
 />
 <svelte:head>
 	<title>{archivo ?? almacen.cuaderno.nombre} · Laboratorio</title>
+	<meta
+		name="description"
+		content="Cuadernos de Python en el navegador, sin instalar nada: con NumPy, SymPy, Matplotlib y los algoritmos de las fichas."
+	/>
 </svelte:head>
 
 <div class={['mesa', `ve-${mesa.zona}`, { 'sin-cosas': !mesa.cosas, 'sin-panel': !panel }]}>

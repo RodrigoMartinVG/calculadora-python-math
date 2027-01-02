@@ -602,8 +602,8 @@ export const CON_DOS: Operacion[] = [
 	...DE_DOS_VECTORES,
 	{ ...producto('a_por_b', 0), busca: ['Multiplicar matrices', 'producto'] },
 	producto('b_por_a', 1),
-	suma('suma', '+', 'A más B'),
-	suma('resta', '-', 'A menos B'),
+	{ ...suma('suma', '+', 'A más B'), busca: ['Sumar matrices', 'suma'] },
+	{ ...suma('resta', '-', 'A menos B'), busca: ['Restar matrices', 'resta, diferencia'] },
 	{
 		id: 'sistema',
 		texto: 'A x = B',

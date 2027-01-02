@@ -3,6 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { onMount, untrack } from 'svelte';
 	import { almacen } from '#lib/almacen.svelte.ts';
+	import EnLaCalculadora from '#lib/calculadora/EnLaCalculadora.svelte';
 	import Bloques from '#lib/componentes/Bloques.svelte';
 	import Oficial from '#lib/componentes/Oficial.svelte';
 	import Pie from '#lib/componentes/Pie.svelte';
@@ -52,6 +53,7 @@
 {#key `${data.id}/${paso.id}`}
 	<Bloques id={data.id} algoritmo={data.algoritmo} bloques={data.bloques} />
 {/key}
+{#if data.cuentas.length}<EnLaCalculadora cuentas={data.cuentas} />{/if}
 
 {#if !siguiente && data.siguiente?.motivo}
 	<p class="lectura">

@@ -10,6 +10,7 @@ export const FICHAS: Partial<Record<Area, Record<string, string>>> = {
 		desarrollar: 'suma-y-producto-de-polinomios',
 		derivar: 'derivacion-simbolica',
 		derivar_n: 'derivacion-simbolica',
+		tangente: 'derivacion-simbolica',
 		integral: 'regla-de-simpson',
 		valor: 'regla-de-horner',
 		ceros: 'biseccion',
@@ -99,6 +100,14 @@ export const FICHAS: Partial<Record<Area, Record<string, string>>> = {
 		trozos: 'componentes-conexas'
 	}
 };
+
+/** Al revés: las cuentas de la Calculadora en las que trabaja el algoritmo de una ficha. */
+export const cuentasDe = (ficha: string) =>
+	(Object.keys(FICHAS) as Area[]).flatMap((area) =>
+		Object.entries(FICHAS[area]!).flatMap(([operacion, suya]) =>
+			suya === ficha ? [{ area, operacion }] : []
+		)
+	);
 
 const esPolinomio = (nodo: Nodo) => divisores(nodo)?.every((uno) => !letras(uno).length) ?? false;
 /** Cada letra, como mucho multiplicada por un número: `2x + 3y`. */

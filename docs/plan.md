@@ -119,6 +119,7 @@ Es un paso nuevo de cada ficha, entre «Variantes» y «Resolver». Contesta a u
 | **Qué límites quita** | Los de «Llevar al límite», uno por uno: cuál desaparece, cuál sigue pero ahora avisa, cuál no quita nadie y cuál aparece |
 | **Una costumbre** | Una de los programas de verdad en cada ficha: comprobar lo que entra, escribir una prueba, medir antes de cambiar nada, decir qué recibe y qué da, leer la documentación |
 | **Cuándo escribir la tuya** | Cuándo basta la de la librería y cuándo no |
+| **En la Calculadora** | Un botón por cada cuenta suya que se hace allí sin escribir código. No todas las fichas tienen |
 
 Cuatro reglas:
 
