@@ -9,13 +9,13 @@ La misma en todas las áreas, para aprenderla una vez.
 | Zona | Pregunta | Qué hay |
 |---|---|---|
 | **La línea** | ¿Qué quiero calcular? | Una casilla para todo. Dice qué ha entendido y ofrece lo que se puede hacer |
-| **Las áreas** | ¿Con qué trabajo? | Las áreas: Fórmulas, Ecuaciones, Matrices y Números. Las demás se añaden cuando están hechas, y mientras tanto no se anuncian |
-| **Los datos** | ¿Qué tengo? | Dos, siempre a la vista: `f` y `g`, dos ecuaciones, `A` y `B`, o dos números. Cada uno en su pieza, con lo que se hace con él debajo |
+| **Las áreas** | ¿Con qué trabajo? | Las áreas: Fórmulas, Ecuaciones, Matrices, Números, Datos y Probabilidad. Las demás se añaden cuando están hechas, y mientras tanto no se anuncian |
+| **Los datos** | ¿Qué tengo? | Dos, siempre a la vista: `f` y `g`, dos ecuaciones, `A` y `B`, dos números, dos listas de datos o dos variables al azar. Cada uno en su pieza, con lo que se hace con él debajo |
 | **En medio** | ¿Qué hago con los dos? | Las cuentas que usan ambos, y cambiarlos de sitio |
 | **Debajo** | ¿Cuánto da? | Los resultados, el último arriba |
 
 - **Un solo botón azul.** Con algo escrito en la línea, es lo primero que ella ofrece. Con la línea vacía está al lado del primer dato, y hace lo mismo que Intro en su casilla: Resolver una ecuación, Calcular un número, y Simplificar una fórmula o calcularla si no tiene letras.
-- **El número que hace falta va en el propio botón:** «Potencia 2», «Integrar de 0 a 1». Así se ve qué va a pasar antes de pulsar.
+- **El número que hace falta va en el propio botón:** «Potencia 2», «Integrar de 0 a 1». Así se ve qué va a pasar antes de pulsar. Si depende de los datos, propone uno que diga algo: con una normal de media 170, «Como mucho 178».
 - **Lo que no se puede se ve apagado, y dice por qué:** «A × B no se puede: A tiene 3 columnas y B, 2 filas».
 - **Delante, lo de cada día.** El resto, en «Más».
 - **Empieza con un ejemplo puesto,** para que el primer botón ya dé algo. Después recuerda lo último que hubo.
@@ -35,6 +35,8 @@ Es el camino corto: se escribe, se ve qué se ha entendido y se pulsa. Lo escrit
 | `48; 18`, `x^2; 2x` | Dos números, o dos funciones | Lo que se hace con los dos |
 | `(3, 4)`, `(1, 0) y (1, 1)` | Un vector, o dos | Su longitud, o el ángulo, el producto escalar y el vectorial |
 | `y'' + y = 0; y(0) = 1` | Una ecuación diferencial, con sus condiciones | Resolver, dibujar |
+| `4; 8; 6`, `media de 4, 8 y 6` | Una lista de datos, y también un vector | Ver todo, media, desviación, ordenar, dibujar |
+| `Binomial(10, 1/2)`, `P(X <= 3) con Poisson(2)` | Algo que sale al azar | Ver todo, cuánto de probable es, simular |
 | `2A + 3B` | Una cuenta con las matrices que hay en la pantalla | Calcular |
 | `derivar x^2`, `mcd de 48 y 18`, `integral de x^2 de 0 a 1` | Lo que se quiere y con qué | Eso, lo primero |
 
@@ -67,6 +69,8 @@ Como en papel, y solo aquí: lo que queda en el cuaderno es Python. Lee el texto
 | `x^2 = 4`, `x <= 3`, `1 < x < 3` | En Ecuaciones | `Eq(x**2, 4)`, `x <= 3`, `[S(1) < x, x < 3]` |
 | `2x + y = 3; x - y = 1` | Varias que se tienen que cumplir a la vez | `[Eq(2*x + y, 3), Eq(x - y, 1)]` |
 | `y' = y`, `dy/dx = y`, `y'' + y = 0` | En Ecuaciones, una diferencial. La `y` es la función que se busca | `Eq(y.diff(x, 2) + y, 0)`, con `y = Function("y")(x)` |
+| `4; 8; 6`, `4 8 6`, `1,5; 2,5` | En Datos, una lista. Se puede pegar una columna de una hoja de cálculo. Si son dos, van a `x` y a `y` | `[4, 8, 6]` |
+| `Normal(170, 8)`, `X ~ Binomial(10, 1/2)`, `1: 0,2; 2: 0,5; 3: 0,3` | En Probabilidad, cómo sale algo al azar. Lo último es una tabla: cada valor y su probabilidad | `NormalDist(170, 8)`, o una función `P(k)` |
 | `y(0) = 1; y'(0) = 0` | Detrás de una diferencial, de dónde sale | `{y.subs(x, 0): 1, y.diff(x).subs(x, 0): 0}` |
 
 - **Se ve qué se ha entendido** mientras se escribe: la fórmula como en un libro y, al lado, cómo queda en Python. `sympy` lee `sen x` como e·n·s·x y no avisa.
@@ -107,6 +111,8 @@ Lo que siempre se mira junto, de una vez. Sale en un solo resultado, con una fil
 | **Una función** con una letra | Simplificada, si cambia. Dónde existe, dónde vale cero, dónde sube y baja, máximos y mínimos, asíntotas, y el dibujo con esos puntos marcados |
 | **Una matriz** | Cómo es (simétrica, diagonal, ortogonal…), rango, determinante, inversa y autovalores. Si no es cuadrada, el núcleo en lugar de los tres últimos |
 | **Un entero** | Si es primo, sus factores, sus divisores y cómo se escribe en base 2 |
+| **Unos datos** | Cuántos son, media, mediana, moda, desviación, cuartiles y su dibujo |
+| **Una variable al azar** | Su media, su varianza y su dibujo |
 
 - **Cada fila es una operación que también está suelta,** en su área. Lo que dice una y otra es lo mismo.
 - **Debajo queda un solo bloque,** con todo seguido: se lee de arriba abajo como un programa. Lo que no se pudo calcular no está en él.
@@ -118,7 +124,7 @@ Lo que siempre se mira junto, de una vez. Sale en un solo resultado, con una fil
 Rehace la cuenta por otro camino y dice si coincide. Se ve con qué código: comprobar es parte de programar.
 
 - **Lo que se puede deshacer, se deshace:** se multiplica por la inversa, se deriva la integral, se multiplican los factores, se pone cada solución en su ecuación.
-- **Lo que no, se mide con decimales:** la derivada, con la pendiente entre dos puntos muy juntos; el límite, acercándose; la suma infinita, con los primeros 1000.
+- **Lo que no, se mide con decimales:** la derivada, con la pendiente entre dos puntos muy juntos; el límite, acercándose; la suma infinita, con los primeros 1000; una probabilidad, tirando 100 000 veces al azar.
 - **Solo donde dice algo nuevo.** Si el otro camino es el mismo, no hay botón.
 - **No deja bloque en el cuaderno.** Su código se ve y se copia.
 
@@ -200,6 +206,50 @@ Enteros, fracciones, raíces y complejos. Con letras, es una fórmula.
 - **Lo que pide un entero lo dice antes de pulsar.** «Hace falta un entero, y a no lo es».
 - **Elegir `b` de `a` da las cuatro cuentas,** según importe el orden y se pueda repetir. Es donde más se duda.
 - **Una potencia con módulo nunca se calcula entera.** `3^200 mod 13` usa `pow(3, 200, 13)`.
+
+### Datos
+
+Dos listas de números, `x` e `y`. Con `statistics`, que viene con Python.
+
+| | A la vista | En «Más» |
+|---|---|---|
+| **Con una** | Ver todo, media, mediana, desviación, cuartiles, ordenar, dibujar | Moda, suma, varianza, percentil, cuántas veces sale cada uno, tipificar, sumas acumuladas, diagrama de caja |
+| **Con las dos** | Ajustar una recta, correlación, predecir, dibujarlas con su recta, compararlas | Covarianza |
+
+- **La desviación da las dos,** la de una muestra y la de todos, y dice cuándo es cada una. Es donde más se duda.
+- **Los cuartiles son los de las hojas de cálculo.** Hay varias formas de calcularlos, y se dice cuál es.
+- **Con pocos datos, el dibujo es un punto por cada uno.** Con más de 30, un histograma.
+- **Predecir fuera de los datos se avisa:** es adivinar.
+- **La recta se usa como una fórmula más:** «y como f» la lleva a Fórmulas.
+- **Los decimales se quedan como decimales.** Unos datos se miden, y su fracción no diría nada.
+
+### Probabilidad
+
+Dos variables al azar, `X` e `Y`. Se escribe cómo es cada una, o se elige de una lista.
+
+| Cómo | Qué es |
+|---|---|
+| `Binomial(10, 1/2)` | Cuántas veces sale algo en 10 intentos |
+| `Dado(6)` | Un dado: todos sus números salen igual |
+| `Poisson(3)` | Cuántas veces pasa algo que de media pasa 3 |
+| `Geométrica(1/6)` | Cuántos intentos hasta que sale |
+| `Hipergeométrica(50, 5, 10)` | Cuántos hay de los 5 buenos, al sacar 10 de 50 sin devolverlos |
+| `1: 0,2; 2: 0,5; 3: 0,3` | Una tabla: cada valor con su probabilidad |
+| `Normal(170, 8)` | La campana: media 170 y desviación 8 |
+| `Uniforme(0, 1)` | Cualquier número entre 0 y 1, todos por igual |
+| `Exponencial(2)` | Cuánto se espera, si pasa 2 veces por unidad de tiempo |
+
+| | A la vista | En «Más» |
+|---|---|---|
+| **Con una** | Ver todo, justo `k`, como mucho `k`, al menos `k`, entre `a` y `b`, percentil, simular | Media, varianza, tabla |
+| **Con las dos** | Dibujarlas, `X + Y`, ¿cuál sale mayor? | |
+
+- **Cada probabilidad se dibuja,** con lo que cuenta pintado, y se dice en veces: «unas 17 de cada 100».
+- **Lo que se ve es un programa corto,** con una función `P(k)` que dice cuánto de probable es cada valor. Por qué no se usa `sympy.stats`, en [decisiones.md](decisiones.md).
+- **Lo exacto sale exacto:** `P(X ≤ 3)` de una binomial es 11/64. La normal solo se sabe con decimales.
+- **Simular da algo distinto cada vez,** y al lado va lo que tenía que salir.
+- **La suma de dos sale exacta si se pueden contar sus valores,** o si son dos normales. Si no, se tira 100 000 veces y se dice.
+- **En las continuas, justo un número tiene probabilidad 0.** El botón lo dice, y pide un tramo.
 
 ## Lo que se deja fuera
 

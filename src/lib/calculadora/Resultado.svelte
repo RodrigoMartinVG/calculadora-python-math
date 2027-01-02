@@ -141,7 +141,9 @@
 	{/if}
 {/snippet}
 {#snippet detras(suya: Respuesta)}
-	{#if suya.lista}<p class="lista">{suya.lista.join('   ')}</p>{/if}
+	{#if suya.lista}<p class="lista">
+			{suya.lista.map((uno) => uno.replaceAll(' ', '\u00a0')).join('   ')}
+		</p>{/if}
 	{#each suya.notas as nota (nota)}<p class="nota">{nota}</p>{/each}
 {/snippet}
 {#snippet filas(suya: Respuesta | null)}

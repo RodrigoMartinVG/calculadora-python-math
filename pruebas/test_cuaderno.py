@@ -1,6 +1,7 @@
 """El laboratorio: bloques que se ejecutan uno detrás de otro en un mismo Python."""
 
 import sys
+import types
 from functools import partial
 
 import cuaderno
@@ -136,6 +137,14 @@ def test_mirar_no_cambia_los_numeros_al_azar_del_cuaderno(pedir, ejecutar):
     antes = pedir("mirar", "import random\nrandom.seed(1)", "random.random()")["valor"]
     assert antes == "0.13436424411240122"
     assert ejecutar("random.random()")["valor"] == "0.6229016948897019"
+
+
+def test_mirar_no_deja_graficas_para_el_siguiente(pedir, ejecutar, monkeypatch):
+    cerradas = []
+    plt = types.SimpleNamespace(close=cerradas.append)
+    monkeypatch.setitem(sys.modules, "_dibujar", types.SimpleNamespace(plt=plt))
+    pedir("mirar", "", "1")
+    assert cerradas == ["all"]
 
 
 def test_resuelve_un_sistema(pedir):

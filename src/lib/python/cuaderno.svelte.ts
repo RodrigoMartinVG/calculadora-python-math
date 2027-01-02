@@ -268,13 +268,20 @@ export class Sesion {
 
 	/** Ejecuta un bloque cuando terminen los que ya esperaban. Dice si salió bien. */
 	ejecutar({ id, codigo }: Trozo, leyendo = false) {
-		return this.#encolar(id, codigo, (archivos) => {
-			const numero = ++this.#ultimo;
-			return [
-				numero,
-				this.python.pedir('ejecutar', codigo, numero, archivos, tema.oscuro, leyendo)
-			];
-		});
+		// Lo que da se lee con sympy, aunque el código no lo use.
+		const usa = leyendo ? `import sympy\n${codigo}` : codigo;
+		return this.#encolar(
+			id,
+			codigo,
+			(archivos) => {
+				const numero = ++this.#ultimo;
+				return [
+					numero,
+					this.python.pedir('ejecutar', codigo, numero, archivos, tema.oscuro, leyendo)
+				];
+			},
+			usa
+		);
 	}
 	/** Ejecuta un archivo entero, aparte del cuaderno. */
 	ejecutarArchivo(nombre: string) {
@@ -287,7 +294,9 @@ export class Sesion {
 	#encolar(
 		clave: number | string,
 		codigo: string,
-		pedir: (archivos: Archivos) => [numero: number | undefined, salida: Promise<Salida>]
+		pedir: (archivos: Archivos) => [numero: number | undefined, salida: Promise<Salida>],
+		/** El código del que se sabe qué librerías hacen falta. */
+		usa = codigo
 	): Promise<boolean> {
 		const tanda = this.#tanda;
 		this.resultados[clave] = { estado: 'espera', codigo };
@@ -300,7 +309,7 @@ export class Sesion {
 			try {
 				const archivos = $state.snapshot(almacen.archivos);
 				const librerias = $state.snapshot(almacen.librerias);
-				await this.python.pedir('preparar', codigo, archivos, librerias);
+				await this.python.pedir('preparar', usa, archivos, librerias);
 				const [numero, salida] = pedir(archivos);
 				const { nombres, algoritmos, ...resto } = await salida;
 				this.definido = { nombres, algoritmos };

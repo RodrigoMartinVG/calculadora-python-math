@@ -4,7 +4,9 @@
  */
 import { buscarEn, type Buscable } from '#lib/consulta/buscar.ts';
 import { parecidas, raiz, trocear } from '#lib/consulta/palabras.ts';
+import { alLado, leerAzar, pareceAzar } from './azar.ts';
 import { AREAS, leerDatos, type Area } from './calcular.ts';
+import { aNumero, enPartes } from './datos.ts';
 import { MAX_LADO } from './guardado.ts';
 import { enumerar, medidas, type Operacion } from './operacion.ts';
 import { PALABRAS, FUNCIONES } from './palabras.ts';
@@ -44,6 +46,10 @@ const OFRECE = {
 	diferencial: ['resolver', 'dibujar'],
 	vector: ['todo_vector', 'norma', 'unitario', 'traspuesta', 'rango'],
 	dosVectores: ['escalar', 'vectorial', 'angulo', 'proyeccion', 'distancia', 'dibujar'],
+	lista: ['todo', 'media', 'mediana', 'desviacion', 'ordenar', 'dibujar'],
+	dosListas: ['recta', 'correlacion', 'predecir', 'dibujar_recta', 'comparar'],
+	azar: ['todo', 'como_mucho', 'al_menos', 'entre', 'percentil', 'simular'],
+	dosAzares: ['dibujar', 'suma', 'mayor'],
 	dosNumeros: ['mcd', 'resto', 'elegir', 'mayor'],
 	dosFunciones: ['iguales', 'dibujar_las_dos', 'producto', 'compuesta']
 };
@@ -133,6 +139,106 @@ function dosVectores(texto: string): Idea | null {
 		...(pedida ? { pedida } : {})
 	};
 }
+/** Unos datos: cada uno, un número. */
+function lista(partes: string[]): Idea {
+	const escrito = { x: partes.map((parte) => parte.trim()).join('; ') };
+	leerDatos('datos', escrito, '');
+	return {
+		que: `Una lista de ${partes.length} datos`,
+		area: 'datos',
+		escrito,
+		ofrece: OFRECE.lista
+	};
+}
+const sonNumeros = (partes: string[]) => partes.every((parte) => NUMERO.test(parte.trim()));
+/** Una tabla de dos columnas, o de dos filas: cada pareja son dos datos de lo mismo. */
+function dosListas(filas: string[][]): Idea {
+	const dePie = filas[0]!.length === 2 && filas.length > 2;
+	const [x, y] = dePie ? [0, 1].map((j) => filas.map((fila) => fila[j] ?? '')) : filas;
+	if (!sonNumeros(filas.flat()) || x!.length < 3 || (!dePie && filas.length !== 2))
+		throw new Ilegible();
+	const escrito = { x: x!.join('; '), y: y!.join('; ') };
+	leerDatos('datos', escrito, '');
+	return {
+		que: `Dos listas de ${x!.length} datos`,
+		area: 'datos',
+		escrito,
+		ofrece: OFRECE.dosListas
+	};
+}
+function azar(texto: string): Idea {
+	leerAzar('X', texto);
+	return {
+		que: 'Algo que sale al azar',
+		area: 'probabilidad',
+		escrito: { X: texto.trim() },
+		ofrece: OFRECE.azar
+	};
+}
+/** `Dado(6) + Dado(6)`, `Normal(0, 1) y Normal(1, 2)`. */
+function dosAzares(texto: string): Idea | null {
+	const { trozos, signos } = partir(texto, /\s*(?:;|\+)\s*|\s+y\s+/);
+	if (trozos.length !== 2 || !trozos.every((uno) => pareceAzar(uno) && !/:/.test(uno))) return null;
+	const [X, Y] = trozos.map((uno) => uno.trim()) as [string, string];
+	leerDatos('probabilidad', { X, Y }, '');
+	const suma = signos[0]!.includes('+');
+	return {
+		que: 'Dos cosas que salen al azar',
+		area: 'probabilidad',
+		escrito: { X, Y },
+		ofrece: suma ? ['suma', 'dibujar', 'mayor'] : OFRECE.dosAzares,
+		...(suma ? { pedida: 'suma' } : {})
+	};
+}
+/** `P(X <= 3) con Poisson(2)`, `P(1 < X < 3), X ~ Normal(0, 1)`. */
+const PREGUNTA =
+	/^P\s*\(([^()]*[<>≤≥=][^()]*)\)\s*(?:[,;:]|(?:con|si|en|donde|siendo|para|cuando)(?=\s))?\s*(.*)$/su;
+function pregunta(texto: string): Entendida | null {
+	const [, dentro, como] = PREGUNTA.exec(texto.trim()) ?? [];
+	if (!dentro) return null;
+	if (!como)
+		throw new Ilegible('¿Cómo sale? Dilo detrás: «P(X <= 3) con Normal(0, 1)» o «… con Dado(6)».');
+	const suya = leerAzar('X', como);
+	const idea = { ...azar(como), que: 'Una probabilidad' };
+	const partes = dentro
+		.replaceAll('≤', '<=')
+		.replaceAll('≥', '>=')
+		.split(/([<>]=?|=+)/)
+		.map((parte) => parte.trim());
+	const esX = (parte = '') => /^\p{L}$/u.test(parte);
+	const noSeEntiende = () =>
+		new Ilegible('Dentro de P( ) va la X y un número, o dos: P(X <= 3), P(1 < X < 3).');
+	/** Hasta dónde llega por un lado. Si no cuenta el número, el siguiente, o el de antes. */
+	const cambios: string[] = [];
+	const limite = (signo: string, numero: string) => {
+		const suyo = valor(leer(numero));
+		if (!suyo) throw noSeEntiende();
+		if (signo.includes('=') || !suya.contada) return numero;
+		const otro = String(alLado(suya, aNumero(suyo), signo === '<' ? -1 : 1));
+		cambios.push(`${signo} ${numero} es ${signo === '<' ? '≤' : '≥'} ${otro}`);
+		return otro;
+	};
+	const pedir = (id: string, campos: Record<string, string>) => {
+		const que = cambios.length ? `Una probabilidad: aquí, ${enumerar(cambios)}` : idea.que;
+		return deOperacion({ ...idea, que }, id, campos);
+	};
+	const alReves = (signo: string) => signo.replace(/[<>]/, (uno) => (uno === '<' ? '>' : '<'));
+	if (partes.length === 3) {
+		let [izquierda, signo, derecha] = partes as [string, string, string];
+		if (esX(derecha)) [izquierda, signo, derecha] = [derecha, alReves(signo), izquierda];
+		if (!esX(izquierda) || !derecha) throw noSeEntiende();
+		if (/^=+$/.test(signo)) return pedir('justo', { k: limite('=', derecha) });
+		return pedir(signo[0] === '<' ? 'como_mucho' : 'al_menos', { k: limite(signo, derecha) });
+	}
+	const [a, uno, x, otro, b] = partes as [string, string, string, string, string];
+	if (partes.length !== 5 || !esX(x) || uno[0] !== otro[0] || !/[<>]/.test(uno))
+		throw noSeEntiende();
+	const [menor, suyo, mayor, del] = uno[0] === '<' ? [a, uno, b, otro] : [b, otro, a, uno];
+	return pedir('entre', {
+		a: limite(suyo.replace('<', '>'), menor),
+		b: limite(del.replace('>', '<'), mayor)
+	});
+}
 const cuantas = (n: number) => `${n} ${n === 1 ? 'casilla' : 'casillas'}`;
 
 function ecuacion(texto: string): Idea {
@@ -213,9 +319,7 @@ function varias(texto: string): Entendida {
 	if (partes.length > 1 && !/\t/.test(texto) && partes.every((parte) => pareja.test(parte))) {
 		const conComas = matriz(partes.map((parte) => parte.trim().split(',')));
 		const conDecimales = laQueValga(() =>
-			partes.length === 2
-				? dos(partes[0]!, partes[1]!)
-				: matriz(partes.map((parte) => [parte.trim()]))
+			partes.length === 2 ? dos(partes[0]!, partes[1]!) : lista(partes)
 		);
 		return {
 			ideas: [
@@ -238,9 +342,15 @@ function varias(texto: string): Entendida {
 	const pares = laQueValga(
 		...(sueltas.length === 2 && !deTabla ? [() => dos(sueltas[0]!, sueltas[1]!)] : [])
 	);
+	// Tres números o más, seguidos, son unos datos. También pueden ser un vector.
+	const enFila = filas[0]!.length === 1 || filas.length === 1;
+	const datos = laQueValga(() => {
+		if (!enFila) return dosListas(filas);
+		if (filas.flat().length < 3 || !sonNumeros(filas.flat())) throw new Ilegible();
+		return lista(filas.flat());
+	});
 	// Cada parte es una sola cosa: son dos. Si no, es una tabla.
-	const ideas =
-		filas[0]!.length === 1 || filas.length === 1 ? [...pares, ...tabla] : [...tabla, ...pares];
+	const ideas = enFila ? [...pares, ...datos, ...tabla] : [...tabla, ...pares, ...datos];
 	// Nada: lo que dice la matriz es lo que más ayuda.
 	return { ideas: ideas.length ? ideas : [matriz(filas)] };
 }
@@ -298,12 +408,28 @@ function sinPalabras(escrito: string): Entendida {
 	if (esATrozos(texto)) return { ideas: [una(texto)] };
 	const vectores = dosVectores(texto);
 	if (vectores) return { ideas: [vectores] };
+	const deProbabilidad = pregunta(texto);
+	if (deProbabilidad) return deProbabilidad;
+	const dosAlAzar = dosAzares(texto);
+	if (dosAlAzar) return { ideas: [dosAlAzar] };
+	if (pareceAzar(texto)) return { ideas: [azar(texto)] };
+	// «x = 4; 8; 6», «4, 8 y 6».
+	if (/^\s*\p{Ll}\s*=|\s[ye]\s/u.test(texto)) {
+		const partes = enPartes(texto);
+		if (partes.length > 2 && sonNumeros(partes)) return { ideas: [lista(partes)] };
+	}
 	const deDuda = dudosa(texto);
 	if (deDuda) return deDuda;
 	// «A = 2 1; 5 3». El nombre sobra.
 	const tabla = /^\p{Lu}\s*=\s*([^=]+)$/u.exec(texto)?.[1] ?? texto;
+	// Con una mayúscula delante, una matriz o un vector.
+	const sinDatos = ({ ideas, ...resto }: Entendida) => ({
+		...resto,
+		ideas: ideas.filter(({ area }) => area !== 'datos')
+	});
+	if (tabla !== texto && /[\t\n;]|^\s*\[.*\]\s*$|\d\s+[-−]?\d/.test(tabla))
+		return sinDatos(varias(tabla));
 	if (/[\t\n]/.test(tabla.trim()) || /^\s*\[.*\]\s*$/.test(tabla)) return varias(tabla);
-	if (tabla !== texto && /;|\d\s+[-−]?\d/.test(tabla)) return varias(tabla);
 
 	if (COMPARA.test(texto)) {
 		const definida = /^\s*(?:(\p{L})\s*\(\s*\p{L}\s*\)|(y))\s*=\s*([^=<>≤≥≠;]+)$/u.exec(texto);
@@ -319,7 +445,7 @@ function sinPalabras(escrito: string): Entendida {
 	if (partir(texto, /;/).signos.length) return varias(texto);
 	// Un punto, (1, 2).
 	const punto = /^\(([^()]*,[^()]*)\)$/.exec(texto)?.[1];
-	if (punto) return varias(`[${punto}]`);
+	if (punto) return sinDatos(varias(`[${punto}]`));
 	const yOtro = /^(.+)\s+y\s+(.+)$/.exec(texto);
 	const losDos = laQueValga(() => {
 		if (!yOtro) throw new Ilegible();
@@ -478,6 +604,11 @@ function conPalabras(texto: string): Entendida | null {
 		const suya = COMPARA.test(medio) ? medio : `${medio} = 0`;
 		return { ideas: [ecuacion(suya)] };
 	}
+	const tanto = /^([\d.,/]+)\s*%?\s+de\s+(.+)$/.exec(medio);
+	if (tanto && /^(percentil|cuantil)$/i.test(pide)) {
+		const suya = sinPalabras(tanto[2]!).ideas.find(({ area }) => /datos|prob/.test(area));
+		if (suya) return deOperacion(suya, 'percentil', { p: tanto[1]! });
+	}
 	for (const { texto: suyo, datos, pareja } of formasDe(medio)) {
 		let entendida: Entendida;
 		try {
@@ -498,6 +629,10 @@ function conPalabras(texto: string): Entendida | null {
 							ofrece: OFRECE.funcion
 						}
 					]
+				: []),
+			// La media de 4 y 8.
+			...(idea.area === 'numeros' && idea.escrito.b
+				? laQueValga(() => lista([idea.escrito.a as string, idea.escrito.b as string]))
 				: [])
 		]);
 		const halladas = ideas.flatMap((idea) => {
@@ -564,6 +699,7 @@ const sinDe = (texto: string) =>
 
 /** Lo que es lo escrito en la línea. Lanza `Ilegible` con lo que impide saberlo. */
 export function entender(texto: string): Entendida {
+	if (pareceAzar(texto) || PREGUNTA.test(texto.trim())) return sinPalabras(texto);
 	const escrito = sinDe(conNombre(texto)).replace(/\s+por\s+la\s+(?:derecha|izquierda)$/i, '');
 	const pedido = conPalabras(escrito);
 	if (pedido) return pedido;

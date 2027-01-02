@@ -25,7 +25,7 @@ const menos = (texto: string) => texto.replace(/-/g, '−');
 
 /* ---------- Cuánto vale, sin preguntar a Python ---------- */
 
-type Fraccion = [arriba: bigint, abajo: bigint];
+export type Fraccion = [arriba: bigint, abajo: bigint];
 /** El número, si sale con las cuatro cuentas y no es enorme. Si no, lo dirá Python. */
 export function valor(nodo: Nodo): Fraccion | null {
 	const reducir = ([a, b]: Fraccion): Fraccion | null => {

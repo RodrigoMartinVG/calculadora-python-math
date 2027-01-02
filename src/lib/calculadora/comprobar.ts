@@ -3,6 +3,7 @@
  * decimales. Donde el otro camino no dice nada nuevo, no hay.
  */
 import type { Area } from './calcular.ts';
+import { enPython } from './datos.ts';
 import { Escritor, latex, variable } from './escribir.ts';
 import { enumerar, esCuadrada, type Codigo, type Datos, type Respuesta } from './operacion.ts';
 import { ladosDe, laFuncion, letras, todos, type Nodo } from './papel.ts';
@@ -663,11 +664,172 @@ const DE_NUMEROS: Record<string, Comprobar> = {
 	}
 };
 
+/* ---------- Datos ---------- */
+
+const ISCLOSE = ['from math import isclose'];
+const lista = (d: Datos) => d.listas[0]!.nombre;
+const conNumpy =
+	(dice: string, da: (d: Datos) => string): Comprobar =>
+	({ datos }) => ({
+		dice,
+		codigo: { trae: TRAE_NUMPY, lineas: [`np.allclose(${da(datos)}, resultado)`] }
+	});
+const NUMPY_LO_MISMO = 'numpy, que lo hace a su manera, da lo mismo.';
+/** La fórmula, escrita entera. */
+const aMano =
+	(elevado: string): Comprobar =>
+	({ datos }) => {
+		const x = lista(datos);
+		return {
+			dice: 'Con la fórmula, paso a paso, sale lo mismo.',
+			codigo: {
+				trae: TRAE_NUMPY,
+				lineas: [
+					`media = sum(${x})/len(${x})`,
+					`total = sum((dato - media)**2 for dato in ${x})`,
+					`np.allclose([(total/(len(${x}) - 1))${elevado}, (total/len(${x}))${elevado}], resultado)`
+				]
+			}
+		};
+	};
+const DE_DATOS: Record<string, Comprobar> = {
+	media: ({ datos }) => ({
+		dice: 'Al sumarlos y dividir entre cuántos son sale lo mismo.',
+		codigo: {
+			trae: ISCLOSE,
+			lineas: [`isclose(sum(${lista(datos)})/len(${lista(datos)}), resultado, abs_tol=1e-9)`]
+		}
+	}),
+	mediana: ({ datos }) => ({
+		dice: 'Como mucho la mitad queda por debajo, y como mucho la mitad por encima.',
+		codigo: {
+			lineas: [
+				`debajo = sum(dato < resultado for dato in ${lista(datos)})`,
+				`encima = sum(dato > resultado for dato in ${lista(datos)})`,
+				`max(debajo, encima) <= len(${lista(datos)})/2`
+			]
+		}
+	}),
+	desviacion: aMano('**0.5'),
+	varianza: aMano(''),
+	cuartiles: conNumpy(NUMPY_LO_MISMO, (d) => `np.percentile(${lista(d)}, [0, 25, 50, 75, 100])`),
+	percentil: conNumpy(
+		NUMPY_LO_MISMO,
+		(d) => `np.percentile(${lista(d)}, ${escribir(d.campos.p!)})`
+	),
+	ordenar: ({ datos }) => ({
+		dice: 'Ninguno es mayor que el siguiente, y están todos.',
+		codigo: {
+			trae: ['from collections import Counter'],
+			lineas: [
+				'en_orden = all(a <= b for a, b in zip(resultado, resultado[1:]))',
+				`en_orden and Counter(resultado) == Counter(${lista(datos)})`
+			]
+		}
+	}),
+	recta: ({ lineas }) => ({
+		dice: 'numpy, que lo hace como un sistema de ecuaciones, da la misma recta.',
+		codigo: {
+			trae: TRAE_NUMPY,
+			lineas: [
+				`np.allclose(np.polyfit(x, y, 1), resultado${/correlation/.test(lineas) ? '[:2]' : ''})`
+			]
+		}
+	}),
+	predecir: conNumpy(
+		'numpy, que lo hace como un sistema de ecuaciones, da lo mismo.',
+		(d) => `np.polyval(np.polyfit(x, y, 1), ${enPython(valor(d.campos.a!)!)})`
+	),
+	correlacion: conNumpy(NUMPY_LO_MISMO, () => 'np.corrcoef(x, y)[0, 1]'),
+	covarianza: conNumpy(NUMPY_LO_MISMO, () => 'np.cov(x, y)[0, 1]')
+};
+
+/* ---------- Probabilidad ---------- */
+
+/** Tirar muchas veces, y ver en cuántas pasa. */
+const tirando =
+	(
+		lineas: (campo: (id: string) => string, resultado: string) => string[],
+		dice = 'Al tirar 100 000 veces al azar sale casi lo mismo.'
+	): Comprobar =>
+	({ datos }) => ({
+		dice,
+		codigo: {
+			trae: TRAE_NUMPY,
+			lineas: [
+				'azar = np.random.default_rng()',
+				`salen = ${datos.azares[0]!.sorteo('100_000')}`,
+				...lineas((id) => enPython(valor(datos.campos[id]!)!), 'float(resultado)')
+			]
+		}
+	});
+const casi = (condicion: (campo: (id: string) => string) => string) =>
+	tirando((campo, da) => [
+		`veces = (${condicion(campo)}).mean()`,
+		`bool(abs(veces - ${da}) < 0.01)`
+	]);
+/** Con dos, si no salió ya de tirar muchas veces. */
+const tirandoLasDos =
+	(pregunta: string): Comprobar =>
+	({ datos, lineas }) =>
+		/salen_X/.test(lineas)
+			? null
+			: {
+					dice: 'Al tirar las dos 100 000 veces al azar sale casi lo mismo.',
+					codigo: {
+						trae: TRAE_NUMPY,
+						lineas: [
+							'azar = np.random.default_rng()',
+							...datos.azares.map(({ nombre, sorteo }) => `salen_${nombre} = ${sorteo('100_000')}`),
+							pregunta
+						]
+					}
+				};
+const DE_PROBABILIDAD: Record<string, Comprobar> = {
+	justo: casi((campo) => `salen == ${campo('k')}`),
+	como_mucho: casi((campo) => `salen <= ${campo('k')}`),
+	al_menos: casi((campo) => `salen >= ${campo('k')}`),
+	entre: casi((campo) => `(${campo('a')} <= salen) & (salen <= ${campo('b')})`),
+	percentil: tirando(
+		(campo, da) => [
+			`parte = ${campo('p')}/100`,
+			`bool((salen < ${da}).mean() - 0.01 < parte < (salen <= ${da}).mean() + 0.01)`
+		],
+		'Al tirar 100 000 veces al azar queda por debajo casi esa parte.'
+	),
+	media: tirando((_, da) => [`bool(abs(salen.mean() - ${da}) < salen.std()/50 + 0.001)`]),
+	varianza(hecha) {
+		const [suya] = hecha.datos.azares;
+		const { marca: m, varianza, lineas, de, trae } = suya!;
+		if (!suya!.contada || !Number.isFinite(suya!.hasta))
+			return tirando(() => ['bool(abs(salen.var()/float(resultado[0]) - 1) < 0.1)'])(hecha);
+		return {
+			dice: 'La media de los cuadrados menos el cuadrado de la media da lo mismo.',
+			codigo: {
+				// Si salió con una fórmula, falta decir cuánto de probable es cada valor.
+				...(varianza ? { de, trae } : {}),
+				lineas: [
+					...(varianza ? lineas : []),
+					`media = sum(k * P${m}(k) for k in valores${m})`,
+					`cuadrados = sum(k**2 * P${m}(k) for k in valores${m})`,
+					'bool(cuadrados - media**2 == resultado[0])'
+				]
+			}
+		};
+	},
+	suma: tirandoLasDos(
+		'bool(abs((salen_X + salen_Y).mean() - float(resultado[0])) < float(resultado[1])/50)'
+	),
+	mayor: tirandoLasDos('bool(abs((salen_X > salen_Y).mean() - float(resultado[0])) < 0.01)')
+};
+
 const COMPROBAR: Partial<Record<Area, Record<string, Comprobar>>> = {
 	formulas: DE_FORMULAS,
 	ecuaciones: DE_ECUACIONES,
 	matrices: DE_MATRICES,
-	numeros: DE_NUMEROS
+	numeros: DE_NUMEROS,
+	datos: DE_DATOS,
+	probabilidad: DE_PROBABILIDAD
 };
 
 /* ---------- El programa que lo comprueba ---------- */

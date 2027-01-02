@@ -42,7 +42,7 @@ export interface Calculos {
 	cuaderno: number | null;
 	area: Area;
 	matrices: Record<string, string[][]>;
-	/** Lo que se escribe en una línea: fórmulas, ecuaciones y números. */
+	/** Lo que se escribe en una línea: todo lo que no es una matriz. */
 	formulas: Record<string, string>;
 	/** La letra que se eligió en cada una, si tiene varias. En una ecuación, las que se buscan. */
 	letras: Record<string, string>;
@@ -63,7 +63,11 @@ export const EJEMPLOS: Record<string, string> = {
 	ecuacion_1: 'x^2 - 5x = -6',
 	ecuacion_2: 'x - y = 1',
 	a: '360',
-	b: '84'
+	b: '84',
+	x: '4; 8; 6; 5; 3; 7; 9; 5',
+	y: '50; 71; 62; 58; 45; 66; 80; 60',
+	X: 'Binomial(10, 1/2)',
+	Y: 'Normal(5, 2)'
 };
 export const alEmpezar = (): Calculos => ({
 	cuaderno: null,

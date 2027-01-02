@@ -18,14 +18,16 @@ LARGO_CASILLA = 30
 
 def leer(valor):
     """Un resultado o, si son varios, `{"varios": […]}`."""
-    sympy, numpy = libreria("sympy"), libreria("numpy")
+    import sympy  # sin él no se puede escribir la fórmula, aunque la cuenta no lo use
+
+    numpy = libreria("numpy")
     if numpy and isinstance(valor, numpy.ndarray):
         valor = sympy.Matrix(valor.tolist()) if valor.ndim == 2 else valor.tolist()
     elif numpy and isinstance(valor, numpy.generic):
         valor = valor.item()
-    if sympy and isinstance(valor, (sympy.FiniteSet, set)):
+    if isinstance(valor, (sympy.FiniteSet, set)):
         valor = ordenados(valor)
-    if isinstance(valor, (list, tuple)) or (sympy and isinstance(valor, sympy.Tuple)):
+    if isinstance(valor, (list, tuple, sympy.Tuple)):
         return {"varios": [leer(uno) for uno in valor]}
     if valor is None or isinstance(valor, (bool, str)):
         return {"texto": str(valor)}

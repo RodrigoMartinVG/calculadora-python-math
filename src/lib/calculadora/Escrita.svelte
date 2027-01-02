@@ -9,17 +9,43 @@
 		alEscribir: (texto: string) => void;
 		/** Al pulsar Intro. */
 		alAceptar: () => void;
+		/** Lo que se pega con varias líneas, para que quepa en una. Null, si ya está puesto. */
+		alPegar: (texto: string) => string | null;
 		/** Lo que se ha entendido: su fórmula y su Python. O por qué no. */
 		latex?: string;
 		python?: string;
+		/** Lo que se ha entendido, con palabras, si dice más que su Python. */
+		dice?: string;
 		fallo?: string;
 		ejemplo: string;
 		/** El botón que va al lado. */
 		children: Snippet;
 	}
-	let { etiqueta, texto, alEscribir, alAceptar, latex, python, fallo, ejemplo, children }: Props =
-		$props();
+	let {
+		etiqueta,
+		texto,
+		alEscribir,
+		alAceptar,
+		alPegar,
+		latex,
+		python,
+		dice,
+		fallo,
+		ejemplo,
+		children
+	}: Props = $props();
 	const id = $props.id();
+
+	function pegar(evento: ClipboardEvent & { currentTarget: HTMLInputElement }) {
+		const pegado = evento.clipboardData?.getData('text').trim() ?? '';
+		if (!/[\t\n]/.test(pegado)) return;
+		evento.preventDefault();
+		const enUna = alPegar(pegado);
+		if (enUna === null) return;
+		const casilla = evento.currentTarget;
+		casilla.setRangeText(enUna, casilla.selectionStart ?? 0, casilla.selectionEnd ?? 0, 'end');
+		alEscribir(casilla.value);
+	}
 </script>
 
 <div class="escrita">
@@ -28,6 +54,7 @@
 		value={texto}
 		oninput={({ currentTarget }) => alEscribir(currentTarget.value)}
 		onkeydown={({ key }) => key === 'Enter' && alAceptar()}
+		onpaste={pegar}
 		aria-label={etiqueta}
 		aria-describedby="{id}-dicho"
 		placeholder={ejemplo}
@@ -42,6 +69,7 @@
 		<p class="nota">{fallo}</p>
 	{:else if latex}
 		<Formula {latex} />
+		{#if dice}<span class="nota">{dice}</span>{/if}
 		{#if python}<code title="Así queda en Python">{python}</code>{/if}
 	{/if}
 </div>
@@ -66,6 +94,7 @@
 		padding-top: 0.5rem;
 	}
 	.nota {
+		min-width: 0;
 		margin: 0;
 		font-size: 0.9375rem;
 	}

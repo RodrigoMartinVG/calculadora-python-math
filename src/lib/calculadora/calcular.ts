@@ -1,4 +1,6 @@
 /** Hace una cuenta de principio a fin: elige el código, lo ejecuta y cuenta lo que dio. */
+import * as deAzar from './azar.ts';
+import * as deListas from './datos.ts';
 import { Escritor } from './escribir.ts';
 import * as deEcuaciones from './ecuaciones.ts';
 import * as deFormulas from './formulas.ts';
@@ -56,6 +58,22 @@ export const AREAS = {
 		con: 'Con los dos',
 		ejemplo: 'Por ejemplo, 360',
 		...deNumeros
+	},
+	datos: {
+		texto: 'Datos',
+		nombres: ['x', 'y'],
+		con: 'Con las dos',
+		ejemplo: 'Por ejemplo, 4; 8; 6',
+		CON_UNA: deListas.CON_UNA,
+		CON_DOS: deListas.CON_DOS
+	},
+	probabilidad: {
+		texto: 'Probabilidad',
+		nombres: ['X', 'Y'],
+		con: 'Con las dos',
+		ejemplo: 'Por ejemplo, Normal(0, 1)',
+		CON_UNA: deAzar.CON_UNA,
+		CON_DOS: deAzar.CON_DOS
 	}
 } as const;
 /** Cómo se llama un dato en la pantalla: `ecuacion_1` es «Ecuación 1». */
@@ -166,7 +184,7 @@ async function juntar(operacion: Operacion, datos: Datos, python: Python): Promi
 		trae: unir(de('trae')),
 		letras: de('letras'),
 		enteros: suyos.some(({ enteros }) => enteros),
-		lineas: suyos.flatMap(({ lineas }) => lineas)
+		lineas: sinRepetir(suyos.flatMap(({ lineas }) => lineas))
 	}));
 	const { error, fallo } = await python.ejecutar(codigo);
 	const notas = hayDecimales(datos) ? [CON_FRACCIONES] : [];
@@ -175,12 +193,30 @@ async function juntar(operacion: Operacion, datos: Datos, python: Python): Promi
 /** Las líneas de una cuenta, con lo que da guardado en una variable. */
 function conNombre(que: string, nombre: string, lineas: string[]) {
 	const ultima = lineas.at(-1)!;
+	// «a, b = a, b + 1» es «b = b + 1».
+	const [primera, ...demas] = nombre.split(', ');
+	const yaEsta = demas.length > 0 && ultima.startsWith(`${primera}, `);
 	return [
 		`# ${que}`,
 		...lineas.slice(0, -1),
-		...(ultima === nombre ? [] : [`${nombre} = ${ultima}`]),
+		...(ultima === nombre
+			? []
+			: yaEsta
+				? [`${demas.join(', ')} = ${ultima.slice(primera!.length + 2)}`]
+				: [`${nombre} = ${ultima}`]),
 		''
 	];
+}
+/** Lo que ya se calculó antes, y no ha cambiado, no se calcula otra vez. */
+function sinRepetir(lineas: string[]) {
+	const puestas = new Map<string, string>();
+	return lineas.filter((linea) => {
+		const nombre = /^(\w+) = /.exec(linea)?.[1];
+		if (!nombre) return true;
+		const repetida = puestas.get(nombre) === linea;
+		puestas.set(nombre, linea);
+		return !repetida;
+	});
 }
 /** Dos `from numpy import …` pasan a uno. */
 function unir(trae: string[]) {
@@ -226,7 +262,9 @@ function contar(
 	return { respuesta };
 }
 const CON_FRACCIONES = 'Los decimales que escribiste han entrado como fracciones, sin redondear.';
-const hayDecimales = ({ matrices, formulas, ecuaciones, campos }: Datos) =>
+const hayDecimales = ({ matrices, formulas, ecuaciones, listas, azares, campos }: Datos) =>
+	!listas.length &&
+	!azares.length &&
 	conDecimales(
 		...matrices.flatMap(({ filas }) => filas.flat()),
 		...formulas.map(({ nodo }) => nodo),
@@ -262,11 +300,22 @@ export function leerDatos(
 	escrito: Record<string, string | string[][]>,
 	x: string
 ): Datos {
-	const datos: Datos = { matrices: [], formulas: [], ecuaciones: [], campos: {}, x };
+	const datos: Datos = {
+		matrices: [],
+		formulas: [],
+		ecuaciones: [],
+		listas: [],
+		azares: [],
+		campos: {},
+		x
+	};
+	const varios = Object.keys(escrito).length > 1;
 	for (const [nombre, suyo] of Object.entries(escrito)) {
 		if (typeof suyo !== 'string') datos.matrices.push(leerMatriz(nombre, suyo));
 		else if (area === 'ecuaciones')
 			datos.ecuaciones.push({ nombre, relaciones: leerRelaciones(suyo) });
+		else if (area === 'datos') datos.listas.push(deListas.leerLista(nombre, suyo));
+		else if (area === 'probabilidad') datos.azares.push(deAzar.leerAzar(nombre, suyo, varios));
 		else {
 			const nodo = leer(suyo);
 			const no = area === 'numeros' ? deNumeros.sinLetras(letras(nodo)) : '';

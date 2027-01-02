@@ -15,6 +15,10 @@
 
 	const direccion = $derived(`data:image/png;base64,${png}`);
 	const archivo = $derived(comoArchivo(nombre));
+	/** «la gráfica 1 del bloque 2», «la gráfica de P(X ≤ 3)». */
+	const suya = $derived(
+		`la gráfica${nombre.startsWith('Gráfica') ? nombre.slice(7) : ` de ${nombre}`}`
+	);
 	const imagen = async () => (await fetch(direccion)).blob();
 	/** Hay más gráficas de las que se guardan, y la de esta ya no está. */
 	let perdida = $state(false);
@@ -30,14 +34,14 @@
 	<img src={direccion} alt={nombre} />
 	<figcaption>
 		<Copiar
-			que="la {nombre.toLowerCase()}"
+			que={suya}
 			texto="Copiar"
 			copiar={() => navigator.clipboard.write([new ClipboardItem({ 'image/png': imagen() })])}
 		/>
 		<button
 			type="button"
 			class="discreto"
-			aria-label="Bajar la {nombre.toLowerCase()} como PNG"
+			aria-label="Bajar {suya} como PNG"
 			title="Una imagen, para un documento o un mensaje"
 			onclick={async () => bajar(`${archivo}.png`, await imagen(), 'image/png')}
 		>
@@ -46,7 +50,7 @@
 		<button
 			type="button"
 			class="discreto"
-			aria-label="Bajar la {nombre.toLowerCase()} como SVG"
+			aria-label="Bajar {suya} como SVG"
 			title={pedirSvg && !perdida
 				? 'Un dibujo, que se puede ampliar sin que pierda'
 				: 'Ya no está en la memoria. Vuelve a ejecutar el bloque'}

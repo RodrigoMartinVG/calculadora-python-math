@@ -1,4 +1,6 @@
 /** Lo que comparten todas las operaciones: cómo se escribe su código y cómo se cuenta lo que da. */
+import type { Azar } from './azar.ts';
+import type { Lista } from './datos.ts';
 import { latex, Escritor, variable, type Medidas } from './escribir.ts';
 import { ladosDe, laFuncion, type Nodo, type Relacion } from './papel.ts';
 
@@ -11,6 +13,8 @@ export interface Campo {
 	antes: string;
 	/** Lo que lleva al empezar. */
 	de: string;
+	/** Lo mismo, si depende de los datos: con una normal de media 170, un 3 no dice nada. */
+	segun?: (datos: Datos) => string;
 	/** Solo vale un entero entre estos dos. */
 	entero?: [minimo: number, maximo: number];
 }
@@ -27,12 +31,26 @@ export interface Ecuacion {
 	nombre: string;
 	relaciones: Relacion[];
 }
+/** Un dato que no es una fórmula: una lista de números o algo que sale al azar. */
+export interface Propio {
+	nombre: string;
+	/** Cómo se ve, y lo que se ha entendido. */
+	latex: string;
+	dice: string;
+	/** Lo que lo deja puesto en Python, y lo que trae. */
+	lineas: string[];
+	trae?: string[];
+	/** Lo que trae de `sympy`. */
+	de?: string[];
+}
 /** Los datos con los que se hace una cuenta: los de la pantalla, ya leídos. */
 export interface Datos {
 	matrices: Matriz[];
 	/** También los números: son fórmulas sin letras. */
 	formulas: Formula[];
 	ecuaciones: Ecuacion[];
+	listas: Lista[];
+	azares: Azar[];
 	/** Lo escrito en las casillas de su botón. */
 	campos: Record<string, Nodo>;
 	/** La letra de la que se deriva, se integra… Con ecuaciones, las que se buscan: `x y`. */
@@ -199,9 +217,11 @@ export const trozos = (lectura: Lectura): Lectura[] => lectura.varios ?? [lectur
 export const textoDe = (lectura: Lectura): string =>
 	lectura.varios ? lectura.varios.map(textoDe).join(', ') : lectura.texto;
 
-/** «1, 2 y 3». */
+/** «1, 2 y 3», «x e y». */
 export const enumerar = (cosas: (string | number)[]) =>
-	cosas.length < 2 ? cosas.join('') : `${cosas.slice(0, -1).join(', ')} y ${cosas.at(-1)}`;
+	cosas.length < 2
+		? cosas.join('')
+		: `${cosas.slice(0, -1).join(', ')} ${/^[yY]$/.test(`${cosas.at(-1)}`) ? 'e' : 'y'} ${cosas.at(-1)}`;
 export const hundido = (letra: string, i: number, cuantos = 2) =>
 	cuantos > 1 ? `${letra}_{${i + 1}}` : letra;
 
@@ -221,18 +241,42 @@ export const enCorchetes = (filas: string[][]) =>
 
 /** El código entero: qué calcula, lo que trae, los datos y la cuenta. Funciona en cualquier sitio. */
 export function escribirCodigo(titulo: string, datos: Datos, codigo: Codigo, escritor: Escritor) {
-	const { de = [], trae = [], con = [], letras = [], complejas, enteros, lineas } = codigo;
+	const { con = [], letras = [], complejas, enteros, lineas } = codigo;
 	const usados = lineas.join('\n');
 	const lleva = (nombre: string) => new RegExp(`(?<![\\w.])${nombre}(?!\\w)`).test(usados);
 	const matrices = datos.matrices.filter(({ nombre }) => lleva(nombre));
 	const formulas = datos.formulas.filter(({ nombre }) => lleva(nombre));
 	const ecuaciones = datos.ecuaciones.filter(({ nombre }) => lleva(nombre));
+	const propios: Propio[] = [
+		...datos.listas.filter(({ nombre }) => lleva(nombre)),
+		...datos.azares
+	];
+	// De cada uno, solo lo que usa esta cuenta.
+	let usado = usados;
+	const lineasDe = (uno: Propio) =>
+		uno.lineas
+			.toReversed()
+			.filter((linea) => {
+				const [, suyos] = /^\s*(?:def )?(\w+(?:, \w+)*)(?= = |\()/.exec(linea) ?? [];
+				const sirve = suyos!.split(', ').some((una) => new RegExp(`\\b${una}\\b`).test(usado));
+				if (sirve) usado += `\n${linea}`;
+				return sirve;
+			})
+			.reverse();
+	const suyas = propios.toReversed().map(lineasDe).reverse().flat();
+	const seUsa = (linea: string) => new RegExp(`\\b${linea.split(' ').at(-1)}\\b`).test(usado);
+	const trae = new Set([
+		...propios.flatMap((uno) => uno.trae ?? []).filter(seUsa),
+		...(codigo.trae ?? [])
+	]);
+	const de = [...propios.flatMap((uno) => uno.de ?? []).filter(seUsa), ...(codigo.de ?? [])];
 	const nodos = [
 		...matrices.flatMap(({ filas }) => filas.flat()),
 		...formulas.map((f) => f.nodo),
 		...ecuaciones.flatMap(({ relaciones }) => ladosDe(relaciones))
 	];
-	const campos = Object.values(datos.campos);
+	// En una lista o al azar son números, y los escribe cada cuenta.
+	const campos = propios.length ? [] : Object.values(datos.campos);
 	// En una ecuación diferencial, la y no es un número: es una función de x.
 	const funcion = laFuncion(ecuaciones.flatMap(({ relaciones }) => relaciones));
 	if (funcion) escritor.usa.add('Function');
@@ -267,19 +311,21 @@ export function escribirCodigo(titulo: string, datos: Datos, codigo: Codigo, esc
 				.filter(({ condicion }) => !condicion)
 				.map((una) => escritor.relacion(una));
 			return `${nombre} = ${suyas.length > 1 ? `[${suyas.join(', ')}]` : suyas[0]}`;
-		})
+		}),
+		...suyas
 	];
 	for (const nombre of de) escritor.usa.add(nombre);
 	const suyos = [...escritor.usa].sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' }));
 	return [
 		`# ${titulo}`,
-		...trae.filter((una) => !una.startsWith('from sympy.')),
+		...[...trae].filter((una) => !una.startsWith('from sympy.')),
 		suyos.length ? `from sympy import ${suyos.join(', ')}` : '',
-		...trae.filter((una) => una.startsWith('from sympy.')),
+		...[...trae].filter((una) => una.startsWith('from sympy.')),
 		'',
 		...escritas,
 		...lineas
 	]
 		.filter((linea, i, todas) => linea || (i > 1 && todas[i - 1]))
-		.join('\n');
+		.join('\n')
+		.replace(/\n{4,}/g, '\n\n\n');
 }

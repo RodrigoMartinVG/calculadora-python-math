@@ -3,7 +3,14 @@
 	import { calculadora } from './calculadora.svelte.ts';
 
 	/** Una casilla para todo: dice qué ha entendido, y ofrece lo que se puede hacer. */
-	const EJEMPLOS = ['x^2 - 5x = -6', '360', 'derivar x^2 sin x', '2 1; 5 3', '2A + 3B'];
+	const EJEMPLOS = [
+		'x^2 - 5x = -6',
+		'360',
+		'derivar x^2 sin x',
+		'2 1; 5 3',
+		'media de 4, 8 y 6',
+		'P(X <= 3) con Poisson(2)'
+	];
 	const id = $props.id();
 	let casilla: HTMLInputElement;
 

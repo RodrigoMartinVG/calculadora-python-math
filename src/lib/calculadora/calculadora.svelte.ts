@@ -168,13 +168,12 @@ class Calculadora {
 		const { area, libre, campos: dichos = {} } = idea;
 		const datos = this.#datosDe(idea);
 		const nombres = Object.keys(datos);
-		const lado = nombres.length > 1 ? 'dos' : nombres[0]!;
 		const suyas: Operacion[] = nombres.length > 1 ? AREAS[area].CON_DOS : AREAS[area].CON_UNA;
 		const mirar = (operacion: Operacion | null) => {
 			const campos = Object.fromEntries(
-				(operacion?.campos ?? []).map(({ id, de }) => [
-					id,
-					dichos[operacion!.id]?.[id] ?? this.campo(lado, operacion!.id, id, de)
+				(operacion?.campos ?? []).map((campo) => [
+					campo.id,
+					dichos[operacion!.id]?.[campo.id] ?? this.campo(nombres, operacion!.id, campo, datos)
 				])
 			);
 			const leida = intentar(() =>
@@ -206,11 +205,16 @@ class Calculadora {
 	/** Lo entendido, como en un libro. */
 	formulaDe(idea: Idea) {
 		if (idea.libre !== undefined) return latex(leer(idea.libre, { matrices: ['A', 'B'] }));
-		const { matrices, formulas, ecuaciones } = leerDatos(idea.area, idea.escrito, '');
+		const { matrices, formulas, ecuaciones, listas, azares } = leerDatos(
+			idea.area,
+			idea.escrito,
+			''
+		);
 		return [
 			...matrices.map(enLatex),
 			...formulas.map(({ nodo }) => latex(nodo)),
-			...ecuaciones.map(({ relaciones }) => latexDe(relaciones))
+			...ecuaciones.map(({ relaciones }) => latexDe(relaciones)),
+			...[...listas, ...azares].map((uno) => uno.latex)
 		].join(',\\quad ');
 	}
 	/** Pone lo escrito en su área y hace la cuenta. Lo que había se puede recuperar. */
@@ -220,7 +224,7 @@ class Calculadora {
 		const quitados = Object.keys(escrito).filter((nombre) => this.#esPropio(nombre, escrito));
 		const antes = $state.snapshot(this.#calculos);
 		for (const [nombre, dato] of Object.entries(escrito)) {
-			if (typeof dato === 'string') this.ponerFormula(nombre, dato);
+			if (typeof dato === 'string') this.ponerOtra(nombre, dato);
 			else this.ponerMatriz(nombre, dato);
 			this.#deLinea[nombre] = JSON.stringify(dato);
 		}
@@ -235,6 +239,7 @@ class Calculadora {
 				texto: `En ${AREAS[area].texto} había otra cosa en ${enumerar(quitados.map(rotulo))}.`,
 				devolver: () =>
 					almacen.cambiarCalculos((c) => {
+						c.campos = antes.campos;
 						for (const nombre of quitados)
 							if (area === 'matrices') c.matrices[nombre] = antes.matrices[nombre]!;
 							else c.formulas[nombre] = antes.formulas[nombre]!;
@@ -332,6 +337,36 @@ class Calculadora {
 	ponerFormula(nombre: string, texto: string) {
 		almacen.cambiarCalculos((c) => (c.formulas[nombre] = texto));
 	}
+	/** Cambia un dato por otro entero. Los números de los botones que eran para el de antes, se olvidan. */
+	ponerOtra(nombre: string, texto: string) {
+		if (texto === this.formula(nombre)) return;
+		const { CON_UNA, CON_DOS } = AREAS[this.#areaDe([nombre])];
+		const suyos = (lado: string, operaciones: Operacion[]) =>
+			operaciones.flatMap(({ id, campos = [] }) =>
+				campos.flatMap((campo) => (campo.segun ? [`${lado}.${id}.${campo.id}`] : []))
+			);
+		almacen.cambiarCalculos((c) => {
+			c.formulas[nombre] = texto;
+			for (const clave of [...suyos(nombre, CON_UNA), ...suyos('dos', CON_DOS)])
+				delete c.campos[clave];
+		});
+	}
+	/**
+	 * Lo que se pega de una hoja de cálculo, para una línea. Con dos columnas de datos, cada una va a
+	 * su sitio y no queda nada que poner.
+	 */
+	pegarEnLinea(texto: string): string | null {
+		const filas = texto.split(/\r?\n/).map((fila) => fila.split('\t').map((uno) => uno.trim()));
+		// La primera, si son los títulos.
+		if (filas.length > 1 && filas[0]!.every((uno) => !/\d/.test(uno))) filas.shift();
+		const enDos = filas.every((fila) => fila.length === 2) && filas.length > 1;
+		if (this.area === 'probabilidad' && enDos)
+			return filas.map((fila) => fila.join(': ')).join('; ');
+		if (this.area !== 'datos' || !enDos) return filas.flat().join('; ');
+		for (const [i, nombre] of AREAS.datos.nombres.entries())
+			this.ponerOtra(nombre, filas.map((fila) => fila[i]).join('; '));
+		return null;
+	}
 	get libre() {
 		return this.#calculos.libre;
 	}
@@ -339,8 +374,25 @@ class Calculadora {
 		almacen.cambiarCalculos((c) => (c.libre = texto));
 	}
 	/** Lo escrito dentro de un botón, o lo que lleva al empezar. */
-	campo(lado: string, operacion: string, campo: string, alEmpezar: string) {
-		return this.#calculos.campos[`${lado}.${operacion}.${campo}`] ?? alEmpezar;
+	campo(
+		nombres: string[],
+		operacion: string,
+		{ id, de, segun }: Campo,
+		datos?: Record<string, string | string[][]>
+	) {
+		const lado = nombres.length > 1 ? 'dos' : nombres[0]!;
+		const escrito = this.#calculos.campos[`${lado}.${operacion}.${id}`];
+		if (!segun) return escrito ?? de;
+		// En la línea puede haber otro dato, y lo escrito en el botón era para el de antes.
+		const esOtro = !!datos && nombres.some((uno) => datos[uno] !== this.formula(uno));
+		if (escrito !== undefined && !esOtro) return escrito;
+		const suyos = datos ?? Object.fromEntries(nombres.map((uno) => [uno, this.formula(uno)]));
+		return intentar(() => segun(leerDatos(this.#areaDe(nombres), suyos, ''))).bien ?? de;
+	}
+	#areaDe([nombre]: string[]) {
+		return (Object.keys(AREAS) as Area[]).find((area) =>
+			(AREAS[area].nombres as readonly string[]).includes(nombre!)
+		)!;
 	}
 	ponerCampo(lado: string, operacion: string, campo: string, valor: string) {
 		almacen.cambiarCalculos((c) => (c.campos[`${lado}.${operacion}.${campo}`] = valor));
@@ -396,7 +448,7 @@ class Calculadora {
 	/** Pone un resultado como dato, y enseña el área en la que está. */
 	usar(area: Area, nombre: string, dato: Dato) {
 		if ('matriz' in dato) this.ponerMatriz(nombre, dato.matriz);
-		else this.ponerFormula(nombre, dato.formula);
+		else this.ponerOtra(nombre, dato.formula);
 		this.verArea(area);
 	}
 
@@ -404,7 +456,6 @@ class Calculadora {
 
 	#entrada(operacion: Operacion | null, nombres: string[]): Entrada {
 		const { area } = this;
-		const lado = nombres.length > 1 ? 'dos' : nombres[0]!;
 		const campos = operacion?.campos ?? [];
 		return {
 			operacion: operacion?.id ?? 'libre',
@@ -415,7 +466,7 @@ class Calculadora {
 				])
 			),
 			campos: Object.fromEntries(
-				campos.map(({ id, de }) => [id, this.campo(lado, operacion!.id, id, de)])
+				campos.map((campo) => [campo.id, this.campo(nombres, operacion!.id, campo)])
 			),
 			x: area === 'matrices' ? 'x' : this.letra(...nombres),
 			...(operacion ? {} : { libre: this.libre })

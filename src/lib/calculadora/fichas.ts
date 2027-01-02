@@ -61,6 +61,21 @@ export const FICHAS: Partial<Record<Area, Record<string, string>>> = {
 		potencia: 'potencia-modular',
 		chino: 'teorema-chino-del-resto',
 		elegir: 'factorial-y-conteo'
+	},
+	datos: {
+		media: 'media-varianza-y-mediana',
+		mediana: 'media-varianza-y-mediana',
+		desviacion: 'media-varianza-y-mediana',
+		varianza: 'media-varianza-y-mediana',
+		ordenar: 'mergesort',
+		recta: 'regresion-lineal',
+		predecir: 'regresion-lineal',
+		dibujar_recta: 'regresion-lineal'
+	},
+	probabilidad: {
+		simular: 'monte-carlo',
+		mayor: 'monte-carlo',
+		justo: 'factorial-y-conteo'
 	}
 };
 
@@ -89,6 +104,9 @@ export function fichaDe(area: Area, operacion: string, datos: Datos) {
 	const id = FICHAS[area]?.[operacion] ?? null;
 	if (area === 'formulas' && /polinomios|horner/.test(id ?? ''))
 		return datos.formulas.every(({ nodo }) => esPolinomio(nodo)) ? id : null;
+	// Contar de cuántas formas puede salir es cosa de estas dos.
+	if (id === 'factorial-y-conteo' && area === 'probabilidad')
+		return /^(Binomial|Hiper)/.test(datos.azares[0]!.clase) ? id : null;
 	if (area !== 'ecuaciones') return id;
 	const relaciones = datos.ecuaciones.flatMap((una) => una.relaciones);
 	if (laFuncion(relaciones)) return FICHAS.ecuaciones!.diferencial!;

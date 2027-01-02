@@ -23,7 +23,8 @@ const cabe = async (page: Page) =>
 		await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
 	).toBeLessThanOrEqual(0);
 
-async function abrir(page: Page, area?: 'Fórmulas' | 'Ecuaciones' | 'Números') {
+type Area = 'Fórmulas' | 'Ecuaciones' | 'Números' | 'Datos' | 'Probabilidad';
+async function abrir(page: Page, area?: Area) {
 	await page.goto('calculadora');
 	if (area) await page.getByRole('button', { name: area, exact: true }).click();
 }
@@ -316,6 +317,68 @@ test('con números, lo que sale se vuelve a usar @telefono', async ({ page }) =>
 	await expect(boton(a, 'Calcular')).toBeDisabled();
 });
 
+test('una lista de datos se mira entera, y dos dan una recta @telefono', async ({ page }) => {
+	await abrir(page);
+	await linea(page).fill('4; 8; 6; 8; 5; 9');
+	await expect(page.getByText('Una lista de 6 datos')).toBeVisible();
+	// Es lo primero que se calcula: Python aún no ha traído ninguna librería.
+	await linea(page).press('Enter');
+	await expect(resultado(page).getByRole('heading')).toHaveText('Todo sobre x');
+	await expect(resultado(page)).toContainText('Sale 2 veces.');
+	await expect(resultado(page).getByRole('img')).toBeVisible();
+	await expect(resultado(page)).not.toContainText('Python no ha podido');
+	await cabe(page);
+
+	// Con distinta cantidad no hay parejas, y se dice.
+	const dos = zona(page, 'Con las dos');
+	await expect(boton(dos, 'Ajustar una recta')).toHaveAttribute('aria-disabled', 'true');
+	await formula(page, 'x').fill('1; 2; 3; 4');
+	await formula(page, 'y').fill('3; 5; 7; 9');
+	await boton(dos, 'Ajustar una recta').click();
+	await expect(resultado(page)).toContainText('linear_regression(x, y)');
+	await resultado(page).getByRole('button', { name: 'y como f' }).click();
+	await expect(formula(page, 'f')).toHaveValue('2x + 1');
+	await cabe(page);
+});
+
+test('dos columnas de una hoja de cálculo son dos listas', async ({ page }) => {
+	await abrir(page, 'Datos');
+	await formula(page, 'x').evaluate((caja) => {
+		const portapapeles = new DataTransfer();
+		portapapeles.setData('text/plain', 'horas\tnota\n1\t4,5\n2\t6\n3\t8\n');
+		const pegar = { clipboardData: portapapeles, bubbles: true, cancelable: true };
+		caja.dispatchEvent(new ClipboardEvent('paste', pegar));
+	});
+	await expect(formula(page, 'x')).toHaveValue('1; 2; 3');
+	await expect(formula(page, 'y')).toHaveValue('4,5; 6; 8');
+});
+
+test('una probabilidad se pregunta como en clase, o se elige @telefono', async ({ page }) => {
+	await abrir(page);
+	await linea(page).fill('P(X <= 3) con Binomial(10, 1/2)');
+	await expect(page.getByText('Una probabilidad', { exact: true })).toBeVisible();
+	await linea(page).press('Enter');
+	await expect(resultado(page)).toContainText('Unas 17 de cada 100 veces.');
+	await expect(resultado(page)).toContainText('0.171875');
+	await expect(resultado(page).getByRole('img')).toBeVisible();
+	await resultado(page).getByRole('button', { name: 'Comprobar' }).click();
+	await expect(resultado(page)).toContainText('Comprobado.');
+	await cabe(page);
+
+	// Al elegir, se escribe un ejemplo, y los botones proponen números suyos.
+	const x = zona(page, 'X');
+	await page.getByLabel('Cómo sale X').selectOption({ label: 'Normal: la campana' });
+	await expect(formula(page, 'X')).toHaveValue('Normal(170, 8)');
+	await expect(boton(x, 'Como mucho 178')).toBeVisible();
+	await expect(boton(x, 'Justo 178')).toHaveAttribute('aria-disabled', 'true');
+	await boton(x, 'Como mucho 178').click();
+	await expect(resultado(page)).toContainText('X.cdf(178)');
+	await expect(resultado(page)).toContainText('Unas 84 de cada 100 veces.');
+
+	await formula(page, 'X').fill('1: 0,2; 2: 0,5');
+	await expect(x).toContainText('suman 0.7');
+});
+
 test('cada cuenta es un bloque de un cuaderno del laboratorio', async ({ page }) => {
 	await abrir(page);
 	await boton(zona(page, 'A'), 'Determinante').click();
@@ -467,5 +530,9 @@ test('la calculadora es accesible @telefono', async ({ page }) => {
 	await page.getByRole('button', { name: 'Números', exact: true }).click();
 	await boton(zona(page, 'a'), 'Divisores').click();
 	await expect(resultado(page)).toContainText('Son 24');
+	await revisar();
+	await page.getByRole('button', { name: 'Probabilidad', exact: true }).click();
+	await boton(zona(page, 'X'), 'Ver todo').click();
+	await expect(resultado(page).getByRole('img')).toBeVisible();
 	await revisar();
 });

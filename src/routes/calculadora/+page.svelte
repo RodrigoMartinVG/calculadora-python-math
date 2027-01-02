@@ -6,6 +6,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { almacen } from '#lib/almacen.svelte.ts';
+	import { CLASES, TABLA } from '#lib/calculadora/azar.ts';
 	import Botones from '#lib/calculadora/Botones.svelte';
 	import { AREAS, leerDatos, leerMatriz, rotulo, type Area } from '#lib/calculadora/calcular.ts';
 	import { calculadora, intentar } from '#lib/calculadora/calculadora.svelte.ts';
@@ -14,7 +15,7 @@
 	import Escrita from '#lib/calculadora/Escrita.svelte';
 	import Buscadas from '#lib/calculadora/Buscadas.svelte';
 	import { Escritor, latex, latexDe } from '#lib/calculadora/escribir.ts';
-	import type { Operacion } from '#lib/calculadora/operacion.ts';
+	import { enumerar, type Operacion } from '#lib/calculadora/operacion.ts';
 	import Linea from '#lib/calculadora/Linea.svelte';
 	import Resultado from '#lib/calculadora/Resultado.svelte';
 	import Menu from '#lib/componentes/Menu.svelte';
@@ -39,10 +40,12 @@
 
 	/** Cómo se ve y cómo queda en Python lo que se ha escrito. */
 	const entenderDato = (nombre: string) =>
-		intentar(() => {
+		intentar((): { latex: string; python?: string; dice?: string; clase?: string } => {
 			const texto = calculadora.formula(nombre);
-			if (!texto.trim()) return { latex: '', python: '' };
-			const { formulas, ecuaciones } = leerDatos(area, { [nombre]: texto }, '');
+			if (!texto.trim()) return { latex: '' };
+			const { formulas, ecuaciones, listas, azares } = leerDatos(area, { [nombre]: texto }, '');
+			const [propio] = [...listas, ...azares];
+			if (propio) return { latex: propio.latex, dice: propio.dice, clase: azares[0]?.clase };
 			const [suya] = ecuaciones;
 			if (!suya) {
 				const { nodo } = formulas[0]!;
@@ -70,7 +73,7 @@
 	<title>Calculadora</title>
 	<meta
 		name="description"
-		content="Calcula como en papel con fórmulas, ecuaciones, matrices y números: el resultado exacto, su decimal y el código de Python que lo da."
+		content="Calcula como en papel con fórmulas, ecuaciones, matrices, números, datos y probabilidad: el resultado exacto, su decimal y el código de Python que lo da."
 	/>
 </svelte:head>
 
@@ -99,7 +102,7 @@
 			borra algún archivo grande del laboratorio.
 		</p>
 	{/if}
-	<div class="datos">
+	<div class="escritos">
 		{#each NOMBRES as nombre (nombre)}
 			<section class="pieza dato" aria-label={rotulo(nombre)}>
 				{#if area === 'matrices'}
@@ -116,6 +119,17 @@
 						</h2>
 						{#if area === 'ecuaciones'}
 							<Buscadas {nombre} {letras} />
+						{:else if area === 'probabilidad'}
+							<select
+								value={suya.bien?.clase ?? ''}
+								aria-label="Cómo sale {nombre}"
+								onchange={({ currentTarget }) => calculadora.ponerOtra(nombre, currentTarget.value)}
+							>
+								{#if !suya.bien?.clase}<option value="" disabled>Elige cómo sale</option>{/if}
+								{#each [...CLASES, TABLA] as { nombre: clase, elegir, ejemplo } (clase)}
+									<option value={clase === suya.bien?.clase ? clase : ejemplo}>{elegir}</option>
+								{/each}
+							</select>
 						{:else if letras.length > 1}
 							<label>
 								respecto de
@@ -135,8 +149,11 @@
 							texto={calculadora.formula(nombre)}
 							alEscribir={(texto) => calculadora.ponerFormula(nombre, texto)}
 							alAceptar={() => calculadora.hacer(primera, [nombre])}
+							alPegar={(texto) => calculadora.pegarEnLinea(texto)}
 							ejemplo={AREAS[area].ejemplo}
-							{...suya.bien}
+							latex={suya.bien?.latex}
+							python={suya.bien?.python}
+							dice={suya.bien?.dice}
 							fallo={suya.fallo}
 						>
 							<button
@@ -162,7 +179,7 @@
 					nombres={[...NOMBRES]}
 				/>{/key}
 			<button type="button" class="discreto cambiar" onclick={() => calculadora.intercambiar()}>
-				<ArrowLeftRight />Cambiar {area === 'ecuaciones' ? 'las dos' : NOMBRES.join(' y ')} de sitio
+				<ArrowLeftRight />Cambiar {area === 'ecuaciones' ? 'las dos' : enumerar([...NOMBRES])} de sitio
 			</button>
 		</section>
 	</div>
@@ -259,7 +276,7 @@
 		border-color: var(--linea);
 	}
 	/* Lo que se hace con los dos va entre ellos. */
-	.datos {
+	.escritos {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) 11.5rem minmax(0, 1fr);
 		gap: 1rem;
@@ -294,7 +311,12 @@
 		gap: 0.5rem;
 		align-items: center;
 	}
-	label select {
+	.cabecera > select {
+		font-family: var(--letra);
+		min-width: 0;
+		max-width: 17rem;
+	}
+	.cabecera select {
 		min-height: 1.75rem;
 		padding: 0 0.35rem;
 		font-size: 0.875rem;
@@ -357,7 +379,7 @@
 			flex-basis: 100%;
 			margin-left: 0;
 		}
-		.datos {
+		.escritos {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
 		}
 		.dato:nth-child(2) {
@@ -379,7 +401,7 @@
 			padding: 0 0.5rem;
 			font-size: 0.9375rem;
 		}
-		.datos {
+		.escritos {
 			grid-template-columns: minmax(0, 1fr);
 		}
 		.dato:nth-child(2) {

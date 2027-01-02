@@ -31,7 +31,7 @@
 	}
 	const entero = (operacion: Operacion) =>
 		operacion.campos &&
-		conCampos(operacion, ({ id, de }) => calculadora.campo(lado, operacion.id, id, de));
+		conCampos(operacion, (campo) => calculadora.campo(nombres, operacion.id, campo));
 	/** Lleva la vista al botón que se buscó. */
 	async function enseñar(boton: HTMLElement) {
 		await tick(); // la ventana de buscar, al cerrarse, devuelve el cursor a donde estaba
@@ -54,16 +54,17 @@
 		>
 			{operacion.texto}
 		</button>
-		{#each operacion.campos ?? [] as { id, antes, de } (id)}
+		{#each operacion.campos ?? [] as campo (campo.id)}
+			{const { id, antes } = $derived(campo)}
+			{const escrito = $derived(calculadora.campo(nombres, operacion.id, campo))}
 			<label>
 				{antes}
 				<input
-					value={calculadora.campo(lado, operacion.id, id, de)}
+					value={escrito}
 					oninput={({ currentTarget }) =>
 						calculadora.ponerCampo(lado, operacion.id, id, currentTarget.value)}
 					onkeydown={({ key }) => key === 'Enter' && pulsar(operacion)}
-					style:width="calc({Math.max(1, calculadora.campo(lado, operacion.id, id, de).length)}ch +
-					1rem)"
+					style:width="calc({Math.max(1, escrito.length)}ch + 1rem)"
 					aria-label="{operacion.texto} {antes}"
 					autocomplete="off"
 					autocapitalize="off"

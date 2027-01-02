@@ -411,6 +411,9 @@ def mirar(antes, expresion):
         return {"valor": None, "forma": None, "error": explicar(fallo, None)}
     finally:
         random.setstate(azar)
+        # Lo que se dibuje al mirar no es del bloque siguiente.
+        if dibujar := sys.modules.get("_dibujar"):
+            dibujar.plt.close("all")
 
 
 def curva(codigo, nombre, desde, hasta, tramos):

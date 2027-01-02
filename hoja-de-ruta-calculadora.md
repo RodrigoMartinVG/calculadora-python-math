@@ -4,7 +4,7 @@ Qué falta para hacer cuentas cada día sin pensar en el código, y por dónde v
 
 **Última actualización:** 1 de enero de 2027
 
-**Avance: 8 de 10** · Sigue la C9. Cómo es cada cosa está en [docs/calculadora.md](docs/calculadora.md)
+**Avance: 9 de 10** · Sigue la C10. Cómo es cada cosa está en [docs/calculadora.md](docs/calculadora.md)
 
 ## Para qué
 
@@ -22,8 +22,9 @@ Una puerta nueva, **Calculadora**, al lado de Aprender, Laboratorio y Consulta. 
   Matrices ◀   │  5   3   │     A + B       │  0   1   │
   Números      └──────────┘     A x = B     └──────────┘
   Datos         Inversa                      Inversa
-  Conjuntos     Determinante                 Determinante
-  Redes         Rango …                      Rango …
+  Probabilidad  Determinante                 Determinante
+  Conjuntos     Rango …                      Rango …
+  Redes
                ─────────────────────────────────────────
                 A⁻¹ =  3  −1     A_inversa = Matrix(A).inv()
                       −5   2     Usar como A · Cómo se hace · Comprobar
@@ -91,7 +92,12 @@ Una puerta nueva, **Calculadora**, al lado de Aprender, Laboratorio y Consulta. 
   - [x] Funciones a trozos, escritas como se dicen: `x^2 si x < 0; x + 1 si no`
   - [x] Ecuaciones diferenciales con sus condiciones, también de segundo orden. Pasan de Fórmulas a Ecuaciones, que es donde se buscan
   - [x] Derivada implícita, y multiplicar muchos términos
-- [ ] **C9. Datos y probabilidad**
+- [x] **C9. Datos y probabilidad**
+  - [x] Datos: una lista o dos, con lo que siempre se mira de ellas, su recta y sus dibujos
+  - [x] Probabilidad: nueve formas de salir al azar, cuánto de probable es cada cosa, y simular
+  - [x] La línea entiende listas y preguntas como `P(X <= 3)`
+  - [x] Dos columnas de una hoja de cálculo se pegan de una vez, cada una en su sitio
+  - [x] Los botones proponen números que digan algo con los datos que hay
 - [ ] **C10. Conjuntos y Redes**
 
 ## Las operaciones
