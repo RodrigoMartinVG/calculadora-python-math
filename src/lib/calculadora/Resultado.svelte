@@ -15,7 +15,7 @@
 	import Segundos from '#lib/componentes/Segundos.svelte';
 	import { mesa } from '#lib/laboratorio.svelte.ts';
 	import { resaltar } from '#lib/resaltar.ts';
-	import { AREAS } from './calcular.ts';
+	import { AREAS, rotulo, type Area } from './calcular.ts';
 	import { calculadora } from './calculadora.svelte.ts';
 	import type { Cuenta } from './guardado.ts';
 	import type { Parte, Respuesta } from './operacion.ts';
@@ -58,16 +58,18 @@
 		return partes.flatMap((parte) => {
 			const dato = comoDato(parte);
 			if (!dato) return [];
+			const suyo = parte.nombre ? `${enLetra(parte.nombre)} como ` : 'Usar como ';
+			const enSuArea = (area: Area) =>
+				AREAS[area].nombres.map((nombre) => ({
+					texto: `${suyo}${rotulo(nombre)}`,
+					hacer: () => calculadora.usar(area, nombre, dato)
+				}));
+			if (parte.como) return enSuArea(parte.como);
 			const esNumero = 'formula' in dato && !/\p{L}/u.test(dato.formula.replaceAll('sqrt', ''));
 			if (esNumero && !/^(formulas|numeros)$/.test(cuenta.area)) return [];
-			const area =
-				'matriz' in dato ? 'matrices' : cuenta.area === 'numeros' ? 'numeros' : 'formulas';
-			const { nombres } = AREAS[area];
-			const suyo = parte.nombre ? `${enLetra(parte.nombre)} como ` : 'Usar como ';
-			return nombres.map((nombre) => ({
-				texto: `${suyo}${nombre}`,
-				hacer: () => calculadora.usar(area, nombre, dato)
-			}));
+			return enSuArea(
+				'matriz' in dato ? 'matrices' : cuenta.area === 'numeros' ? 'numeros' : 'formulas'
+			);
 		});
 	});
 	const copiar = (texto: string) => void navigator.clipboard.writeText(texto);
@@ -144,6 +146,36 @@
 	{#if suya.lista}<p class="lista">
 			{suya.lista.map((uno) => uno.replaceAll(' ', '\u00a0')).join('   ')}
 		</p>{/if}
+	{#if suya.tabla}
+		{const { cabeza, filas, formulas } = $derived(suya.tabla)}
+		<div class="tabla">
+			<table>
+				<thead>
+					<tr>
+						{#each cabeza as una, i (i)}
+							<th scope="col">
+								{#if formulas}
+									<span class="oculto">{una}</span>
+									<span aria-hidden="true"><Formula latex={formulas[i]!} /></span>
+								{:else}
+									{una}
+								{/if}
+							</th>
+						{/each}
+					</tr>
+				</thead>
+				<tbody>
+					{#each filas as fila, i (i)}
+						<tr>
+							{#each fila as casilla, j (j)}
+								<td class={{ no: casilla === 'F' }}>{casilla}</td>
+							{/each}
+						</tr>
+					{/each}
+				</tbody>
+			</table>
+		</div>
+	{/if}
 	{#each suya.notas as nota (nota)}<p class="nota">{nota}</p>{/each}
 {/snippet}
 {#snippet filas(suya: Respuesta | null)}
@@ -366,6 +398,17 @@
 	.nota {
 		max-width: 42rem;
 		font-size: 0.9375rem;
+	}
+	/* Una tabla de verdad puede tener 32 filas: bajas, y si no cabe a lo ancho, se desliza. */
+	.tabla {
+		margin-top: 0.75rem;
+		overflow-x: auto;
+	}
+	.tabla :is(th, td) {
+		padding-block: 0.3rem;
+	}
+	.tabla .no {
+		color: var(--gris);
 	}
 	/* «Ver todo»: a la izquierda, qué es; a la derecha, lo que da. */
 	dl {

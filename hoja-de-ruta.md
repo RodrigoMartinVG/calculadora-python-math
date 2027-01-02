@@ -2,7 +2,7 @@
 
 Qué está hecho, qué se está haciendo y qué viene. Cambia a medida que se avanza.
 
-**Última actualización:** 1 de enero de 2027
+**Última actualización:** 2 de enero de 2027
 
 ## Ahora
 
@@ -11,10 +11,10 @@ El recorrido de Aprender está escrito entero. Lo que sigue son otras dos cosas,
 | Hoja | Para qué | Avance |
 |---|---|---|
 | **Aprender**, en esta misma | Aprender a programar con 91 algoritmos | 91 de 91 fichas, por revisar |
-| [**La calculadora**](hoja-de-ruta-calculadora.md) | Tener un resultado sin buscar cómo se escribe | 9 de 10 |
+| [**La calculadora**](hoja-de-ruta-calculadora.md) | Tener un resultado sin buscar cómo se escribe | 10 de 10 |
 | [**El tour de Python**](hoja-de-ruta-tour.md) | Python desde cero, en bloques cortos | 8 de 8 |
 
-**En qué orden:** el tour ya está entero. Ahora crece la calculadora: ya tiene Ecuaciones, Números y una línea para todo, y sigue «Ver todo». Al terminar, un repaso a fondo de toda la web, como lo pediste: usarla entera, y corregir lo que falle o no se entienda.
+**En qué orden:** el tour y la calculadora ya están enteros. Sigue un repaso a fondo de toda la web, como lo pediste: usarla entera, y corregir lo que falle o no se entienda.
 
 - [x] [Entrega 39](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/52). **La portada y las hojas de ruta**
   - [x] Una hoja para la calculadora y otra para el tour, con su avance y cómo se usará cada pantalla
@@ -36,6 +36,7 @@ El recorrido de Aprender está escrito entero. Lo que sigue son otras dos cosas,
 - [x] [Entrega 53](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/66). **La calculadora: «Ver todo», «Comprobar» y «Cómo se hace».** Es la C7: lo que siempre se mira junto sale de una vez, cada resultado se rehace por otro camino y lleva a su ficha
 - [x] [Entrega 54](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/67). **La calculadora: vectores, trozos y ecuaciones con derivadas.** Es la C8: un vector trae sus botones, una función se escribe a trozos y `y'' + y = 0` se resuelve con sus condiciones
 - [x] [Entrega 55](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/68). **La calculadora: Datos y Probabilidad.** Es la C9: una lista de datos se mira entera, dos dan su recta, y `P(X <= 3)` se pregunta como en clase
+- [x] [Entrega 56](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/69). **La calculadora: Conjuntos y Redes.** Es la C10, y con ella se acaba: conjuntos, permutaciones, frases lógicas y redes, con sus dibujos
 
 ## Bloque 4. Simular y analizar
 

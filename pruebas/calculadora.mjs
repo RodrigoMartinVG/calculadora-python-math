@@ -73,7 +73,9 @@ for (const [escrito, esperado, escribir] of ESCRITAS) {
 console.log(`${ESCRITAS.length} formas de escribir`);
 
 const soloEste = process.argv[2];
-await python.loadPackage(['sympy', 'numpy', 'matplotlib'], { messageCallback: () => {} });
+await python.loadPackage(['sympy', 'numpy', 'matplotlib', 'networkx'], {
+	messageCallback: () => {}
+});
 python.runPython(
 	'import json, sys\nsys.path.insert(0, ".")\nimport cuaderno, sympy, numpy\ninicio = dict(cuaderno.ambiente)'
 );
@@ -94,7 +96,7 @@ const deWeb = {
 };
 
 const enFilas = (texto) => texto.split(';').map((fila) => fila.trim().split(/\s+/));
-const dicho = ({ frase, partes, lista, notas, filas = [] }) =>
+const dicho = ({ frase, partes, lista, tabla, notas, filas = [] }) =>
 	[
 		frase,
 		...partes.map((p) =>
@@ -108,6 +110,7 @@ const dicho = ({ frase, partes, lista, notas, filas = [] }) =>
 				.join(' ')
 		),
 		lista?.join(' '),
+		tabla && [tabla.cabeza, ...tabla.filas].map((fila) => fila.join(' ')).join(' / '),
 		...filas.map(({ que, respuesta }) => `[${que}] ${dicho(respuesta)}`),
 		// Con espacios corrientes: los que no se parten también lo son.
 		...notas.map((nota) => nota.replaceAll('\u00a0', ' '))
@@ -158,6 +161,7 @@ for (const { area, operacion: id, datos, campos = {}, buscar, da, sin, en } of C
 			);
 			if (parte.texto && !especial && !comoDato(parte))
 				throw new Error(`«${parte.texto}» no se puede usar como dato`);
+			if (parte.como) leerDatos(parte.como, { [AREAS[parte.como].nombres[0]]: parte.texto }, '');
 		}
 		const segundos = (performance.now() - empieza) / 1000;
 		// Cada resultado se comprueba por otro camino, si lo tiene: tiene que salir bien.

@@ -9,8 +9,8 @@ La misma en todas las áreas, para aprenderla una vez.
 | Zona | Pregunta | Qué hay |
 |---|---|---|
 | **La línea** | ¿Qué quiero calcular? | Una casilla para todo. Dice qué ha entendido y ofrece lo que se puede hacer |
-| **Las áreas** | ¿Con qué trabajo? | Las áreas: Fórmulas, Ecuaciones, Matrices, Números, Datos y Probabilidad. Las demás se añaden cuando están hechas, y mientras tanto no se anuncian |
-| **Los datos** | ¿Qué tengo? | Dos, siempre a la vista: `f` y `g`, dos ecuaciones, `A` y `B`, dos números, dos listas de datos o dos variables al azar. Cada uno en su pieza, con lo que se hace con él debajo |
+| **Las áreas** | ¿Con qué trabajo? | Fórmulas, Ecuaciones, Matrices, Números, Datos, Probabilidad, Conjuntos y Redes |
+| **Los datos** | ¿Qué tengo? | Dos, siempre a la vista: `f` y `g`, dos ecuaciones, `A` y `B`, dos números, dos listas de datos, dos variables al azar, dos conjuntos o dos redes. Cada uno en su pieza, con lo que se hace con él debajo |
 | **En medio** | ¿Qué hago con los dos? | Las cuentas que usan ambos, y cambiarlos de sitio |
 | **Debajo** | ¿Cuánto da? | Los resultados, el último arriba |
 
@@ -71,6 +71,10 @@ Como en papel, y solo aquí: lo que queda en el cuaderno es Python. Lee el texto
 | `y' = y`, `dy/dx = y`, `y'' + y = 0` | En Ecuaciones, una diferencial. La `y` es la función que se busca | `Eq(y.diff(x, 2) + y, 0)`, con `y = Function("y")(x)` |
 | `4; 8; 6`, `4 8 6`, `1,5; 2,5` | En Datos, una lista. Se puede pegar una columna de una hoja de cálculo. Si son dos, van a `x` y a `y` | `[4, 8, 6]` |
 | `Normal(170, 8)`, `X ~ Binomial(10, 1/2)`, `1: 0,2; 2: 0,5; 3: 0,3` | En Probabilidad, cómo sale algo al azar. Lo último es una tabla: cada valor y su probabilidad | `NormalDist(170, 8)`, o una función `P(k)` |
+| `{1, 2, 3}`, `{a, b}`, `{1, 2, ..., 10}` | En Conjuntos, un conjunto. Van números, palabras o parejas | `{1, 2, 3}`, `{"a", "b"}`, `set(range(1, 11))` |
+| `(1 3 2)(4 5)`, `[3, 1, 2]` | En Conjuntos, una permutación: por sus ciclos, o a dónde va cada uno | `{1: 3, 2: 1, 3: 2, 4: 5, 5: 4}` |
+| `p y q -> r`, `no (p o q)`, `p ∧ ¬q` | En Conjuntos, una frase lógica | `not (p and q) or r` |
+| `a-b, b-c, c-a`, `a-b: 3`, `a->b` | En Redes, las líneas de una red. Pueden llevar un número, o una flecha | `nx.Graph([("a", "b"), …])` |
 | `y(0) = 1; y'(0) = 0` | Detrás de una diferencial, de dónde sale | `{y.subs(x, 0): 1, y.diff(x).subs(x, 0): 0}` |
 
 - **Se ve qué se ha entendido** mientras se escribe: la fórmula como en un libro y, al lado, cómo queda en Python. `sympy` lee `sen x` como e·n·s·x y no avisa.
@@ -250,6 +254,35 @@ Dos variables al azar, `X` e `Y`. Se escribe cómo es cada una, o se elige de un
 - **Simular da algo distinto cada vez,** y al lado va lo que tenía que salir.
 - **La suma de dos sale exacta si se pueden contar sus valores,** o si son dos normales. Si no, se tira 100 000 veces y se dice.
 - **En las continuas, justo un número tiene probabilidad 0.** El botón lo dice, y pide un tramo.
+
+### Conjuntos
+
+Dos cosas, `A` y `B`. Cada una es un conjunto, una permutación o una frase lógica, y salen los botones de lo que sea. Van juntas porque son lo mismo de cerca: cosas que se cuentan y se combinan, sin aproximar nada.
+
+| | Con una | Con las dos |
+|---|---|---|
+| **Conjunto** | Ver todo, subconjuntos, los de `k`, ordenarlo, partirlo, ¿está dentro?, y si son parejas, como relación | Unión, intersección, diferencia, lo que no comparten, producto, compararlos, dibujarlos |
+| **Permutación** | Ver todo, ciclos, inversa, orden, signo, potencia | Componer, ¿da igual el orden? |
+| **Frase lógica** | Tabla de verdad, simplificar, negar, en yes de oes, en oes de yes | ¿Dicen lo mismo?, ¿de A sale B?, las dos en una tabla |
+
+- **Con los conjuntos de Python,** y `itertools` para contar. Solo hace falta `sympy` para simplificar una frase.
+- **Las letras sueltas son cosas, y no números:** en `{a, e, i}` la `e` no vale 2,718.
+- **Dos ciclos seguidos se aplican de derecha a izquierda,** y `A ∘ B` es primero B. Se dice en el resultado, porque hay libros que lo hacen al revés.
+- **Una lista que no cabe no se hace:** se dice cuántos serían. Los subconjuntos de 20 cosas son más de un millón.
+
+### Redes
+
+Dos redes, `G` y `H`. Se escriben sus líneas: `a-b, b-c`. Con `networkx`.
+
+| | A la vista | En «Más» |
+|---|---|---|
+| **Con una** | Ver todo, dibujar, camino más corto de `a` a `b`, distancias desde `a`, trozos sueltos, colorear | Cuántas líneas tiene cada punto, vueltas, unirlo todo con lo mínimo, recorrer en anchura o en profundidad, pasar una vez por cada línea, qué la parte en dos, poner en orden, grupos de ida y vuelta, matriz |
+| **Con las dos** | ¿Son la misma?, juntarlas, en qué se diferencian, dibujarlas | |
+
+- **Se dice «puntos» y «líneas»,** como en Aprender. En la búsqueda valen también vértices, nodos y aristas.
+- **El resultado se ve en la red:** el camino va pintado, y los colores son los que salen.
+- **El dibujo es siempre el mismo para la misma red.** `networkx` coloca los puntos al azar, y se le da una semilla.
+- **Colorear con lo mínimo puede no acabar.** Se da una buena forma, y se dice si se sabe que con menos no se puede.
 
 ## Lo que se deja fuera
 

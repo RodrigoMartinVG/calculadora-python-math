@@ -25,8 +25,8 @@ def leer(valor):
         valor = sympy.Matrix(valor.tolist()) if valor.ndim == 2 else valor.tolist()
     elif numpy and isinstance(valor, numpy.generic):
         valor = valor.item()
-    if isinstance(valor, (sympy.FiniteSet, set)):
-        valor = ordenados(valor)
+    if isinstance(valor, (sympy.FiniteSet, set, frozenset)):
+        return {"varios": [leer(uno) for uno in ordenados(valor, sympy)], "conjunto": True}
     if isinstance(valor, (list, tuple, sympy.Tuple)):
         return {"varios": [leer(uno) for uno in valor]}
     if valor is None or isinstance(valor, (bool, str)):
@@ -121,11 +121,21 @@ def es_entero(uno):
     return all(parte.is_Integer for parte in uno.as_real_imag())
 
 
-def ordenados(conjunto):
-    """De menor a mayor, si son números reales."""
-    if all(uno.is_number and uno.is_real for uno in conjunto):
-        return sorted(conjunto, key=lambda uno: uno.evalf())
-    return list(conjunto)
+def ordenados(conjunto, sympy):
+    """Los números, de menor a mayor; después, las palabras, y al final, lo que tiene partes."""
+
+    def sitio(uno):
+        if isinstance(uno, str):
+            return 1, uno
+        if isinstance(uno, (tuple, frozenset)):
+            partes = [sitio(otro) for otro in uno]
+            return 2, len(partes), sorted(partes) if isinstance(uno, frozenset) else partes
+        return 0, sympy.sympify(uno).evalf()
+
+    try:
+        return sorted(conjunto, key=sitio)
+    except TypeError:
+        return list(conjunto)  # con letras o números complejos no hay orden
 
 
 def tiene_decimal(uno, sympy):

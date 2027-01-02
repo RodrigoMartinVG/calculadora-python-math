@@ -76,6 +76,27 @@ export const FICHAS: Partial<Record<Area, Record<string, string>>> = {
 		simular: 'monte-carlo',
 		mayor: 'monte-carlo',
 		justo: 'factorial-y-conteo'
+	},
+	conjuntos: {
+		union: 'operaciones-con-conjuntos',
+		interseccion: 'operaciones-con-conjuntos',
+		diferencia: 'operaciones-con-conjuntos',
+		simetrica: 'operaciones-con-conjuntos',
+		comparar: 'operaciones-con-conjuntos',
+		subconjuntos: 'generar-subconjuntos',
+		de_k: 'generar-subconjuntos',
+		ordenaciones: 'generar-permutaciones',
+		relacion: 'relaciones'
+	},
+	redes: {
+		dibujar: 'representar-un-grafo',
+		matriz: 'representar-un-grafo',
+		grados: 'representar-un-grafo',
+		camino: 'recorrido-en-anchura',
+		distancias: 'recorrido-en-anchura',
+		anchura: 'recorrido-en-anchura',
+		profundidad: 'recorrido-en-profundidad',
+		trozos: 'componentes-conexas'
 	}
 };
 
@@ -107,6 +128,9 @@ export function fichaDe(area: Area, operacion: string, datos: Datos) {
 	// Contar de cuántas formas puede salir es cosa de estas dos.
 	if (id === 'factorial-y-conteo' && area === 'probabilidad')
 		return /^(Binomial|Hiper)/.test(datos.azares[0]!.clase) ? id : null;
+	// Con números en las líneas, el más corto no es el que tiene menos.
+	if (/^(camino|distancias)$/.test(operacion) && datos.redes[0]?.numeros)
+		return datos.redes[0].uniones.some(({ mide }) => mide?.startsWith('-')) ? null : 'dijkstra';
 	if (area !== 'ecuaciones') return id;
 	const relaciones = datos.ecuaciones.flatMap((una) => una.relaciones);
 	if (laFuncion(relaciones)) return FICHAS.ecuaciones!.diferencial!;

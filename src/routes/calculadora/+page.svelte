@@ -10,12 +10,13 @@
 	import Botones from '#lib/calculadora/Botones.svelte';
 	import { AREAS, leerDatos, leerMatriz, rotulo, type Area } from '#lib/calculadora/calcular.ts';
 	import { calculadora, intentar } from '#lib/calculadora/calculadora.svelte.ts';
+	import { COSAS } from '#lib/calculadora/conjuntos.ts';
 	import Casillas from '#lib/calculadora/Casillas.svelte';
 	import ComoSeEscribe from '#lib/calculadora/ComoSeEscribe.svelte';
 	import Escrita from '#lib/calculadora/Escrita.svelte';
 	import Buscadas from '#lib/calculadora/Buscadas.svelte';
 	import { Escritor, latex, latexDe } from '#lib/calculadora/escribir.ts';
-	import { enumerar, type Operacion } from '#lib/calculadora/operacion.ts';
+	import { enumerar, type Clase, type Operacion } from '#lib/calculadora/operacion.ts';
 	import Linea from '#lib/calculadora/Linea.svelte';
 	import Resultado from '#lib/calculadora/Resultado.svelte';
 	import Menu from '#lib/componentes/Menu.svelte';
@@ -31,20 +32,26 @@
 	const area = $derived(calculadora.area);
 	const NOMBRES = $derived<readonly string[]>(AREAS[area].nombres);
 	const uno = $derived(NOMBRES[0]!);
-	/** La primera de cada área la hace el botón que está al lado de lo que se escribe. */
-	const primera = $derived<Operacion>(AREAS[area].CON_UNA[0]!);
-	const conUna = $derived<Operacion[]>(AREAS[area].CON_UNA.slice(area === 'matrices' ? 0 : 1));
 	/** Las que tienen sentido con lo que hay: con un vector, las suyas. */
 	const sirven = (operaciones: Operacion[], nombres: readonly string[]) =>
 		operaciones.filter((una) => calculadora.seEnseña(una, nombres));
+	/** Con un dato. La primera la hace el botón que está al lado de lo que se escribe. */
+	const conUna = (nombre: string) => {
+		const [primera, ...demas] = sirven(AREAS[area].CON_UNA, [nombre]);
+		return { primera: primera!, demas: area === 'matrices' ? [primera!, ...demas] : demas };
+	};
 
 	/** Cómo se ve y cómo queda en Python lo que se ha escrito. */
 	const entenderDato = (nombre: string) =>
 		intentar((): { latex: string; python?: string; dice?: string; clase?: string } => {
 			const texto = calculadora.formula(nombre);
 			if (!texto.trim()) return { latex: '' };
-			const { formulas, ecuaciones, listas, azares } = leerDatos(area, { [nombre]: texto }, '');
-			const [propio] = [...listas, ...azares];
+			const { formulas, ecuaciones, listas, azares, conjuntos, redes } = leerDatos(
+				area,
+				{ [nombre]: texto },
+				''
+			);
+			const [propio] = [...listas, ...azares, ...conjuntos, ...redes];
 			if (propio) return { latex: propio.latex, dice: propio.dice, clase: azares[0]?.clase };
 			const [suya] = ecuaciones;
 			if (!suya) {
@@ -73,7 +80,7 @@
 	<title>Calculadora</title>
 	<meta
 		name="description"
-		content="Calcula como en papel con fórmulas, ecuaciones, matrices, números, datos y probabilidad: el resultado exacto, su decimal y el código de Python que lo da."
+		content="Calcula como en papel con fórmulas, ecuaciones, matrices, números, datos, probabilidad, conjuntos y redes: el resultado exacto, su decimal y el código de Python que lo da."
 	/>
 </svelte:head>
 
@@ -104,6 +111,7 @@
 	{/if}
 	<div class="escritos">
 		{#each NOMBRES as nombre (nombre)}
+			{const { primera, demas } = $derived(conUna(nombre))}
 			<section class="pieza dato" aria-label={rotulo(nombre)}>
 				{#if area === 'matrices'}
 					<Casillas
@@ -128,6 +136,17 @@
 								{#if !suya.bien?.clase}<option value="" disabled>Elige cómo sale</option>{/if}
 								{#each [...CLASES, TABLA] as { nombre: clase, elegir, ejemplo } (clase)}
 									<option value={clase === suya.bien?.clase ? clase : ejemplo}>{elegir}</option>
+								{/each}
+							</select>
+						{:else if area === 'conjuntos'}
+							<select
+								value={calculadora.clase(nombre)}
+								aria-label="Qué es {rotulo(nombre)}"
+								onchange={({ currentTarget }) =>
+									calculadora.elegirClase(nombre, currentTarget.value as Clase)}
+							>
+								{#each COSAS as { clase, elegir } (clase)}
+									<option value={clase}>{elegir}</option>
 								{/each}
 							</select>
 						{:else if letras.length > 1}
@@ -168,7 +187,7 @@
 					</div>
 				{/if}
 				<div class="responde">
-					{#key area}<Botones operaciones={sirven(conUna, [nombre])} nombres={[nombre]} />{/key}
+					{#key area}<Botones operaciones={demas} nombres={[nombre]} />{/key}
 				</div>
 			</section>
 		{/each}
@@ -179,7 +198,9 @@
 					nombres={[...NOMBRES]}
 				/>{/key}
 			<button type="button" class="discreto cambiar" onclick={() => calculadora.intercambiar()}>
-				<ArrowLeftRight />Cambiar {area === 'ecuaciones' ? 'las dos' : enumerar([...NOMBRES])} de sitio
+				<ArrowLeftRight />Cambiar {area === 'ecuaciones'
+					? 'las dos'
+					: enumerar(NOMBRES.map(rotulo))} de sitio
 			</button>
 		</section>
 	</div>

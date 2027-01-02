@@ -67,7 +67,11 @@ export const EJEMPLOS: Record<string, string> = {
 	x: '4; 8; 6; 5; 3; 7; 9; 5',
 	y: '50; 71; 62; 58; 45; 66; 80; 60',
 	X: 'Binomial(10, 1/2)',
-	Y: 'Normal(5, 2)'
+	Y: 'Normal(5, 2)',
+	conjunto_A: '{1, 2, 3, 4}',
+	conjunto_B: '{3, 4, 5}',
+	G: 'a-b, b-c, c-a, c-d, d-e',
+	H: 'a-b, b-c, c-d, d-e, e-c'
 };
 export const alEmpezar = (): Calculos => ({
 	cuaderno: null,

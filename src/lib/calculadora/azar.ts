@@ -9,6 +9,7 @@ import {
 	parte,
 	textoDe,
 	trozos,
+	funcion,
 	type Campo,
 	type Datos,
 	type Lectura,
@@ -94,7 +95,6 @@ const probable = ({ n }: Leido, desde0 = true) =>
 		'Una probabilidad va de 0 a 1. Por ejemplo, 1/2, 0,3 o 30%.'
 	);
 /** `def P(k):`, con las dos líneas en blanco de siempre. */
-const funcion = (cabeza: string, da: string) => `\n\ndef ${cabeza}:\n    return ${da}\n\n`;
 const CASI = '  # puede salir más, pero casi nunca';
 
 export const CLASES: Clase[] = [

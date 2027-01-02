@@ -23,7 +23,7 @@ const cabe = async (page: Page) =>
 		await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
 	).toBeLessThanOrEqual(0);
 
-type Area = 'Fórmulas' | 'Ecuaciones' | 'Números' | 'Datos' | 'Probabilidad';
+type Area = 'Fórmulas' | 'Ecuaciones' | 'Números' | 'Datos' | 'Probabilidad' | 'Conjuntos';
 async function abrir(page: Page, area?: Area) {
 	await page.goto('calculadora');
 	if (area) await page.getByRole('button', { name: area, exact: true }).click();
@@ -379,6 +379,48 @@ test('una probabilidad se pregunta como en clase, o se elige @telefono', async (
 	await expect(x).toContainText('suman 0.7');
 });
 
+test('los conjuntos se juntan y se dibujan, y una frase tiene su tabla @telefono', async ({
+	page
+}) => {
+	await abrir(page, 'Conjuntos');
+	await formula(page, 'A').fill('{1, 2, 3}');
+	await boton(page.getByRole('main'), 'Unión').click();
+	await expect(resultado(page)).toContainText('Son 5.');
+	await expect(resultado(page)).toContainText('A | B');
+	await resultado(page).getByRole('button', { name: 'Usar como A' }).click();
+	await expect(formula(page, 'A')).toHaveValue('{1, 2, 3, 4, 5}');
+	// Al elegir otra cosa salen sus botones, y al volver sigue lo que había.
+	await page.getByLabel('Qué es A').selectOption({ label: 'Una frase lógica' });
+	await expect(boton(zona(page, 'A'), 'Subconjuntos')).toHaveCount(0);
+	await boton(zona(page, 'A'), 'Tabla de verdad').click();
+	await expect(resultado(page).getByRole('row')).toHaveCount(9);
+	await cabe(page);
+	await page.getByLabel('Qué es A').selectOption({ label: 'Un conjunto' });
+	await expect(formula(page, 'A')).toHaveValue('{1, 2, 3, 4, 5}');
+	// La línea también lo entiende.
+	await linea(page).fill('inversa de (1 3 2)(4 5)');
+	await linea(page).press('Enter');
+	await expect(resultado(page)).toContainText('(123)(45)');
+	await expect(page.getByLabel('Qué es A')).toHaveValue('permutacion');
+});
+
+test('en una red se busca el camino más corto, y se ve pintado @telefono', async ({ page }) => {
+	await abrir(page);
+	await linea(page).fill('camino más corto de Lugo a Porto en Lugo-Vigo: 90, Vigo-Porto: 150');
+	await linea(page).press('Enter');
+	await expect(resultado(page).getByRole('img')).toBeVisible();
+	await expect(resultado(page)).toContainText('En total mide 240, con 2 líneas.');
+	await cabe(page);
+	await resultado(page).getByRole('button', { name: 'Comprobar' }).click();
+	await expect(resultado(page)).toContainText('Comprobado.');
+	// El botón propone puntos de la red que hay escrita.
+	await formula(page, 'G').fill('a-b, b-c, c-d');
+	await boton(zona(page, 'G'), 'Camino más corto de a a d').click();
+	await expect(resultado(page)).toContainText('Camino más corto de a a d');
+	await boton(page.getByRole('main'), '¿Son la misma?').click();
+	await expect(resultado(page)).toContainText('No: G tiene 4 puntos, y H, 5.');
+});
+
 test('cada cuenta es un bloque de un cuaderno del laboratorio', async ({ page }) => {
 	await abrir(page);
 	await boton(zona(page, 'A'), 'Determinante').click();
@@ -533,6 +575,14 @@ test('la calculadora es accesible @telefono', async ({ page }) => {
 	await revisar();
 	await page.getByRole('button', { name: 'Probabilidad', exact: true }).click();
 	await boton(zona(page, 'X'), 'Ver todo').click();
+	await expect(resultado(page).getByRole('img')).toBeVisible();
+	await revisar();
+	await linea(page).fill('tabla de verdad de p y q -> r');
+	await linea(page).press('Enter');
+	await expect(resultado(page).getByRole('table')).toBeVisible();
+	await revisar();
+	await page.getByRole('button', { name: 'Redes', exact: true }).click();
+	await boton(zona(page, 'G'), 'Colorear').click();
 	await expect(resultado(page).getByRole('img')).toBeVisible();
 	await revisar();
 });

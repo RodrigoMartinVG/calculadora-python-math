@@ -3,8 +3,10 @@
  * decimales. Donde el otro camino no dice nada nuevo, no hay.
  */
 import type { Area } from './calcular.ts';
+import type { Conjunto } from './conjuntos.ts';
 import { enPython } from './datos.ts';
 import { Escritor, latex, variable } from './escribir.ts';
+import { enSympy, type FraseLogica } from './logica.ts';
 import { enumerar, esCuadrada, type Codigo, type Datos, type Respuesta } from './operacion.ts';
 import { ladosDe, laFuncion, letras, todos, type Nodo } from './papel.ts';
 import { valor } from './numeros.ts';
@@ -823,13 +825,301 @@ const DE_PROBABILIDAD: Record<string, Comprobar> = {
 	mayor: tirandoLasDos('bool(abs((salen_X > salen_Y).mean() - float(resultado[0])) < 0.01)')
 };
 
+/* ---------- Conjuntos ---------- */
+
+const diciendo =
+	(dice: string, linea: string, trae: string[] = [], antes: string[] = []): Comprobar =>
+	() => ({ dice, codigo: { trae, lineas: [...antes, linea] } });
+const PERMUTACION = ['from sympy.combinatorics import Permutation'];
+const DESDE_0 = (nombre: string) => `Permutation([${nombre}[x] - 1 for x in sorted(${nombre})])`;
+const CON_SYMPY = 'sympy, que las escribe desde el 0, da lo mismo.';
+/** Las dos dicen lo mismo, o lo contrario, caso por caso. */
+const casoPorCaso =
+	(signo: '==' | '!=', dice: string): Comprobar =>
+	({ datos }) => {
+		const { letras: suyas } = datos.conjuntos[0] as FraseLogica;
+		const nombres = suyas.map((letra) => letra.toLowerCase());
+		return {
+			dice,
+			codigo: {
+				trae: ['from itertools import product'],
+				lineas: [
+					`letras = [${nombres.join(', ')}]`,
+					`casos = [dict(zip(letras, caso)) for caso in product([True, False], repeat=${nombres.length})]`,
+					`all(formula.subs(caso) ${signo} resultado.subs(caso) for caso in casos)`
+				]
+			}
+		};
+	};
+/** `sympy` busca un caso que falle sin probarlos todos. */
+const sinProbarlos =
+	(une: 'Equivalent' | 'Implies'): Comprobar =>
+	({ datos }) => {
+		const usa = new Set(['satisfiable', 'symbols', une]);
+		const suyas = datos.conjuntos as FraseLogica[];
+		const letrasDeTodas = [...new Set(suyas.flatMap((una) => una.letras))]
+			.map((letra) => letra.toLowerCase())
+			.sort();
+		const [a, b] = suyas.map(({ nodo }) => enSympy(nodo, usa)) as [string, string];
+		return {
+			dice: 'sympy, que busca un fallo sin probar todos los casos, llega a lo mismo.',
+			codigo: {
+				de: [...usa],
+				lineas: [
+					`${letrasDeTodas.join(', ')} = symbols("${letrasDeTodas.join(' ')}")`,
+					`falla = satisfiable(~${une}(${a}, ${b}))`,
+					'bool(falla) == bool(resultado)'
+				]
+			}
+		};
+	};
+const sonConjuntos = ({ datos }: Hecha) =>
+	(datos.conjuntos as Conjunto[]).some(({ elementos }) => elementos.length > 0);
+const conAlgo =
+	(comprobar: Comprobar): Comprobar =>
+	(hecha) =>
+		sonConjuntos(hecha) ? comprobar(hecha) : null;
+const DE_CONJUNTOS: Record<string, Comprobar> = {
+	union: conAlgo(
+		diciendo(
+			'Las de A, más las de B, menos las que se contaron dos veces: salen las mismas.',
+			'len(resultado) == len(A) + len(B) - len(A & B)'
+		)
+	),
+	interseccion: conAlgo(
+		diciendo(
+			'Las de A, más las de B, menos las que hay en total: salen las mismas.',
+			'len(resultado) == len(A) + len(B) - len(A | B)'
+		)
+	),
+	diferencia: conAlgo(
+		diciendo(
+			'Con lo que comparten vuelve a salir A, y ninguna está en B.',
+			'resultado | (A & B) == A and not resultado & B'
+		)
+	),
+	simetrica: conAlgo(
+		diciendo('Es lo que hay en total menos lo que comparten.', 'resultado == (A | B) - (A & B)')
+	),
+	producto: conAlgo(
+		diciendo('Son tantas como las de A por las de B.', 'len(resultado) == len(A) * len(B)')
+	),
+	subconjuntos: ({ datos, respuesta }) =>
+		respuesta.lista
+			? {
+					dice: 'No hay ninguno repetido, y son 2 multiplicado por sí mismo tantas veces como cosas hay.',
+					codigo: {
+						lineas: [
+							'distintos = {frozenset(uno) for uno in resultado}',
+							`len(distintos) == len(resultado) == 2**len(${datos.conjuntos[0]!.nombre})`
+						]
+					}
+				}
+			: null,
+	de_k: ({ datos, respuesta }) =>
+		respuesta.lista
+			? {
+					dice: 'No hay ninguno repetido, y son los que da el número combinatorio.',
+					codigo: {
+						trae: ['from math import comb'],
+						lineas: [
+							'distintos = {frozenset(uno) for uno in resultado}',
+							`len(distintos) == len(resultado) == comb(len(${datos.conjuntos[0]!.nombre}), ${escribir(datos.campos.k!)})`
+						]
+					}
+				}
+			: null,
+	ordenaciones: ({ datos, respuesta }) =>
+		respuesta.lista
+			? {
+					dice: 'No hay ninguna repetida, y son las que da el factorial.',
+					codigo: {
+						trae: ['from math import factorial'],
+						lineas: [
+							`len(set(resultado)) == len(resultado) == factorial(len(${datos.conjuntos[0]!.nombre}))`
+						]
+					}
+				}
+			: null,
+	particiones: ({ datos, respuesta }) =>
+		respuesta.lista
+			? {
+					dice: 'En todas está cada cosa una sola vez, y son las que da el número de Bell.',
+					codigo: {
+						de: ['bell'],
+						lineas: [
+							`n = len(${datos.conjuntos[0]!.nombre})`,
+							`enteras = all(sum(map(len, grupos)) == n and set().union(*grupos) == ${datos.conjuntos[0]!.nombre} for grupos in resultado)`,
+							'enteras and len(resultado) == bell(n)'
+						]
+					}
+				}
+			: null,
+	inversa: ({ datos }) => ({
+		dice: 'Al hacer una y después la otra, todo vuelve a su sitio.',
+		codigo: {
+			lineas: [
+				`all(resultado[${datos.conjuntos[0]!.nombre}[x]] == x for x in ${datos.conjuntos[0]!.nombre})`
+			]
+		}
+	}),
+	orden: ({ datos }) => ({
+		dice: CON_SYMPY,
+		codigo: {
+			trae: PERMUTACION,
+			lineas: [`${DESDE_0(datos.conjuntos[0]!.nombre)}.order() == resultado`]
+		}
+	}),
+	signo: ({ datos }) => ({
+		dice: CON_SYMPY,
+		codigo: {
+			trae: PERMUTACION,
+			lineas: [`${DESDE_0(datos.conjuntos[0]!.nombre)}.signature() == resultado`]
+		}
+	}),
+	repetir: ({ datos }) => ({
+		dice: CON_SYMPY,
+		codigo: {
+			trae: PERMUTACION,
+			lineas: [
+				`${DESDE_0(datos.conjuntos[0]!.nombre)}**${escribir(datos.campos.k!)} == ${DESDE_0('resultado')}`
+			]
+		}
+	}),
+	componer: () => ({
+		dice: 'sympy, que las escribe desde el 0 y al revés, da lo mismo.',
+		codigo: {
+			trae: PERMUTACION,
+			lineas: [`${DESDE_0('B')} * ${DESDE_0('A')} == ${DESDE_0('resultado')}`]
+		}
+	}),
+	simplificar: casoPorCaso('==', 'Dicen lo mismo en todos los casos.'),
+	negar: casoPorCaso('!=', 'En todos los casos, una es verdad y la otra no.'),
+	conjuntiva: casoPorCaso('==', 'Dicen lo mismo en todos los casos.'),
+	disyuntiva: casoPorCaso('==', 'Dicen lo mismo en todos los casos.'),
+	equivalen: sinProbarlos('Equivalent'),
+	implica: sinProbarlos('Implies')
+};
+
+/* ---------- Redes ---------- */
+
+const red = (d: Datos) => d.redes[0]!;
+const DE_REDES: Record<string, Comprobar> = {
+	camino({ datos }) {
+		const { nombre, numeros, uniones } = red(datos);
+		// Mirar todos los caminos solo se puede si son pocos.
+		if (uniones.length > 20) return null;
+		const [a, b] = [datos.campos.a!, datos.campos.b!].map((uno) =>
+			uno.que === 'letra' && red(datos).puntos.every((suyo) => /^\d+$/.test(suyo))
+				? uno.nombre
+				: JSON.stringify(uno.que === 'letra' ? uno.nombre : '')
+		);
+		return {
+			dice: 'Mirando todos los caminos, uno por uno, no hay ninguno más corto.',
+			codigo: {
+				lineas: [
+					`todos = nx.all_simple_paths(${nombre}, ${a}, ${b})`,
+					...(numeros
+						? [
+								`miden = [nx.path_weight(${nombre}, uno, "weight") for uno in todos]`,
+								'abs(min(miden) - resultado[1]) < 1e-9'
+							]
+						: ['min(map(len, todos)) == len(resultado)'])
+				]
+			}
+		};
+	},
+	trozos: ({ datos }) => ({
+		dice: 'Está cada punto una vez, y ninguna línea va de un trozo a otro.',
+		codigo: {
+			lineas: [
+				'de = {punto: i for i, trozo in enumerate(resultado) for punto in trozo}',
+				`len(de) == sum(map(len, resultado)) == len(${red(datos).nombre}) and all(de[a] == de[b] for a, b in ${red(datos).nombre}.edges)`
+			]
+		}
+	}),
+	colores: ({ datos }) => ({
+		dice: 'Línea por línea, los dos puntos que une tienen colores distintos.',
+		codigo: {
+			lineas: [
+				'suyo = dict(resultado[0])',
+				`all(suyo[a] != suyo[b] for a, b in ${red(datos).nombre}.edges)`
+			]
+		}
+	}),
+	arbol: ({ datos }) => ({
+		dice: 'Con el otro algoritmo, el de Prim, mide lo mismo.',
+		codigo: {
+			lineas: [
+				`otro = nx.minimum_spanning_tree(${red(datos).nombre}, algorithm="prim")`,
+				`abs(otro.size(${red(datos).numeros ? '"weight"' : ''}) - resultado[1]) < 1e-9`
+			]
+		}
+	}),
+	euler: ({ datos }) => ({
+		dice: 'Al contar las líneas por las que pasa, están todas y cada una una vez.',
+		codigo: {
+			trae: ['from itertools import pairwise'],
+			lineas: [
+				red(datos).flechas
+					? 'pasa = list(pairwise(resultado))'
+					: 'pasa = [tuple(sorted(linea)) for linea in pairwise(resultado)]',
+				red(datos).flechas
+					? `sorted(pasa) == sorted(${red(datos).nombre}.edges)`
+					: `sorted(pasa) == sorted(tuple(sorted(linea)) for linea in ${red(datos).nombre}.edges)`
+			]
+		}
+	}),
+	parten: ({ datos }) => ({
+		dice: 'Al quitar cada uno y contar los trozos, hay más que antes. Con los demás, no.',
+		codigo: {
+			lineas: [
+				`antes = nx.number_connected_components(${red(datos).nombre})`,
+				'',
+				'',
+				'def parte(quitar, cual):',
+				`    resto = ${red(datos).nombre}.copy()`,
+				'    getattr(resto, quitar)(*cual)',
+				'    return nx.number_connected_components(resto) > antes',
+				'',
+				'',
+				`lineas = [uno for uno in ${red(datos).nombre}.edges if parte("remove_edge", uno)]`,
+				`puntos = [uno for uno in ${red(datos).nombre} if parte("remove_node", [uno])]`,
+				'len(lineas) == len(resultado[0]) and sorted(puntos) == resultado[1]'
+			]
+		}
+	}),
+	en_orden: ({ datos }) => ({
+		dice: 'Flecha por flecha, el primero va siempre antes que el segundo.',
+		codigo: {
+			lineas: [
+				`all(resultado.index(a) < resultado.index(b) for a, b in ${red(datos).nombre}.edges)`
+			]
+		}
+	}),
+	iguales: (hecha) =>
+		hecha.respuesta.tabla
+			? {
+					dice: 'Al cambiar los nombres de G salen las líneas de H, una por una.',
+					codigo: {
+						lineas: [
+							'otra = nx.relabel_nodes(G, dict(resultado))',
+							'nx.utils.edges_equal([(a, b) for a, b in otra.edges], [(a, b) for a, b in H.edges], directed=H.is_directed())'
+						]
+					}
+				}
+			: null
+};
+
 const COMPROBAR: Partial<Record<Area, Record<string, Comprobar>>> = {
 	formulas: DE_FORMULAS,
 	ecuaciones: DE_ECUACIONES,
 	matrices: DE_MATRICES,
 	numeros: DE_NUMEROS,
 	datos: DE_DATOS,
-	probabilidad: DE_PROBABILIDAD
+	probabilidad: DE_PROBABILIDAD,
+	conjuntos: DE_CONJUNTOS,
+	redes: DE_REDES
 };
 
 /* ---------- El programa que lo comprueba ---------- */
@@ -837,14 +1127,17 @@ const COMPROBAR: Partial<Record<Area, Record<string, Comprobar>>> = {
 /** Cómo se comprueba una cuenta, o null si no hay otro camino que diga algo nuevo. */
 export function pruebaDe(area: Area, operacion: string, hecha: Hecha): Prueba | null {
 	const { respuesta } = hecha;
-	if (!respuesta.partes.length && !respuesta.lista && !respuesta.frase) return null;
+	if (![respuesta.partes.length, respuesta.lista, respuesta.frase, respuesta.tabla].some(Boolean))
+		return null;
 	return respuesta.sin ? null : (COMPROBAR[area]?.[operacion]?.(hecha) ?? null);
 }
 /** El código de la cuenta, con lo que da guardado en una variable, y detrás las líneas que lo prueban. */
 export function codigoDePrueba(codigo: string, { codigo: suyo, nombre = 'resultado' }: Prueba) {
 	const lineas = codigo.split('\n');
-	const ultima = lineas.pop()!;
-	if (nombre) lineas.push(`${nombre} = ${ultima}`);
+	// Lo que da puede ocupar varias líneas, y entonces la última solo cierra.
+	const ultima = lineas.findLastIndex((linea) => /^[^\s\])}]/.test(linea));
+	if (nombre) lineas[ultima] = `${nombre} = ${lineas[ultima]}`;
+	else lineas.splice(ultima);
 	lineas[0] = lineas[0]!.replace('# ', '# Comprobar: ');
 	const faltan = (suyo.trae ?? []).filter((una) => !lineas.includes(una));
 	const i = lineas.findIndex((linea) => linea.startsWith('from sympy import '));

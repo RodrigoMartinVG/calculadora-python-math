@@ -9,7 +9,8 @@
 		'derivar x^2 sin x',
 		'2 1; 5 3',
 		'media de 4, 8 y 6',
-		'P(X <= 3) con Poisson(2)'
+		'P(X <= 3) con Poisson(2)',
+		'{1, 2} ∪ {2, 3}'
 	];
 	const id = $props.id();
 	let casilla: HTMLInputElement;

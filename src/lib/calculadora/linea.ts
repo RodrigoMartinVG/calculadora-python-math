@@ -8,10 +8,13 @@ import { alLado, leerAzar, pareceAzar } from './azar.ts';
 import { AREAS, leerDatos, type Area } from './calcular.ts';
 import { aNumero, enPartes } from './datos.ts';
 import { MAX_LADO } from './guardado.ts';
+import { leerFrase } from './logica.ts';
 import { enumerar, medidas, type Operacion } from './operacion.ts';
 import { PALABRAS, FUNCIONES } from './palabras.ts';
 import { esATrozos, Ilegible, laFuncion, leer, letras, partir } from './papel.ts';
 import { valor } from './numeros.ts';
+import { pareceCiclos } from './permutaciones.ts';
+import { pareceRed } from './redes.ts';
 
 /** Una de las cosas que puede ser lo escrito. */
 export interface Idea {
@@ -51,7 +54,19 @@ const OFRECE = {
 	azar: ['todo', 'como_mucho', 'al_menos', 'entre', 'percentil', 'simular'],
 	dosAzares: ['dibujar', 'suma', 'mayor'],
 	dosNumeros: ['mcd', 'resto', 'elegir', 'mayor'],
-	dosFunciones: ['iguales', 'dibujar_las_dos', 'producto', 'compuesta']
+	dosFunciones: ['iguales', 'dibujar_las_dos', 'producto', 'compuesta'],
+	conjunto: ['todo', 'subconjuntos', 'de_k', 'ordenaciones', 'particiones'],
+	permutacion: ['todo_permutacion', 'ciclos', 'inversa', 'orden', 'signo', 'repetir'],
+	frase: ['tabla', 'simplificar', 'negar', 'conjuntiva', 'disyuntiva'],
+	dosDeClase: {
+		conjunto: ['union', 'interseccion', 'diferencia', 'simetrica', 'producto', 'comparar'],
+		permutacion: ['componer', 'conmutan'],
+		frase: ['equivalen', 'implica', 'dos_tablas']
+	},
+	red: ['todo', 'camino', 'distancias', 'trozos', 'colores', 'vueltas'],
+	conNumeros: ['todo', 'camino', 'distancias', 'arbol', 'dibujar'],
+	conFlechas: ['todo', 'en_orden', 'camino', 'vueltas', 'ida_y_vuelta'],
+	dosRedes: ['iguales', 'juntarlas', 'comparar', 'dibujar_las_dos']
 };
 const conLetras = (suyas: string[]) => enumerar(suyas.map((letra) => letra.replace('_', '')));
 
@@ -241,6 +256,161 @@ function pregunta(texto: string): Entendida | null {
 }
 const cuantas = (n: number) => `${n} ${n === 1 ? 'casilla' : 'casillas'}`;
 
+/* Conjuntos, permutaciones y frases lógicas */
+
+function cosa(texto: string): Idea {
+	const escrito = { conjunto_A: texto.trim() };
+	const suya = leerDatos('conjuntos', escrito, '').conjuntos[0]!;
+	const deParejas = suya.clase === 'conjunto' && suya.elementos.every(({ de }) => de.length === 2);
+	return {
+		que: suya.dice.split('.')[0]!,
+		area: 'conjuntos',
+		escrito,
+		ofrece:
+			deParejas && suya.elementos.length ? ['relacion', ...OFRECE.conjunto] : OFRECE[suya.clase]
+	};
+}
+/** Lo que se pide al poner un signo entre dos. */
+const ENTRE_COSAS: [RegExp, string][] = [
+	[/[∪|]/, 'union'],
+	[/[∩&]/, 'interseccion'],
+	[/[-−\\∖]|menos/, 'diferencia'],
+	[/[△Δ^⊕]/, 'simetrica'],
+	[/[×x*]|por/, 'producto'],
+	[/[⊆⊂⊇⊃]|[=<>]/, 'comparar'],
+	[/[∘·]/, 'componer'],
+	[/[≡]/, 'equivalen']
+];
+function dosCosas(uno: string, signo: string, otro: string): Idea {
+	const escrito = { conjunto_A: uno.trim(), conjunto_B: otro.trim() };
+	const { clase } = leerDatos('conjuntos', escrito, '').conjuntos[0]!;
+	const suyas = OFRECE.dosDeClase[clase];
+	const pedida = ENTRE_COSAS.find(([cual]) => cual.test(signo))?.[1];
+	const idea = {
+		que: { conjunto: 'Dos conjuntos', permutacion: 'Dos permutaciones', frase: 'Dos frases' }[
+			clase
+		],
+		area: 'conjuntos' as const,
+		escrito,
+		ofrece: suyas
+	};
+	return pedida && suyas.includes(pedida) ? deOperacion(idea, pedida, {}).ideas[0]! : idea;
+}
+/** Con un signo que solo se usa en lógica. */
+const DE_FRASE =
+	/[∧∨¬↔⇔⊕⊻]|<[-=]+>|&&|(?<!\p{L})(?:and|or|not|xor|sii|entonces|implica)(?!\p{L})/iu;
+const FLECHA = /[-=]+>|→/;
+const seLee = (texto: string) => {
+	try {
+		return !!leerFrase(texto);
+	} catch {
+		return false;
+	}
+};
+/** «p y q», «no p», «p -> q». Con otras letras, «x y z» es un producto. */
+const esFrase = (texto: string) =>
+	seLee(texto) &&
+	(DE_FRASE.test(texto) ||
+		(!/(?<!\p{L})(?![p-t](?!\p{L})|[yov](?!\p{L})|no(?!\p{L}))\p{L}+/iu.test(texto) &&
+			(FLECHA.test(texto) || /[~!&|]|\s[yov]\s|(?<!\p{L})no\s/iu.test(texto))));
+function deCosas(texto: string): Entendida | null {
+	// «A = {1, 2}»: el nombre sobra.
+	const limpio = texto.trim().replace(/(^|[;,]\s*)\p{Lu}\s*=\s*(?=[{∅])/gu, '$1');
+	// 3 ∈ {1, 2, 3}, y cuántas tiene: |{1, 2, 3}|.
+	const [, suya, donde] =
+		/^(.+?)\s*(?:∈|(?<=\s)(?:in|en|está en)(?=\s))\s*(\{.*\}|∅)$/su.exec(limpio) ?? [];
+	if (suya && donde && !/^\p{L}{2,}\s/u.test(suya))
+		return deOperacion(cosa(donde), 'esta', { x: suya });
+	const entreBarras = /^\|\s*(\{.*\})\s*\|$/s.exec(limpio)?.[1];
+	if (entreBarras) return { ideas: [cosa(entreBarras)] };
+	// {1, 2} ∪ {2, 3}
+	if (/^[{∅]/.test(limpio)) {
+		const { trozos, signos } = partir(
+			limpio,
+			/\s*(?:<=|[∪∩|&\\∖△Δ^⊕×*⊆⊂⊇⊃=;]|[-−])\s*|\s+(?:[xye]|menos|por|con)\s+|,\s*(?=[{∅])|\s+(?=[{∅])/
+		);
+		if (trozos.length === 2 && trozos.every((uno) => /^\s*(?:\{.*\}|∅)\s*$/s.test(uno)))
+			return { ideas: [dosCosas(trozos[0]!, signos[0]!, trozos[1]!)] };
+		return { ideas: [cosa(limpio)] };
+	}
+	if (/^[AB]\s*[∪∩△∖\\⊆]\s*[AB]$/.test(limpio))
+		throw new Ilegible(
+			'A y B están en Conjuntos, con sus botones. O escribe aquí lo que tienen: {1, 2} ∪ {2, 3}.'
+		);
+	// (1 3 2)(4 5). Pero (2)(3) es un producto, y (1, 2) un punto.
+	const conHueco = /\(\s*\d+[\s,]+\d/;
+	if (/^\(.*\)$/s.test(limpio) && conHueco.test(limpio)) {
+		const { trozos, signos } = partir(limpio, /\s*[∘;]\s*|\s+[ye·]\s+|\s*·\s*/);
+		const sinComas = !limpio.includes(',');
+		if (trozos.length === 2 && sinComas && trozos.every(pareceCiclos))
+			return { ideas: [dosCosas(trozos[0]!, signos[0]!, trozos[1]!)] };
+		if (pareceCiclos(limpio)) {
+			if (/\)\s*\(/.test(limpio)) return { ideas: [cosa(limpio)] };
+			if (sinComas)
+				return {
+					ideas: [cosa(limpio), matriz(enFilas(limpio.slice(1, -1))[0]!.map((uno) => [uno]))],
+					duda: true
+				};
+		}
+	}
+	const iguales = partir(limpio, /\s*≡\s*/).trozos;
+	if (iguales.length === 2) return { ideas: [dosCosas(iguales[0]!, '≡', iguales[1]!)] };
+	const separadas = partir(limpio, /\s*;\s*/).trozos;
+	if (separadas.length === 2 && separadas.every(esFrase))
+		return { ideas: [dosCosas(separadas[0]!, ';', separadas[1]!)] };
+	if (esFrase(limpio) || (DE_FRASE.test(limpio) && !/\d/.test(limpio)))
+		return { ideas: [cosa(limpio)] };
+	return null;
+}
+
+/* Redes */
+
+function red(texto: string): Idea {
+	const escrito = { G: texto.trim() };
+	const suya = leerDatos('redes', escrito, '').redes[0]!;
+	return {
+		que: suya.dice.split(',')[0]!,
+		area: 'redes',
+		escrito,
+		ofrece: suya.flechas ? OFRECE.conFlechas : suya.numeros ? OFRECE.conNumeros : OFRECE.red
+	};
+}
+/** «camino de a a d en a-b, b-c, c-d». Los nombres pueden ser cualquier palabra. */
+const CAMINO =
+	/^(?:el\s+)?(?:camino|ruta|distancias?)(?:\s+m[aá]s\s+cort[oa])?\s+(?:de|desde|entre)\s+(.+?)(?:\s+(?:a|hasta|y)\s+(.+?))?\s+(?:en|por|con)\s+(.+)$/iu;
+function deRedes(texto: string): Entendida | null {
+	const limpio = texto.trim();
+	const [, a, b, suya] = CAMINO.exec(limpio) ?? [];
+	if (a && suya && pareceRed(suya))
+		return b
+			? deOperacion(red(suya), 'camino', { a, b })
+			: deOperacion(red(suya), 'distancias', { a });
+	const dos = limpio.split(/\s+y\s+/);
+	if (dos.length === 2 && dos.every(pareceRed)) {
+		const escrito = { G: dos[0]!, H: dos[1]! };
+		leerDatos('redes', escrito, '');
+		return { ideas: [{ que: 'Dos redes', area: 'redes', escrito, ofrece: OFRECE.dosRedes }] };
+	}
+	const deMatriz = /^matriz\s+(?:de\s+adyacencia\s+)?de\s+(.+)$/iu.exec(limpio)?.[1];
+	if (deMatriz && pareceRed(deMatriz)) return deOperacion(red(deMatriz), 'matriz', {});
+	// «grupos de a-b, b-c»: lo de delante no es el nombre de un punto.
+	if (!pareceRed(limpio) || /^\p{Ll}{2,}(?:\s+\p{Ll}+)*\s+de\s/u.test(limpio)) {
+		// a -> b puede ser una sola línea, o una frase.
+		if (!/^\p{L}\s*(?:->|→)\s*\p{L}$/u.test(limpio)) return null;
+		return { ideas: [red(limpio), cosa(limpio)], duda: true };
+	}
+	const suelta = red(limpio);
+	if (/[>→:]/.test(limpio)) return { ideas: [suelta] };
+	// «x-1, x-2» y «5-3, 4-2» son más bien dos cuentas; «a-b, b-c» y «1-2, 2-3», una red.
+	const puntos = leerDatos('redes', suelta.escrito, '').redes[0]!.puntos;
+	const trozos = limpio.split(/[;,]/);
+	const otras = trozos.length === 2 ? laQueValga(() => dos2(trozos)) : [];
+	const deNumeros = puntos.filter((uno) => /^\d/.test(uno)).length;
+	const sonCuentas = deNumeros === puntos.length ? puntos.length === 4 : deNumeros > 0;
+	return { ideas: sonCuentas && otras.length ? [...otras, suelta] : [suelta, ...otras] };
+}
+const dos2 = ([uno, otro]: string[]) => dos(uno!, otro!);
+
 function ecuacion(texto: string): Idea {
 	const { ecuaciones } = leerDatos('ecuaciones', { ecuacion_1: texto }, '');
 	const { relaciones } = ecuaciones[0]!;
@@ -406,6 +576,8 @@ function sinPalabras(escrito: string): Entendida {
 	// «2 + 3 =», como en una calculadora.
 	const texto = escrito.trim().replace(/^([^=<>≤≥≠]+[^=<>!≤≥≠\s])\s*=$/, '$1');
 	if (esATrozos(texto)) return { ideas: [una(texto)] };
+	const suya = deCosas(texto) ?? deRedes(texto);
+	if (suya) return suya;
 	const vectores = dosVectores(texto);
 	if (vectores) return { ideas: [vectores] };
 	const deProbabilidad = pregunta(texto);
@@ -478,7 +650,7 @@ function sinPalabras(escrito: string): Entendida {
 /* ---------- Con palabras: «derivar x^2» ---------- */
 
 const ENLACES = new Set(
-	`de del la las el los un una unos unas en es si que cual cuales cuanto cuantos cuantas como entre
+	`de del desde la las el los un una unos unas en es si que cual cuales cuanto cuantos cuantas como entre
 	con por al para son se y sobre calcular calcula calculo halla hallar dame funcion formula numero numeros
 	ecuacion ecuaciones matriz polinomio`.split(/\s+/)
 );
@@ -502,7 +674,8 @@ function separarPalabras(texto: string) {
 	const trozos = limpio.split(/\s+/);
 	const esPalabra = (trozo: string, sigue?: string) => {
 		const suyo = sinTildes(trozo);
-		if (!/^\p{L}{2,}$/u.test(trozo)) return false;
+		// El «no» de «no p» es parte de la frase.
+		if (!/^\p{L}{2,}$/u.test(trozo) || suyo === 'no') return false;
 		if (ENLACES.has(suyo)) return true;
 		// «mcd de 48 y 18» pide una operación. «sin x» es una función.
 		if (!(trozo in PALABRAS) || sigue === 'de') return true;
@@ -537,8 +710,9 @@ interface Forma {
 	pareja?: boolean;
 }
 function formasDe(medio: string): Forma[] {
-	// «ángulo entre (1, 0) y (1, 1)».
-	if (dosVectores(medio)) return [{ texto: medio, datos: [] }];
+	// «ángulo entre (1, 0) y (1, 1)», «unión de {1, 2} y {2, 3}», «negar p y q».
+	if (/^[{∅]/.test(medio) || esFrase(medio) || dosVectores(medio))
+		return [{ texto: medio, datos: [] }];
 	const formas: Forma[] = [];
 	const tramo = DE_A.exec(medio);
 	if (tramo) formas.push({ texto: tramo[1]!, datos: [tramo[2]!, tramo[3]!] });
@@ -557,7 +731,8 @@ const DIRECTAS: Record<string, string> = {
 	maximo: 'mayor',
 	max: 'mayor',
 	minimo: 'mayor',
-	min: 'mayor'
+	min: 'mayor',
+	partes: 'subconjuntos'
 };
 /**
  * Con pocas letras, una palabra parecida suele ser otra: «ma x» es m · a · x y no el principio de
@@ -609,6 +784,10 @@ function conPalabras(texto: string): Entendida | null {
 		const suya = sinPalabras(tanto[2]!).ideas.find(({ area }) => /datos|prob/.test(area));
 		if (suya) return deOperacion(suya, 'percentil', { p: tanto[1]! });
 	}
+	// «subconjuntos de 2 de {a, b, c}».
+	const deTantos = /^(\d+)\s+(?:cosas\s+)?(?:de|en)\s+(\{.*\})$/s.exec(medio);
+	if (deTantos && /^(subconjuntos?|combinaciones|grupos)/i.test(pide))
+		return deOperacion(cosa(deTantos[2]!), 'de_k', { k: deTantos[1]! });
 	for (const { texto: suyo, datos, pareja } of formasDe(medio)) {
 		let entendida: Entendida;
 		try {
@@ -638,11 +817,13 @@ function conPalabras(texto: string): Entendida | null {
 		const halladas = ideas.flatMap((idea) => {
 			const { CON_UNA, CON_DOS } = AREAS[idea.area];
 			const deDos = Object.keys(idea.escrito).length > 1;
+			const leidos = leerDatos(idea.area, idea.escrito, '');
 			const caben: readonly Operacion[] = (deDos ? CON_DOS : CON_UNA).filter(
-				({ campos = [] }) => campos.length >= datos.length
+				({ campos = [], clase }) =>
+					campos.length >= datos.length && (!clase || clase === leidos.conjuntos[0]!.clase)
 			);
 			// Con un vector, primero lo suyo. Lo demás también se encuentra, y dice por qué no se puede.
-			const deEllos = leerDatos(idea.area, idea.escrito, '').matrices.map(medidas);
+			const deEllos = leidos.matrices.map(medidas);
 			const posibles = caben.toSorted(
 				(a, b) => Number(b.cuando?.(deEllos) ?? true) - Number(a.cuando?.(deEllos) ?? true)
 			);
@@ -650,7 +831,7 @@ function conPalabras(texto: string): Entendida | null {
 			const directa =
 				suelta === 'todo'
 					? posibles.find(({ id }) => id.startsWith('todo'))?.id
-					: deDos && DIRECTAS[suelta];
+					: posibles.find(({ id }) => id === DIRECTAS[suelta])?.id;
 			const { hallado, justo } = buscarEn<DeBusca>(buscables(idea.area, posibles), pide);
 			const id = directa || (justo && hallado[0]?.id);
 			const operacion = posibles.find((una) => una.id === id);
@@ -692,14 +873,22 @@ const conNombre = (texto: string) =>
 
 /** «raíz de 16», «seno de 30°»: el «de» sobra. */
 const sinDe = (texto: string) =>
-	texto.replace(/(\p{L}+)\s+de\s+/gu, (todo, palabra: string) => {
+	texto.replace(/(\p{L}+)\s+de\s+(?!\(\s*\d+\s+\d)/gu, (todo, palabra: string) => {
 		const [, maximo] = FUNCIONES[PALABRAS[palabra.toLowerCase()] ?? ''] ?? [0, 0];
 		return maximo === 1 || PALABRAS[palabra.toLowerCase()] === 'log' ? `${palabra} ` : todo;
 	});
 
 /** Lo que es lo escrito en la línea. Lanza `Ilegible` con lo que impide saberlo. */
 export function entender(texto: string): Entendida {
-	if (pareceAzar(texto) || PREGUNTA.test(texto.trim())) return sinPalabras(texto);
+	// «Lugo-Vigo: 90» no es una tabla de probabilidades.
+	const conNumeros = /\p{L}\s*[-–]+>?\s*[\p{L}\d][^:;,]*:/u.test(texto);
+	if (
+		(pareceAzar(texto) && !conNumeros) ||
+		PREGUNTA.test(texto.trim()) ||
+		esFrase(texto) ||
+		CAMINO.test(texto.trim())
+	)
+		return sinPalabras(texto);
 	const escrito = sinDe(conNombre(texto)).replace(/\s+por\s+la\s+(?:derecha|izquierda)$/i, '');
 	const pedido = conPalabras(escrito);
 	if (pedido) return pedido;

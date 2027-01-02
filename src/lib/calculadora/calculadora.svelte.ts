@@ -12,6 +12,7 @@ import {
 	type Area
 } from './calcular.ts';
 import { codigoDePrueba, leerPrueba, pruebaDe } from './comprobar.ts';
+import { COSAS, leerCosa } from './conjuntos.ts';
 import { latex, latexDe } from './escribir.ts';
 import { fichaDe } from './fichas.ts';
 import {
@@ -26,11 +27,13 @@ import {
 import { entender, type Entendida, type Idea } from './linea.ts';
 import { cuentaLibre } from './matrices.ts';
 import {
+	CLASES,
 	enLatex,
 	enumerar,
 	porQueNo,
 	frase,
 	type Campo,
+	type Clase,
 	type Datos,
 	type Operacion
 } from './operacion.ts';
@@ -130,8 +133,11 @@ class Calculadora {
 	señalar(area: Area, operacion: string) {
 		const suya = deArea(area).find(({ id }) => id === operacion)!;
 		const nombres = [...AREAS[area].nombres].slice(0, AREAS[area].CON_DOS.includes(suya) ? 2 : 1);
-		// Lo de los vectores solo se ve si los hay: se ponen unos de ejemplo.
-		if (!this.seEnseña(suya, nombres)) this.#ponerVectores(nombres);
+		// Lo de los vectores solo se ve si los hay: se ponen unos de ejemplo. Y lo mismo en Conjuntos.
+		if (!this.seEnseña(suya, nombres)) {
+			if (suya.clase) this.#ponerClase(suya.clase, nombres);
+			else this.#ponerVectores(nombres);
+		}
 		this.verArea(area);
 		this.pedida = { operacion, nombre: AREAS[area].nombres[0] };
 	}
@@ -205,16 +211,13 @@ class Calculadora {
 	/** Lo entendido, como en un libro. */
 	formulaDe(idea: Idea) {
 		if (idea.libre !== undefined) return latex(leer(idea.libre, { matrices: ['A', 'B'] }));
-		const { matrices, formulas, ecuaciones, listas, azares } = leerDatos(
-			idea.area,
-			idea.escrito,
-			''
-		);
+		const { matrices, formulas, ecuaciones, ...propios } = leerDatos(idea.area, idea.escrito, '');
+		const { listas, azares, conjuntos, redes } = propios;
 		return [
 			...matrices.map(enLatex),
 			...formulas.map(({ nodo }) => latex(nodo)),
 			...ecuaciones.map(({ relaciones }) => latexDe(relaciones)),
-			...[...listas, ...azares].map((uno) => uno.latex)
+			...[...listas, ...azares, ...conjuntos, ...redes].map((uno) => uno.latex)
 		].join(',\\quad ');
 	}
 	/** Pone lo escrito en su área y hace la cuenta. Lo que había se puede recuperar. */
@@ -228,6 +231,10 @@ class Calculadora {
 			else this.ponerMatriz(nombre, dato);
 			this.#deLinea[nombre] = JSON.stringify(dato);
 		}
+		// Con una frase en A, el ejemplo de B es también una frase.
+		const clase = escrito['conjunto_A'] && this.clase('conjunto_A');
+		if (clase && !this.#esPropio('conjunto_B', {}) && this.clase('conjunto_B') !== clase)
+			this.elegirClase('conjunto_B', clase);
 		if (libre !== undefined) this.libre = libre;
 		const lado = nombres.length > 1 ? 'dos' : nombres[0]!;
 		for (const [id, suyos] of Object.entries(campos))
@@ -249,7 +256,7 @@ class Calculadora {
 	/** Si lo que hay en un dato lo escribió quien lo usa, y no es lo que se va a poner. */
 	#esPropio(nombre: string, escrito: Idea['escrito']) {
 		const suyo = JSON.stringify(
-			typeof escrito[nombre] === 'string' ? this.#calculos.formulas[nombre] : this.matriz(nombre)
+			nombre in EJEMPLOS ? this.#calculos.formulas[nombre] : this.matriz(nombre)
 		);
 		const ejemplo = JSON.stringify(EJEMPLOS[nombre] ?? alEmpezar().matrices[nombre]);
 		return (
@@ -292,12 +299,49 @@ class Calculadora {
 				texto: `Aquí caben ${MAX_LADO} filas y ${MAX_LADO} columnas: el resto no está.`
 			};
 	}
-	/** Si el botón de una operación tiene sentido con las matrices que hay. */
-	seEnseña({ cuando }: Operacion, nombres: readonly string[]) {
+	/** Si el botón de una operación tiene sentido con lo que hay. */
+	seEnseña({ cuando, clase }: Operacion, nombres: readonly string[]) {
+		// Con dos cosas distintas manda la primera: al pulsar se dice qué le pasa a la otra.
+		if (clase) return clase === this.clase(nombres[0]!);
 		return (
 			!cuando ||
 			cuando(nombres.map((nombre) => [this.matriz(nombre).length, this.matriz(nombre)[0]!.length]))
 		);
+	}
+	/** Qué es lo que hay en Conjuntos. Si no se entiende, un conjunto. */
+	clase(nombre: string): Clase {
+		return intentar(() => leerCosa(rotulo(nombre), this.formula(nombre)).clase).bien ?? 'conjunto';
+	}
+	/** Lo que había de cada clase, por si se vuelve a ella: `{'conjunto_A.frase': 'p y q'}`. */
+	#deClase: Record<string, string> = {};
+	/** Cambia una cosa de Conjuntos por otra de otra clase. La otra también, si seguía el ejemplo. */
+	elegirClase(nombre: string, clase: Clase) {
+		const { nombres } = AREAS.conjuntos;
+		const { ejemplos } = COSAS.find((una) => una.clase === clase)!;
+		const cambian = nombres.filter(
+			(uno) => uno === nombre || (!this.#esPropio(uno, {}) && this.clase(uno) !== clase)
+		);
+		for (const uno of cambian) {
+			const ejemplo = ejemplos[nombres.indexOf(uno)]!;
+			this.#deClase[`${uno}.${this.clase(uno)}`] = this.formula(uno);
+			this.ponerOtra(uno, this.#deClase[`${uno}.${clase}`] ?? ejemplo);
+			this.#deLinea[uno] = JSON.stringify(ejemplo);
+		}
+	}
+	#ponerClase(clase: Clase, nombres: string[]) {
+		const antes = Object.fromEntries(
+			AREAS.conjuntos.nombres.map((uno) => [uno, this.formula(uno)] as const)
+		);
+		const propias = nombres.filter((uno) => this.#esPropio(uno, {}));
+		for (const nombre of nombres) this.elegirClase(nombre, clase);
+		if (propias.length)
+			this.aviso = {
+				texto: `Eso es de ${CLASES[clase].varias}: van de ejemplo. Había otra cosa en ${enumerar(propias.map(rotulo))}.`,
+				devolver: () =>
+					almacen.cambiarCalculos((c) => {
+						for (const uno of propias) c.formulas[uno] = antes[uno]!;
+					})
+			};
 	}
 	#ponerVectores(nombres: string[]) {
 		const antes = $state.snapshot(this.#calculos.matrices);
@@ -335,21 +379,39 @@ class Calculadora {
 		return this.#calculos.formulas[nombre] ?? EJEMPLOS[nombre]!;
 	}
 	ponerFormula(nombre: string, texto: string) {
-		almacen.cambiarCalculos((c) => (c.formulas[nombre] = texto));
+		const area = this.#areaDe([nombre]);
+		almacen.cambiarCalculos((c) => {
+			c.formulas[nombre] = texto;
+			// «Camino de Lugo a Porto», si en la red ya no está Porto, vuelve a proponer.
+			for (const { id, campos = [] } of AREAS[area].CON_UNA as Operacion[])
+				for (const { id: suyo, sigue } of campos) {
+					const clave = `${nombre}.${id}.${suyo}`;
+					const escrito = c.campos[clave];
+					if (!sigue || escrito === undefined) continue;
+					const datos = intentar(() => leerDatos(area, { [nombre]: texto }, '')).bien;
+					if (datos && !sigue(escrito, datos)) delete c.campos[clave];
+				}
+		});
 	}
 	/** Cambia un dato por otro entero. Los números de los botones que eran para el de antes, se olvidan. */
 	ponerOtra(nombre: string, texto: string) {
 		if (texto === this.formula(nombre)) return;
-		const { CON_UNA, CON_DOS } = AREAS[this.#areaDe([nombre])];
+		almacen.cambiarCalculos((c) => {
+			c.formulas[nombre] = texto;
+			this.#olvidarCampos(c, nombre);
+		});
+	}
+	#olvidarCampos(c: Calculos, ...nombres: string[]) {
+		const { CON_UNA, CON_DOS } = AREAS[this.#areaDe(nombres)];
 		const suyos = (lado: string, operaciones: Operacion[]) =>
 			operaciones.flatMap(({ id, campos = [] }) =>
 				campos.flatMap((campo) => (campo.segun ? [`${lado}.${id}.${campo.id}`] : []))
 			);
-		almacen.cambiarCalculos((c) => {
-			c.formulas[nombre] = texto;
-			for (const clave of [...suyos(nombre, CON_UNA), ...suyos('dos', CON_DOS)])
-				delete c.campos[clave];
-		});
+		for (const clave of [
+			...nombres.flatMap((nombre) => suyos(nombre, CON_UNA)),
+			...suyos('dos', CON_DOS)
+		])
+			delete c.campos[clave];
 	}
 	/**
 	 * Lo que se pega de una hoja de cálculo, para una línea. Con dos columnas de datos, cada una va a
@@ -362,6 +424,8 @@ class Calculadora {
 		const enDos = filas.every((fila) => fila.length === 2) && filas.length > 1;
 		if (this.area === 'probabilidad' && enDos)
 			return filas.map((fila) => fila.join(': ')).join('; ');
+		if (this.area === 'redes' && filas[0]!.length > 1)
+			return filas.map(([a, b, mide]) => `${a}-${b}${mide ? `: ${mide}` : ''}`).join(', ');
 		if (this.area !== 'datos' || !enDos) return filas.flat().join('; ');
 		for (const [i, nombre] of AREAS.datos.nombres.entries())
 			this.ponerOtra(nombre, filas.map((fila) => fila[i]).join('; '));
@@ -442,7 +506,10 @@ class Calculadora {
 		almacen.cambiarCalculos((c) => {
 			if (this.area === 'matrices')
 				[c.matrices[uno], c.matrices[otro]] = [c.matrices[otro]!, c.matrices[uno]!];
-			else [c.formulas[uno], c.formulas[otro]] = [this.formula(otro), this.formula(uno)];
+			else {
+				[c.formulas[uno], c.formulas[otro]] = [this.formula(otro), this.formula(uno)];
+				this.#olvidarCampos(c, uno, otro);
+			}
 		});
 	}
 	/** Pone un resultado como dato, y enseña el área en la que está. */

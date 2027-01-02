@@ -31,7 +31,8 @@ export function enPapel(texto: string) {
 
 export type Dato = { matriz: string[][] } | { formula: string };
 /** Lo que se pone en la pantalla al usar un trozo de un resultado, o null si no sirve. */
-export function comoDato({ casillas, texto }: Parte): Dato | null {
+export function comoDato({ casillas, texto, como }: Parte): Dato | null {
+	if (como) return { formula: texto! }; // ya está como se escribe
 	if (casillas) {
 		const matriz = casillas.map((fila) => fila.map(enPapel));
 		return matriz.flat().every(Boolean) ? { matriz } : null;

@@ -1,11 +1,13 @@
 /** Hace una cuenta de principio a fin: elige el código, lo ejecuta y cuenta lo que dio. */
 import * as deAzar from './azar.ts';
+import * as deConjuntos from './conjuntos.ts';
 import * as deListas from './datos.ts';
 import { Escritor } from './escribir.ts';
 import * as deEcuaciones from './ecuaciones.ts';
 import * as deFormulas from './formulas.ts';
 import * as deMatrices from './matrices.ts';
 import * as deNumeros from './numeros.ts';
+import * as deRedes from './redes.ts';
 import {
 	escribirCodigo,
 	frase,
@@ -74,10 +76,27 @@ export const AREAS = {
 		ejemplo: 'Por ejemplo, Normal(0, 1)',
 		CON_UNA: deAzar.CON_UNA,
 		CON_DOS: deAzar.CON_DOS
+	},
+	conjuntos: {
+		texto: 'Conjuntos',
+		nombres: ['conjunto_A', 'conjunto_B'],
+		con: 'Con los dos',
+		ejemplo: 'Por ejemplo, {1, 2, 3}',
+		CON_UNA: deConjuntos.CON_UNA,
+		CON_DOS: deConjuntos.CON_DOS
+	},
+	redes: {
+		texto: 'Redes',
+		nombres: ['G', 'H'],
+		con: 'Con las dos',
+		ejemplo: 'Por ejemplo, a-b, b-c, c-a',
+		CON_UNA: deRedes.CON_UNA,
+		CON_DOS: deRedes.CON_DOS
 	}
 } as const;
-/** Cómo se llama un dato en la pantalla: `ecuacion_1` es «Ecuación 1». */
-export const rotulo = (nombre: string) => nombre.replace('ecuacion_', 'Ecuación ');
+/** Cómo se llama un dato en la pantalla: `ecuacion_1` es «Ecuación 1», y `conjunto_A`, «A». */
+export const rotulo = (nombre: string) =>
+	nombre.replace('ecuacion_', 'Ecuación ').replace('conjunto_', '');
 export type Area = keyof typeof AREAS;
 export const deArea = (area: Area): Operacion[] => [...AREAS[area].CON_UNA, ...AREAS[area].CON_DOS];
 
@@ -156,7 +175,9 @@ async function juntar(operacion: Operacion, datos: Datos, python: Python): Promi
 	const dieron = new Map<string, Lectura | null | undefined>();
 	const suyos: Codigo[] = [];
 	for (const { operacion: una, que = una.texto, nombre, sobra } of operacion.junta!(datos)) {
-		const alEmpezar = Object.fromEntries((una.campos ?? []).map(({ id, de }) => [id, de]));
+		const alEmpezar = Object.fromEntries(
+			(una.campos ?? []).map(({ id, de, segun }) => [id, segun?.(datos) ?? de])
+		);
 		const suyas = { ...datos, campos: leerCampos(una, alEmpezar) };
 		const no = porQueNo(una, suyas);
 		if (no) filas.push({ que, respuesta: frase(no) });
@@ -262,9 +283,9 @@ function contar(
 	return { respuesta };
 }
 const CON_FRACCIONES = 'Los decimales que escribiste han entrado como fracciones, sin redondear.';
-const hayDecimales = ({ matrices, formulas, ecuaciones, listas, azares, campos }: Datos) =>
-	!listas.length &&
-	!azares.length &&
+const hayDecimales = ({ matrices, formulas, ecuaciones, campos }: Datos) =>
+	// Con los demás datos, los decimales van como decimales.
+	matrices.length + formulas.length + ecuaciones.length > 0 &&
 	conDecimales(
 		...matrices.flatMap(({ filas }) => filas.flat()),
 		...formulas.map(({ nodo }) => nodo),
@@ -306,6 +327,8 @@ export function leerDatos(
 		ecuaciones: [],
 		listas: [],
 		azares: [],
+		conjuntos: [],
+		redes: [],
 		campos: {},
 		x
 	};
@@ -316,6 +339,8 @@ export function leerDatos(
 			datos.ecuaciones.push({ nombre, relaciones: leerRelaciones(suyo) });
 		else if (area === 'datos') datos.listas.push(deListas.leerLista(nombre, suyo));
 		else if (area === 'probabilidad') datos.azares.push(deAzar.leerAzar(nombre, suyo, varios));
+		else if (area === 'conjuntos') datos.conjuntos.push(deConjuntos.leerCosa(rotulo(nombre), suyo));
+		else if (area === 'redes') datos.redes.push(deRedes.leerRed(nombre, suyo));
 		else {
 			const nodo = leer(suyo);
 			const no = area === 'numeros' ? deNumeros.sinLetras(letras(nodo)) : '';
@@ -323,6 +348,7 @@ export function leerDatos(
 			datos.formulas.push({ nombre, nodo });
 		}
 	}
+	if (varios) datos.conjuntos = deConjuntos.emparejar(datos.conjuntos);
 	return datos;
 }
 /** La letra de la que se deriva, o las que se buscan: las elegidas, si valen, o las más corrientes. */
@@ -342,7 +368,8 @@ export function letraPara(
 /** Lee lo escrito en las casillas de un botón. */
 export function leerCampos(operacion: Operacion, escrito: Record<string, string>) {
 	return Object.fromEntries(
-		(operacion.campos ?? []).map(({ id, entero }) => {
+		(operacion.campos ?? []).map(({ id, entero, palabra }) => {
+			if (palabra) return [id, { que: 'letra', nombre: (escrito[id] ?? '').trim() }];
 			const nodo = leer(escrito[id] ?? '');
 			if (entero) {
 				const numero = enteroDe(nodo);

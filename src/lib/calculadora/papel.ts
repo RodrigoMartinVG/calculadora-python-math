@@ -95,7 +95,10 @@ function separar(letras: string, conocidas: Set<string>, conParentesis: boolean)
 	// Cuatro letras seguidas que no dicen nada son una palabra mal escrita, y no un producto.
 	if (sueltas > 3)
 		throw new Ilegible(
-			`No conozco «${letras}». Si son letras que se multiplican, sepáralas: ${[...letras].join(' ')}.`
+			`No conozco «${letras}».` +
+				(sueltas > 6
+					? ''
+					: ` Si son letras que se multiplican, sepáralas: ${[...letras].join(' ')}.`)
 		);
 	return partes;
 }

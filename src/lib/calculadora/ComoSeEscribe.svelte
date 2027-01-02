@@ -2,9 +2,11 @@
 	import Formula from '#lib/componentes/Formula.svelte';
 	import { CLASES, leerAzar, TABLA } from './azar.ts';
 	import type { Area } from './calcular.ts';
+	import { leerCosa } from './conjuntos.ts';
 	import { leerLista } from './datos.ts';
 	import { latex, latexDe } from './escribir.ts';
 	import { esATrozos, leer, leerRelaciones } from './papel.ts';
+	import { leerRed } from './redes.ts';
 
 	/** Lo que se puede escribir, con cómo se ve. Se dibuja leyéndolo: no puede decir otra cosa. */
 	let { area }: { area: Area } = $props();
@@ -34,15 +36,35 @@
 		matrices: ['2A + 3B', 'A B', 'A^2', 'A^-1', 'A^T', 'det(A)', 'A - 2I'],
 		numeros: ['17 mod 5', 'mcd(48, 18)', 'mcm(4, 6)', '20% de 150', '3 + 4i', '0b1011'],
 		datos: ['4; 8; 6', '4 8 6', '4, 8, 6', '1,5; 2,5', '1/2; 3/4'],
-		probabilidad: [...CLASES, TABLA].map(({ ejemplo }) => ejemplo)
+		probabilidad: [...CLASES, TABLA].map(({ ejemplo }) => ejemplo),
+		conjuntos: [
+			'{1, 2, 3}',
+			'{a, b, c}',
+			'{1, 2, ..., 10}',
+			'{(1, 2), (2, 3)}',
+			'{1, {2, 3}}',
+			'{0,5; 1,5}',
+			'(1 3 2)(4 5)',
+			'[3, 1, 2]',
+			'p y q -> r',
+			'no (p o q)',
+			'p ∧ ¬q ↔ r'
+		],
+		redes: ['a-b, b-c, c-a', 'a-b-c-d', 'a->b, b->c', 'a-b: 3, b-c: 2,5', 'Lugo-Vigo: 90', 'a-b, c']
+	};
+	/** Lo que se entiende, dicho con palabras. */
+	const DICE: Partial<Record<Area, (texto: string) => string>> = {
+		probabilidad: (texto) => leerAzar('X', texto).dice,
+		conjuntos: (texto) => leerCosa('A', texto).dice,
+		redes: (texto) => leerRed('G', texto).dice
 	};
 	/** Lo que no lleva letras, que es lo que entiende un número. */
 	const sirven = $derived(
-		area === 'datos' || area === 'probabilidad'
-			? []
+		area === 'formulas' || area === 'ecuaciones' || area === 'matrices'
+			? DE_TODO
 			: area === 'numeros'
 				? DE_TODO.filter((uno) => !/x|ln|n!/.test(uno)).concat('10!')
-				: DE_TODO
+				: []
 	);
 	const ver = (texto: string) =>
 		area === 'datos'
@@ -54,14 +76,12 @@
 
 <details>
 	<summary>Cómo se escribe</summary>
-	<dl class={{ ancha: area === 'probabilidad' }}>
+	<dl class={{ ancha: DICE[area] }}>
 		{#each [...DE_CADA_UNA[area], ...sirven] as texto (texto)}
 			<div>
 				<dt><code>{texto}</code></dt>
 				<dd>
-					{#if area === 'probabilidad'}{leerAzar('X', texto).dice}{:else}<Formula
-							latex={ver(texto)}
-						/>{/if}
+					{#if DICE[area]}{DICE[area](texto)}{:else}<Formula latex={ver(texto)} />{/if}
 				</dd>
 			</div>
 		{/each}
@@ -74,6 +94,13 @@
 		{:else if area === 'probabilidad'}
 			El segundo número de una normal es su desviación, no su varianza. En una tabla va cada valor
 			con su probabilidad, y todas tienen que sumar 1.
+		{:else if area === 'conjuntos'}
+			Las llaves se pueden quitar: <code>1, 2, 3</code> también es un conjunto. Con decimales, se
+			separa con <code>;</code>. En una permutación por ciclos, cada número va al que tiene a su
+			derecha, y el último, al primero. Entre corchetes va a dónde va el 1, el 2, el 3…
+		{:else if area === 'redes'}
+			Cada línea une dos puntos. Un punto suelto va solo. También se pueden pegar dos columnas de
+			una hoja de cálculo, o tres, con el número en la última.
 		{:else}
 			Como en papel, o como en Python: <code>2*x**2</code> también vale. Los ángulos van en radianes si
 			no llevan °.

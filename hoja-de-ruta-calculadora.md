@@ -2,9 +2,9 @@
 
 Qué falta para hacer cuentas cada día sin pensar en el código, y por dónde va. Las demás hojas están en la [general](hoja-de-ruta.md).
 
-**Última actualización:** 1 de enero de 2027
+**Última actualización:** 2 de enero de 2027
 
-**Avance: 9 de 10** · Sigue la C10. Cómo es cada cosa está en [docs/calculadora.md](docs/calculadora.md)
+**Avance: 10 de 10** · Entera. Queda que la uses con cuentas tuyas. Cómo es cada cosa está en [docs/calculadora.md](docs/calculadora.md)
 
 ## Para qué
 
@@ -98,7 +98,12 @@ Una puerta nueva, **Calculadora**, al lado de Aprender, Laboratorio y Consulta. 
   - [x] La línea entiende listas y preguntas como `P(X <= 3)`
   - [x] Dos columnas de una hoja de cálculo se pegan de una vez, cada una en su sitio
   - [x] Los botones proponen números que digan algo con los datos que hay
-- [ ] **C10. Conjuntos y Redes**
+- [x] **C10. Conjuntos y Redes**
+  - [x] Conjuntos: lo que se hace con uno y con dos, y su dibujo
+  - [x] En la misma área, permutaciones y frases lógicas, con su tabla de verdad
+  - [x] Redes: caminos, trozos sueltos, colores y árboles, pintados en su dibujo
+  - [x] La línea los entiende, y cada resultado se comprueba y lleva a su ficha
+  - [x] Un conjunto de parejas se mira como relación: si es un orden o junta cosas iguales
 
 ## Las operaciones
 
@@ -132,6 +137,7 @@ Cada operación trae cuatro pruebas: un caso corriente, uno sin solución, uno c
 
 | Fecha | Cambio | Motivo |
 |---|---|---|
+| 2 ene 2027 | Las permutaciones y la lógica van en Conjuntos, eligiendo qué es cada dato | Son pocas cuentas cada una. Dos áreas más harían diez, y costaría saber a cuál ir |
 | 1 ene 2027 | Las ecuaciones diferenciales van en Ecuaciones, con sus condiciones, y no con un botón en Fórmulas | Se buscan escribiendo `y'' + y = 0`. Y sin decir de dónde sale no se pueden dibujar |
 | 1 ene 2027 | Lo que quedaba pasa de tres entregas a seis, de la C5 a la C10 | Lo pediste. Al hacerle 39 cuentas corrientes, 14 no salían, y casi siempre porque no eran ni una matriz ni una fórmula |
 | 1 ene 2027 | La línea también entiende el nombre de la operación, y Matrices pierde su casilla | Al escribir «lo que quieras calcular», lo natural es poner «derivar». Y dos casillas para `2A + 3B` eran una de más |
