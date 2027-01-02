@@ -25,11 +25,29 @@ export const sinLetras = (d: Datos) => (suyas(d).length ? '' : `${f(d)} no tiene
 export const noEsDeUna = (d: Datos) =>
 	sinLetras(d) || (suyas(d).length > 1 ? `${f(d)} tiene varias letras: solo se hace con una.` : '');
 
+/* ---------- A trozos ---------- */
+
+export const aTrozos = (d: Datos) => una(d).nodo.que === 'trozos';
+/** Con cada trozo por separado sale bien, y con todos a la vez, `sympy` se equivoca. */
+export const solaDeUnTrozo = (d: Datos) =>
+	aTrozos(d) ? 'Con una función a trozos no: escribe solo el trozo que quieras mirar.' : '';
+export const EN_LA_JUNTA =
+	'Justo donde cambia de trozo puede no haber derivada: si en el dibujo hay un pico o un salto, no la hay.';
+/** El trozo que toca a un punto por un lado, o el que llega hasta el infinito. */
+export function trozoDe(d: Datos, a: string, lado: '-' | '+') {
+	const cerca = lado === '-' ? `Interval.open(-oo, ${a})` : `Interval.open(${a}, oo)`;
+	const toca = a.includes('oo')
+		? `donde.${a.startsWith('-') ? 'inf' : 'sup'} == ${a}`
+		: `${a} in (donde & ${cerca}).closure`;
+	return `next((vale for vale, donde in trozos if ${toca}), nan)`;
+}
+export const LOS_TROZOS = (d: Datos) => `trozos = ${f(d)}.as_expr_set_pairs()`;
+
 /* ---------- Una vuelta ---------- */
 
 /** Cada cuánto se repite lo que lleva senos y cosenos. Con una vuelta ya se sabe todo. */
 const preguntaVuelta = (d: Datos) =>
-	conSenos([una(d).nodo])
+	conSenos([una(d).nodo]) && !aTrozos(d)
 		? { de: ['periodicity'], expresion: `str(periodicity(${f(d)}, ${variable(d.x)}))` }
 		: null;
 /** `2*pi`. Vacío, si no se repite. */
@@ -79,14 +97,20 @@ export const EXISTE: Operacion = {
 	titulo: (d) => `Dónde existe ${f(d)}`,
 	no: noEsDeUna,
 	codigo: (d) => ({
-		de: ['S'],
+		de: [aTrozos(d) ? 'Union' : 'S'],
 		trae: ['from sympy.calculus.util import continuous_domain'],
-		lineas: [`continuous_domain(${f(d)}, ${variable(d.x)}, S.Reals)`]
+		lineas: aTrozos(d)
+			? [
+					'# Dónde existe cada trozo, mirando solo donde se usa.',
+					LOS_TROZOS(d),
+					`Union(*[continuous_domain(vale, ${variable(d.x)}, donde) for vale, donde in trozos])`
+				]
+			: [`continuous_domain(${f(d)}, ${variable(d.x)}, S.Reals)`]
 	}),
 	enunciado: (d) => `${f(d)} = ${enPapel(d)}`,
 	leer(lectura, d) {
 		const texto = textoDe(lectura);
-		if (texto === 'Reals')
+		if (texto === 'Reals' || texto === 'Interval(-oo, oo)')
 			return conRaizImpar(d)
 				? {
 						frase: 'Con cualquier número real.',
@@ -123,10 +147,24 @@ const mirarTramos = (d: Datos, lados: string) => {
 				: [`lados = ${lados}`]),
 			'puntos = [N(a + (b - a) * 0.4) for a, b in pairwise(lados)]',
 			`sentidos = [sign(derivada.subs(${x}, m)) if ${suya}.subs(${x}, m).is_real else None for m in puntos]`,
-			`[(corte, ${suya}.subs(${x}, corte)) for corte in cortes], sentidos`
+			`[(corte, ${suya}.subs(${x}, corte)) for corte in cortes], sentidos${aTrozos(d) ? ', saltos, [*planos]' : ''}`
 		]
 	};
 };
+/** Entre dos trozos también puede cambiar, aunque la derivada no valga 0. */
+const juntas = (d: Datos) =>
+	aTrozos(d)
+		? {
+				de: ['limit'],
+				lineas: [
+					'# También donde se juntan dos trozos. Si cada uno va a un sitio, ahí da un salto.',
+					LOS_TROZOS(d),
+					'juntas = {p for _, donde in trozos for p in donde.boundary}',
+					`saltos = [p for p in juntas if len({limit(vale, ${variable(d.x)}, p) for vale, donde in trozos if p in donde.closure}) > 1]`
+				],
+				suyas: ', *juntas'
+			}
+		: { de: [], lineas: [], suyas: '' };
 const DERIVADA = (d: Datos) => `derivada = simplify(diff(${f(d)}, ${variable(d.x)}))`;
 function extremos(d: Datos, respuesta: string | null): Codigo {
 	const x = variable(d.x);
@@ -140,15 +178,17 @@ function extremos(d: Datos, respuesta: string | null): Codigo {
 				? `[${DESDE[0]}, *cortes, ${DESDE[1]}]`
 				: 'fin'
 	);
+	const entre = juntas(d);
 	return {
-		de: [...de, ...tramos.de, 'diff', 'simplify', 'solveset'],
+		de: [...de, ...entre.de, ...tramos.de, 'diff', 'simplify', 'solveset'],
 		trae: [...tramos.trae, TRAE_HUECOS],
 		lineas: [
 			...lineas,
 			DERIVADA(d),
 			'# Solo pasa de subir a bajar donde la derivada vale 0, o donde no existe.',
 			`planos = solveset(derivada, ${x}, ${set})`,
-			`cortes = sorted({*planos.args, *singularities(derivada, ${x}, ${set}).args})`,
+			...entre.lineas,
+			`cortes = sorted({*planos.args, *singularities(derivada, ${x}, ${set}).args${entre.suyas}})`,
 			...tramos.lineas
 		]
 	};
@@ -164,15 +204,18 @@ function extremosConDecimales(d: Datos): Codigo {
 		x: d.x
 	});
 	const tramos = mirarTramos(d, `[${DESDE[0]}, *cortes, ${DESDE[1]}]`);
+	const entre = juntas(d);
 	return {
-		de: [...(cerca.de ?? []), ...tramos.de, 'diff', 'Interval', 'simplify'],
+		de: [...(cerca.de ?? []), ...entre.de, ...tramos.de, 'diff', 'Interval', 'simplify'],
 		trae: ['from itertools import pairwise', TRAE_HUECOS, 'from numpy import linspace'],
 		lineas: [
 			DERIVADA(d),
 			...cerca.lineas.slice(0, -1),
 			`planos = ${cerca.lineas.at(-1)}`,
 			`huecos = singularities(derivada, ${x}, Interval(${DESDE.join(', ')}))`,
-			'cortes = sorted({*planos, *huecos.args})',
+			...entre.lineas,
+			`exactos = {*huecos.args${entre.suyas}}`,
+			'cortes = sorted({*exactos, *[p for p in planos if all(abs(p - q) > 1e-6 for q in exactos)]})',
 			...tramos.lineas
 		],
 		nota: `Con decimales, porque no se sabe despejar. ${SOLO_CERCA}`,
@@ -190,7 +233,8 @@ const enCorto = (una: Lectura) => {
 	);
 };
 function leerExtremos(lectura: Lectura, d: Datos, hasta: Hasta): Respuesta {
-	const [suyos, mirados] = trozos(lectura) as [Lectura, Lectura];
+	const [suyos, mirados, ...deTrozos] = trozos(lectura) as [Lectura, Lectura, ...Lectura[]];
+	const [saltos, planos] = deTrozos.map((una) => trozos(una).map(textoDe));
 	const puntos = trozos(suyos).map((punto) => trozos(punto) as [Lectura, Lectura]);
 	const sentidos = trozos(mirados).map(textoDe);
 	if (sentidos.every((uno) => uno === '0')) return frase('Ni sube ni baja: siempre vale lo mismo.');
@@ -200,7 +244,8 @@ function leerExtremos(lectura: Lectura, d: Datos, hasta: Hasta): Respuesta {
 	const fin = hasta === 'cerca' ? `${DESDE[1]}` : '\\infty';
 	const lados = puntos.map(([x]) => enCorto(x));
 	const clase = (i: number) => {
-		const altura = textoDe(puntos[i]![1]);
+		const [sitio, altura] = puntos[i]!.map(textoDe) as [string, string];
+		if (saltos?.includes(sitio)) return '';
 		if (/zoo|nan|oo|AccumBounds/.test(altura) || /\bI\b/.test(altura)) return '';
 		const [uno, otro] = [antes(i), despues(i)];
 		const existe = [uno, otro].filter((lado) => lado === '1' || lado === '-1');
@@ -211,7 +256,8 @@ function leerExtremos(lectura: Lectura, d: Datos, hasta: Hasta): Respuesta {
 		if (sube && baja) return 'Máximo';
 		const bajaAntes = uno === '-1' || (uno === 'None' && otro === '1');
 		const subeDespues = otro === '1' || (otro === 'None' && uno === '-1');
-		return bajaAntes && subeDespues ? 'Mínimo' : 'Plana';
+		if (bajaAntes && subeDespues) return 'Mínimo';
+		return planos && !planos.includes(sitio) ? 'Sigue' : 'Plana';
 	};
 	/** Los trozos en los que va en un sentido. Por donde está plana, sigue. */
 	const tramos = (sentido: string) => {
@@ -223,7 +269,7 @@ function leerExtremos(lectura: Lectura, d: Datos, hasta: Hasta): Respuesta {
 			const b = vuelta ? (lados[i + 1] ?? `${lados[0]} + ${VUELTA}`) : (lados[i] ?? fin);
 			const empieza = vuelta ? i : i - 1;
 			const anterior = suyos.at(-1);
-			if (anterior?.[1] === a && clase(empieza) === 'Plana') anterior[1] = b;
+			if (anterior?.[1] === a && /^(Plana|Sigue)$/.test(clase(empieza))) anterior[1] = b;
 			else suyos.push([a, b]);
 		}
 		return suyos.map(([a, b]) => `\\left(${a},\\, ${b}\\right)`);
@@ -256,6 +302,11 @@ function leerExtremos(lectura: Lectura, d: Datos, hasta: Hasta): Respuesta {
 			...(hay
 				? ['Un máximo está más alto que lo que tiene al lado. Más lejos puede haber otros mayores.']
 				: ['No tiene máximos ni mínimos.']),
+			...(saltos?.length
+				? [
+						`En ${d.x} = ${saltos.map(enSuelto).join(' y en ')} da un salto. Si ahí hay un máximo o un mínimo, se ve en el dibujo.`
+					]
+				: []),
 			...(partes.some(({ nombre }) => nombre === t('Plana'))
 				? ['Donde está plana, la derivada vale 0, pero sigue en el mismo sentido.']
 				: [])
@@ -296,7 +347,7 @@ export const ASINTOTAS: Operacion = {
 	busca: ['Asíntotas de una función', 'vertical, horizontal, oblicua'],
 	mas: true,
 	titulo: (d) => `Las rectas a las que se acerca ${f(d)}`,
-	no: noEsDeUna,
+	no: (d) => noEsDeUna(d) || solaDeUnTrozo(d),
 	pregunta: preguntaVuelta,
 	codigo(d, _, respuesta) {
 		const [x, suya] = [variable(d.x), f(d)];
@@ -388,34 +439,55 @@ const seVa = (nodos: Nodo[]) =>
 		)
 	);
 /** Con sus ejes, y sin que un infinito aplaste lo demás. */
-export function dibujo(
-	cuales: string[],
-	d: Datos,
+export const dibujo = (cuales: string[], d: Datos, a: string, b: string, marcas = '') =>
+	curvas(cuales, variable(d.x), a, b, {
+		conVentana: seVa(d.formulas.map(({ nodo }) => nodo)),
+		marcas,
+		partida: cuales.length === 1 && aTrozos(d)
+	});
+/** `cuales` puede ser también el nombre de una lista que las lleva. */
+export function curvas(
+	cuales: string[] | string,
+	x: string,
 	a: string,
 	b: string,
-	marcas = ''
+	{ conVentana = false, marcas = '', partida = false }
 ): Pick<Codigo, 'de' | 'trae' | 'lineas'> {
-	const x = variable(d.x);
 	const varias = cuales.length > 1;
+	const [todas, lista] =
+		typeof cuales === 'string'
+			? [`*${cuales}`, cuales]
+			: [cuales.join(', '), `(${cuales.join(', ')})`];
 	const mas = [
 		'ylabel=""',
 		...(varias ? ['legend=True'] : []),
 		...(marcas ? [marcas] : []),
-		...(seVa(d.formulas.map(({ nodo }) => nodo)) ? ['ylim=ventana', 'detect_poles=True'] : [])
+		...(partida ? ['line_color="C0"'] : []),
+		...(conVentana ? ['ylim=ventana', 'detect_poles=True'] : [])
 	].join(', ');
-	const dibuja = `plot(${cuales.join(', ')}, (${x}, ${a}, ${b}), ${mas})`;
-	if (!mas.includes('ventana')) return { de: ['plot'], lineas: [dibuja] };
+	// Cada trozo por su lado: así no hay una raya que una los dos lados de un salto.
+	const tramos = partida
+		? [
+				'# Cada trozo, dibujado solo donde se usa: si hay un salto, se ve.',
+				`tramos = [(vale, (${x}, tramo.inf, tramo.sup)) for vale, donde in ${todas}.as_expr_set_pairs()`,
+				`          for tramo in Union.make_args(donde & Interval(${a}, ${b})) if tramo.measure]`
+			]
+		: [];
+	const de = partida ? ['Interval', 'Union', 'plot'] : ['plot'];
+	const dibuja = partida ? `plot(*tramos, ${mas})` : `plot(${todas}, (${x}, ${a}, ${b}), ${mas})`;
+	if (!conVentana) return { de, lineas: [...tramos, dibuja] };
 	return {
-		de: ['lambdify', 'plot'],
+		de: ['lambdify', ...de],
 		trae: ['from numpy import linspace, nanpercentile'],
 		lineas: [
 			'# Se va a infinito: se dibuja solo por donde pasa casi siempre.',
 			`puntos = linspace(float(${a}), float(${b}), 1000)`,
 			varias
-				? `alturas = [lambdify(${x}, una)(puntos) + 0*puntos for una in (${cuales.join(', ')})]`
+				? `alturas = [lambdify(${x}, una)(puntos) + 0*puntos for una in ${lista}]`
 				: `alturas = lambdify(${x}, ${cuales[0]})(puntos)`,
 			'bajo, alto = nanpercentile(alturas, [5, 95])',
 			'ventana = (bajo - (alto - bajo) / 2, alto + (alto - bajo) / 2)',
+			...tramos,
 			dibuja
 		]
 	};

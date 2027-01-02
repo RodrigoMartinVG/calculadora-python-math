@@ -5,7 +5,7 @@
 import type { Area } from './calcular.ts';
 import { Escritor, latex, variable } from './escribir.ts';
 import { enumerar, esCuadrada, type Codigo, type Datos, type Respuesta } from './operacion.ts';
-import { ladosDe, letras, todos, type Nodo } from './papel.ts';
+import { ladosDe, laFuncion, letras, todos, type Nodo } from './papel.ts';
 import { valor } from './numeros.ts';
 
 export interface Prueba {
@@ -190,6 +190,36 @@ const DE_FORMULAS: Record<string, Comprobar> = {
 			}
 		};
 	},
+	multiplicar({ datos, respuesta }) {
+		const [a, b] = [valor(datos.campos.a!), valor(datos.campos.b!)];
+		if (!conUnaLetra(datos) || respuesta.sin || a?.[1] !== 1n) return null;
+		const x = variable(datos.x);
+		if (esInfinito(datos.campos.b!))
+			return {
+				dice: '',
+				nombre: '',
+				codigo: {
+					de: ['lambdify'],
+					trae: ['from math import prod'],
+					lineas: [
+						`factor = lambdify(${x}, ${f(datos)})`,
+						`[float(prod(factor(n) for n in range(${a[0]}, ${a[0]} + cuantos))) for cuantos in (10, 100, 1000)]`
+					]
+				},
+				leer: (texto) => `Los primeros 10, 100 y 1000 dan ${enLista(texto)}.`
+			};
+		if (b?.[1] !== 1n || b[0] - a[0] > 2000n) return null;
+		return {
+			dice: 'Multiplicándolos uno a uno da lo mismo.',
+			codigo: {
+				de: ['prod', 'simplify'],
+				lineas: [
+					`de_uno_en_uno = prod(${f(datos)}.subs(${x}, cada) for cada in range(${a[0]}, ${b[0]} + 1))`,
+					'simplify(de_uno_en_uno - resultado) == 0'
+				]
+			}
+		};
+	},
 	ceros(hecha) {
 		if (!hecha.respuesta.partes.some(({ signo }) => !signo)) return null;
 		const { datos } = hecha;
@@ -201,18 +231,7 @@ const DE_FORMULAS: Record<string, Comprobar> = {
 				conUnaLetra(datos)
 			)
 		};
-	},
-	diferencial: ({ datos }) => ({
-		dice: 'Al ponerla en la ecuación, se cumple.',
-		codigo: {
-			de: ['checkodesol'],
-			lineas: [
-				'soluciones = resultado if isinstance(resultado, list) else [resultado]',
-				`ecuacion = Eq(Y.diff(x), ${f(datos)}${suyasDe(datos).includes('y') ? '.subs(y, Y)' : ''})`,
-				'all(checkodesol(ecuacion, una)[0] for una in soluciones)'
-			]
-		}
-	})
+	}
 };
 /** Que algo dé 0 en cada resultado. Con letras tiene que ser justo; con números, casi. */
 const esCeroEn = (resta: (cada: string) => string, cada: string, conNumeros: boolean) =>
@@ -232,6 +251,17 @@ const resolver: Comprobar = (hecha) => {
 	const { datos, respuesta, lineas } = hecha;
 	const relaciones = datos.ecuaciones.flatMap((una) => una.relaciones);
 	const hay = letras(...ladosDe(relaciones));
+	if (laFuncion(relaciones) && respuesta.partes.length)
+		return {
+			dice: 'Al derivarla y ponerla en la ecuación, se cumple.',
+			codigo: {
+				de: ['checkodesol'],
+				lineas: [
+					'soluciones = resultado if isinstance(resultado, list) else [resultado]',
+					`all(checkodesol(${datos.ecuaciones[0]!.nombre}, una)[0] for una in soluciones)`
+				]
+			}
+		};
 	if (!hay.length || respuesta.sin || !respuesta.partes.length) return null;
 	const [primera] = datos.ecuaciones as [Datos['ecuaciones'][0]];
 	const sola = relaciones.length === 1;
@@ -297,7 +327,21 @@ const DE_ECUACIONES: Record<string, Comprobar> = {
 	resolver,
 	juntas: resolver,
 	complejas: resolver,
-	cerca
+	cerca,
+	implicita({ datos }) {
+		const { nombre, relaciones } = datos.ecuaciones[0]!;
+		const [x, y] = letras(...ladosDe(relaciones)).map(variable);
+		return {
+			dice: 'Sale lo mismo dividiendo sus dos derivadas parciales: la de x entre la de y, con el signo cambiado.',
+			codigo: {
+				de: ['diff', 'simplify'],
+				lineas: [
+					`F = ${nombre}.lhs - ${nombre}.rhs`,
+					`simplify(-diff(F, ${x})/diff(F, ${y}) - resultado) == 0`
+				]
+			}
+		};
+	}
 };
 
 /* ---------- Matrices ---------- */
@@ -454,6 +498,47 @@ const DE_MATRICES: Record<string, Comprobar> = {
 					}
 				}
 			: null,
+	norma: ({ datos }) =>
+		sinLetras(datos) && esReal(datos)
+			? {
+					dice: 'numpy, que lo hace con decimales, da lo mismo.',
+					codigo: {
+						trae: TRAE_NUMPY,
+						lineas: [`bool(np.isclose(np.linalg.norm(${enNumpy(A(datos))}), float(resultado)))`]
+					}
+				}
+			: null,
+	unitario: () => ({
+		dice: 'Su longitud es 1.',
+		codigo: { de: ['simplify'], lineas: ['simplify(resultado.norm()) == 1'] }
+	}),
+	vectorial: () => ({
+		dice: 'Su producto escalar con cada uno de los dos es 0: es perpendicular a ambos.',
+		codigo: {
+			de: ['simplify'],
+			lineas: ['simplify(resultado.dot(A)) == 0 and simplify(resultado.dot(B)) == 0']
+		}
+	}),
+	angulo: ({ datos }) =>
+		sinLetras(datos)
+			? {
+					dice: 'Con el teorema del coseno sale lo mismo: los dos vectores y su diferencia forman un triángulo.',
+					codigo: {
+						de: ['cos', 'N'],
+						lineas: [
+							'a, b, c = A.norm(), B.norm(), (A - B.reshape(*A.shape)).norm()',
+							'abs(N(c**2 - (a**2 + b**2 - 2*a*b*cos(resultado[0])))) < 1e-9'
+						]
+					}
+				}
+			: null,
+	proyeccion: () => ({
+		dice: 'Lo que queda de A al quitársela es perpendicular a B.',
+		codigo: {
+			de: ['simplify'],
+			lineas: ['simplify(A.dot(B) - resultado.dot(B)) == 0']
+		}
+	}),
 	sistema: ({ datos }) => ({
 		dice: 'A por x da B.',
 		nombre: '',

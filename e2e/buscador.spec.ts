@@ -98,6 +98,12 @@ const PARA_CALCULAR: [busca: string, lleva: string][] = [
 	['combinaciones', 'numeros/elegir'],
 	['número complejo', 'numeros/complejo'],
 	['inverso modular', 'numeros/inverso'],
+	['producto vectorial', 'matrices/vectorial'],
+	['ángulo entre vectores', 'matrices/angulo'],
+	['norma de un vector', 'matrices/norma'],
+	['ecuación diferencial', 'ecuaciones/resolver'],
+	['derivada implícita', 'ecuaciones/implicita'],
+	['productorio', 'formulas/multiplicar'],
 	['teorema chino', 'numeros/chino']
 ];
 

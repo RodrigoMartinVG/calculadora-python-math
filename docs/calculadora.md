@@ -33,6 +33,8 @@ Es el camino corto: se escribe, se ve qué se ha entendido y se pulsa. Lo escrit
 | `2x + y = 3; x - y = 1` | Dos ecuaciones a la vez | Resolver, dibujar |
 | `2 1; 5 3`, o una tabla pegada | Una matriz. Las filas van con `;` | Ver todo, inversa, determinante, autovalores… |
 | `48; 18`, `x^2; 2x` | Dos números, o dos funciones | Lo que se hace con los dos |
+| `(3, 4)`, `(1, 0) y (1, 1)` | Un vector, o dos | Su longitud, o el ángulo, el producto escalar y el vectorial |
+| `y'' + y = 0; y(0) = 1` | Una ecuación diferencial, con sus condiciones | Resolver, dibujar |
 | `2A + 3B` | Una cuenta con las matrices que hay en la pantalla | Calcular |
 | `derivar x^2`, `mcd de 48 y 18`, `integral de x^2 de 0 a 1` | Lo que se quiere y con qué | Eso, lo primero |
 
@@ -59,11 +61,13 @@ Como en papel, y solo aquí: lo que queda en el cuaderno es Python. Lee el texto
 | <code>&#124;x&#124;</code>, `n!`, `x_1`, `λ` | El valor absoluto, el factorial, una letra con su número, una letra griega | `Abs(x)`, `factorial(n)`, `x_1`, `λ` |
 | `i` | La unidad imaginaria | `I` |
 | `2A + 3B`, `A^-1 B`, `A^T`, `det(A)`, `A - 2I` | En la línea para todo, con las matrices que hay en la pantalla. `I` es la identidad | `2*A + 3*B`, `A**-1*B`, `A.T`, `A.det()`, `A - 2*eye(2)` |
-
+| `x^2 si x < 0; x + 1 si no` | Una función a trozos. Vale también `si 0 < x < 1`, `si x != 0` y «en otro caso» | `Piecewise((x**2, x < 0), (x + 1, True))` |
 | `17 mod 5`, `mcd(48, 18)`, `mcm(4, 6)` | El resto, el máximo común divisor, el mínimo común múltiplo | `Mod(17, 5)`, `gcd(48, 18)`, `lcm(4, 6)` |
 | `20% de 150`, `0b1011`, `0xff` | El tanto por ciento. Un número escrito en base 2 o en base 16 | `Rational(20, 100)*150`, `11`, `255` |
 | `x^2 = 4`, `x <= 3`, `1 < x < 3` | En Ecuaciones | `Eq(x**2, 4)`, `x <= 3`, `[S(1) < x, x < 3]` |
 | `2x + y = 3; x - y = 1` | Varias que se tienen que cumplir a la vez | `[Eq(2*x + y, 3), Eq(x - y, 1)]` |
+| `y' = y`, `dy/dx = y`, `y'' + y = 0` | En Ecuaciones, una diferencial. La `y` es la función que se busca | `Eq(y.diff(x, 2) + y, 0)`, con `y = Function("y")(x)` |
+| `y(0) = 1; y'(0) = 0` | Detrás de una diferencial, de dónde sale | `{y.subs(x, 0): 1, y.diff(x).subs(x, 0): 0}` |
 
 - **Se ve qué se ha entendido** mientras se escribe: la fórmula como en un libro y, al lado, cómo queda en Python. `sympy` lee `sen x` como e·n·s·x y no avisa.
 - **Detrás de una función sin paréntesis, entra lo que va pegado:** `sin 2x` es sin(2x), y `sin x cos x`, sin(x) · cos(x).
@@ -143,17 +147,21 @@ Con `sympy`, que da la cuenta exacta.
 |---|---|---|
 | **Con una** | Ver todo, inversa, determinante, rango, autovalores, núcleo, trasponer, potencia | Cómo es, forma escalonada, polinomio característico, diagonalizar, traza, imagen, LU, QR, Jordan |
 | **Con las dos** | A × B, B × A, A + B, A − B, resolver A x = B | |
+| **Con un vector** | Ver todo, longitud, con longitud 1, rango, núcleo, trasponer | |
+| **Con dos vectores** | Producto escalar, producto vectorial, ángulo, proyectar A sobre B, distancia, dibujarlos | |
 
 - **Los autovalores van con sus vectores.** Antes de calcularlos se mira si se pueden escribir con raíces cuadradas. Si no, se calculan con `numpy` y se dice de qué polinomio son raíces: la forma exacta ocupa varias líneas que nadie lee, y a veces `sympy` no acaba nunca. Diagonalizar hace lo mismo.
 - **A x = B vale con cualquier forma,** también con varias columnas en `B`. Dice si hay una solución, infinitas o ninguna. Las infinitas se escriben con letras, y se dice cuáles son libres.
+- **Un vector es una matriz de una sola fila o columna.** Con él salen sus botones, y se van los que piden una cuadrada. No hace falta otra área.
 
 ### Fórmulas
 
 | | A la vista | En «Más» |
 |---|---|---|
-| **Con una** | Calcular o simplificar, ver todo, desarrollar, factorizar, derivar, integrar, integrar entre dos números, límite, Taylor, sumar, su valor en un punto, dónde vale cero, máximos y mínimos, dibujar | Dónde existe, asíntotas, derivar varias veces, fracciones simples, gradiente y hessiana, resolver y′ = f |
+| **Con una** | Calcular o simplificar, ver todo, desarrollar, factorizar, derivar, integrar, integrar entre dos números, límite, Taylor, sumar, su valor en un punto, dónde vale cero, máximos y mínimos, dibujar | Dónde existe, asíntotas, derivar varias veces, multiplicar muchos términos, fracciones simples, gradiente y hessiana |
 | **Con las dos** | f + g, f − g, f · g, f / g, f(g(x)), ¿son iguales?, dibujarlas juntas | |
 
+- **Una función a trozos es como otra cualquiera:** se deriva, se integra, se dibuja. Al derivarla se avisa de que justo donde cambia de trozo puede no haber derivada. El límite mira el trozo que toca por cada lado: `sympy`, con todos a la vez, se equivoca. En el dibujo, un salto se ve como un salto.
 - **Una cuenta sin letras también es una fórmula:** `3/4 + 1/6` e Intro.
 - **El límite se hace por los dos lados,** y solo hay uno si coinciden.
 - **Con varias letras se elige respecto de cuál.** De entrada, la `x`.
@@ -167,7 +175,7 @@ Cada casilla lleva una ecuación, una desigualdad o varias cosas que se tienen q
 
 | | A la vista | En «Más» |
 |---|---|---|
-| **Con una** | Resolver, dibujar, probar con un número | También con complejos, buscar cerca de un número |
+| **Con una** | Resolver, dibujar, probar con un número | También con complejos, buscar cerca de un número, derivada implícita |
 | **Con las dos** | Resolverlas juntas, dibujarlas juntas | |
 
 - **Se elige qué se busca.** Con varias letras salen todas encima, y se pulsa la que hay que despejar. De entrada, la `x`, y con dos ecuaciones, `x` e `y`.
@@ -177,6 +185,8 @@ Cada casilla lleva una ecuación, una desigualdad o varias cosas que se tienen q
 - **Si no se sabe despejar,** se busca con decimales y se dice entre qué números.
 - **Con dos letras se dibuja la curva,** o la región si es una desigualdad. Con `matplotlib`, y no con `sympy`, que las deja casi sin verse o pinta líneas que no son.
 - **Sin letras, se dice si es verdad:** `π < 22/7`.
+- **Una ecuación con derivadas se resuelve igual,** con «Resolver». Sin condiciones salen todas, con C₁ y C₂. Con ellas, una sola, que ya se puede dibujar. Si `sympy` no sabe, se dice que con decimales sí se puede, y dónde.
+- **La derivada implícita no despeja la `y`:** da la pendiente de la curva en cualquiera de sus puntos.
 
 ### Números
 

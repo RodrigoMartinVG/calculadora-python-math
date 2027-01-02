@@ -6,9 +6,9 @@ import { buscarEn, type Buscable } from '#lib/consulta/buscar.ts';
 import { parecidas, raiz, trocear } from '#lib/consulta/palabras.ts';
 import { AREAS, leerDatos, type Area } from './calcular.ts';
 import { MAX_LADO } from './guardado.ts';
-import { enumerar, type Operacion } from './operacion.ts';
+import { enumerar, medidas, type Operacion } from './operacion.ts';
 import { PALABRAS, FUNCIONES } from './palabras.ts';
-import { Ilegible, leer, letras, partir } from './papel.ts';
+import { esATrozos, Ilegible, laFuncion, leer, letras, partir } from './papel.ts';
 import { valor } from './numeros.ts';
 
 /** Una de las cosas que puede ser lo escrito. */
@@ -41,6 +41,9 @@ const OFRECE = {
 	funcion: ['todo', 'simplificar', 'derivar', 'integrar', 'ceros', 'dibujar'],
 	ecuacion: ['resolver', 'dibujar', 'probar'],
 	matriz: ['todo', 'inversa', 'determinante', 'autovalores', 'rango', 'escalonada', 'traspuesta'],
+	diferencial: ['resolver', 'dibujar'],
+	vector: ['todo_vector', 'norma', 'unitario', 'traspuesta', 'rango'],
+	dosVectores: ['escalar', 'vectorial', 'angulo', 'proyeccion', 'distancia', 'dibujar'],
 	dosNumeros: ['mcd', 'resto', 'elegir', 'mayor'],
 	dosFunciones: ['iguales', 'dibujar_las_dos', 'producto', 'compuesta']
 };
@@ -53,7 +56,7 @@ function una(escrita: string): Idea {
 	const suyas = letras(nodo);
 	if (suyas.length)
 		return {
-			que: `Una función de ${conLetras(suyas)}`,
+			que: `Una función de ${conLetras(suyas)}${nodo.que === 'trozos' ? ', a trozos' : ''}`,
 			area: 'formulas',
 			escrito: { f: texto },
 			ofrece: OFRECE.funcion
@@ -99,12 +102,35 @@ function matriz(filas: string[][]): Idea {
 			`En una matriz caben ${MAX_LADO} filas y ${MAX_LADO} columnas, y aquí hay ${filas.length} × ${ancho}.`
 		);
 	leerDatos('matrices', { A: filas }, '');
+	const vector = (ancho === 1) !== (filas.length === 1);
 	return {
-		que:
-			ancho === 1 ? `Una columna de ${filas.length}` : `Una matriz de ${filas.length} × ${ancho}`,
+		que: vector
+			? `Un vector de ${ancho * filas.length} números`
+			: `Una matriz de ${filas.length} × ${ancho}`,
 		area: 'matrices',
 		escrito: { A: filas },
-		ofrece: OFRECE.matriz
+		ofrece: vector ? OFRECE.vector : OFRECE.matriz
+	};
+}
+/** `(1, 0) y (1, 1)`, `(1, 2, 3) × (4, 5, 6)`: dos vectores, o dos puntos. */
+const PUNTO = String.raw`[([]([^()[\]]*[,;][^()[\]]*)[)\]]`;
+const DOS_PUNTOS = new RegExp(
+	String.raw`^\s*${PUNTO}\s*(;|,|·|×|(?<=\s)(?:y|e|a|x|con|sobre|entre|hasta)(?=\s))\s*${PUNTO}\s*$`,
+	'u'
+);
+function dosVectores(texto: string): Idea | null {
+	const [, uno, signo, otro] = DOS_PUNTOS.exec(texto) ?? [];
+	if (!uno || !otro) return null;
+	const columna = (suyo: string) => matriz(enFilas(suyo.replaceAll(';', ', '))[0]!.map((c) => [c]));
+	const pedida = { '·': 'escalar', '×': 'vectorial', x: 'vectorial' }[signo!];
+	return {
+		que: 'Dos vectores',
+		area: 'matrices',
+		escrito: { A: columna(uno).escrito.A!, B: columna(otro).escrito.A! },
+		ofrece: pedida
+			? [pedida, ...OFRECE.dosVectores.filter((una) => una !== pedida)]
+			: OFRECE.dosVectores,
+		...(pedida ? { pedida } : {})
 	};
 }
 const cuantas = (n: number) => `${n} ${n === 1 ? 'casilla' : 'casillas'}`;
@@ -112,6 +138,13 @@ const cuantas = (n: number) => `${n} ${n === 1 ? 'casilla' : 'casillas'}`;
 function ecuacion(texto: string): Idea {
 	const { ecuaciones } = leerDatos('ecuaciones', { ecuacion_1: texto }, '');
 	const { relaciones } = ecuaciones[0]!;
+	if (laFuncion(relaciones))
+		return {
+			que: 'Una ecuación diferencial',
+			area: 'ecuaciones',
+			escrito: { ecuacion_1: texto },
+			ofrece: OFRECE.diferencial
+		};
 	const iguales = relaciones.every(({ signo }) => signo === '=');
 	const suyas = letras(...relaciones.flatMap(({ a, b }) => [a, b]));
 	// 1 < x < 3 son dos, pero se escribe como una.
@@ -262,6 +295,9 @@ function dudosa(texto: string): Entendida | null {
 function sinPalabras(escrito: string): Entendida {
 	// «2 + 3 =», como en una calculadora.
 	const texto = escrito.trim().replace(/^([^=<>≤≥≠]+[^=<>!≤≥≠\s])\s*=$/, '$1');
+	if (esATrozos(texto)) return { ideas: [una(texto)] };
+	const vectores = dosVectores(texto);
+	if (vectores) return { ideas: [vectores] };
 	const deDuda = dudosa(texto);
 	if (deDuda) return deDuda;
 	// «A = 2 1; 5 3». El nombre sobra.
@@ -355,7 +391,8 @@ function separarPalabras(texto: string) {
 	while (desde < trozos.length && (esPalabra(trozos[desde]!, trozos[desde + 1]) || une(desde)))
 		desde++;
 	let hasta = trozos.length;
-	while (hasta > desde && esPalabra(trozos[hasta - 1]!)) hasta--;
+	// El «si no» de una función a trozos es suyo.
+	if (!esATrozos(limpio)) while (hasta > desde && esPalabra(trozos[hasta - 1]!)) hasta--;
 	return {
 		palabras: [...trozos.slice(0, desde), ...trozos.slice(hasta)],
 		medio: trozos.slice(desde, hasta).join(' ')
@@ -374,6 +411,8 @@ interface Forma {
 	pareja?: boolean;
 }
 function formasDe(medio: string): Forma[] {
+	// «ángulo entre (1, 0) y (1, 1)».
+	if (dosVectores(medio)) return [{ texto: medio, datos: [] }];
 	const formas: Forma[] = [];
 	const tramo = DE_A.exec(medio);
 	if (tramo) formas.push({ texto: tramo[1]!, datos: [tramo[2]!, tramo[3]!] });
@@ -464,11 +503,19 @@ function conPalabras(texto: string): Entendida | null {
 		const halladas = ideas.flatMap((idea) => {
 			const { CON_UNA, CON_DOS } = AREAS[idea.area];
 			const deDos = Object.keys(idea.escrito).length > 1;
-			const posibles: readonly Operacion[] = (deDos ? CON_DOS : CON_UNA).filter(
+			const caben: readonly Operacion[] = (deDos ? CON_DOS : CON_UNA).filter(
 				({ campos = [] }) => campos.length >= datos.length
 			);
+			// Con un vector, primero lo suyo. Lo demás también se encuentra, y dice por qué no se puede.
+			const deEllos = leerDatos(idea.area, idea.escrito, '').matrices.map(medidas);
+			const posibles = caben.toSorted(
+				(a, b) => Number(b.cuando?.(deEllos) ?? true) - Number(a.cuando?.(deEllos) ?? true)
+			);
 			const suelta = utiles.length === 1 ? sinTildes(pide) : '';
-			const directa = suelta === 'todo' ? suelta : deDos && DIRECTAS[suelta];
+			const directa =
+				suelta === 'todo'
+					? posibles.find(({ id }) => id.startsWith('todo'))?.id
+					: deDos && DIRECTAS[suelta];
 			const { hallado, justo } = buscarEn<DeBusca>(buscables(idea.area, posibles), pide);
 			const id = directa || (justo && hallado[0]?.id);
 			const operacion = posibles.find((una) => una.id === id);

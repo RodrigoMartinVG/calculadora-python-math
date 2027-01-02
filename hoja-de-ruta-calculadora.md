@@ -4,7 +4,7 @@ Qué falta para hacer cuentas cada día sin pensar en el código, y por dónde v
 
 **Última actualización:** 1 de enero de 2027
 
-**Avance: 7 de 10** · Sigue la C8. Cómo es cada cosa está en [docs/calculadora.md](docs/calculadora.md)
+**Avance: 8 de 10** · Sigue la C9. Cómo es cada cosa está en [docs/calculadora.md](docs/calculadora.md)
 
 ## Para qué
 
@@ -86,7 +86,11 @@ Una puerta nueva, **Calculadora**, al lado de Aprender, Laboratorio y Consulta. 
   - [x] Cómo se hace, en cada resultado que tenga su ficha
   - [x] Cuentas nuevas: dónde existe una función, máximos y mínimos, asíntotas, y cómo es una matriz
   - [x] Los dibujos que se van a infinito dejan de salir aplastados
-- [ ] **C8. Vectores, dentro de Matrices, y lo que falta en Fórmulas:** funciones a trozos, derivada implícita, productos y ecuaciones diferenciales
+- [x] **C8. Vectores, dentro de Matrices, y lo que falta en Fórmulas:** funciones a trozos, derivada implícita, productos y ecuaciones diferenciales
+  - [x] Vectores: longitud, ángulo, productos escalar y vectorial, proyección y distancia
+  - [x] Funciones a trozos, escritas como se dicen: `x^2 si x < 0; x + 1 si no`
+  - [x] Ecuaciones diferenciales con sus condiciones, también de segundo orden. Pasan de Fórmulas a Ecuaciones, que es donde se buscan
+  - [x] Derivada implícita, y multiplicar muchos términos
 - [ ] **C9. Datos y probabilidad**
 - [ ] **C10. Conjuntos y Redes**
 
@@ -122,6 +126,7 @@ Cada operación trae cuatro pruebas: un caso corriente, uno sin solución, uno c
 
 | Fecha | Cambio | Motivo |
 |---|---|---|
+| 1 ene 2027 | Las ecuaciones diferenciales van en Ecuaciones, con sus condiciones, y no con un botón en Fórmulas | Se buscan escribiendo `y'' + y = 0`. Y sin decir de dónde sale no se pueden dibujar |
 | 1 ene 2027 | Lo que quedaba pasa de tres entregas a seis, de la C5 a la C10 | Lo pediste. Al hacerle 39 cuentas corrientes, 14 no salían, y casi siempre porque no eran ni una matriz ni una fórmula |
 | 1 ene 2027 | La línea también entiende el nombre de la operación, y Matrices pierde su casilla | Al escribir «lo que quieras calcular», lo natural es poner «derivar». Y dos casillas para `2A + 3B` eran una de más |
 | 1 ene 2027 | Una línea para todo va antes que las demás áreas | Con cuatro ya cuesta saber a cuál ir |

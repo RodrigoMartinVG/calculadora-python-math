@@ -25,7 +25,13 @@ export type Nodo =
 	| { que: 'mas' | 'resta' | 'por' | 'entre' | 'elevado'; a: Nodo; b: Nodo }
 	/** Por su nombre en `sympy`: `sin`, `Abs`, `factorial`… */
 	| { que: 'funcion'; nombre: string; datos: Nodo[] }
-	| { que: 'traspuesta'; de: Nodo };
+	| { que: 'traspuesta'; de: Nodo }
+	/** `x^2 si x < 0; x + 1 si no`. Sin condiciones, es lo que vale en los demás casos. */
+	| { que: 'trozos'; casos: { vale: Nodo; si: Relacion[] }[] }
+	/** `y''`, o `y'(0)` si se dice dónde. En una ecuación diferencial. */
+	| { que: 'derivada'; nombre: string; veces: number; respecto: string; en?: Nodo }
+	/** `y(0)`. */
+	| { que: 'valor'; nombre: string; respecto: string; en: Nodo };
 
 /** Lo que impide leerlo, dicho para quien lo escribe. */
 export class Ilegible extends Error {}
@@ -39,6 +45,8 @@ interface Pieza {
 export interface Modo {
 	/** Las matrices que se pueden nombrar. Con ellas, `I` es la identidad. */
 	matrices?: string[];
+	/** La función que se busca en una ecuación diferencial, y la letra de la que depende. */
+	funcion?: { nombre: string; respecto: string };
 }
 
 const ELEVADOS = '⁰¹²³⁴⁵⁶⁷⁸⁹';
@@ -211,12 +219,15 @@ function trocear(texto: string, conocidas: Set<string>): Pieza[] {
 	return piezas;
 }
 
+const CON_PRIMAS =
+	"Con y' va una ecuación diferencial, y se resuelve en Ecuaciones: y' = 2y. Una derivada se pide con su botón.";
 const SIN_IGUAL = 'Aquí va una cuenta, sin =. Las ecuaciones tienen su sitio: Ecuaciones.';
 
 /** Un árbol para el texto. Lanza `Ilegible` con lo que le falta o lo que sobra. */
-export function leer(texto: string, { matrices = [] }: Modo = {}): Nodo {
+export function leer(texto: string, { matrices = [], funcion: buscada }: Modo = {}): Nodo {
 	const limpio = matrices.length ? texto : texto.replace(DELANTE, '');
 	if (!limpio.trim()) throw new Ilegible('Falta escribir la cuenta.');
+	if (!matrices.length && esATrozos(limpio)) return leerTrozos(limpio);
 	const conMatrices = matrices.length > 0;
 	const conocidas = new Set([
 		...Object.keys(PALABRAS),
@@ -360,6 +371,15 @@ export function leer(texto: string, { matrices = [] }: Modo = {}): Nodo {
 		const escrito = nombreDe(piezas[aqui++]);
 		const suyo = GRIEGAS[escrito] ?? escrito;
 		const indice = ver()?.clase === 'indice' ? piezas[aqui++]!.texto : '';
+		if (buscada && !indice && suyo === buscada.nombre) {
+			let veces = 0;
+			while (tomar("'")) veces++;
+			const punto = es('(') && ver()!.pegada ? entreParentesis()[0]! : null;
+			// y(x) es la propia y.
+			const en = punto?.que === 'letra' && punto.nombre === buscada.respecto ? null : punto;
+			if (veces) return { que: 'derivada', ...buscada, veces, ...(en ? { en } : {}) };
+			return en ? { que: 'valor', ...buscada, en } : { que: 'letra', nombre: suyo };
+		}
 		if (!indice && /^[fgh]$/.test(suyo) && es('(') && ver()!.pegada)
 			throw new Ilegible(
 				`${suyo}(…) no se puede usar aquí: escribe su fórmula. Su valor en un punto lo da un botón.`
@@ -419,6 +439,7 @@ export function leer(texto: string, { matrices = [] }: Modo = {}): Nodo {
 	const entera = suma();
 	if (aqui < piezas.length) {
 		const { texto: sobra } = piezas[aqui]!;
+		if (sobra === "'") throw new Ilegible(CON_PRIMAS);
 		throw new Ilegible(
 			sobra === '='
 				? SIN_IGUAL
@@ -440,6 +461,10 @@ export function* todos(nodo: Nodo): Generator<Nodo> {
 		yield* todos(nodo.b);
 	} else if ('de' in nodo) yield* todos(nodo.de);
 	else if ('datos' in nodo) for (const dato of nodo.datos) yield* todos(dato);
+	else if ('casos' in nodo)
+		for (const { vale, si } of nodo.casos)
+			for (const uno of [vale, ...ladosDe(si)]) yield* todos(uno);
+	else if ('en' in nodo && nodo.en) yield* todos(nodo.en);
 }
 /** Las letras que lleva, en orden. */
 export const letras = (...nodos: Nodo[]) =>
@@ -455,11 +480,13 @@ export const conDecimales = (...nodos: Nodo[]) =>
 
 /* ---------- Ecuaciones y desigualdades ---------- */
 
-export type Comparacion = '=' | '<' | '>' | '<=' | '>=';
+export type Comparacion = '=' | '<' | '>' | '<=' | '>=' | '!=';
 export interface Relacion {
 	signo: Comparacion;
 	a: Nodo;
 	b: Nodo;
+	/** De una ecuación diferencial: dice de dónde sale, y no qué se resuelve. */
+	condicion?: boolean;
 }
 const COMPARAN = /<=|>=|=<|=>|==|!=|[=<>≤≥≠]/;
 const COMO: Record<string, Comparacion> = {
@@ -467,7 +494,8 @@ const COMO: Record<string, Comparacion> = {
 	'=<': '<=',
 	'=>': '>=',
 	'≤': '<=',
-	'≥': '>='
+	'≥': '>=',
+	'≠': '!='
 };
 /** Lo que va entre unos separadores, si no están dentro de un paréntesis. */
 export function partir(texto: string, separa: RegExp) {
@@ -494,8 +522,11 @@ export function partir(texto: string, separa: RegExp) {
 /** `2x + y = 3; x - y = 1` o `1 < x < 3`: lo que se tiene que cumplir a la vez. */
 export function leerRelaciones(texto: string): Relacion[] {
 	if (!texto.trim()) throw new Ilegible('Falta escribir la ecuación.');
-	if (/\p{L}\s*['’′]/u.test(texto))
-		throw new Ilegible('Una ecuación con derivadas se pide en Fórmulas: «Resolver y′ = f».');
+	const diferencial = comoDiferencial(texto);
+	if (diferencial) return deDiferencial(diferencial);
+	return comparaciones(texto);
+}
+function comparaciones(texto: string, funcion?: Modo['funcion'], conDistinto = false): Relacion[] {
 	if (/=[^=;,\n]*[\p{L}\d)]\s+\p{L}\s*=/u.test(texto))
 		throw new Ilegible('Entre dos ecuaciones va un punto y coma: x = 1; y = 2.');
 	// Una coma pegada entre dos cifras es de un decimal: x = 1,5.
@@ -506,10 +537,10 @@ export function leerRelaciones(texto: string): Relacion[] {
 			const { trozos: lados, signos } = partir(trozo, COMPARAN);
 			if (!signos.length)
 				throw new Ilegible(`En «${trozo.trim()}» falta el signo: =, < o >. ¿A qué es igual?`);
-			if (signos.some((signo) => /[≠!]/.test(signo)))
+			if (!conDistinto && signos.some((signo) => /[≠!]/.test(signo)))
 				throw new Ilegible('Lo que es distinto no se resuelve: mira dónde es igual.');
 			const leidos = lados.map((lado, i) => {
-				if (lado.trim()) return leer(lado);
+				if (lado.trim()) return leer(lado, { funcion });
 				throw new Ilegible(
 					i ? `Detrás de «${signos[i - 1]}» falta algo.` : `Delante de «${signos[0]}» falta algo.`
 				);
@@ -522,3 +553,96 @@ export function leerRelaciones(texto: string): Relacion[] {
 		});
 }
 export const ladosDe = (relaciones: Relacion[]) => relaciones.flatMap(({ a, b }) => [a, b]);
+
+/* ---------- A trozos: `x^2 si x < 0; x + 1 si no` ---------- */
+
+const SI = /\s(?:si|cuando|if)\s+/iu;
+const SI_NO = /\s+(?:si\s+no|en\s+otro\s+caso|en\s+los\s+dem[aá]s(?:\s+casos)?|else)$/iu;
+export const esATrozos = (texto: string) => SI.test(texto) || SI_NO.test(texto.trim());
+
+function leerTrozos(texto: string): Nodo {
+	const limpio = texto.trim().replace(/^\{\s*/, '');
+	const { trozos } = partir(limpio, /;|\n|,\s+/);
+	const suyos = trozos.map((trozo) => trozo.trim()).filter(Boolean);
+	const casos = suyos.map((trozo, i) => {
+		const [vale, condicion] = SI_NO.test(trozo) ? [trozo.replace(SI_NO, '')] : trozo.split(SI, 2);
+		if (!condicion && i < suyos.length - 1)
+			throw new Ilegible(
+				`En «${trozo}» falta cuándo vale eso. Se escribe así: x^2 si x < 0; x + 1 si no.`
+			);
+		return { vale: leer(vale!), si: condicion ? leerCondicion(condicion) : [] };
+	});
+	return { que: 'trozos', casos };
+}
+/** `x < 0`, `0 < x < 1` o `x > 0 y x < 1`. */
+function leerCondicion(texto: string): Relacion[] {
+	if (!COMPARAN.test(texto))
+		throw new Ilegible(`Detrás de «si» va una condición, como x < 0, y no «${texto.trim()}».`);
+	if (/\s[ou]\s/.test(texto))
+		throw new Ilegible('Con «o» no se entiende: escribe un trozo para cada condición.');
+	const partes = texto.split(/\s+y\s+|\s*&\s*/u);
+	const suyas = partes.every((parte) => COMPARAN.test(parte)) ? partes : [texto];
+	return suyas.flatMap((parte) => comparaciones(parte, undefined, true));
+}
+
+/* ---------- Ecuaciones diferenciales: `y'' + y = 0; y(0) = 1` ---------- */
+
+/** La función que se busca en unas relaciones, y de qué letra depende. */
+export function laFuncion(relaciones: Relacion[]) {
+	for (const nodo of ladosDe(relaciones).flatMap((lado) => [...todos(lado)]))
+		if (nodo.que === 'derivada') return { nombre: nodo.nombre, respecto: nodo.respecto };
+	return null;
+}
+interface Diferencial {
+	texto: string;
+	funcion: { nombre: string; respecto: string };
+}
+/** Si lleva derivadas, con todas escritas igual: `dy/dx` es `y'`. */
+function comoDiferencial(escrito: string): Diferencial | null {
+	let respecto = '';
+	const texto = escrito
+		.replace(/[’′]/g, "'")
+		.replace(/''|[″”]/g, "''")
+		.replace(
+			/d(?:\^?([2²]))?\s*(\p{L})\s*\/\s*d\s*(\p{L})(?:\^?[2²])?/gu,
+			(_, dos: string | undefined, y: string, x: string) => {
+				respecto = x;
+				return dos ? `${y}''` : `${y}'`;
+			}
+		);
+	const buscadas = [...new Set([...texto.matchAll(/(\p{L})\s*'/gu)].map(([, letra]) => letra!))];
+	if (!buscadas.length) return null;
+	if (buscadas.length > 1)
+		throw new Ilegible(
+			`Hay derivadas de ${buscadas.join(' y de ')}. Aquí se busca una sola función.`
+		);
+	const nombre = buscadas[0]!;
+	// y'(x): lo que va dentro dice de qué depende. Si no, lo más corriente.
+	respecto ||= new RegExp(`${nombre}'*\\(\\s*(\\p{L})\\s*\\)`, 'u').exec(texto)?.[1] ?? '';
+	const sueltas: string[] = texto.match(/(?<!\p{L})\p{L}(?!\p{L})/gu) ?? [];
+	respecto ||=
+		['x', 't'].find((letra) => letra !== nombre && sueltas.includes(letra)) ??
+		(nombre === 'x' ? 't' : 'x');
+	return { texto, funcion: { nombre, respecto } };
+}
+function deDiferencial({ texto, funcion }: Diferencial): Relacion[] {
+	const relaciones = comparaciones(texto.replace(/(\p{L})\s+'/gu, "$1'"), funcion);
+	if (relaciones.some(({ signo }) => signo !== '='))
+		throw new Ilegible('Con derivadas se resuelven ecuaciones, y no desigualdades.');
+	const conPunto = (lado: Nodo) =>
+		[...todos(lado)].some((nodo) => 'en' in nodo && nodo.en !== undefined);
+	const suyas = relaciones.map((una) => {
+		if (!conPunto(una.a) && !conPunto(una.b)) return una;
+		const sola = una.a.que === 'valor' || una.a.que === 'derivada';
+		const sabida = !letras(una.b).some((una) => una === funcion.nombre || una === funcion.respecto);
+		if (!sola || !sabida || conPunto(una.b))
+			throw new Ilegible(`Una condición va así: ${funcion.nombre}(0) = 1.`);
+		return { ...una, condicion: true };
+	});
+	const ecuaciones = suyas.filter(({ condicion }) => !condicion);
+	if (ecuaciones.length !== 1 || !laFuncion(ecuaciones))
+		throw new Ilegible(
+			`Se resuelve una ecuación con derivadas, y detrás van sus condiciones: ${funcion.nombre}'' + ${funcion.nombre} = 0; ${funcion.nombre}(0) = 1.`
+		);
+	return suyas;
+}

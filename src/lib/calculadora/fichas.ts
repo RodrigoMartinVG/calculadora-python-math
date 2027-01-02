@@ -1,7 +1,7 @@
 /** La ficha de Aprender donde se construye el algoritmo de cada operación. Las demás no tienen. */
 import type { Area } from './calcular.ts';
 import type { Datos } from './operacion.ts';
-import { ladosDe, letras, type Nodo } from './papel.ts';
+import { ladosDe, laFuncion, letras, type Nodo } from './papel.ts';
 import { divisores } from './resolver.ts';
 
 export const FICHAS: Partial<Record<Area, Record<string, string>>> = {
@@ -13,7 +13,6 @@ export const FICHAS: Partial<Record<Area, Record<string, string>>> = {
 		integral: 'regla-de-simpson',
 		valor: 'regla-de-horner',
 		ceros: 'biseccion',
-		diferencial: 'runge-kutta',
 		producto: 'suma-y-producto-de-polinomios',
 		suma: 'suma-y-producto-de-polinomios',
 		resta: 'suma-y-producto-de-polinomios',
@@ -22,7 +21,8 @@ export const FICHAS: Partial<Record<Area, Record<string, string>>> = {
 	ecuaciones: {
 		resolver: 'biseccion',
 		cerca: 'metodo-de-newton',
-		juntas: 'sistemas-lineales'
+		juntas: 'sistemas-lineales',
+		diferencial: 'runge-kutta'
 	},
 	matrices: {
 		inversa: 'inversa-por-gauss-jordan',
@@ -41,7 +41,13 @@ export const FICHAS: Partial<Record<Area, Record<string, string>>> = {
 		b_por_a: 'producto-de-matrices',
 		sistema: 'sistemas-lineales',
 		lu: 'pivoteo-parcial',
-		qr: 'gram-schmidt'
+		qr: 'gram-schmidt',
+		norma: 'vectores',
+		unitario: 'vectores',
+		escalar: 'vectores',
+		angulo: 'vectores',
+		proyeccion: 'gram-schmidt',
+		distancia: 'vectores'
 	},
 	numeros: {
 		factores: 'factorizacion-por-tanteo',
@@ -85,6 +91,7 @@ export function fichaDe(area: Area, operacion: string, datos: Datos) {
 		return datos.formulas.every(({ nodo }) => esPolinomio(nodo)) ? id : null;
 	if (area !== 'ecuaciones') return id;
 	const relaciones = datos.ecuaciones.flatMap((una) => una.relaciones);
+	if (laFuncion(relaciones)) return FICHAS.ecuaciones!.diferencial!;
 	if (!relaciones.every(({ signo }) => signo === '=')) return null;
 	if (relaciones.length === 1) return letras(...ladosDe(relaciones)).length === 1 ? id : null;
 	return ladosDe(relaciones).every(esLineal) ? 'sistemas-lineales' : null;

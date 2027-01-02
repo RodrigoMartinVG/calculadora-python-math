@@ -2,7 +2,7 @@
 	import Formula from '#lib/componentes/Formula.svelte';
 	import type { Area } from './calcular.ts';
 	import { latex, latexDe } from './escribir.ts';
-	import { leer, leerRelaciones } from './papel.ts';
+	import { esATrozos, leer, leerRelaciones } from './papel.ts';
 
 	/** Lo que se puede escribir, con cómo se ve. Se dibuja leyéndolo: no puede decir otra cosa. */
 	let { area }: { area: Area } = $props();
@@ -21,8 +21,14 @@
 		'30°'
 	];
 	const DE_CADA_UNA: Record<Area, string[]> = {
-		formulas: [],
-		ecuaciones: ['x^2 = 4', 'x <= 3', '1 < x < 3', '2x + y = 3; x - y = 1'],
+		formulas: ['x^2 si x < 0; x + 1 si no'],
+		ecuaciones: [
+			'x^2 = 4',
+			'x <= 3',
+			'1 < x < 3',
+			'2x + y = 3; x - y = 1',
+			"y'' + y = 0; y(0) = 1"
+		],
 		matrices: ['2A + 3B', 'A B', 'A^2', 'A^-1', 'A^T', 'det(A)', 'A - 2I'],
 		numeros: ['17 mod 5', 'mcd(48, 18)', 'mcm(4, 6)', '20% de 150', '3 + 4i', '0b1011']
 	};
@@ -31,7 +37,7 @@
 		area === 'numeros' ? DE_TODO.filter((uno) => !/x|ln|n!/.test(uno)).concat('10!') : DE_TODO
 	);
 	const ver = (texto: string) =>
-		/[=<]/.test(texto)
+		/[=<]/.test(texto) && !esATrozos(texto)
 			? latexDe(leerRelaciones(texto))
 			: latex(leer(texto, { matrices: area === 'matrices' ? ['A', 'B'] : [] }));
 </script>
@@ -52,7 +58,8 @@
 		{#if area === 'matrices'}Las cuentas con las dos se escriben en la línea de arriba. <code>
 				I
 			</code> es la identidad.{/if}
-		{#if area === 'ecuaciones'}Varias que se cumplen a la vez se separan con <code>;</code>.{/if}
+		{#if area === 'ecuaciones'}Varias que se cumplen a la vez se separan con <code>;</code>. Con
+			derivadas, detrás va de dónde sale: <code>y(0) = 1</code>.{/if}
 	</p>
 </details>
 

@@ -1,9 +1,18 @@
 /** Lo que se hace con una ecuación, una desigualdad o varias a la vez. */
+import {
+	dibujarDiferencial,
+	esDiferencial,
+	fallaDiferencial,
+	leerDiferencial,
+	noSeDibuja,
+	resolverDiferencial
+} from './diferenciales.ts';
 import { Escritor, latex, latexDe, variable } from './escribir.ts';
 import { enTexto } from './formulas.ts';
 import {
 	frase,
 	parte,
+	sola,
 	textoDe,
 	trozos,
 	type Codigo,
@@ -13,7 +22,7 @@ import {
 	type Operacion,
 	type Respuesta
 } from './operacion.ts';
-import { ladosDe, letras, type Nodo, type Relacion } from './papel.ts';
+import { ladosDe, laFuncion, letras, type Nodo, type Relacion } from './papel.ts';
 import {
 	codigoDeCeros,
 	conSenos,
@@ -60,6 +69,8 @@ const lugar = (letra: string) => {
 /** Tantas letras como igualdades haya, y una por lo menos. */
 export function loQueSeBusca(ecuaciones: Ecuacion[], elegidas: string[] = []) {
 	const relaciones = ecuaciones.flatMap((una) => una.relaciones);
+	const funcion = laFuncion(relaciones);
+	if (funcion) return [funcion.nombre];
 	const hay = letras(...ladosDe(relaciones));
 	const valen = elegidas.filter((letra) => hay.includes(letra));
 	if (valen.length) return valen.sort();
@@ -73,11 +84,11 @@ export function loQueSeBusca(ecuaciones: Ecuacion[], elegidas: string[] = []) {
 /* ---------- Resolver ---------- */
 
 const SIN_LETRAS = 'No hay ninguna letra que buscar.';
+const SIN_DERIVADAS = 'Aquí se busca un número, y con derivadas se busca una función: «Resolver».';
 const esVerdad = (d: Datos) => !suyas(d).length;
 /** Si se resuelve una sola, con su propia forma. */
 const esUna = (d: Datos) => todas(d).length === 1;
 
-const POLI = { '<': '<', '>': '>', '<=': '<=', '>=': '>=' } as const;
 const restaDe = ({ a, b }: Relacion): Nodo => ({ que: 'resta', a, b });
 const esPolinomio = (nodo: Nodo) => {
 	const suyos = divisores(nodo);
@@ -162,6 +173,8 @@ function leerResuelto(lectura: Lectura, d: Datos, respuesta: string | null): Res
 }
 /** Lo que impide resolverlas, antes de pulsar. */
 function noSeResuelve(d: Datos) {
+	if (esDiferencial(d))
+		return d.ecuaciones.length > 1 ? 'Con derivadas se resuelven de una en una.' : '';
 	if (esVerdad(d) || igualdades(d)) return '';
 	if (suyas(d).length === 1) return '';
 	return 'Una desigualdad solo se resuelve si hay una sola letra. Con dos, se dibuja.';
@@ -170,12 +183,13 @@ function noSeResuelve(d: Datos) {
 const RESOLVER = {
 	no: noSeResuelve,
 	pregunta: (d: Datos) => {
-		if (esVerdad(d)) return null;
+		if (esVerdad(d) || esDiferencial(d)) return null;
 		return esUna(d) && igualdades(d) ? preguntaDominio(buscaDe(d)) : preguntaVuelta(d);
 	},
-	codigo: (d: Datos, _: Escritor, respuesta: string | null) => resolver(d, respuesta),
+	codigo: (d: Datos, escritor: Escritor, respuesta: string | null) =>
+		esDiferencial(d) ? resolverDiferencial(d, escritor) : resolver(d, respuesta),
 	otra(dado, d) {
-		if (esVerdad(d)) return null;
+		if (esVerdad(d) || esDiferencial(d)) return null;
 		if (igualdades(d)) {
 			if (esUna(d)) return otrosCeros(buscaDe(d), dado);
 			if (dado.error?.tipo !== 'NotImplementedError' || conOtras(d)) return null;
@@ -198,17 +212,20 @@ const RESOLVER = {
 				de: ['Poly', 'solve_poly_inequality', 'Union'],
 				lineas: [
 					`polinomio = Poly(${busca.resta}, ${variable(d.x)})`,
-					`Union(*solve_poly_inequality(polinomio, "${POLI[suya.signo]}"))`
+					`Union(*solve_poly_inequality(polinomio, "${suya.signo}"))`
 				]
 			};
 		return tramosCon(busca, suya.signo.length > 1);
 	},
 	enunciado: (d: Datos) => latexDe(todas(d)),
-	leer: leerResuelto,
-	falla: ({ tipo }: { tipo: string }) =>
-		tipo === 'NotImplementedError'
+	leer: (lectura: Lectura, d: Datos, respuesta: string | null) =>
+		esDiferencial(d) ? leerDiferencial(lectura, d) : leerResuelto(lectura, d, respuesta),
+	falla(error: { tipo: string; mensaje: string }, d: Datos) {
+		if (esDiferencial(d)) return fallaDiferencial();
+		return error.tipo === 'NotImplementedError'
 			? 'sympy no sabe resolverlo. Dibújalo: se ve más o menos dónde están.'
-			: ''
+			: '';
+	}
 } satisfies Partial<Operacion>;
 
 /* ---------- Dibujar ---------- */
@@ -218,6 +235,7 @@ const CAMPOS = [
 	{ id: 'b', antes: 'a', de: '5' }
 ];
 function dibujar(d: Datos, escritor: Escritor): Codigo {
+	if (esDiferencial(d)) return dibujarDiferencial(d, escritor);
 	const [a, b] = [escritor.escribir(d.campos.a!), escritor.escribir(d.campos.b!)];
 	const suyos = suyas(d).map(variable);
 	const { nombre } = d.ecuaciones[0]!;
@@ -283,7 +301,9 @@ export const CON_UNA: Operacion[] = [
 		id: 'dibujar',
 		busca: ['Dibujar una ecuación', 'curva, círculo, implícita, región'],
 		titulo: (d) => `Gráfica de la ${cual(d)}`,
+		falla: (error, d) => (esDiferencial(d) ? fallaDiferencial() : ''),
 		no: (d) => {
+			if (esDiferencial(d)) return noSeDibuja(d);
 			const cuantas = suyas(d).length;
 			if (!cuantas) return SIN_LETRAS;
 			if (cuantas > 2) return 'Se dibuja con una letra o con dos, y aquí hay más.';
@@ -292,7 +312,7 @@ export const CON_UNA: Operacion[] = [
 		leer: (_, d) => ({
 			partes: [],
 			notas:
-				suyas(d).length > 1
+				suyas(d).length > 1 || esDiferencial(d)
 					? []
 					: [
 							igualdades(d)
@@ -308,13 +328,15 @@ export const CON_UNA: Operacion[] = [
 		campos: [{ id: 'a', antes: '', de: '2' }],
 		titulo: (d) => `¿Se cumple la ${cual(d)} con ${d.x} = ${enTexto(d, 'a')}?`,
 		no: (d) =>
-			!suyas(d).length
-				? SIN_LETRAS
-				: !esUna(d)
-					? 'Se prueba de una en una.'
-					: suyas(d).length > 1
-						? 'Con varias letras no basta un número.'
-						: '',
+			esDiferencial(d)
+				? SIN_DERIVADAS
+				: !suyas(d).length
+					? SIN_LETRAS
+					: !esUna(d)
+						? 'Se prueba de una en una.'
+						: suyas(d).length > 1
+							? 'Con varias letras no basta un número.'
+							: '',
 		codigo(d, escritor) {
 			const { nombre } = d.ecuaciones[0]!;
 			const pone = `.subs(${variable(d.x)}, ${escritor.escribir(d.campos.a!)})`;
@@ -347,11 +369,13 @@ export const CON_UNA: Operacion[] = [
 		mas: true,
 		titulo: (d) => `Solución de la ${cual(d)}, con números complejos`,
 		no: (d) =>
-			!suyas(d).length
-				? SIN_LETRAS
-				: esUna(d) && igualdades(d)
-					? ''
-					: 'Solo con una ecuación, y con su signo igual.',
+			esDiferencial(d)
+				? SIN_DERIVADAS
+				: !suyas(d).length
+					? SIN_LETRAS
+					: esUna(d) && igualdades(d)
+						? ''
+						: 'Solo con una ecuación, y con su signo igual.',
 		codigo: (d) => ({
 			de: ['solve'],
 			complejas: true,
@@ -378,6 +402,7 @@ export const CON_UNA: Operacion[] = [
 		campos: [{ id: 'a', antes: '', de: '1' }],
 		titulo: (d) => `Solución de la ${cual(d)} cerca de ${enTexto(d, 'a')}`,
 		no: (d) => {
+			if (esDiferencial(d)) return SIN_DERIVADAS;
 			if (!suyas(d).length) return SIN_LETRAS;
 			if (!igualdades(d)) return 'Solo con ecuaciones, y no con desigualdades.';
 			return suyas(d).length === todas(d).length
@@ -402,6 +427,32 @@ export const CON_UNA: Operacion[] = [
 			notas: ['Con decimales. Desde otro punto puede salir otra.']
 		}),
 		falla: () => 'Desde ahí no llega a ninguna. Prueba con otro número.'
+	},
+	{
+		id: 'implicita',
+		texto: 'Derivada implícita',
+		busca: ['Derivada implícita de una curva', 'dy/dx, sin despejar, pendiente, tangente'],
+		mas: true,
+		titulo: (d) => `Pendiente de la curva de la ${cual(d)}`,
+		no: (d) =>
+			esDiferencial(d) || !esUna(d) || !igualdades(d)
+				? 'Solo con una ecuación corriente, como x^2 + y^2 = 1.'
+				: suyas(d).length === 2
+					? ''
+					: 'Tiene que tener dos letras, como x e y.',
+		codigo(d) {
+			const [x, y] = suyas(d).map(variable);
+			return {
+				de: ['idiff'],
+				lineas: [`idiff(${buscaDe(d).resta}, ${y}, ${x})`]
+			};
+		},
+		enunciado: (d) => `${latexDe(todas(d))},\\quad \\frac{d${suyas(d)[1]}}{d${suyas(d)[0]}}`,
+		leer: (lectura, d) =>
+			sola(
+				lectura,
+				`Es cuánto sube la curva en cada uno de sus puntos: pon su ${suyas(d)[0]} y su ${suyas(d)[1]}.`
+			)
 	}
 ];
 
@@ -420,7 +471,11 @@ export const CON_DOS: Operacion[] = [
 		texto: 'Dibujarlas',
 		titulo: () => 'Gráfica de las dos ecuaciones',
 		no: (d) =>
-			suyas(d).length === 2 ? '' : 'Entre las dos tienen que tener dos letras, como x e y.',
+			esDiferencial(d)
+				? 'Con derivadas se dibujan de una en una.'
+				: suyas(d).length === 2
+					? ''
+					: 'Entre las dos tienen que tener dos letras, como x e y.',
 		leer: (_, d) => ({
 			partes: [],
 			notas: igualdades(d) ? ['Se cumplen las dos donde se cortan.'] : []

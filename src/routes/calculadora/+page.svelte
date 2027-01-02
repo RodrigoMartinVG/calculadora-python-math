@@ -33,7 +33,9 @@
 	/** La primera de cada área la hace el botón que está al lado de lo que se escribe. */
 	const primera = $derived<Operacion>(AREAS[area].CON_UNA[0]!);
 	const conUna = $derived<Operacion[]>(AREAS[area].CON_UNA.slice(area === 'matrices' ? 0 : 1));
-	const conDos = $derived<Operacion[]>(AREAS[area].CON_DOS);
+	/** Las que tienen sentido con lo que hay: con un vector, las suyas. */
+	const sirven = (operaciones: Operacion[], nombres: readonly string[]) =>
+		operaciones.filter((una) => calculadora.seEnseña(una, nombres));
 
 	/** Cómo se ve y cómo queda en Python lo que se ha escrito. */
 	const entenderDato = (nombre: string) =>
@@ -149,13 +151,16 @@
 					</div>
 				{/if}
 				<div class="responde">
-					{#key area}<Botones operaciones={conUna} nombres={[nombre]} />{/key}
+					{#key area}<Botones operaciones={sirven(conUna, [nombre])} nombres={[nombre]} />{/key}
 				</div>
 			</section>
 		{/each}
 		<section class="dos" aria-labelledby="con-los-dos">
 			<h2 id="con-los-dos">{AREAS[area].con}</h2>
-			{#key area}<Botones operaciones={conDos} nombres={[...NOMBRES]} />{/key}
+			{#key area}<Botones
+					operaciones={sirven(AREAS[area].CON_DOS, NOMBRES)}
+					nombres={[...NOMBRES]}
+				/>{/key}
 			<button type="button" class="discreto cambiar" onclick={() => calculadora.intercambiar()}>
 				<ArrowLeftRight />Cambiar {area === 'ecuaciones' ? 'las dos' : NOMBRES.join(' y ')} de sitio
 			</button>

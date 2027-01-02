@@ -86,6 +86,20 @@ export function latex(nodo: Nodo): string {
 			if (nodo.nombre === 'log' && y) return `\\log_{${y}}${entre(x!)}`;
 			return `${nombreDe(nodo.nombre)}${entre(nodo.datos.map(latex).join(', '))}`;
 		}
+		case 'trozos': {
+			const casos = nodo.casos.map(
+				({ vale, si }) =>
+					`${latex(vale)} & ${si.length ? `\\text{si }\\: ${lineasDe(si).join('\\text{ y }')}` : '\\text{si no}'}`
+			);
+			return `\\begin{cases} ${casos.join(' \\\\ ')} \\end{cases}`;
+		}
+		case 'derivada': {
+			const { nombre, veces, en } = nodo;
+			const primas = veces > 3 ? `^{(${veces})}` : "'".repeat(veces);
+			return `${latex({ que: 'letra', nombre })}${primas}${en ? entre(latex(en)) : ''}`;
+		}
+		case 'valor':
+			return `${latex({ que: 'letra', nombre: nodo.nombre })}${entre(latex(nodo.en))}`;
 	}
 }
 const nombreDe = (nombre: string) =>
@@ -93,9 +107,8 @@ const nombreDe = (nombre: string) =>
 const conParentesis = (nodo: Nodo, cuales: RegExp) =>
 	cuales.test(nodo.que) ? entre(latex(nodo)) : latex(nodo);
 
-const SIGNOS = { '=': '=', '<': '<', '>': '>', '<=': '\\le', '>=': '\\ge' };
-/** Lo que se tiene que cumplir. Si son varias cosas, una debajo de otra y con su llave. */
-export function latexDe(relaciones: Relacion[]) {
+const SIGNOS = { '=': '=', '<': '<', '>': '>', '<=': '\\le', '>=': '\\ge', '!=': '\\ne' };
+function lineasDe(relaciones: Relacion[]) {
 	const lineas: string[] = [];
 	relaciones.forEach(({ signo, a, b }, i) => {
 		// 1 < x < 3 son dos, y se escriben juntas.
@@ -103,6 +116,11 @@ export function latexDe(relaciones: Relacion[]) {
 		if (sigue) lineas[lineas.length - 1] += ` ${SIGNOS[signo]} ${latex(b)}`;
 		else lineas.push(`${latex(a)} ${SIGNOS[signo]} ${latex(b)}`);
 	});
+	return lineas;
+}
+/** Lo que se tiene que cumplir. Si son varias cosas, una debajo de otra y con su llave. */
+export function latexDe(relaciones: Relacion[]) {
+	const lineas = lineasDe(relaciones);
 	return lineas.length > 1
 		? `\\left\\{\\begin{array}{l}${lineas.join(' \\\\ ')}\\end{array}\\right.`
 		: lineas[0]!;
@@ -220,6 +238,23 @@ export class Escritor {
 				}
 				return this.#llamar(nodo.nombre, nodo.datos);
 			}
+			case 'trozos': {
+				this.usa.add('Piecewise');
+				const casos = nodo.casos.map(({ vale, si }) => {
+					const suyas = si.map((una) => this.relacion(una));
+					if (suyas.length > 1) this.usa.add('And');
+					const cuando = suyas.length > 1 ? `And(${suyas.join(', ')})` : (suyas[0] ?? 'True');
+					return `(${this.escribir(vale)}, ${cuando})`;
+				});
+				return `Piecewise(${casos.join(', ')})`;
+			}
+			case 'derivada': {
+				const [y, x] = [variable(nodo.nombre), variable(nodo.respecto)];
+				const suya = `${y}.diff(${x}${nodo.veces > 1 ? `, ${nodo.veces}` : ''})`;
+				return nodo.en ? `${suya}.subs(${x}, ${this.escribir(nodo.en)})` : suya;
+			}
+			case 'valor':
+				return `${variable(nodo.nombre)}.subs(${variable(nodo.respecto)}, ${this.escribir(nodo.en)})`;
 		}
 	}
 
@@ -229,13 +264,19 @@ export class Escritor {
 			this.usa.add('Eq');
 			return `Eq(${this.escribir(a)}, ${this.escribir(b)})`;
 		}
+		if (signo === '!=') {
+			this.usa.add('Ne');
+			return `Ne(${this.escribir(a)}, ${this.escribir(b)})`;
+		}
 		// Con un número delante, sympy le daría la vuelta.
 		return `${this.formula(a)} ${signo} ${this.escribir(b)}`;
 	}
 
 	/** `x, y = symbols("x y", real=True)`, con las letras de unas cuentas y alguna más. */
-	deLetras(nodos: Nodo[], otras: string[] = [], complejas = false) {
-		const suyas = [...new Set([...letras(...nodos), ...otras])].sort();
+	deLetras(nodos: Nodo[], otras: string[] = [], complejas = false, menos = '') {
+		const suyas = [...new Set([...letras(...nodos), ...otras])]
+			.filter((letra) => letra !== menos)
+			.sort();
 		if (!suyas.length) return '';
 		this.usa.add('symbols');
 		return `${suyas.map(variable).join(', ')} = symbols("${suyas.join(' ')}"${complejas ? '' : ', real=True'})`;

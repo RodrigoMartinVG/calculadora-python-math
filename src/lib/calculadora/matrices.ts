@@ -1,5 +1,5 @@
 /** Lo que se hace con una matriz o con dos. Con `sympy`, que da la cuenta exacta. */
-import { esMatriz, ladoDe, latex, medir, type Escritor } from './escribir.ts';
+import { esMatriz, ladoDe, latex, medir, type Escritor, type Medidas } from './escribir.ts';
 import {
 	enLatex,
 	enumerar,
@@ -20,6 +20,7 @@ import {
 	type Respuesta
 } from './operacion.ts';
 import { letras, todos, type Nodo } from './papel.ts';
+import { DE_DOS_VECTORES, DE_UN_VECTOR, esVector } from './vectores.ts';
 
 const una = ({ matrices }: Datos) => matrices[0]!;
 const dos = ({ matrices }: Datos) => [matrices[0]!, matrices[1]!] as const;
@@ -37,6 +38,8 @@ const porQueNo = (datos: Datos) => {
 		? ''
 		: `Hace falta una matriz cuadrada, y ${una(datos).nombre} es de ${filas} × ${columnas}.`;
 };
+/** Con un vector, lo que pide una cuadrada no dice nada. */
+const SIN_VECTOR = { cuando: ([a]: Medidas[]) => !esVector(a!) };
 const SINGULAR = 'No tiene inversa: su determinante es 0.';
 const CON_LETRAS = 'Con letras: vale mientras no se divida entre 0.';
 
@@ -89,6 +92,7 @@ const AUTOVALORES: Operacion = {
 		'autovectores, valores propios, vectores propios, eigenvalores'
 	],
 	titulo: (d) => `Autovalores y autovectores de ${una(d).nombre}`,
+	...SIN_VECTOR,
 	no: porQueNo,
 	pregunta: seEscriben,
 	codigo(datos, _, respuesta) {
@@ -150,6 +154,7 @@ const INVERSA: Operacion = {
 	texto: 'Inversa',
 	busca: ['Invertir una matriz', 'inversa'],
 	titulo: (d) => `Inversa de ${una(d).nombre}`,
+	...SIN_VECTOR,
 	no: porQueNo,
 	codigo: (d) =>
 		conMas(d)
@@ -164,6 +169,7 @@ const DETERMINANTE: Operacion = {
 	texto: 'Determinante',
 	busca: ['Determinante de una matriz'],
 	titulo: (d) => `Determinante de ${una(d).nombre}`,
+	...SIN_VECTOR,
 	no: porQueNo,
 	codigo: (d) =>
 		conMas(d)
@@ -290,6 +296,7 @@ const CLASE: Operacion = {
 };
 
 const TODO: Operacion = {
+	...SIN_VECTOR,
 	id: 'todo',
 	texto: 'Ver todo',
 	busca: ['Analizar una matriz', 'estudiar, ver todo'],
@@ -311,6 +318,7 @@ const TODO: Operacion = {
 };
 
 export const CON_UNA: Operacion[] = [
+	...DE_UN_VECTOR,
 	TODO,
 	INVERSA,
 	DETERMINANTE,
@@ -331,6 +339,7 @@ export const CON_UNA: Operacion[] = [
 		busca: ['Elevar una matriz a un número', 'potencia'],
 		campos: [{ id: 'n', antes: '', de: '2', entero: [-999, 999] }],
 		titulo: (d) => `${una(d).nombre} elevada a ${latex(d.campos.n!)}`,
+		...SIN_VECTOR,
 		no: porQueNo,
 		codigo: (d, escritor) => {
 			const cuenta = `${una(d).nombre}**${escritor.escribir(d.campos.n!)}`;
@@ -372,6 +381,7 @@ export const CON_UNA: Operacion[] = [
 		busca: ['Polinomio característico de una matriz'],
 		mas: true,
 		titulo: (d) => `Polinomio característico de ${una(d).nombre}`,
+		...SIN_VECTOR,
 		no: porQueNo,
 		codigo: (d) => ({
 			de: ['factor'],
@@ -387,6 +397,7 @@ export const CON_UNA: Operacion[] = [
 		busca: ['Diagonalizar una matriz'],
 		mas: true,
 		titulo: (d) => `Diagonalizar ${una(d).nombre}`,
+		...SIN_VECTOR,
 		no: porQueNo,
 		pregunta: seEscriben,
 		codigo(d, _, respuesta) {
@@ -420,6 +431,7 @@ export const CON_UNA: Operacion[] = [
 		busca: ['Traza de una matriz'],
 		mas: true,
 		titulo: (d) => `Traza de ${una(d).nombre}`,
+		...SIN_VECTOR,
 		no: porQueNo,
 		codigo: (d) => ({ lineas: [`${una(d).nombre}.trace()`] }),
 		enunciado: (d) => `\\operatorname{tr} ${enLatex(una(d))}`
@@ -494,6 +506,7 @@ export const CON_UNA: Operacion[] = [
 		busca: ['Forma de Jordan de una matriz'],
 		mas: true,
 		titulo: (d) => `Forma de Jordan de ${una(d).nombre}`,
+		...SIN_VECTOR,
 		no: porQueNo,
 		pregunta: seEscriben,
 		codigo: (d, _, respuesta) =>
@@ -549,6 +562,8 @@ const producto = (id: string, primero: 0 | 1): Operacion => {
 	return {
 		id,
 		texto: primero === 0 ? 'A × B' : 'B × A',
+		// Con dos columnas sería el producto vectorial, que tiene su botón.
+		cuando: ([a, b]) => !(esVector(a!) && a!.join() === b!.join()),
 		titulo: (d) =>
 			orden(d)
 				.map(({ nombre }) => nombre)
@@ -584,6 +599,7 @@ const suma = (id: string, signo: '+' | '-', titulo: string): Operacion => ({
 });
 
 export const CON_DOS: Operacion[] = [
+	...DE_DOS_VECTORES,
 	{ ...producto('a_por_b', 0), busca: ['Multiplicar matrices', 'producto'] },
 	producto('b_por_a', 1),
 	suma('suma', '+', 'A más B'),

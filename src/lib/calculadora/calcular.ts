@@ -15,7 +15,8 @@ import {
 	type Fila,
 	type Lectura,
 	type Operacion,
-	type Respuesta
+	type Respuesta,
+	porQueNo
 } from './operacion.ts';
 import {
 	conDecimales,
@@ -139,7 +140,7 @@ async function juntar(operacion: Operacion, datos: Datos, python: Python): Promi
 	for (const { operacion: una, que = una.texto, nombre, sobra } of operacion.junta!(datos)) {
 		const alEmpezar = Object.fromEntries((una.campos ?? []).map(({ id, de }) => [id, de]));
 		const suyas = { ...datos, campos: leerCampos(una, alEmpezar) };
-		const no = una.no?.(suyas);
+		const no = porQueNo(una, suyas);
 		if (no) filas.push({ que, respuesta: frase(no) });
 		else {
 			const { suyo, lectura, respuesta, fallida, parada } = await hacerUna(una, suyas, python);

@@ -1,6 +1,6 @@
 /** Lo que comparten todas las operaciones: cómo se escribe su código y cómo se cuenta lo que da. */
-import { latex, Escritor, type Medidas } from './escribir.ts';
-import { ladosDe, type Nodo, type Relacion } from './papel.ts';
+import { latex, Escritor, variable, type Medidas } from './escribir.ts';
+import { ladosDe, laFuncion, type Nodo, type Relacion } from './papel.ts';
 
 /* ---------- Lo que entra ---------- */
 
@@ -144,6 +144,8 @@ export interface Operacion {
 	/** Va en «Más». */
 	mas?: boolean;
 	titulo: (datos: Datos) => string;
+	/** Solo tiene sentido con matrices de estas medidas. Con las demás no se enseña su botón. */
+	cuando?: (medidas: Medidas[]) => boolean;
 	/** Por qué no se puede hacer con estos datos. Vacío, si se puede. */
 	no?: (datos: Datos) => string;
 	/** Lo que se pregunta a Python antes, para saber cómo calcularlo. Ya están puestos los datos. */
@@ -161,6 +163,13 @@ export interface Operacion {
 	/** Y con qué acaba, a partir de lo que dio cada variable que salió. */
 	remate?: (dieron: Map<string, Lectura | null | undefined>, datos: Datos) => Codigo;
 }
+
+/** Por qué no se puede hacer con estos datos. Vacío, si se puede. */
+export const porQueNo = ({ no, cuando }: Operacion, datos: Datos) =>
+	no?.(datos) ||
+	(cuando && !cuando(datos.matrices.map(medidas))
+		? 'Eso se hace con vectores: una matriz de una sola fila o de una sola columna.'
+		: '');
 
 /* ---------- Ayudas para leer ---------- */
 
@@ -224,9 +233,22 @@ export function escribirCodigo(titulo: string, datos: Datos, codigo: Codigo, esc
 		...ecuaciones.flatMap(({ relaciones }) => ladosDe(relaciones))
 	];
 	const campos = Object.values(datos.campos);
+	// En una ecuación diferencial, la y no es un número: es una función de x.
+	const funcion = laFuncion(ecuaciones.flatMap(({ relaciones }) => relaciones));
+	if (funcion) escritor.usa.add('Function');
 	// Hay que escribirlos antes: así se sabe qué traen.
 	const escritas = [
-		escritor.deLetras([...nodos, ...campos, ...con], letras, complejas),
+		escritor.deLetras(
+			[...nodos, ...campos, ...con],
+			[...letras, ...(funcion ? [funcion.respecto] : [])],
+			complejas,
+			funcion?.nombre
+		),
+		...(funcion
+			? [
+					`${variable(funcion.nombre)} = Function("${funcion.nombre}")(${variable(funcion.respecto)})`
+				]
+			: []),
 		...matrices.map(({ nombre, filas }) => {
 			escritor.usa.add('Matrix');
 			const casillas = filas.map((fila) => `[${fila.map((c) => escritor.escribir(c)).join(', ')}]`);
@@ -241,7 +263,9 @@ export function escribirCodigo(titulo: string, datos: Datos, codigo: Codigo, esc
 				`${nombre} = ${enteros ? escritor.escribir(nodo) : escritor.formula(nodo)}`
 		),
 		...ecuaciones.map(({ nombre, relaciones }) => {
-			const suyas = relaciones.map((una) => escritor.relacion(una));
+			const suyas = relaciones
+				.filter(({ condicion }) => !condicion)
+				.map((una) => escritor.relacion(una));
 			return `${nombre} = ${suyas.length > 1 ? `[${suyas.join(', ')}]` : suyas[0]}`;
 		})
 	];

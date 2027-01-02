@@ -25,8 +25,16 @@ import {
 } from './guardado.ts';
 import { entender, type Entendida, type Idea } from './linea.ts';
 import { cuentaLibre } from './matrices.ts';
-import { enLatex, enumerar, frase, type Campo, type Datos, type Operacion } from './operacion.ts';
-import { Ilegible, ladosDe, leer, letras } from './papel.ts';
+import {
+	enLatex,
+	enumerar,
+	porQueNo,
+	frase,
+	type Campo,
+	type Datos,
+	type Operacion
+} from './operacion.ts';
+import { Ilegible, ladosDe, laFuncion, leer, letras } from './papel.ts';
 import type { Dato } from './usar.ts';
 
 /** Un cuaderno que crece solo acaba por no poder abrirse. */
@@ -52,6 +60,8 @@ export interface Oferta {
 }
 /** Cuántas se ofrecen. Las demás están en su área. */
 const OFERTAS = 6;
+/** Los que se ponen al buscar algo de vectores. */
+const VECTORES: Record<string, string[][]> = { A: [['1'], ['2'], ['2']], B: [['2'], ['0'], ['1']] };
 
 /** «Integrar de 0 a 1»: así no suena igual que «Integrar». */
 export const conCampos = ({ texto, campos = [] }: Operacion, suyo: (campo: Campo) => string) =>
@@ -118,6 +128,10 @@ class Calculadora {
 
 	/** Enseña dónde se hace algo que se buscó. */
 	señalar(area: Area, operacion: string) {
+		const suya = deArea(area).find(({ id }) => id === operacion)!;
+		const nombres = [...AREAS[area].nombres].slice(0, AREAS[area].CON_DOS.includes(suya) ? 2 : 1);
+		// Lo de los vectores solo se ve si los hay: se ponen unos de ejemplo.
+		if (!this.seEnseña(suya, nombres)) this.#ponerVectores(nombres);
 		this.verArea(area);
 		this.pedida = { operacion, nombre: AREAS[area].nombres[0] };
 	}
@@ -176,7 +190,7 @@ class Calculadora {
 				texto: operacion ? conCampos(operacion, ({ id }) => campos[id]!) : 'Calcular',
 				operacion,
 				idea,
-				no: leida.bien ? (leida.bien.operacion.no?.(leida.bien.datos) ?? '') : leida.fallo
+				no: leida.bien ? porQueNo(leida.bien.operacion, leida.bien.datos) : leida.fallo
 			};
 		};
 		if (libre !== undefined) return [mirar(null)];
@@ -273,6 +287,29 @@ class Calculadora {
 				texto: `Aquí caben ${MAX_LADO} filas y ${MAX_LADO} columnas: el resto no está.`
 			};
 	}
+	/** Si el botón de una operación tiene sentido con las matrices que hay. */
+	seEnseña({ cuando }: Operacion, nombres: readonly string[]) {
+		return (
+			!cuando ||
+			cuando(nombres.map((nombre) => [this.matriz(nombre).length, this.matriz(nombre)[0]!.length]))
+		);
+	}
+	#ponerVectores(nombres: string[]) {
+		const antes = $state.snapshot(this.#calculos.matrices);
+		const propias = nombres.filter((nombre) => this.#esPropio(nombre, VECTORES));
+		for (const nombre of nombres) {
+			this.ponerMatriz(nombre, VECTORES[nombre]!);
+			this.#deLinea[nombre] = JSON.stringify(VECTORES[nombre]);
+		}
+		if (propias.length)
+			this.aviso = {
+				texto: `Eso es de vectores: van de ejemplo. Había otra cosa en ${enumerar(propias)}.`,
+				devolver: () =>
+					almacen.cambiarCalculos((c) => {
+						for (const nombre of propias) c.matrices[nombre] = antes[nombre]!;
+					})
+			};
+	}
 	ponerMatriz(nombre: string, filas: string[][]) {
 		delete this.#quitado[nombre];
 		almacen.cambiarCalculos((c) => (c.matrices[nombre] = filas));
@@ -311,7 +348,8 @@ class Calculadora {
 	/** Las letras de lo que hay en una línea, si se entiende. */
 	letras(nombre: string) {
 		const { bien } = intentar(() => leerDatos(this.area, { [nombre]: this.formula(nombre) }, ''));
-		if (!bien) return [];
+		// En una ecuación diferencial se busca la función, y no una letra.
+		if (!bien || bien.ecuaciones.some(({ relaciones }) => laFuncion(relaciones))) return [];
 		return letras(
 			...bien.formulas.map(({ nodo }) => nodo),
 			...bien.ecuaciones.flatMap(({ relaciones }) => ladosDe(relaciones))
@@ -386,7 +424,7 @@ class Calculadora {
 	/** Por qué no se puede hacer una cuenta con lo que hay. Vacío, si se puede. */
 	porQueNo(operacion: Operacion | null, nombres: string[]) {
 		const leida = intentar(() => leerEntrada(this.area, this.#entrada(operacion, nombres)));
-		return leida.bien ? (leida.bien.operacion.no?.(leida.bien.datos) ?? '') : leida.fallo;
+		return leida.bien ? porQueNo(leida.bien.operacion, leida.bien.datos) : leida.fallo;
 	}
 
 	/** Hace una cuenta con lo que hay en la pantalla. */

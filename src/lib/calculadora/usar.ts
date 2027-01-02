@@ -1,10 +1,21 @@
 /** Un resultado, otra vez en una casilla: como se escribiría en papel. */
 import type { Parte } from './operacion.ts';
-import { leer } from './papel.ts';
+import { leer, partir } from './papel.ts';
 
+/** `Piecewise((a, x < 0), (b, True))` pasa a `a si x < 0; b si no`. */
+function aTrozos(texto: string) {
+	const dentro = /^Piecewise\((.*)\)$/.exec(texto)?.[1];
+	if (!dentro) return texto;
+	const casos = partir(dentro, /,\s*/).trozos.map((caso) => {
+		const [vale, cuando] = partir(caso.slice(1, -1), /,\s*/).trozos;
+		const suya = cuando!.replace(/^\((.*)\)$/, '$1').replaceAll(') & (', ' y ');
+		return cuando === 'True' ? `${vale} si no` : `${vale} si ${suya}`;
+	});
+	return casos.join('; ');
+}
 /** `2*x**2*cos(x)` pasa a `2x^2 cos(x)`. Vacío, si es algo que no se puede escribir en una casilla. */
 export function enPapel(texto: string) {
-	const escrito = texto
+	const escrito = aTrozos(texto)
 		.replace(/ \+ O\(.*\)$/, '') // lo que falta de un desarrollo
 		.replaceAll('**', '^')
 		.replace(/(?<![\w.)])(\d+)\*(?=[\p{L}(])/gu, '$1')
@@ -34,6 +45,8 @@ const ABAJO = '₀₁₂₃₄₅₆₇₈₉';
 export const enLetra = (nombre: string) =>
 	nombre
 		.replace(/_\{?(\d+)\}?/g, (_, n: string) => [...n].map((cifra) => ABAJO[+cifra]).join(''))
+		.replace(/\\(?:left|right)/g, '')
+		.replace(/ +\)/g, ')')
 		.replace(/\\(?:text|operatorname)\{(.+?)\}/g, '$1')
 		.replace('\\nabla ', '∇')
 		.replace(/\\lim_.*\^\{-\}\}$/, 'El de la izquierda')

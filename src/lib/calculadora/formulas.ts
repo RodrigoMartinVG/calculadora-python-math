@@ -13,16 +13,21 @@ import {
 } from './operacion.ts';
 import { letras, type Nodo } from './papel.ts';
 import {
+	aTrozos,
 	ASINTOTAS,
 	dibujo,
 	dibujoMarcado,
+	EN_LA_JUNTA,
 	enPapel,
 	EXISTE,
 	EXTREMOS,
 	f,
+	LOS_TROZOS,
 	noEsDeUna,
 	sinLetras,
+	solaDeUnTrozo,
 	suyas,
+	trozoDe,
 	una
 } from './funcion.ts';
 import {
@@ -139,7 +144,7 @@ const TODO: Operacion = {
 	busca: ['Estudiar una función', 'analizar, ver todo, dominio, ceros, asíntotas'],
 	titulo: (d) => `Todo sobre ${f(d)}`,
 	no: noEsDeUna,
-	junta: () => [
+	junta: (d) => [
 		{
 			que: 'Simplificada',
 			nombre: 'simple',
@@ -149,7 +154,7 @@ const TODO: Operacion = {
 		{ nombre: 'existe', operacion: EXISTE },
 		{ nombre: 'donde_es_cero', operacion: CEROS },
 		{ que: 'Sube y baja', nombre: 'extremos', operacion: EXTREMOS },
-		{ nombre: 'verticales, rectas', operacion: ASINTOTAS }
+		...(aTrozos(d) ? [] : [{ nombre: 'verticales, rectas', operacion: ASINTOTAS }])
 	],
 	remate: (dieron, d) => dibujoMarcado(d, dieron),
 	codigo: () => ({ lineas: [] }),
@@ -191,7 +196,7 @@ export const CON_UNA: Operacion[] = [
 			lineas: ySimple(`diff(${f(d)}, ${variable(d.x)})`, 'derivada').lineas
 		}),
 		enunciado: (d) => `\\frac{d}{d${d.x}} ${entreParentesis(d)}`,
-		leer: (lectura) => conSimple(lectura)
+		leer: (lectura, d) => conSimple(lectura, ...(aTrozos(d) ? [EN_LA_JUNTA] : []))
 	},
 	{
 		id: 'integrar',
@@ -255,9 +260,30 @@ export const CON_UNA: Operacion[] = [
 		busca: ['Límite de una función', 'tiende a infinito'],
 		campos: [{ id: 'a', antes: 'en', de: '0' }],
 		titulo: (d) => `Límite de ${f(d)} en ${enTexto(d, 'a')}`,
-		no: sinLetras,
+		no: (d) =>
+			sinLetras(d) ||
+			(aTrozos(d) && letras(una(d).nodo, d.campos.a!).length > 1
+				? 'A trozos, solo con una letra, y hacia un número.'
+				: ''),
 		codigo(d, escritor) {
 			const [x, a] = [variable(d.x), escritor.escribir(d.campos.a!)];
+			if (aTrozos(d)) {
+				const fin = esInfinito(d.campos.a!);
+				return {
+					de: ['limit', 'nan', ...(fin ? ['oo'] : ['Interval', 'oo'])],
+					lineas: [
+						'# Cuenta el trozo que llega hasta ahí, por cada lado.',
+						LOS_TROZOS(d),
+						...(fin
+							? [`lejos = ${trozoDe(d, a, '-')}`, `limit(lejos, ${x}, ${a})`]
+							: [
+									`izquierda = ${trozoDe(d, a, '-')}`,
+									`derecha = ${trozoDe(d, a, '+')}`,
+									`limit(izquierda, ${x}, ${a}, "-"), limit(derecha, ${x}, ${a}, "+")`
+								])
+					]
+				};
+			}
 			return {
 				de: ['limit'],
 				lineas: esInfinito(d.campos.a!)
@@ -274,6 +300,12 @@ export const CON_UNA: Operacion[] = [
 					'Nunca se queda cerca de un solo número.'
 				);
 			if (sinResolver(lectura, 'Limit')) return frase('sympy no sabe calcular este límite.');
+			if (aTrozos(d)) {
+				const hay = [izquierda, derecha!].filter((una) => textoDe(una) !== 'nan');
+				if (!hay.length) return frase(`Cerca de ahí, ${f(d)} no vale nada.`);
+				if (hay.length === 1 && !esInfinito(d.campos.a!))
+					return sola(hay[0]!, `Solo se llega por un lado: por el otro, ${f(d)} no vale nada.`);
+			}
 			if (textoDe(izquierda) === textoDe(derecha!)) return sola(izquierda);
 			const a = latex(d.campos.a!);
 			return {
@@ -296,7 +328,7 @@ export const CON_UNA: Operacion[] = [
 			{ id: 'n', antes: 'grado', de: '5', entero: [0, 30] }
 		],
 		titulo: (d) => `Taylor de ${f(d)} en ${enTexto(d, 'a')}, hasta el grado ${enTexto(d, 'n')}`,
-		no: sinLetras,
+		no: (d) => sinLetras(d) || solaDeUnTrozo(d),
 		codigo(d, escritor) {
 			const [x, a] = [variable(d.x), escritor.escribir(d.campos.a!)];
 			// A sympy se le dice dónde parar, y no el último grado que se quiere.
@@ -401,10 +433,54 @@ export const CON_UNA: Operacion[] = [
 		codigo: (d, escritor) =>
 			dibujo([f(d)], d, escritor.escribir(d.campos.a!), escritor.escribir(d.campos.b!)),
 		enunciado: enPapel,
-		leer: sinMas
+		leer: sinMas,
+		falla: (_, d) =>
+			aTrozos(d) ? 'sympy no sabe decir dónde empieza y dónde acaba cada trozo.' : ''
 	},
 	EXISTE,
 	ASINTOTAS,
+	{
+		id: 'multiplicar',
+		texto: 'Multiplicar',
+		busca: ['Multiplicar muchos términos', 'productorio, producto'],
+		mas: true,
+		campos: [
+			{ id: 'a', antes: 'de', de: '1' },
+			{ id: 'b', antes: 'a', de: '5' }
+		],
+		titulo: (d) => `Producto de ${f(d)}, de ${enTexto(d, 'a')} a ${enTexto(d, 'b')}`,
+		no: sinLetras,
+		codigo(d, escritor) {
+			const [a, b] = [escritor.escribir(d.campos.a!), escritor.escribir(d.campos.b!)];
+			const hasta = (donde: string) => `product(${f(d)}, (${variable(d.x)}, ${a}, ${donde}))`;
+			if (esInfinito(d.campos.b!))
+				return {
+					de: ['Symbol', 'limit', 'product', 'simplify'],
+					lineas: [
+						'# Cuánto da hasta un número cualquiera, y a dónde va cuando crece.',
+						'n = Symbol("n", integer=True, positive=True)',
+						`hasta_n = simplify(${hasta('n')})`,
+						`limit(hasta_n, n, ${b})`
+					]
+				};
+			// Con un final, multiplica. Con una letra, sale con factoriales, y se pueden quitar.
+			return letras(d.campos.a!, d.campos.b!).length
+				? { de: ['product', 'simplify'], lineas: [`simplify(${hasta(b)})`] }
+				: { de: ['product'], lineas: [hasta(b)] };
+		},
+		enunciado: (d) =>
+			`\\prod_{${d.x}=${latex(d.campos.a!)}}^{${latex(d.campos.b!)}} ${entreParentesis(d)}`,
+		leer(lectura) {
+			if (sinNumero(lectura)) return frase('No tiene valor: algún factor divide entre 0.');
+			if (sinResolver(lectura, 'Product'))
+				return frase(
+					'sympy no encuentra cuánto da este producto.',
+					'Prueba con un final, como 100.'
+				);
+			return sola(lectura);
+		},
+		falla: () => 'sympy no encuentra cuánto da este producto. Prueba con un final, como 100.'
+	},
 	{
 		id: 'derivar_n',
 		texto: 'Derivar',
@@ -467,36 +543,6 @@ export const CON_UNA: Operacion[] = [
 				notas: [`Las derivadas van en este orden: ${suyas(d).join(', ')}.`]
 			};
 		}
-	},
-	{
-		id: 'diferencial',
-		texto: 'Resolver y′ = f',
-		busca: ['Resolver una ecuación diferencial', 'edo'],
-		mas: true,
-		titulo: (d) => `Las funciones y(x) con y′ = ${f(d)}`,
-		no: (d) =>
-			suyas(d).every((letra) => 'xy'.includes(letra))
-				? ''
-				: `Aquí ${f(d)} solo puede llevar x, y la y que se busca.`,
-		codigo: (d) => ({
-			de: ['dsolve', 'Eq', 'Function', 'symbols'],
-			letras: ['x'],
-			lineas: [
-				'Y = Function("y")(x)  # la que se busca',
-				suyas(d).includes('y')
-					? `dsolve(Eq(Y.diff(x), ${f(d)}.subs(y, Y)), Y)`
-					: `dsolve(Eq(Y.diff(x), ${f(d)}), Y)`
-			]
-		}),
-		enunciado: (d) => `y' = ${enPapel(d)}`,
-		leer: (lectura) =>
-			lectura.varios
-				? {
-						partes: lectura.varios.map((uno) => parte(uno)),
-						notas: ['C₁ puede ser cualquier número: cada uno da una función.']
-					}
-				: sola(lectura, 'C₁ puede ser cualquier número: cada uno da una función.'),
-		falla: () => 'sympy no sabe resolverla. Con decimales se puede: mira la ficha de Runge-Kutta 4.'
 	}
 ];
 

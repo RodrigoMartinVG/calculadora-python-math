@@ -123,6 +123,63 @@ test('en la línea se pega una tabla, y es una matriz', async ({ page }) => {
 	expect(await casillas(page, 'A')).toEqual(['1', '0,5', '4', '5']);
 });
 
+test('un vector trae sus botones, y dos, los suyos @telefono', async ({ page }) => {
+	await abrir(page);
+	const A = zona(page, 'A');
+	await expect(boton(A, 'Inversa')).toBeVisible();
+	await linea(page).fill('ángulo entre (1, 0) y (1, 1)');
+	await expect(page.getByText('Dos vectores')).toBeVisible();
+	await linea(page).press('Enter');
+	await expect(resultado(page).getByRole('heading')).toHaveText('El ángulo entre A y B');
+	await expect(resultado(page)).toContainText('Son 45°.');
+	// Lo que pide una matriz cuadrada se va, y llega lo de los vectores.
+	await expect(boton(A, 'Inversa')).toBeHidden();
+	await boton(A, 'Longitud').click();
+	await expect(resultado(page).getByRole('heading')).toHaveText('Longitud de A');
+	const dos = zona(page, 'Con las dos');
+	await expect(boton(dos, 'A × B')).toBeHidden();
+	await boton(dos, 'Dibujarlos').click();
+	await expect(resultado(page).getByRole('img')).toBeVisible();
+	await cabe(page);
+	await A.getByRole('button', { name: 'Añadir una columna a A' }).click();
+	await expect(boton(A, 'Inversa')).toBeVisible();
+	await expect(boton(A, 'Longitud')).toBeHidden();
+});
+
+test('lo que se busca de vectores se ve, aunque haya otra cosa @telefono', async ({ page }) => {
+	await abrir(page);
+	await casilla(page, 'A', 1, 1).fill('7');
+	await page.getByRole('button', { name: /^Buscar/ }).click();
+	await page.getByRole('combobox', { name: 'Buscar' }).fill('producto vectorial');
+	await page.keyboard.press('Enter');
+	await expect(boton(zona(page, 'Con las dos'), 'Producto vectorial')).toBeInViewport();
+	// Lo que había no se pierde.
+	await page.getByRole('button', { name: /^(Deshacer|Recuperar)/ }).click();
+	await expect(casilla(page, 'A', 1, 1)).toHaveValue('7');
+});
+
+test('una función a trozos, y una ecuación con derivadas @telefono', async ({ page }) => {
+	await abrir(page);
+	await linea(page).fill('x^2 si x < 0; x + 1 si no');
+	await expect(page.getByText('Una función de x, a trozos')).toBeVisible();
+	await page.getByRole('button', { name: 'Derivar', exact: true }).first().click();
+	await expect(resultado(page)).toContainText('puede no haber derivada');
+	await boton(zona(page, 'f'), 'Límite en 0').click();
+	await expect(resultado(page)).toContainText('No tiene límite: por cada lado va a un sitio.');
+	await cabe(page);
+
+	await linea(page).fill("y'' + y = 0");
+	await expect(page.getByText('Una ecuación diferencial')).toBeVisible();
+	await linea(page).press('Enter');
+	await expect(resultado(page)).toContainText('C₁ y C₂ pueden ser cualquier número');
+	const una = zona(page, 'Ecuación 1');
+	await expect(una.getByRole('group', { name: /Qué se busca/ })).toBeHidden();
+	await formula(page, 'Ecuación 1').fill("y'' + y = 0; y(0) = 1; y'(0) = 0");
+	await boton(una, 'Dibujar de -5 a 5').click();
+	await expect(resultado(page).getByRole('img')).toBeVisible();
+	await cabe(page);
+});
+
 test('lo que no se puede se ve apagado, y dice por qué', async ({ page }) => {
 	await abrir(page);
 	const A = zona(page, 'A');

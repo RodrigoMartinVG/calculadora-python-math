@@ -11,6 +11,7 @@ import {
 	leerDatos,
 	letraPara
 } from '../src/lib/calculadora/calcular.ts';
+import { porQueNo } from '../src/lib/calculadora/operacion.ts';
 import { codigoDePrueba, leerPrueba, pruebaDe } from '../src/lib/calculadora/comprobar.ts';
 import { cuentaLibre } from '../src/lib/calculadora/matrices.ts';
 import { entender } from '../src/lib/calculadora/linea.ts';
@@ -37,9 +38,10 @@ const enLinea = (escrito) => {
 	const todas = ideas.map(({ area, escrito, libre, ofrece, pedida, campos }) => {
 		const leidos = leerDatos(area, escrito, '');
 		const sePuede = (id) =>
-			!deArea(area)
-				.find((una) => una.id === id)
-				.no?.(leidos);
+			!porQueNo(
+				deArea(area).find((una) => una.id === id),
+				leidos
+			);
 		const primera = pedida ?? (libre === undefined ? ofrece.find(sePuede) : 'libre');
 		const datos = Object.values(escrito).map((d) =>
 			typeof d === 'string' ? d : d.map((fila) => fila.join(' ')).join('; ')
@@ -107,7 +109,8 @@ const dicho = ({ frase, partes, lista, notas, filas = [] }) =>
 		),
 		lista?.join(' '),
 		...filas.map(({ que, respuesta }) => `[${que}] ${dicho(respuesta)}`),
-		...notas
+		// Con espacios corrientes: los que no se parten también lo son.
+		...notas.map((nota) => nota.replaceAll('\u00a0', ' '))
 	]
 		.filter(Boolean)
 		.join(' | ');
@@ -146,11 +149,13 @@ for (const { area, operacion: id, datos, campos = {}, buscar, da, sin, en } of C
 				...campos
 			})
 		};
-		const no = operacion.no?.(leidos);
+		const no = porQueNo(operacion, leidos);
 		const hecha = no ? null : await calcular(operacion, leidos, deWeb);
 		// Lo que sale tiene que poder volver a entrar, salvo lo que no es una fórmula corriente.
 		for (const parte of hecha?.respuesta.partes ?? []) {
-			const especial = /CRootOf|ImageSet|Interval|Eq\(|erf|harmonic/.test(parte.texto ?? '');
+			const especial = /CRootOf|ImageSet|Interval|Eq\(|erf|harmonic|LambertW/.test(
+				parte.texto ?? ''
+			);
 			if (parte.texto && !especial && !comoDato(parte))
 				throw new Error(`«${parte.texto}» no se puede usar como dato`);
 		}
