@@ -32,9 +32,9 @@ Un bloque no es una lista de piezas del lenguaje. Eso es un índice, y hasta la 
 | **Trabajar con datos** | Muchos datos a la vez | ¿Y si no es un número, sino cien? | Resume las temperaturas de una semana |
 | | Encontrar y contar | ¿Cómo encuentras algo sin mirarlo todo? | Cuenta las palabras de un texto |
 | | Datos de verdad | ¿Qué pasa cuando los datos vienen mal? | Saca la media de unas notas, aunque haya una mal |
-| **Programas que crecen** | Funciones que usan funciones | ¿Y si lo que cambia no es el número, sino la cuenta? | Hace la tabla de cualquier función, y su derivada |
-| | Tus propios objetos | ¿Cómo van juntos los datos y lo que se hace con ellos? | Una duración que se suma y se escribe sola: lo del primer bloque, hecho pieza |
-| | Que te puedas fiar | ¿Cómo sabes que está bien, y que lo entenderá otro? | Una función con sus pruebas, que otra persona puede leer |
+| **Programas que crecen** | Funciones que usan funciones | ¿Y si lo que cambia no es el número, sino la cuenta? | Hace la tabla de cualquier función, y la de su derivada |
+| | Tus propios objetos | ¿Cómo van juntos los datos y lo que se hace con ellos? | Suma duraciones como «8 min y 20 s» |
+| | Que te puedas fiar | ¿Cómo sabes que está bien, y que lo entenderá otro? | Se comprueba solo, y que otra persona puede leer |
 
 - **Las páginas comparten el programa siempre que se puede.** Así no hay que entender un ejemplo nuevo cada vez. Cuando una idea necesita el suyo, es más corto.
 - **Una página es la trampa:** un código que parece bien y falla.
@@ -94,7 +94,7 @@ Al acabar una parte se abre además una puerta, y el botón azul es ella:
 |---|---|
 | **Empezar** | A Aprender. Enseña el algoritmo de Euclides: son seis líneas, y ya se saben leer |
 | **Trabajar con datos** | Al laboratorio, con el programa del bloque y su archivo, para cambiarlo por uno tuyo |
-| **Programas que crecen** | A las etapas de Aprender donde eso se usa de verdad |
+| **Programas que crecen** | A Aprender, con las fichas donde eso se usa de verdad |
 
 ## Dónde está escrito
 

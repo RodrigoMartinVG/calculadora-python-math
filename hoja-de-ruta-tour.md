@@ -4,7 +4,7 @@ Python desde cero, en bloques cortos, y por dónde va. Las demás hojas están e
 
 **Última actualización:** 1 de enero de 2027
 
-**Avance: 6 de 8**
+**Avance: 7 de 8**
 
 ## Para qué
 
@@ -81,7 +81,11 @@ De lo que más se nota a lo más fino.
   - [x] Una trampa en cada bloque: dos nombres para la misma lista, una clave que no está y el `except` que se lo traga todo
   - [x] Las páginas que leen un archivo lo traen, y se ve encima del código
   - [x] Al final, el programa y su archivo pasan al laboratorio con un botón, para cambiarlo por uno tuyo
-- [ ] **T7. «Programas que crecen»:** tres bloques, 23 páginas
+- [x] **T7. «Programas que crecen»:** tres bloques, 23 páginas. Es la [entrega 49](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/62)
+  - [x] La tabla de cualquier función, una duración que se suma y una función con sus pruebas
+  - [x] Una trampa en cada bloque: la cuenta que se repite sin fin, dos objetos iguales que no lo son y la prueba a la que nadie llama
+  - [x] En la última página en blanco, las pruebas están antes que la función
+  - [x] Al final, las fichas de Aprender donde eso se usa de verdad
 - [ ] **T8. Las páginas sueltas,** en cualquier orden. Diez como mucho: si entra una, sale otra
 
 ## Las páginas
@@ -105,6 +109,7 @@ Lo que queda fuera: las librerías, que ya están en Consulta, y los hilos, los 
 
 | Fecha | Cambio | Motivo |
 |---|---|---|
+| 1 ene 2027 | «Pruebas con nombre» hace su propio buscador, en lugar de usar `unittest` | Son cuatro líneas que ya se saben leer, y enseñan qué hace pytest por dentro. `unittest` obligaba a una clase y a una llamada que no se entiende |
 | 1 ene 2027 | Los archivos vienen con la página, en lugar de crearse en el código | Crear un archivo para leerlo dos líneas después es un rodeo, y ocupaba la mitad del programa |
 | 1 ene 2027 | Los bloques pasan de cuatro a nueve, más cortos, y el primero se rehace | El primero era un índice del lenguaje con ejemplos sueltos, y hasta la última página no se conseguía nada |
 | 1 ene 2027 | Cada bloque acaba con una página en blanco | Cambiar un código y escribirlo son cosas distintas, y de lo segundo no había nada |

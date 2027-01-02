@@ -76,6 +76,24 @@
 	</button>
 {/if}
 
+{#if data.usos.length}
+	<h2>Dónde se usa esto de verdad</h2>
+	<p class="lectura">
+		Ya tienes las piezas del lenguaje. En Aprender hay {data.fichas.length} algoritmos que las usan, y
+		estos son los que más se parecen a lo último que has visto.
+	</p>
+	<ul class="pieza filas">
+		{#each data.usos as { id, titulo, etapa, para } (id)}
+			<li>
+				<a href={resolve('/fichas/[ficha]/[paso]', { ficha: id, paso: 'a-mano' })}>
+					<strong>{titulo}</strong><span>{para}</span><small>Etapa {etapa}</small>
+				</a>
+			</li>
+		{/each}
+	</ul>
+	<Seguir fichas={data.fichas} cierres={data.cierres} />
+{/if}
+
 {#if data.siguiente}
 	{const { titulo, pregunta, programa, acabado, pagina } = $derived(data.siguiente)}
 	<h2>{data.puerta ? 'O sigue con el tour' : 'Lo siguiente'}</h2>
@@ -118,6 +136,20 @@
 		margin-bottom: 1.25rem;
 		overflow: clip;
 	}
+	.filas {
+		margin: 1rem 0 1.25rem;
+	}
+	.filas a {
+		display: grid;
+		grid-template-columns: 15rem 1fr auto;
+		gap: 0 1rem;
+		padding: 0.75rem 1.25rem;
+		text-decoration: none;
+	}
+	.filas span,
+	.filas small {
+		color: var(--gris);
+	}
 	section {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
@@ -147,6 +179,13 @@
 	@media (max-width: 48rem) {
 		section {
 			grid-template-columns: minmax(0, 1fr);
+		}
+		.filas a {
+			grid-template-columns: 1fr auto;
+		}
+		.filas span {
+			grid-row: 2;
+			grid-column: 1 / -1;
 		}
 		.acabado {
 			border-top: 1px solid var(--linea);

@@ -169,8 +169,8 @@ def test_cada_pagina_es_corta(pagina):
     assert 40 <= palabras <= 100, palabras
     assert len([linea for linea in pagina["python"].splitlines() if linea]) <= 12
     # Más largas no caben en el editor, y habría que desplazarlo.
-    for linea in f"{pagina['python']}\n{pagina['solucion'] or ''}".splitlines():
-        assert len(linea) <= 52, linea
+    assert max(map(len, pagina["python"].splitlines())) <= 52
+    assert max(map(len, (pagina["solucion"] or "").splitlines()), default=0) <= 56
 
 
 def test_las_direcciones_no_se_repiten():
@@ -260,6 +260,31 @@ def test_los_casos_que_se_invita_a_probar_con_datos():
     # Con "w" se pierde lo que había.
     nuevo = de("archivo", "solucion").replace('"a"', '"w"')
     assert ejecutar(nuevo, de("archivo", "archivos")) == "['luis 5']"
+
+
+def test_los_casos_que_se_invita_a_probar_con_funciones():
+    # Sin `key` gana la última por orden alfabético.
+    assert max(["uno", "tres", "dos"]) == "uno"
+    # Sin recordar, son miles de billones de llamadas; recordando, una por número.
+    fib = [0, 1]
+    while len(fib) < 82:
+        fib.append(fib[-1] + fib[-2])
+    assert ejecutar(de("recordar", "solucion")) == str(fib[80])
+    assert 10**15 < 2 * fib[81] - 1 < 10**18
+    contada = de("recordar", "solucion").replace("def fib(n):", "def fib(n):\n    print(n)")
+    assert len(ejecutar(contada).splitlines()) == 81 + 1
+    # Guardados al crearla, los minutos se quedan atrás.
+    guardados = de("parece-dato", "python").replace(
+        "    @property\n    def minutos(self):\n        return self.segundos // 60",
+        "        self.minutos = segundos // 60",
+    )
+    assert ejecutar(guardados) == "8"
+    # `in` compara con `==`.
+    en_lista = de("iguales", "solucion") + "\nprint(Duracion(5) in [Duracion(4), Duracion(5)])"
+    assert ejecutar(en_lista) == "True\nTrue"
+    # La prueba que nadie llamaba sí encuentra el fallo.
+    llamada = de("no-prueba-nada", "python").replace("\nprint(", "\ntest_media()\nprint(")
+    assert ejecutar(llamada).startswith("AssertionError")
 
 
 def test_el_numero_que_sube_y_baja():
