@@ -31,6 +31,8 @@ Un bloque no es una lista de piezas del lenguaje. Eso es un índice, y hasta la 
 | | Bucles dentro de bucles | ¿Y si en cada vuelta hay que dar más vueltas? | Escribe la tabla de multiplicar |
 | | Tus propias funciones | ¿Cómo se usa otra vez lo que ya has escrito? | Encuentra números primos |
 | **Trabajar con datos** | Muchos datos a la vez | ¿Y si no es un número, sino cien? | Resume las temperaturas de una semana |
+| | Cambiar una lista | ¿Y si los datos cambian mientras trabajas con ellos? | Lleva los asientos de un autobús |
+| | Tablas | ¿Y si los datos van en filas y columnas? | Dice quién gana al tres en raya |
 | | Encontrar y contar | ¿Cómo encuentras algo sin mirarlo todo? | Cuenta las palabras de un texto |
 | | Datos de verdad | ¿Qué pasa cuando los datos vienen mal? | Saca la media de unas notas, aunque haya una mal |
 | **Programas que crecen** | Funciones que usan funciones | ¿Y si lo que cambia no es el número, sino la cuenta? | Hace la tabla de cualquier función, y la de su derivada |

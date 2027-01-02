@@ -49,6 +49,53 @@ opciones: 18 | 21 | 19
 bien: La posición 1 es la segunda: el martes.
 ```
 
+### 2
+
+```python
+notas = [7, 4, 9]
+print(notas[3])
+```
+
+```salida
+IndexError: list index out of range
+```
+
+```cambia
+pide: Tenía que enseñar la última nota, que es un 9. Arréglalo.
+da: 9
+con: notas
+pista: Se cuenta desde 0. Con tres notas, las posiciones son 0, 1 y 2.
+bien: El error decía eso: la posición se sale de la lista. Con `notas[-1]` no hace falta saber cuántas hay.
+```
+
+```solucion
+notas = [7, 4, 9]
+print(notas[-1])
+```
+
+### 3
+
+```python
+v = [4, 7, 1]
+```
+
+```escribe
+pide: Escribe debajo un programa que enseñe cuánto suman el primero y el último de la lista.
+pista: El primero es `v[0]`, y el último, `v[-1]`.
+bien: Con un solo valor, el primero y el último son el mismo, y no falla. Con la lista vacía sí fallaría: no hay ninguno.
+```
+
+```casos
+v = [4, 7, 1] => 5
+v = [3] => 6
+v = [1, 2, 3, 10] => 11
+```
+
+```solucion
+v = [4, 7, 1]
+print(v[0] + v[-1])
+```
+
 ## Recorrer una lista
 
 id: recorrer
@@ -86,6 +133,63 @@ for t in temperaturas:
         print(t)
 ```
 
+### 2
+
+```python
+v = [4, 9, 2, 11]
+mayor = v[0]
+for n in v:
+    if n > mayor:
+        mayor = n
+print(mayor)
+```
+
+```salida
+11
+```
+
+```sigue
+pide: Sin ejecutarlo: ¿cuánto vale `mayor` al acabar cada vuelta?
+pista: Solo cambia cuando aparece uno más grande que todos los de antes.
+bien: Así se busca el mayor de una lista: quedándose siempre con el mejor que se ha visto.
+```
+
+```tabla
+n | mayor
+4 | 4
+9 | ¿9?
+2 | ¿9?
+11 | ¿11?
+```
+
+### 3
+
+```python
+v = [18, 21, 19, 25]
+```
+
+```escribe
+pide: Escribe debajo un programa que diga cuántos valores de `v` pasan de 20.
+pista: Una cuenta que empieza en 0 y, dentro del bucle, un `if` que le suma 1.
+bien: Con la lista vacía da 0: el bucle no da ninguna vuelta, y la cuenta se queda como empezó.
+```
+
+```casos
+v = [18, 21, 19, 25] => 2
+v = [20] => 0
+v = [] => 0
+v = [30, 40, 10] => 2
+```
+
+```solucion
+v = [18, 21, 19, 25]
+altos = 0
+for n in v:
+    if n > 20:
+        altos += 1
+print(altos)
+```
+
 ## Cuentas que ya están hechas
 
 id: resumir
@@ -121,6 +225,54 @@ temperaturas = [18, 21, 19, 25, 23, 20, 14]
 print(max(temperaturas))
 print(sum(temperaturas) / len(temperaturas))
 print(max(temperaturas) - min(temperaturas))
+```
+
+### 2
+
+```ordena
+pide: En un concurso se quitan la nota más alta y la más baja, y se hace la media de las demás. Ordena las líneas. Una sobra.
+da: 7.0
+pista: De cinco notas se quitan dos, así que la suma se reparte entre tres.
+bien: La que sobra reparte entre cinco, y ya solo quedan tres. Saldría 4.2, menos que cualquiera de ellas.
+```
+
+```lineas
+print(media)
+suma = sum(notas) - max(notas) - min(notas)
+media = suma / len(notas)
+media = suma / (len(notas) - 2)
+notas = [5, 9, 7, 8, 6]
+```
+
+```solucion
+notas = [5, 9, 7, 8, 6]
+suma = sum(notas) - max(notas) - min(notas)
+media = suma / (len(notas) - 2)
+print(media)
+```
+
+### 3
+
+```python
+v = [3, 8, 4]
+```
+
+```escribe
+pide: Escribe debajo un programa que diga cuánto le saca el mayor a la media. Con esta lista, la media es 5 y el mayor, 8: le saca 3.
+pista: La media es `sum(v) / len(v)`. Lo demás es una resta.
+bien: Una lista con un solo número da 0: es a la vez el mayor y la media.
+```
+
+```casos
+v = [3, 8, 4] => 3
+v = [5] => 0
+v = [1, 2, 9] => 5
+```
+
+```solucion
+v = [3, 8, 4]
+media = sum(v) / len(v)
+print(max(v) - media)
 ```
 
 ## Hacer una lista nueva
@@ -161,6 +313,63 @@ for t in temperaturas:
 print(corregidas)
 ```
 
+### 2
+
+```python
+pares = []
+for n in range(1, 7):
+    if n % 2 == 0:
+        pares = pares.append(n)
+print(pares)
+```
+
+```salida
+AttributeError: 'NoneType' object has no attribute 'append'
+```
+
+```cambia
+pide: Tenía que salir `[2, 4, 6]`, y falla. Arréglalo.
+da: [2, 4, 6]
+con: append
+pista: `append` cambia la lista y no devuelve nada. Lo que sobra está a la izquierda.
+bien: Guardaba esa «nada», que en Python es `None`, con el nombre de la lista. En la vuelta siguiente ya no había lista.
+```
+
+```solucion
+pares = []
+for n in range(1, 7):
+    if n % 2 == 0:
+        pares.append(n)
+print(pares)
+```
+
+### 3
+
+```python
+n = 12
+```
+
+```escribe
+pide: Escribe debajo un programa que enseñe la lista de los números que dividen a `n`. Con 12, `[1, 2, 3, 4, 6, 12]`.
+pista: Empieza con `lista = []`. Recorre los números del 1 al `n`, y añade los que cumplan `n % d == 0`.
+bien: Si la lista sale con dos números, el 1 y él mismo, `n` es primo.
+```
+
+```casos
+n = 12 => [1, 2, 3, 4, 6, 12]
+n = 7 => [1, 7]
+n = 1 => [1]
+```
+
+```solucion
+n = 12
+lista = []
+for d in range(1, n + 1):
+    if n % d == 0:
+        lista.append(d)
+print(lista)
+```
+
 ## Lo mismo, en una línea
 
 id: en-una-linea
@@ -192,6 +401,56 @@ bien: Verás mucho esta forma en el código de otras personas.
 ```solucion
 temperaturas = [18, 21, 19, 25, 23, 20, 14]
 print([t - 2 for t in temperaturas])
+```
+
+### 2
+
+```python
+cuadrados = []
+for n in range(1, 6):
+    cuadrados.append(n * n)
+print(cuadrados)
+```
+
+```salida
+[1, 4, 9, 16, 25]
+```
+
+```cambia
+pide: Esto ya funciona. Haz que dé lo mismo sin `append`, con la lista escrita en una línea.
+da: [1, 4, 9, 16, 25]
+con: for
+sin: append
+pista: Coge lo que va dentro de `append(…)`, ponlo lo primero entre los corchetes, y detrás, la línea del `for` sin los dos puntos.
+bien: Todo bucle que solo hace un `append` se puede escribir así. Si hace más cosas, no.
+```
+
+```solucion
+cuadrados = [n * n for n in range(1, 6)]
+print(cuadrados)
+```
+
+### 3
+
+```python
+v = [3, -1, 4, -5]
+```
+
+```escribe
+pide: Escribe debajo un programa que enseñe el doble de los positivos, en una lista. Con esta, `[6, 8]`.
+pista: Lo primero es lo que se guarda, `n * 2`. Lo último, a quién se coge: `if n > 0`.
+bien: Se escoge y se cambia a la vez. El `if` mira el número de antes, y no su doble.
+```
+
+```casos
+v = [3, -1, 4, -5] => [6, 8]
+v = [-2] => []
+v = [10] => [20]
+```
+
+```solucion
+v = [3, -1, 4, -5]
+print([n * 2 for n in v if n > 0])
 ```
 
 ## Un trozo
