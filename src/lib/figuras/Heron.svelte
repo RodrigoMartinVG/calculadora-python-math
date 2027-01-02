@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import type { PropsFigura } from './figuras.ts';
 	import { corto } from './numeros.ts';
 
@@ -57,10 +58,13 @@
 		intentos.filter(({ paso, lado: suyo }) => paso < actual && suyo !== lado)
 	);
 
+	/** Lo último que se pidió. Python contesta después, y otra tecla ya cuenta desde aquí. */
+	let pedido = untrack(() => Number(inicio.lado));
 	function llevar(nuevo: number) {
 		const elegido = Math.round(Math.max(menor, Math.min(mayor, nuevo)) / SALTO) * SALTO;
-		const escrito = corto(elegido);
-		if (escrito !== corto(lado)) alCambiar?.([inicio.x ?? '', escrito]);
+		if (corto(elegido) === corto(pedido)) return;
+		pedido = elegido;
+		alCambiar?.([inicio.x ?? '', corto(elegido)]);
 	}
 	let dibujo: HTMLDivElement;
 	function arrastrar(evento: PointerEvent) {
@@ -79,7 +83,7 @@
 		const salto = SALTOS[evento.key];
 		if (!salto) return;
 		evento.preventDefault();
-		llevar(lado + salto * SALTO);
+		llevar(pedido + salto * SALTO);
 	}
 </script>
 

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import type { PropsFigura } from './figuras.ts';
 	import { lista } from './numeros.ts';
 
@@ -41,9 +42,13 @@
 	});
 
 	const dentro = (valor: number) => Math.max(-R, Math.min(R, Math.round(valor)));
+	/** Lo último que se pidió. Python contesta después, y otra tecla ya cuenta desde aquí. */
+	let pedida = untrack(() => [vx, vy]) as [number, number];
 	function llevar(a: number, b: number) {
 		const [nx, ny] = [dentro(a), dentro(b)];
-		if (nx !== vx || ny !== vy) alCambiar?.([inicio.u ?? '', `[${nx}, ${ny}]`], true);
+		if (nx === pedida[0] && ny === pedida[1]) return;
+		pedida = [nx, ny];
+		alCambiar?.([inicio.u ?? '', `[${nx}, ${ny}]`], true);
 	}
 	let plano: SVGSVGElement;
 	function llevarA({ clientX, clientY }: MouseEvent) {
@@ -60,7 +65,7 @@
 		const salto = FLECHAS[evento.key];
 		if (!salto) return;
 		evento.preventDefault();
-		llevar(vx + salto[0], vy + salto[1]);
+		llevar(pedida[0] + salto[0], pedida[1] + salto[1]);
 	}
 </script>
 

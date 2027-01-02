@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import type { PropsFigura } from './figuras.ts';
 	import Grafica from './Grafica.svelte';
 	import { corto } from './numeros.ts';
@@ -47,8 +48,11 @@
 
 	/** Python escribe 0.0001 y 1e-05: aquí igual. */
 	const escrita = (k: number) => (k < 5 ? `${10 ** -k}` : `1e-${`${k}`.padStart(2, '0')}`);
+	/** Lo último que se pidió. Python contesta después, y otra tecla ya cuenta desde aquí. */
+	let pedida = untrack(() => elegida);
 	const elegir = (k: number) => {
-		if (k < 0 || k >= buenas.length || k === elegida) return;
+		if (k < 0 || k >= buenas.length || k === pedida) return;
+		pedida = k;
 		alCambiar?.([inicio.f ?? '', inicio.x ?? '', escrita(k)], true);
 	};
 	const SALTOS: Record<string, number> = {
@@ -63,7 +67,7 @@
 		const salto = SALTOS[evento.key];
 		if (a === undefined && !salto) return;
 		evento.preventDefault();
-		elegir(a ?? elegida + salto!);
+		elegir(a ?? pedida + salto!);
 	}
 	function tocar(evento: PointerEvent) {
 		if (evento.type === 'pointermove' && !evento.buttons) return;
