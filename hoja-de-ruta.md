@@ -14,7 +14,7 @@ Las tres partes están enteras, y cada una tiene su hoja:
 | [**La calculadora**](hoja-de-ruta-calculadora.md) | Tener un resultado sin buscar cómo se escribe | 10 de 10 |
 | [**El tour de Python**](hoja-de-ruta-tour.md) | Python desde cero, en bloques cortos | 8 de 8 |
 
-**Lo que sigue:** usarlas de verdad. Las últimas doce entregas, de la 46 a la 57, están propuestas y sin publicar. Lo que encuentres al probarlas decide qué va después.
+**Lo que sigue:** usarlas de verdad. Las últimas doce entregas, de la 46 a la 57, se publicaron juntas el 2 de enero. Lo que encuentres al probarlas decide qué va después.
 
 - [x] [Entrega 39](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/52). **La portada y las hojas de ruta**
   - [x] Una hoja para la calculadora y otra para el tour, con su avance y cómo se usará cada pantalla
