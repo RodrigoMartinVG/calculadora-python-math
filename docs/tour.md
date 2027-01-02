@@ -33,7 +33,9 @@ Un bloque no es una lista de piezas del lenguaje. Eso es un índice, y hasta la 
 | **Trabajar con datos** | Muchos datos a la vez | ¿Y si no es un número, sino cien? | Resume las temperaturas de una semana |
 | | Cambiar una lista | ¿Y si los datos cambian mientras trabajas con ellos? | Lleva los asientos de un autobús |
 | | Tablas | ¿Y si los datos van en filas y columnas? | Dice quién gana al tres en raya |
+| | Letra a letra | ¿Qué hay dentro de una palabra? | Dice si una frase se lee igual al revés |
 | | Encontrar y contar | ¿Cómo encuentras algo sin mirarlo todo? | Cuenta las palabras de un texto |
+| | Diccionarios que guardan más | ¿Y si cada palabra lleva a muchas cosas? | Hace el índice de un libro |
 | | Datos de verdad | ¿Qué pasa cuando los datos vienen mal? | Saca la media de unas notas, aunque haya una mal |
 | **Programas que crecen** | Funciones que usan funciones | ¿Y si lo que cambia no es el número, sino la cuenta? | Hace la tabla de cualquier función, y la de su derivada |
 | | Tus propios objetos | ¿Cómo van juntos los datos y lo que se hace con ellos? | Suma duraciones como «8 min y 20 s» |

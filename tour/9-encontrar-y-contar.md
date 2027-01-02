@@ -57,6 +57,56 @@ print(len(palabras), palabras[1])
 print(" ".join(palabras[-3:]))
 ```
 
+### 2
+
+```python
+texto = "7,9,4"
+notas = texto.split(",")
+print(sum(notas))
+```
+
+```salida
+TypeError: unsupported operand type(s) for +: 'int' and 'str'
+```
+
+```cambia
+pide: Tenía que sumar las tres notas, que dan 20. Arréglalo.
+da: 20
+con: sum
+sin: 20
+pista: Los trozos son textos. Conviértelos: `[int(n) for n in texto.split(",")]`.
+bien: `split` da siempre textos. Convertirlos es lo primero que se hace con unos datos que llegan escritos.
+```
+
+```solucion
+texto = "7,9,4"
+notas = [int(n) for n in texto.split(",")]
+print(sum(notas))
+```
+
+### 3
+
+```python
+frase = "el gato ve al perro"
+```
+
+```escribe
+pide: Escribe debajo un programa que diga cuántas letras tiene la palabra más larga de `frase`.
+pista: Una lista con lo que mide cada palabra, `[len(p) for p in frase.split()]`, y su mayor.
+bien: Partir, medir y quedarse con el mayor: son tres pasos, y cada uno ya lo sabías hacer.
+```
+
+```casos
+frase = "el gato ve al perro" => 5
+frase = "sol" => 3
+frase = "a bb ccc" => 3
+```
+
+```solucion
+frase = "el gato ve al perro"
+print(max([len(p) for p in frase.split()]))
+```
+
 ## Un diccionario
 
 id: diccionario
@@ -90,6 +140,60 @@ veces = {"el": 2, "gato": 2}
 veces["perro"] = 1
 veces["huye"] = 1
 print(veces["gato"], "huye" in veces)
+```
+
+### 2
+
+```ordena
+pide: El pan sube a 3, y hay algo nuevo, la leche, a 1. Ordena las líneas para que salga cuánto cuestan los dos juntos. Una sobra.
+da: 4
+pista: Primero se crea, después se cambia y se añade, y al final se suman los dos precios.
+bien: La que sobra pide por la posición. En un diccionario no hay primero ni tercero: se pide por la clave.
+```
+
+```lineas
+print(total)
+total = precio[0] + precio[2]
+precio["leche"] = 1
+total = precio["pan"] + precio["leche"]
+precio = {"pan": 2, "sal": 1}
+precio["pan"] = 3
+```
+
+```solucion
+precio = {"pan": 2, "sal": 1}
+precio["pan"] = 3
+precio["leche"] = 1
+total = precio["pan"] + precio["leche"]
+print(total)
+```
+
+### 3
+
+```python
+precio = {"pan": 2, "sal": 1, "arroz": 3}
+compra = ["pan", "sal", "pan"]
+```
+
+```escribe
+pide: Escribe debajo un programa que diga cuánto cuesta la compra entera.
+pista: Recorre `compra`. Cada cosa es una clave, y su precio es `precio[cosa]`.
+bien: La lista dice qué, y el diccionario, cuánto. Si sube el pan, se cambia en un solo sitio.
+```
+
+```casos
+compra = ["pan", "sal", "pan"] => 5
+compra = ["arroz"] => 3
+compra = [] => 0
+```
+
+```solucion
+precio = {"pan": 2, "sal": 1, "arroz": 3}
+compra = ["pan", "sal", "pan"]
+total = 0
+for cosa in compra:
+    total += precio[cosa]
+print(total)
 ```
 
 ## Lo que no está
@@ -164,6 +268,63 @@ for palabra in frase.split():
     if len(palabra) > 2:
         veces[palabra] = veces.get(palabra, 0) + 1
 print(veces["gato"], len(veces))
+```
+
+### 2
+
+```python
+veces = {}
+for letra in "casa":
+    veces[letra] = veces.get(letra, 0) + 1
+print(veces)
+```
+
+```salida
+{'c': 1, 'a': 2, 's': 1}
+```
+
+```sigue
+pide: Sin ejecutarlo: ¿cuánto vale la cuenta de cada letra al acabar su vuelta?
+pista: La primera vez que sale una letra, `get` da 0, y se le suma 1.
+bien: La segunda `a` encuentra lo que dejó la primera. Las demás no se tocan.
+```
+
+```tabla
+letra | veces[letra]
+'c' | 1
+'a' | ¿1?
+'s' | ¿1?
+'a' | ¿2?
+```
+
+### 3
+
+```python
+v = [3, 5, 3, 8]
+```
+
+```escribe
+pide: Escribe debajo un programa que diga cuántos números de `v` salen una sola vez. Con esta lista son dos: el 5 y el 8.
+pista: Son dos bucles, uno detrás de otro. El primero cuenta cada número. El segundo mira cuáles se han quedado en 1.
+bien: No se puede hacer en una sola pasada: hasta el final no se sabe si un número volverá a salir.
+```
+
+```casos
+v = [3, 5, 3, 8] => 2
+v = [4, 4] => 0
+v = [1, 2, 3] => 3
+```
+
+```solucion
+v = [3, 5, 3, 8]
+veces = {}
+for n in v:
+    veces[n] = veces.get(n, 0) + 1
+solos = 0
+for n in v:
+    if veces[n] == 1:
+        solos += 1
+print(solos)
 ```
 
 ## Parejas
@@ -248,26 +409,61 @@ id: conjuntos
 idea: Un conjunto guarda cada cosa una sola vez, y dice al momento si algo está.
 mas: ficha/operaciones-con-conjuntos
 
-`set` hace un conjunto con lo que haya en una lista, y los repetidos desaparecen. No guarda el orden: para enseñarlo se usa `sorted`.
+`set` hace un conjunto con lo que haya en una lista, y los repetidos desaparecen. Se escribe entre llaves, como un diccionario sin valores: `{"el", "gato"}`.
 
-Dos conjuntos se comparan con un signo. `&` da lo que está en los dos, `|`, lo que está en alguno, y `-`, lo que está en el primero y no en el segundo.
+No guarda el orden ni tiene posiciones. Para enseñarlo se usa `sorted`, que da una lista ordenada. `add` añade uno, e `in` contesta igual de rápido tenga diez cosas o un millón.
 
 ```python
-uno = set("el gato ve al otro gato".split())
-otro = set("el perro ve al gato".split())
-print(sorted(uno - otro))
-print(len(uno))
+frase = "el gato ve al otro gato"
+distintas = set(frase.split())
+print(sorted(distintas))
+print(len(distintas))
 ```
 
 ```salida
-['otro']
+['al', 'el', 'gato', 'otro', 've']
 5
 ```
 
 ```adivina
-pide: La primera frase tiene 6 palabras. ¿Cuánto da `len(uno)`?
+pide: La frase tiene 6 palabras. Sin ejecutarlo: ¿qué sale en la última línea?
 opciones: 6 | 5 | 4
 bien: `gato` sale dos veces y se guarda una. Para eso se usa más un conjunto.
+```
+
+## Cruzar dos conjuntos
+
+id: cruzar
+idea: Dos conjuntos se comparan con un signo: qué tienen en común, qué hay entre los dos y qué le falta a uno.
+mas: ficha/operaciones-con-conjuntos
+
+`&` da lo que está en los dos. `|`, lo que está en alguno de ellos. Y `-`, lo que está en el primero y no en el segundo.
+
+Son los días en que puede quedar cada persona. Con listas haría falta un bucle dentro de otro, o un `in` en cada vuelta. Con conjuntos es un signo, y se lee como se dice.
+
+```python
+ana = {"lunes", "martes", "jueves"}
+eva = {"martes", "jueves", "viernes"}
+print(sorted(ana & eva))
+```
+
+```salida
+['jueves', 'martes']
+```
+
+```cambia
+pide: Añade otra línea con los días en que puede `ana` y no puede `eva`.
+da: ['jueves', 'martes'] | ['lunes']
+con: eva
+pista: Es como la que hay, con el signo `-`. Importa quién va delante.
+bien: Al revés, `eva - ana`, saldría el viernes. Con `&` y con `|` da igual el orden, como al sumar.
+```
+
+```solucion
+ana = {"lunes", "martes", "jueves"}
+eva = {"martes", "jueves", "viernes"}
+print(sorted(ana & eva))
+print(sorted(ana - eva))
 ```
 
 ## Desde cero: la que más se repite
