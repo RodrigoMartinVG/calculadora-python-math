@@ -512,18 +512,20 @@ export const CON_UNA: Operacion[] = [
 		no: sinLetras,
 		codigo(d, escritor) {
 			const [x, a] = [variable(d.x), escritor.escribir(d.campos.a!)];
+			/** Lo que se avanza desde el punto. */
+			const paso = `(${x} - ${/^[\w.]+$/.test(a) ? a : `(${a})`})`;
 			const aTodos = aTrozos(d);
 			if (!aTodos && !CON_PICOS.test(new Escritor().escribir(una(d).nodo)))
 				return {
 					de: ['diff', 'expand', 'simplify'],
 					lineas: [
 						`pendiente = simplify(diff(${f(d)}, ${x}).subs(${x}, ${a}))`,
-						`pendiente, expand(pendiente*(${x} - (${a})) + ${f(d)}.subs(${x}, ${a}))`
+						`pendiente, expand(pendiente*${paso} + ${f(d)}.subs(${x}, ${a}))`
 					]
 				};
 			const [antes, despues] = aTodos ? [trozoDe(d, a, '-'), trozoDe(d, a, '+')] : [f(d), f(d)];
 			const lado = (suya: string, signo: string) =>
-				`limit((${suya} - alto)/(${x} - (${a})), ${x}, ${a}, "${signo}")`;
+				`limit((${suya} - alto)/${paso}, ${x}, ${a}, "${signo}")`;
 			return {
 				de: ['expand', 'limit', ...(aTodos ? ['nan', 'Interval', 'oo'] : [])],
 				lineas: [
@@ -532,7 +534,7 @@ export const CON_UNA: Operacion[] = [
 					`alto = ${f(d)}.subs(${x}, ${a})`,
 					`izquierda = ${lado(antes, '-')}`,
 					`derecha = ${lado(despues, '+')}`,
-					`izquierda, expand(derecha*(${x} - (${a})) + alto), derecha`
+					`izquierda, expand(derecha*${paso} + alto), derecha`
 				]
 			};
 		},

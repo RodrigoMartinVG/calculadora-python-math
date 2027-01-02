@@ -37,6 +37,13 @@ El recorrido de Aprender está escrito entero. Lo que sigue son otras dos cosas,
 - [x] [Entrega 54](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/67). **La calculadora: vectores, trozos y ecuaciones con derivadas.** Es la C8: un vector trae sus botones, una función se escribe a trozos y `y'' + y = 0` se resuelve con sus condiciones
 - [x] [Entrega 55](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/68). **La calculadora: Datos y Probabilidad.** Es la C9: una lista de datos se mira entera, dos dan su recta, y `P(X <= 3)` se pregunta como en clase
 - [x] [Entrega 56](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/69). **La calculadora: Conjuntos y Redes.** Es la C10, y con ella se acaba: conjuntos, permutaciones, frases lógicas y redes, con sus dibujos
+- [ ] Entrega 57. **Un repaso a fondo de toda la web.** Usarla entera como quien llega nuevo, apuntar lo que falla, lo que no cuadra y lo que no se entiende, y corregirlo
+  - [x] El conjunto: enlaces, páginas que no existen, teléfono estrecho, sin conexión y el paso de una parte a otra
+  - [ ] El tour, de la primera página a la última
+  - [ ] Las fichas de las etapas 1 a 8
+  - [ ] Las fichas de las etapas 9 a 16
+  - [ ] La calculadora, con cuentas de todas las áreas
+  - [ ] El laboratorio, Consulta y el buscador
 
 ## Bloque 4. Simular y analizar
 
