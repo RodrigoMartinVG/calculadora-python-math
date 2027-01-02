@@ -27,6 +27,15 @@ export interface Cuenta {
 	bloque: number | null;
 	/** Null, mientras no se sabe. */
 	respuesta: Respuesta | null;
+	/** Lo que salió al hacerla por otro camino. Null, mientras se hace. */
+	prueba?: Comprobada | null;
+}
+/** Una cuenta comprobada: si coincide, lo que se dice y con qué código. Sin saberlo, null. */
+export interface Comprobada {
+	bien: boolean | null;
+	texto: string;
+	codigo: string;
+	lineas: string;
 }
 export interface Calculos {
 	/** El cuaderno en el que quedan, o null si aún no hay. */

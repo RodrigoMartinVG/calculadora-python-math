@@ -26,17 +26,17 @@ Es el camino corto: se escribe, se ve qué se ha entendido y se pulsa. Lo escrit
 
 | Se escribe | Se entiende | Se ofrece |
 |---|---|---|
-| `360` | Un número entero | Factores, divisores, ¿es primo?, en base 2 |
+| `360` | Un número entero | Ver todo, factores, divisores, ¿es primo?, en base 2 |
 | `3/4 + 1/6`, `2^100 =` | Un número | Calcular, decimales |
-| `x^2 sin x`, `f(x) = x^2` | Una función | Simplificar, derivar, integrar, dónde vale cero, dibujar |
+| `x^2 sin x`, `f(x) = x^2` | Una función | Ver todo, simplificar, derivar, integrar, dónde vale cero, dibujar |
 | `x^2 - 5x = -6`, `x^2 < 4` | Una ecuación o una desigualdad | Resolver, dibujar, probar |
 | `2x + y = 3; x - y = 1` | Dos ecuaciones a la vez | Resolver, dibujar |
-| `2 1; 5 3`, o una tabla pegada | Una matriz. Las filas van con `;` | Inversa, determinante, autovalores… |
+| `2 1; 5 3`, o una tabla pegada | Una matriz. Las filas van con `;` | Ver todo, inversa, determinante, autovalores… |
 | `48; 18`, `x^2; 2x` | Dos números, o dos funciones | Lo que se hace con los dos |
 | `2A + 3B` | Una cuenta con las matrices que hay en la pantalla | Calcular |
 | `derivar x^2`, `mcd de 48 y 18`, `integral de x^2 de 0 a 1` | Lo que se quiere y con qué | Eso, lo primero |
 
-- **Intro hace lo primero que se ofrece,** que va en azul.
+- **Intro hace lo primero que se ofrece,** que va en azul. Si no se ha dicho qué se quiere de una función, una matriz o un entero, es «Ver todo».
 - **Si puede ser dos cosas, se ve.** `y = x^2` es una función, y también una ecuación. Sale la más corriente elegida, y la otra al lado.
 - **Si hay dudas de verdad, pregunta.** `4, 8` son dos números o un 4,8 con un espacio de más, `1,2; 3,4` son decimales o una matriz, y `150 + 20%` no dice de qué es el 20 %. Hasta que se elige no se calcula nada.
 - **Lo que había en el área se puede recuperar.** Si lo escribiste tú, sale un aviso con «Deshacer».
@@ -94,6 +94,34 @@ Inversa de A                                         ⧉  •••  ✕
 7. **Mientras calcula se ve cuánto lleva,** y se puede detener.
 8. **La página no se mueve si ya se ve el resultado.** Así se pulsa otro botón sin buscarlo. Si no se ve, se lleva hasta él.
 
+### Ver todo
+
+Lo que siempre se mira junto, de una vez. Sale en un solo resultado, con una fila por cuenta, y cada fila aparece en cuanto se sabe.
+
+| De | Filas |
+|---|---|
+| **Una función** con una letra | Simplificada, si cambia. Dónde existe, dónde vale cero, dónde sube y baja, máximos y mínimos, asíntotas, y el dibujo con esos puntos marcados |
+| **Una matriz** | Cómo es (simétrica, diagonal, ortogonal…), rango, determinante, inversa y autovalores. Si no es cuadrada, el núcleo en lugar de los tres últimos |
+| **Un entero** | Si es primo, sus factores, sus divisores y cómo se escribe en base 2 |
+
+- **Cada fila es una operación que también está suelta,** en su área. Lo que dice una y otra es lo mismo.
+- **Debajo queda un solo bloque,** con todo seguido: se lee de arriba abajo como un programa. Lo que no se pudo calcular no está en él.
+- **Las ecuaciones no lo tienen:** «Resolver» ya dice todo lo que se busca.
+- **Si algo tarda mucho, se detiene** y se queda lo que ya había salido.
+
+### Comprobar
+
+Rehace la cuenta por otro camino y dice si coincide. Se ve con qué código: comprobar es parte de programar.
+
+- **Lo que se puede deshacer, se deshace:** se multiplica por la inversa, se deriva la integral, se multiplican los factores, se pone cada solución en su ecuación.
+- **Lo que no, se mide con decimales:** la derivada, con la pendiente entre dos puntos muy juntos; el límite, acercándose; la suma infinita, con los primeros 1000.
+- **Solo donde dice algo nuevo.** Si el otro camino es el mismo, no hay botón.
+- **No deja bloque en el cuaderno.** Su código se ve y se copia.
+
+### Cómo se hace
+
+El enlace a la ficha donde se construye ese algoritmo. Solo si la ficha trata de eso: si no hay ninguna, no hay enlace.
+
 ### El cuaderno que queda debajo
 
 - **Cada cuenta es un bloque normal** de un cuaderno que se llama «Calculadora». Se crea con la primera cuenta, y se puede cambiar de nombre.
@@ -113,7 +141,7 @@ Con `sympy`, que da la cuenta exacta.
 
 | | A la vista | En «Más» |
 |---|---|---|
-| **Con una** | Inversa, determinante, rango, autovalores, núcleo, trasponer, potencia | Forma escalonada, polinomio característico, diagonalizar, traza, imagen, LU, QR, Jordan |
+| **Con una** | Ver todo, inversa, determinante, rango, autovalores, núcleo, trasponer, potencia | Cómo es, forma escalonada, polinomio característico, diagonalizar, traza, imagen, LU, QR, Jordan |
 | **Con las dos** | A × B, B × A, A + B, A − B, resolver A x = B | |
 
 - **Los autovalores van con sus vectores.** Antes de calcularlos se mira si se pueden escribir con raíces cuadradas. Si no, se calculan con `numpy` y se dice de qué polinomio son raíces: la forma exacta ocupa varias líneas que nadie lee, y a veces `sympy` no acaba nunca. Diagonalizar hace lo mismo.
@@ -123,12 +151,14 @@ Con `sympy`, que da la cuenta exacta.
 
 | | A la vista | En «Más» |
 |---|---|---|
-| **Con una** | Calcular o simplificar, desarrollar, factorizar, derivar, integrar, integrar entre dos números, límite, Taylor, sumar, su valor en un punto, dónde vale cero, dibujar | Derivar varias veces, fracciones simples, gradiente y hessiana, resolver y′ = f |
+| **Con una** | Calcular o simplificar, ver todo, desarrollar, factorizar, derivar, integrar, integrar entre dos números, límite, Taylor, sumar, su valor en un punto, dónde vale cero, máximos y mínimos, dibujar | Dónde existe, asíntotas, derivar varias veces, fracciones simples, gradiente y hessiana, resolver y′ = f |
 | **Con las dos** | f + g, f − g, f · g, f / g, f(g(x)), ¿son iguales?, dibujarlas juntas | |
 
 - **Una cuenta sin letras también es una fórmula:** `3/4 + 1/6` e Intro.
 - **El límite se hace por los dos lados,** y solo hay uno si coinciden.
 - **Con varias letras se elige respecto de cuál.** De entrada, la `x`.
+- **Los máximos y mínimos salen de dónde sube y dónde baja.** Entre dos puntos en los que la derivada vale 0, o no existe, no cambia: basta con mirar en uno de en medio. Con senos y cosenos se mira una vuelta. Si no se sabe despejar, se buscan con decimales entre −10 y 10, y se dice.
+- **Al dibujar, lo que se va a infinito no aplasta lo demás.** Se corta por donde pasa casi siempre la curva.
 - **Dónde vale cero un polinomio** se busca con `real_roots`, que da todas las reales y cuántas veces. Lo demás, con `solveset`.
 
 ### Ecuaciones
@@ -154,7 +184,7 @@ Enteros, fracciones, raíces y complejos. Con letras, es una fórmula.
 
 | | A la vista | En «Más» |
 |---|---|---|
-| **Con uno** | Calcular, factores, divisores, ¿es primo?, en otra base, con más decimales, como complejo | Fracción continua, raíces, φ de Euler, primos hasta él |
+| **Con uno** | Calcular, ver todo, factores, divisores, ¿es primo?, en otra base, con más decimales, como complejo | Fracción continua, raíces, φ de Euler, primos hasta él |
 | **Con los dos** | mcd y mcm, cociente y resto, inverso de `a` módulo `b`, potencia módulo `b`, elegir `b` de `a`, ¿cuál es mayor? | Bézout, resto chino |
 
 - **Lo que pide un entero lo dice antes de pulsar.** «Hace falta un entero, y a no lo es».
@@ -165,4 +195,4 @@ Enteros, fracciones, raíces y complejos. Con letras, es una fórmula.
 
 - **Una notación propia que se guarde.** Solo vale en estas casillas, y lo que se guarda es Python.
 - **Recalcular solo.** Un resultado es de los datos que tenía al pulsar. Para otros, se pulsa otra vez.
-- **Explicar el método paso a paso.** Es cosa de Aprender, y habrá un enlace a la ficha en la entrega C7.
+- **Explicar el método paso a paso.** Es cosa de Aprender: «Cómo se hace» lleva a la ficha.

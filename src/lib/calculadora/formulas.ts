@@ -13,6 +13,19 @@ import {
 } from './operacion.ts';
 import { letras, type Nodo } from './papel.ts';
 import {
+	ASINTOTAS,
+	dibujo,
+	dibujoMarcado,
+	enPapel,
+	EXISTE,
+	EXTREMOS,
+	f,
+	noEsDeUna,
+	sinLetras,
+	suyas,
+	una
+} from './funcion.ts';
+import {
 	codigoDeCeros,
 	divisores,
 	leerSoluciones,
@@ -21,13 +34,8 @@ import {
 	type Busca
 } from './resolver.ts';
 
-const una = ({ formulas }: Datos) => formulas[0]!;
-const f = (d: Datos) => una(d).nombre;
-const enPapel = (d: Datos) => latex(una(d).nodo);
 const entreParentesis = (d: Datos) =>
 	/^(mas|resta|menos)$/.test(una(d).nodo.que) ? `\\left(${enPapel(d)}\\right)` : enPapel(d);
-const suyas = (d: Datos) => letras(...d.formulas.map(({ nodo }) => nodo));
-const sinLetras = (d: Datos) => (suyas(d).length ? '' : `${f(d)} no tiene ninguna letra.`);
 const esInfinito = (nodo: Nodo): boolean =>
 	nodo.que === 'menos' ? esInfinito(nodo.de) : nodo.que === 'constante' && nodo.nombre === 'oo';
 
@@ -88,6 +96,7 @@ const sinEsos = (d: Datos, puntos: string | null) => {
 		: [];
 };
 
+const YA_ESTABA = 'Ya estaba simplificada.';
 const SIMPLIFICAR: Operacion = {
 	id: 'simplificar',
 	texto: 'Simplificar',
@@ -101,13 +110,55 @@ const SIMPLIFICAR: Operacion = {
 			? frase('No tiene valor: se divide entre 0.')
 			: sola(
 					lectura,
-					...(suyas(d).length ? igual(d, lectura, 'Ya estaba simplificada.') : []),
+					...(suyas(d).length ? igual(d, lectura, YA_ESTABA) : []),
 					...sinEsos(d, puntos)
 				)
 };
 
+const CEROS: Operacion = {
+	id: 'ceros',
+	texto: 'Dónde vale cero',
+	busca: ['Dónde vale cero una función', 'raíces de un polinomio'],
+	titulo: (d) => `Dónde vale cero ${f(d)}`,
+	no: sinLetras,
+	pregunta: (d) => preguntaDominio(ceroDe(d)),
+	codigo: (d, _, dominio) => codigoDeCeros(ceroDe(d), dominio),
+	otra: (dado, d) => otrosCeros(ceroDe(d), dado),
+	enunciado: (d) => `${enPapel(d)} = 0`,
+	leer: (lectura, d) =>
+		leerSoluciones(lectura, d.x, {
+			siempre: 'Vale cero siempre.',
+			nunca: 'Nunca vale cero, con números reales.',
+			varias: suyas(d).length > 1
+		})
+};
+
+const TODO: Operacion = {
+	id: 'todo',
+	texto: 'Ver todo',
+	busca: ['Estudiar una función', 'analizar, ver todo, dominio, ceros, asíntotas'],
+	titulo: (d) => `Todo sobre ${f(d)}`,
+	no: noEsDeUna,
+	junta: () => [
+		{
+			que: 'Simplificada',
+			nombre: 'simple',
+			operacion: SIMPLIFICAR,
+			sobra: ({ notas }) => notas.includes(YA_ESTABA)
+		},
+		{ nombre: 'existe', operacion: EXISTE },
+		{ nombre: 'donde_es_cero', operacion: CEROS },
+		{ que: 'Sube y baja', nombre: 'extremos', operacion: EXTREMOS },
+		{ nombre: 'verticales, rectas', operacion: ASINTOTAS }
+	],
+	remate: (dieron, d) => dibujoMarcado(d, dieron),
+	codigo: () => ({ lineas: [] }),
+	enunciado: (d) => `${f(d)} = ${enPapel(d)}`
+};
+
 export const CON_UNA: Operacion[] = [
 	SIMPLIFICAR,
+	TODO,
 	{
 		id: 'desarrollar',
 		texto: 'Desarrollar',
@@ -335,23 +386,8 @@ export const CON_UNA: Operacion[] = [
 						...(/\bI\b/.test(textoDe(lectura)) ? ['Ahí da un número complejo, y no uno real.'] : [])
 					)
 	},
-	{
-		id: 'ceros',
-		texto: 'Dónde vale cero',
-		busca: ['Dónde vale cero una función', 'raíces de un polinomio'],
-		titulo: (d) => `Dónde vale cero ${f(d)}`,
-		no: sinLetras,
-		pregunta: (d) => preguntaDominio(ceroDe(d)),
-		codigo: (d, _, dominio) => codigoDeCeros(ceroDe(d), dominio),
-		otra: (dado, d) => otrosCeros(ceroDe(d), dado),
-		enunciado: (d) => `${enPapel(d)} = 0`,
-		leer: (lectura, d) =>
-			leerSoluciones(lectura, d.x, {
-				siempre: 'Vale cero siempre.',
-				nunca: 'Nunca vale cero, con números reales.',
-				varias: suyas(d).length > 1
-			})
-	},
+	CEROS,
+	EXTREMOS,
 	{
 		id: 'dibujar',
 		texto: 'Dibujar',
@@ -361,14 +397,14 @@ export const CON_UNA: Operacion[] = [
 			{ id: 'b', antes: 'a', de: '5' }
 		],
 		titulo: (d) => `Gráfica de ${f(d)}`,
-		no: (d) =>
-			sinLetras(d) ||
-			(suyas(d).length > 1 ? `${f(d)} tiene varias letras: solo se dibuja con una.` : ''),
+		no: noEsDeUna,
 		codigo: (d, escritor) =>
 			dibujo([f(d)], d, escritor.escribir(d.campos.a!), escritor.escribir(d.campos.b!)),
 		enunciado: enPapel,
 		leer: sinMas
 	},
+	EXISTE,
+	ASINTOTAS,
 	{
 		id: 'derivar_n',
 		texto: 'Derivar',
@@ -464,15 +500,6 @@ export const CON_UNA: Operacion[] = [
 	}
 ];
 
-/** Con sus ejes, y sin que un infinito aplaste lo demás. */
-function dibujo(cuales: string[], d: Datos, a: string, b: string) {
-	return {
-		de: ['plot'],
-		lineas: [
-			`plot(${cuales.join(', ')}, (${variable(d.x)}, ${a}, ${b}), ylabel=""${cuales.length > 1 ? ', legend=True' : ''})`
-		]
-	};
-}
 export function enTexto(d: Datos, campo: string) {
 	return latex(d.campos[campo]!)
 		.replace(/\\frac\{(.+?)\}\{(.+?)\}/g, '$1/$2')

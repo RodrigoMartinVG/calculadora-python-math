@@ -79,10 +79,17 @@ export interface Respuesta {
 	/** Muchos números sueltos, que se leen seguidos. */
 	lista?: string[];
 	notas: string[];
+	/** De «Ver todo»: lo que dio cada cuenta, con su nombre. */
+	filas?: Fila[];
 	/** No llegó a terminar. */
 	detenida?: boolean;
 	/** Lo que da es una gráfica, que no se guarda. */
 	dibuja?: boolean;
+}
+
+export interface Fila {
+	que: string;
+	respuesta: Respuesta;
 }
 
 /* ---------- La operación ---------- */
@@ -105,6 +112,18 @@ export interface Codigo {
 	enteros?: boolean;
 	/** Lo que hay que saber de lo que da, cuando no es la primera forma de calcularlo. */
 	nota?: string;
+	/** Cómo se lee lo que da, si no es como con la primera forma. */
+	leer?: Operacion['leer'];
+}
+/** Una de las cuentas de «Ver todo». */
+export interface Junta {
+	operacion: Operacion;
+	/** Cómo se llama en la fila, si no es como en su botón. */
+	que?: string;
+	/** La variable, o variables, donde queda en el código. */
+	nombre: string;
+	/** No dice nada nuevo: no se pone. */
+	sobra?: (respuesta: Respuesta) => boolean;
 }
 /** Lo que salió de la primera forma de calcularlo: su texto, o su error. */
 export interface Dado {
@@ -137,9 +156,16 @@ export interface Operacion {
 	leer?: (lectura: Lectura, datos: Datos, respuesta: string | null) => Respuesta;
 	/** Lo que significa un error de Python en esta operación. */
 	falla?: (error: { tipo: string; mensaje: string }, datos: Datos) => string;
+	/** De «Ver todo»: las cuentas que hace, una detrás de otra. */
+	junta?: (datos: Datos) => Junta[];
+	/** Y con qué acaba, a partir de lo que dio cada variable que salió. */
+	remate?: (dieron: Map<string, Lectura | null | undefined>, datos: Datos) => Codigo;
 }
 
 /* ---------- Ayudas para leer ---------- */
+
+/** Lo que enseña al acabar: todas las variables. */
+export const conSusNombres = (dieron: Map<string, unknown>) => [...dieron.keys()].join(', ');
 
 export const parte = (lectura: Lectura, nombre?: string): Parte => {
 	if (lectura.varios) {
@@ -223,8 +249,9 @@ export function escribirCodigo(titulo: string, datos: Datos, codigo: Codigo, esc
 	const suyos = [...escritor.usa].sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' }));
 	return [
 		`# ${titulo}`,
-		...trae,
+		...trae.filter((una) => !una.startsWith('from sympy.')),
 		suyos.length ? `from sympy import ${suyos.join(', ')}` : '',
+		...trae.filter((una) => una.startsWith('from sympy.')),
 		'',
 		...escritas,
 		...lineas

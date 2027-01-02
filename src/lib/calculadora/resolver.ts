@@ -92,7 +92,7 @@ export function otrosCeros(busca: Busca, { texto, lectura, error }: Dado): Codig
 	const { nombre, nodos } = busca;
 	const x = variable(busca.x);
 	if (error || letras(...nodos).length > 1) return null;
-	if (SIN_DESPEJAR.test(texto)) return aTramos(busca);
+	if (SIN_DESPEJAR.test(texto)) return porDecimales(busca);
 	if (!lectura?.varios?.length || !conTrampa(nodos)) return null;
 	return {
 		de: ['checksol', 'S', 'solveset'],
@@ -121,7 +121,8 @@ const cambios = ({ nombre, resta, x }: Busca) => {
 		]
 	};
 };
-function aTramos(busca: Busca): Codigo {
+/** Los ceros entre −10 y 10, con decimales. La última línea da la lista. */
+export function porDecimales(busca: Busca): Codigo {
 	const { suya, lineas, ...resto } = cambios(busca);
 	return {
 		...resto,

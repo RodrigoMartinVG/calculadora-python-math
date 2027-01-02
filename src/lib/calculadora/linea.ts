@@ -36,11 +36,11 @@ export interface Entendida {
 /* ---------- Lo que es cada cosa ---------- */
 
 const OFRECE = {
-	entero: ['factores', 'divisores', 'primo', 'base', 'decimales'],
+	entero: ['todo', 'factores', 'divisores', 'primo', 'base', 'decimales'],
 	numero: ['calcular', 'decimales', 'factores', 'complejo'],
-	funcion: ['simplificar', 'derivar', 'integrar', 'ceros', 'dibujar'],
+	funcion: ['todo', 'simplificar', 'derivar', 'integrar', 'ceros', 'dibujar'],
 	ecuacion: ['resolver', 'dibujar', 'probar'],
-	matriz: ['inversa', 'determinante', 'autovalores', 'rango', 'escalonada', 'traspuesta'],
+	matriz: ['todo', 'inversa', 'determinante', 'autovalores', 'rango', 'escalonada', 'traspuesta'],
 	dosNumeros: ['mcd', 'resto', 'elegir', 'mayor'],
 	dosFunciones: ['iguales', 'dibujar_las_dos', 'producto', 'compuesta']
 };
@@ -317,7 +317,7 @@ function sinPalabras(escrito: string): Entendida {
 
 const ENLACES = new Set(
 	`de del la las el los un una unos unas en es si que cual cuales cuanto cuantos cuantas como entre
-	con por al para son se calcular calcula calculo halla hallar dame funcion formula numero numeros
+	con por al para son se y sobre calcular calcula calculo halla hallar dame funcion formula numero numeros
 	ecuacion ecuaciones matriz polinomio`.split(/\s+/)
 );
 const BASES: Record<string, string> = { binario: '2', octal: '8', hexadecimal: '16' };
@@ -349,7 +349,11 @@ function separarPalabras(texto: string) {
 		return minimo > 1 && !!sigue && !sigue.startsWith('(');
 	};
 	let desde = 0;
-	while (desde < trozos.length && esPalabra(trozos[desde]!, trozos[desde + 1])) desde++;
+	/** «Máximos y mínimos»: esa y une dos palabras. En «y + 1» es una letra. */
+	const une = (i: number) =>
+		i > 0 && trozos[i] === 'y' && !!trozos[i + 1] && esPalabra(trozos[i + 1]!, trozos[i + 2]);
+	while (desde < trozos.length && (esPalabra(trozos[desde]!, trozos[desde + 1]) || une(desde)))
+		desde++;
 	let hasta = trozos.length;
 	while (hasta > desde && esPalabra(trozos[hasta - 1]!)) hasta--;
 	return {
@@ -383,7 +387,7 @@ function formasDe(medio: string): Forma[] {
 	return formas;
 }
 
-/** «Máximo» está en «máximo común divisor», y no es lo que se pide con él. */
+/** Con dos cosas. «Máximo» está en «máximo común divisor», y no es lo que se pide con él. */
 const DIRECTAS: Record<string, string> = {
 	maximo: 'mayor',
 	max: 'mayor',
@@ -463,7 +467,8 @@ function conPalabras(texto: string): Entendida | null {
 			const posibles: readonly Operacion[] = (deDos ? CON_DOS : CON_UNA).filter(
 				({ campos = [] }) => campos.length >= datos.length
 			);
-			const directa = deDos && utiles.length === 1 && DIRECTAS[sinTildes(pide)];
+			const suelta = utiles.length === 1 ? sinTildes(pide) : '';
+			const directa = suelta === 'todo' ? suelta : deDos && DIRECTAS[suelta];
 			const { hallado, justo } = buscarEn<DeBusca>(buscables(idea.area, posibles), pide);
 			const id = directa || (justo && hallado[0]?.id);
 			const operacion = posibles.find((una) => una.id === id);

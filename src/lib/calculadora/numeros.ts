@@ -2,6 +2,7 @@
 import { latex } from './escribir.ts';
 import { enTexto } from './formulas.ts';
 import {
+	conSusNombres,
 	enumerar,
 	frase,
 	parte,
@@ -119,6 +120,101 @@ const esComplejo = (d: Datos) =>
 		[...todos(nodo)].some((uno) => uno.que === 'constante' && uno.nombre === 'I')
 	);
 
+const FACTORES: Operacion = {
+	id: 'factores',
+	texto: 'Factores',
+	busca: ['Factorizar un número', 'descomponer en primos, factores primos'],
+	titulo: (d) => `${n(d)} como producto de primos`,
+	no: (d) => noEntero(d) || (esCero(nodoDe(d)) ? 'El 0 no es un producto de primos.' : ''),
+	codigo: (d) => ({ enteros: true, de: ['factorint'], lineas: [`factorint(${n(d)})`] }),
+	enunciado: enPapel,
+	leer(lectura) {
+		const { suyos, formula, texto } = factores(lectura);
+		if (!suyos.length) return frase('El 1 no tiene ningún factor primo.');
+		const esPrimo = suyos.length === 1 && suyos[0]![1] === 1 && suyos[0]![0] !== '-1';
+		return { partes: [{ formula, texto }], notas: esPrimo ? ['Es primo.'] : [] };
+	},
+	falla: SIN_ENTERO
+};
+const DIVISORES: Operacion = {
+	id: 'divisores',
+	texto: 'Divisores',
+	busca: ['Divisores de un número', 'divide, múltiplo'],
+	titulo: (d) => `Divisores de ${n(d)}`,
+	no: (d) => noEntero(d) || (esCero(nodoDe(d)) ? 'Al 0 lo dividen todos los números.' : ''),
+	codigo: (d) => ({ enteros: true, de: ['divisors'], lineas: [`divisors(${n(d)})`] }),
+	enunciado: enPapel,
+	leer(lectura) {
+		const lista = trozos(lectura).map(textoDe);
+		const suma = lista.reduce((total, uno) => total + BigInt(uno), 0n);
+		return {
+			partes: [],
+			lista,
+			notas: [lista.length === 1 ? 'Solo él.' : `Son ${lista.length}, y suman ${suma}.`]
+		};
+	},
+	falla: SIN_ENTERO
+};
+const PRIMO: Operacion = {
+	id: 'primo',
+	texto: '¿Es primo?',
+	busca: ['Saber si un número es primo', 'siguiente primo'],
+	titulo: (d) => `¿Es primo ${n(d)}?`,
+	no: (d) => noEntero(d),
+	codigo: (d) => ({
+		enteros: true,
+		de: ['isprime', 'nextprime', 'prevprime'],
+		lineas: [`isprime(${n(d)}), prevprime(${n(d)}) if ${n(d)} > 2 else None, nextprime(${n(d)})`]
+	}),
+	enunciado: enPapel,
+	leer(lectura) {
+		const [es, antes, despues] = trozos(lectura) as [Lectura, Lectura, Lectura];
+		const hay = textoDe(antes) !== 'None';
+		return {
+			frase: textoDe(es) === 'True' ? 'Sí, es primo.' : 'No es primo.',
+			partes: [...(hay ? [parte(antes, t('El anterior'))] : []), parte(despues, t('El siguiente'))],
+			notas: []
+		};
+	},
+	falla: SIN_ENTERO
+};
+const BASE: Operacion = {
+	id: 'base',
+	texto: 'En base',
+	busca: ['Cambiar un número de base', 'binario, hexadecimal, octal'],
+	campos: [{ id: 'b', antes: '', de: '2', entero: [2, 36] }],
+	titulo: (d) => `${n(d)} en base ${enTexto(d, 'b')}`,
+	no: (d) => noEntero(d),
+	codigo: (d, escritor) => ({
+		enteros: true,
+		trae: ['from numpy import base_repr'],
+		lineas: [`base_repr(${n(d)}, ${escritor.escribir(d.campos.b!)})`]
+	}),
+	enunciado: enPapel,
+	leer: (lectura, d) => ({
+		partes: [{ formula: `${t(cifras(lectura))}_{${latex(d.campos.b!)}}` }],
+		notas: Number(latex(d.campos.b!)) > 10 ? ['Después del 9 van las letras: A es 10.'] : []
+	}),
+	falla: SIN_ENTERO
+};
+
+const TODO: Operacion = {
+	id: 'todo',
+	texto: 'Ver todo',
+	busca: ['Analizar un número entero', 'estudiar, ver todo'],
+	titulo: (d) => `Todo sobre ${n(d)}`,
+	no: (d) => noEntero(d),
+	junta: () => [
+		{ nombre: 'primo', operacion: PRIMO },
+		{ nombre: 'factores', operacion: FACTORES },
+		{ nombre: 'sus_divisores', operacion: DIVISORES },
+		{ que: 'En base 2', nombre: 'en_base_2', operacion: BASE }
+	],
+	remate: (dieron) => ({ lineas: [conSusNombres(dieron)] }),
+	codigo: () => ({ lineas: [] }),
+	enunciado: enPapel
+};
+
 export const CON_UNA: Operacion[] = [
 	{
 		id: 'calcular',
@@ -135,86 +231,11 @@ export const CON_UNA: Operacion[] = [
 				? frase('No tiene valor: se divide entre 0.')
 				: sola(lectura)
 	},
-	{
-		id: 'factores',
-		texto: 'Factores',
-		busca: ['Factorizar un número', 'descomponer en primos, factores primos'],
-		titulo: (d) => `${n(d)} como producto de primos`,
-		no: (d) => noEntero(d) || (esCero(nodoDe(d)) ? 'El 0 no es un producto de primos.' : ''),
-		codigo: (d) => ({ enteros: true, de: ['factorint'], lineas: [`factorint(${n(d)})`] }),
-		enunciado: enPapel,
-		leer(lectura) {
-			const { suyos, formula, texto } = factores(lectura);
-			if (!suyos.length) return frase('El 1 no tiene ningún factor primo.');
-			const esPrimo = suyos.length === 1 && suyos[0]![1] === 1 && suyos[0]![0] !== '-1';
-			return { partes: [{ formula, texto }], notas: esPrimo ? ['Es primo.'] : [] };
-		},
-		falla: SIN_ENTERO
-	},
-	{
-		id: 'divisores',
-		texto: 'Divisores',
-		busca: ['Divisores de un número', 'divide, múltiplo'],
-		titulo: (d) => `Divisores de ${n(d)}`,
-		no: (d) => noEntero(d) || (esCero(nodoDe(d)) ? 'Al 0 lo dividen todos los números.' : ''),
-		codigo: (d) => ({ enteros: true, de: ['divisors'], lineas: [`divisors(${n(d)})`] }),
-		enunciado: enPapel,
-		leer(lectura) {
-			const lista = trozos(lectura).map(textoDe);
-			const suma = lista.reduce((total, uno) => total + BigInt(uno), 0n);
-			return {
-				partes: [],
-				lista,
-				notas: [lista.length === 1 ? 'Solo él.' : `Son ${lista.length}, y suman ${suma}.`]
-			};
-		},
-		falla: SIN_ENTERO
-	},
-	{
-		id: 'primo',
-		texto: '¿Es primo?',
-		busca: ['Saber si un número es primo', 'siguiente primo'],
-		titulo: (d) => `¿Es primo ${n(d)}?`,
-		no: (d) => noEntero(d),
-		codigo: (d) => ({
-			enteros: true,
-			de: ['isprime', 'nextprime', 'prevprime'],
-			lineas: [`isprime(${n(d)}), prevprime(${n(d)}) if ${n(d)} > 2 else None, nextprime(${n(d)})`]
-		}),
-		enunciado: enPapel,
-		leer(lectura) {
-			const [es, antes, despues] = trozos(lectura) as [Lectura, Lectura, Lectura];
-			const hay = textoDe(antes) !== 'None';
-			return {
-				frase: textoDe(es) === 'True' ? 'Sí, es primo.' : 'No es primo.',
-				partes: [
-					...(hay ? [parte(antes, t('El anterior'))] : []),
-					parte(despues, t('El siguiente'))
-				],
-				notas: []
-			};
-		},
-		falla: SIN_ENTERO
-	},
-	{
-		id: 'base',
-		texto: 'En base',
-		busca: ['Cambiar un número de base', 'binario, hexadecimal, octal'],
-		campos: [{ id: 'b', antes: '', de: '2', entero: [2, 36] }],
-		titulo: (d) => `${n(d)} en base ${enTexto(d, 'b')}`,
-		no: (d) => noEntero(d),
-		codigo: (d, escritor) => ({
-			enteros: true,
-			trae: ['from numpy import base_repr'],
-			lineas: [`base_repr(${n(d)}, ${escritor.escribir(d.campos.b!)})`]
-		}),
-		enunciado: enPapel,
-		leer: (lectura, d) => ({
-			partes: [{ formula: `${t(cifras(lectura))}_{${latex(d.campos.b!)}}` }],
-			notas: Number(latex(d.campos.b!)) > 10 ? ['Después del 9 van las letras: A es 10.'] : []
-		}),
-		falla: SIN_ENTERO
-	},
+	TODO,
+	FACTORES,
+	DIVISORES,
+	PRIMO,
+	BASE,
 	{
 		id: 'decimales',
 		texto: 'Decimales',

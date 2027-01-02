@@ -20,6 +20,7 @@
 	import Menu from '#lib/componentes/Menu.svelte';
 	import { mesa } from '#lib/laboratorio.svelte.ts';
 
+	let { data } = $props();
 	onMount(() => almacen.abrir());
 	// Python se enciende mientras se escribe: así la primera cuenta no lo espera.
 	$effect(() => {
@@ -185,7 +186,7 @@
 		</div>
 		<p class="oculto" role="status">{dicho}</p>
 		{#each calculadora.cuentas as cuenta (cuenta.id)}
-			<Resultado {cuenta} />
+			<Resultado {cuenta} titulos={data.titulos} />
 		{:else}
 			<p class="nota">
 				Aquí sale lo que calcules, lo último arriba. Cada cuenta queda también en un cuaderno del

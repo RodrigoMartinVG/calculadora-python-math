@@ -282,7 +282,7 @@ export const CON_UNA: Operacion[] = [
 		...DIBUJAR,
 		id: 'dibujar',
 		busca: ['Dibujar una ecuación', 'curva, círculo, implícita, región'],
-		titulo: (d) => `Dibujo de la ${cual(d)}`,
+		titulo: (d) => `Gráfica de la ${cual(d)}`,
 		no: (d) => {
 			const cuantas = suyas(d).length;
 			if (!cuantas) return SIN_LETRAS;
@@ -418,7 +418,7 @@ export const CON_DOS: Operacion[] = [
 		...DIBUJAR,
 		id: 'dibujar_juntas',
 		texto: 'Dibujarlas',
-		titulo: () => 'Dibujo de las dos ecuaciones',
+		titulo: () => 'Gráfica de las dos ecuaciones',
 		no: (d) =>
 			suyas(d).length === 2 ? '' : 'Entre las dos tienen que tener dos letras, como x e y.',
 		leer: (_, d) => ({

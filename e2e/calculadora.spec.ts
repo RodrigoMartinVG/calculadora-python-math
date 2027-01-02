@@ -119,7 +119,7 @@ test('en la línea se pega una tabla, y es una matriz', async ({ page }) => {
 	await expect(linea(page)).toHaveValue('1 0,5; 4 5');
 	await expect(page.getByText('Una matriz de 2 × 2')).toBeVisible();
 	await linea(page).press('Enter');
-	await expect(resultado(page).getByRole('heading')).toHaveText('Inversa de A');
+	await expect(resultado(page).getByRole('heading')).toHaveText('Todo sobre A');
 	expect(await casillas(page, 'A')).toEqual(['1', '0,5', '4', '5']);
 });
 
@@ -315,6 +315,52 @@ test('los resultados siguen ahí otro día, sin esperar a Python', async ({ page
 	await expect(resultado(page).getByRole('button', { name: 'Dibujar otra vez' })).toBeVisible();
 });
 
+test('«Ver todo» junta lo que siempre se mira, y deja un solo programa @telefono', async ({
+	page
+}) => {
+	await abrir(page, 'Fórmulas');
+	await formula(page, 'f').fill('x^3 - 3x');
+	await boton(zona(page, 'f'), 'Ver todo').click();
+	await expect(resultado(page).getByRole('term')).toHaveText([
+		'Simplificada',
+		'Dónde existe',
+		'Dónde vale cero',
+		'Sube y baja',
+		'Asíntotas'
+	]);
+	await expect(resultado(page).getByRole('img', { name: 'Gráfica de f' })).toBeVisible();
+	await cabe(page);
+	// El programa es largo: se ve si se quiere. En el cuaderno es un solo bloque.
+	await expect(resultado(page)).not.toContainText('real_roots');
+	await resultado(page).getByRole('button', { name: 'Ver el código' }).click();
+	await expect(resultado(page)).toContainText('donde_es_cero = real_roots(f)');
+	await cabe(page);
+	await resultado(page).getByRole('button', { name: 'Abrir en el cuaderno' }).click();
+	await expect(page.locator('.cm-content')).toHaveCount(1);
+	await page.getByRole('button', { name: 'Ejecutar todo' }).click();
+	await expect(bloque(page, 1).getByRole('img')).toBeVisible();
+});
+
+test('un resultado se comprueba por otro camino, y lleva a su ficha @telefono', async ({
+	page
+}) => {
+	await abrir(page);
+	await boton(zona(page, 'A'), 'Inversa').click();
+	await resultado(page).getByRole('button', { name: 'Comprobar' }).click();
+	await expect(resultado(page).getByRole('status')).toContainText(
+		'Comprobado. A por su inversa da la identidad.'
+	);
+	await expect(resultado(page).getByRole('button', { name: 'Comprobar' })).toHaveCount(0);
+	await cabe(page);
+	// Sigue ahí al volver, y no deja otro bloque en el cuaderno.
+	await page.reload();
+	await expect(resultado(page).getByRole('status')).toContainText('Comprobado.');
+	await resultado(page)
+		.getByRole('link', { name: 'Cómo se hace: Inversa por Gauss-Jordan' })
+		.click();
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Inversa por Gauss-Jordan');
+});
+
 test('una cuenta que no acaba se detiene, y se puede seguir', async ({ page }) => {
 	await abrir(page, 'Fórmulas');
 	await formula(page, 'f').fill('1/(x^7 + x + a)');
@@ -348,8 +394,15 @@ test('la calculadora es accesible @telefono', async ({ page }) => {
 	await resultado(page).getByRole('button', { name: 'Ver el código entero' }).click();
 	await expect(resultado(page)).toContainText('from sympy import Matrix');
 	await revisar();
+	await resultado(page).getByRole('button', { name: 'Comprobar' }).click();
+	await expect(resultado(page).getByRole('status')).toContainText('Comprobado.');
+	await revisar();
 	await page.getByRole('button', { name: 'Fórmulas', exact: true }).click();
 	await formula(page, 'f').fill('a x');
+	await revisar();
+	await formula(page, 'f').fill('x^2 - 2');
+	await boton(zona(page, 'f'), 'Ver todo').click();
+	await expect(resultado(page).getByRole('img')).toBeVisible();
 	await revisar();
 	await page.getByRole('button', { name: 'Ecuaciones', exact: true }).click();
 	await formula(page, 'Ecuación 1').fill('a x + y = 1; x - y = 2');

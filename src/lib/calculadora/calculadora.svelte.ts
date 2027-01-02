@@ -11,12 +11,15 @@ import {
 	rotulo,
 	type Area
 } from './calcular.ts';
+import { codigoDePrueba, leerPrueba, pruebaDe } from './comprobar.ts';
 import { latex, latexDe } from './escribir.ts';
+import { fichaDe } from './fichas.ts';
 import {
 	alEmpezar,
 	EJEMPLOS,
 	MAX_LADO,
 	type Calculos,
+	type Comprobada,
 	type Cuenta,
 	type Entrada
 } from './guardado.ts';
@@ -48,7 +51,7 @@ export interface Oferta {
 	idea: Idea;
 }
 /** Cuántas se ofrecen. Las demás están en su área. */
-const OFERTAS = 5;
+const OFERTAS = 6;
 
 /** «Integrar de 0 a 1»: así no suena igual que «Integrar». */
 export const conCampos = ({ texto, campos = [] }: Operacion, suyo: (campo: Campo) => string) =>
@@ -441,7 +444,10 @@ class Calculadora {
 		const { area, entrada } = $state.snapshot(suya()!) as Cuenta;
 		const { operacion, datos } = leerEntrada(area, entrada);
 		this.enMarcha[id] = Date.now();
-		anotar((cuenta) => (cuenta.respuesta = null));
+		anotar((cuenta) => {
+			cuenta.respuesta = null;
+			delete cuenta.prueba;
+		});
 		try {
 			const {
 				respuesta,
@@ -450,6 +456,10 @@ class Calculadora {
 				cuenta: lineas
 			} = await calcular(operacion, datos, {
 				mirar: (antes, expresion) => this.sesion.mirar(antes, expresion),
+				// Si se cierra la página ahora, se verá que se quedó a medias.
+				avisar: (hastaAhora) =>
+					tanda === this.#tanda &&
+					anotar((cuenta) => (cuenta.respuesta = { ...hastaAhora, detenida: true })),
 				ejecutar: async (codigo) => {
 					const cuaderno = this.#cuaderno();
 					const bloque = almacen.escribirBloque(cuaderno, suya()?.bloque ?? null, codigo);
@@ -481,6 +491,46 @@ class Calculadora {
 			if (tanda === this.#tanda) delete this.enMarcha[id];
 		}
 	}
+	/** La ficha donde se construye el algoritmo de una cuenta, si la hay. */
+	fichaDe({ area, entrada }: Cuenta) {
+		return entrada.libre === undefined
+			? fichaDe(area, entrada.operacion, leerEntrada(area, entrada).datos)
+			: null;
+	}
+	/** Cómo se puede hacer una cuenta por otro camino, o null si no lo hay. */
+	#pruebaDe({ area, entrada, respuesta, lineas }: Cuenta) {
+		if (!respuesta || !lineas) return null;
+		const { datos } = leerEntrada(area, entrada);
+		return pruebaDe(area, entrada.operacion, { datos, respuesta, lineas });
+	}
+	sePuedeComprobar(cuenta: Cuenta) {
+		return !cuenta.prueba && !this.enMarcha[cuenta.id] && !!this.#pruebaDe(cuenta);
+	}
+	/** Hace una cuenta por otro camino, y deja dicho si coincide. */
+	async comprobar({ id }: Cuenta) {
+		const tanda = this.#tanda;
+		const cuenta = this.cuentas.find((una) => una.id === id)!;
+		const prueba = this.#pruebaDe(cuenta)!;
+		const codigo = codigoDePrueba(cuenta.codigo, prueba);
+		const corte = codigo.lastIndexOf('\n');
+		const anotar = (suya: Comprobada | null | undefined) =>
+			almacen.cambiarCalculos((c) => {
+				const una = c.cuentas.find((otra) => otra.id === id);
+				if (una) una.prueba = suya;
+			});
+		anotar(null);
+		this.enMarcha[id] = Date.now();
+		try {
+			const dio = await this.sesion.mirar(codigo.slice(0, corte), codigo.slice(corte + 1));
+			if (tanda !== this.#tanda) return;
+			const lineas = prueba.codigo.lineas.join('\n');
+			anotar({ ...leerPrueba(prueba, dio), codigo, lineas });
+		} catch {
+			if (tanda === this.#tanda) anotar(undefined);
+		} finally {
+			if (tanda === this.#tanda) delete this.enMarcha[id];
+		}
+	}
 	/** Apaga Python, que es la única forma de parar una cuenta, y lo deja otra vez listo. */
 	detener() {
 		this.#tanda++;
@@ -488,9 +538,21 @@ class Calculadora {
 		const paradas = Object.keys(this.enMarcha).map(Number);
 		this.enMarcha = {};
 		for (const cuenta of this.cuentas.filter(({ id }) => paradas.includes(id))) {
+			// Si se estaba comprobando, lo que dio sigue valiendo.
+			if (cuenta.prueba === null) {
+				almacen.cambiarCalculos(() => delete cuenta.prueba);
+				continue;
+			}
 			this.#quitarBloque(cuenta);
 			almacen.cambiarCalculos(() =>
-				Object.assign(cuenta, { bloque: null, respuesta: { ...frase(DETENIDA), detenida: true } })
+				Object.assign(cuenta, {
+					bloque: null,
+					respuesta: {
+						...frase(DETENIDA),
+						...(cuenta.respuesta?.filas ? { filas: cuenta.respuesta.filas } : {}),
+						detenida: true
+					}
+				})
 			);
 		}
 		void this.encender();

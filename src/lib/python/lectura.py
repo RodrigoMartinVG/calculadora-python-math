@@ -5,6 +5,7 @@ principal, y cada parte va por su lado: unos autovalores son una lista de grupos
 """
 
 import re
+from itertools import pairwise
 
 from vistas import en_latex, libreria
 
@@ -30,7 +31,7 @@ def leer(valor):
         return {"texto": str(valor)}
     if not isinstance(valor, (int, float, complex, sympy.Basic, sympy.MatrixBase)):
         return {"texto": str(valor)}  # una gráfica
-    valor = sympy.sympify(valor)
+    valor = de_vuelta_en_vuelta(sympy.sympify(valor), sympy)
     es_matriz = isinstance(valor, sympy.MatrixBase)
     partes = list(valor) if es_matriz else [valor]
     if any(uno.has(sympy.Float) for uno in partes):
@@ -53,6 +54,29 @@ def leer(valor):
                 for uno, otro in zip(partes, suyos, strict=True)
             )
     return leido
+
+
+def de_vuelta_en_vuelta(valor, sympy):
+    """De {2nπ} y {2nπ + π} hace {nπ}: si van a la misma distancia, son una sola lista."""
+    if not isinstance(valor, sympy.Union):
+        return valor
+    pasos, salidas = set(), []
+    for suyo in valor.args:
+        if not isinstance(suyo, sympy.ImageSet) or suyo.base_sets != (sympy.S.Integers,):
+            return valor
+        n = suyo.lamda.variables[0]
+        paso = suyo.lamda.expr.diff(n)
+        if not paso.is_number or not paso.is_positive:
+            return valor
+        pasos.add(paso)
+        salidas.append(suyo.lamda.expr.subs(n, 0) % paso)
+    if len(pasos) > 1 or not all(uno.is_number and uno.is_real for uno in salidas):
+        return valor
+    paso = pasos.pop() / len(salidas)
+    salidas.sort(key=lambda uno: uno.evalf())
+    if any(sympy.simplify(b - a - paso) != 0 for a, b in pairwise(salidas)):
+        return valor
+    return sympy.ImageSet(sympy.Lambda(n, n * paso + salidas[0]), sympy.S.Integers)
 
 
 def de_un_intervalo(valor, sympy):

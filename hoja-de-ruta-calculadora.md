@@ -4,7 +4,7 @@ Qué falta para hacer cuentas cada día sin pensar en el código, y por dónde v
 
 **Última actualización:** 1 de enero de 2027
 
-**Avance: 6 de 10** · Sigue la C7. Cómo es cada cosa está en [docs/calculadora.md](docs/calculadora.md)
+**Avance: 7 de 10** · Sigue la C8. Cómo es cada cosa está en [docs/calculadora.md](docs/calculadora.md)
 
 ## Para qué
 
@@ -80,7 +80,12 @@ Una puerta nueva, **Calculadora**, al lado de Aprender, Laboratorio y Consulta. 
   - [x] También se puede pedir con palabras: `derivar x^2`, `mcd de 48 y 18`
   - [x] Con `4, 8` o `150 + 20%` pregunta, y no calcula hasta que eliges
   - [x] Sustituye a la casilla de Matrices para escribir `2A + 3B`
-- [ ] **C7. «Ver todo», «Comprobar» y «Cómo se hace».** Lo que siempre se mira junto, de una vez. La misma cuenta por otro camino. Y el enlace a la ficha donde se construye ese algoritmo
+- [x] **C7. «Ver todo», «Comprobar» y «Cómo se hace».** Lo que siempre se mira junto, de una vez. La misma cuenta por otro camino. Y el enlace a la ficha donde se construye ese algoritmo
+  - [x] Ver todo de una función, de una matriz y de un entero, con una fila por cuenta
+  - [x] Comprobar, donde el otro camino diga algo nuevo, con su código a la vista
+  - [x] Cómo se hace, en cada resultado que tenga su ficha
+  - [x] Cuentas nuevas: dónde existe una función, máximos y mínimos, asíntotas, y cómo es una matriz
+  - [x] Los dibujos que se van a infinito dejan de salir aplastados
 - [ ] **C8. Vectores, dentro de Matrices, y lo que falta en Fórmulas:** funciones a trozos, derivada implícita, productos y ecuaciones diferenciales
 - [ ] **C9. Datos y probabilidad**
 - [ ] **C10. Conjuntos y Redes**

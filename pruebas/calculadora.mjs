@@ -11,6 +11,7 @@ import {
 	leerDatos,
 	letraPara
 } from '../src/lib/calculadora/calcular.ts';
+import { codigoDePrueba, leerPrueba, pruebaDe } from '../src/lib/calculadora/comprobar.ts';
 import { cuentaLibre } from '../src/lib/calculadora/matrices.ts';
 import { entender } from '../src/lib/calculadora/linea.ts';
 import { leer, leerRelaciones } from '../src/lib/calculadora/papel.ts';
@@ -26,19 +27,25 @@ const enVarias = (escrito) =>
 	leerRelaciones(escrito)
 		.map((una) => new Escritor().relacion(una))
 		.join(' | ');
-/** Lo que entiende la línea para todo: a qué área va cada cosa que puede ser, y qué se hace. */
+/** Lo que entiende la línea para todo: a qué área va cada cosa que puede ser, y qué hace Intro. */
 const enLinea = (escrito) => {
 	const { ideas, duda } = entender(escrito);
 	for (const { area, ofrece, campos = {} } of ideas)
 		for (const id of [...ofrece, ...Object.keys(campos)])
 			if (id !== 'libre' && !deArea(area).some((una) => una.id === id))
 				throw new Error(`no existe ${area}.${id}`);
-	const todas = ideas.map(({ area, escrito, libre, ofrece, campos }) => {
+	const todas = ideas.map(({ area, escrito, libre, ofrece, pedida, campos }) => {
+		const leidos = leerDatos(area, escrito, '');
+		const sePuede = (id) =>
+			!deArea(area)
+				.find((una) => una.id === id)
+				.no?.(leidos);
+		const primera = pedida ?? (libre === undefined ? ofrece.find(sePuede) : 'libre');
 		const datos = Object.values(escrito).map((d) =>
 			typeof d === 'string' ? d : d.map((fila) => fila.join(' ')).join('; ')
 		);
 		const dichos = Object.values(campos ?? {}).flatMap((suyos) => Object.values(suyos));
-		return [`${area}.${ofrece[0]}(${libre ?? datos.join(' | ')})`, ...dichos].join(' ');
+		return [`${area}.${primera}(${libre ?? datos.join(' | ')})`, ...dichos].join(' ');
 	});
 	return (duda ? '¿? ' : '') + todas.join(' o ');
 };
@@ -85,7 +92,7 @@ const deWeb = {
 };
 
 const enFilas = (texto) => texto.split(';').map((fila) => fila.trim().split(/\s+/));
-const dicho = ({ frase, partes, lista, notas }) =>
+const dicho = ({ frase, partes, lista, notas, filas = [] }) =>
 	[
 		frase,
 		...partes.map((p) =>
@@ -99,12 +106,14 @@ const dicho = ({ frase, partes, lista, notas }) =>
 				.join(' ')
 		),
 		lista?.join(' '),
+		...filas.map(({ que, respuesta }) => `[${que}] ${dicho(respuesta)}`),
 		...notas
 	]
 		.filter(Boolean)
 		.join(' | ');
 
 let hechos = 0;
+let comprobadas = 0;
 /** Cada operación tiene que tener sus casos. */
 const probadas = new Set(CASOS.map(({ area, operacion }) => `${area}.${operacion}`));
 for (const area of Object.keys(AREAS))
@@ -145,10 +154,29 @@ for (const { area, operacion: id, datos, campos = {}, buscar, da, sin, en } of C
 			if (parte.texto && !especial && !comoDato(parte))
 				throw new Error(`«${parte.texto}» no se puede usar como dato`);
 		}
+		const segundos = (performance.now() - empieza) / 1000;
+		// Cada resultado se comprueba por otro camino, si lo tiene: tiene que salir bien.
+		const prueba =
+			hecha &&
+			!hecha.fallida &&
+			!operacion.junta &&
+			pruebaDe(area, id, { datos: leidos, respuesta: hecha.respuesta, lineas: hecha.cuenta });
+		if (prueba) {
+			const codigo = codigoDePrueba(hecha.codigo, prueba);
+			const corte = codigo.lastIndexOf('\n');
+			const { valor, error } = pedir('mirar', codigo.slice(0, corte), codigo.slice(corte + 1));
+			const leida = leerPrueba(prueba, valor);
+			comprobadas++;
+			if (!leida.bien || process.env.VER === '3') {
+				if (!leida.bien) fallos++;
+				console.log(`${leida.bien ? '·' : '✗'} Comprobar ${nombre}: ${leida.texto}`);
+				if (error) console.log(`    ${error.tipo}: ${error.mensaje}`);
+				if (!leida.bien) console.log(codigo.replace(/^/gm, '      '));
+			}
+		}
 		const suyo = no
 			? `NO: ${no}`
 			: [dicho(hecha.respuesta), graficas && `${graficas} gráfica`].filter(Boolean).join(' | ');
-		const segundos = (performance.now() - empieza) / 1000;
 		const faltan = (Array.isArray(da) ? da : [da]).filter((trozo) => !suyo.includes(trozo));
 		const sobran = ['Python no ha podido', sin ?? []]
 			.flat()
@@ -168,5 +196,5 @@ for (const { area, operacion: id, datos, campos = {}, buscar, da, sin, en } of C
 		console.log(`✗ ${nombre}\n    ${String(error.message).trim().split('\n').at(-1)}`);
 	}
 }
-console.log(`${hechos} cuentas, ${fallos} con fallos`);
+console.log(`${hechos} cuentas, ${comprobadas} comprobadas por otro camino, ${fallos} con fallos`);
 process.exit(fallos ? 1 : 0);

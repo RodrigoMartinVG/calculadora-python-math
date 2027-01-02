@@ -12,6 +12,7 @@ import {
 	type Codigo,
 	type Dado,
 	type Datos,
+	type Fila,
 	type Lectura,
 	type Operacion,
 	type Respuesta
@@ -71,6 +72,8 @@ export interface Python {
 		/** Python se detuvo, o no se pudo ejecutar. */
 		fallo?: string;
 	}>;
+	/** Lo que se sabe hasta ahora, si se hace por partes. */
+	avisar?: (respuesta: Respuesta) => void;
 }
 export interface Hecha {
 	codigo: string;
@@ -80,17 +83,30 @@ export interface Hecha {
 	/** El código da un error: no sirve para el cuaderno. */
 	fallida?: boolean;
 }
+/** Con lo que hace falta para ponerla con otras en un solo programa. */
+interface Entera extends Hecha {
+	suyo: Codigo;
+	lectura?: Lectura | null;
+	/** Python se detuvo. */
+	parada: boolean;
+}
 
 const textoDeCodigo = (operacion: Operacion, datos: Datos, hacer: (e: Escritor) => Codigo) => {
 	const escritor = new Escritor();
 	const codigo = hacer(escritor);
+	// Lo que usan sus líneas se sabe después de escribirlas.
+	const suyo = { ...codigo, de: [...(codigo.de ?? []), ...escritor.usa] };
 	return {
+		suyo,
 		codigo: escribirCodigo(operacion.titulo(datos), datos, codigo, escritor),
 		cuenta: codigo.lineas.join('\n')
 	};
 };
 
 export async function calcular(operacion: Operacion, datos: Datos, python: Python): Promise<Hecha> {
+	return operacion.junta ? juntar(operacion, datos, python) : hacerUna(operacion, datos, python);
+}
+async function hacerUna(operacion: Operacion, datos: Datos, python: Python): Promise<Entera> {
 	const pregunta = operacion.pregunta?.(datos);
 	let sabido: string | null = null;
 	if (pregunta) {
@@ -108,7 +124,76 @@ export async function calcular(operacion: Operacion, datos: Datos, python: Pytho
 		hecha = textoDeCodigo(operacion, datos, () => otra);
 		dado = await python.ejecutar(hecha.codigo);
 	}
-	return { ...hecha, ...contar(operacion, datos, dado, sabido, otra?.nota) };
+	return {
+		...hecha,
+		...contar(operacion, datos, dado, sabido, otra),
+		lectura: dado.lectura,
+		parada: !!dado.fallo
+	};
+}
+/** Varias cuentas seguidas, y al final un solo programa con todas las que salieron. */
+async function juntar(operacion: Operacion, datos: Datos, python: Python): Promise<Hecha> {
+	const filas: Fila[] = [];
+	const dieron = new Map<string, Lectura | null | undefined>();
+	const suyos: Codigo[] = [];
+	for (const { operacion: una, que = una.texto, nombre, sobra } of operacion.junta!(datos)) {
+		const alEmpezar = Object.fromEntries((una.campos ?? []).map(({ id, de }) => [id, de]));
+		const suyas = { ...datos, campos: leerCampos(una, alEmpezar) };
+		const no = una.no?.(suyas);
+		if (no) filas.push({ que, respuesta: frase(no) });
+		else {
+			const { suyo, lectura, respuesta, fallida, parada } = await hacerUna(una, suyas, python);
+			if (parada) return { codigo: '', cuenta: '', respuesta: { ...respuesta, filas }, fallida };
+			if (sobra?.(respuesta)) continue;
+			respuesta.notas = respuesta.notas.filter((nota) => nota !== CON_FRACCIONES);
+			filas.push({ que, respuesta });
+			if (!fallida) {
+				dieron.set(nombre, lectura);
+				suyos.push({ ...suyo, lineas: conNombre(que, nombre, suyo.lineas) });
+			}
+		}
+		python.avisar?.({ partes: [], notas: [], filas: [...filas] });
+	}
+	const { suyo: fin } = textoDeCodigo(operacion, datos, () => operacion.remate!(dieron, datos));
+	suyos.push(fin);
+	suyos[0]!.lineas.unshift(''); // una línea en blanco detrás de los datos
+	const de = (que: 'de' | 'trae' | 'letras') => [
+		...new Set(suyos.flatMap((uno) => uno[que] ?? []))
+	];
+	const { codigo, cuenta } = textoDeCodigo(operacion, datos, () => ({
+		de: de('de'),
+		trae: unir(de('trae')),
+		letras: de('letras'),
+		enteros: suyos.some(({ enteros }) => enteros),
+		lineas: suyos.flatMap(({ lineas }) => lineas)
+	}));
+	const { error, fallo } = await python.ejecutar(codigo);
+	const notas = hayDecimales(datos) ? [CON_FRACCIONES] : [];
+	return { codigo, cuenta, respuesta: { partes: [], notas, filas }, fallida: !!(error || fallo) };
+}
+/** Las líneas de una cuenta, con lo que da guardado en una variable. */
+function conNombre(que: string, nombre: string, lineas: string[]) {
+	const ultima = lineas.at(-1)!;
+	return [
+		`# ${que}`,
+		...lineas.slice(0, -1),
+		...(ultima === nombre ? [] : [`${nombre} = ${ultima}`]),
+		''
+	];
+}
+/** Dos `from numpy import …` pasan a uno. */
+function unir(trae: string[]) {
+	const sueltos = new Map<string, Set<string>>();
+	const otros: string[] = [];
+	for (const una of trae) {
+		const [, modulo, nombres] = /^(from \S+) import ([\w, ]+)$/.exec(una) ?? [];
+		if (!modulo) otros.push(una);
+		else sueltos.set(modulo, new Set([...(sueltos.get(modulo) ?? []), ...nombres!.split(', ')]));
+	}
+	return [
+		...otros,
+		...[...sueltos].map(([modulo, suyos]) => `${modulo} import ${[...suyos].sort().join(', ')}`)
+	].sort();
 }
 const enDado = ({ lectura, error }: Awaited<ReturnType<Python['ejecutar']>>): Dado => ({
 	texto: lectura ? textoDe(lectura) : '',
@@ -121,7 +206,7 @@ function contar(
 	datos: Datos,
 	{ lectura, error, fallo }: Awaited<ReturnType<Python['ejecutar']>>,
 	sabido: string | null,
-	nota?: string
+	otra?: Codigo | null
 ): Pick<Hecha, 'respuesta' | 'fallida'> {
 	if (fallo) return { respuesta: frase(fallo), fallida: true };
 	if (error) {
@@ -133,14 +218,13 @@ function contar(
 		};
 	}
 	if (!lectura) return { respuesta: { partes: [], notas: [] } };
-	const respuesta = operacion.leer?.(lectura, datos, sabido) ?? sola(lectura);
-	if (nota) respuesta.notas.unshift(nota);
-	if (hayDecimales(datos))
-		respuesta.notas.push(
-			'Los decimales que escribiste han entrado como fracciones, sin redondear.'
-		);
+	const leer = otra?.leer ?? operacion.leer;
+	const respuesta = leer?.(lectura, datos, sabido) ?? sola(lectura);
+	if (otra?.nota) respuesta.notas.unshift(otra.nota);
+	if (hayDecimales(datos)) respuesta.notas.push(CON_FRACCIONES);
 	return { respuesta };
 }
+const CON_FRACCIONES = 'Los decimales que escribiste han entrado como fracciones, sin redondear.';
 const hayDecimales = ({ matrices, formulas, ecuaciones, campos }: Datos) =>
 	conDecimales(
 		...matrices.flatMap(({ filas }) => filas.flat()),
