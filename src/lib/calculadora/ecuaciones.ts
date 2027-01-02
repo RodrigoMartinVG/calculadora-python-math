@@ -289,7 +289,7 @@ export const CON_UNA: Operacion[] = [
 		texto: 'Resolver',
 		busca: [
 			'Resolver una ecuación',
-			'despejar, sistema, inecuación, desigualdad, segundo grado, incógnita'
+			'despejar, sistema, inecuación, desigualdad, segundo grado, incógnita, ecuación diferencial'
 		],
 		titulo: (d) =>
 			esVerdad(d)

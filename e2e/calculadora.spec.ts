@@ -537,6 +537,7 @@ test('una cuenta que no acaba se detiene, y se puede seguir', async ({ page }) =
 });
 
 test('la calculadora es accesible @telefono', async ({ page }) => {
+	test.slow(); // dieciocho revisiones, en claro y en oscuro
 	await page.emulateMedia({ reducedMotion: 'reduce' });
 	await abrir(page);
 	const revisar = async () => {
