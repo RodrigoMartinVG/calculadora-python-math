@@ -664,3 +664,33 @@ def test_lo_que_se_dice_cuando_algo_no_sale():
         de("funcion-dato/2", "solucion").replace("mas_tres, 10", "mas_tres(10), 10")
     ).startswith("TypeError: 'int' object is not callable")
     assert list(map(abs, [3, -4])) == [3, 4]
+
+
+def test_lo_que_se_dice_de_las_familias():
+    # `self.total += 1` crea uno propio; con una lista, `append` cambia la de todos.
+    assert ejecutar(
+        de("la-comparten", "python") + "\nprint(casa.figuras is patio.figuras)"
+    ).endswith("True")
+    assert cambiando("error-propio", 'print("Hay que comprar tela")', "print('no')") == ["no"]
+    assert ejecutar('int("hola")').startswith("ValueError")
+    con_nombre = cambiando(
+        "error-propio",
+        'except NoCabe:\n    print("Hay que comprar tela")',
+        "except NoCabe as error:\n    print(error)",
+    )
+    assert con_nombre == ["faltan 2"]
+    tambien = '\nprint("baño" in casa, list(casa), sorted(casa))'
+    assert ejecutar(de("se-recorre", "solucion") + tambien).endswith(
+        "True ['salón', 'baño'] ['baño', 'salón']"
+    )
+    largo = [linea for linea in de("hace-falta", "python").splitlines() if linea.strip()]
+    corto = [linea for linea in de("hace-falta", "solucion").splitlines() if linea.strip()]
+    assert (len(largo), len(corto)) == (6, 3)
+
+
+def test_lo_que_se_dice_de_las_duraciones():
+    extremos = "\nd = [Duracion(90), Duracion(60)]\nprint(min(d), max(d))"
+    assert ejecutar(de("iguales/2", "solucion") + extremos).splitlines()[-1] == "60 s 90 s"
+    assert cambiando("clase/2", "self.lado ** 3", "lado ** 3") == [
+        "NameError: name 'lado' is not defined"
+    ]

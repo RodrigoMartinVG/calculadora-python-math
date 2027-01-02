@@ -12,7 +12,7 @@ Cada parte tiene su hoja. Las dos primeras están enteras, y el tour se está ha
 |---|---|---|
 | **Aprender**, en esta misma | Aprender a programar con 91 algoritmos | 91 de 91 fichas, por revisar |
 | [**La calculadora**](hoja-de-ruta-calculadora.md) | Tener un resultado sin buscar cómo se escribe | 10 de 10 |
-| [**El tour de Python**](hoja-de-ruta-tour.md) | Python desde cero, en bloques cortos | 13 de 16 |
+| [**El tour de Python**](hoja-de-ruta-tour.md) | Python desde cero, en bloques cortos | 14 de 16 |
 
 **Lo que sigue:** el tour, de la T10 a la T16: más práctica en lo que ya está y ocho bloques con lo que faltaba. Mientras tanto, lo que encuentres al usar la Calculadora y Aprender se corrige en cuanto lo digas.
 
@@ -49,6 +49,7 @@ Cada parte tiene su hoja. Las dos primeras están enteras, y el tour se está ha
 - [x] [Entrega 60](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/73). **El tour: cambiar listas y tablas.** Es la T11: dieciocho páginas, hasta saber quién ha ganado al tres en raya, y tres tareas en las listas
 - [x] [Entrega 61](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/74). **El tour: letras y diccionarios.** Es la T12: diecisiete páginas, hasta saber si una frase se lee igual al revés y hacer el índice de un libro
 - [x] [Entrega 62](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/75). **El tour: funciones que se llaman a sí mismas.** Es la T13: siete páginas, ordenar por dos cosas y qué hacer cuando algo no sale
+- [x] [Entrega 63](https://github.com/RodrigoMartinVG/calculadora-python-math/pull/76). **El tour: familias de objetos.** Es la T14: nueve páginas, hasta un plano hecho de figuras distintas
 
 ## Bloque 4. Simular y analizar
 

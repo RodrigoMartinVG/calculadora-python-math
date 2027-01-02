@@ -40,6 +40,7 @@ Un bloque no es una lista de piezas del lenguaje. Eso es un índice, y hasta la 
 | **Programas que crecen** | Funciones que se llaman a sí mismas | ¿Y si dentro de una caja hay más cajas? | Cuenta lo que hay en cajas dentro de cajas |
 | | Funciones que usan funciones | ¿Y si lo que cambia no es el número, sino la cuenta? | Hace la tabla de cualquier función, y la de su derivada |
 | | Tus propios objetos | ¿Cómo van juntos los datos y lo que se hace con ellos? | Suma duraciones como «8 min y 20 s» |
+| | Familias de objetos | ¿Y si dos objetos se parecen casi en todo? | Suma lo que ocupa un plano, con figuras distintas |
 | | Que te puedas fiar | ¿Cómo sabes que está bien, y que lo entenderá otro? | Se comprueba solo, y que otra persona puede leer |
 | **Sueltas** | Cosas que verás por ahí | ¿Qué es eso que he visto en el código de otra persona? | Ninguno: cada página va por su cuenta |
 

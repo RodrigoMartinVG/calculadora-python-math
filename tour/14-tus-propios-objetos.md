@@ -99,6 +99,78 @@ d = Duracion(500)
 print(d.minutos())
 ```
 
+### 2
+
+```ordena
+pide: Un cubo de lado 2 ocupa 8. Ordena las líneas. Una sobra.
+da: 8
+pista: `__init__` guarda el lado, y `volumen` lo usa. Las dos van dentro de la clase.
+bien: La que sobra pide `lado` a secas, y ese nombre solo existe dentro de `__init__`. Lo que se guarda en `self` se ve desde todas.
+```
+
+```lineas
+        return self.lado ** 3
+    def volumen(self):
+print(Cubo(2).volumen())
+        return lado ** 3
+        self.lado = lado
+class Cubo:
+    def __init__(self, lado):
+```
+
+```solucion
+class Cubo:
+    def __init__(self, lado):
+        self.lado = lado
+
+    def volumen(self):
+        return self.lado ** 3
+
+
+print(Cubo(2).volumen())
+```
+
+### 3
+
+```python
+# Escribe aquí tu clase
+
+
+h = Hucha(5)
+h.mete(3)
+print(h.dinero)
+```
+
+```salida
+NameError: name 'Hucha' is not defined
+```
+
+```escribe
+pide: Escribe `Hucha`. Se crea con lo que hay dentro, que se guarda en `dinero`, y `mete(n)` le suma `n`.
+pista: `mete` no devuelve nada: solo cambia el dato, con `self.dinero += n`.
+bien: Cada hucha lleva su cuenta. Con una función sola habría que guardar el dinero en otra parte.
+```
+
+```casos
+h = Hucha(5) => 8
+h = Hucha(0) => 3
+h = Hucha(97) => 100
+```
+
+```solucion
+class Hucha:
+    def __init__(self, dinero):
+        self.dinero = dinero
+
+    def mete(self, n):
+        self.dinero += n
+
+
+h = Hucha(5)
+h.mete(3)
+print(h.dinero)
+```
+
 ## Que sepa enseñarse
 
 id: ensenarse
@@ -242,6 +314,86 @@ class Duracion:
 
 print(Duracion(60) == Duracion(60))
 print(Duracion(60) == Duracion(90))
+```
+
+### 2
+
+```python
+class Duracion:
+    def __init__(self, segundos):
+        self.segundos = segundos
+
+    def __repr__(self):
+        return f"{self.segundos} s"
+
+
+print(sorted([Duracion(90), Duracion(60)]))
+```
+
+```salida
+TypeError: '<' not supported between instances of 'Duracion' and 'Duracion'
+```
+
+```cambia
+pide: Para ordenarlas hay que saber cuál es menor. Enséñaselo: el nombre de ese signo es `__lt__`.
+da: [60 s, 90 s]
+con: __lt__
+pista: Es igual que `__eq__`, con un `<` en lugar del `==`.
+bien: Con ese signo les basta también a `min` y a `max`.
+```
+
+```solucion
+class Duracion:
+    def __init__(self, segundos):
+        self.segundos = segundos
+
+    def __repr__(self):
+        return f"{self.segundos} s"
+
+    def __lt__(self, otra):
+        return self.segundos < otra.segundos
+
+
+print(sorted([Duracion(90), Duracion(60)]))
+```
+
+### 3
+
+```python
+# Escribe aquí tu clase
+
+
+print(Carta(3, "oros") == Carta(3, "oros"))
+```
+
+```salida
+NameError: name 'Carta' is not defined
+```
+
+```escribe
+pide: Escribe `Carta`, con un número y un palo. Dos cartas son iguales si coinciden las dos cosas.
+pista: En `__eq__` se devuelve una pregunta doble, con `and`.
+bien: Qué quiere decir «iguales» lo decides tú. En otro juego bastaría con que coincidiera el número.
+```
+
+```casos
+Carta(3, "oros") == Carta(3, "oros") => True
+Carta(3, "oros") == Carta(3, "copas") => False
+Carta(3, "oros") == Carta(4, "oros") => False
+```
+
+```solucion
+class Carta:
+    def __init__(self, numero, palo):
+        self.numero = numero
+        self.palo = palo
+
+    def __eq__(self, otra):
+        igual_numero = self.numero == otra.numero
+        return igual_numero and self.palo == otra.palo
+
+
+print(Carta(3, "oros") == Carta(3, "oros"))
 ```
 
 ## Lo mismo, con menos
