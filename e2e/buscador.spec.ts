@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { AREAS, deArea, type Area } from '../src/lib/calculadora/calcular.ts';
 import { buscarEn, type Buscable } from '../src/lib/consulta/buscar.ts';
 import { casi, raiz } from '../src/lib/consulta/palabras.ts';
 import { OPERACIONES } from '../src/lib/crear/operaciones.ts';
@@ -75,6 +76,51 @@ test('las búsquedas corrientes encuentran lo suyo', async ({ request }) => {
 	expect([parte.justo, parte.hallado.length > 5]).toEqual([false, true]);
 	expect(buscarEn(todo, 'ornitorrinco').hallado).toEqual([]);
 	expect(buscarEn(todo, '  ').hallado).toEqual([]);
+});
+
+/** Lo que alguien querría calcular, y la operación de la Calculadora a la que tiene que llevar. */
+const PARA_CALCULAR: [busca: string, lleva: string][] = [
+	['resolver una ecuación', 'ecuaciones/resolver'],
+	['ecuación de segundo grado', 'ecuaciones/resolver'],
+	['despejar', 'ecuaciones/resolver'],
+	['inecuación', 'ecuaciones/resolver'],
+	['sistema de ecuaciones', 'ecuaciones/juntas'],
+	['sistema con matrices', 'matrices/sistema'],
+	['raíces de un polinomio', 'formulas/ceros'],
+	['factorizar un polinomio', 'formulas/factorizar'],
+	['factorizar un número', 'numeros/factores'],
+	['factores primos', 'numeros/factores'],
+	['divisores', 'numeros/divisores'],
+	['es primo', 'numeros/primo'],
+	['binario', 'numeros/base'],
+	['máximo común divisor', 'numeros/mcd'],
+	['mcm', 'numeros/mcd'],
+	['combinaciones', 'numeros/elegir'],
+	['número complejo', 'numeros/complejo'],
+	['inverso modular', 'numeros/inverso'],
+	['teorema chino', 'numeros/chino']
+];
+
+test('lo que se quiere calcular lleva a su operación', () => {
+	const todas: (Buscable & { id: string })[] = (Object.keys(AREAS) as Area[]).flatMap((area) =>
+		deArea(area).flatMap(({ id, busca }) =>
+			busca
+				? [
+						{
+							id: `${area}/${id}`,
+							texto: busca[0],
+							que: 'Calculadora',
+							de: '',
+							claves: busca[1] ?? ''
+						}
+					]
+				: []
+		)
+	);
+	const textos = todas.map(({ texto }) => texto);
+	expect(textos, 'con el mismo nombre solo saldría una').toEqual([...new Set(textos)]);
+	for (const [busca, lleva] of PARA_CALCULAR)
+		expect(buscarEn(todas, busca).hallado[0]?.id, busca).toBe(lleva);
 });
 
 test('las formas de una palabra son la misma', () => {

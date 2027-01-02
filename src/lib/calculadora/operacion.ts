@@ -1,6 +1,6 @@
 /** Lo que comparten todas las operaciones: cómo se escribe su código y cómo se cuenta lo que da. */
 import { latex, Escritor, type Medidas } from './escribir.ts';
-import type { Nodo } from './papel.ts';
+import { ladosDe, type Nodo, type Relacion } from './papel.ts';
 
 /* ---------- Lo que entra ---------- */
 
@@ -22,13 +22,20 @@ export interface Formula {
 	nombre: string;
 	nodo: Nodo;
 }
+/** Una ecuación, una desigualdad o varias cosas que se tienen que cumplir a la vez. */
+export interface Ecuacion {
+	nombre: string;
+	relaciones: Relacion[];
+}
 /** Los datos con los que se hace una cuenta: los de la pantalla, ya leídos. */
 export interface Datos {
 	matrices: Matriz[];
+	/** También los números: son fórmulas sin letras. */
 	formulas: Formula[];
+	ecuaciones: Ecuacion[];
 	/** Lo escrito en las casillas de su botón. */
 	campos: Record<string, Nodo>;
-	/** La letra de la que se deriva, se integra… */
+	/** La letra de la que se deriva, se integra… Con ecuaciones, las que se buscan: `x y`. */
 	x: string;
 }
 
@@ -69,6 +76,8 @@ export interface Respuesta {
 	/** Que no haya resultado, o que no se sepa. */
 	sin?: boolean;
 	partes: Parte[];
+	/** Muchos números sueltos, que se leen seguidos. */
+	lista?: string[];
 	notas: string[];
 	/** No llegó a terminar. */
 	detenida?: boolean;
@@ -90,6 +99,18 @@ export interface Codigo {
 	con?: Nodo[];
 	/** Letras que hacen falta, aunque no estén en los datos. */
 	letras?: string[];
+	/** Las letras pueden ser números complejos. */
+	complejas?: boolean;
+	/** Los enteros, como los de Python y no como los de `sympy`. */
+	enteros?: boolean;
+	/** Lo que hay que saber de lo que da, cuando no es la primera forma de calcularlo. */
+	nota?: string;
+}
+/** Lo que salió de la primera forma de calcularlo: su texto, o su error. */
+export interface Dado {
+	texto: string;
+	lectura?: Lectura | null;
+	error?: { tipo: string; mensaje: string } | null;
 }
 export interface Operacion {
 	id: string;
@@ -110,7 +131,7 @@ export interface Operacion {
 	pregunta?: (datos: Datos) => { de?: string[]; expresion: string } | null;
 	codigo: (datos: Datos, escritor: Escritor, respuesta: string | null) => Codigo;
 	/** Otra forma de calcularlo, si con la primera no salió. */
-	otra?: (texto: string, datos: Datos, escritor: Escritor) => Codigo | null;
+	otra?: (dado: Dado, datos: Datos, respuesta: string | null) => Codigo | null;
 	/** Lo que se pidió, en LaTeX, hasta el signo igual. */
 	enunciado: (datos: Datos) => string;
 	leer?: (lectura: Lectura, datos: Datos, respuesta: string | null) => Respuesta;
@@ -165,16 +186,21 @@ export const enCorchetes = (filas: string[][]) =>
 
 /** El código entero: qué calcula, lo que trae, los datos y la cuenta. Funciona en cualquier sitio. */
 export function escribirCodigo(titulo: string, datos: Datos, codigo: Codigo, escritor: Escritor) {
-	const { de = [], trae = [], con = [], letras = [], lineas } = codigo;
+	const { de = [], trae = [], con = [], letras = [], complejas, enteros, lineas } = codigo;
 	const usados = lineas.join('\n');
 	const lleva = (nombre: string) => new RegExp(`(?<![\\w.])${nombre}(?!\\w)`).test(usados);
 	const matrices = datos.matrices.filter(({ nombre }) => lleva(nombre));
 	const formulas = datos.formulas.filter(({ nombre }) => lleva(nombre));
-	const nodos = [...matrices.flatMap(({ filas }) => filas.flat()), ...formulas.map((f) => f.nodo)];
+	const ecuaciones = datos.ecuaciones.filter(({ nombre }) => lleva(nombre));
+	const nodos = [
+		...matrices.flatMap(({ filas }) => filas.flat()),
+		...formulas.map((f) => f.nodo),
+		...ecuaciones.flatMap(({ relaciones }) => ladosDe(relaciones))
+	];
 	const campos = Object.values(datos.campos);
 	// Hay que escribirlos antes: así se sabe qué traen.
 	const escritas = [
-		escritor.deLetras([...nodos, ...campos, ...con], letras),
+		escritor.deLetras([...nodos, ...campos, ...con], letras, complejas),
 		...matrices.map(({ nombre, filas }) => {
 			escritor.usa.add('Matrix');
 			const casillas = filas.map((fila) => `[${fila.map((c) => escritor.escribir(c)).join(', ')}]`);
@@ -184,7 +210,14 @@ export function escribirCodigo(titulo: string, datos: Datos, codigo: Codigo, esc
 				? junta
 				: `${nombre} = Matrix([\n    ${casillas.join(',\n    ')},\n])`;
 		}),
-		...formulas.map(({ nombre, nodo }) => `${nombre} = ${escritor.formula(nodo)}`)
+		...formulas.map(
+			({ nombre, nodo }) =>
+				`${nombre} = ${enteros ? escritor.escribir(nodo) : escritor.formula(nodo)}`
+		),
+		...ecuaciones.map(({ nombre, relaciones }) => {
+			const suyas = relaciones.map((una) => escritor.relacion(una));
+			return `${nombre} = ${suyas.length > 1 ? `[${suyas.join(', ')}]` : suyas[0]}`;
+		})
 	];
 	for (const nombre of de) escritor.usa.add(nombre);
 	const suyos = [...escritor.usa].sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' }));

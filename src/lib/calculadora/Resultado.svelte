@@ -46,13 +46,15 @@
 		return partes.flatMap((parte) => {
 			const dato = comoDato(parte);
 			if (!dato) return [];
-			if ('formula' in dato && cuenta.area !== 'formulas' && !/\p{L}/u.test(dato.formula))
-				return [];
-			const nombres = AREAS['matriz' in dato ? 'matrices' : 'formulas'].nombres;
+			const esNumero = 'formula' in dato && !/\p{L}/u.test(dato.formula.replaceAll('sqrt', ''));
+			if (esNumero && !/^(formulas|numeros)$/.test(cuenta.area)) return [];
+			const area =
+				'matriz' in dato ? 'matrices' : cuenta.area === 'numeros' ? 'numeros' : 'formulas';
+			const { nombres } = AREAS[area];
 			const suyo = parte.nombre ? `${enLetra(parte.nombre)} como ` : 'Usar como ';
 			return nombres.map((nombre) => ({
 				texto: `${suyo}${nombre}`,
-				hacer: () => calculadora.usar(nombre, dato)
+				hacer: () => calculadora.usar(area, nombre, dato)
 			}));
 		});
 	});
@@ -89,7 +91,7 @@
 {/snippet}
 {#snippet valor(parte: Parte, antes: string)}
 	{#if parte.largo && parte.decimal}
-		<Formula latex="{antes} {parte.justo ? '=' : '\\approx'} {parte.decimal}" />
+		<Formula latex="{antes} {parte.signo ?? (parte.justo ? '=' : '\\approx')} {parte.decimal}" />
 	{:else}
 		<Formula latex="{antes} {parte.signo ?? '='} {parte.formula}" />
 	{/if}
@@ -147,8 +149,8 @@
 			{#if exactas.length}
 				<details>
 					<summary>Ver {exactas.length > 1 ? 'los valores exactos' : 'el valor exacto'}</summary>
-					{#each exactas as { nombre, formula }, i (i)}
-						<Formula latex={nombre ? `${nombre} = ${formula}` : formula} />
+					{#each exactas as { nombre, signo = '=', formula }, i (i)}
+						<Formula latex={nombre ? `${nombre} ${signo} ${formula}` : formula} />
 					{/each}
 				</details>
 			{/if}
@@ -162,6 +164,7 @@
 			{#if respuesta.dibuja && !graficas.length}
 				<p class="nota">Las gráficas no se guardan al cerrar la página.</p>
 			{/if}
+			{#if respuesta.lista}<p class="lista">{respuesta.lista.join('   ')}</p>{/if}
 			{#each respuesta.notas as nota (nota)}<p class="nota">{nota}</p>{/each}
 		{/if}
 		{#if !desde && (!respuesta || respuesta.detenida || (respuesta.dibuja && !graficas.length))}
@@ -259,6 +262,15 @@
 	.nota {
 		max-width: 42rem;
 		font-size: 0.9375rem;
+	}
+	/* Muchos números seguidos, cada uno entero en su línea. */
+	.lista {
+		max-height: 16rem;
+		margin: 0.75rem 0 0;
+		overflow: auto;
+		font: 0.9375rem/1.7 var(--mono);
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
 	}
 	details {
 		margin-top: 0.5rem;

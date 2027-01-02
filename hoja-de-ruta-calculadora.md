@@ -4,7 +4,7 @@ Qué falta para hacer cuentas cada día sin pensar en el código, y por dónde v
 
 **Última actualización:** 1 de enero de 2027
 
-**Avance: 4 de 7** · La C4 está hecha y espera tu prueba. Cómo es cada cosa está en [docs/calculadora.md](docs/calculadora.md)
+**Avance: 5 de 10** · Sigue la C6. Cómo es cada cosa está en [docs/calculadora.md](docs/calculadora.md)
 
 ## Para qué
 
@@ -70,9 +70,16 @@ Una puerta nueva, **Calculadora**, al lado de Aprender, Laboratorio y Consulta. 
   - [x] Una puerta en la barra y en la portada, y que el buscador lleve a ella
   - [x] Los botones escriben Python corriente, `sorted(v)` y no `insercion(v)`, también los de la memoria
   - [x] Comprobarla con cuentas corrientes en Chrome, en Safari y en un teléfono simulado
-- [ ] **C5. Números y Ecuaciones**
-- [ ] **C6. «Comprobar» y «Cómo se hace».** Multiplicar por la inversa o derivar la integral. Y el enlace a la ficha donde se construye ese algoritmo
-- [ ] **C7. Datos, Conjuntos y Redes**
+- [x] **C5. Ecuaciones y Números.** De 39 cuentas corrientes salían 25, y la mitad de las que faltaban son de aquí
+  - [x] Las palabras cortas: `17 mod 5` y `mcm(4,6)` se leían como letras que se multiplican, sin avisar
+  - [x] Ecuaciones: `x^2 - 5x = -6`, desigualdades y varias juntas, con las letras que elijas
+  - [x] Números: factores, divisores, primos, otra base, restos, inversos, combinaciones y complejos
+  - [x] Lo que `sympy` daba a medias o de más se corrige, y se dice
+- [ ] **C6. Una línea para todo.** Reconoce si es un número, una ecuación, una tabla… y ofrece lo que se puede hacer. Si hay dudas, pregunta
+- [ ] **C7. «Ver todo», «Comprobar» y «Cómo se hace».** Lo que siempre se mira junto, de una vez. La misma cuenta por otro camino. Y el enlace a la ficha donde se construye ese algoritmo
+- [ ] **C8. Vectores, dentro de Matrices, y lo que falta en Fórmulas:** funciones a trozos, derivada implícita, productos y ecuaciones diferenciales
+- [ ] **C9. Datos y probabilidad**
+- [ ] **C10. Conjuntos y Redes**
 
 ## Las operaciones
 
@@ -106,6 +113,9 @@ Cada operación trae cuatro pruebas: un caso corriente, uno sin solución, uno c
 
 | Fecha | Cambio | Motivo |
 |---|---|---|
+| 1 ene 2027 | Lo que quedaba pasa de tres entregas a seis, de la C5 a la C10 | Lo pediste. Al hacerle 39 cuentas corrientes, 14 no salían, y casi siempre porque no eran ni una matriz ni una fórmula |
+| 1 ene 2027 | Una línea para todo va antes que las demás áreas | Con cuatro ya cuesta saber a cuál ir |
+| 1 ene 2027 | «Ver todo», «Comprobar» y «Cómo se hace» van en la C7, antes de Datos, Conjuntos y Redes | Sirven en todas las áreas. Es mejor hacerlas antes de tener siete |
 | 1 ene 2027 | La calculadora pasa a ser una pantalla propia, con dos datos a la vista y sus operaciones al lado | Lo pediste. Mejorar el cuaderno seguía obligando a pensar en código |
 | 1 ene 2027 | Las operaciones van por lo a menudo que se usan, y no dos de cada rama | Lo pediste. Con el reparto por igual, colorear una red pesaba lo mismo que un límite, y faltaban Taylor y el núcleo |
 | 1 ene 2027 | El autocompletar va primero | Falla en lo corriente, y el laboratorio lo sigue necesitando |

@@ -34,6 +34,7 @@ const ABAJO = '₀₁₂₃₄₅₆₇₈₉';
 export const enLetra = (nombre: string) =>
 	nombre
 		.replace(/_\{?(\d+)\}?/g, (_, n: string) => [...n].map((cifra) => ABAJO[+cifra]).join(''))
+		.replace(/\\(?:text|operatorname)\{(.+?)\}/g, '$1')
 		.replace('\\nabla ', '∇')
 		.replace(/\\lim_.*\^\{-\}\}$/, 'El de la izquierda')
 		.replace(/\\lim_.*\^\{\+\}\}$/, 'El de la derecha')

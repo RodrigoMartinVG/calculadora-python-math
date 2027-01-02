@@ -1,24 +1,63 @@
 /** Hace una cuenta de principio a fin: elige el código, lo ejecuta y cuenta lo que dio. */
 import { Escritor } from './escribir.ts';
+import * as deEcuaciones from './ecuaciones.ts';
 import * as deFormulas from './formulas.ts';
 import * as deMatrices from './matrices.ts';
+import * as deNumeros from './numeros.ts';
 import {
 	escribirCodigo,
 	frase,
 	sola,
 	textoDe,
 	type Codigo,
+	type Dado,
 	type Datos,
 	type Lectura,
 	type Operacion,
 	type Respuesta
 } from './operacion.ts';
-import { conDecimales, Ilegible, leer, type Nodo } from './papel.ts';
+import {
+	conDecimales,
+	Ilegible,
+	ladosDe,
+	leer,
+	leerRelaciones,
+	letras,
+	type Nodo
+} from './papel.ts';
 
 export const AREAS = {
-	matrices: { texto: 'Matrices', nombres: ['A', 'B'], ...deMatrices },
-	formulas: { texto: 'Fórmulas', nombres: ['f', 'g'], ...deFormulas }
+	formulas: {
+		texto: 'Fórmulas',
+		nombres: ['f', 'g'],
+		con: 'Con las dos',
+		ejemplo: 'Por ejemplo, x^2 sin x',
+		...deFormulas
+	},
+	ecuaciones: {
+		texto: 'Ecuaciones',
+		nombres: ['ecuacion_1', 'ecuacion_2'],
+		con: 'Con las dos',
+		ejemplo: 'Por ejemplo, x^2 - 5x = -6',
+		...deEcuaciones
+	},
+	matrices: {
+		texto: 'Matrices',
+		nombres: ['A', 'B'],
+		con: 'Con las dos',
+		ejemplo: '',
+		...deMatrices
+	},
+	numeros: {
+		texto: 'Números',
+		nombres: ['a', 'b'],
+		con: 'Con los dos',
+		ejemplo: 'Por ejemplo, 360',
+		...deNumeros
+	}
 } as const;
+/** Cómo se llama un dato en la pantalla: `ecuacion_1` es «Ecuación 1». */
+export const rotulo = (nombre: string) => nombre.replace('ecuacion_', 'Ecuación ');
 export type Area = keyof typeof AREAS;
 export const deArea = (area: Area): Operacion[] => [...AREAS[area].CON_UNA, ...AREAS[area].CON_DOS];
 
@@ -64,20 +103,25 @@ export async function calcular(operacion: Operacion, datos: Datos, python: Pytho
 	}
 	let hecha = textoDeCodigo(operacion, datos, (e) => operacion.codigo(datos, e, sabido));
 	let dado = await python.ejecutar(hecha.codigo);
-	const otra = dado.lectura && operacion.otra?.(textoDe(dado.lectura), datos, new Escritor());
+	const otra = dado.fallo ? null : operacion.otra?.(enDado(dado), datos, sabido);
 	if (otra) {
 		hecha = textoDeCodigo(operacion, datos, () => otra);
 		dado = await python.ejecutar(hecha.codigo);
 	}
-	return { ...hecha, ...contar(operacion, datos, dado, sabido, !!otra) };
+	return { ...hecha, ...contar(operacion, datos, dado, sabido, otra?.nota) };
 }
+const enDado = ({ lectura, error }: Awaited<ReturnType<Python['ejecutar']>>): Dado => ({
+	texto: lectura ? textoDe(lectura) : '',
+	lectura,
+	error
+});
 
 function contar(
 	operacion: Operacion,
 	datos: Datos,
 	{ lectura, error, fallo }: Awaited<ReturnType<Python['ejecutar']>>,
 	sabido: string | null,
-	deOtra: boolean
+	nota?: string
 ): Pick<Hecha, 'respuesta' | 'fallida'> {
 	if (fallo) return { respuesta: frase(fallo), fallida: true };
 	if (error) {
@@ -90,20 +134,18 @@ function contar(
 	}
 	if (!lectura) return { respuesta: { partes: [], notas: [] } };
 	const respuesta = operacion.leer?.(lectura, datos, sabido) ?? sola(lectura);
-	if (deOtra)
-		respuesta.notas.unshift(
-			'Con decimales, porque no se sabe despejar. Solo entre −10 y 10, y solo donde la curva cruza el cero.'
-		);
+	if (nota) respuesta.notas.unshift(nota);
 	if (hayDecimales(datos))
 		respuesta.notas.push(
 			'Los decimales que escribiste han entrado como fracciones, sin redondear.'
 		);
 	return { respuesta };
 }
-const hayDecimales = ({ matrices, formulas, campos }: Datos) =>
+const hayDecimales = ({ matrices, formulas, ecuaciones, campos }: Datos) =>
 	conDecimales(
 		...matrices.flatMap(({ filas }) => filas.flat()),
 		...formulas.map(({ nodo }) => nodo),
+		...ecuaciones.flatMap(({ relaciones }) => ladosDe(relaciones)),
 		...Object.values(campos)
 	);
 
@@ -128,6 +170,40 @@ export function leerMatriz(nombre: string, filas: string[][]) {
 			})
 		)
 	};
+}
+/** Los datos de un área, a partir de lo escrito. Lanza `Ilegible` si no se entiende. */
+export function leerDatos(
+	area: Area,
+	escrito: Record<string, string | string[][]>,
+	x: string
+): Datos {
+	const datos: Datos = { matrices: [], formulas: [], ecuaciones: [], campos: {}, x };
+	for (const [nombre, suyo] of Object.entries(escrito)) {
+		if (typeof suyo !== 'string') datos.matrices.push(leerMatriz(nombre, suyo));
+		else if (area === 'ecuaciones')
+			datos.ecuaciones.push({ nombre, relaciones: leerRelaciones(suyo) });
+		else {
+			const nodo = leer(suyo);
+			const no = area === 'numeros' ? deNumeros.sinLetras(letras(nodo)) : '';
+			if (no) throw new Ilegible(no);
+			datos.formulas.push({ nombre, nodo });
+		}
+	}
+	return datos;
+}
+/** La letra de la que se deriva, o las que se buscan: las elegidas, si valen, o las más corrientes. */
+export function letraPara(
+	area: Area,
+	escrito: Record<string, string | string[][]>,
+	elegidas?: string
+) {
+	if (area !== 'formulas' && area !== 'ecuaciones') return 'x';
+	const datos = leerDatos(area, escrito, '');
+	if (area === 'ecuaciones')
+		return deEcuaciones.loQueSeBusca(datos.ecuaciones, elegidas?.split(' ')).join(' ') || 'x';
+	const suyas = letras(...datos.formulas.map(({ nodo }) => nodo));
+	if (elegidas && suyas.includes(elegidas)) return elegidas;
+	return suyas.includes('x') ? 'x' : (suyas[0] ?? 'x');
 }
 /** Lee lo escrito en las casillas de un botón. */
 export function leerCampos(operacion: Operacion, escrito: Record<string, string>) {

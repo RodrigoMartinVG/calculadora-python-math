@@ -481,7 +481,7 @@ export const CON_DOS: Operacion[] = [
 	{
 		id: 'sistema',
 		texto: 'A x = B',
-		busca: ['Resolver un sistema de ecuaciones', 'Ax = b, ecuaciones lineales'],
+		busca: ['Resolver un sistema con matrices', 'Ax = b, ecuaciones lineales'],
 		titulo: () => 'La x de A x = B',
 		no(d) {
 			const [a, b] = dos(d).map((m) => medidas(m)[0]);

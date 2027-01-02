@@ -33,8 +33,9 @@ export interface Calculos {
 	cuaderno: number | null;
 	area: Area;
 	matrices: Record<string, string[][]>;
+	/** Lo que se escribe en una línea: fórmulas, ecuaciones y números. */
 	formulas: Record<string, string>;
-	/** La letra que se eligió en cada fórmula, si tiene varias. */
+	/** La letra que se eligió en cada una, si tiene varias. En una ecuación, las que se buscan. */
 	letras: Record<string, string>;
 	/** Lo escrito dentro de los botones: `{'f.limite.a': '0'}`. */
 	campos: Record<string, string>;
@@ -44,6 +45,14 @@ export interface Calculos {
 }
 
 /** Con un ejemplo puesto, el primer botón que se pulse ya da algo. */
+export const EJEMPLOS: Record<string, string> = {
+	f: 'x^2 sin x',
+	g: 'x^2 + 1',
+	ecuacion_1: 'x^2 - 5x = -6',
+	ecuacion_2: 'x - y = 1',
+	a: '360',
+	b: '84'
+};
 export const alEmpezar = (): Calculos => ({
 	cuaderno: null,
 	area: 'matrices',
@@ -57,7 +66,7 @@ export const alEmpezar = (): Calculos => ({
 			['0', '1']
 		]
 	},
-	formulas: { f: 'x^2 sin x', g: 'x^2 + 1' },
+	formulas: {},
 	letras: {},
 	campos: {},
 	libre: '2A + 3B',

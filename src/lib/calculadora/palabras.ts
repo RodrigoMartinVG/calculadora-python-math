@@ -54,7 +54,28 @@ export const FUNCIONES: Record<string, [minimo: number, maximo: number]> = {
 	Min: [2, 9],
 	erf: [1, 1],
 	gamma: [1, 1],
-	zeta: [1, 1]
+	zeta: [1, 1],
+	gcd: [2, 9],
+	lcm: [2, 9],
+	Mod: [2, 2],
+	arg: [1, 1],
+	re: [1, 1],
+	im: [1, 1],
+	conjugate: [1, 1]
+};
+/** Solo llevan enteros: en `mcd(12,18)` la coma separa siempre. */
+export const DE_ENTEROS = /^(gcd|lcm|binomial|Mod)$/;
+/** Sin un paréntesis detrás son letras: `re^(iθ)` es r por e^(iθ). */
+export const CON_PARENTESIS = /^(re|im)$/;
+
+/** Palabras cortas que quieren decir algo que aquí no se escribe, y dónde se hace. */
+export const EN_OTRO_SITIO: Record<string, string> = {
+	lim: 'Un límite se pide con su botón, «Límite en…», en Fórmulas.',
+	int: 'Una integral se pide con su botón, en Fórmulas: aquí va solo la función.',
+	sum: 'Una suma se pide con su botón, «Sumar de… a…», en Fórmulas.',
+	det: 'El determinante está en Matrices.',
+	div: 'El cociente entero está en Números: «Cociente y resto». O escribe floor(17/5).',
+	var: 'No conozco «var». Si son letras que se multiplican, sepáralas: v a r.'
 };
 
 /** Lo que significa `sin^-1 x`. */
@@ -112,5 +133,9 @@ export const PALABRAS: Record<string, string> = {
 	signo: 'sign',
 	ceil: 'ceiling',
 	max: 'Max',
-	min: 'Min'
+	min: 'Min',
+	mcd: 'gcd',
+	mcm: 'lcm',
+	mod: 'Mod',
+	conjugado: 'conjugate'
 };

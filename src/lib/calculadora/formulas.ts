@@ -12,6 +12,14 @@ import {
 	type Respuesta
 } from './operacion.ts';
 import { letras, type Nodo } from './papel.ts';
+import {
+	codigoDeCeros,
+	divisores,
+	leerSoluciones,
+	otrosCeros,
+	preguntaDominio,
+	type Busca
+} from './resolver.ts';
 
 const una = ({ formulas }: Datos) => formulas[0]!;
 const f = (d: Datos) => una(d).nombre;
@@ -48,59 +56,11 @@ const igual = (d: Datos, lectura: Lectura, dicho: string) =>
 
 const LOGARITMO = 'Donde lo de dentro de un logaritmo es negativo, vale con su valor absoluto.';
 const CONSTANTE = 'Más una constante: si le sumas cualquier número, también vale.';
-const DESDE = [-10, 10] as const;
 /** La letra de lo que hay desde un punto. Casi siempre, h. */
 const pasoDe = (d: Datos) => (suyas(d).includes('h') ? 't' : 'h');
 /** De una gráfica no hay nada que leer. */
 const sinMas = (): Respuesta => ({ partes: [], notas: [] });
 
-/** Busca dónde cruza el cero, con decimales: para lo que no se sabe despejar. */
-const ceroACero = (d: Datos) => {
-	const x = variable(d.x);
-	const [a, b] = DESDE;
-	return {
-		de: ['lambdify', 'nsolve'],
-		trae: ['from itertools import pairwise', 'from numpy import linspace'],
-		lineas: [
-			`altura = lambdify(${x}, ${f(d)})`,
-			'# Entre dos puntos seguidos en los que cambia de signo hay un cero.',
-			`puntos = linspace(${a}, ${b}, 2000)`,
-			'cruces = [(a, b) for a, b in pairwise(puntos) if altura(a) * altura(b) < 0]',
-			`ceros = [nsolve(${f(d)}, ${x}, cruce, solver="bisect", verify=False) for cruce in cruces]`,
-			'# También cambia de signo al saltar de −∞ a ∞, y eso no es un cero.',
-			`[cero for cero in ceros if abs(${f(d)}.subs(${x}, cero)) < 1e-6]`
-		]
-	};
-};
-
-/** Por lo que se divide en un cociente de polinomios. Nada, si hay algo más que polinomios. */
-function divisores(nodo: Nodo): Nodo[] | null {
-	const de = (...suyos: Nodo[]) => {
-		const todos = suyos.map(divisores);
-		return todos.every((uno) => uno !== null) ? todos.flat() : null;
-	};
-	switch (nodo.que) {
-		case 'numero':
-		case 'letra':
-			return [];
-		case 'menos':
-			return de(nodo.de);
-		case 'mas':
-		case 'resta':
-		case 'por':
-			return de(nodo.a, nodo.b);
-		case 'entre':
-			return de(nodo.a, nodo.b)?.concat(nodo.b) ?? null;
-		case 'elevado': {
-			const suyos = divisores(nodo.a);
-			if (nodo.b.que === 'numero' && /^\d+$/.test(nodo.b.texto)) return suyos;
-			const alReves = nodo.b.que === 'menos' && nodo.b.de.que === 'numero';
-			return alReves && suyos ? [...suyos, nodo.a] : null;
-		}
-		default:
-			return null;
-	}
-}
 /** Los puntos donde se dividía entre 0 y que al simplificar ya no se ven: el 1 de (x² − 1)/(x − 1). */
 function perdidos(d: Datos) {
 	const suyos = (divisores(una(d).nodo) ?? []).filter((nodo) => letras(nodo).length);
@@ -115,6 +75,12 @@ function perdidos(d: Datos) {
 		expresion: `" y ".join(${escrito} for r in sorted(${ceros}) if ${sigue})`
 	};
 }
+const ceroDe = (d: Datos): Busca => ({
+	nombre: f(d),
+	resta: f(d),
+	nodos: [una(d).nodo],
+	x: d.x
+});
 const sinEsos = (d: Datos, puntos: string | null) => {
 	const suyos = /^'(.+)'$/.exec(puntos ?? '')?.[1]?.replaceAll('-', '−');
 	return suyos
@@ -372,53 +338,19 @@ export const CON_UNA: Operacion[] = [
 	{
 		id: 'ceros',
 		texto: 'Dónde vale cero',
-		busca: ['Dónde vale cero una función', 'raíces, resolver una ecuación, despejar'],
+		busca: ['Dónde vale cero una función', 'raíces de un polinomio'],
 		titulo: (d) => `Dónde vale cero ${f(d)}`,
 		no: sinLetras,
-		pregunta: (d) => ({
-			de: ['Poly'],
-			expresion: `str(Poly(${f(d)}, ${variable(d.x)}).domain) if ${f(d)}.is_polynomial(${variable(d.x)}) and ${f(d)}.has(${variable(d.x)}) else ""`
-		}),
-		codigo(d, _, dominio) {
-			const x = variable(d.x);
-			if (/^'(ZZ|QQ)'$/.test(dominio ?? ''))
-				return { de: ['real_roots'], lineas: [`real_roots(${f(d)})`] };
-			if (suyas(d).length > 1) return { de: ['solve'], lineas: [`solve(${f(d)}, ${x})`] };
-			return { de: ['S', 'solveset'], lineas: [`solveset(${f(d)}, ${x}, S.Reals)`] };
-		},
-		otra: (texto, d) =>
-			suyas(d).length === 1 && /ConditionSet|Intersection|Complement|CRootOf.*Union/.test(texto)
-				? ceroACero(d)
-				: null,
+		pregunta: (d) => preguntaDominio(ceroDe(d)),
+		codigo: (d, _, dominio) => codigoDeCeros(ceroDe(d), dominio),
+		otra: (dado, d) => otrosCeros(ceroDe(d), dado),
 		enunciado: (d) => `${enPapel(d)} = 0`,
-		leer(lectura, d) {
-			const texto = textoDe(lectura);
-			if (texto === 'Reals') return frase('Vale cero siempre.');
-			if (texto === 'EmptySet' || (lectura.varios && !lectura.varios.length))
-				return frase('Nunca vale cero, con números reales.');
-			if (!lectura.varios)
-				return {
-					partes: [{ ...parte(lectura, d.x), signo: '\\in' }],
-					notas: /\bn\b|_n|ImageSet/.test(texto) ? ['Hay infinitos: uno por cada entero n.'] : []
-				};
-			// Los repetidos, una vez, y se dice cuántas salen.
-			const textos = lectura.varios.map(textoDe);
-			const distintos = lectura.varios.filter((_, i) => textos.indexOf(textos[i]!) === i);
-			const veces = (uno: Lectura) => textos.filter((t) => t === textoDe(uno)).length;
-			const repetidos = distintos.filter((uno) => veces(uno) > 1);
-			return {
-				partes: distintos.map((uno, i) =>
-					parte(uno, distintos.length > 1 ? `${d.x}_{${i + 1}}` : d.x)
-				),
-				notas: [
-					...repetidos.map(
-						(uno) =>
-							`El ${textoDe(uno)} sale ${veces(uno)} veces${veces(uno) % 2 ? '' : ': ahí la curva toca el cero sin cruzarlo'}.`
-					),
-					...(suyas(d).length > 1 ? ['Con letras: vale mientras no se divida entre 0.'] : [])
-				]
-			};
-		}
+		leer: (lectura, d) =>
+			leerSoluciones(lectura, d.x, {
+				siempre: 'Vale cero siempre.',
+				nunca: 'Nunca vale cero, con números reales.',
+				varias: suyas(d).length > 1
+			})
 	},
 	{
 		id: 'dibujar',
@@ -541,7 +473,7 @@ function dibujo(cuales: string[], d: Datos, a: string, b: string) {
 		]
 	};
 }
-function enTexto(d: Datos, campo: string) {
+export function enTexto(d: Datos, campo: string) {
 	return latex(d.campos[campo]!)
 		.replace(/\\frac\{(.+?)\}\{(.+?)\}/g, '$1/$2')
 		.replace(/\\sqrt\{(.+?)\}/g, '√$1')

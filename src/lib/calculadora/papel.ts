@@ -2,7 +2,16 @@
  * Lee una cuenta escrita como en papel, `2x^2 sin x`, y la da como un árbol. De él salen su
  * fórmula, para ver qué se ha entendido, y su Python, que es lo que se guarda.
  */
-import { CONSTANTES, FUNCIONES, GRIEGAS, INVERSAS, PALABRAS } from './palabras.ts';
+import {
+	CON_PARENTESIS,
+	CONSTANTES,
+	DE_ENTEROS,
+	EN_OTRO_SITIO,
+	FUNCIONES,
+	GRIEGAS,
+	INVERSAS,
+	PALABRAS
+} from './palabras.ts';
 
 export type Nodo =
 	/** Como se escribió, con punto: `3` o `0.5`. */
@@ -54,17 +63,23 @@ const IGUALES: Record<string, string> = {
 /** Los grados se pasan a radianes, que es como los quiere Python. */
 const PI: Nodo = { que: 'constante', nombre: 'pi' };
 const MEDIA_VUELTA: Nodo = { que: 'numero', texto: '180' };
+const CIEN: Nodo = { que: 'numero', texto: '100' };
 /** `f(x) = …` o `y = …`: lo que va delante solo le pone nombre. */
 const DELANTE = /^\s*[fghyFGH]\s*(?:\(\s*\p{L}\s*\))?\s*=(?!=)/u;
 
 /** Las palabras que hay en unas letras seguidas: `xsen` son `x` y `sen`. */
-function separar(letras: string, conocidas: Set<string>) {
+function separar(letras: string, conocidas: Set<string>, conParentesis: boolean) {
 	const partes: string[] = [];
 	let sueltas = 0;
+	const esPalabra = (parte: string, alFinal: boolean) =>
+		parte in EN_OTRO_SITIO ||
+		(conocidas.has(parte) && (!CON_PARENTESIS.test(parte) || (alFinal && conParentesis)));
 	for (let i = 0; i < letras.length;) {
 		let largo = letras.length - i;
-		while (largo > 1 && !conocidas.has(letras.slice(i, i + largo))) largo--;
+		while (largo > 1 && !esPalabra(letras.slice(i, i + largo), i + largo === letras.length))
+			largo--;
 		const parte = letras.slice(i, i + largo);
+		if (!conocidas.has(parte) && EN_OTRO_SITIO[parte]) throw new Ilegible(EN_OTRO_SITIO[parte]);
 		if (largo === 1 && !conocidas.has(parte)) sueltas++;
 		partes.push(parte);
 		i += largo;
@@ -77,9 +92,25 @@ function separar(letras: string, conocidas: Set<string>) {
 	return partes;
 }
 
+/** Dónde se cierran los datos de una función de varios, si en ella la coma pegada los separa. */
+function hastaDonde(texto: string, i: number, nombre: string) {
+	const suya = PALABRAS[nombre] ?? '';
+	if (texto[i] !== '(' || (FUNCIONES[suya]?.[0] ?? 1) < 2) return 0;
+	let abiertos = 0;
+	let fin = i;
+	do {
+		if (texto[fin] === '(') abiertos++;
+		if (texto[fin] === ')') abiertos--;
+	} while (++fin < texto.length && abiertos);
+	// En max(1,5; 2) o max(1,5, 2) ya hay otra cosa que los separa.
+	return DE_ENTEROS.test(suya) || !/;|,\s/.test(texto.slice(i, fin)) ? fin : 0;
+}
+
 function trocear(texto: string, conocidas: Set<string>): Pieza[] {
 	const piezas: Pieza[] = [];
 	let i = 0;
+	/** Hasta dónde una coma entre dos cifras separa datos: en `max(1,5)`, y no en `sin(1,5)`. */
+	let separa = 0;
 	let pegada = false;
 	const poner = (clase: Pieza['clase'], suyo: string) => {
 		piezas.push({ clase, texto: suyo, pegada });
@@ -96,8 +127,23 @@ function trocear(texto: string, conocidas: Set<string>): Pieza[] {
 		const miles = /^\d{1,3}(?:\.\d{3}(?!\d))+(?:,\d+)?/.exec(resto)?.[0];
 		if (miles && /\..*[.,]/.test(miles))
 			throw new Ilegible(`Los miles van sin puntos: ${miles.replaceAll('.', '')}.`);
+		// Como en Python: 0b1011 está en base 2, y 0xff, en base 16.
+		const deOtraBase = /^0(?:b[01]+|x[\da-f]+)(?![\p{L}\d])/iu.exec(resto)?.[0];
+		if (deOtraBase) {
+			poner('numero', `${BigInt(deOtraBase.toLowerCase())}`);
+			i += deOtraBase.length;
+			continue;
+		}
+		if (/^d\/d\p{L}/u.test(resto))
+			throw new Ilegible(
+				'Una derivada se pide con su botón, en Fórmulas: aquí va solo la función.'
+			);
 		// Una coma pegada entre dos cifras es de un decimal. Con un espacio detrás, separa datos.
-		const numero = /^(?:\d+(?:[.,]\d+)?|\.\d+)(?:e[+-]?\d+)?/.exec(resto)?.[0];
+		const numero = (
+			i < separa
+				? /^(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?/
+				: /^(?:\d+(?:[.,]\d+)?|\.\d+)(?:e[+-]?\d+)?/
+		).exec(resto)?.[0];
 		if (numero) {
 			poner('numero', numero);
 			i += numero.length;
@@ -105,8 +151,16 @@ function trocear(texto: string, conocidas: Set<string>): Pieza[] {
 		}
 		const letras = /^(?:(?![ⁿᵀº])\p{L})+/u.exec(resto)?.[0];
 		if (letras) {
-			for (const parte of separar(letras, conocidas)) poner('nombre', parte);
+			const antes = piezas.at(-1);
+			const detrasDe = texto.slice(i + letras.length);
+			if (letras === 'de' && antes?.texto === '%') poner('signo', '*');
+			// C(5,2), las combinaciones. C(x + 1) sigue siendo C por x + 1.
+			else if (letras === 'C' && /^\([^()]*,[^()]*\)/.test(detrasDe)) poner('nombre', 'binomial');
+			else
+				for (const parte of separar(letras, conocidas, detrasDe.startsWith('(')))
+					poner('nombre', parte);
 			i += letras.length;
+			separa = Math.max(separa, hastaDonde(texto, i, piezas.at(-1)!.texto));
 			// Lo que va hundido: x_1, x₁, x1, log_2 y, como en Python, log2(x).
 			const detras = texto.slice(i);
 			const ultima = piezas.at(-1)!.texto;
@@ -143,13 +197,17 @@ function trocear(texto: string, conocidas: Set<string>): Pieza[] {
 			continue;
 		}
 		const signo = IGUALES[resto[0]!] ?? resto[0]!;
-		if (!"+-*/^()|!,;'√∞=°".includes(signo))
+		if ('<>≤≥≠'.includes(signo))
+			throw new Ilegible('Una desigualdad va en Ecuaciones. Aquí va una cuenta.');
+		if (!"+-*/^()|!,;'√∞=°%".includes(signo))
 			throw new Ilegible(`No sé qué es «${[...resto][0]}» en una cuenta.`);
 		poner('signo', signo);
 		i++;
 	}
 	return piezas;
 }
+
+const SIN_IGUAL = 'Aquí va una cuenta, sin =. Las ecuaciones tienen su sitio: Ecuaciones.';
 
 /** Un árbol para el texto. Lanza `Ilegible` con lo que le falta o lo que sobra. */
 export function leer(texto: string, { matrices = [] }: Modo = {}): Nodo {
@@ -177,10 +235,14 @@ export function leer(texto: string, { matrices = [] }: Modo = {}): Nodo {
 		// Γ(x) y ζ(x) son funciones. Sin paréntesis, son letras.
 		return !(nombre in GRIEGAS) || (pieza === ver() && es('(', 1));
 	};
+	/** `17 mod 5`, y no `mod(17, 5)`. */
+	const esMod = () => ver()?.texto === 'mod' && aqui > 0;
+	/** Los tantos por ciento de los que aún no se sabe de qué son. */
+	const tantos = new Set<Nodo>();
 	/** Si lo que viene empieza algo que se multiplica por lo anterior, sin signo. */
 	const empieza = () => {
 		const pieza = ver();
-		if (!pieza || pieza.clase === 'indice') return false;
+		if (!pieza || pieza.clase === 'indice' || esMod()) return false;
 		if (pieza.clase !== 'signo') return true;
 		return pieza.texto === '|' ? barras === 0 : '(√∞'.includes(pieza.texto);
 	};
@@ -189,10 +251,18 @@ export function leer(texto: string, { matrices = [] }: Modo = {}): Nodo {
 		// El menos de delante es de todo lo que va hasta el siguiente + o −: -x/2 es −(x/2).
 		let a: Nodo = tomar('-') ? { que: 'menos', de: termino() } : termino();
 		for (;;) {
-			if (tomar('+')) a = { que: 'mas', a, b: termino() };
-			else if (tomar('-')) a = { que: 'resta', a, b: termino() };
-			else return a;
+			if (tomar('+')) a = { que: 'mas', a, b: sumando() };
+			else if (tomar('-')) a = { que: 'resta', a, b: sumando() };
+			else if (esMod()) {
+				aqui++;
+				a = { que: 'funcion', nombre: 'Mod', datos: [a, termino()] };
+			} else return a;
 		}
+	}
+	function sumando() {
+		const suyo = termino();
+		if (!tantos.has(suyo)) return suyo;
+		throw new Ilegible('¿De qué es el tanto por ciento? Escribe 150 + 20% de 150.');
 	}
 	function termino(): Nodo {
 		let a = conSigno();
@@ -217,7 +287,14 @@ export function leer(texto: string, { matrices = [] }: Modo = {}): Nodo {
 		for (;;) {
 			if (tomar('!')) a = { que: 'funcion', nombre: 'factorial', datos: [a] };
 			else if (tomar('°')) a = { que: 'entre', a: { que: 'por', a, b: PI }, b: MEDIA_VUELTA };
-			else if (conMatrices && tomar("'")) a = { que: 'traspuesta', de: a };
+			else if (tomar('%')) {
+				a = { que: 'entre', a, b: CIEN };
+				tantos.add(a);
+				if (empieza())
+					throw new Ilegible(
+						'% es un tanto por ciento: 20% de 150. El resto de dividir se escribe 17 mod 5.'
+					);
+			} else if (conMatrices && tomar("'")) a = { que: 'traspuesta', de: a };
 			else if (!tomar('^')) return a;
 			else if (conMatrices && /^t$/i.test(ver()?.texto ?? '')) {
 				aqui++;
@@ -245,7 +322,7 @@ export function leer(texto: string, { matrices = [] }: Modo = {}): Nodo {
 		if (suya.clase === 'nombre') return esFuncion() ? funcion() : nombre();
 		if (tomar('∞')) return { que: 'constante', nombre: 'oo' };
 		if (tomar('√')) {
-			const datos = es('(') ? entreParentesis('sqrt') : [potencia()];
+			const datos = es('(') ? entreParentesis() : [potencia()];
 			return { que: 'funcion', nombre: 'sqrt', datos };
 		}
 		if (tomar('(')) {
@@ -261,8 +338,7 @@ export function leer(texto: string, { matrices = [] }: Modo = {}): Nodo {
 			if (!tomar('|')) throw new Ilegible('Falta cerrar |.');
 			return { que: 'funcion', nombre: 'Abs', datos: [dentro] };
 		}
-		if (suya.texto === '=')
-			throw new Ilegible('Aquí va una cuenta, sin =. Pasa todo a un lado y mira dónde vale cero.');
+		if (suya.texto === '=') throw new Ilegible(SIN_IGUAL);
 		throw new Ilegible(
 			aqui
 				? `Delante de «${suya.texto}» falta algo.`
@@ -299,7 +375,7 @@ export function leer(texto: string, { matrices = [] }: Modo = {}): Nodo {
 		const base = ver()?.clase === 'indice' ? piezas[aqui++]!.texto : '';
 		if (base && suyo !== 'log') throw new Ilegible(`${escrito} no lleva nada hundido.`);
 		const elevada = tomar('^') ? exponente() : null;
-		const datos = es('(') ? entreParentesis(suyo) : [dato(escrito)];
+		const datos = es('(') ? entreParentesis() : [dato(escrito)];
 		if (base) datos.push(leer(base));
 		const [minimo, maximo] = FUNCIONES[suyo] ?? [1, 1];
 		if (datos.length < minimo || datos.length > maximo)
@@ -314,15 +390,8 @@ export function leer(texto: string, { matrices = [] }: Modo = {}): Nodo {
 		const suya: Nodo = { que: 'funcion', nombre: suyo, datos };
 		return elevada ? { que: 'elevado', a: suya, b: elevada } : suya;
 	}
-	function entreParentesis(suyo: string) {
+	function entreParentesis() {
 		aqui++;
-		// En max(1,5) la coma separa, aunque vaya pegada: con un solo dato no se hace nada.
-		const coma =
-			(FUNCIONES[suyo]?.[0] ?? 1) > 1 && es(')', 1) && /^(\d+),(\d+)$/.exec(ver()!.texto);
-		if (coma) {
-			aqui += 2;
-			return coma.slice(1).map((texto): Nodo => ({ que: 'numero', texto }));
-		}
 		const datos = [suma()];
 		while (tomar(',') || tomar(';')) datos.push(suma());
 		cerrar();
@@ -348,7 +417,7 @@ export function leer(texto: string, { matrices = [] }: Modo = {}): Nodo {
 		const { texto: sobra } = piezas[aqui]!;
 		throw new Ilegible(
 			sobra === '='
-				? 'Aquí va una cuenta, sin =. Pasa todo a un lado y mira dónde vale cero.'
+				? SIN_IGUAL
 				: sobra === ')'
 					? 'Hay un paréntesis de más.'
 					: sobra === ','
@@ -379,3 +448,71 @@ export const letras = (...nodos: Nodo[]) =>
 	].sort();
 export const conDecimales = (...nodos: Nodo[]) =>
 	nodos.some((nodo) => [...todos(nodo)].some((n) => n.que === 'numero' && n.texto.includes('.')));
+
+/* ---------- Ecuaciones y desigualdades ---------- */
+
+export type Comparacion = '=' | '<' | '>' | '<=' | '>=';
+export interface Relacion {
+	signo: Comparacion;
+	a: Nodo;
+	b: Nodo;
+}
+const COMPARAN = /<=|>=|=<|=>|==|!=|[=<>≤≥≠]/;
+const COMO: Record<string, Comparacion> = {
+	'==': '=',
+	'=<': '<=',
+	'=>': '>=',
+	'≤': '<=',
+	'≥': '>='
+};
+/** Lo que va entre unos separadores, si no están dentro de un paréntesis. */
+function partir(texto: string, separa: RegExp) {
+	const trozos = [''];
+	const signos: string[] = [];
+	let abiertos = 0;
+	const aqui = new RegExp(separa, 'y');
+	for (let i = 0; i < texto.length;) {
+		aqui.lastIndex = i;
+		const signo = abiertos ? null : aqui.exec(texto);
+		if (signo) {
+			signos.push(signo[0]);
+			trozos.push('');
+			i += signo[0].length;
+			continue;
+		}
+		const suyo = texto[i++]!;
+		if ('([{'.includes(suyo)) abiertos++;
+		if (')]}'.includes(suyo)) abiertos = Math.max(0, abiertos - 1);
+		trozos.push(trozos.pop()! + suyo);
+	}
+	return { trozos, signos };
+}
+/** `2x + y = 3; x - y = 1` o `1 < x < 3`: lo que se tiene que cumplir a la vez. */
+export function leerRelaciones(texto: string): Relacion[] {
+	if (!texto.trim()) throw new Ilegible('Falta escribir la ecuación.');
+	if (/\p{L}\s*['’′]/u.test(texto))
+		throw new Ilegible('Una ecuación con derivadas se pide en Fórmulas: «Resolver y′ = f».');
+	// Una coma pegada entre dos cifras es de un decimal: x = 1,5.
+	const { trozos } = partir(texto, /;|\n|,(?!\d)|(?<!\d),/);
+	return trozos
+		.filter((trozo) => trozo.trim())
+		.flatMap((trozo) => {
+			const { trozos: lados, signos } = partir(trozo, COMPARAN);
+			if (!signos.length)
+				throw new Ilegible(`En «${trozo.trim()}» falta el signo: =, < o >. ¿A qué es igual?`);
+			if (signos.some((signo) => /[≠!]/.test(signo)))
+				throw new Ilegible('Lo que es distinto no se resuelve: mira dónde es igual.');
+			const leidos = lados.map((lado, i) => {
+				if (lado.trim()) return leer(lado);
+				throw new Ilegible(
+					i ? `Detrás de «${signos[i - 1]}» falta algo.` : `Delante de «${signos[0]}» falta algo.`
+				);
+			});
+			return signos.map((signo, i) => ({
+				signo: COMO[signo] ?? (signo as Comparacion),
+				a: leidos[i]!,
+				b: leidos[i + 1]!
+			}));
+		});
+}
+export const ladosDe = (relaciones: Relacion[]) => relaciones.flatMap(({ a, b }) => [a, b]);

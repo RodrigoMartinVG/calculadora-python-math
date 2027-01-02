@@ -15,6 +15,11 @@
 		overflow: auto hidden;
 		font-size: 1.1875rem;
 	}
+	/* Las líneas que van detrás de una llave. */
+	.formula :global(.tml-left) {
+		text-align: left;
+		text-align: -webkit-left;
+	}
 	.formula :global(math) {
 		width: max-content;
 		padding: 0.2rem 0;

@@ -8,12 +8,12 @@ La misma en todas las áreas, para aprenderla una vez.
 
 | Zona | Pregunta | Qué hay |
 |---|---|---|
-| **Arriba** | ¿Con qué trabajo? | Las áreas: Matrices y Fórmulas. Las demás se añaden cuando están hechas, y mientras tanto no se anuncian |
-| **Los datos** | ¿Qué tengo? | Dos, siempre a la vista: `A` y `B`, o `f` y `g`. Cada uno en su pieza, con lo que se hace con él debajo |
+| **Arriba** | ¿Con qué trabajo? | Las áreas: Fórmulas, Ecuaciones, Matrices y Números. Las demás se añaden cuando están hechas, y mientras tanto no se anuncian |
+| **Los datos** | ¿Qué tengo? | Dos, siempre a la vista: `f` y `g`, dos ecuaciones, `A` y `B`, o dos números. Cada uno en su pieza, con lo que se hace con él debajo |
 | **En medio** | ¿Qué hago con los dos? | Las cuentas que usan ambos, y cambiarlos de sitio |
 | **Debajo** | ¿Cuánto da? | Los resultados, el último arriba |
 
-- **Un solo botón azul.** En Matrices es Calcular, y hace la cuenta que se escribe con las dos, como `2A + 3B`. En Fórmulas está al lado de `f`, y hace lo mismo que Intro en su casilla: Calcular si no hay letras, y Simplificar si las hay.
+- **Un solo botón azul.** En Matrices es Calcular, y hace la cuenta que se escribe con las dos, como `2A + 3B`. En las demás está al lado del primer dato, y hace lo mismo que Intro en su casilla: Resolver una ecuación, Calcular un número, y Simplificar una fórmula o calcularla si no tiene letras.
 - **El número que hace falta va en el propio botón:** «Potencia 2», «Integrar de 0 a 1». Así se ve qué va a pasar antes de pulsar.
 - **Lo que no se puede se ve apagado, y dice por qué:** «A × B no se puede: A tiene 3 columnas y B, 2 filas».
 - **Delante, lo de cada día.** El resto, en «Más».
@@ -36,10 +36,15 @@ Como en papel, y solo aquí: lo que queda en el cuaderno es Python. Lee el texto
 | `i` | La unidad imaginaria | `I` |
 | `2A + 3B`, `A^-1 B`, `A^T`, `det(A)`, `A - 2I` | En la cuenta con matrices. `I` es la identidad | `2*A + 3*B`, `A**-1*B`, `A.T`, `A.det()`, `A - 2*eye(2)` |
 
+| `17 mod 5`, `mcd(48, 18)`, `mcm(4, 6)` | El resto, el máximo común divisor, el mínimo común múltiplo | `Mod(17, 5)`, `gcd(48, 18)`, `lcm(4, 6)` |
+| `20% de 150`, `0b1011`, `0xff` | El tanto por ciento. Un número escrito en base 2 o en base 16 | `Rational(20, 100)*150`, `11`, `255` |
+| `x^2 = 4`, `x <= 3`, `1 < x < 3` | En Ecuaciones | `Eq(x**2, 4)`, `x <= 3`, `[S(1) < x, x < 3]` |
+| `2x + y = 3; x - y = 1` | Varias que se tienen que cumplir a la vez | `[Eq(2*x + y, 3), Eq(x - y, 1)]` |
+
 - **Se ve qué se ha entendido** mientras se escribe: la fórmula como en un libro y, al lado, cómo queda en Python. `sympy` lee `sen x` como e·n·s·x y no avisa.
 - **Detrás de una función sin paréntesis, entra lo que va pegado:** `sin 2x` es sin(2x), y `sin x cos x`, sin(x) · cos(x).
-- **Una palabra que no se conoce no se parte en letras.** Se dice cuál es, y cómo escribirla si eran letras que se multiplican.
-- **Lo que se podría entender mal no se adivina.** `1.000.000`, `3 1/2` y `f(2)` no valen, y se dice qué escribir.
+- **Una palabra que no se conoce no se parte en letras.** Se dice cuál es, y cómo escribirla si eran letras que se multiplican. Las cortas que quieren decir algo, como `lim` o `det`, dicen dónde se hace eso.
+- **Lo que se podría entender mal no se adivina.** `1.000.000`, `3 1/2`, `f(2)`, `17 % 5` y `150 + 20%` no valen, y se dice qué escribir.
 - **También vale Python:** `x**2`, `2*x`, `sqrt(x)`.
 - **En una casilla de una matriz vale lo mismo que en una fórmula:** `1/2`, `√2`, `a + 1`. Se puede pegar una tabla de una hoja de cálculo.
 - **Las letras son números reales.** Es lo corriente, y sin decirlo √(x²) no sale |x| ni se sabe derivar |x|.
@@ -102,8 +107,38 @@ Con `sympy`, que da la cuenta exacta.
 - **Con varias letras se elige respecto de cuál.** De entrada, la `x`.
 - **Dónde vale cero un polinomio** se busca con `real_roots`, que da todas las reales y cuántas veces. Lo demás, con `solveset`.
 
+### Ecuaciones
+
+Cada casilla lleva una ecuación, una desigualdad o varias cosas que se tienen que cumplir a la vez, separadas por `;`.
+
+| | A la vista | En «Más» |
+|---|---|---|
+| **Con una** | Resolver, dibujar, probar con un número | También con complejos, buscar cerca de un número |
+| **Con las dos** | Resolverlas juntas, dibujarlas juntas | |
+
+- **Se elige qué se busca.** Con varias letras salen todas encima, y se pulsa la que hay que despejar. De entrada, la `x`, y con dos ecuaciones, `x` e `y`.
+- **Una solución que no vale no se enseña.** Al quitar un logaritmo o una raíz, `sympy` puede colar alguna. Se prueban todas.
+- **Una desigualdad da un intervalo,** con sus extremos también en decimales.
+- **Con senos y cosenos se dice si se repite.** `sympy` da solo la primera vuelta, y no avisa.
+- **Si no se sabe despejar,** se busca con decimales y se dice entre qué números.
+- **Con dos letras se dibuja la curva,** o la región si es una desigualdad. Con `matplotlib`, y no con `sympy`, que las deja casi sin verse o pinta líneas que no son.
+- **Sin letras, se dice si es verdad:** `π < 22/7`.
+
+### Números
+
+Enteros, fracciones, raíces y complejos. Con letras, es una fórmula.
+
+| | A la vista | En «Más» |
+|---|---|---|
+| **Con uno** | Calcular, factores, divisores, ¿es primo?, en otra base, con más decimales, como complejo | Fracción continua, raíces, φ de Euler, primos hasta él |
+| **Con los dos** | mcd y mcm, cociente y resto, inverso de `a` módulo `b`, potencia módulo `b`, elegir `b` de `a`, ¿cuál es mayor? | Bézout, resto chino |
+
+- **Lo que pide un entero lo dice antes de pulsar.** «Hace falta un entero, y a no lo es».
+- **Elegir `b` de `a` da las cuatro cuentas,** según importe el orden y se pueda repetir. Es donde más se duda.
+- **Una potencia con módulo nunca se calcula entera.** `3^200 mod 13` usa `pow(3, 200, 13)`.
+
 ## Lo que se deja fuera
 
 - **Una notación propia que se guarde.** Solo vale en estas casillas, y lo que se guarda es Python.
 - **Recalcular solo.** Un resultado es de los datos que tenía al pulsar. Para otros, se pulsa otra vez.
-- **Explicar el método paso a paso.** Es cosa de Aprender, y habrá un enlace a la ficha en la entrega C6.
+- **Explicar el método paso a paso.** Es cosa de Aprender, y habrá un enlace a la ficha en la entrega C7.

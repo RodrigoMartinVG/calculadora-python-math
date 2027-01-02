@@ -83,7 +83,7 @@
 							id: `calcular/${area}/${id}`,
 							texto: busca[0],
 							que: 'Calculadora',
-							de: 'Se escribe como en papel y sale el resultado',
+							de: `En ${AREAS[area].texto}. Se escribe como en papel`,
 							claves: busca[1] ?? '',
 							nombres: [] as string[],
 							ir() {

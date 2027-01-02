@@ -1,11 +1,19 @@
 /** La Calculadora: los datos que hay en la pantalla, y cada cuenta que se hace con ellos. */
 import { almacen } from '#lib/almacen.svelte.ts';
 import { darSesion, Sesion, sesionDe, type Grafica } from '#lib/python/cuaderno.svelte.ts';
-import { AREAS, calcular, deArea, leerCampos, leerMatriz, type Area } from './calcular.ts';
-import type { Calculos, Cuenta, Entrada } from './guardado.ts';
+import {
+	AREAS,
+	calcular,
+	deArea,
+	leerCampos,
+	leerDatos,
+	letraPara,
+	type Area
+} from './calcular.ts';
+import { EJEMPLOS, type Calculos, type Cuenta, type Entrada } from './guardado.ts';
 import { cuentaLibre } from './matrices.ts';
 import { frase, type Datos, type Operacion } from './operacion.ts';
-import { Ilegible, leer, letras } from './papel.ts';
+import { Ilegible, ladosDe, leer, letras } from './papel.ts';
 import type { Dato } from './usar.ts';
 
 /** Un cuaderno que crece solo acaba por no poder abrirse. */
@@ -33,11 +41,8 @@ function leerEntrada(
 		libre === undefined
 			? deArea(area).find((una) => una.id === id)!
 			: cuentaLibre(libre.trim(), leer(libre, { matrices: Object.keys(datos) }));
-	const leidos: Datos = { matrices: [], formulas: [], campos: leerCampos(operacion, campos), x };
-	for (const [nombre, dato] of Object.entries(datos))
-		if (typeof dato === 'string') leidos.formulas.push({ nombre, nodo: leer(dato) });
-		else leidos.matrices.push(leerMatriz(nombre, dato));
-	return { operacion, datos: leidos };
+	const leidos = leerDatos(area, datos, x);
+	return { operacion, datos: { ...leidos, campos: leerCampos(operacion, campos) } };
 }
 
 class Calculadora {
@@ -141,7 +146,7 @@ class Calculadora {
 		almacen.cambiarCalculos((c) => (c.matrices[nombre] = filas));
 	}
 	formula(nombre: string) {
-		return this.#calculos.formulas[nombre] ?? '';
+		return this.#calculos.formulas[nombre] ?? EJEMPLOS[nombre]!;
 	}
 	ponerFormula(nombre: string, texto: string) {
 		almacen.cambiarCalculos((c) => (c.formulas[nombre] = texto));
@@ -159,35 +164,58 @@ class Calculadora {
 	ponerCampo(lado: string, operacion: string, campo: string, valor: string) {
 		almacen.cambiarCalculos((c) => (c.campos[`${lado}.${operacion}.${campo}`] = valor));
 	}
-	/** Las letras de unas fórmulas que se entienden. */
-	letras(...nombres: string[]) {
-		const leidas = nombres.map((nombre) => intentar(() => leer(this.formula(nombre))));
-		return letras(...leidas.flatMap(({ bien }) => (bien ? [bien] : [])));
+	/** Las letras de lo que hay en una línea, si se entiende. */
+	letras(nombre: string) {
+		const { bien } = intentar(() => leerDatos(this.area, { [nombre]: this.formula(nombre) }, ''));
+		if (!bien) return [];
+		return letras(
+			...bien.formulas.map(({ nodo }) => nodo),
+			...bien.ecuaciones.flatMap(({ relaciones }) => ladosDe(relaciones))
+		);
 	}
-	/** La letra de la que se deriva: la que se eligió, la x o la primera. */
-	letra(nombre: string) {
-		const suyas = this.letras(nombre);
-		const elegida = this.#calculos.letras[nombre];
-		if (elegida && suyas.includes(elegida)) return elegida;
-		return suyas.includes('x') ? 'x' : (suyas[0] ?? 'x');
+	/** La letra de la que se deriva, o las que se buscan en una ecuación: `x y`. */
+	letra(...nombres: string[]) {
+		// Con dos fórmulas, la que se eligió en la primera que tenga alguna. Con dos ecuaciones, ninguna.
+		const manda = nombres.find((nombre) => this.letras(nombre).length) ?? nombres[0]!;
+		const elegida =
+			this.area === 'ecuaciones' && nombres.length > 1 ? undefined : this.#calculos.letras[manda];
+		const cuales = this.area === 'ecuaciones' ? nombres : [manda];
+		const escrito = Object.fromEntries(cuales.map((nombre) => [nombre, this.formula(nombre)]));
+		return intentar(() => letraPara(this.area, escrito, elegida)).bien ?? 'x';
 	}
 	elegirLetra(nombre: string, letra: string) {
 		almacen.cambiarCalculos((c) => (c.letras[nombre] = letra));
+	}
+	/** Si en su casilla hay una sola ecuación. */
+	esUna(nombre: string) {
+		const { bien } = intentar(() =>
+			leerDatos('ecuaciones', { [nombre]: this.formula(nombre) }, '')
+		);
+		return (bien?.ecuaciones[0]!.relaciones.length ?? 1) === 1;
+	}
+	/** En una ecuación se busca una letra. En varias a la vez, las que se quieran. */
+	buscar(nombre: string, letra: string, una: boolean) {
+		const antes = this.letra(nombre).split(' ');
+		const ahora = antes.includes(letra)
+			? antes.filter((otra) => otra !== letra)
+			: [...antes, letra].sort();
+		this.elegirLetra(nombre, una ? letra : ahora.length ? ahora.join(' ') : letra);
 	}
 	/** Cambia de sitio los dos datos. */
 	intercambiar() {
 		this.#quitado = {};
 		const [uno, otro] = AREAS[this.area].nombres;
 		almacen.cambiarCalculos((c) => {
-			const suyos: Record<string, unknown> = this.area === 'matrices' ? c.matrices : c.formulas;
-			[suyos[uno], suyos[otro]] = [suyos[otro], suyos[uno]];
+			if (this.area === 'matrices')
+				[c.matrices[uno], c.matrices[otro]] = [c.matrices[otro]!, c.matrices[uno]!];
+			else [c.formulas[uno], c.formulas[otro]] = [this.formula(otro), this.formula(uno)];
 		});
 	}
 	/** Pone un resultado como dato, y enseña el área en la que está. */
-	usar(nombre: string, dato: Dato) {
+	usar(area: Area, nombre: string, dato: Dato) {
 		if ('matriz' in dato) this.ponerMatriz(nombre, dato.matriz);
 		else this.ponerFormula(nombre, dato.formula);
-		this.verArea('matriz' in dato ? 'matrices' : 'formulas');
+		this.verArea(area);
 	}
 
 	/* ---------- Las cuentas ---------- */
@@ -207,13 +235,9 @@ class Calculadora {
 			campos: Object.fromEntries(
 				campos.map(({ id, de }) => [id, this.campo(lado, operacion!.id, id, de)])
 			),
-			x: area === 'formulas' ? this.#letraDe(nombres) : 'x',
+			x: area === 'matrices' ? 'x' : this.letra(...nombres),
 			...(operacion ? {} : { libre: this.libre })
 		};
-	}
-	/** Con dos fórmulas, la de la primera, si tiene alguna. */
-	#letraDe(nombres: string[]) {
-		return this.letra(nombres.find((nombre) => this.letras(nombre).length) ?? nombres[0]!);
 	}
 	/** Por qué no se puede hacer una cuenta con lo que hay. Vacío, si se puede. */
 	porQueNo(operacion: Operacion | null, nombres: string[]) {

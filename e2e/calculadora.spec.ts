@@ -22,7 +22,7 @@ const cabe = async (page: Page) =>
 		await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
 	).toBeLessThanOrEqual(0);
 
-async function abrir(page: Page, area?: 'Fórmulas') {
+async function abrir(page: Page, area?: 'Fórmulas' | 'Ecuaciones' | 'Números') {
 	await page.goto('calculadora');
 	if (area) await page.getByRole('button', { name: area, exact: true }).click();
 }
@@ -127,6 +127,63 @@ test('una fórmula se escribe como en papel, y se ve cómo se ha entendido @tele
 	await expect(resultado(page)).toContainText('integrate(f, a)');
 });
 
+test('una ecuación se resuelve, sola o con otra @telefono', async ({ page }) => {
+	await abrir(page, 'Ecuaciones');
+	const una = zona(page, 'Ecuación 1');
+	const otra = zona(page, 'Ecuación 2');
+	// Trae un ejemplo: el primer botón ya da algo.
+	await boton(una, 'Resolver').click();
+	await expect(resultado(page).getByRole('heading')).toHaveText('Solución de la ecuación 1');
+	await expect(resultado(page)).toContainText('real_roots(ecuacion_1.lhs - ecuacion_1.rhs)');
+	await boton(zona(page, 'Con las dos'), 'Resolverlas juntas').click();
+	await expect(resultado(page)).toContainText('Son 2 soluciones.');
+	await cabe(page);
+
+	// Con varias letras se elige cuál se busca. Con varias ecuaciones, cuántas.
+	await formula(page, 'Ecuación 2').fill('a x + b = y');
+	const buscar = otra.getByRole('group', { name: 'Qué se busca en la ecuación 2' });
+	await expect(buscar.getByRole('button', { pressed: true })).toHaveText(['x']);
+	await buscar.getByRole('button', { name: 'b' }).click();
+	await expect(buscar.getByRole('button', { pressed: true })).toHaveText(['b']);
+	await boton(otra, 'Resolver').click();
+	await expect(resultado(page)).toContainText('solve(ecuacion_2, b)');
+	await formula(page, 'Ecuación 2').fill('a x + y = 1; x - y = 2');
+	await buscar.getByRole('button', { name: 'x' }).click();
+	await buscar.getByRole('button', { name: 'y' }).click();
+	await cabe(page);
+
+	// Una desigualdad dice dónde se cumple. Lo que no lleva signo no es una ecuación.
+	await formula(page, 'Ecuación 2').fill('1 < x^2 < 4');
+	await formula(page, 'Ecuación 2').press('Enter');
+	await expect(resultado(page).getByRole('heading')).toHaveText('Dónde se cumple la ecuación 2');
+	await formula(page, 'Ecuación 2').fill('x^2 - 4');
+	await expect(otra).toContainText('falta el signo');
+	await expect(boton(otra, 'Resolver')).toBeDisabled();
+});
+
+test('con números, lo que sale se vuelve a usar @telefono', async ({ page }) => {
+	await abrir(page, 'Números');
+	const a = zona(page, 'a');
+	await boton(a, 'Divisores').click();
+	await expect(resultado(page)).toContainText('Son 24, y suman 1170.');
+	await cabe(page);
+	await boton(zona(page, 'Con los dos'), 'mcd y mcm').click();
+	await resultado(page).getByRole('button', { name: 'Usar…' }).click();
+	await page.getByRole('menuitem', { name: 'mcm como a' }).click();
+	await expect(formula(page, 'a')).toHaveValue('2520');
+	// Lo que pide un entero se apaga con lo que no lo es, y dice por qué.
+	await formula(page, 'a').fill('1/2');
+	await boton(a, 'Factores').click({ force: true });
+	await expect(a.getByRole('status')).toHaveText('Hace falta un entero, y a no lo es.');
+	await formula(page, 'a').fill('3 + 4i');
+	await boton(a, 'Como complejo').click();
+	await expect(resultado(page)).toContainText('Son 53.1301°');
+	// Con letras no es un número: eso va en Fórmulas.
+	await formula(page, 'a').fill('2x');
+	await expect(a).toContainText('Fórmulas');
+	await expect(boton(a, 'Calcular')).toBeDisabled();
+});
+
 test('cada cuenta es un bloque de un cuaderno del laboratorio', async ({ page }) => {
 	await abrir(page);
 	await boton(zona(page, 'A'), 'Determinante').click();
@@ -215,5 +272,12 @@ test('la calculadora es accesible @telefono', async ({ page }) => {
 	await revisar();
 	await page.getByRole('button', { name: 'Fórmulas', exact: true }).click();
 	await formula(page, 'f').fill('a x');
+	await revisar();
+	await page.getByRole('button', { name: 'Ecuaciones', exact: true }).click();
+	await formula(page, 'Ecuación 1').fill('a x + y = 1; x - y = 2');
+	await revisar();
+	await page.getByRole('button', { name: 'Números', exact: true }).click();
+	await boton(zona(page, 'a'), 'Divisores').click();
+	await expect(resultado(page)).toContainText('Son 24');
 	await revisar();
 });

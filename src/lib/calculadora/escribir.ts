@@ -1,5 +1,5 @@
 /** Escribe una cuenta ya leída: su fórmula, como en un libro, y su Python, con `sympy`. */
-import { Ilegible, letras, todos, type Nodo } from './papel.ts';
+import { Ilegible, letras, todos, type Nodo, type Relacion } from './papel.ts';
 
 /* ---------- La fórmula, en LaTeX ---------- */
 
@@ -18,7 +18,12 @@ const EN_LATEX: Record<string, string> = {
 	Max: '\\max',
 	Min: '\\min',
 	sign: '\\operatorname{sgn}',
-	tr: '\\operatorname{tr}'
+	tr: '\\operatorname{tr}',
+	gcd: '\\operatorname{mcd}',
+	lcm: '\\operatorname{mcm}',
+	arg: '\\arg',
+	re: '\\operatorname{Re}',
+	im: '\\operatorname{Im}'
 };
 /** Las demás que LaTeX conoce por su nombre. */
 const CONOCIDAS = /^(sin|cos|tan|cot|sec|csc|sinh|cosh|tanh)$/;
@@ -72,6 +77,11 @@ export function latex(nodo: Nodo): string {
 			if (nodo.nombre === 'floor') return entre(x!, '\\lfloor ', '\\rfloor ');
 			if (nodo.nombre === 'ceiling') return entre(x!, '\\lceil ', '\\rceil ');
 			if (nodo.nombre === 'binomial') return `\\binom{${x}}{${y}}`;
+			if (nodo.nombre === 'Mod') {
+				const [a, b] = nodo.datos.map((dato) => conParentesis(dato, /^(mas|resta|menos)$/));
+				return `${a} \\bmod ${b}`;
+			}
+			if (nodo.nombre === 'conjugate') return `\\overline{${x}}`;
 			if (nodo.nombre === 'factorial') return `${suelto(nodo.datos[0]!) ? x : entre(x!)}!`;
 			if (nodo.nombre === 'log' && y) return `\\log_{${y}}${entre(x!)}`;
 			return `${nombreDe(nodo.nombre)}${entre(nodo.datos.map(latex).join(', '))}`;
@@ -82,6 +92,21 @@ const nombreDe = (nombre: string) =>
 	EN_LATEX[nombre] ?? (CONOCIDAS.test(nombre) ? `\\${nombre}` : `\\operatorname{${nombre}}`);
 const conParentesis = (nodo: Nodo, cuales: RegExp) =>
 	cuales.test(nodo.que) ? entre(latex(nodo)) : latex(nodo);
+
+const SIGNOS = { '=': '=', '<': '<', '>': '>', '<=': '\\le', '>=': '\\ge' };
+/** Lo que se tiene que cumplir. Si son varias cosas, una debajo de otra y con su llave. */
+export function latexDe(relaciones: Relacion[]) {
+	const lineas: string[] = [];
+	relaciones.forEach(({ signo, a, b }, i) => {
+		// 1 < x < 3 son dos, y se escriben juntas.
+		const sigue = i > 0 && relaciones[i - 1]!.b === a;
+		if (sigue) lineas[lineas.length - 1] += ` ${SIGNOS[signo]} ${latex(b)}`;
+		else lineas.push(`${latex(a)} ${SIGNOS[signo]} ${latex(b)}`);
+	});
+	return lineas.length > 1
+		? `\\left\\{\\begin{array}{l}${lineas.join(' \\\\ ')}\\end{array}\\right.`
+		: lineas[0]!;
+}
 
 /* ---------- El código, en Python ---------- */
 
@@ -183,17 +208,37 @@ export class Escritor {
 				const [dato] = nodo.datos;
 				const suya = { det: 'det', tr: 'trace', exp: 'exp' }[nodo.nombre];
 				if (suya && esMatriz(dato!)) return `${this.#dentro(dato!, 9)}.${suya}()`;
+				// Con más de dos, piden una lista.
+				if (/^(gcd|lcm)$/.test(nodo.nombre) && nodo.datos.length > 2) {
+					this.usa.add(nodo.nombre);
+					return `${nodo.nombre}([${nodo.datos.map((uno) => this.escribir(uno)).join(', ')}])`;
+				}
+				// Así no se calcula la potencia entera, que puede ser enorme.
+				if (nodo.nombre === 'Mod' && dato!.que === 'elevado' && nodo.datos.every(deEnteros)) {
+					const [modulo, { a, b }] = [nodo.datos[1]!, dato!];
+					return `pow(${[a, b, modulo].map((uno) => this.escribir(uno)).join(', ')})`;
+				}
 				return this.#llamar(nodo.nombre, nodo.datos);
 			}
 		}
 	}
 
+	/** `Eq(x**2, 4)` o `x < 3`. */
+	relacion({ signo, a, b }: Relacion) {
+		if (signo === '=') {
+			this.usa.add('Eq');
+			return `Eq(${this.escribir(a)}, ${this.escribir(b)})`;
+		}
+		// Con un número delante, sympy le daría la vuelta.
+		return `${this.formula(a)} ${signo} ${this.escribir(b)}`;
+	}
+
 	/** `x, y = symbols("x y", real=True)`, con las letras de unas cuentas y alguna más. */
-	deLetras(nodos: Nodo[], otras: string[] = []) {
+	deLetras(nodos: Nodo[], otras: string[] = [], complejas = false) {
 		const suyas = [...new Set([...letras(...nodos), ...otras])].sort();
 		if (!suyas.length) return '';
 		this.usa.add('symbols');
-		return `${suyas.map(variable).join(', ')} = symbols("${suyas.join(' ')}", real=True)`;
+		return `${suyas.map(variable).join(', ')} = symbols("${suyas.join(' ')}"${complejas ? '' : ', real=True'})`;
 	}
 }
 

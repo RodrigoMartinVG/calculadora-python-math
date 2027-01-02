@@ -22,9 +22,9 @@ def leer(valor):
         valor = sympy.Matrix(valor.tolist()) if valor.ndim == 2 else valor.tolist()
     elif numpy and isinstance(valor, numpy.generic):
         valor = valor.item()
-    if sympy and isinstance(valor, sympy.FiniteSet):
+    if sympy and isinstance(valor, (sympy.FiniteSet, set)):
         valor = ordenados(valor)
-    if isinstance(valor, (list, tuple)):
+    if isinstance(valor, (list, tuple)) or (sympy and isinstance(valor, sympy.Tuple)):
         return {"varios": [leer(uno) for uno in valor]}
     if valor is None or isinstance(valor, (bool, str)):
         return {"texto": str(valor)}
@@ -38,6 +38,8 @@ def leer(valor):
         valor = decimal(valor, es_matriz)
         return escrito(valor, es_matriz)
     leido = escrito(valor, es_matriz)
+    if isinstance(valor, (sympy.Interval, sympy.Union)):
+        return leido | de_un_intervalo(valor, sympy)
     if all(tiene_decimal(uno, sympy) for uno in partes):
         cerca = decimal(valor, es_matriz)
         suyos = list(cerca) if es_matriz else [cerca]
@@ -53,6 +55,28 @@ def leer(valor):
     return leido
 
 
+def de_un_intervalo(valor, sympy):
+    """Los extremos de un intervalo, o de varios, también con decimales."""
+    tramos = valor.args if isinstance(valor, sympy.Union) else [valor]
+    if not all(isinstance(uno, (sympy.Interval, sympy.FiniteSet)) for uno in tramos):
+        return {}
+    extremos = [
+        uno
+        for tramo in tramos
+        for uno in (tramo.args[:2] if isinstance(tramo, sympy.Interval) else tramo)
+        if not uno.is_infinite
+    ]
+    if not extremos or not all(tiene_decimal(uno, sympy) for uno in extremos):
+        return {}
+    if all(uno.is_Integer for uno in extremos) or valor.has(sympy.Float):
+        return {}
+    return {
+        "decimal": formula(valor.evalf(CIFRAS_CASILLA)),
+        "justo": False,
+        "largo": valor.has(sympy.CRootOf) or len(str(valor)) > 2 * LARGO,
+    }
+
+
 def escrito(valor, es_matriz):
     leido = {"texto": str(valor), "formula": formula(valor)}
     if es_matriz:
@@ -62,7 +86,8 @@ def escrito(valor, es_matriz):
 
 def formula(valor):
     """Con ln, que es como se escribe, y sin el `.0` de los decimales redondos."""
-    return re.sub(r"(?<=\d)\.0(?!\d)", "", en_latex(valor, ln_notation=True))
+    escrita = en_latex(valor, ln_notation=True, inv_trig_style="full")
+    return re.sub(r"(?<=\d)\.0(?!\d)", "", escrita)
 
 
 def es_entero(uno):
