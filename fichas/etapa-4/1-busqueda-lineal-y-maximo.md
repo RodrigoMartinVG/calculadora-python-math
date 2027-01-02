@@ -29,6 +29,10 @@ Son 5 comparaciones: una por hora, menos la primera.
 
 **Ahora tú.** Pide a alguien que escriba diez números en papelitos y te los enseñe de uno en uno. No hace falta que recuerdes los diez. ¿Qué dos cosas tienes que recordar para decir al final cuál era el mayor, y en qué lugar salió?
 
+```respuesta
+**El mayor hasta ahora, y en qué lugar salió.** Cuando aparece otro más alto, cambian los dos a la vez. Un programa puede volver a mirar la lista, así que le basta con recordar el lugar.
+```
+
 ```datos
 veces(5, "maximo_comparando_todos([6, 3, 5, 9, 7, 9])") = 24
 veces(6, "buscar_maximo([6, 3, 5, 9, 7, 9])") = 5
@@ -331,7 +335,7 @@ prepara: lista = [random.randrange(1000000) for _ in range(n)]
 prepara: A = np.array(lista)
 da: 30 a 3000
 al crecer: se dispara
-explicacion: Cientos de veces, y las dos hacen las mismas comparaciones. Con diez números puede ganar la tuya: llamar a `numpy` también cuesta, y ahí no hay vueltas que ahorrar.
+explicacion: Decenas de veces, o más, y las dos hacen las mismas comparaciones. Con diez números puede ganar la tuya: llamar a `numpy` también cuesta, y ahí no hay vueltas que ahorrar.
 ```
 
 ### Qué límites quita

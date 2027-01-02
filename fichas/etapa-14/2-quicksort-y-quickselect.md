@@ -2,6 +2,7 @@
 funcion: quickselect
 acompañan: quicksort
 entradas: lista = [52, 47, 61, 39, 58, 44, 70, 49, 55], k = 2, semilla = 10
+columnas: k, pivote, quedan, menores
 resumen: Encuentra al tercero de una carrera, o a la persona del medio, sin ordenar a nadie.
 aprendes: a tirar lo que no hace falta en cada vuelta, y a usar el azar para que nadie pueda ponerte el peor caso.
 siguiente: Hasta aquí, el azar solo ayudaba. En la próxima hace él todo el trabajo: se calcula π viendo llover.
@@ -23,9 +24,16 @@ De las que descartaste no sabes en qué orden llegaron, y no lo has necesitado.
 
 **Ahora tú.** Busca a la quinta, la del medio, empezando por la de 61. Cuando descartes a alguien que llegó antes, acuérdate de contarlo.
 
+```respuesta
+Es la de **52**. Antes que la de 61 llegaron siete, así que la quinta está entre ellas. Si después coges la de 52, antes llegaron cuatro: es ella.
+
+¿Y si coges antes la de 44? Solo llegó una antes. Descartas a esas dos, y ya no buscas la quinta, sino **la tercera** de las que quedan: 52, 47, 58, 49 y 55.
+```
+
 ```datos
 quickselect([52, 47, 61, 39, 58, 44, 70, 49, 55], 2) = 47
 quickselect([52, 47, 61, 39, 58, 44, 70, 49, 55], 4) == sorted([52, 47, 61, 39, 58, 44, 70, 49, 55])[4] = True
+sorted([52, 47, 58, 49, 55])[2] = 52
 ```
 
 ## Predecir
@@ -488,7 +496,7 @@ def donde_poner(viven):
     return quickselect(viven, (len(viven) - 1) // 2)
 ```
 
-Da igual lo lejos que esté la del 100: cuenta como una persona al otro lado, y nada más. El sitio desde el que menos se anda es **la mediana**, la del medio. La media sería la respuesta si molestara mucho más andar lejos que cerca. En la 14.4 están las dos, una al lado de la otra.
+Da igual lo lejos que esté la del 100: cuenta como una persona al otro lado, y nada más. El sitio desde el que menos se anda es **la mediana**, la del medio. La media sería la respuesta si molestara mucho más andar lejos que cerca. En [Media, varianza y mediana](/fichas/media-varianza-y-mediana) están las dos, una al lado de la otra.
 
 ### Los que más cerca están
 

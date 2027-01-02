@@ -1,6 +1,7 @@
 # Representar un grafo
 funcion: grafo
 entradas: conexiones = [["Ana", "Leo"], ["Ana", "Eva"], ["Leo", "Luz"], ["Eva", "Hugo"], ["Luz", "Hugo"], ["Hugo", "Nico"]]
+columnas: uno, otro, red
 resumen: Convierte una lista de parejas en un diccionario que dice, de cada persona, a quién conoce.
 aprendes: a guardar una red de manera que cada pregunta se conteste leyendo un renglón.
 siguiente: Ya se sabe a quién conoce cada persona. Pero Ana no conoce a Nico, y si cuenta algo, acabará llegándole. ¿Cuánto tarda? Para eso hay que ir de uno en otro sin perderse.
@@ -28,8 +29,22 @@ Hazlo de otra forma. Coge un papel, apunta a la izquierda los seis nombres y rep
 
 **Ahora tú.** Acábalo. ¿Cuántos nombres has escrito a la derecha? ¿Y cuántos renglones hay que leer ahora para saber a quién llama Hugo?
 
+```respuesta
+**12** nombres, dos por cada pareja. Y para saber a quién llama Hugo basta con leer **un** renglón, el suyo:
+
+| Quién | A quién conoce |
+|---|---|
+| Ana | Leo, Eva |
+| Leo | Ana, Luz |
+| Eva | Ana, Hugo |
+| Luz | Leo, Hugo |
+| Hugo | Eva, Luz, Nico |
+| Nico | Hugo |
+```
+
 ```datos
 grafo([["Ana", "Leo"], ["Ana", "Eva"], ["Leo", "Luz"], ["Eva", "Hugo"], ["Luz", "Hugo"], ["Hugo", "Nico"]])["Hugo"] == ["Eva", "Luz", "Nico"] = True
+sum(len(suyos) for suyos in grafo([["Ana", "Leo"], ["Ana", "Eva"], ["Leo", "Luz"], ["Eva", "Hugo"], ["Luz", "Hugo"], ["Hugo", "Nico"]]).values()) = 12
 ```
 
 ## Predecir

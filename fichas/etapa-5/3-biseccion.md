@@ -27,6 +27,16 @@ Es la búsqueda binaria de la etapa 4. Allí se buscaba en una lista ordenada. A
 
 **Ahora tú**, en papel: ¿qué número multiplicado por sí mismo da 2? Es lo mismo que preguntar dónde vale 0 la función `x * x - 2`. En 1 vale −1, y en 2 vale 2. Parte tres veces. Te tiene que quedar entre 1,375 y 1,5.
 
+```respuesta
+| Se mira en | Vale | Queda entre |
+|---|---|---|
+| 1,5 | 0,25 | 1 y 1,5 |
+| 1,25 | −0,4375 | 1,25 y 1,5 |
+| 1,375 | −0,109375 | **1,375 y 1,5** |
+
+Es la raíz de 2, que empieza por 1,4142.
+```
+
 ```datos
 8 * 60 = 480
 8 * 60 / 2**9 < 1 = True
@@ -35,6 +45,9 @@ round(4 - 0.02 * 6**3, 2) = -0.32
 round(4 - 0.02 * 5**3, 2) = 1.5
 2 * 2 - 2 = 2
 (11 / 8) ** 2 < 2 < 1.5 ** 2 = True
+1.5**2 - 2 == 0.25 = True
+1.25**2 - 2 == -0.4375 = True
+1.375**2 - 2 == -0.109375 = True
 ```
 
 ## Predecir

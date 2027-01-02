@@ -2,6 +2,8 @@
 con: Nodo, poner_en_orden, desenlazar
 funcion: ordenar_enlazando
 entradas: numeros = [12, 9, 17, 10, 15]
+columnas: numero
+observar: desenlazar(primero)
 resumen: Ordena una lista de números colando cada uno en su sitio, sin mover a los que ya estaban.
 aprendes: a encadenar datos para poder colar uno en medio sin tocar los demás.
 siguiente: Aquí, para encontrar un sitio hay que recorrer la cadena desde el principio. En la próxima se encuentra una palabra entre un millón mirando en un solo sitio.
@@ -33,6 +35,10 @@ Llega alguien con cita a las 10. No sabe dónde colarse, así que pregunta en or
 Nadie se ha levantado de su silla. Se han escrito dos papeles, y habrían sido dos también con mil personas en la sala. Lo que sí ha hecho falta es **preguntar** hasta dar con el sitio.
 
 **Ahora tú.** Llega alguien con cita a las 8. ¿Qué papeles cambian?
+
+```respuesta
+El suyo, donde apunta que detrás va la de las 9, y **el cartel de la puerta**, que ahora dice que la primera es la de las 8. Nadie más escribe nada. El cartel solo cambia cuando quien llega va antes que todas.
+```
 
 ```datos
 ordenar_enlazando([9, 12, 17, 10]) == [9, 10, 12, 17] = True
@@ -76,11 +82,11 @@ explicacion: 0 + 1 + 2 + … + 99 son 4950. Cada uno va el último, y para saber
 ```
 
 ```repaso
-pregunta: ¿Cuántas veces se hace la línea 9 con `ordenar_enlazando({numeros})`?
+pregunta: Estas citas llegan en este orden: `{numeros}`. Cada una se cuela en su sitio, preguntando desde el principio de la fila. ¿Por delante de cuántas pasa, sumando las de todas?
 comprobar: veces 9 ordenar_enlazando({numeros})
 con: [3, 1, 2]; [1, 3, 2]; [3, 2, 1]; [1, 2, 3, 4]; [4, 1, 2, 3]; [1, 4, 2, 3]; [2, 1, 4, 3]
-pista: Para cada número que llega, cuenta cuántos de los que ya están son menores que él.
-explicacion: Cada número pasa por delante de todos los menores que él que hayan llegado antes.
+pista: Para cada cita que llega, cuenta cuántas de las que ya están son anteriores a ella.
+explicacion: Cada cita deja atrás a todas las que son anteriores a ella y ya habían llegado.
 ```
 
 ## Ejecutar
@@ -158,7 +164,7 @@ Escribe los números en orden y vuelve a ejecutarlo. Después, al revés. ¿En c
 `nodo = nodo.siguiente` es a una cadena lo que `i = i + 1` a una lista. Lo vas a ver en todas partes.
 
 ```python-nuevo
-`una = otra = None`: Pone lo mismo en las dos. Si es un objeto, las dos llevan al mismo.
+`una = otra = None`: Pone lo mismo en las dos. Si es un objeto, las dos llevan al mismo. Hace falta en un problema.
 ```
 
 ## Cambiar

@@ -25,6 +25,15 @@ A cada uno de esos órdenes se le llama una **permutación**.
 
 **Ahora tú**, con cuatro recados. Escribe solo los que empiezan por 1. ¿Cuántos son? ¿Y cuál es el último de los 24?
 
+```respuesta
+Son **6**, los órdenes de 2, 3 y 4 con el 1 delante: 1 2 3 4, 1 2 4 3, 1 3 2 4, 1 3 4 2, 1 4 2 3 y 1 4 3 2. El último de los 24 es **4 3 2 1**.
+```
+
+```datos
+sum(orden[0] == 1 for orden in permutaciones([1, 2, 3, 4])) = 6
+permutaciones([1, 2, 3, 4])[-1] == [4, 3, 2, 1] = True
+```
+
 ## Predecir
 
 `lista[:i]` es lo que hay antes de la posición `i`, y `lista[i + 1 :]`, lo que hay después. Juntas son la lista sin ese elemento.
@@ -349,6 +358,8 @@ next(permutations([1, 2])) == [1, 2] = False | Aparece | Lo que da son tuplas, y
 ¿Qué número más grande se puede formar poniendo seguidos el 3, el 34 y el 9? Con textos es fácil: se pegan.
 
 ```python
+from itertools import permutations
+
 mejor = 0
 for orden in permutations(["3", "34", "9"]):
     mejor = max(mejor, int("".join(orden)))

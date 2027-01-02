@@ -23,6 +23,15 @@ La última fila no pregunta nada. Con 0 canciones solo hay una manera de ponerla
 
 **Ahora tú.** Rellena la tabla de abajo arriba, hasta llegar a las 4 canciones. ¿Y si añades otra, y son 5? ¿Cuántas multiplicaciones más hacen falta?
 
+```respuesta
+Con 0 hay 1; con 1, 1 × 1 = 1; con 2, 2 × 1 = 2; con 3, 3 × 2 = 6, y con 4, 4 × 6 = **24**. Con 5 canciones, **una** multiplicación más: 5 × 24 = 120.
+```
+
+```datos
+factorial(4) = 24
+factorial(5) = 120
+```
+
 ## Predecir
 
 Esa tabla, en Python, es una función que **se llama a sí misma**. Para saber cuánto es `factorial(4)` necesita `factorial(3)`: lo pide, espera a que se lo digan y sigue.

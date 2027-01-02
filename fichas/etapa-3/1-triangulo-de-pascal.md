@@ -26,11 +26,17 @@ El mismo **6**, con seis sumas. Se llama triángulo de Pascal, aunque en China y
 
 **Ahora tú**, en papel, la fila 5. Para saber si está bien, súmala: tiene que dar 32.
 
+```respuesta
+**1 5 10 10 5 1**. Suman 32, el doble que la fila 4: cada camino se convierte en dos, uno a cada lado.
+```
+
 ```datos
 2**4 = 16
 2**20 = 1048576
 veces(6, "pascal(5)") = 6
 sum(pascal(6)[5]) = 32
+pascal(6)[5] == [1, 5, 10, 10, 5, 1] = True
+2 * sum(pascal(6)[4]) = 32
 ```
 
 ## Predecir

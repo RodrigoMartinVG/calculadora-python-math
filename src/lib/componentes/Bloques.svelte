@@ -48,6 +48,7 @@
 	}
 	let { id, algoritmo, bloques }: Props = $props();
 
+	const primera = $derived(bloques.findIndex(({ tipo }) => tipo === 'predecir'));
 	/** Los dibujos de «A mano», por el nombre que les da la ficha. */
 	const DIBUJOS: Record<string, Component> = {
 		suelo: Suelo,
@@ -81,9 +82,15 @@
 	{:else if bloque.tipo === 'dibujo'}
 		{const Dibujo = $derived(DIBUJOS[bloque.nombre])}
 		<div class="lectura pieza dibujo"><Dibujo /></div>
+	{:else if bloque.tipo === 'respuesta'}
+		<details class="lectura respuesta">
+			<summary>Ver la respuesta</summary>
+			{@html enlazar(bloque.html)}
+		</details>
 	{:else if bloque.tipo === 'predecir'}
 		<div class="lectura">
-			<CodigoTocable {algoritmo} />
+			<!-- Con varias preguntas seguidas, el código se enseña una vez. -->
+			{#if i === primera}<CodigoTocable {algoritmo} />{/if}
 			<Prediccion {bloque} fuente={algoritmo.fuente} />
 		</div>
 	{:else if bloque.tipo === 'ejecutar'}
@@ -125,6 +132,15 @@
 	.dibujo {
 		margin-top: 1.5rem;
 		padding: 1.25rem;
+	}
+	.respuesta {
+		margin-top: -0.25rem;
+	}
+	.respuesta summary {
+		color: var(--gris);
+	}
+	.respuesta > :global(:last-child) {
+		margin-bottom: 0;
 	}
 	.lectura > :global(h2) {
 		margin: 3.5rem 0 0.75rem;

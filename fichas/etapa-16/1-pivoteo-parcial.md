@@ -38,6 +38,10 @@ Los mismos números, la misma calculadora y las mismas cuentas. Solo ha cambiado
 
 **Ahora tú.** La diezmilésima parte de un número más otro da 3, y los dos juntos suman 5. Hazlo de las dos maneras, con tres cifras. Una dice que el primero es 2. ¿Y la otra?
 
+```respuesta
+La otra dice que es **0**. Con la pequeña arriba, al segundo total le restas 30 000, y 5 − 30 000 se apunta como −30 000: el 5 se ha perdido. Sale y = 3, y de ahí, x = 0. Con las filas al revés también sale y = 3, pero x = 5 − 3 = **2**.
+```
+
 ```datos
 float(f"{1 - 10000:.2e}") == float(f"{2 - 10000:.2e}") == -10000 = True
 float(f"{1 - 0.0001:.2e}") == float(f"{1 - 0.0002:.2e}") == 1 = True

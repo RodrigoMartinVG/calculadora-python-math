@@ -23,6 +23,16 @@ Un −1 quiere decir que se vacía una vez. Para la última fila, mira las dos d
 
 **Ahora tú.** Rellena la fila del 1. Lo que haces con los litros, hazlo también con las jarras: a la fila del 5 le quitas dos veces la del 2. Después comprueba la cuenta, y ve a por la segunda pregunta: ¿y con una jarra de 6 y otra de 4?
 
+```respuesta
+| Litros | Jarras de 7 | Jarras de 5 |
+|---|---|---|
+| 1 | −2 | 3 |
+
+0 − 2 × 1 = −2, y 1 − 2 × (−1) = 3. Se comprueba: 3 × 5 − 2 × 7 = **1**. Llenas tres veces la de 5 y vacías dos la de 7.
+
+Con una de 6 y otra de 4 **no se puede**. Sumes y restes lo que quieras, siempre sale un número par. Lo menos que se consigue son 2 litros, que es su máximo común divisor.
+```
+
 ```datos
 5 - 2 * 2 = 1
 euclides_extendido(7, 5) == (1, -2, 3) = True
@@ -364,7 +374,7 @@ def con_dos_reglas(m, n):
     return x, y
 ```
 
-−2/5 + 3/7 es 1/35. Con una raya cada 10 y otra cada 9 se mide una nonagésima parte, avanzando una y volviendo una. Es lo que hace un calibre: la regla pequeña lleva sus rayas un poco más juntas que la grande.
+−2/5 + 3/7 es 1/35. Con una regla de décimos y otra de novenos se mide una nonagésima parte: avanzas una raya en la de novenos y vuelves una en la de décimos. Es lo que hace un calibre: la regla pequeña lleva sus rayas un poco más juntas que la grande.
 
 ### Lo que no se paga
 

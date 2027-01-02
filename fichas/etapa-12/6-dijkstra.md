@@ -1,6 +1,7 @@
 # Dijkstra
 funcion: dijkstra
 entradas: carreteras = [["Alba", "Brea", 7], ["Alba", "Cima", 3], ["Cima", "Brea", 2], ["Brea", "Duna", 4], ["Cima", "Eras", 8], ["Duna", "Eras", 1], ["Eras", "Faro", 5]], inicio = "Alba"
+columnas: actual, total, lejos
 llamada: dijkstra(mapa(carreteras), inicio)
 acompañan: mapa
 resumen: Dice lo menos que se tarda en llegar a cada punto de una red, cuando cada tramo cuesta lo suyo.
@@ -30,8 +31,13 @@ Con la cola de la ficha del rumor ganaría el camino **con menos carreteras**: A
 
 **Ahora tú.** Arreglan la carretera de Alba a Brea, y ahora se tarda 4. ¿Por dónde vas a Eras? ¿Y cuánto tardas?
 
+```respuesta
+Por **Brea y Duna**: 4 + 4 + 1 = **9** minutos. Por Cima se llega a Brea en 5, y ahora es mejor ir derecho, en 4.
+```
+
 ```datos
 dijkstra(mapa([["Alba", "Brea", 7], ["Alba", "Cima", 3], ["Cima", "Brea", 2], ["Brea", "Duna", 4], ["Cima", "Eras", 8], ["Duna", "Eras", 1]]), "Alba")["Eras"] == 10 = True
+dijkstra(mapa([["Alba", "Brea", 4], ["Alba", "Cima", 3], ["Cima", "Brea", 2], ["Brea", "Duna", 4], ["Cima", "Eras", 8], ["Duna", "Eras", 1]]), "Alba")["Eras"] = 9
 ```
 
 ## Predecir
@@ -357,7 +363,7 @@ En los navegadores de verdad se prepara antes el mapa: se calculan atajos entre 
 pregunta: Un mapa de 8000 pueblos. ¿Cuánto más rápido sacará SciPy los minutos desde uno a todos los demás?
 una: sum(dijkstra(red, 0).values())
 otra: int(shortest_path(tabla, method="D", indices=0).sum())
-crece: red
+crece: pueblos
 con: 100, 1000, 8000
 hasta: 20000
 importa: import random

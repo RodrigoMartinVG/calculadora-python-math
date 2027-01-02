@@ -27,11 +27,18 @@ Con cada pregunta el problema se hace más chico, de una de estas dos formas: o 
 
 **Ahora tú.** Rellena la tabla y suma. Fíjate en la cuarta fila: ¿por qué dice «de 2 o menos»? ¿Qué se contaría dos veces si no lo dijese?
 
+```respuesta
+Con 3 quedan 2 personas: juntas o separadas, **2** maneras. Con 2 quedan 3, en mesas de 2 o menos: 2 y 1, o las tres separadas, otras **2**. Con 1, solo **1**. En total, 1 + 1 + 2 + 2 + 1 = **7**.
+
+Si no dijese «de 2 o menos», se contaría una mesa de 2 con otra de 3. Y esa ya salió en la fila de arriba, como una de 3 con otra de 2.
+```
+
 ```datos
 particiones(2, 3, {}) = 2
 particiones(3, 2, {}) = 2
 particiones(4, 1, {}) = 1
 particiones(5, 5, {}) = 7
+1 + 1 + 2 + 2 + 1 = 7
 ```
 
 ## Predecir

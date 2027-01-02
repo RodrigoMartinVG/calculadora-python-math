@@ -40,8 +40,8 @@ El recorrido de Aprender está escrito entero. Lo que sigue son otras dos cosas,
 - [ ] Entrega 57. **Un repaso a fondo de toda la web.** Usarla entera como quien llega nuevo, apuntar lo que falla, lo que no cuadra y lo que no se entiende, y corregirlo
   - [x] El conjunto: enlaces, páginas que no existen, teléfono estrecho, sin conexión y el paso de una parte a otra
   - [x] El tour, de la primera página a la última: acepta más maneras de resolver cada página, y un bucle sin fin ya no se queda colgado
-  - [ ] Las fichas de las etapas 1 a 8
-  - [ ] Las fichas de las etapas 9 a 16
+  - [x] Las 91 fichas, leídas en orden. Cada «Ahora tú» lleva su respuesta, plegada; las tablas de vueltas enseñan lo que cambia y no lo que se queda quieto; cada ejemplo se basta solo; «Cuánto se gana» ya no se corta, y al acabar la ruta se dice qué hacer después
+  - [ ] Comprobarlo todo otra vez y proponerlo
   - [x] La calculadora, con más de mil cuentas de todas las áreas: 36 cosas corregidas, y cada una con su prueba
   - [x] El laboratorio, Consulta y el buscador: nada se pierde al borrar, lo que imprime sale al momento, los errores de cada día se explican y las búsquedas corrientes encuentran lo suyo
 

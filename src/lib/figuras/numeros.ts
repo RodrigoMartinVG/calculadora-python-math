@@ -50,12 +50,7 @@ export const comoLista = (texto: string) =>
 
 /** Una lista de filas: '[[1, 2], [3, 4]]' pasa a [['1', '2'], ['3', '4']]. */
 export const matriz = (texto: string | undefined) =>
-	/^\[\[.*\]\]$/.test(texto ?? '')
-		? texto!
-				.slice(1, -1)
-				.split(/(?<=\]), /)
-				.map(lista)
-		: [];
+	/^\[\[.*\]\]$/.test(texto ?? '') ? lista(texto).map(lista) : [];
 
 /** Un diccionario entero: '{2: 1, (3, 1): 1}' pasa a [['2', '1'], ['(3, 1)', '1']]. */
 export const diccionario = (texto: string | undefined) =>
@@ -100,6 +95,16 @@ export function resumir(texto: string, tope = 44) {
 	const elementos = lista(texto);
 	if (elementos.length < 5) return texto;
 	return `[${elementos.slice(0, 3).join(', ')}, …] (${elementos.length} elementos)`;
+}
+
+/** En qué se distinguen dos resultados que, abreviados, se leen igual. */
+export function diferencia(una: string, otra: string): string {
+	const [unos, otros] = [una, otra].map((texto) => lista(texto.replace(/^\((.*)\)$/, '[$1]')));
+	if (!unos || !otros || unos.length !== otros.length || unos.length < 2)
+		return `Cambia algo: ${una} y ${otra}.`;
+	if (`${unos.toSorted()}` === `${otros.toSorted()}`) return 'Lo mismo, en otro orden.';
+	const i = unos.findIndex((elemento, i) => elemento !== otros[i]);
+	return diferencia(unos[i]!, otros[i]!);
 }
 
 /** Desde cuántas letras un resultado ya no se lee: llena la pantalla. */

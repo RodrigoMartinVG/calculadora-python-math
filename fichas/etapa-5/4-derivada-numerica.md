@@ -30,6 +30,10 @@ A lo deprisa que cambia algo en un punto se le llama su **derivada**. En una gr�
 
 **Ahora tú**, en papel: ¿a qué velocidad va a los 3 segundos? Mira en el 2 y en el 4. Te tiene que salir 5,6, que ya se parece bastante a la buena, 5,4.
 
+```respuesta
+En el segundo 4 lleva 12,8 metros, y en el 2, 1,6. Avanza 11,2 en 2 segundos: **5,6**. Si miras en 2,9 y en 3,1, mucho más cerca, sale 5,402.
+```
+
 ```datos
 round(0.2 * 2**3, 9) = 1.6
 round(0.2 * 2**3 / 2, 9) = 0.8
@@ -41,6 +45,8 @@ round(derivada(lambda t: 0.2 * t**3, 2, 0.1), 9) = 2.402
 round(derivada(lambda t: 0.2 * t**3, 2, 0.01), 9) = 2.40002
 round(derivada(lambda t: 0.2 * t**3, 3, 1), 9) = 5.6
 round(derivada(lambda t: 0.2 * t**3, 3), 6) = 5.4
+round(derivada(lambda t: 0.2 * t**3, 3, 1), 9) == 5.6 = True
+round(derivada(lambda t: 0.2 * t**3, 3, 0.1), 9) == 5.402 = True
 ```
 
 ## Predecir
@@ -466,7 +472,7 @@ El área es de 314, así que 6,28 es un 2 %. El error del radio era de un 1 %: a
 
 ### El tramo más duro
 
-El perfil de una montaña es una función: a tantos kilómetros de la salida, tantos metros de altura. ¿Dónde es **más empinada la subida**? Escribe `mas_empinado(f, a, b, n)`, que parte el tramo en `n` trozos iguales y mira la cuesta en todos los puntos que los separan, también en los dos extremos. Devuelve el punto en el que más sube. Si hay empate, el primero.
+El perfil de una montaña es una función: a tantos kilómetros de la salida, tantos metros de altura. ¿Dónde es **más empinada la subida**? Escribe `mas_empinado(f, a, b, n)`, que parte el tramo en `n` trozos iguales y mira la cuesta en todos los puntos que los separan, también en los dos extremos. Devuelve el punto en el que más sube.
 
 ```problema
 clase: Darle la vuelta
@@ -499,11 +505,11 @@ Con cambiar `f(x)` por `derivada(f, x)`, el mismo programa busca otra cosa. Lo m
 
 ### Lo más alto
 
-Lanzas una pelota hacia arriba. A los `t` segundos está a 20 × t − 4,9 × t × t metros. ¿Cuándo está **en lo más alto**? Escribe `mas_alto(f, a, b)`, para funciones que en ese tramo suben y después bajan.
+Lanzas una pelota hacia arriba. A los `t` segundos está a 20 × t − 4,9 × t × t metros. ¿Cuándo está **en lo más alto**? Escribe `mas_alto(f, a, b)`, para funciones que en ese tramo suben y después bajan. Basta con cuatro decimales buenos.
 
 ```problema
 clase: Combinarlo
-casos: mas_alto(lambda x: 5 - (x - 3) ** 2, 0, 10) = 3; mas_alto(lambda t: 20 * t - 4.9 * t * t, 0, 4) = 2.0408163265306123; mas_alto(lambda x: x * (8 - x), 0, 8) = 4; mas_alto(lambda x: x * x * (6 - x), 1, 6) = 4
+casos: round(mas_alto(lambda x: 5 - (x - 3) ** 2, 0, 10), 4) = 3; round(mas_alto(lambda t: 20 * t - 4.9 * t * t, 0, 4), 4) = 2.0408; round(mas_alto(lambda x: x * (8 - x), 0, 8), 4) = 4; round(mas_alto(lambda x: x * x * (6 - x), 1, 6), 4) = 4
 pista: Antes de la cima, la pelota sube: la derivada es positiva. Después baja, y es negativa. ¿Y justo en la cima?
 pista: `biseccion` encuentra dónde vale 0 una función. Dale la derivada, con una `lambda`.
 ```

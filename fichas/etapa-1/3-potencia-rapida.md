@@ -29,6 +29,17 @@ De uno en uno hacen falta 12 productos. Aquí no importa, pero para descifrar un
 
 **Ahora tú**, en papel, con 2¹⁰. Debería darte 1024.
 
+```respuesta
+| Exponente | Base | ¿Queda una suelta? |
+|---|---|---|
+| 10 | 2 | no |
+| 5 | 4 | sí, se usa |
+| 2 | 16 | no |
+| 1 | 256 | sí, se usa |
+
+4 × 256 = **1024**.
+```
+
 ```datos
 potencia(3, 4) = 81
 potencia(3, 8) = 6561

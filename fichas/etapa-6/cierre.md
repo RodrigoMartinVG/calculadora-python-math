@@ -79,7 +79,7 @@ respuesta = len(magicos)
 
 ## Después
 
-Son 8, entre 362 880. Escribe `magicos` y míralos: todos tienen el 5 en el centro, y los ocho son el mismo, girado o en un espejo. En China se conoce desde hace casi dos mil años, y ahora sabes que **no hay otro**. No porque nadie haya encontrado uno, sino porque los has mirado todos.
+Son 8, entre 362 880. Guárdalos en una lista y míralos: todos tienen el 5 en el centro, y los ocho son el mismo, girado o en un espejo. En China se conoce desde hace casi dos mil años, y ahora sabes que **no hay otro**. No porque nadie haya encontrado uno, sino porque los has mirado todos.
 
 Eso es lo que da probar todas las posibilidades. No hace falta ninguna idea, y el resultado es seguro. Lo malo es que con cuatro por cuatro serían más de veinte billones de órdenes, y ya no se puede.
 

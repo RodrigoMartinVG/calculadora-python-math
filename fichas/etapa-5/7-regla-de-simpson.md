@@ -26,6 +26,10 @@ Si quieres más precisión, se parte en más trozos, siempre **de dos en dos**, 
 
 **Ahora tú**, en papel: el área debajo de `x * x`, de 0 a 6, con las tres medidas de 0, de 3 y de 6. Te tiene que salir 72. Y esta vez es justo.
 
+```respuesta
+Las medidas son 0, 9 y 36. 0 + 4 × 9 + 36 = 72. Por el ancho, que es 6, y entre 6: **72**.
+```
+
 ```datos
 round(3.14 * 2 * 2, 9) = 12.56
 round(3.14 * 3 * 3, 9) = 28.26
@@ -38,6 +42,7 @@ round(230.27 - 226.08) = 4
 round((226.08 - 204.1) / (230.27 - 226.08)) = 5
 simpson(lambda x: x * x, 0, 6, 2) = 72
 6**3 / 3 = 72
+0 + 4 * 3**2 + 6**2 = 72
 ```
 
 ## Predecir

@@ -110,7 +110,7 @@ def exponencial(x):
 
 **Venía del método de Herón** y del punto flotante. Mejorar hasta que ya no cambie nada, y aprovechar que un número muy pequeño, sumado a uno grande, se pierde. Con `x = 1` sale 2,71828…, el número de la campana de la última ficha. Lo que calcula esta función es ese número elevado a `x`. Con negativos grandes falla: con −20 no acierta ni la primera cifra. Resta números enormes y casi iguales, como al acercar demasiado los puntos de la derivada.
 
-### El socorrista
+### La socorrista
 
 Una persona pide ayuda dentro del mar. La socorrista corre por la arena a 6 metros por segundo y nada a 2. ¿Por dónde tiene que entrar en el agua para tardar lo menos posible? No en línea recta: nadar es lento.
 

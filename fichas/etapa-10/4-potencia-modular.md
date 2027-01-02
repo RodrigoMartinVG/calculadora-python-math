@@ -1,6 +1,7 @@
 # Potencia modular
 funcion: potencia_modular
 entradas: base = 8, exp = 13, m = 23
+columnas: base, exp, total
 invariante: total * pow(base, exp, m) % m
 resumen: Eleva un número a un exponente enorme y se queda solo con el resto, sin que nada crezca por el camino.
 aprendes: a cortar un número en cada paso en lugar de al final, y por qué una cuenta fácil de hacer puede ser imposible de deshacer.
@@ -29,6 +30,10 @@ Se puede, con un reloj de 23 horas. También a gritos, elegís un número para e
 13 es 8 + 4 + 1. Así que se multiplican el 4, el 2 y el 8, que son 64, y sobran **18**. Ese es el secreto.
 
 **Ahora tú.** La otra persona había pensado el 6, y te ha oído gritar 21. Calcula 21⁶ sin pasar de tres cifras. ¿Qué le sale? Un truco: en este reloj, 21 y −2 son la misma hora.
+
+```respuesta
+(−2)⁶ son 64, y al dividir entre 23 sobran **18**. El mismo secreto. Toda la plaza ha oído el 5, el 23, el 21 y el 8, y con eso no basta: falta uno de los dos números que no se han dicho.
+```
 
 ```datos
 5**13 = 1220703125
@@ -114,7 +119,7 @@ fallo: Quítale {m} hasta que no puedas más.
 
 **Por qué nadie más lo sabe.** Quien escucha ha oído 5, 23, 21 y 8. Le falta tu 13. Tendría que averiguar a cuánto se elevó el 5 para que sobren 21. Y en un reloj los resultados van saltando: 5, 2, 10, 4, 20… No hay un «más alto» o «más bajo» que diga si se acerca. Con 23 horas prueba todas y ya está. Con un reloj de seiscientas cifras no acabaría. Hay maneras mejores que probar una por una, pero ninguna que se conozca llega tan lejos.
 
-**De qué no protege.** Todo esto vale contra quien solo escucha. Si alguien puede **cambiar** los gritos por los suyos, acordará un número contigo y otro con la otra persona, y ninguna de las dos lo notará. Para saber con quién hablas hace falta una firma, y saldrá en la 10.8.
+**De qué no protege.** Todo esto vale contra quien solo escucha. Si alguien puede **cambiar** los gritos por los suyos, acordará un número contigo y otro con la otra persona, y ninguna de las dos lo notará. Para saber con quién hablas hace falta una firma, y saldrá en [RSA](/fichas/rsa).
 
 **Cuánto cuesta a cada uno.** Con un exponente de seiscientas cifras, tú das unas 2000 vueltas: menos de un segundo. Quien escucha se enfrenta a más pruebas que átomos hay en el universo. **Ir es fácil y volver no**: casi todo lo que se cifra hoy se apoya en una cuenta así.
 
@@ -450,7 +455,7 @@ def no_es_primo_seguro(n):
     return n > 2 and potencia_modular(2, n - 1, n) != 1
 ```
 
-Fíjate en el último caso: 341 es 11 × 31, y la prueba no lo caza. Cuando contesta `True`, puedes estar seguro. Cuando contesta `False`, no sabes nada. Se arregla en la 10.7.
+Fíjate en el último caso: 341 es 11 × 31, y la prueba no lo caza. Cuando contesta `True`, puedes estar seguro. Cuando contesta `False`, no sabes nada. Se arregla en [Miller-Rabin](/fichas/miller-rabin).
 
 ```datos
 11 * 31 = 341

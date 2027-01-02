@@ -26,6 +26,15 @@ El segundo es un solo movimiento. ¿Y el primero y el tercero? Son el mismo prob
 
 **Ahora tú.** Con tres discos son 7 movimientos. ¿Cuántos hacen falta con cuatro? No los hagas uno a uno: usa los tres pasos. ¿Y con cinco?
 
+```respuesta
+Con cuatro, 7 + 1 + 7 = **15**: pasar los tres de encima, mover el grande y volver a pasar los tres. Con cinco, 15 + 1 + 15 = **31**.
+```
+
+```datos
+len(hanoi(4, "A", "C", "B")) = 15
+len(hanoi(5, "A", "C", "B")) = 31
+```
+
 ## Predecir
 
 Los tres pasos, en Python. Los palos se llaman con letras, y un movimiento son dos: `"AC"` es pasar el disco de encima de A a C.

@@ -31,9 +31,14 @@ Con `x * x + 3 * x`:
 
 **Ahora tú.** Haz lo mismo con `5 * x + 2`. ¿Cuánto cambia por cada 1 que cambia la x? ¿Importa cuánto valga la x?
 
+```respuesta
+`0 * x + 5 * 1 + 0`. Quitando lo que sobra, **5**. Cambia 5 por cada 1, y **no importa** cuánto valga la x: en la fórmula que sale ya no está. Su dibujo es una recta, y sube siempre igual.
+```
+
 ```datos
 6 + 10 = 16
 calcular(str(derivar(leer_formula("x * x + 3 * x"), "x")).replace("x", "10")) == 2 * 10 + 3 = True
+str(simplificar(derivar(leer_formula("5 * x + 2"), "x"))) == "5" = True
 ```
 
 ## Predecir
@@ -76,7 +81,7 @@ explicacion: En cada producto, un lado cambia y el otro se queda entero, y luego
 
 ## Ejecutar
 
-El árbol de la fórmula. En azul, el camino hasta donde está ahora. Debajo, lo que ya ha salido de cada parte y está esperando a que lo usen.
+El árbol de la fórmula. Con borde azul, el camino hasta donde está ahora; en azul lleno, lo que ya está hecho. Debajo, lo que ya ha salido de cada parte y está esperando a que lo usen.
 
 ```frases
 2 si isinstance(e, Suma): `{e}` es una suma.

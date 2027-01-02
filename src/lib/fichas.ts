@@ -283,6 +283,8 @@ export type Bloque =
 	| { tipo: 'texto'; html: string }
 	| Predecir
 	| { tipo: 'dibujo'; nombre: string }
+	/** Lo que sale en «Ahora tú», plegado. */
+	| { tipo: 'respuesta'; html: string }
 	| { tipo: 'ejecutar' }
 	| { tipo: 'lineas' }
 	/** La oficial y la variante, una al lado de la otra. */

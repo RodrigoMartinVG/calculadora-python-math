@@ -163,7 +163,10 @@ class Ficha:
         *variantes, self.cual = re.split(r"^### ", pasos.pop("Variantes", ""), flags=re.M)
         self.variantes = [Variante(texto) for texto in variantes[1:]]
         self.practica = pasos.pop("En la práctica", "")
-        self.bloques = dict(separar_bloques("\n".join(pasos.values())))
+        bloques = separar_bloques("\n".join(pasos.values()))
+        self.bloques = dict(bloques)
+        # Puede haber varias, y todas se comprueban.
+        self.predicciones = [suyo for nombre, suyo in bloques if nombre == "predecir"]
         modulo = RAIZ / "algoritmos" / f"{ruta.parent.name.replace('-', '_')}.py"
         con = self.datos["con"].split(", ") if "con" in self.datos else []
         self.fuente = motor.extraer(modulo.read_text(), *con, self.datos["funcion"])
@@ -224,22 +227,37 @@ def test_tiene_todos_los_pasos(ficha):
     assert pasos == (PASOS_NUEVOS if ficha.problemas else PASOS)
 
 
+def test_lo_que_se_pide_en_papel_tiene_su_respuesta(ficha):
+    a_mano = re.search(r"^## A mano\n(.*?)^## ", ficha.contenido, re.M | re.S)[1]
+    piden = [x.start() for x in re.finditer(r"^\*\*Ahora tú\.?\*\*", a_mano, re.M)]
+    contestan = [x.start() for x in re.finditer(r"^```respuesta$", a_mano, re.M)]
+    assert len(piden) == len(contestan) == 1 and piden < contestan
+
+
+def test_ninguna_ficha_se_cita_por_su_numero():
+    """El número no se ve en la web: «la 10.4» no dice a dónde ir."""
+    for ruta in (RAIZ / "fichas").glob("etapa-*/*.md"):
+        assert not re.search(r"\b(?:la|de|en) (?:1\d|[1-9])\.[1-9]\b(?![\d.])", ruta.read_text()), (
+            ruta
+        )
+
+
 def test_explica_todas_las_lineas(ficha):
     explicadas = [int(n) for n in re.findall(r"^(\d+): ", ficha.bloques["lineas"], re.M)]
     escritas = [n for n, linea in enumerate(ficha.fuente.split("\n"), 1) if linea]
     assert explicadas == escritas
 
 
-def test_la_prediccion_es_correcta(ficha):
-    prediccion = campos(ficha.bloques["predecir"])
-    assert str(motor.medir(ficha.fuente, prediccion["comprobar"])) == prediccion["respuesta"]
+def test_las_predicciones_son_correctas(ficha):
+    for prediccion in map(campos, ficha.predicciones):
+        assert str(motor.medir(ficha.fuente, prediccion["comprobar"])) == prediccion["respuesta"]
 
 
 def test_las_pistas_son_para_quien_falla(ficha):
-    bloque = ficha.bloques["predecir"]
-    errores = re.findall(r"^si (.+?): .+$", bloque, re.M)
-    assert campos(bloque)["respuesta"] not in errores
-    assert "pista" in campos(bloque) or not errores
+    for bloque in ficha.predicciones:
+        errores = re.findall(r"^si (.+?): .+$", bloque, re.M)
+        assert campos(bloque)["respuesta"] not in errores
+        assert "pista" in campos(bloque) or not errores
 
 
 def test_las_partes_nombran_el_codigo_en_orden(ficha):

@@ -27,9 +27,19 @@ En cuatro cuentas tienes 4,4721, y las cinco cifras son buenas.
 
 **Ahora tú**, en papel: un huerto de 12 metros cuadrados, empezando con un lado de 6. Haz dos vueltas. Te tiene que salir 3,5.
 
+```respuesta
+| Un lado | El otro, para que mida 12 | El promedio |
+|---|---|---|
+| 6 | 2 | 4 |
+| 4 | 3 | 3,5 |
+
+De verdad son 3,4641: con dos vueltas ya falla menos de cuatro centímetros.
+```
+
 ```datos
 sum(int(c) + 1 for c in f"{20 ** 0.5:.15f}"[2:11]) = 49
 ((6 + 12 / 6) / 2 + 12 / ((6 + 12 / 6) / 2)) / 2 = 3.5
+0 < 3.5 - 12**0.5 < 0.04 = True
 ```
 
 ## Predecir

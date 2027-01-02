@@ -29,9 +29,21 @@ Ahora escribe un 1 por cada pesa que usas y un 0 por cada una que no, de la más
 
 **Ahora tú**, en papel, con 13. Te tienen que salir cuatro cifras.
 
+```respuesta
+| Quedan | Al hacer parejas, sobra | ¿Hace falta esa pesa? |
+|---|---|---|
+| 13 de 1 g | 1 | Sí, la de 1 |
+| 6 de 2 g | 0 | No |
+| 3 de 4 g | 1 | Sí, la de 4 |
+| 1 de 8 g | 1 | Sí, la de 8 |
+
+De la más grande a la más chica, **1101**. Y 8 + 4 + 1 = 13.
+```
+
 ```datos
 2 * 2 * 2 * 2 * 2 = 32
 len(a_base(13, 2)) = 4
+''.join(map(str, a_base(13, 2))) == '1101' = True
 ```
 
 ## Predecir

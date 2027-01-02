@@ -2,6 +2,7 @@
 funcion: leer_formula
 con: Operacion, Suma, Producto
 entradas: texto = "2 * ( x + 3 ) + 1"
+columnas: trozo, partes, signos
 resumen: Lee una fórmula y la guarda entera, como un signo con sus dos lados.
 aprendes: a hacer clases que comparten casi todo, y a guardar cosas que llevan dentro otras iguales.
 siguiente: Ya tienes la fórmula guardada, con su forma. En la próxima, una función la recorre de arriba abajo y vuelve con otra fórmula: su derivada.
@@ -21,6 +22,10 @@ El primer partido es `x + 3`: lo dice el paréntesis. Lo que salga se multiplica
 Mira lo que ha pasado con los paréntesis. En el texto hacían falta para saber quién va con quién. En el cuadro se ve, y no hacen falta.
 
 **Ahora tú.** Dibuja en un papel el cuadro de `2 * x + 3 + 1`. Tiene los mismos números y los mismos signos. ¿Cuál es la final? ¿Con quién juega el 3?
+
+```respuesta
+La final es **el último `+`**, el que suma 1. El 3 juega con **lo que salga de `2 * x`**. En el otro cuadro jugaba directamente con la x. Son los mismos números, y otra cuenta.
+```
 
 ```datos
 str(leer_formula("2 * x + 3 + 1")) == "( ( ( 2 * x ) + 3 ) + 1 )" = True

@@ -33,10 +33,18 @@ Es Euler, dos veces a la vez. Lo único con lo que hay que tener cuidado es que 
 
 **Ahora tú.** Lanzas una pelota hacia arriba a 20 metros por segundo. Cada segundo pierde 10 de velocidad. El estado es [altura; velocidad], y empieza en [0; 20]. Con pasos de un segundo, ¿cómo está a los dos segundos?
 
+```respuesta
+Al primer segundo, [20; 10]: ha subido con la velocidad de antes, 20. Al segundo, **[30; 0]**: ha subido 10 más y se ha parado arriba del todo.
+
+De verdad estaría a 20 metros. Con pasos de un segundo entero, Euler se pasa: durante todo el segundo se cree la velocidad del principio.
+```
+
 ```datos
 [[round(a, 2), round(v, 2)] for a, v in simular(lambda t, e: [e[1], -9.8 * math.sin(e[0])], [1, 0], 0, 0.3, 3)] == [[1, 0], [1.0, -0.82], [0.92, -1.65], [0.75, -2.43]] = True
 simular(lambda t, e: [e[1], -10], [0, 20], 0, 2, 2)[-1] == [30, 0] = True
 round(math.degrees(1)) = 57
+20 * 2 - 10 * 2**2 / 2 == 20 = True
+simular(lambda t, e: [e[1], -10], [0, 20], 0, 2, 2)[1] == [20, 10] = True
 ```
 
 ## Predecir
@@ -265,7 +273,7 @@ explicacion: 10 más 4 por 2. `euler` no se ha enterado de que no era un número
 `__rmul__`: Como `__mul__`, pero cuando el objeto está a la derecha: `2 * y`. Python pregunta primero al 2, que no sabe qué hacer con una lista así, y después al de la derecha.
 ```
 
-Es la idea de la etapa 11: cada objeto sabe hacer lo suyo. `euler` no cambia ni una letra. Para usar `runge_kutta` habría que enseñarles una cosa más, dividirse. Las líneas que salen de más en la tabla no son cuentas: es lo que cuesta hablar con el objeto. NumPy es esto mismo, hecho muy bien.
+Es la idea de la etapa 8: cada objeto sabe hacer lo suyo. `euler` no cambia ni una letra. Para usar `runge_kutta` habría que enseñarles una cosa más, dividirse. Las líneas que salen de más en la tabla no son cuentas: es lo que cuesta hablar con el objeto. NumPy es esto mismo, hecho muy bien.
 
 ### Cuál usar
 

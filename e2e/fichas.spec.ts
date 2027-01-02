@@ -66,7 +66,7 @@ const FICHAS = {
 		'en 4 llamadas'
 	],
 	'determinante-por-filas': [
-		'determinante([[2, 1, 3], [1, 3, 2], [2, 1, 4]]) = 5',
+		'determinante([[2, 1, 1], [1, 3, 2], [1, 0, 4]]) = 19',
 		'en 10 llamadas'
 	],
 	mergesort: ['mergesort([6, 2, 7, 9, 3, 4, 1, 5]) = [1, 2, 3, 4, 5, 6, 7, 9]', 'en 15 llamadas'],
@@ -2055,6 +2055,23 @@ test('la portada y los demás pasos son accesibles', async ({ page }) => {
 		if (ruta.endsWith('cambiar')) await expect(editor(page)).toBeVisible();
 		await revisar(page);
 	}
+});
+
+test('ninguna página de Aprender deja un error en la consola', async ({ page }) => {
+	test.slow(); // son más de cien páginas
+	page.on('console', (mensaje) => {
+		if (mensaje.type() === 'error') errores.push(`${page.url()}: ${mensaje.text()}`);
+	});
+	const pasos = ['a-mano', 'predecir', 'ejecutar', 'entender', 'cambiar', 'al-limite'];
+	pasos.push('variantes', 'en-la-practica', 'resolver');
+	const etapas = Array.from({ length: 16 }, (_, i) => `aprender/${i + 1}`);
+	for (const ruta of [
+		...etapas,
+		...etapas.map((etapa) => `${etapa}/mezclados`),
+		// De cada ficha, un paso, y cada vez uno distinto.
+		...Object.keys(FICHAS).map((id, i) => `fichas/${id}/${pasos[i % pasos.length]}`)
+	])
+		await page.goto(ruta);
 });
 
 test('una dirección que no existe lo dice', async ({ page }) => {

@@ -30,6 +30,10 @@ Se apaga a las 6 horas y 55 minutos. Con cuatro miradas.
 
 **Ahora tú**, en papel: ¿qué número multiplicado por sí mismo da 12? Es buscar dónde vale 0 la función `x * x - 12`. Empieza en 4: ahí vale 4 y su cuesta es 8, así que hay que restarle 0,5. En 3,5 la cuesta es 7. Con una vuelta más te tiene que salir 3,464.
 
+```respuesta
+4 − 4 / 8 = 3,5. Ahí vale 3,5 × 3,5 − 12 = 0,25, así que 3,5 − 0,25 / 7 = **3,464**. Las cuatro cifras son buenas.
+```
+
 ```datos
 100 / 20 = 5
 60 * 6.9098 > 400 = True
@@ -49,6 +53,7 @@ round(0.909830056 * 60) = 55
 round(derivada(lambda x: x * x - 12, 4), 6) = 8
 round(derivada(lambda x: x * x - 12, 3.5), 6) = 7
 round(3.5 - (3.5**2 - 12) / 7, 3) = 3.464
+round(3.5 - 0.25 / 7, 3) == round(12**0.5, 3) == 3.464 = True
 ```
 
 ## Predecir
@@ -389,13 +394,13 @@ Cuando el método cabe dentro de tu problema. A menudo, la línea 10 se simplifi
 
 Cuatro problemas, de menos a más, y al final una función con un fallo, para romperla. No hacen falta para seguir.
 
-### La arista de un cubo
+### Una raíz cualquiera
 
-Una caja en forma de cubo tiene que guardar 27 litros. Un litro es un cubo de un decímetro de lado. ¿Cuántos decímetros mide el de 27? 3, porque 3 × 3 × 3 es 27. Escribe `raiz_n(x, n)`, que encuentra el número que multiplicado por sí mismo `n` veces da `x`.
+Unas bacterias se han multiplicado por 1024 en 5 horas, siempre al mismo ritmo. ¿Por cuánto se multiplican en una? Por 4, porque 4 × 4 × 4 × 4 × 4 es 1024. Es la raíz **quinta**. Escribe `raiz_n(x, n)`, que encuentra el número que multiplicado por sí mismo `n` veces da `x`.
 
 ```problema
 clase: Usarlo
-casos: raiz_n(27, 3) = 3; raiz_n(2, 2) = 1.4142135623730951; raiz_n(81, 4) = 3; raiz_n(10, 3) = 2.154434690031884; raiz_n(1, 7) = 1; raiz_n(1024, 5) = 4
+casos: raiz_n(1024, 5) = 4; raiz_n(2, 2) = 1.4142135623730951; raiz_n(81, 4) = 3; raiz_n(10, 3) = 2.154434690031884; raiz_n(1, 7) = 1; raiz_n(343, 3) = 7
 pista: Newton busca dónde algo vale 0. ¿Qué función vale 0 justo en la raíz?
 pista: `lambda r: r**n - x`. Y como primer intento, el propio `x`.
 ```

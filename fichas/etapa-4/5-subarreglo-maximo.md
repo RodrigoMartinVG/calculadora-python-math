@@ -25,11 +25,22 @@ La forma torpe es sumar todos los tramos posibles. Con ocho días hay 36 tramos,
 
 **Ahora tú.** Sigue con los tres días que faltan. ¿Cuánto llevas al terminar, y cuál fue el mejor momento?
 
+```respuesta
+| Ese día | Llevas | Lo mejor hasta ahora |
+|---|---|---|
+| −6 | 0 | 6 |
+| 5 | 5 | 6 |
+| −2 | 3 | 6 |
+
+Terminas llevando **3**, y lo mejor fue **6**: los días de 4, −1 y 3. Después del −6 te quedas en 0, así que da igual seguir que empezar de nuevo.
+```
+
 La pregunta tiene historia. La hizo Ulf Grenander en 1977, que buscaba formas en imágenes, y encontró un método con una operación por tramo. Michael Shamos lo mejoró en una noche. Cuando lo contó en una charla, Jay Kadane, que estaba escuchando, encontró este en un minuto.
 
 ```datos
 8 * 9 // 2 = 36
 veces(7, "mejor_tramo_probando_todos([2, -5, 4, -1, 3, -6, 5, -2])") = 120
+mejor_tramo([2, -5, 4, -1, 3, -6, 5, -2]) = 6
 ```
 
 ## Predecir

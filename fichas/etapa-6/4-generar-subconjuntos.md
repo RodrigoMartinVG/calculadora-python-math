@@ -25,9 +25,23 @@ A cada una de esas maneras de elegir se la llama un **subconjunto**. Aquí el or
 
 **Ahora tú.** Añade la moneda de 1. ¿Cuántas maneras hay, y cuánto suma cada una? Si después encuentras una de 10, ¿cuántas habrá?
 
+```respuesta
+Hay **8** maneras, y cada una da una cantidad distinta:
+
+| Sin la de 1 | Suma | Con la de 1 | Suma |
+|---|---|---|---|
+| nada | 0 | 1 | 1 |
+| 5 | 5 | 1 y 5 | 6 |
+| 2 | 2 | 1 y 2 | 3 |
+| 2 y 5 | 7 | 1, 2 y 5 | 8 |
+
+Con la de 10 habrá **16**.
+```
+
 ```datos
 len(subconjuntos([1, 2, 5])) = 8
 len(subconjuntos([1, 2, 5, 10])) = 16
+sorted(map(sum, subconjuntos([1, 2, 5]))) == [0, 1, 2, 3, 5, 6, 7, 8] = True
 ```
 
 ## Predecir
@@ -347,6 +361,7 @@ list(combinations([1, 2, 5], 4)) = [] | Aparece | Pedir más de las que hay no e
 
 ```python
 import math
+from itertools import combinations
 
 equipos = list(combinations(range(20), 2))
 assert len(equipos) == math.comb(20, 2)

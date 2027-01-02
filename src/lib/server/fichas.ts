@@ -393,6 +393,11 @@ function leerPaso(texto: string, algoritmo: Algoritmo, donde: string): Bloque[] 
 			case 'dibujo':
 				destino.push({ tipo: 'dibujo', nombre: contenido });
 				break;
+			case 'respuesta': {
+				const suyas = marked.lexer(contenido);
+				destino.push({ tipo: 'respuesta', html: suyas.map((p) => aHtml(p, suyas)).join('') });
+				break;
+			}
 			case 'lineas':
 				destino.push({ tipo: 'lineas' });
 				break;

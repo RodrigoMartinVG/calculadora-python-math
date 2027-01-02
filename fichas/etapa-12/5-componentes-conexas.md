@@ -2,6 +2,7 @@
 funcion: componentes
 con: recorrer
 entradas: conexiones = [["Alba", "Brea"], ["Brea", "Cima"], ["Duna", "Eras"], ["Faro", "Gozo"], ["Gozo", "Hoz"], ["Hoz", "Faro"]]
+columnas: punto, grupo, grupos
 llamada: componentes(grafo(conexiones))
 resumen: Separa una red en los grupos que la forman: dentro de cada uno se llega a todos, y de uno a otro, no.
 aprendes: a partir una red en trozos, y a usar un recorrido como pieza de algo mayor.
@@ -21,8 +22,16 @@ Deja una en Alba y mira hasta dónde llega: Brea y Cima. Táchalos. Pasa al sigu
 
 **Ahora tú.** Abren la carretera de Cima a Duna. ¿Con cuántas basta? ¿Y si cortan una de las tres que unen Faro, Gozo y Hoz?
 
+```respuesta
+Con **dos**: Alba, Brea, Cima, Duna y Eras quedan todos unidos.
+
+Si cortan una de las de Faro, Gozo y Hoz, **no cambia nada**. Forman una vuelta, y siempre queda el otro lado.
+```
+
 ```datos
 len(componentes(grafo([["Alba", "Brea"], ["Brea", "Cima"], ["Duna", "Eras"], ["Faro", "Gozo"], ["Gozo", "Hoz"], ["Hoz", "Faro"]]))) == 3 = True
+len(componentes(grafo([["Alba", "Brea"], ["Brea", "Cima"], ["Cima", "Duna"], ["Duna", "Eras"], ["Faro", "Gozo"], ["Gozo", "Hoz"], ["Hoz", "Faro"]]))) == 2 = True
+len(componentes(grafo([["Alba", "Brea"], ["Brea", "Cima"], ["Cima", "Duna"], ["Duna", "Eras"], ["Faro", "Gozo"], ["Gozo", "Hoz"]]))) == 2 = True
 ```
 
 ## Predecir
@@ -331,7 +340,7 @@ print(manchas)
 pregunta: Una imagen de 200 por 200 puntos, con la mitad claros. ¿Cuánto más rápido contará las manchas SciPy?
 una: len(componentes(red))
 otra: int(label(foto)[1])
-crece: foto
+crece: puntos de lado
 con: 10, 50, 200
 hasta: 400
 importa: import numpy as np
@@ -367,6 +376,7 @@ print(len(grupo))
 Cambia `len(grupo)` por `grupo`, y apunta lo que sale. Es lo mismo y se ve distinto: cuesta comparar dos resultados, y parece que algo ha fallado. Por eso, cuando un conjunto se va a enseñar o a guardar, primero se ordena:
 
 ```python
+grupo = {"Cima", "Alba", "Brea"}
 sorted(grupo)
 ```
 

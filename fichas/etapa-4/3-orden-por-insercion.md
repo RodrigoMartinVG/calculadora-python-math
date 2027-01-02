@@ -25,8 +25,13 @@ Es lo que hace casi todo el mundo cuando juega, sin que nadie se lo haya enseña
 
 **Ahora tú.** Sigue con el 1 y el 3. ¿Cuál de las dos retrocede más? Y en total, ¿cuántos pasos atrás han dado las seis?
 
+```respuesta
+El **1** retrocede 4 lugares, porque todas son mayores. El 3, tres: pasa por delante del 6, del 5 y del 4. En total son **9** pasos atrás: 1 + 1 + 0 + 4 + 3.
+```
+
 ```datos
 6 * 5 * 4 * 3 * 2 = 720
+veces(6, "insercion([5, 2, 4, 6, 1, 3])") = 9
 ```
 
 ## Predecir
@@ -471,7 +476,7 @@ veces(6, "insercion([5, 2, 4, 6, 1, 3])") = 9
 
 ### Los dos que más se parecen
 
-En una tienda de pinturas, cada tono tiene un número. Escribe `mas_parecidos`, que recibe una lista con dos o más y devuelve los dos más cercanos entre sí, el menor primero. Si hay varias parejas igual de cercanas, la de números más bajos.
+En una tienda de pinturas, cada tono tiene un número. Escribe `mas_parecidos`, que recibe una lista con dos o más y devuelve otra con los dos más cercanos entre sí, el menor primero. Si hay varias parejas igual de cercanas, la de números más bajos.
 
 ```problema
 clase: Combinarlo

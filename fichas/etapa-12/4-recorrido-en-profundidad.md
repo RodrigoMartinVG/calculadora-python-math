@@ -1,6 +1,7 @@
 # Recorrido en profundidad
 funcion: recorrer
 entradas: conexiones = [["Entrada", "Lago"], ["Entrada", "Pozo"], ["Lago", "Salida"], ["Lago", "Grieta"], ["Pozo", "Grieta"], ["Pozo", "Sima"]], inicio = "Entrada"
+columnas: actual, pendientes.datos
 llamada: list(recorrer(grafo(conexiones), inicio))
 resumen: Visita todos los puntos de una red yendo siempre hasta el fondo antes de volver.
 aprendes: a explorar sin perderte ni dar vueltas, y a entregar lo que vas encontrando sin esperar al final.
@@ -21,6 +22,17 @@ Estás en una cueva a oscuras, y solo ves los pasillos que salen de donde estás
 La Sima no tenía salida. ¿Y qué has hecho para volver? Nada especial: coger la nota de arriba, como siempre. Las que quedan debajo son **los pasillos que dejaste sin mirar**, y la más reciente es la que está más cerca.
 
 **Ahora tú.** Termina la tabla. De la Grieta sales hacia el Lago, y del Lago se va a la Entrada, a la Salida y a la Grieta. ¿Qué sitio pisas el último?
+
+```respuesta
+| Coges la nota de… | Apuntas | El taco, con la de arriba a la derecha |
+|---|---|---|
+| Pozo | nada: ya has estado | Lago · Entrada · Lago |
+| Lago | Entrada, Salida, Grieta | Lago · Entrada · Entrada · Salida · Grieta |
+| Grieta | nada: ya has estado | Lago · Entrada · Entrada · Salida |
+| Salida | Lago | Lago · Entrada · Entrada · Lago |
+
+El último sitio nuevo es **la Salida**. Las notas que quedan son de sitios que ya conoces.
+```
 
 ```datos
 list(recorrer(grafo([["Entrada", "Lago"], ["Entrada", "Pozo"], ["Lago", "Salida"], ["Lago", "Grieta"], ["Pozo", "Grieta"], ["Pozo", "Sima"]]), "Entrada")) == ["Entrada", "Pozo", "Sima", "Grieta", "Lago", "Salida"] = True
@@ -131,6 +143,10 @@ Abre un pasillo de la Sima a la Salida y vuelve a ejecutarlo. ¿Llega antes? ¿Y
 9: Lo entrega y se queda en pausa. Cuando le pidan otro, seguirá por la línea siguiente.
 10: Mira los pasillos que salen de ahí.
 11: Deja una nota por cada uno.
+```
+
+```python-nuevo
+`{*pasillo}`: Saca lo que hay dentro de una lista y lo mete en un conjunto, para poder comparar sin que importe el orden. El `*` también vale dentro de otra lista: `[*[1, 2], 3]` es `[1, 2, 3]`. Hace falta en un problema.
 ```
 
 La llamada lleva `list` porque la función no devuelve una lista. Va entregando, y `list` pide hasta que no queda nada.
@@ -324,7 +340,7 @@ SciPy pide números en lugar de nombres. A cambio, guarda la red como una tabla 
 pregunta: Con una red de 20 000 sitios, ¿cuánto más rápido será SciPy?
 una: len(list(recorrer(red, 0)))
 otra: len(depth_first_order(tabla, 0, directed=False)[0])
-crece: red
+crece: sitios
 con: 2000, 6000, 20000
 hasta: 40000
 importa: import random

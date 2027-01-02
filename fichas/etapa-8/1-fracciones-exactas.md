@@ -22,9 +22,14 @@ Cada trozo se parte en tantos como dice el número de abajo **del otro**: los te
 
 **Ahora tú.** Suma 1/4 y 1/6 de la misma manera. ¿En cuántos trozos iguales queda todo? ¿Cuántos hay? ¿Se puede decir con números más pequeños?
 
+```respuesta
+Queda en trozos de 1/24. Los cuartos se parten en 6, y los sextos, en 4: 6 y 4 son **10 de 24**. Con números más pequeños, partiendo los dos entre 2, **5/12**.
+```
+
 ```datos
 1 / 2 + 1 / 3 + 1 / 6 == 0.9999999999999999 = True
 str(Fraccion(1, 4) + Fraccion(1, 6)) == "5/12" = True
+1 * 6 + 1 * 4 = 10
 ```
 
 ## Predecir
@@ -299,7 +304,7 @@ Una función normal. Recibe los cuatro números, y devuelve los dos del resultad
 ```variante
 funcion: sumar_fracciones
 tipo: Punto de partida
-mide: líneas = todas; líneas = todas
+mide: líneas = 3 + 5 + 6 + 7 + 10 + 11 + 12; líneas = 2 + 3 + 4 + 5
 datos: 1, 3, 1, 6; 1, 2, 1, 3; 3, 4, 5, 6
 iguales: b > 0 and d > 0
 compara: [una.num, una.den] == otra

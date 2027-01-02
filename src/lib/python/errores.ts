@@ -229,7 +229,12 @@ export function explicar(r: Resumen, funcion: string): string {
 	if (tipo === 'NameError' && linea === null) {
 		return `No encuentro la función ${funcion}. Tiene que seguir llamándose así.`;
 	}
-	const partes = [linea ? `Línea ${linea}.` : '', ayuda(tipo, mensaje)];
+	// Aquí no se cargan librerías: que una falte no quiere decir que esté mal escrita.
+	const porque =
+		tipo === 'ModuleNotFoundError'
+			? 'Aquí solo está lo que trae Python. Las demás librerías, en el laboratorio.'
+			: ayuda(tipo, mensaje);
+	const partes = [linea ? `Línea ${linea}.` : '', porque];
 	const original = [tipo, mensaje].filter(Boolean).join(': ');
 	return [...partes, `Python dice: ${original}`].filter(Boolean).join(' ');
 }

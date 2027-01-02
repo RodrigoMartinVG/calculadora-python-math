@@ -34,11 +34,17 @@ Hay de las tres. De verdad: esa señal la hice yo con 2 de la quieta, 3 de la le
 
 **Ahora tú.** La señal es 5, −5, 5, −5. Compárala con las tres. ¿Qué lleva dentro?
 
+```respuesta
+Con la quieta, 5 − 5 + 5 − 5 = 0. Con la lenta, 5 + 0 − 5 + 0 = 0. Con la rápida, 5 + 5 + 5 + 5 = **20**, que entre 4 son **5**. Dentro solo hay una onda rápida, de tamaño 5.
+```
+
 ```datos
 producto_escalar([6, 1, 0, 1], [1, 1, 1, 1]) = 8
 producto_escalar([6, 1, 0, 1], [1, 0, -1, 0]) = 6
 producto_escalar([6, 1, 0, 1], [1, -1, 1, -1]) = 4
 [2 + 3 * x + 1 * y for x, y in [(1, 1), (0, -1), (-1, 1), (0, -1)]] == [6, 1, 0, 1] = True
+producto_escalar([5, -5, 5, -5], [1, -1, 1, -1]) = 20
+producto_escalar([5, -5, 5, -5], [1, 1, 1, 1]) == producto_escalar([5, -5, 5, -5], [1, 0, -1, 0]) == 0 = True
 ```
 
 ## Predecir
@@ -545,4 +551,4 @@ def dft(senal):
     return notas
 ```
 
-Una vuelta entera es `2 * pi`, y pone `pi`: el punto de la onda 1 solo da media. Nada se anula con nada, y la señal quieta parece tener de todo. Los tres casos tenían una sola medida distinta de 0, y era la primera. Una prueba con casi todo ceros apenas prueba.
+Una vuelta entera es `2 * pi`, y pone `pi`: el punto de la onda 1 solo da media. Nada se anula con nada, y la señal quieta parece tener de todo. Los tres casos tenían, como mucho, una medida distinta de 0, y era la primera. Una prueba con casi todo ceros apenas prueba.

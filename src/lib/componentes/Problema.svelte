@@ -1,5 +1,7 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { almacen } from '#lib/almacen.svelte.ts';
+	import { enlazar } from '#lib/consulta/enlaces.ts';
 	import type { Cierre } from '#lib/fichas.ts';
 	import { mensajeDe } from '#lib/python/errores.ts';
 	import { enCurso } from '#lib/python/cuaderno.svelte.ts';
@@ -31,7 +33,7 @@
 <section aria-labelledby="problema">
 	<h2 id="problema">{cierre.titulo}</h2>
 	<div>
-		{@html cierre.enunciado}
+		{@html enlazar(cierre.enunciado)}
 		<p>Guarda el resultado en una variable llamada <code>respuesta</code>.</p>
 	</div>
 	<div class="fila">
@@ -44,7 +46,14 @@
 	</div>
 	<p class="veredicto" aria-live="polite">{veredicto}</p>
 	<div>
-		{#if resuelto}{@html cierre.despues}{/if}
+		{#if resuelto}
+			{@html enlazar(cierre.despues)}
+			<p>
+				<a href={resolve('/aprender/[etapa]', { etapa: `${cierre.etapa}` })}>
+					Volver a la etapa {cierre.etapa} →
+				</a>
+			</p>
+		{/if}
 		<details>
 			<summary>Una pista</summary>
 			{@html cierre.pista}

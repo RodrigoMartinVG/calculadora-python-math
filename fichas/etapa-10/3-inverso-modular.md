@@ -22,12 +22,19 @@ Son 15. Eso quiere decir que multiplicar por 7 y después por 15 es como multipl
 
 **Ahora tú.** La siguiente es la C, que es el 2. ¿Qué era? Y después piensa en un reloj de 12 horas: con saltos de 5 se llega al 1. ¿Y con saltos de 4?
 
+```respuesta
+2 × 15 son 30, y al dividir entre 26 sobran 4: era una **E**.
+
+En el reloj de 12, con saltos de 4 se pasa por el 4, el 8, el 0, y otra vez el 4. **Nunca se llega al 1**: el 4 y el 12 se dividen los dos entre 4, así que solo se pisan múltiplos de 4. Por eso multiplicar por 4 no se puede deshacer en ese reloj.
+```
+
 ```datos
 (18 * 7) % 26 = 22
 (7 * 15) % 26 == 1 = True
 22 * 15 = 330
 330 % 26 = 18
 2 * 15 % 26 == 4 = True
+sorted({4 * saltos % 12 for saltos in range(12)}) == [0, 4, 8] = True
 ```
 
 ## Predecir
@@ -420,7 +427,7 @@ def cuantos_se_deshacen(m):
     return total
 ```
 
-En la rueda de letras solo hay doce claves: es todavía peor que César. Esta cuenta la estudió Euler, y se llama φ, «fi». Con un primo da siempre uno menos que el primo. Con el producto de dos primos `p` y `q` da `(p - 1) * (q - 1)`: 15 es 3 × 5, y salen 2 × 4. Recuérdalo, que con esa cuenta se cierra la etapa.
+En la rueda de letras solo hay doce claves: es todavía peor que César. Esta cuenta la estudió Euler, y se llama φ, «fi». Con un primo da siempre uno menos que el primo. Con el producto de dos primos distintos, `p` y `q`, da `(p - 1) * (q - 1)`: 15 es 3 × 5, y salen 2 × 4. Recuérdalo, que con esa cuenta se cierra la etapa.
 
 ### Con dos letras basta
 

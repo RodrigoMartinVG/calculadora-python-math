@@ -1,6 +1,7 @@
 # Determinante por eliminación
 funcion: determinante_rapido
 entradas: a = [[4, 2], [2, 3]]
+columnas: i, p, a, total
 resumen: Calcula el determinante de una tabla grande sin repetir cuentas: va haciendo ceros, y al final solo multiplica.
 aprendes: a cambiar un problema por otro más fácil que da lo mismo, y a escribir pruebas que se ejecutan solas.
 siguiente: Aquí has hecho ceros para calcular un número. En la próxima sigues haciendo ceros, hasta que la tabla dice a simple vista qué filas sobran.
@@ -19,6 +20,10 @@ Piensa en una baraja. Si empujas las cartas de arriba, se inclina, pero ninguna 
 Haz ahora lo que hacías en la etapa 6 con dos tickets: multiplica en cruz y resta. 4 × 3 − 2 × 2 = 8. Es el mismo número. **El determinante de dos lados es lo que mide el terreno que forman**, y por eso deslizar uno no lo cambia.
 
 **Ahora tú.** Un lado va 3 al este y 1 al norte, y el otro, 6 y 4. ¿Cuántas veces hay que quitarle el primero al segundo? ¿Cuánto mide el terreno?
+
+```respuesta
+**Dos veces**: (6, 4) − 2 × (3, 1) = (0, 2). Ya va recto al norte y mide 2, y el otro avanza 3 hacia el este. El terreno mide 3 × 2 = **6**. En cruz sale lo mismo: 3 × 4 − 1 × 6 = 6.
+```
 
 ```datos
 4 * 3 - 2 * 2 = 8

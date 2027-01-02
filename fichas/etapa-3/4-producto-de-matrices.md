@@ -33,8 +33,13 @@ Eso es **multiplicar matrices**. No ahorra multiplicaciones: convierte muchos pr
 
 **Ahora tú**, en papel, la fila de Luis. ¿En qué tienda le sale mejor?
 
+```respuesta
+En la tienda A, 1 × 3 + 3 × 5 = **18**. En la B, 1 × 4 + 3 × 2 = **10**. Le sale mejor la B, porque compra sobre todo leche.
+```
+
 ```datos
 producto([[2, 1], [1, 3]], [[3, 4], [5, 2]])[0][0] = 11
+producto([[2, 1], [1, 3]], [[3, 4], [5, 2]])[1] == [18, 10] = True
 ```
 
 ## Predecir

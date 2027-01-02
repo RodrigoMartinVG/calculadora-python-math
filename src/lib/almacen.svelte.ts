@@ -283,7 +283,8 @@ class Almacen {
 
 	/**
 	 * Por dónde seguir: la última ficha o, si ya está leída, la siguiente que falta. Al acabar una
-	 * etapa, su problema de cierre. Una ficha que solo se abrió para mirarla no cuenta.
+	 * etapa, su problema de cierre. Una ficha que solo se abrió para mirarla no cuenta. Con todo
+	 * leído, los cierres que se dejaron.
 	 */
 	siguiente(fichas: FichaBreve[], cierres: CierreBreve[]): FichaBreve | CierreBreve | undefined {
 		const lugar = fichas.findIndex(({ id }) => id === this.ultima);
@@ -294,8 +295,9 @@ class Almacen {
 			return ultima === falta || (this.avance(ultima.id).vistos?.length ?? 0) > 1 ? ultima : falta;
 		const cierre = cierres.find(({ etapa }) => etapa === ultima.etapa);
 		const acabada = fichas.every((ficha) => ficha.etapa !== ultima.etapa || this.#leida(ficha));
-		if (cierre && acabada && !this.avance(`cierre-${cierre.etapa}`).resuelta) return cierre;
-		return this.falta(fichas.slice(lugar)) ?? falta;
+		const pendiente = ({ etapa }: CierreBreve) => !this.avance(`cierre-${etapa}`).resuelta;
+		if (cierre && acabada && pendiente(cierre)) return cierre;
+		return this.falta(fichas.slice(lugar)) ?? falta ?? cierres.find(pendiente);
 	}
 
 	/** El paso en el que se dejó una ficha o, si era el último, el primero que falta por leer. */

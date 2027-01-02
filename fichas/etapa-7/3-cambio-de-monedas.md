@@ -1,6 +1,7 @@
 # Cambio de monedas
 funcion: monedas
 entradas: total = 6, valores = [1, 3, 4]
+columnas: cantidad, minimo
 resumen: Dice con cuántas monedas se paga una cantidad, como mínimo. Coger siempre la mayor parece buena idea, y a veces no lo es.
 aprendes: a rellenar una tabla desde lo más chico, y a desconfiar de lo que parece lo mejor en cada paso.
 siguiente: Aquí la tabla es una fila. En la siguiente se comparan dos textos, y hace falta una con filas y columnas.
@@ -21,10 +22,22 @@ Para no equivocarse hay que mirar todas las opciones, y para no perderse, empeza
 
 **Ahora tú.** Rellena las dos que faltan. Para cada una, mira las tres casillas desde las que se llega: la que está 1 más atrás, la que está 3 y la que está 4. Después sigue hasta 10. ¿Dónde vuelve a fallar coger la mayor?
 
+```respuesta
+Las dos que faltan son **2** y **2**. Después:
+
+| Cantidad | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|
+| Monedas | 2 | 2 | 3 | 3 |
+
+Falla otra vez en el **10**. Cogiendo siempre la mayor salen cuatro: 4, 4, 1 y 1. Bastan tres: 4, 3 y 3.
+```
+
 ```datos
 monedas(5, [1, 3, 4]) = 2
 monedas(6, [1, 3, 4]) = 2
 monedas(10, [1, 3, 4]) = 3
+[monedas(total, [1, 3, 4]) for total in (7, 8, 9)] == [2, 2, 3] = True
+4 + 4 + 1 + 1 == 4 + 3 + 3 = True
 ```
 
 ## Predecir

@@ -23,6 +23,12 @@ Tu llave es **(33, 7)**: en el mismo reloj, eleva a 7. Con un atajo se hace de c
 
 **Ahora tú.** Cierra el 2 con el candado. Después ábrelo con la llave: 8² es 31, que vuelve a ser −2. Y piensa en esto: quien ha visto pasar el 31 sabe que el candado es (33, 3). ¿Qué tendría que averiguar para fabricarse tu llave?
 
+```respuesta
+2³ son **8**. Para abrirlo, 8⁷ es 8² × 8² × 8² × 8, o sea, (−2)³ × 8 = −64. Sumando 33 dos veces, **2**.
+
+Para fabricar tu llave hay que averiguar que 33 es **3 × 11**. Con 33 se ve enseguida. Con un número de seiscientas cifras no sabe hacerlo nadie.
+```
+
 ```datos
 4**3 = 64
 64 % 33 = 31
@@ -31,6 +37,7 @@ Tu llave es **(33, 7)**: en el mismo reloj, eleva a 7. Con un atajo se hace de c
 all(pow(x, 21, 33) == x for x in range(33)) == True = True
 2**3 % 33 == 8 = True
 8**2 % 33 == 31 = True
+-64 % 33 == pow(8, 7, 33) == 2 = True
 ```
 
 ## Predecir
@@ -311,7 +318,7 @@ explicacion: 7 × 3 son 21. La vuelta corta también devuelve a todos a su sitio
 `math.lcm()`: El mínimo común múltiplo. Es la pareja de `math.gcd`.
 ```
 
-65 537 es 2¹⁶ + 1. En binario tiene solo dos unos, y bastan 17 multiplicaciones: las 19 de la 10.4, menos la primera, que es por 1, y el último cuadrado, que no se usa. Con un exponente más pequeño serían menos, pero es peligroso. `cifrar("A")` con el 5 da 1 160 290 625, que es 65⁵. Es tan pequeño que **no llega a dar la vuelta al reloj**, y se abre sin llave, con una raíz quinta.
+65 537 es 2¹⁶ + 1. En binario tiene solo dos unos, y bastan 17 multiplicaciones: las 19 de [Potencia modular](/fichas/potencia-modular), menos la primera, que es por 1, y el último cuadrado, que no se usa. Con un exponente más pequeño serían menos, pero es peligroso. `cifrar("A")` con el 5 da 1 160 290 625, que es 65⁵. Es tan pequeño que **no llega a dar la vuelta al reloj**, y se abre sin llave, con una raíz quinta.
 
 ```datos
 2**16 + 1 = 65537

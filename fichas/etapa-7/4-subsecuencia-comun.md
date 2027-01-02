@@ -1,6 +1,7 @@
 # Subsecuencia común
 funcion: subsecuencia
 entradas: a = "ABCD", b = "BXDA"
+columnas: i, largo
 resumen: Encuentra lo que dos textos comparten en el mismo orden. Es lo que hace un programa cuando enseña qué ha cambiado.
 aprendes: a rellenar una tabla con dos entradas, y a volver por ella para saber cómo se llegó.
 siguiente: Aquí las letras se quedan o se van. En la siguiente también se pueden cambiar por otras, y sale lo que usa un corrector.
@@ -31,6 +32,14 @@ Prueba a quedarte con la **A**. Hoy está la última, así que ninguna de las ot
 | **ABCD** | 0 | | | | |
 
 **Ahora tú.** Rellena la última fila. Mira siempre la última letra de cada lista. Si es la misma, se queda. Si no, una de las dos sobra: prueba sin una, prueba sin la otra, y elige lo mejor. ¿Dónde están en la tabla esas dos respuestas?
+
+```respuesta
+| | nada | B | BX | BXD | BXDA |
+|---|---|---|---|---|---|
+| **ABCD** | 0 | 1 | 1 | 2 | 2 |
+
+Las dos respuestas son las casillas de al lado: **la de arriba**, sin la última de ayer, y **la de la izquierda**, sin la última de hoy. Con «BXD» la última es la misma, así que se mira en diagonal y se suma 1.
+```
 
 ```datos
 len(subsecuencia("ABCD", "B")) = 1
@@ -410,6 +419,8 @@ sum(x.size for x in SequenceMatcher(None, "ABCD", "BXDA").get_matching_blocks())
 Letra a letra se encuentran parecidos que no significan nada:
 
 ```python
+from difflib import ndiff
+
 antes = "sale a las ocho"
 ahora = "llega a las nueve"
 [subsecuencia(antes, ahora), list(ndiff(antes.split(), ahora.split()))]

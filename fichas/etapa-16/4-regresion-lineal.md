@@ -32,10 +32,15 @@ Nadie ha medido las puertas solas. Salen de los viajes.
 
 **Ahora tú.** Con 1, 2 y 3 pisos, otro ascensor tarda 3, 6 y 6 segundos. ¿Cuánto por piso, y cuánto las puertas?
 
+```respuesta
+El centro son 2 pisos y 5 segundos. Se apartan −1, 0 y 1 pisos, y −2, 1 y 1 segundos. Multiplicados suman 3, y los cuadrados de los pisos, 2. Son **1,5 segundos por piso**, y las puertas, 5 − 2 × 1,5 = **2**.
+```
+
 ```datos
 -2 * -4 + -1 * -3 + 0 * 1 + 1 * 2 + 2 * 4 = 21
 [round(v, 9) for v in ajustar_recta([1, 2, 3, 4, 5], [4, 5, 9, 10, 12])] == [1.7, 2.1] = True
 ajustar_recta([1, 2, 3], [3, 6, 6]) == (2, 1.5) = True
+-1 * -2 + 0 * 1 + 1 * 1 = 3
 ```
 
 ## Predecir

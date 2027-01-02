@@ -1,6 +1,7 @@
 # Media, varianza y mediana
 funcion: resumir
 entradas: datos = [12, 13, 15, 16, 29]
+columnas: x, suma
 resumen: Resume muchos números en tres: por dónde van, cuánto se separan y cuál queda en medio.
 aprendes: a resumir datos sin engañarte, y a saber cuándo la media no dice nada.
 siguiente: Ahora sabes simular y sabes resumir. En la próxima, alguien camina a ciegas, una moneda decide cada paso, y se averigua cuánto se aleja.
@@ -20,7 +21,7 @@ Hay otra forma de contarlo: ponerlas en fila, de menos a más, y preguntar **a l
 - Antes: 12, 13, **15**, 16, 19.
 - Ahora: 12, 13, **15**, 16, 1000.
 
-Sigue siendo 15. Se llama **mediana**, y a la estrella ni la nota.
+Sigue siendo 15. Es la **mediana**, que ya salió en un problema de la etapa 4, y a la estrella ni la nota.
 
 **Ahora tú.** Cambia lo que gana la última y mira qué pasa con las dos.
 
@@ -28,10 +29,15 @@ Sigue siendo 15. Se llama **mediana**, y a la estrella ni la nota.
 bar
 ```
 
+```respuesta
+**La media se va detrás de la última.** Cada mil euros que gana de más la suben doscientos. La mediana sigue en 15, gane lo que gane, mientras sea la que más gana. Por eso, cuando alguien diga «el sueldo medio», conviene preguntar cuál de las dos es.
+```
+
 ```datos
 resumir([12, 13, 15, 16, 19])[0] = 15
 round(resumir([12, 13, 15, 16, 1000])[0]) = 211
 resumir([12, 13, 15, 16, 1000])[2] = 15
+round(1000 * (resumir([12, 13, 15, 16, 20])[0] - resumir([12, 13, 15, 16, 19])[0])) == 200 = True
 ```
 
 ## Predecir
@@ -139,7 +145,7 @@ Con sueldos, precios de casas o tiempos de espera las dos se separan mucho, y qu
 7: Segunda pasada. No se puede hacer a la vez que la primera, porque hacía falta la media.
 8: La distancia a la media, al cuadrado. Así no se anulan unas con otras.
 9: La media de esos cuadrados es la varianza. Con la raíz, la desviación.
-10: La que tiene la mitad delante. Se busca con la función de la 14.2.
+10: La que tiene la mitad delante. Se busca con `quickselect`, sin ordenar la lista.
 11: Tres resultados de una vez.
 ```
 
@@ -237,7 +243,7 @@ pista: 14 menos tres veces 2 × 2.
 explicacion: 14 − 12. Es lo mismo que sumar lo que se aleja cada uno: 1, 0 y 1.
 ```
 
-Hace la mitad de camino y da lo mismo. Hasta que los números son grandes y están muy juntos. Entonces resta dos cantidades enormes casi iguales, y las cifras que importaban ya se habían perdido. Es lo que viste en la 5.2, con los decimales por dentro:
+Hace la mitad de camino y da lo mismo. Hasta que los números son grandes y están muy juntos. Entonces resta dos cantidades enormes casi iguales, y las cifras que importaban ya se habían perdido. Es lo que viste en [Punto flotante por dentro](/fichas/punto-flotante-por-dentro):
 
 ```datos
 resumir([1e9 + 0.1, 1e9 + 0.2, 1e9 + 0.3])[1] == 0.08164962889273894 = True

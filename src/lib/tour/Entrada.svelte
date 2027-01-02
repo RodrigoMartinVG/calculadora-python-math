@@ -25,7 +25,7 @@
 	<section class="pieza" aria-label="El tour de Python">
 		<div class="cuenta">
 			<p class="zona"><Signpost />Tour</p>
-			<h2>{empezado ? 'El tour de Python' : '¿No has programado nunca?'}</h2>
+			<h2>{empezado || almacen.ultima ? 'El tour de Python' : '¿No has programado nunca?'}</h2>
 			<p>
 				{#if empezado}
 					Una idea por página, con un código que se ejecuta ahí mismo y una sola cosa que hacer.

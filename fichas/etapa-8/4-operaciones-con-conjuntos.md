@@ -1,6 +1,7 @@
 # Operaciones con conjuntos
 funcion: interseccion
 entradas: a = [12, 27, 5, 40, 33], b = [27, 3, 40, 19, 8]
+columnas: x, comunes
 resumen: Encuentra lo que está en dos listas a la vez, preguntando a un conjunto.
 aprendes: a usar un conjunto, que dice si algo está sin buscarlo, y a elegir dónde guardar cada cosa.
 siguiente: Un conjunto junta lo que es igual. En la próxima, tú decides qué quiere decir «igual», y de esa decisión salen los grupos.
@@ -14,6 +15,12 @@ Con cinco es fácil. Coges el 12 y miras los de tu amiga uno por uno: no está. 
 Tu amiga tiene una idea mejor. Guarda los repetidos en una cajonera con diez cajones, y pone cada uno en el cajón de su **última cifra**. El 27, en el 7. El 40, en el 0. ¿Tiene el 12? Abres el cajón 2: está vacío, así que no. ¿Tiene el 27? Abres el 7, y ahí está. Una mirada por cromo, y ninguna búsqueda.
 
 **Ahora tú.** Sigue con el 5, el 40 y el 33. ¿Cuántos cajones has abierto en total? ¿Qué pasaría si todos los repetidos acabaran en 7?
+
+```respuesta
+El 5, no: su cajón está vacío. El 40, sí. El 33, tampoco: en el cajón 3 solo está el 3. Son **5** cajones, uno por cromo.
+
+Si todos acabaran en 7, estarían en el mismo cajón, y habría que volver a mirarlos uno por uno.
+```
 
 ```datos
 interseccion([12, 27, 5, 40, 33], [27, 3, 40, 19, 8]) == {27, 40} = True

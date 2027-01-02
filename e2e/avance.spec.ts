@@ -1,3 +1,4 @@
+import { globSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
@@ -290,4 +291,26 @@ test('una copia pasa todo a otro navegador', async ({ page, browser, baseURL }) 
 	await otra.reload();
 	await expect(otra.locator('.leida')).toHaveCount(1);
 	await contexto.close();
+});
+
+test('al final de la ruta se dice, y se propone qué hacer', async ({ page }) => {
+	const ids = globSync('fichas/etapa-*/[0-9]*.md').map((ruta) => /\d-([^/]+)\.md$/.exec(ruta)![1]!);
+	const fichas: Record<string, object> = Object.fromEntries(ids.map((id) => [id, LEIDA]));
+	for (let etapa = 1; etapa <= 15; etapa++) fichas[`cierre-${etapa}`] = { resuelta: '2026-01-05' };
+	await empezar(page, { formato: 1, codigos: {}, fichas, ultima: 'euclides' });
+	// Con todo leído, falta un cierre.
+	await page.goto('./');
+	const cierre = page.getByRole('link', { name: /^Cerrar la etapa 16/ });
+	await expect(cierre).toBeVisible();
+	await page.evaluate(() => {
+		const datos = JSON.parse(localStorage.getItem('algoritmos')!);
+		datos.fichas['cierre-16'] = { resuelta: '2026-01-05' };
+		localStorage.setItem('algoritmos', JSON.stringify(datos));
+	});
+	await page.reload();
+	await expect(page.getByText('Has llegado al final: 91 fichas leídas y 16 etapas')).toBeVisible();
+	await expect(cierre).toHaveCount(0);
+	await expect(page.getByRole('link', { name: 'Escribir un programa tuyo' })).toBeVisible();
+	await page.getByRole('link', { name: 'Problemas sin resolver: Algoritmo de Euclides' }).click();
+	await expect(page).toHaveTitle('Algoritmo de Euclides · Resolver');
 });

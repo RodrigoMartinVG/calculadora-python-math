@@ -1,6 +1,7 @@
 # División de polinomios
 funcion: dividir
 entradas: p = [1, 5, 6], q = [1, 2]
+columnas: i, factor, resto, cociente
 resumen: Divide un polinomio entre otro, y devuelve el cociente y lo que sobra.
 aprendes: a deshacer una multiplicación, a devolver dos cosas a la vez y a seguir cuando algo falla.
 siguiente: Hasta aquí has construido tus propios objetos. En la próxima usas uno que Python trae hecho, el conjunto, y ves por qué encuentra las cosas sin buscarlas.
@@ -18,11 +19,19 @@ El otro lado mide x + 3. Ponlo ahora al lado de 156 : 12, que es el mismo huerto
 
 **Ahora tú.** Divide x² + 6x + 8 entre x + 4. ¿Cómo puedes saber si está bien sin mirar la solución?
 
+```respuesta
+Sale **x + 2**. Primero, x² entre x es x: quitas x² + 4x y quedan 2x + 8. Después, 2x entre x es 2: quitas 2x + 8 y no queda nada.
+
+Se comprueba **multiplicando**: (x + 4) por (x + 2) tiene que volver a dar x² + 6x + 8. También con x = 10: 168 entre 14 son 12.
+```
+
 ```datos
 156 // 12 = 13
 156 - 120 = 36
 dividir([1, 6, 8], [1, 4]) == ([1, 2], [0]) = True
 evaluar([1, 5, 7], -2) = 1
+(Polinomio([1, 4]) * Polinomio([1, 2])).coeficientes == [1, 6, 8] = True
+168 // 14 = 12
 ```
 
 ## Predecir

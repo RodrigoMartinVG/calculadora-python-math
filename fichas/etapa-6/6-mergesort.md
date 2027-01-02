@@ -31,6 +31,10 @@ Nadie ordena un montón entero. Cada persona solo parte y junta, y al final est�
 
 **Ahora tú.** Termina de juntar los dos montones del principio. ¿Cuántas comparaciones hacen falta en total? ¿Y por qué son menos que cartas?
 
+```respuesta
+Encima quedan el 8 y el 6: tomas el 6. Después, el 8 y el 7: tomas el 7. El 8 se queda solo y va al final sin compararse con nadie. Por eso son **5** comparaciones para 6 cartas.
+```
+
 ```datos
 veces(6, "mezclar([2, 5, 8], [1, 6, 7])") = 5
 ```

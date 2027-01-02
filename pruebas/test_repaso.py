@@ -21,13 +21,14 @@ def con_datos(plantilla, ficha, juego):
 
 
 def test_pregunta_con_otros_numeros(ficha):
-    repaso, predecir = campos(ficha.bloques["repaso"]), campos(ficha.bloques["predecir"])
+    repaso = campos(ficha.bloques["repaso"])
+    vistas = {campos(una)["comprobar"] for una in ficha.predicciones}
     juegos = repaso["con"].split("; ")
     assert len(juegos) >= 6 and len(set(juegos)) == len(juegos)
     respuestas = []
     for juego in juegos:
         orden = con_datos(repaso["comprobar"], ficha, juego)
-        assert orden != predecir["comprobar"]
+        assert orden not in vistas
         respuestas.append(texto(medir(ficha.fuente, orden)))
         for parte in ("pregunta", "pista", "explicacion"):
             assert not re.search(r"\{\w+\}", con_datos(repaso[parte], ficha, juego))

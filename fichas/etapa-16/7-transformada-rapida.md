@@ -30,9 +30,17 @@ cuentas
 
 **Ahora tú.** Separa 5, −5, 5, −5 en pares e impares, y saca sus notas con sumas y restas.
 
+```respuesta
+- Las pares son 5 y 5. Sus dos notas: 10 y 0.
+- Las impares son −5 y −5. Sus dos notas: −10 y 0.
+
+Al juntarlas, 10 y −10 dan 0 sumando y **20** restando. El 0 y el 0, dos ceros. Solo suena la onda rápida, como salía comparando una por una.
+```
+
 ```datos
 44100 * 44100 == 1944810000 = True
 [round(abs(x)) for x in fft([6, 1, 0, 1])] == [8, 6, 4, 6] = True
+[round(abs(x)) for x in fft([5, -5, 5, -5])] == [0, 0, 20, 0] = True
 ```
 
 ## Predecir

@@ -64,7 +64,7 @@ Con 23 personas ya pasa la mitad de las veces. Con 30, en 7 de cada 10 clases. P
 
 Una tirada es una empresa entera: 116 cumpleaños al azar. ¿Qué hay que mirar en cada una? El día que más se repite, y si llega a tres.
 
-Con una empresa no se sabe nada. ¿Con cuántas te fías? Solo hay que acertar cuántas de cada 10, así que con un margen de dos o tres puntos de cada 100 sobra. En la 14.3 viste cuántas tiradas hacen falta para eso.
+Con una empresa no se sabe nada. ¿Con cuántas te fías? Solo hay que acertar cuántas de cada 10, así que con un margen de dos o tres puntos de cada 100 sobra. En Monte Carlo viste cuántas tiradas hacen falta para eso.
 
 ## Solución
 

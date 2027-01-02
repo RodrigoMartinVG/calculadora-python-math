@@ -27,9 +27,14 @@ cafe
 
 **Ahora tú.** Otro café está a 60 grados en la misma cocina. Con pasos de cinco minutos, ¿a cuánto estará dentro de diez?
 
+```respuesta
+Le sobran 40, y pierde 4 por minuto: en cinco minutos, 20. Queda a 40. Ahora le sobran 20, y pierde 2 por minuto: en otros cinco, 10. A los diez minutos está a **30** grados.
+```
+
 ```datos
 euler(lambda t, y: -0.1 * (y - 20), 90, 0, 20, 1)[-1] == -50 = True
 [round(y, 2) for y in euler(lambda t, y: -0.1 * (y - 20), 90, 0, 20, 5)] == [90, 62, 45.2, 35.12, 29.07, 25.44] = True
+euler(lambda t, y: -0.1 * (y - 20), 60, 0, 10, 2) == [60, 40, 30] = True
 ```
 
 ## Predecir

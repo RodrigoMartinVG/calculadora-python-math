@@ -47,7 +47,7 @@
 				{resumen}
 				{aprendes}
 				estado={estado(id, problemas)}
-				href={resolve('/fichas/[ficha]/[paso]', { ficha: id, paso: 'a-mano' })}
+				href={resolve('/fichas/[ficha]/[paso]', { ficha: id, paso: almacen.pasoDe(id) })}
 			/>
 		</li>
 	{/each}

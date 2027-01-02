@@ -2,6 +2,8 @@
 con: ArbolBusqueda
 funcion: ordenar_con_arbol
 entradas: numeros = [8, 3, 10, 1, 6, 14]
+columnas: numero
+observar: arbol.en_orden()
 resumen: Ordena una lista colgando cada número de un árbol: los menores a la izquierda y los mayores a la derecha.
 aprendes: a guardar datos de manera que cada pregunta descarte de golpe todo un lado.
 siguiente: Un árbol lo tiene todo en orden. Pero muchas veces solo interesa uno: el más urgente, el más barato, el siguiente. Para eso hay un árbol más sencillo, y ni siquiera hacen falta nodos.
@@ -27,6 +29,12 @@ arbol
 ```
 
 Y una cosa más: ¿cómo recorrerías los cruces para leerlos todos de menor a mayor?
+
+```respuesta
+El 14 es mayor que 8 y mayor que 10: acaba a la derecha del 10.
+
+Para leerlos en orden, en cada cruce se hace siempre lo mismo: **primero todo lo de la izquierda, después su cartel y después todo lo de la derecha**. Salen 1, 3, 6, 8, 10 y 14.
+```
 
 ```datos
 ordenar_con_arbol([8, 3, 10, 1, 6]) == [1, 3, 6, 8, 10] = True
@@ -70,10 +78,10 @@ explicacion: Con 10 pisos caben 1023. Con un millón de números serían 20.
 ```
 
 ```repaso
-pregunta: ¿Cuántas veces se hace la línea 8 con `ordenar_con_arbol({numeros})`?
+pregunta: Estos números llegan a un árbol de búsqueda en este orden: `{numeros}`. ¿Cuántas veces se compara alguno con un cartel, sumando las de todos?
 comprobar: veces 8 ordenar_con_arbol({numeros})
 con: [2, 1, 3]; [1, 2, 3]; [4, 2, 6, 1]; [4, 2, 1, 3]; [1, 2, 3, 4]; [3, 1, 2]
-pista: Dibuja el árbol. Cada número se compara con los que hay encima de él.
+pista: Dibuja el árbol. Cada número se compara con los que tiene encima, y con nadie más.
 explicacion: Es la suma de los pisos que baja cada uno. Si llegan en orden, cada número baja un piso más que el anterior.
 ```
 

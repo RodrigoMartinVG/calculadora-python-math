@@ -29,6 +29,14 @@ Así se hace la factura de la luz. El contador nunca vuelve a cero: se apunta lo
 
 **Ahora tú.** Calcula de las dos formas lo que hiciste de miércoles a viernes. ¿Qué dos lecturas has restado?
 
+```respuesta
+Sumando, 7 + 1 + 3 = **11**. Restando, 17 − 6 = **11**: lo que marcaba el viernes menos lo que marcaba **el martes**, que es la noche antes de empezar el tramo.
+```
+
+```datos
+acumular([4, 2, 7, 1, 3])[5] - acumular([4, 2, 7, 1, 3])[2] = 11
+```
+
 ## Predecir
 
 La lista de los totales tiene una casilla más que la original, porque empieza en 0. Con ella se puede volver atrás.
