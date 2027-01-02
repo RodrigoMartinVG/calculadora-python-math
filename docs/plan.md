@@ -94,6 +94,7 @@ Los números de entrega son los de la hoja de ruta.
 
 - [ ] Enseña la idea que dice el recorrido, y el dibujo ayuda a explicarla.
 - [ ] Empieza por una situación, y la última frase del dibujo la contesta. Las reglas están en [fichas/README.md](../fichas/README.md).
+- [ ] Lo que pide hacer en papel tiene su respuesta, plegada.
 - [ ] Dice qué se aprende y por qué seguir con la siguiente.
 - [ ] Todo lo que afirma se ejecuta en una prueba.
 - [ ] No usa Python que no se haya explicado antes.

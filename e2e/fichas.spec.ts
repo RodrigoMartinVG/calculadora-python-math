@@ -551,7 +551,7 @@ test('explica los errores y se recupera de un bucle infinito', async ({ page }) 
 	// Falla solo cuando el bucle no da ninguna vuelta, y hay que decir en qué prueba.
 	await probar(
 		'def vueltas_mcd(a, b):\n    while b != 0:\n        v = 0\n        a, b = b, a % b\n    return v',
-		'Con vueltas_mcd(5, 0) falla. Línea 5. Se usa una variable que todavía no tiene valor'
+		'Con vueltas_mcd(5, 0) falla. Línea 5. Dentro de la función ese nombre todavía no tiene valor'
 	);
 	await probar(
 		'def vueltas_mcd(a, b):\n    while b != 0:\n        a = a',
